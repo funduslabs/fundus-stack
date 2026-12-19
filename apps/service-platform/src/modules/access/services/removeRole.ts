@@ -1,7 +1,7 @@
 import { err, type IResult, ok } from "@fundusstack/core";
 import { checkIfMatch, computeEtag, type IRequestError } from "@fundusstack/server";
 import { notFoundError } from "../../../errors/notFoundError.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
 import { enqueueRelationshipDelete } from "../../../repositories/enqueueRelationshipDelete.ts";
 import { enqueueRelationshipWrite } from "../../../repositories/enqueueRelationshipWrite.ts";
@@ -9,7 +9,7 @@ import { reserveQueuedRelationships } from "../../../repositories/reserveQueuedR
 import { principalActorOf } from "../../../services/principalActorOf.ts";
 import { toRoleResource } from "../../../services/toRoleResource.ts";
 import { ownerRoleIdOf } from "../../../services/ownerRoleIdOf.ts";
-import type { RoleDeletionInput } from "../interfaces/RoleDeletionInput.ts";
+import type { IRemoveRoleArgs } from "../interfaces/IRemoveRoleArgs.ts";
 import { deleteRoleRow } from "../repositories/deleteRoleRow.ts";
 import { deleteTargetAssignmentRows } from "../repositories/deleteTargetAssignmentRows.ts";
 import { assertConferredHeld } from "./assertConferredHeld.ts";
@@ -27,8 +27,8 @@ import { lockManageableRole } from "./lockManageableRole.ts";
  * @returns Nothing, or the refusal.
  */
 export async function removeRole(
-  context: RequestContext,
-  input: RoleDeletionInput,
+  context: IRequestContext,
+  input: IRemoveRoleArgs,
 ): Promise<IResult<void, IRequestError>> {
   const { transaction, deletion } = input;
   const locked = await lockManageableRole(context, { transaction, roleId: deletion.roleId });

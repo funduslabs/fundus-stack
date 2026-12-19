@@ -2,13 +2,13 @@ import { err, type IResult, ok } from "@fundusstack/core";
 import { checkDocumentId, checkIfMatch, computeEtag, type IRequestError } from "@fundusstack/server";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
 import { principalActorOf } from "../../../services/principalActorOf.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import { internalError } from "../../../services/internalError.ts";
-import type { Tenant } from "../../../interfaces/Tenant.ts";
-import type { UpdateOrganizationInput } from "../interfaces/UpdateOrganizationInput.ts";
+import type { ITenant } from "../../../interfaces/ITenant.ts";
+import type { IUpdateOrganizationArgs } from "../interfaces/IUpdateOrganizationArgs.ts";
 import { toOrganizationResource } from "./toOrganizationResource.ts";
 import { lockTenant } from "../repositories/lockTenant.ts";
 import { updateTenantRow } from "../repositories/updateTenantRow.ts";
@@ -25,9 +25,9 @@ import { organizationChangesOf } from "./organizationChangesOf.ts";
  * @returns The organization as stored, or why the change is refused.
  */
 export async function updateOrganization(
-  context: RequestContext,
-  input: UpdateOrganizationInput,
-): Promise<IResult<Tenant, IRequestError>> {
+  context: IRequestContext,
+  input: IUpdateOrganizationArgs,
+): Promise<IResult<ITenant, IRequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
   const tenantId = tenant.value.id;
@@ -37,7 +37,7 @@ export async function updateOrganization(
   if (!permitted.isOk) return permitted;
   return runTenantTransaction(context, {
     tenantId,
-    work: async (transaction): Promise<IResult<Tenant, IRequestError>> => {
+    work: async (transaction): Promise<IResult<ITenant, IRequestError>> => {
       const current = await lockTenant(transaction);
       if (current === undefined) return err(internalError(`Tenant ${tenantId} vanished during the update.`));
       const matches = checkIfMatch({

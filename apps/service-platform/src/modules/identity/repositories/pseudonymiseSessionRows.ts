@@ -1,7 +1,7 @@
 import { and, eq } from "drizzle-orm";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
 import { deletedAddressOf } from "../../../services/deletedAddressOf.ts";
-import type { SubjectIdInput } from "../interfaces/SubjectIdInput.ts";
+import type { ISubjectId } from "../interfaces/ISubjectId.ts";
 import { identitySession } from "../tables/identitySession.ts";
 
 /**
@@ -10,8 +10,8 @@ import { identitySession } from "../tables/identitySession.ts";
  * is still announced and grants still name them.
  */
 export async function pseudonymiseSessionRows(
-  transaction: TenantTransaction,
-  input: SubjectIdInput,
+  transaction: ITenantTransaction,
+  input: ISubjectId,
 ): Promise<void> {
   await transaction.database
     .update(identitySession)

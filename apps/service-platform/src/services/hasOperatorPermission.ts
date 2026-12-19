@@ -1,7 +1,7 @@
 import { checkPermission } from "@fundusstack/authz";
 import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
-import type { RequestContext } from "../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../interfaces/IRequestContext.ts";
 import { authorizationConsistency } from "../constants/authorizationConsistency.ts";
 import { installationObject } from "../constants/installationObject.ts";
 import { spiceDbFailure } from "./spiceDbFailure.ts";
@@ -16,7 +16,7 @@ import { useSpiceDb } from "../clients/useSpiceDb.ts";
  * principal (policy 09 § 9.8 (3)).
  */
 export async function hasOperatorPermission(
-  context: RequestContext,
+  context: IRequestContext,
 ): Promise<IResult<boolean, IRequestError>> {
   const principal = context.principal;
   if (principal === undefined) return ok(false);

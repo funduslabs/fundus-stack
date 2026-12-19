@@ -1,9 +1,9 @@
-import type { UpdateUserInput } from "../interfaces/UpdateUserInput.ts";
-import type { User } from "../../../interfaces/User.ts";
-import type { UserChanges } from "../interfaces/UserChanges.ts";
+import type { IUpdateUserArgs } from "../interfaces/IUpdateUserArgs.ts";
+import type { IUser } from "../../../interfaces/IUser.ts";
+import type { IUserChanges } from "../interfaces/IUserChanges.ts";
 
 /** The attributes of `PATCH /organization/users/{id}`. */
-type UserAttributes = UpdateUserInput["document"]["data"]["attributes"];
+type IUserAttributes = IUpdateUserArgs["document"]["data"]["attributes"];
 
 /** Attributes an admin can change, in the order they are checked. */
 const CHANGEABLE = ["displayName", "locale", "status", "breakGlass", "externalId", "managedBy"] as const;
@@ -12,7 +12,7 @@ const CHANGEABLE = ["displayName", "locale", "status", "breakGlass", "externalId
  * What a `PATCH` document changes in a user: only the attributes whose
  * value differs.
  */
-export function userChangesOf(user: User, attributes: UserAttributes): UserChanges {
+export function userChangesOf(user: IUser, attributes: IUserAttributes): IUserChanges {
   const changes: Record<string, unknown> = {};
   for (const name of CHANGEABLE) {
     const value = attributes[name];

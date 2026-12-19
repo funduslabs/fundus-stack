@@ -1,6 +1,6 @@
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { LocalModule } from "../interfaces/LocalModule.ts";
-import type { NewLocalModule } from "../interfaces/NewLocalModule.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { ILocalModule } from "../interfaces/ILocalModule.ts";
+import type { INewLocalModule } from "../interfaces/INewLocalModule.ts";
 import { registryLocalModule } from "../tables/registryLocalModule.ts";
 
 /**
@@ -8,9 +8,9 @@ import { registryLocalModule } from "../tables/registryLocalModule.ts";
  * user has a local module with this slug.
  */
 export async function insertLocalModule(
-  transaction: TenantTransaction,
-  input: NewLocalModule,
-): Promise<LocalModule | undefined> {
+  transaction: ITenantTransaction,
+  input: INewLocalModule,
+): Promise<ILocalModule | undefined> {
   const [localModule] = await transaction.database
     .insert(registryLocalModule)
     .values({ tenantId: transaction.tenantId, ...input })

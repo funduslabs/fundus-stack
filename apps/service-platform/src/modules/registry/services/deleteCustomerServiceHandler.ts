@@ -1,15 +1,15 @@
 import { type IResult, ok } from "@fundusstack/core";
 import type { IOperationResult, IRequestError } from "@fundusstack/server";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { DeleteCustomerServiceRequest } from "../interfaces/DeleteCustomerServiceRequest.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IDeleteCustomerServiceRequest } from "../interfaces/IDeleteCustomerServiceRequest.ts";
 import { deleteCustomerService } from "./deleteCustomerService.ts";
 
 /**
  * `DELETE /organization/customer-services/{id}`: removes a customer service.
  */
 export async function deleteCustomerServiceHandler(
-  context: RequestContext,
-  input: DeleteCustomerServiceRequest,
+  context: IRequestContext,
+  input: IDeleteCustomerServiceRequest,
 ): Promise<IResult<IOperationResult, IRequestError>> {
   const done = await deleteCustomerService(context, {
     customerServiceId: input.path.id,

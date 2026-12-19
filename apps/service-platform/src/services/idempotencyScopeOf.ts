@@ -1,7 +1,7 @@
 import { readCookie } from "@fundusstack/server";
 import { browserCookieName } from "./browserCookieName.ts";
 import { hashToken } from "./hashToken.ts";
-import type { RequestContext } from "../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../interfaces/IRequestContext.ts";
 
 /**
  * Who an `Idempotency-Key` belongs to: the tenant (or the operator address) and
@@ -11,7 +11,7 @@ import type { RequestContext } from "../interfaces/RequestContext.ts";
  * interaction cookie, is so replayed only to the browser that sent the
  * request (ADR 0014 §6.3).
  */
-export function idempotencyScopeOf(context: RequestContext): string {
+export function idempotencyScopeOf(context: IRequestContext): string {
   const tenant = context.tenant?.id ?? "base";
   if (context.principal !== undefined) return `${tenant}:${context.principal.id}`;
   const browser = readCookie(context.request, browserCookieName);

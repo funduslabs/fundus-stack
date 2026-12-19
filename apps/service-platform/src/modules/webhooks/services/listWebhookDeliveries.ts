@@ -1,11 +1,11 @@
 import { type IResult, ok } from "@fundusstack/core";
 import { parseFilters, parseInclude, readListPage, type IRequestError } from "@fundusstack/server";
-import type { ListWebhookDeliveriesQuery } from "../interfaces/ListWebhookDeliveriesQuery.ts";
+import type { IListWebhookDeliveriesQuery } from "../interfaces/IListWebhookDeliveriesQuery.ts";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
-import type { DeliveryPage } from "../interfaces/DeliveryPage.ts";
+import type { IDeliveryPage } from "../interfaces/IDeliveryPage.ts";
 import { deliverySortValueOf } from "./deliverySortValueOf.ts";
 import { listWebhookDeliveryRows } from "../repositories/listWebhookDeliveryRows.ts";
 import { deliveryIncludes } from "./deliveryIncludes.ts";
@@ -24,9 +24,9 @@ import { includedSubscriptionsOf } from "./includedSubscriptionsOf.ts";
  * @returns The page and its included subscriptions, or why it was refused.
  */
 export async function listWebhookDeliveries(
-  context: RequestContext,
-  query: ListWebhookDeliveriesQuery,
-): Promise<IResult<DeliveryPage, IRequestError>> {
+  context: IRequestContext,
+  query: IListWebhookDeliveriesQuery,
+): Promise<IResult<IDeliveryPage, IRequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
   const include = parseInclude({ value: query.include, allowed: deliveryIncludes });

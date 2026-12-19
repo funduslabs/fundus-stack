@@ -1,9 +1,9 @@
 import { and, asc, desc, eq, gt, isNull, sql, type SQL } from "drizzle-orm";
 import { keysetCondition } from "../../../repositories/keysetCondition.ts";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { Session } from "../interfaces/Session.ts";
-import type { SessionSortField } from "../interfaces/SessionSortField.ts";
-import type { SubjectListQuery } from "../interfaces/SubjectListQuery.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { ISession } from "../interfaces/ISession.ts";
+import type { ISessionSortField } from "../interfaces/ISessionSortField.ts";
+import type { ISubjectListQuery } from "../interfaces/ISubjectListQuery.ts";
 import { identitySession } from "../tables/identitySession.ts";
 import { sessionSortColumns } from "./sessionSortColumns.ts";
 
@@ -12,10 +12,10 @@ import { sessionSortColumns } from "./sessionSortColumns.ts";
  * sort order, starting after the cursor (keyset pagination).
  */
 export async function listActiveSessionRows(
-  transaction: TenantTransaction,
-  input: SubjectListQuery,
-): Promise<Session[]> {
-  const columns = input.sort.map((field) => sessionSortColumns()[field.field as SessionSortField]);
+  transaction: ITenantTransaction,
+  input: ISubjectListQuery,
+): Promise<ISession[]> {
+  const columns = input.sort.map((field) => sessionSortColumns()[field.field as ISessionSortField]);
   const after =
     input.cursor === undefined
       ? undefined

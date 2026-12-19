@@ -1,6 +1,6 @@
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { NewWebhookDelivery } from "../interfaces/NewWebhookDelivery.ts";
-import type { WebhookDelivery } from "../interfaces/WebhookDelivery.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { INewWebhookDelivery } from "../interfaces/INewWebhookDelivery.ts";
+import type { IWebhookDelivery } from "../interfaces/IWebhookDelivery.ts";
 import { webhooksDelivery } from "../tables/webhooksDelivery.ts";
 
 /**
@@ -10,9 +10,9 @@ import { webhooksDelivery } from "../tables/webhooksDelivery.ts";
  * event again schedules nothing twice.
  */
 export async function insertWebhookDelivery(
-  transaction: TenantTransaction,
-  input: NewWebhookDelivery,
-): Promise<WebhookDelivery | undefined> {
+  transaction: ITenantTransaction,
+  input: INewWebhookDelivery,
+): Promise<IWebhookDelivery | undefined> {
   const [delivery] = await transaction.database
     .insert(webhooksDelivery)
     .values({

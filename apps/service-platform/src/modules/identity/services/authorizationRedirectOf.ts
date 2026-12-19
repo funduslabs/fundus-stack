@@ -1,4 +1,4 @@
-import type { RedirectInput } from "../interfaces/RedirectInput.ts";
+import type { IAuthorizationRedirectOfArgs } from "../interfaces/IAuthorizationRedirectOfArgs.ts";
 
 /**
  * The authorization response (RFC 6749 §4.1.2): the application's
@@ -9,7 +9,7 @@ import type { RedirectInput } from "../interfaces/RedirectInput.ts";
  * @param input - The `redirect_uri`, `state` and the parameters.
  * @returns The URL.
  */
-export function authorizationRedirectOf(issuer: string, input: RedirectInput): string {
+export function authorizationRedirectOf(issuer: string, input: IAuthorizationRedirectOfArgs): string {
   const url = new URL(input.redirectUri);
   for (const [name, value] of Object.entries(input.parameters)) url.searchParams.set(name, value);
   if (input.state !== undefined && input.state !== null) url.searchParams.set("state", input.state);

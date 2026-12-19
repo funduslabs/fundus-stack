@@ -7,8 +7,8 @@ import {
 } from "@fundusstack/server";
 import { toApplicationResource } from "./toApplicationResource.ts";
 import { readApplication } from "./readApplication.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { GetApplicationRequest } from "../interfaces/GetApplicationRequest.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IGetApplicationRequest } from "../interfaces/IGetApplicationRequest.ts";
 
 /**
  * `GET /organization/applications/{id}`: one application.
@@ -18,8 +18,8 @@ import type { GetApplicationRequest } from "../interfaces/GetApplicationRequest.
  * @returns The answer, or why the application cannot be read.
  */
 export async function getApplicationHandler(
-  context: RequestContext,
-  input: GetApplicationRequest,
+  context: IRequestContext,
+  input: IGetApplicationRequest,
 ): Promise<IResult<IOperationResult, IRequestError>> {
   const application = await readApplication(context, { applicationId: input.path.id });
   if (!application.isOk) return application;

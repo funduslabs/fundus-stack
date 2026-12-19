@@ -1,5 +1,5 @@
 import { sql, type SQL } from "drizzle-orm";
-import type { SessionSortField } from "../interfaces/SessionSortField.ts";
+import type { ISessionSortField } from "../interfaces/ISessionSortField.ts";
 import { identitySession } from "../tables/identitySession.ts";
 
 /**
@@ -8,7 +8,7 @@ import { identitySession } from "../tables/identitySession.ts";
  *
  * @returns The expressions by field.
  */
-export function sessionSortColumns(): Readonly<Record<SessionSortField, SQL>> {
+export function sessionSortColumns(): Readonly<Record<ISessionSortField, SQL>> {
   return {
     createdAt: sql`date_trunc('milliseconds', ${identitySession.createdAt})`,
     lastActiveAt: sql`date_trunc('milliseconds', ${identitySession.lastActiveAt})`,

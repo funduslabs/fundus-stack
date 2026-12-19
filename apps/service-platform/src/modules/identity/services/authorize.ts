@@ -3,11 +3,11 @@ import type { IRequestError } from "@fundusstack/server";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
 import { tenantIssuerOf } from "../../../services/tenantIssuerOf.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
-import type { AuthorizationRequest } from "../interfaces/AuthorizationRequest.ts";
-import type { AuthorizeOutcome } from "../interfaces/AuthorizeOutcome.ts";
-import type { GrantDraft } from "../interfaces/GrantDraft.ts";
+import type { IAuthorizationRequest } from "../interfaces/IAuthorizationRequest.ts";
+import type { IAuthorizeOutcome } from "../interfaces/IAuthorizeOutcome.ts";
+import type { IGrantDraft } from "../interfaces/IGrantDraft.ts";
 import { amrOf } from "./amrOf.ts";
 import { claimsOfScope } from "./claimsOfScope.ts";
 import { redirectUriMatches } from "./redirectUriMatches.ts";
@@ -24,7 +24,7 @@ import { productOfResource } from "./productOfResource.ts";
 import { readBrowserSession } from "./readBrowserSession.ts";
 import { screenUrlOf } from "./screenUrlOf.ts";
 import { signInScreenOf } from "./signInScreenOf.ts";
-import type { BrowserSession } from "../interfaces/BrowserSession.ts";
+import type { IBrowserSession } from "../interfaces/IBrowserSession.ts";
 import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 
 /**
@@ -42,8 +42,8 @@ import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
  * `400` page.
  */
 export async function authorize(
-  context: RequestContext,
-  request: AuthorizationRequest,
+  context: IRequestContext,
+  request: IAuthorizationRequest,
 ): Promise<IResult<string, IRequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
@@ -108,12 +108,12 @@ export async function authorize(
 
 /** The grant an authorization request asks for. */
 function draftOf(input: {
-  readonly request: AuthorizationRequest;
-  readonly session: BrowserSession;
+  readonly request: IAuthorizationRequest;
+  readonly session: IBrowserSession;
   readonly applicationId: string;
   readonly product: string | null;
   readonly claims: readonly string[];
-}): GrantDraft {
+}): IGrantDraft {
   const { request, session } = input;
   return {
     userId: session.principal.id,
@@ -136,13 +136,13 @@ function draftOf(input: {
  * for the consent screen; with `prompt=none` that is `consent_required`.
  */
 async function consentOutcomeOf(
-  context: RequestContext,
-  input: { readonly tenantId: string; readonly draft: GrantDraft; readonly request: AuthorizationRequest },
-): Promise<IResult<AuthorizeOutcome, IRequestError>> {
+  context: IRequestContext,
+  input: { readonly tenantId: string; readonly draft: IGrantDraft; readonly request: IAuthorizationRequest },
+): Promise<IResult<IAuthorizeOutcome, IRequestError>> {
   const { draft, request } = input;
   return runTenantTransaction(context, {
     tenantId: input.tenantId,
-    work: async (transaction): Promise<IResult<AuthorizeOutcome, IRequestError>> => {
+    work: async (transaction): Promise<IResult<IAuthorizeOutcome, IRequestError>> => {
       const consents = await listConsentRows(transaction, {
         userId: draft.userId,
         applicationId: draft.applicationId,

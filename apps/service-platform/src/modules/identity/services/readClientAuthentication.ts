@@ -1,9 +1,9 @@
 import { attemptSync, err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { decodeJwt } from "jose";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { ClientAuthenticationFields } from "../interfaces/ClientAuthenticationFields.ts";
-import type { PresentedClient } from "../interfaces/PresentedClient.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IClientAuthenticationFields } from "../interfaces/IClientAuthenticationFields.ts";
+import type { IPresentedClient } from "../interfaces/IPresentedClient.ts";
 import { invalidClientError } from "./invalidClientError.ts";
 
 /** `Authorization: Basic <base64>`. */
@@ -24,9 +24,9 @@ const JWT_BEARER = "urn:ietf:params:oauth:client-assertion-type:jwt-bearer";
  * Fails with `invalid_client` for two methods at once or a broken assertion.
  */
 export function readClientAuthentication(
-  context: RequestContext,
-  body: ClientAuthenticationFields,
-): IResult<PresentedClient | undefined, IRequestError> {
+  context: IRequestContext,
+  body: IClientAuthenticationFields,
+): IResult<IPresentedClient | undefined, IRequestError> {
   const header = context.request.headers.get("authorization")?.trim() ?? "";
   const basic = BASIC.exec(header)?.[1];
   const usesAssertion = body.client_assertion !== undefined || body.client_assertion_type !== undefined;
@@ -37,7 +37,7 @@ export function readClientAuthentication(
 }
 
 /** The client id and secret of HTTP Basic. */
-function readBasic(encoded: string): PresentedClient | undefined {
+function readBasic(encoded: string): IPresentedClient | undefined {
   const decoded = Buffer.from(encoded, "base64").toString("utf8");
   const separator = decoded.indexOf(":");
   if (separator < 0) return undefined;
@@ -49,7 +49,7 @@ function readBasic(encoded: string): PresentedClient | undefined {
 }
 
 /** The assertion and the client it names in `sub`, which `client_id` must repeat when sent. */
-function readAssertion(body: ClientAuthenticationFields): IResult<PresentedClient, IRequestError> {
+function readAssertion(body: IClientAuthenticationFields): IResult<IPresentedClient, IRequestError> {
   const assertion = body.client_assertion;
   if (body.client_assertion_type !== JWT_BEARER || assertion === undefined) return err(invalidClientError());
   const clientId = subjectOf(assertion);

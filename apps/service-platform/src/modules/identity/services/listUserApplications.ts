@@ -8,9 +8,9 @@ import {
   type IRequestError,
 } from "@fundusstack/server";
 import { readPermittedUser } from "../../../services/readPermittedUser.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { AuthorizedApplication } from "../interfaces/AuthorizedApplication.ts";
-import type { ListUserApplicationsInput } from "../interfaces/ListUserApplicationsInput.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IAuthorizedApplication } from "../interfaces/IAuthorizedApplication.ts";
+import type { IListUserApplicationsArgs } from "../interfaces/IListUserApplicationsArgs.ts";
 import { authorizedApplicationSortValueOf } from "./authorizedApplicationSortValueOf.ts";
 import { readAuthorizedApplications } from "./readAuthorizedApplications.ts";
 
@@ -26,9 +26,9 @@ import { readAuthorizedApplications } from "./readAuthorizedApplications.ts";
  * @returns The page, or why it cannot be listed.
  */
 export async function listUserApplications(
-  context: RequestContext,
-  input: ListUserApplicationsInput,
-): Promise<IResult<IListPage<AuthorizedApplication>, IRequestError>> {
+  context: IRequestContext,
+  input: IListUserApplicationsArgs,
+): Promise<IResult<IListPage<IAuthorizedApplication>, IRequestError>> {
   const include = parseInclude({ value: input.query.include, allowed: ["application", "products"] });
   if (!include.isOk) return include;
   const user = await readPermittedUser(context, { userId: input.userId, permission: "view_credentials" });

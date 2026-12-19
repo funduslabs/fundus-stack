@@ -1,14 +1,14 @@
 import { and, eq } from "drizzle-orm";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { MarkInvitationAcceptedInput } from "../interfaces/MarkInvitationAcceptedInput.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { IMarkInvitationAcceptedArgs } from "../interfaces/IMarkInvitationAcceptedArgs.ts";
 import { directoryInvitation } from "../../../tables/directoryInvitation.ts";
 
 /**
  * Marks an invitation accepted by the user it created.
  */
 export async function markInvitationAccepted(
-  transaction: TenantTransaction,
-  input: MarkInvitationAcceptedInput,
+  transaction: ITenantTransaction,
+  input: IMarkInvitationAcceptedArgs,
 ): Promise<void> {
   await transaction.database
     .update(directoryInvitation)

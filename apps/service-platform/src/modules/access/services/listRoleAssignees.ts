@@ -3,10 +3,10 @@ import type { IListPage, IRequestError } from "@fundusstack/server";
 import { notFoundError } from "../../../errors/notFoundError.ts";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
-import type { Assignment } from "../../../interfaces/Assignment.ts";
-import type { ListAssigneesInput } from "../interfaces/ListAssigneesInput.ts";
+import type { IAssignment } from "../../../interfaces/IAssignment.ts";
+import type { IListAssignees } from "../interfaces/IListAssignees.ts";
 import { findRoleRows } from "../../../repositories/findRoleRows.ts";
 import { readAssigneePage } from "./readAssigneePage.ts";
 
@@ -20,16 +20,16 @@ import { readAssigneePage } from "./readAssigneePage.ts";
  * @returns The page of assignments, or why it cannot be read.
  */
 export async function listRoleAssignees(
-  context: RequestContext,
-  input: ListAssigneesInput,
-): Promise<IResult<IListPage<Assignment>, IRequestError>> {
+  context: IRequestContext,
+  input: IListAssignees,
+): Promise<IResult<IListPage<IAssignment>, IRequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
   const permitted = await assertTenantPermission(context, { permission: "platform.view_access" });
   if (!permitted.isOk) return permitted;
   return runTenantTransaction(context, {
     tenantId: tenant.value.id,
-    work: async (transaction): Promise<IResult<IListPage<Assignment>, IRequestError>> => {
+    work: async (transaction): Promise<IResult<IListPage<IAssignment>, IRequestError>> => {
       const [role] = await findRoleRows(transaction, { roleIds: [input.targetId] });
       if (role === undefined) return err(notFoundError("The role"));
       return readAssigneePage(context, { transaction, kind: "role", targetId: role.id, query: input.query });

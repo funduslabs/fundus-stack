@@ -1,7 +1,7 @@
 import { formatTraceparent } from "@fundusstack/server";
 import { sql } from "drizzle-orm";
-import type { DatabaseContext } from "../interfaces/DatabaseContext.ts";
-import type { TenantTransactionInput } from "../interfaces/TenantTransactionInput.ts";
+import type { IDatabaseContext } from "../interfaces/IDatabaseContext.ts";
+import type { IWithTenantTransactionArgs } from "../interfaces/IWithTenantTransactionArgs.ts";
 import { tenantIdSetting } from "../constants/tenantIdSetting.ts";
 import { useDatabase } from "../clients/useDatabase.ts";
 import { useExchangeRefusals } from "../clients/useExchangeRefusals.ts";
@@ -16,8 +16,8 @@ import { usePlatformOutbox } from "../clients/usePlatformOutbox.ts";
  * record in it the credentials they revoke, which the gateway forgets.
  */
 export function withTenantTransaction<TResult>(
-  context: DatabaseContext,
-  input: TenantTransactionInput<TResult>,
+  context: IDatabaseContext,
+  input: IWithTenantTransactionArgs<TResult>,
 ): Promise<TResult> {
   return useDatabase().transaction(async (database) => {
     await database.execute(sql`select set_config(${tenantIdSetting}, ${input.tenantId}, true)`);

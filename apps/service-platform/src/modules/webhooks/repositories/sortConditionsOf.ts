@@ -1,7 +1,7 @@
 import type { IListRowsRequest } from "@fundusstack/server";
 import { asc, desc, sql, type SQL } from "drizzle-orm";
 import { keysetCondition } from "../../../repositories/keysetCondition.ts";
-import type { SortConditions } from "../interfaces/SortConditions.ts";
+import type { ISortConditions } from "../interfaces/ISortConditions.ts";
 
 /**
  * The keyset condition (rows after the cursor) and the `ORDER BY` of a
@@ -11,7 +11,7 @@ import type { SortConditions } from "../interfaces/SortConditions.ts";
 export function sortConditionsOf(
   request: IListRowsRequest,
   columns: Readonly<Record<string, SQL>>,
-): SortConditions {
+): ISortConditions {
   const expressions = request.sort.map((field) => columns[field.field] as SQL);
   const after =
     request.cursor === undefined

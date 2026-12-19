@@ -1,16 +1,16 @@
 import { and, eq } from "drizzle-orm";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { CustomerService } from "../../../interfaces/CustomerService.ts";
-import type { CustomerServiceIdInput } from "../interfaces/CustomerServiceIdInput.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { ICustomerService } from "../../../interfaces/ICustomerService.ts";
+import type { ICustomerServiceId } from "../interfaces/ICustomerServiceId.ts";
 import { registryCustomerService } from "../../../tables/registryCustomerService.ts";
 
 /**
  * Finds a customer service of the transaction's tenant.
  */
 export async function findCustomerService(
-  transaction: TenantTransaction,
-  input: CustomerServiceIdInput,
-): Promise<CustomerService | undefined> {
+  transaction: ITenantTransaction,
+  input: ICustomerServiceId,
+): Promise<ICustomerService | undefined> {
   const [customerService] = await transaction.database
     .select()
     .from(registryCustomerService)

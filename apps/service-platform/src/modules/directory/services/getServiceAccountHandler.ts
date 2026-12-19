@@ -10,16 +10,16 @@ import { readServiceAccount } from "./readServiceAccount.ts";
 import { requestedIncludes } from "./requestedIncludes.ts";
 import { serviceAccountIncludesOf } from "./serviceAccountIncludesOf.ts";
 import { singleServiceAccountIncludes } from "./singleServiceAccountIncludes.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { GetServiceAccountRequest } from "../interfaces/GetServiceAccountRequest.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IGetServiceAccountRequest } from "../interfaces/IGetServiceAccountRequest.ts";
 
 /**
  * `GET /organization/service-accounts/{id}`: one service account, with its
  * owner, teams, roles, permissions and effective permissions as `include` asks.
  */
 export async function getServiceAccountHandler(
-  context: RequestContext,
-  input: GetServiceAccountRequest,
+  context: IRequestContext,
+  input: IGetServiceAccountRequest,
 ): Promise<IResult<IOperationResult, IRequestError>> {
   const serviceAccount = await readServiceAccount(context, { serviceAccountId: input.path.id });
   if (!serviceAccount.isOk) return serviceAccount;

@@ -6,8 +6,8 @@ import {
   type IOperationResult,
   type IRequestError,
 } from "@fundusstack/server";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { ListModulesRequest } from "../interfaces/ListModulesRequest.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IListModulesRequest } from "../interfaces/IListModulesRequest.ts";
 import { toModuleResource } from "./toModuleResource.ts";
 import { listModules } from "./listModules.ts";
 
@@ -16,8 +16,8 @@ import { listModules } from "./listModules.ts";
  * interface in the order the host loads them.
  */
 export async function listModulesHandler(
-  context: RequestContext,
-  input: ListModulesRequest,
+  context: IRequestContext,
+  input: IListModulesRequest,
 ): Promise<IResult<IOperationResult, IRequestError>> {
   const listed = await listModules(context, input.query);
   if (!listed.isOk) return listed;

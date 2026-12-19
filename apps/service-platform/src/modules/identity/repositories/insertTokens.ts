@@ -1,9 +1,9 @@
 import { createUuidV7 } from "@fundusstack/core";
 import { createOpaqueToken } from "../../../services/createOpaqueToken.ts";
 import { hashToken } from "../../../services/hashToken.ts";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { IssuedTokens } from "../interfaces/IssuedTokens.ts";
-import type { IssueTokensInput } from "../interfaces/IssueTokensInput.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { IIssuedTokens } from "../interfaces/IIssuedTokens.ts";
+import type { IInsertTokensArgs } from "../interfaces/IInsertTokensArgs.ts";
 import { oauthToken } from "../tables/oauthToken.ts";
 
 /**
@@ -11,9 +11,9 @@ import { oauthToken } from "../tables/oauthToken.ts";
  * grant; only their hashes are stored.
  */
 export async function insertTokens(
-  transaction: TenantTransaction,
-  input: IssueTokensInput,
-): Promise<IssuedTokens> {
+  transaction: ITenantTransaction,
+  input: IInsertTokensArgs,
+): Promise<IIssuedTokens> {
   const accessToken = `foat_${createOpaqueToken()}`;
   const refreshToken = `fort_${createOpaqueToken()}`;
   await transaction.database.insert(oauthToken).values([

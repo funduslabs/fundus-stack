@@ -1,12 +1,12 @@
 import { createUuidV7, err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
 import { principalActorOf } from "../../../services/principalActorOf.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
-import type { GatewayRoute } from "../../../interfaces/GatewayRoute.ts";
-import type { CreateGatewayRouteInput } from "../interfaces/CreateGatewayRouteInput.ts";
+import type { IGatewayRoute } from "../../../interfaces/IGatewayRoute.ts";
+import type { ICreateGatewayRouteArgs } from "../interfaces/ICreateGatewayRouteArgs.ts";
 import { insertGatewayRoute } from "../repositories/insertGatewayRoute.ts";
 import { assertCustomerServiceTarget } from "./assertCustomerServiceTarget.ts";
 import { gatewayRouteTargetTakenError } from "./gatewayRouteTargetTakenError.ts";
@@ -25,9 +25,9 @@ import { routingServiceOf } from "./routingServiceOf.ts";
  * @returns The route as stored, or why it was refused.
  */
 export async function createGatewayRoute(
-  context: RequestContext,
-  input: CreateGatewayRouteInput,
-): Promise<IResult<GatewayRoute, IRequestError>> {
+  context: IRequestContext,
+  input: ICreateGatewayRouteArgs,
+): Promise<IResult<IGatewayRoute, IRequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
   const service = routingServiceOf(context);

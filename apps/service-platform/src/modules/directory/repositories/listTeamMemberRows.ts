@@ -1,8 +1,8 @@
 import { and, asc, desc, eq, sql, type SQL } from "drizzle-orm";
 import { keysetCondition } from "../../../repositories/keysetCondition.ts";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { TeamMember } from "../interfaces/TeamMember.ts";
-import type { TeamMemberListQuery } from "../interfaces/TeamMemberListQuery.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { ITeamMember } from "../interfaces/ITeamMember.ts";
+import type { ITeamMemberListQuery } from "../interfaces/ITeamMemberListQuery.ts";
 import { directoryTeamMember } from "../tables/directoryTeamMember.ts";
 
 /** The order of members: by kind and id, written `user:<id>`, the cursor value. */
@@ -15,9 +15,9 @@ function memberKey(): SQL {
  * after the cursor (keyset pagination).
  */
 export async function listTeamMemberRows(
-  transaction: TenantTransaction,
-  input: TeamMemberListQuery,
-): Promise<TeamMember[]> {
+  transaction: ITenantTransaction,
+  input: ITeamMemberListQuery,
+): Promise<ITeamMember[]> {
   const after =
     input.cursor === undefined
       ? undefined

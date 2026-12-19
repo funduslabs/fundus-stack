@@ -10,8 +10,8 @@ import { toMfaFactorResource } from "./toMfaFactorResource.ts";
 import { listUserMfaFactors } from "./listUserMfaFactors.ts";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
 import { readExistingUser } from "../../../services/readExistingUser.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { ListUserMfaFactorsRequest } from "../interfaces/ListUserMfaFactorsRequest.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IListUserMfaFactorsRequest } from "../interfaces/IListUserMfaFactorsRequest.ts";
 
 /**
  * `GET /organization/users/{userId}/mfa-factors`: a page of the user's authenticator
@@ -22,8 +22,8 @@ import type { ListUserMfaFactorsRequest } from "../interfaces/ListUserMfaFactors
  * @returns The answer, or why the page cannot be read.
  */
 export async function listUserMfaFactorsHandler(
-  context: RequestContext,
-  input: ListUserMfaFactorsRequest,
+  context: IRequestContext,
+  input: IListUserMfaFactorsRequest,
 ): Promise<IResult<IOperationResult, IRequestError>> {
   const permitted = await assertTenantPermission(context, { permission: "platform.manage_users" });
   if (!permitted.isOk) return permitted;

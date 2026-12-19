@@ -1,10 +1,10 @@
 import { type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { ServiceAccount } from "../../../interfaces/ServiceAccount.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IServiceAccount } from "../../../interfaces/IServiceAccount.ts";
 import { subjectOf } from "../../../services/subjectOf.ts";
-import type { CollectedIncludes } from "../interfaces/CollectedIncludes.ts";
-import type { CollectIncludesInput } from "../interfaces/CollectIncludesInput.ts";
+import type { ICollectedIncludes } from "../interfaces/ICollectedIncludes.ts";
+import type { ICollectIncludes } from "../interfaces/ICollectIncludes.ts";
 import { findTeamIdsOfMembers } from "../repositories/findTeamIdsOfMembers.ts";
 import { accessLinkageOf } from "./accessLinkageOf.ts";
 import { includedResourcesOf } from "./includedResourcesOf.ts";
@@ -21,9 +21,9 @@ import { includedResourcesOf } from "./includedResourcesOf.ts";
  * @returns The linkage, the included resources and the permissions named, or why they cannot be read.
  */
 export async function collectServiceAccountIncludes(
-  context: RequestContext,
-  input: CollectIncludesInput<ServiceAccount>,
-): Promise<IResult<CollectedIncludes, IRequestError>> {
+  context: IRequestContext,
+  input: ICollectIncludes<IServiceAccount>,
+): Promise<IResult<ICollectedIncludes, IRequestError>> {
   const { transaction, resources, visibility } = input;
   const { wanted } = visibility;
   const caller = subjectOf(context);

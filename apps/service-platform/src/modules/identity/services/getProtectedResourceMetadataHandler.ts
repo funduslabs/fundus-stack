@@ -1,8 +1,8 @@
 import { type IResult, ok } from "@fundusstack/core";
 import type { IOperationResult, IRequestError } from "@fundusstack/server";
 import { protectedResourceMetadataOf } from "./protectedResourceMetadataOf.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { GetProtectedResourceMetadataRequest } from "../interfaces/GetProtectedResourceMetadataRequest.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IGetProtectedResourceMetadataRequest } from "../interfaces/IGetProtectedResourceMetadataRequest.ts";
 import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 
 /**
@@ -14,8 +14,8 @@ import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
  * @returns The answer, or `404`.
  */
 export async function getProtectedResourceMetadataHandler(
-  context: RequestContext,
-  input: GetProtectedResourceMetadataRequest,
+  context: IRequestContext,
+  input: IGetProtectedResourceMetadataRequest,
 ): Promise<IResult<IOperationResult, IRequestError>> {
   const metadata = protectedResourceMetadataOf(context, { path: `/${input.path.resourcePath}` });
   if (!metadata.isOk) return metadata;

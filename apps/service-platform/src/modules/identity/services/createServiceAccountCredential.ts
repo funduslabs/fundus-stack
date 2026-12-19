@@ -4,14 +4,14 @@ import { notFoundError } from "../../../errors/notFoundError.ts";
 import { createOpaqueToken } from "../../../services/createOpaqueToken.ts";
 import { hashToken } from "../../../services/hashToken.ts";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
 import { principalActorOf } from "../../../services/principalActorOf.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import { loadManageableServiceAccount } from "../../../services/loadManageableServiceAccount.ts";
-import type { CreatedCredential } from "../interfaces/CreatedCredential.ts";
-import type { CreateCredentialInput } from "../interfaces/CreateCredentialInput.ts";
+import type { ICreatedCredential } from "../interfaces/ICreatedCredential.ts";
+import type { ICreateServiceAccountCredentialArgs } from "../interfaces/ICreateServiceAccountCredentialArgs.ts";
 import { findOpenCredentials } from "../repositories/findOpenCredentials.ts";
 import { insertCredential } from "../repositories/insertCredential.ts";
 
@@ -35,9 +35,9 @@ const SECRET_PREFIX = "fcs_";
  * @returns The credential with its secret, or why it was not created.
  */
 export async function createServiceAccountCredential(
-  context: RequestContext,
-  input: CreateCredentialInput,
-): Promise<IResult<CreatedCredential, IRequestError>> {
+  context: IRequestContext,
+  input: ICreateServiceAccountCredentialArgs,
+): Promise<IResult<ICreatedCredential, IRequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
   const { serviceAccountId } = input;
@@ -69,10 +69,10 @@ export async function createServiceAccountCredential(
  * @returns The credential with its secret, or the refusal.
  */
 async function insertNewCredential(
-  context: RequestContext,
-  transaction: TenantTransaction,
-  input: CreateCredentialInput,
-): Promise<IResult<CreatedCredential, IRequestError>> {
+  context: IRequestContext,
+  transaction: ITenantTransaction,
+  input: ICreateServiceAccountCredentialArgs,
+): Promise<IResult<ICreatedCredential, IRequestError>> {
   const { serviceAccountId } = input;
   const secret = input.kind === "secret" ? `${SECRET_PREFIX}${createOpaqueToken()}` : undefined;
   const credential = await insertCredential(transaction, {

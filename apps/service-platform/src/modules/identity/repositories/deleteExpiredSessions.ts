@@ -1,6 +1,6 @@
 import { lt } from "drizzle-orm";
-import type { PlatformTransaction } from "../../../interfaces/PlatformTransaction.ts";
-import type { DeleteExpiredInput } from "../interfaces/DeleteExpiredInput.ts";
+import type { IPlatformTransaction } from "../../../interfaces/IPlatformTransaction.ts";
+import type { IDeleteExpired } from "../interfaces/IDeleteExpired.ts";
 import { identitySession } from "../tables/identitySession.ts";
 
 /**
@@ -8,8 +8,8 @@ import { identitySession } from "../tables/identitySession.ts";
  * in a transaction of the session purge worker.
  */
 export async function deleteExpiredSessions(
-  database: PlatformTransaction,
-  input: DeleteExpiredInput,
+  database: IPlatformTransaction,
+  input: IDeleteExpired,
 ): Promise<void> {
   await database.delete(identitySession).where(lt(identitySession.expiresAt, input.expiredBefore));
 }

@@ -1,9 +1,9 @@
 import { type IResult, ok } from "@fundusstack/core";
 import { parseFieldsets, type IOperationResult, type IRequestError } from "@fundusstack/server";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { readTenantProduct } from "./readTenantProduct.ts";
 import { toTenantProductResult } from "./toTenantProductResult.ts";
-import type { GetTenantProductRequest } from "../interfaces/GetTenantProductRequest.ts";
+import type { IGetTenantProductRequest } from "../interfaces/IGetTenantProductRequest.ts";
 import { countActiveUsersOf } from "./countActiveUsersOf.ts";
 
 /**
@@ -12,8 +12,8 @@ import { countActiveUsersOf } from "./countActiveUsersOf.ts";
  * `404`; the route has checked the tenant before.
  */
 export async function getTenantProductHandler(
-  context: RequestContext,
-  input: GetTenantProductRequest,
+  context: IRequestContext,
+  input: IGetTenantProductRequest,
 ): Promise<IResult<IOperationResult, IRequestError>> {
   const { tenantId, id } = input.path;
   const view = await readTenantProduct(context, {

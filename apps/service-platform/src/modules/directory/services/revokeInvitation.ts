@@ -3,12 +3,12 @@ import { checkDocumentId, checkIfMatch, computeEtag, type IRequestError } from "
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
 import { notFoundError } from "../../../errors/notFoundError.ts";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
 import { principalActorOf } from "../../../services/principalActorOf.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
-import type { Invitation } from "../../../interfaces/Invitation.ts";
-import type { UpdateInvitationInput } from "../interfaces/UpdateInvitationInput.ts";
+import type { IInvitation } from "../../../interfaces/IInvitation.ts";
+import type { IRevokeInvitationArgs } from "../interfaces/IRevokeInvitationArgs.ts";
 import { toInvitationResource } from "./toInvitationResource.ts";
 import { lockInvitation } from "../repositories/lockInvitation.ts";
 import { updateInvitationRow } from "../repositories/updateInvitationRow.ts";
@@ -25,9 +25,9 @@ import { invitationNotPendingError } from "./invitationNotPendingError.ts";
  * @returns The invitation as stored, or why it was not revoked.
  */
 export async function revokeInvitation(
-  context: RequestContext,
-  input: UpdateInvitationInput,
-): Promise<IResult<Invitation, IRequestError>> {
+  context: IRequestContext,
+  input: IRevokeInvitationArgs,
+): Promise<IResult<IInvitation, IRequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
   const document = checkDocumentId({ documentId: input.document.data.id, resourceId: input.invitationId });

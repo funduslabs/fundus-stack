@@ -1,4 +1,4 @@
-import type { WorkContext } from "../interfaces/WorkContext.ts";
+import type { IWorkContext } from "../interfaces/IWorkContext.ts";
 import { applyQueuedRelationships } from "../repositories/applyQueuedRelationships.ts";
 import { countOpenRelationships } from "../repositories/countOpenRelationships.ts";
 import { withTenantTransaction } from "../repositories/withTenantTransaction.ts";
@@ -11,7 +11,7 @@ import { withTenantTransaction } from "../repositories/withTenantTransaction.ts"
  * long as the queue gets shorter. `false` once a wait ends without progress:
  * SpiceDB fails, or a change waits in backoff.
  */
-export async function awaitQueuedRelationships(context: WorkContext, tenantId: string): Promise<boolean> {
+export async function awaitQueuedRelationships(context: IWorkContext, tenantId: string): Promise<boolean> {
   let open = Number.POSITIVE_INFINITY;
   for (;;) {
     if ((await applyQueuedRelationships(context, { tenantId })).isApplied) return true;

@@ -1,12 +1,12 @@
 import { eq } from "drizzle-orm";
-import type { ProductManifest } from "../../../interfaces/ProductManifest.ts";
+import type { IProductManifest } from "../../../interfaces/IProductManifest.ts";
 import { registryProduct } from "../tables/registryProduct.ts";
 import { useDatabase } from "../../../clients/useDatabase.ts";
 
 /** The last manifest of a product that fitted, or `undefined`. */
 export async function findStoredManifest(input: {
   readonly product: string;
-}): Promise<ProductManifest | undefined> {
+}): Promise<IProductManifest | undefined> {
   const [row] = await useDatabase()
     .select({ manifest: registryProduct.manifest })
     .from(registryProduct)

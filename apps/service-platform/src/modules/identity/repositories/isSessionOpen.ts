@@ -1,6 +1,6 @@
 import { and, eq, gt, isNull } from "drizzle-orm";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { OpenSessionInput } from "../interfaces/OpenSessionInput.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { IIsSessionOpenArgs } from "../interfaces/IIsSessionOpenArgs.ts";
 import { identitySession } from "../tables/identitySession.ts";
 
 /**
@@ -8,8 +8,8 @@ import { identitySession } from "../tables/identitySession.ts";
  * signed out, revoked nor expired at the given time.
  */
 export async function isSessionOpen(
-  transaction: TenantTransaction,
-  input: OpenSessionInput,
+  transaction: ITenantTransaction,
+  input: IIsSessionOpenArgs,
 ): Promise<boolean> {
   const [session] = await transaction.database
     .select({ id: identitySession.id })

@@ -6,8 +6,8 @@ import {
   type IRequestError,
 } from "@fundusstack/server";
 import { type IResult, ok } from "@fundusstack/core";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { ListSubjectResourcesRequest } from "../interfaces/ListSubjectResourcesRequest.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IListSubjectResourcesRequest } from "../interfaces/IListSubjectResourcesRequest.ts";
 import { listSubjectResourceIds } from "./listSubjectResourceIds.ts";
 
 /**
@@ -16,8 +16,8 @@ import { listSubjectResourceIds } from "./listSubjectResourceIds.ts";
  * their id is its object id (policy 08 § 8.7 (1)).
  */
 export async function listSubjectResourcesHandler(
-  context: RequestContext,
-  input: ListSubjectResourcesRequest,
+  context: IRequestContext,
+  input: IListSubjectResourcesRequest,
 ): Promise<IResult<IOperationResult, IRequestError>> {
   const consistency = input.headers["fundus-consistency"];
   const listed = await listSubjectResourceIds(context, {

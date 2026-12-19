@@ -1,6 +1,6 @@
 import { and, eq, sql } from "drizzle-orm";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { SubscriptionIdInput } from "../interfaces/SubscriptionIdInput.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { ISubscriptionId } from "../interfaces/ISubscriptionId.ts";
 import { webhooksSubscription } from "../tables/webhooksSubscription.ts";
 
 /**
@@ -8,8 +8,8 @@ import { webhooksSubscription } from "../tables/webhooksSubscription.ts";
  * the new count. `updated_at` stays: the count is no visible attribute.
  */
 export async function countSubscriptionFailure(
-  transaction: TenantTransaction,
-  input: SubscriptionIdInput,
+  transaction: ITenantTransaction,
+  input: ISubscriptionId,
 ): Promise<number> {
   const [row] = await transaction.database
     .update(webhooksSubscription)

@@ -1,8 +1,8 @@
 import { type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
-import type { UserTokenResponse } from "../interfaces/UserTokenResponse.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { TokenResponseInput } from "../interfaces/TokenResponseInput.ts";
+import type { IUserTokenResponse } from "../interfaces/IUserTokenResponse.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { ITokenResponseOfArgs } from "../interfaces/ITokenResponseOfArgs.ts";
 import { signIdToken } from "./signIdToken.ts";
 import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 
@@ -15,11 +15,11 @@ import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
  * @returns The response, or why the ID token could not be signed.
  */
 export async function tokenResponseOf(
-  context: RequestContext,
-  input: TokenResponseInput,
-): Promise<IResult<UserTokenResponse, IRequestError>> {
+  context: IRequestContext,
+  input: ITokenResponseOfArgs,
+): Promise<IResult<IUserTokenResponse, IRequestError>> {
   const { grant, tokens } = input;
-  const response: UserTokenResponse = {
+  const response: IUserTokenResponse = {
     access_token: tokens.accessToken,
     token_type: "Bearer",
     expires_in: Math.floor(usePlatformConfig().durations.accessToken / 1000),

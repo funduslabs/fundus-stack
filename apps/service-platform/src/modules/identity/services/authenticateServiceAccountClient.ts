@@ -3,13 +3,13 @@ import type { IRequestError } from "@fundusstack/server";
 import { createClientKeysResolver } from "../../../services/createClientKeysResolver.ts";
 import { hashToken } from "../../../services/hashToken.ts";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import { tenantIssuerOf } from "../../../services/tenantIssuerOf.ts";
 import { serviceAccountStatusOf } from "../../../services/serviceAccountStatusOf.ts";
-import type { PresentedClient } from "../interfaces/PresentedClient.ts";
-import type { ServiceAccountClientInput } from "../interfaces/ServiceAccountClientInput.ts";
-import type { ServiceAccountCredential } from "../interfaces/ServiceAccountCredential.ts";
+import type { IPresentedClient } from "../interfaces/IPresentedClient.ts";
+import type { IAuthenticateServiceAccountClientArgs } from "../interfaces/IAuthenticateServiceAccountClientArgs.ts";
+import type { IServiceAccountCredential } from "../interfaces/IServiceAccountCredential.ts";
 import { findOpenCredentials } from "../repositories/findOpenCredentials.ts";
 import { invalidClientError } from "./invalidClientError.ts";
 import { readClientAuthentication } from "./readClientAuthentication.ts";
@@ -17,10 +17,10 @@ import { secretMatches } from "./secretMatches.ts";
 import { verifyClientAssertion } from "./verifyClientAssertion.ts";
 
 /** What `matchingCredentialOf` compares. */
-interface CredentialMatchInput {
-  readonly presented: PresentedClient;
-  readonly account: ServiceAccountClientInput["account"];
-  readonly credentials: readonly ServiceAccountCredential[];
+interface IMatchingCredentialOfArgs {
+  readonly presented: IPresentedClient;
+  readonly account: IAuthenticateServiceAccountClientArgs["account"];
+  readonly credentials: readonly IServiceAccountCredential[];
 }
 
 /**
@@ -36,9 +36,9 @@ interface CredentialMatchInput {
  * @returns The credential that authenticated, or `invalid_client`.
  */
 export async function authenticateServiceAccountClient(
-  context: RequestContext,
-  input: ServiceAccountClientInput,
-): Promise<IResult<ServiceAccountCredential, IRequestError>> {
+  context: IRequestContext,
+  input: IAuthenticateServiceAccountClientArgs,
+): Promise<IResult<IServiceAccountCredential, IRequestError>> {
   const { account } = input;
   const presented = readClientAuthentication(context, input.body);
   if (!presented.isOk) return presented;
@@ -58,9 +58,9 @@ export async function authenticateServiceAccountClient(
 
 /** The credential the presented secret or assertion belongs to. */
 async function matchingCredentialOf(
-  context: RequestContext,
-  input: CredentialMatchInput,
-): Promise<ServiceAccountCredential | undefined> {
+  context: IRequestContext,
+  input: IMatchingCredentialOfArgs,
+): Promise<IServiceAccountCredential | undefined> {
   const { presented, credentials } = input;
   if (presented.method === "client_secret_basic") {
     const hash = hashToken(presented.secret);
@@ -85,8 +85,11 @@ async function matchingCredentialOf(
  * as another key, so the next one is tried.
  */
 async function signedWith(
-  context: RequestContext,
-  input: CredentialMatchInput & { readonly assertion: string; readonly credential: ServiceAccountCredential },
+  context: IRequestContext,
+  input: IMatchingCredentialOfArgs & {
+    readonly assertion: string;
+    readonly credential: IServiceAccountCredential;
+  },
 ): Promise<boolean> {
   const { credential } = input;
   const tenant = context.tenant;

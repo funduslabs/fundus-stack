@@ -1,12 +1,12 @@
 import type { IRelationshipUpdate } from "@fundusstack/authz";
-import type { ServiceAccount } from "../../../interfaces/ServiceAccount.ts";
+import type { IServiceAccount } from "../../../interfaces/IServiceAccount.ts";
 
 /**
  * The change of a service account's tenant membership for its stored
  * status: an active account is a member (every permission needs it), a
  * suspended one is not. Its roles and permissions stay for a reactivation.
  */
-export function toServiceAccountMembershipUpdate(serviceAccount: ServiceAccount): IRelationshipUpdate {
+export function toServiceAccountMembershipUpdate(serviceAccount: IServiceAccount): IRelationshipUpdate {
   return {
     operation: serviceAccount.status === "active" ? "touch" : "delete",
     relationship: {

@@ -2,9 +2,9 @@ import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { notFoundError } from "../../../errors/notFoundError.ts";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
-import type { GatewayRoute } from "../../../interfaces/GatewayRoute.ts";
+import type { IGatewayRoute } from "../../../interfaces/IGatewayRoute.ts";
 import { findGatewayRoute } from "../repositories/findGatewayRoute.ts";
 import { routingServiceOf } from "./routingServiceOf.ts";
 
@@ -18,9 +18,9 @@ import { routingServiceOf } from "./routingServiceOf.ts";
  * @returns The route, or why it is not answered.
  */
 export async function readGatewayRoute(
-  context: RequestContext,
+  context: IRequestContext,
   input: { readonly gatewayRouteId: string },
-): Promise<IResult<GatewayRoute, IRequestError>> {
+): Promise<IResult<IGatewayRoute, IRequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
   const service = routingServiceOf(context);

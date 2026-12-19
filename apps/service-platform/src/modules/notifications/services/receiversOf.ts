@@ -2,7 +2,7 @@ import { isSpiceDbInvalidArgument, lookupSubjects } from "@fundusstack/authz";
 import { err, type IEventAudience, type IEventEnvelope, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
-import type { WorkContext } from "../../../interfaces/WorkContext.ts";
+import type { IWorkContext } from "../../../interfaces/IWorkContext.ts";
 import { listActiveUserIds } from "../../../repositories/listActiveUserIds.ts";
 import { listEveryActiveUserId } from "../../../repositories/listEveryActiveUserId.ts";
 import { spiceDbFailure } from "../../../services/spiceDbFailure.ts";
@@ -15,7 +15,7 @@ import { useSpiceDb } from "../../../clients/useSpiceDb.ts";
  * of its subteams, a `permission` entry whoever SpiceDB grants it.
  */
 export async function receiversOf(
-  context: WorkContext,
+  context: IWorkContext,
   event: IEventEnvelope,
 ): Promise<IResult<string[], IRequestError>> {
   const audience = event.audience ?? [];

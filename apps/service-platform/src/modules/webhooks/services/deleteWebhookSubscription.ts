@@ -1,12 +1,12 @@
 import { type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
 import { principalActorOf } from "../../../services/principalActorOf.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
-import type { DeleteWebhookSubscriptionInput } from "../interfaces/DeleteWebhookSubscriptionInput.ts";
+import type { IDeleteWebhookSubscriptionArgs } from "../interfaces/IDeleteWebhookSubscriptionArgs.ts";
 import { deleteWebhookSubscriptionRow } from "../repositories/deleteWebhookSubscriptionRow.ts";
 import { lockCurrentSubscription } from "./lockCurrentSubscription.ts";
 
@@ -20,8 +20,8 @@ import { lockCurrentSubscription } from "./lockCurrentSubscription.ts";
  * @returns Nothing, or why the deletion was refused.
  */
 export async function deleteWebhookSubscription(
-  context: RequestContext,
-  input: DeleteWebhookSubscriptionInput,
+  context: IRequestContext,
+  input: IDeleteWebhookSubscriptionArgs,
 ): Promise<IResult<void, IRequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;

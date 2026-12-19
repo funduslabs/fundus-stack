@@ -1,7 +1,7 @@
 import { type IResult, ok } from "@fundusstack/core";
 import { createResourceResult, type IOperationResult, type IRequestError } from "@fundusstack/server";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { CreateCustomerModuleRequest } from "../interfaces/CreateCustomerModuleRequest.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { ICreateCustomerModuleRequest } from "../interfaces/ICreateCustomerModuleRequest.ts";
 import { toCustomerModuleResource } from "./toCustomerModuleResource.ts";
 import { createCustomerModule } from "./createCustomerModule.ts";
 
@@ -9,8 +9,8 @@ import { createCustomerModule } from "./createCustomerModule.ts";
  * `POST /organization/customer-modules`: registers a customer module.
  */
 export async function createCustomerModuleHandler(
-  context: RequestContext,
-  input: CreateCustomerModuleRequest,
+  context: IRequestContext,
+  input: ICreateCustomerModuleRequest,
 ): Promise<IResult<IOperationResult, IRequestError>> {
   const created = await createCustomerModule(context, input.body.data.attributes);
   if (!created.isOk) return created;

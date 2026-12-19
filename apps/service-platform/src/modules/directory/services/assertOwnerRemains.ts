@@ -1,11 +1,11 @@
 import { lookupSubjects } from "@fundusstack/authz";
 import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { Assignment } from "../../../interfaces/Assignment.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IAssignment } from "../../../interfaces/IAssignment.ts";
 import { listOwnerAssignments } from "../../../services/listOwnerAssignments.ts";
 import { spiceDbFailure } from "../../../services/spiceDbFailure.ts";
-import type { TransactionInput } from "../interfaces/TransactionInput.ts";
+import type { IAssertOwnerRemainsArgs } from "../interfaces/IAssertOwnerRemainsArgs.ts";
 import { listActiveUserIds } from "../../../repositories/listActiveUserIds.ts";
 import { lastOwnerError } from "./lastOwnerError.ts";
 import { useSpiceDb } from "../../../clients/useSpiceDb.ts";
@@ -22,8 +22,8 @@ import { useSpiceDb } from "../../../clients/useSpiceDb.ts";
  * @returns Nothing, or the `409` when no active owner remains.
  */
 export async function assertOwnerRemains(
-  context: RequestContext,
-  input: TransactionInput,
+  context: IRequestContext,
+  input: IAssertOwnerRemainsArgs,
 ): Promise<IResult<void, IRequestError>> {
   const assignments = await listOwnerAssignments(context, input);
   if (!assignments.isOk) return assignments;
@@ -38,7 +38,7 @@ export async function assertOwnerRemains(
 }
 
 /** The users an owner assignment makes owners: its user, or the members of its team. */
-async function ownersOf(assignment: Assignment): Promise<IResult<string[], IRequestError>> {
+async function ownersOf(assignment: IAssignment): Promise<IResult<string[], IRequestError>> {
   if (assignment.subjectType === "user") return ok([assignment.subjectId]);
   if (assignment.subjectType !== "team") return ok([]);
   const members = await lookupSubjects(useSpiceDb(), {

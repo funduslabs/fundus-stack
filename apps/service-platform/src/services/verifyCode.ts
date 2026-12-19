@@ -1,7 +1,7 @@
 import { scrypt, timingSafeEqual } from "node:crypto";
 import { promisify } from "node:util";
 import { codeHashLength } from "../constants/codeHashLength.ts";
-import type { VerifyCodeInput } from "../interfaces/VerifyCodeInput.ts";
+import type { IVerifyCodeArgs } from "../interfaces/IVerifyCodeArgs.ts";
 
 /** `scrypt` as a promise. */
 
@@ -10,7 +10,7 @@ import type { VerifyCodeInput } from "../interfaces/VerifyCodeInput.ts";
  * missing hash (an address that cannot sign in) never matches, but costs
  * the same, so the answer time does not reveal it.
  */
-export async function verifyCode(input: VerifyCodeInput): Promise<boolean> {
+export async function verifyCode(input: IVerifyCodeArgs): Promise<boolean> {
   const [salt = "", expected = ""] = (input.hash ?? ".").split(".");
   const actual = (await promisify(scrypt)(
     input.code,

@@ -1,7 +1,7 @@
 import { and, eq, lte } from "drizzle-orm";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { ServiceAccount } from "../../../interfaces/ServiceAccount.ts";
-import type { OwnedServiceAccountsInput } from "../../../interfaces/OwnedServiceAccountsInput.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { IServiceAccount } from "../../../interfaces/IServiceAccount.ts";
+import type { IOwnedServiceAccounts } from "../../../interfaces/IOwnedServiceAccounts.ts";
 import { directoryServiceAccount } from "../../../tables/directoryServiceAccount.ts";
 
 /**
@@ -9,9 +9,9 @@ import { directoryServiceAccount } from "../../../tables/directoryServiceAccount
  * the owner was deactivated, locked until the transaction ends.
  */
 export async function lockActiveServiceAccountsOfOwner(
-  transaction: TenantTransaction,
-  input: OwnedServiceAccountsInput,
-): Promise<ServiceAccount[]> {
+  transaction: ITenantTransaction,
+  input: IOwnedServiceAccounts,
+): Promise<IServiceAccount[]> {
   return transaction.database
     .select()
     .from(directoryServiceAccount)

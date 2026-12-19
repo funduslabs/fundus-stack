@@ -4,11 +4,11 @@ import { type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { sql } from "drizzle-orm";
 import { runTransaction } from "../../../repositories/runTransaction.ts";
-import type { WorkContext } from "../../../interfaces/WorkContext.ts";
-import type { ProductManifest } from "../../../interfaces/ProductManifest.ts";
-import type { RegisteredProduct } from "../../../interfaces/RegisteredProduct.ts";
-import type { RegistryTransaction } from "../interfaces/RegistryTransaction.ts";
-import type { StoredProduct } from "../interfaces/StoredProduct.ts";
+import type { IWorkContext } from "../../../interfaces/IWorkContext.ts";
+import type { IProductManifest } from "../../../interfaces/IProductManifest.ts";
+import type { IRegisteredProduct } from "../../../interfaces/IRegisteredProduct.ts";
+import type { IRegistryTransaction } from "../interfaces/IRegistryTransaction.ts";
+import type { IStoredProduct } from "../interfaces/IStoredProduct.ts";
 import { deleteUnlistedProducts } from "../repositories/deleteUnlistedProducts.ts";
 import { listStoredProducts } from "../repositories/listStoredProducts.ts";
 import { storeProduct } from "../repositories/storeProduct.ts";
@@ -36,7 +36,7 @@ import { useProductRegistry } from "../../../clients/useProductRegistry.ts";
  * @param context - The logger and span of the work.
  * @returns Nothing, or why the products could not be registered.
  */
-export function refreshProducts(context: WorkContext): Promise<IResult<void, IRequestError>> {
+export function refreshProducts(context: IWorkContext): Promise<IResult<void, IRequestError>> {
   return runTransaction(useDatabase(), async (transaction) => {
     await transaction.execute(sql`select pg_advisory_xact_lock(${registryRefreshLockKey})`);
     return refreshLockedProducts(context, { database: transaction });
@@ -48,15 +48,15 @@ export function refreshProducts(context: WorkContext): Promise<IResult<void, IRe
  * written in the locked transaction, so a refresh that fails changes no row.
  */
 async function refreshLockedProducts(
-  context: WorkContext,
-  transaction: RegistryTransaction,
+  context: IWorkContext,
+  transaction: IRegistryTransaction,
 ): Promise<IResult<void, IRequestError>> {
   const slugs = usePlatformConfig().products.map((product) => product.slug);
   await deleteUnlistedProducts(transaction, slugs);
   const rows = await listStoredProducts(transaction);
   const stored = new Map(rows.flatMap((row) => storedManifestOf(context, row)));
   const readings = await Promise.all(usePlatformConfig().products.map((product) => readManifest(product)));
-  const read = usePlatformConfig().products.map((config, index): RegisteredProduct => {
+  const read = usePlatformConfig().products.map((config, index): IRegisteredProduct => {
     const reading = readings[index] ?? { status: "unreachable" as const };
     if (reading.reason !== undefined) {
       // Neither the configured slug nor the reason, which quotes the manifest or an error's message, is
@@ -96,7 +96,10 @@ async function refreshLockedProducts(
  * The stored manifest of a product as an entry by slug, or none when there
  * is none or it no longer validates or fits the SpiceDB rules (logged).
  */
-function storedManifestOf(context: WorkContext, row: StoredProduct): (readonly [string, ProductManifest])[] {
+function storedManifestOf(
+  context: IWorkContext,
+  row: IStoredProduct,
+): (readonly [string, IProductManifest])[] {
   if (row.manifest === null) return [];
   // The size limit applies to the fetched document, not to what was stored with defaults.
   const validated = manifestSchema.safeParse(row.manifest);

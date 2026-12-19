@@ -1,0 +1,13 @@
+import type { IRealmTransactionStep } from "./IRealmTransactionStep.ts";
+
+/**
+ * A session to create for a user or operator who proved their factors.
+ */
+export interface ICreateSessionArgs extends IRealmTransactionStep {
+  /** The user or operator. */
+  readonly subjectId: string;
+  /** The address signed in with. */
+  readonly email: string;
+  /** Whether an authenticator or recovery code was verified. */
+  readonly mfa: boolean;
+}

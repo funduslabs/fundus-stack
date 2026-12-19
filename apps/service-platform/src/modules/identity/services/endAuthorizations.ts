@@ -1,6 +1,6 @@
 import { emitEvent } from "../../../repositories/emitEvent.ts";
-import type { EndAuthorizationsInTransactionInput } from "../interfaces/EndAuthorizationsInTransactionInput.ts";
-import type { EndedAuthorizations } from "../interfaces/EndedAuthorizations.ts";
+import type { IEndAuthorizationsArgs } from "../interfaces/IEndAuthorizationsArgs.ts";
+import type { IEndedAuthorizations } from "../interfaces/IEndedAuthorizations.ts";
 import { deleteConsents } from "../repositories/deleteConsents.ts";
 import { revokeGrantRows } from "../repositories/revokeGrantRows.ts";
 import { revokeTokensOfGrants } from "../repositories/revokeTokensOfGrants.ts";
@@ -11,9 +11,7 @@ import { revokeTokensOfGrants } from "../repositories/revokeTokensOfGrants.ts";
  * them, and emits `platform.authorized_application.revoked` per user and
  * application that had a consent.
  */
-export async function endAuthorizations(
-  input: EndAuthorizationsInTransactionInput,
-): Promise<EndedAuthorizations> {
+export async function endAuthorizations(input: IEndAuthorizationsArgs): Promise<IEndedAuthorizations> {
   const { transaction } = input;
   const at = new Date();
   const subject = {

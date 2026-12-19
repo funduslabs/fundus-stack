@@ -3,8 +3,8 @@ import { createResourceResult, type IOperationResult, type IRequestError } from 
 import { toMfaFactorResource } from "./toMfaFactorResource.ts";
 import { createUserMfaFactor } from "./createUserMfaFactor.ts";
 import { ownUserIdOf } from "./ownUserIdOf.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { CreateUserMfaFactorRequest } from "../interfaces/CreateUserMfaFactorRequest.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { ICreateUserMfaFactorRequest } from "../interfaces/ICreateUserMfaFactorRequest.ts";
 
 /**
  * `POST /auth/mfa-factors`: adds a pending authenticator app;
@@ -15,8 +15,8 @@ import type { CreateUserMfaFactorRequest } from "../interfaces/CreateUserMfaFact
  * @returns The answer, or why the app was not added.
  */
 export async function createUserMfaFactorHandler(
-  context: RequestContext,
-  input: CreateUserMfaFactorRequest,
+  context: IRequestContext,
+  input: ICreateUserMfaFactorRequest,
 ): Promise<IResult<IOperationResult, IRequestError>> {
   const userId = ownUserIdOf(context);
   if (!userId.isOk) return userId;

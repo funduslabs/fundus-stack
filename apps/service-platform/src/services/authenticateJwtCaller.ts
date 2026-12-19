@@ -1,8 +1,8 @@
 import { err, type IResult, ok } from "@fundusstack/core";
 import { readBearerToken, type IRequestError } from "@fundusstack/server";
-import type { Principal } from "../interfaces/Principal.ts";
-import type { Tenant } from "../interfaces/Tenant.ts";
-import type { OperationsContext } from "../interfaces/OperationsContext.ts";
+import type { IPrincipal } from "../interfaces/IPrincipal.ts";
+import type { ITenant } from "../interfaces/ITenant.ts";
+import type { IOperationsContext } from "../interfaces/IOperationsContext.ts";
 import { isInternalHost } from "./isInternalHost.ts";
 import { tenantOfJwt } from "./tenantOfJwt.ts";
 import { usePlatformConfig } from "../clients/usePlatformConfig.ts";
@@ -23,9 +23,9 @@ import { usePlatformConfig } from "../clients/usePlatformConfig.ts";
  * `unauthenticated`; no session cookie or opaque token counts here.
  */
 export async function authenticateJwtCaller(
-  context: OperationsContext,
+  context: IOperationsContext,
   options: { readonly beingDeleted: boolean },
-): Promise<IResult<{ readonly tenant?: Tenant; readonly principal: Principal }, IRequestError>> {
+): Promise<IResult<{ readonly tenant?: ITenant; readonly principal: IPrincipal }, IRequestError>> {
   const token = readBearerToken(context.request);
   const tenant =
     token === undefined ? undefined : await tenantOfJwt({ token, beingDeleted: options.beingDeleted });

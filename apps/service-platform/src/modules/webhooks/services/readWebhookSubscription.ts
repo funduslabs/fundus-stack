@@ -2,11 +2,11 @@ import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { notFoundError } from "../../../errors/notFoundError.ts";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
-import type { SubscriptionIdInput } from "../interfaces/SubscriptionIdInput.ts";
-import type { WebhookSubscription } from "../interfaces/WebhookSubscription.ts";
+import type { ISubscriptionId } from "../interfaces/ISubscriptionId.ts";
+import type { IWebhookSubscription } from "../interfaces/IWebhookSubscription.ts";
 import { findWebhookSubscription } from "../repositories/findWebhookSubscription.ts";
 
 /**
@@ -18,9 +18,9 @@ import { findWebhookSubscription } from "../repositories/findWebhookSubscription
  * @returns The subscription, or why it was refused.
  */
 export async function readWebhookSubscription(
-  context: RequestContext,
-  input: SubscriptionIdInput,
-): Promise<IResult<WebhookSubscription, IRequestError>> {
+  context: IRequestContext,
+  input: ISubscriptionId,
+): Promise<IResult<IWebhookSubscription, IRequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
   const permitted = await assertTenantPermission(context, { permission: "platform.manage_webhooks" });

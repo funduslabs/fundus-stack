@@ -7,17 +7,17 @@ import {
 } from "@fundusstack/server";
 import { toProductResource } from "./toProductResource.ts";
 import { readProduct } from "./readProduct.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { hasTenantPermission } from "../../../services/hasTenantPermission.ts";
-import type { GetProductRequest } from "../interfaces/GetProductRequest.ts";
+import type { IGetProductRequest } from "../interfaces/IGetProductRequest.ts";
 
 /**
  * `GET /organization/products/{id}`: one product the caller may see, with
  * whether it is enabled.
  */
 export async function getProductHandler(
-  context: RequestContext,
-  input: GetProductRequest,
+  context: IRequestContext,
+  input: IGetProductRequest,
 ): Promise<IResult<IOperationResult, IRequestError>> {
   const view = await readProduct(context, { product: input.path.id });
   if (!view.isOk) return view;

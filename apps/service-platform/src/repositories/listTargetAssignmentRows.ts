@@ -1,8 +1,8 @@
 import { and, asc, desc, eq, sql, type SQL } from "drizzle-orm";
 import { keysetCondition } from "./keysetCondition.ts";
-import type { TenantTransaction } from "../interfaces/TenantTransaction.ts";
-import type { Assignment } from "../interfaces/Assignment.ts";
-import type { TargetAssignmentListQuery } from "../interfaces/TargetAssignmentListQuery.ts";
+import type { ITenantTransaction } from "../interfaces/ITenantTransaction.ts";
+import type { IAssignment } from "../interfaces/IAssignment.ts";
+import type { ITargetAssignmentListQuery } from "../interfaces/ITargetAssignmentListQuery.ts";
 import { accessAssignment } from "../tables/accessAssignment.ts";
 
 /** The order of assignees: by kind and id, written `user:<id>`, the cursor value. */
@@ -16,9 +16,9 @@ function subjectKey(): SQL {
  * them without a limit.
  */
 export async function listTargetAssignmentRows(
-  transaction: TenantTransaction,
-  input: TargetAssignmentListQuery,
-): Promise<Assignment[]> {
+  transaction: ITenantTransaction,
+  input: ITargetAssignmentListQuery,
+): Promise<IAssignment[]> {
   const after =
     input.cursor === undefined
       ? undefined

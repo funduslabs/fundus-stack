@@ -1,13 +1,13 @@
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { NewServiceAccountToken } from "../interfaces/NewServiceAccountToken.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { INewServiceAccountToken } from "../interfaces/INewServiceAccountToken.ts";
 import { identityServiceAccountToken } from "../tables/identityServiceAccountToken.ts";
 
 /**
  * Inserts an access token of a service account into the transaction's tenant.
  */
 export async function insertServiceAccountToken(
-  transaction: TenantTransaction,
-  input: NewServiceAccountToken,
+  transaction: ITenantTransaction,
+  input: INewServiceAccountToken,
 ): Promise<void> {
   await transaction.database
     .insert(identityServiceAccountToken)

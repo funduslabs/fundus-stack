@@ -1,9 +1,9 @@
 import { and, asc, desc, eq, ilike, inArray, isNull, or, sql, type SQL } from "drizzle-orm";
 import { keysetCondition } from "../../../repositories/keysetCondition.ts";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { User } from "../../../interfaces/User.ts";
-import type { UserListQuery } from "../interfaces/UserListQuery.ts";
-import type { UserSortField } from "../interfaces/UserSortField.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { IUser } from "../../../interfaces/IUser.ts";
+import type { IUserListQuery } from "../interfaces/IUserListQuery.ts";
+import type { IUserSortField } from "../interfaces/IUserSortField.ts";
 import { directoryUser } from "../../../tables/directoryUser.ts";
 import { userSortColumns } from "./userSortColumns.ts";
 
@@ -14,9 +14,9 @@ const TIMESTAMP_FIELDS: readonly string[] = ["createdAt", "lastSignInAt"] as con
  * Reads the visible users of the transaction's tenant that match the
  * filters, in the sort order, starting after the cursor (keyset pagination).
  */
-export async function listUserRows(transaction: TenantTransaction, input: UserListQuery): Promise<User[]> {
+export async function listUserRows(transaction: ITenantTransaction, input: IUserListQuery): Promise<IUser[]> {
   if (input.visibleIds.length === 0) return [];
-  const columns = input.sort.map((field) => userSortColumns()[field.field as UserSortField]);
+  const columns = input.sort.map((field) => userSortColumns()[field.field as IUserSortField]);
   const after =
     input.cursor === undefined
       ? undefined
@@ -49,11 +49,13 @@ export async function listUserRows(transaction: TenantTransaction, input: UserLi
 }
 
 /** The conditions of the `filter[…]` parameters. */
-function filterConditions(input: UserListQuery): (SQL | undefined)[] {
+function filterConditions(input: IUserListQuery): (SQL | undefined)[] {
   const pattern = input.search === undefined ? undefined : `%${input.search.replace(/[\\%_]/gu, "\\$&")}%`;
   return [
     input.ids.length > 0 ? inArray(directoryUser.id, [...input.ids]) : undefined,
-    input.statuses.length > 0 ? inArray(directoryUser.status, input.statuses as User["status"][]) : undefined,
+    input.statuses.length > 0
+      ? inArray(directoryUser.status, input.statuses as IUser["status"][])
+      : undefined,
     input.emails.length > 0 ? inArray(directoryUser.email, [...input.emails]) : undefined,
     input.externalIds.length > 0 ? inArray(directoryUser.externalId, [...input.externalIds]) : undefined,
     managedByCondition(input.managedBy),

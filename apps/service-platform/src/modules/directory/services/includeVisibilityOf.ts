@@ -1,8 +1,8 @@
 import { type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { hasTenantPermission } from "../../../services/hasTenantPermission.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { IncludeVisibility } from "../interfaces/IncludeVisibility.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IIncludeVisibility } from "../interfaces/IIncludeVisibility.ts";
 
 /**
  * What the caller may see of the relationships `include` asks for:
@@ -14,9 +14,9 @@ import type { IncludeVisibility } from "../interfaces/IncludeVisibility.ts";
  * @returns The visibility, or why the permissions cannot be checked.
  */
 export async function includeVisibilityOf(
-  context: RequestContext,
+  context: IRequestContext,
   include: readonly string[],
-): Promise<IResult<IncludeVisibility, IRequestError>> {
+): Promise<IResult<IIncludeVisibility, IRequestError>> {
   const access = await hasTenantPermission(context, { permission: "platform.view_access" });
   if (!access.isOk) return access;
   const directory = await hasTenantPermission(context, { permission: "platform.view_directory" });

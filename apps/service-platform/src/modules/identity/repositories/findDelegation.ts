@@ -1,16 +1,16 @@
 import { and, eq } from "drizzle-orm";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { Delegation } from "../interfaces/Delegation.ts";
-import type { DelegationSubjectInput } from "../interfaces/DelegationSubjectInput.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { IDelegation } from "../interfaces/IDelegation.ts";
+import type { IFindDelegationArgs } from "../interfaces/IFindDelegationArgs.ts";
 import { identityDelegation } from "../tables/identityDelegation.ts";
 
 /**
  * Reads the delegation of a user to a service, expired or not.
  */
 export async function findDelegation(
-  transaction: TenantTransaction,
-  input: DelegationSubjectInput,
-): Promise<Delegation | undefined> {
+  transaction: ITenantTransaction,
+  input: IFindDelegationArgs,
+): Promise<IDelegation | undefined> {
   const [delegation] = await transaction.database
     .select()
     .from(identityDelegation)

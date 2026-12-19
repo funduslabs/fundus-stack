@@ -1,8 +1,8 @@
 import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { findUserById } from "../../../repositories/findUserById.ts";
-import type { User } from "../../../interfaces/User.ts";
+import type { IUser } from "../../../interfaces/IUser.ts";
 import { realmOfPrincipal } from "../../../services/realmOfPrincipal.ts";
 import { runRealmTransaction } from "../../../services/runRealmTransaction.ts";
 import { notMeError } from "./notMeError.ts";
@@ -14,7 +14,7 @@ import { notMeError } from "./notMeError.ts";
  * @param context - The context of the request.
  * @returns The user, or why there is none.
  */
-export async function readMe(context: RequestContext): Promise<IResult<User, IRequestError>> {
+export async function readMe(context: IRequestContext): Promise<IResult<IUser, IRequestError>> {
   const principal = context.principal;
   if (principal?.type !== "user") return err(notMeError());
   const realm = realmOfPrincipal(context);

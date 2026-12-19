@@ -2,15 +2,15 @@ import { type IResult, ok } from "@fundusstack/core";
 import { createResourceResult, type IOperationResult, type IRequestError } from "@fundusstack/server";
 import { toUserResource } from "../../../services/toUserResource.ts";
 import { updateUser } from "./updateUser.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { UpdateUserRequest } from "../interfaces/UpdateUserRequest.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IUpdateUserRequest } from "../interfaces/IUpdateUserRequest.ts";
 
 /**
  * `PATCH /organization/users/{id}`: changes, deactivates or reactivates a user.
  */
 export async function updateUserHandler(
-  context: RequestContext,
-  input: UpdateUserRequest,
+  context: IRequestContext,
+  input: IUpdateUserRequest,
 ): Promise<IResult<IOperationResult, IRequestError>> {
   const user = await updateUser(context, {
     userId: input.path.id,

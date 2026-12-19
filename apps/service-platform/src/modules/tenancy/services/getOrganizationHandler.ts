@@ -5,8 +5,8 @@ import {
   parseFieldsets,
   type IRequestError,
 } from "@fundusstack/server";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { GetOrganizationRequest } from "../interfaces/GetOrganizationRequest.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IGetOrganizationRequest } from "../interfaces/IGetOrganizationRequest.ts";
 import { toOrganizationResource } from "./toOrganizationResource.ts";
 import { readOrganization } from "./readOrganization.ts";
 
@@ -19,8 +19,8 @@ import { readOrganization } from "./readOrganization.ts";
  * @returns The response, or why the caller may not see the organization.
  */
 export async function getOrganizationHandler(
-  context: RequestContext,
-  input: GetOrganizationRequest,
+  context: IRequestContext,
+  input: IGetOrganizationRequest,
 ): Promise<IResult<IOperationResult, IRequestError>> {
   const organization = await readOrganization(context);
   if (!organization.isOk) return organization;

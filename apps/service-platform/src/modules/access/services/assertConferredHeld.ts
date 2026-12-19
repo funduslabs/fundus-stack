@@ -2,9 +2,9 @@ import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { heldTenantPermissions } from "../../../services/heldTenantPermissions.ts";
 import { permissionNotHeldError } from "../../../errors/permissionNotHeldError.ts";
-import type { TenantPermission } from "../../../interfaces/TenantPermission.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { ConferredPermissions } from "../interfaces/ConferredPermissions.ts";
+import type { ITenantPermission } from "../../../interfaces/ITenantPermission.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IConferredPermissions } from "../interfaces/IConferredPermissions.ts";
 
 /**
  * Refuses with `403` `permission_not_held` unless the caller holds every
@@ -18,12 +18,12 @@ import type { ConferredPermissions } from "../interfaces/ConferredPermissions.ts
  * @returns Nothing, or the refusal.
  */
 export async function assertConferredHeld(
-  context: RequestContext,
-  input: ConferredPermissions,
+  context: IRequestContext,
+  input: IConferredPermissions,
 ): Promise<IResult<void, IRequestError>> {
-  const needed: TenantPermission[] = input.owner
+  const needed: ITenantPermission[] = input.owner
     ? ["owner"]
-    : [...new Set(input.permissionIds as TenantPermission[])];
+    : [...new Set(input.permissionIds as ITenantPermission[])];
   const held = await heldTenantPermissions(context, { permissions: needed });
   if (!held.isOk) return held;
   const missing = needed.filter((permission) => !held.value.has(permission));

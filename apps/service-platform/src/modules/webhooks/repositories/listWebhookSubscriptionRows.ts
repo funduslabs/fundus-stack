@@ -1,7 +1,7 @@
 import { and, eq, inArray } from "drizzle-orm";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { SubscriptionListQuery } from "../interfaces/SubscriptionListQuery.ts";
-import type { WebhookSubscription } from "../interfaces/WebhookSubscription.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { ISubscriptionListQuery } from "../interfaces/ISubscriptionListQuery.ts";
+import type { IWebhookSubscription } from "../interfaces/IWebhookSubscription.ts";
 import { webhooksSubscription } from "../tables/webhooksSubscription.ts";
 import { sortConditionsOf } from "./sortConditionsOf.ts";
 import { subscriptionSortColumns } from "./subscriptionSortColumns.ts";
@@ -11,9 +11,9 @@ import { subscriptionSortColumns } from "./subscriptionSortColumns.ts";
  * filters, in the sort order, starting after the cursor (keyset pagination).
  */
 export async function listWebhookSubscriptionRows(
-  transaction: TenantTransaction,
-  input: SubscriptionListQuery,
-): Promise<WebhookSubscription[]> {
+  transaction: ITenantTransaction,
+  input: ISubscriptionListQuery,
+): Promise<IWebhookSubscription[]> {
   const { after, orderBy } = sortConditionsOf(input, subscriptionSortColumns());
   return transaction.database
     .select()

@@ -3,15 +3,15 @@ import type { IRequestError } from "@fundusstack/server";
 import { findUserById } from "../../../repositories/findUserById.ts";
 import { hashToken } from "../../../services/hashToken.ts";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { principalActorOf } from "../../../services/principalActorOf.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
-import type { UserTokenResponse } from "../interfaces/UserTokenResponse.ts";
+import type { IUserTokenResponse } from "../interfaces/IUserTokenResponse.ts";
 import { isSessionOpen } from "../repositories/isSessionOpen.ts";
 import { oauthError } from "../../../errors/oauthError.ts";
-import type { CodeExchangeInput } from "../interfaces/CodeExchangeInput.ts";
-import type { Grant } from "../interfaces/Grant.ts";
-import type { TokenExchange } from "../interfaces/TokenExchange.ts";
+import type { IExchangeAuthorizationCodeArgs } from "../interfaces/IExchangeAuthorizationCodeArgs.ts";
+import type { IGrant } from "../interfaces/IGrant.ts";
+import type { ITokenExchange } from "../interfaces/ITokenExchange.ts";
 import { consumeAuthorizationCode } from "../repositories/consumeAuthorizationCode.ts";
 import { insertTokens } from "../repositories/insertTokens.ts";
 import { lockAuthorizationCode } from "../repositories/lockAuthorizationCode.ts";
@@ -35,19 +35,19 @@ import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
  * an ID token with `openid`.
  */
 export async function exchangeAuthorizationCode(
-  context: RequestContext,
-  input: CodeExchangeInput,
-): Promise<IResult<UserTokenResponse, IRequestError>> {
+  context: IRequestContext,
+  input: IExchangeAuthorizationCodeArgs,
+): Promise<IResult<IUserTokenResponse, IRequestError>> {
   const { application, body } = input;
   const at = new Date();
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
   const exchange = await runTenantTransaction(context, {
     tenantId: tenant.value.id,
-    work: async (transaction): Promise<IResult<TokenExchange, IRequestError>> => {
+    work: async (transaction): Promise<IResult<ITokenExchange, IRequestError>> => {
       const code = await lockAuthorizationCode(transaction, { hash: hashToken(body.code) });
       if (code === undefined) return ok(refusedExchange("The code is unknown."));
-      const grant = (await lockGrant(transaction, { grantId: code.grantId })) as Grant;
+      const grant = (await lockGrant(transaction, { grantId: code.grantId })) as IGrant;
       if (code.consumedAt !== null) {
         await revokeReusedGrant({ transaction, grant, reusedId: code.id, actor: principalActorOf(context) });
         return ok(refusedExchange("The code was used before; its grant is revoked."));

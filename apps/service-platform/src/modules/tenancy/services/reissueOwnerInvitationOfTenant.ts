@@ -1,12 +1,12 @@
 import type { IResult } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
-import type { WorkContext } from "../../../interfaces/WorkContext.ts";
+import type { IWorkContext } from "../../../interfaces/IWorkContext.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
 import { ownerRoleIdOf } from "../../../services/ownerRoleIdOf.ts";
-import type { InvitedUser } from "../../../interfaces/InvitedUser.ts";
+import type { IInvitedUser } from "../../../interfaces/IInvitedUser.ts";
 import { assertTenantChangeable } from "../services/assertTenantChangeable.ts";
-import type { ReissueOwnerInvitationInput } from "../interfaces/ReissueOwnerInvitationInput.ts";
+import type { IReissueOwnerInvitationOfTenantArgs } from "../interfaces/IReissueOwnerInvitationOfTenantArgs.ts";
 
 /**
  * Gives the open owner invitation of a tenant a new token and a new expiry
@@ -20,13 +20,13 @@ import type { ReissueOwnerInvitationInput } from "../interfaces/ReissueOwnerInvi
  * accepted it, or why it could not be reissued.
  */
 export function reissueOwnerInvitationOfTenant(
-  context: WorkContext,
-  input: ReissueOwnerInvitationInput,
-): Promise<IResult<InvitedUser | undefined, IRequestError>> {
+  context: IWorkContext,
+  input: IReissueOwnerInvitationOfTenantArgs,
+): Promise<IResult<IInvitedUser | undefined, IRequestError>> {
   const { tenantId, actor } = input;
   return runTenantTransaction(context, {
     tenantId,
-    work: async (transaction): Promise<IResult<InvitedUser | undefined, IRequestError>> => {
+    work: async (transaction): Promise<IResult<IInvitedUser | undefined, IRequestError>> => {
       const changeable = await assertTenantChangeable(transaction);
       if (!changeable.isOk) return changeable;
       const ownerRoleId = await ownerRoleIdOf(context, { transaction });

@@ -1,19 +1,19 @@
 import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { and, eq } from "drizzle-orm";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
 import { internalError } from "../../../services/internalError.ts";
-import type { Team } from "../interfaces/Team.ts";
-import type { UpdateTeamRowInput } from "../interfaces/UpdateTeamRowInput.ts";
+import type { ITeam } from "../interfaces/ITeam.ts";
+import type { IUpdateTeamRowArgs } from "../interfaces/IUpdateTeamRowArgs.ts";
 import { directoryTeam } from "../tables/directoryTeam.ts";
 
 /**
  * Changes a team and returns it as stored.
  */
 export async function updateTeamRow(
-  transaction: TenantTransaction,
-  input: UpdateTeamRowInput,
-): Promise<IResult<Team, IRequestError>> {
+  transaction: ITenantTransaction,
+  input: IUpdateTeamRowArgs,
+): Promise<IResult<ITeam, IRequestError>> {
   const [team] = await transaction.database
     .update(directoryTeam)
     .set({ ...input.changes, updatedAt: new Date() })

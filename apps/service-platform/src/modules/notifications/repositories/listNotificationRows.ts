@@ -1,8 +1,8 @@
 import { and, asc, desc, eq, sql, type SQL } from "drizzle-orm";
 import { keysetCondition } from "../../../repositories/keysetCondition.ts";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { Notification } from "../interfaces/Notification.ts";
-import type { NotificationListQuery } from "../interfaces/NotificationListQuery.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { INotification } from "../interfaces/INotification.ts";
+import type { INotificationListQuery } from "../interfaces/INotificationListQuery.ts";
 import { notificationsNotification } from "../tables/notificationsNotification.ts";
 import { notificationSortColumns } from "./notificationSortColumns.ts";
 
@@ -11,9 +11,9 @@ import { notificationSortColumns } from "./notificationSortColumns.ts";
  * order, starting after the cursor (keyset pagination).
  */
 export async function listNotificationRows(
-  transaction: TenantTransaction,
-  input: NotificationListQuery,
-): Promise<Notification[]> {
+  transaction: ITenantTransaction,
+  input: INotificationListQuery,
+): Promise<INotification[]> {
   const columns = input.sort.map((field) => notificationSortColumns()[field.field] as SQL);
   const after =
     input.cursor === undefined

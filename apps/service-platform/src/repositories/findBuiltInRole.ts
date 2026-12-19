@@ -1,16 +1,16 @@
 import { and, eq } from "drizzle-orm";
-import type { TenantTransaction } from "../interfaces/TenantTransaction.ts";
-import type { BuiltInRoleInput } from "../interfaces/BuiltInRoleInput.ts";
-import type { RoleRow } from "../interfaces/RoleRow.ts";
+import type { ITenantTransaction } from "../interfaces/ITenantTransaction.ts";
+import type { IFindBuiltInRoleArgs } from "../interfaces/IFindBuiltInRoleArgs.ts";
+import type { IRoleRow } from "../interfaces/IRoleRow.ts";
 import { accessRole } from "../tables/accessRole.ts";
 
 /**
  * The built-in role of the transaction's tenant with this name.
  */
 export async function findBuiltInRole(
-  transaction: TenantTransaction,
-  input: BuiltInRoleInput,
-): Promise<RoleRow | undefined> {
+  transaction: ITenantTransaction,
+  input: IFindBuiltInRoleArgs,
+): Promise<IRoleRow | undefined> {
   const [row] = await transaction.database
     .select()
     .from(accessRole)

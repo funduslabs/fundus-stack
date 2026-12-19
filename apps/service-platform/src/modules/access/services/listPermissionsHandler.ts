@@ -10,16 +10,16 @@ import { type IResult, ok } from "@fundusstack/core";
 import { toPermissionResource } from "../../../services/toPermissionResource.ts";
 import { listPermissions } from "./listPermissions.ts";
 import { permissionIncludes } from "./permissionIncludes.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { ListPermissionsRequest } from "../interfaces/ListPermissionsRequest.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IListPermissionsRequest } from "../interfaces/IListPermissionsRequest.ts";
 
 /**
  * `GET /organization/permissions`: a page of the permission catalogue.
  * `include=product` is accepted; platform permissions have no product.
  */
 export async function listPermissionsHandler(
-  context: RequestContext,
-  input: ListPermissionsRequest,
+  context: IRequestContext,
+  input: IListPermissionsRequest,
 ): Promise<IResult<IOperationResult, IRequestError>> {
   const include = parseInclude({ value: input.query.include, allowed: permissionIncludes });
   if (!include.isOk) return include;

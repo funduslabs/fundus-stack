@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
-import type { FindTenantByHostInput } from "../interfaces/FindTenantByHostInput.ts";
-import type { Tenant } from "../interfaces/Tenant.ts";
+import type { IFindTenantByHostArgs } from "../interfaces/IFindTenantByHostArgs.ts";
+import type { ITenant } from "../interfaces/ITenant.ts";
 import { tenancyTenant } from "../tables/tenancyTenant.ts";
 import { tenantColumns } from "./tenantColumns.ts";
 import { useDatabase } from "../clients/useDatabase.ts";
@@ -10,7 +10,7 @@ import { useDatabase } from "../clients/useDatabase.ts";
  * any tenant is known (`tenancy_tenant` has no row-level security). The
  * gateway uses this lookup to find the tenant of a request.
  */
-export async function findTenantByHost(input: FindTenantByHostInput): Promise<Tenant | undefined> {
+export async function findTenantByHost(input: IFindTenantByHostArgs): Promise<ITenant | undefined> {
   const [tenant] = await useDatabase()
     .select(tenantColumns())
     .from(tenancyTenant)

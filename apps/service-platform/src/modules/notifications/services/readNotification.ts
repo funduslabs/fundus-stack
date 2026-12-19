@@ -2,18 +2,18 @@ import { err, ok, type IResult } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { notFoundError } from "../../../errors/notFoundError.ts";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
-import type { Notification } from "../interfaces/Notification.ts";
-import type { NotificationReader } from "../interfaces/NotificationReader.ts";
+import type { INotification } from "../interfaces/INotification.ts";
+import type { INotificationReader } from "../interfaces/INotificationReader.ts";
 import { findNotification } from "../repositories/findNotification.ts";
 import { notificationReaderOf } from "./notificationReaderOf.ts";
 
 /** A notification of the signed-in user; a missing one, or one of another user, is `404`. */
 export async function readNotification(
-  context: RequestContext,
+  context: IRequestContext,
   input: { readonly notificationId: string },
-): Promise<IResult<{ notification: Notification; reader: NotificationReader }, IRequestError>> {
+): Promise<IResult<{ notification: INotification; reader: INotificationReader }, IRequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
   return runTenantTransaction(context, {

@@ -1,12 +1,12 @@
 import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
-import type { WorkContext } from "../../../interfaces/WorkContext.ts";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
+import type { IWorkContext } from "../../../interfaces/IWorkContext.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
 import { operatorPartition } from "../../../constants/operatorPartition.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
-import type { OperatorAccessReset } from "../interfaces/OperatorAccessReset.ts";
-import type { OperatorAccessResetInput } from "../interfaces/OperatorAccessResetInput.ts";
+import type { IOperatorAccessReset } from "../interfaces/IOperatorAccessReset.ts";
+import type { IResetOperatorAccessArgs } from "../interfaces/IResetOperatorAccessArgs.ts";
 import { deleteMfaFactorsOfSubject } from "../repositories/deleteMfaFactorsOfSubject.ts";
 import { deleteSignInRowsOfSubject } from "../repositories/deleteSignInRowsOfSubject.ts";
 import { lockOpenSessionsOfSubject } from "../repositories/lockOpenSessionsOfSubject.ts";
@@ -35,9 +35,9 @@ const SESSION_REASON = "operator_access_reset";
  * @returns What the reset did, or why it was refused.
  */
 export async function resetOperatorAccess(
-  context: WorkContext,
-  input: OperatorAccessResetInput,
-): Promise<IResult<OperatorAccessReset, IRequestError>> {
+  context: IWorkContext,
+  input: IResetOperatorAccessArgs,
+): Promise<IResult<IOperatorAccessReset, IRequestError>> {
   const email = input.email.toLowerCase();
   if (!usePlatformConfig().operators.some((operator) => operator.toLowerCase() === email)) {
     return err({ code: "not_found", detail: `${input.email} is no operator of platform.operators.` });
@@ -62,7 +62,7 @@ export async function resetOperatorAccess(
 
 /** Revokes the open sessions of the operator and returns how many. */
 async function revokeSessionsOf(
-  transaction: TenantTransaction,
+  transaction: ITenantTransaction,
   operatorId: string,
 ): Promise<IResult<number, IRequestError>> {
   const now = new Date();

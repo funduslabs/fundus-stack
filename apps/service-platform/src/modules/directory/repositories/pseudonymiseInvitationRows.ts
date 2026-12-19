@@ -1,7 +1,7 @@
 import { and, eq, or, sql } from "drizzle-orm";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
 import { deletedAddressOf } from "../../../services/deletedAddressOf.ts";
-import type { FormerUserInput } from "../interfaces/FormerUserInput.ts";
+import type { IPseudonymiseInvitationRowsArgs } from "../interfaces/IPseudonymiseInvitationRowsArgs.ts";
 import { directoryInvitation } from "../../../tables/directoryInvitation.ts";
 
 /**
@@ -9,8 +9,8 @@ import { directoryInvitation } from "../../../tables/directoryInvitation.ts";
  * accepted, and earlier ones to its address. One still pending is revoked.
  */
 export async function pseudonymiseInvitationRows(
-  transaction: TenantTransaction,
-  input: FormerUserInput,
+  transaction: ITenantTransaction,
+  input: IPseudonymiseInvitationRowsArgs,
 ): Promise<void> {
   const pending = sql`${directoryInvitation.status} = 'pending'`;
   await transaction.database

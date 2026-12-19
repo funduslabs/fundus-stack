@@ -1,12 +1,12 @@
 import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
 import { internalError } from "../../../services/internalError.ts";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
-import type { WorkContext } from "../../../interfaces/WorkContext.ts";
+import type { IWorkContext } from "../../../interfaces/IWorkContext.ts";
 import { awaitQueuedRelationships } from "../../../services/awaitQueuedRelationships.ts";
 import { reserveQueuedRelationships } from "../../../repositories/reserveQueuedRelationships.ts";
-import type { SyncEnabledProductsInput } from "../interfaces/SyncEnabledProductsInput.ts";
+import type { ISyncEnabledProductsArgs } from "../interfaces/ISyncEnabledProductsArgs.ts";
 import { findEnabledProducts } from "../repositories/findEnabledProducts.ts";
 import { lockTenantProducts } from "../../../repositories/lockTenantProducts.ts";
 import { enableProducts } from "./enableProducts.ts";
@@ -55,8 +55,8 @@ const TENANT_CONCURRENCY = 6;
  * @returns Nothing, or why a tenant could not be brought together.
  */
 export async function syncEnabledProducts(
-  context: WorkContext,
-  input: SyncEnabledProductsInput,
+  context: IWorkContext,
+  input: ISyncEnabledProductsArgs,
 ): Promise<IResult<void, IRequestError>> {
   const found = await relationshipsOfProducts(useProductRegistry().products);
   if (!found.isOk) return found;
@@ -79,8 +79,8 @@ export async function syncEnabledProducts(
 
 /** Enables, reads and queues the products of one tenant in its transaction, unless it may not be changed. */
 async function syncTenant(
-  transaction: TenantTransaction,
-  input: SyncEnabledProductsInput & { readonly held: ReadonlySet<string> | undefined },
+  transaction: ITenantTransaction,
+  input: ISyncEnabledProductsArgs & { readonly held: ReadonlySet<string> | undefined },
 ): Promise<void> {
   if (!(await input.isTenantChangeable(transaction))) return;
   const installed = useProductRegistry().products.map((product) => product.slug);

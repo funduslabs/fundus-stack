@@ -1,16 +1,16 @@
 import { and, eq } from "drizzle-orm";
-import type { TenantTransaction } from "../interfaces/TenantTransaction.ts";
-import type { EnabledProduct } from "../interfaces/EnabledProduct.ts";
-import type { ProductSlugInput } from "../interfaces/ProductSlugInput.ts";
+import type { ITenantTransaction } from "../interfaces/ITenantTransaction.ts";
+import type { IEnabledProduct } from "../interfaces/IEnabledProduct.ts";
+import type { IProductSlug } from "../interfaces/IProductSlug.ts";
 import { registryEnabledProduct } from "../tables/registryEnabledProduct.ts";
 
 /**
  * Finds the row that enables a product for the transaction's tenant.
  */
 export async function findEnabledProduct(
-  transaction: TenantTransaction,
-  input: ProductSlugInput,
-): Promise<EnabledProduct | undefined> {
+  transaction: ITenantTransaction,
+  input: IProductSlug,
+): Promise<IEnabledProduct | undefined> {
   const [row] = await transaction.database
     .select()
     .from(registryEnabledProduct)

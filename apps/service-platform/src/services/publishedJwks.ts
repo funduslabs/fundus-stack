@@ -1,12 +1,12 @@
 import { type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
-import type { PublicSigningJwk } from "../interfaces/PublicSigningJwk.ts";
+import type { IPublicSigningJwk } from "../interfaces/IPublicSigningJwk.ts";
 import { loadSigningKeySet } from "./loadSigningKeySet.ts";
 
 /**
  * The public keys the JWKS lists now.
  */
-export async function publishedJwks(): Promise<IResult<PublicSigningJwk[], IRequestError>> {
+export async function publishedJwks(): Promise<IResult<IPublicSigningJwk[], IRequestError>> {
   const set = await loadSigningKeySet();
   return set.isOk ? ok(set.value.published.map((row) => row.publicJwk)) : set;
 }

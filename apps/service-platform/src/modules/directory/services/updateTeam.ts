@@ -1,11 +1,11 @@
 import type { IResult } from "@fundusstack/core";
 import { checkDocumentId, type IRequestError } from "@fundusstack/server";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { applyQueuedRelationships } from "../../../repositories/applyQueuedRelationships.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
-import type { Team } from "../interfaces/Team.ts";
-import type { UpdateTeamInput } from "../interfaces/UpdateTeamInput.ts";
+import type { ITeam } from "../interfaces/ITeam.ts";
+import type { IUpdateTeamArgs } from "../interfaces/IUpdateTeamArgs.ts";
 import { applyTeamUpdate } from "./applyTeamUpdate.ts";
 
 /**
@@ -19,9 +19,9 @@ import { applyTeamUpdate } from "./applyTeamUpdate.ts";
  * @returns The team as stored, or why the change is refused.
  */
 export async function updateTeam(
-  context: RequestContext,
-  input: UpdateTeamInput,
-): Promise<IResult<Team, IRequestError>> {
+  context: IRequestContext,
+  input: IUpdateTeamArgs,
+): Promise<IResult<ITeam, IRequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
   const document = checkDocumentId({ documentId: input.document.data.id, resourceId: input.teamId });

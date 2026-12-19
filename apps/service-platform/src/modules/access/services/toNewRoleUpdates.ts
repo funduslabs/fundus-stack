@@ -1,5 +1,5 @@
 import type { IRelationshipUpdate } from "@fundusstack/authz";
-import type { Role } from "../../../interfaces/Role.ts";
+import type { IRole } from "../../../interfaces/IRole.ts";
 import { toRolePermissionUpdates } from "./toRolePermissionUpdates.ts";
 
 /**
@@ -9,7 +9,7 @@ import { toRolePermissionUpdates } from "./toRolePermissionUpdates.ts";
  * grants only to users. The built-in `owner` is the relation
  * `tenant#owner` and has none.
  */
-export function toNewRoleUpdates(role: Role, peopleOnlyIds: readonly string[]): IRelationshipUpdate[] {
+export function toNewRoleUpdates(role: IRole, peopleOnlyIds: readonly string[]): IRelationshipUpdate[] {
   if (role.builtIn === "owner") return [];
   const resource = { type: "role", id: role.id };
   const tenant = { type: "tenant", id: role.tenantId };

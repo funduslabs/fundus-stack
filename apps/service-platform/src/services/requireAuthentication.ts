@@ -4,7 +4,7 @@ import { readPlatformRequestState } from "./readPlatformRequestState.ts";
 import { readOperationsContext } from "./readOperationsContext.ts";
 import { authenticateJwtCaller } from "./authenticateJwtCaller.ts";
 import { authenticateRequest } from "./authenticateRequest.ts";
-import type { SecurityScheme } from "../interfaces/SecurityScheme.ts";
+import type { ISecurityScheme } from "../interfaces/ISecurityScheme.ts";
 
 /**
  * Route middleware: the request must carry a credential of one of the
@@ -16,7 +16,7 @@ import type { SecurityScheme } from "../interfaces/SecurityScheme.ts";
  * (`authenticateJwtCaller`); every other one looks its credentials up in the
  * tenant of the host.
  */
-export function requireAuthentication(security: readonly (readonly SecurityScheme[])[]): Middleware {
+export function requireAuthentication(security: readonly (readonly ISecurityScheme[])[]): Middleware {
   return async (event, next) => {
     const state = readPlatformRequestState(event);
     const context = readOperationsContext(event);

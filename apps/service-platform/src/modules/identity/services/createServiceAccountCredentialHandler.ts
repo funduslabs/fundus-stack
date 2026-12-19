@@ -1,7 +1,7 @@
 import { type IResult, ok } from "@fundusstack/core";
 import { createResourceResult, type IOperationResult, type IRequestError } from "@fundusstack/server";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { CreateServiceAccountCredentialRequest } from "../interfaces/CreateServiceAccountCredentialRequest.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { ICreateServiceAccountCredentialRequest } from "../interfaces/ICreateServiceAccountCredentialRequest.ts";
 import { toCredentialResource } from "./toCredentialResource.ts";
 import { createServiceAccountCredential } from "./createServiceAccountCredential.ts";
 
@@ -15,8 +15,8 @@ import { createServiceAccountCredential } from "./createServiceAccountCredential
  * @returns The answer, or why the credential was not created.
  */
 export async function createServiceAccountCredentialHandler(
-  context: RequestContext,
-  input: CreateServiceAccountCredentialRequest,
+  context: IRequestContext,
+  input: ICreateServiceAccountCredentialRequest,
 ): Promise<IResult<IOperationResult, IRequestError>> {
   const { attributes } = input.body.data;
   const created = await createServiceAccountCredential(context, {

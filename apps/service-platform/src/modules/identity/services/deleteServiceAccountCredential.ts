@@ -2,12 +2,12 @@ import { err, type IResult } from "@fundusstack/core";
 import { checkIfMatch, computeEtag, type IRequestError } from "@fundusstack/server";
 import { notFoundError } from "../../../errors/notFoundError.ts";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { IfMatchCondition } from "../../../interfaces/IfMatchCondition.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IIfMatchCondition } from "../../../interfaces/IIfMatchCondition.ts";
 import { principalActorOf } from "../../../services/principalActorOf.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import { loadManageableServiceAccount } from "../../../services/loadManageableServiceAccount.ts";
-import type { RevokeCredentialInput } from "../interfaces/RevokeCredentialInput.ts";
+import type { IRevokeCredential } from "../interfaces/IRevokeCredential.ts";
 import { lockOpenCredential } from "../repositories/lockOpenCredential.ts";
 import { endServiceAccountCredentials } from "./endServiceAccountCredentials.ts";
 import { toCredentialResource } from "./toCredentialResource.ts";
@@ -25,8 +25,8 @@ import { toCredentialResource } from "./toCredentialResource.ts";
  * @returns Nothing, or why the credential was not revoked.
  */
 export async function deleteServiceAccountCredential(
-  context: RequestContext,
-  input: RevokeCredentialInput & IfMatchCondition,
+  context: IRequestContext,
+  input: IRevokeCredential & IIfMatchCondition,
 ): Promise<IResult<void, IRequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;

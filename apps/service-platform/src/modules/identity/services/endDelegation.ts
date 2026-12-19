@@ -1,15 +1,15 @@
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
 import { enqueueRelationshipDelete } from "../../../repositories/enqueueRelationshipDelete.ts";
-import type { EndDelegationInput } from "../interfaces/EndDelegationInput.ts";
+import type { IEndDelegationArgs } from "../interfaces/IEndDelegationArgs.ts";
 
 /**
  * Queues the deletion of every relationship of a deleted delegation and
  * emits `platform.delegation.revoked` with the reason.
  */
 export async function endDelegation(
-  transaction: TenantTransaction,
-  input: EndDelegationInput,
+  transaction: ITenantTransaction,
+  input: IEndDelegationArgs,
 ): Promise<void> {
   const { delegation } = input;
   await enqueueRelationshipDelete(transaction, {

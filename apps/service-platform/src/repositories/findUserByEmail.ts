@@ -1,16 +1,16 @@
 import { and, eq } from "drizzle-orm";
-import type { TenantTransaction } from "../interfaces/TenantTransaction.ts";
-import type { EmailInput } from "../interfaces/EmailInput.ts";
-import type { User } from "../interfaces/User.ts";
+import type { ITenantTransaction } from "../interfaces/ITenantTransaction.ts";
+import type { IEmail } from "../interfaces/IEmail.ts";
+import type { IUser } from "../interfaces/IUser.ts";
 import { directoryUser } from "../tables/directoryUser.ts";
 
 /**
  * Finds a user of the transaction's tenant by mail address.
  */
 export async function findUserByEmail(
-  transaction: TenantTransaction,
-  input: EmailInput,
-): Promise<User | undefined> {
+  transaction: ITenantTransaction,
+  input: IEmail,
+): Promise<IUser | undefined> {
   const [user] = await transaction.database
     .select()
     .from(directoryUser)

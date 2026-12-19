@@ -1,10 +1,10 @@
 import type { IResult } from "@fundusstack/core";
 import { type IListPage, pageRowsInMemory, readListPage, type IRequestError } from "@fundusstack/server";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
-import type { ListModulesQuery } from "../interfaces/ListModulesQuery.ts";
-import type { PositionedModule } from "../interfaces/PositionedModule.ts";
+import type { IListModulesQuery } from "../interfaces/IListModulesQuery.ts";
+import type { IPositionedModule } from "../interfaces/IPositionedModule.ts";
 import { moduleSortValueOf } from "./moduleSortValueOf.ts";
 import { modulesOfTenant } from "./modulesOfTenant.ts";
 
@@ -20,15 +20,15 @@ import { modulesOfTenant } from "./modulesOfTenant.ts";
  * @returns The page, or why the list was refused.
  */
 export async function listModules(
-  context: RequestContext,
-  query: ListModulesQuery,
-): Promise<IResult<IListPage<PositionedModule>, IRequestError>> {
+  context: IRequestContext,
+  query: IListModulesQuery,
+): Promise<IResult<IListPage<IPositionedModule>, IRequestError>> {
   const permitted = await assertTenantPermission(context, { permission: "platform.view_directory" });
   if (!permitted.isOk) return permitted;
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
   const modules = await modulesOfTenant(context, { tenantId: tenant.value.id });
-  const rows = modules.map((module, position): PositionedModule => ({ module, position }));
+  const rows = modules.map((module, position): IPositionedModule => ({ module, position }));
   return readListPage({
     query,
     sortable: ["position"],

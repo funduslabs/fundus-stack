@@ -1,9 +1,9 @@
 import { type IResult, ok } from "@fundusstack/core";
 import { type IListPage, pageRowsInMemory, readListPage, type IRequestError } from "@fundusstack/server";
-import type { ListProductsQuery } from "../interfaces/ListProductsQuery.ts";
+import type { IListProductsQuery } from "../interfaces/IListProductsQuery.ts";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { ProductView } from "../interfaces/ProductView.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IProductView } from "../interfaces/IProductView.ts";
 import { productSortValueOf } from "./productSortValueOf.ts";
 import { isProductUsable } from "./isProductUsable.ts";
 import { productViewsOf } from "./productViewsOf.ts";
@@ -22,9 +22,9 @@ import { usableProductsOf } from "./usableProductsOf.ts";
  * @returns The page, or why the list was refused.
  */
 export async function listProducts(
-  context: RequestContext,
-  query: ListProductsQuery,
-): Promise<IResult<IListPage<ProductView>, IRequestError>> {
+  context: IRequestContext,
+  query: IListProductsQuery,
+): Promise<IResult<IListPage<IProductView>, IRequestError>> {
   const permitted = await assertTenantPermission(context, { permission: "platform.view_directory" });
   if (!permitted.isOk) return permitted;
   const views = await productViewsOf(context);
@@ -45,9 +45,9 @@ export async function listProducts(
 
 /** The products that pass `filter[enabled]` and `filter[usable]`. */
 async function filteredProductsOf(
-  context: RequestContext,
-  input: { readonly views: readonly ProductView[]; readonly query: ListProductsQuery },
-): Promise<IResult<ProductView[], IRequestError>> {
+  context: IRequestContext,
+  input: { readonly views: readonly IProductView[]; readonly query: IListProductsQuery },
+): Promise<IResult<IProductView[], IRequestError>> {
   const enabled = input.query["filter[enabled]"];
   const usable = input.query["filter[usable]"];
   const views = input.views.filter((view) => enabled === undefined || view.enabled === enabled);

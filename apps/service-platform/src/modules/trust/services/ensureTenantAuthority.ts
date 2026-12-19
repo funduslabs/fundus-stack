@@ -10,7 +10,7 @@ import type { IRequestError } from "@fundusstack/server";
 import { decryptSecret } from "../../../services/decryptSecret.ts";
 import { encryptSecret } from "../../../services/encryptSecret.ts";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
-import type { WorkContext } from "../../../interfaces/WorkContext.ts";
+import type { IWorkContext } from "../../../interfaces/IWorkContext.ts";
 import { findTenantAuthority } from "../repositories/findTenantAuthority.ts";
 import { insertTenantAuthority } from "../repositories/insertTenantAuthority.ts";
 import { tenantAuthorityBindingOf } from "./tenantAuthorityBindingOf.ts";
@@ -26,7 +26,7 @@ const AUTHORITY_VALID_FOR_MS = 630_720_000_000;
  * stored first. `500` `internal` for a key that cannot be stored or read.
  */
 export async function ensureTenantAuthority(
-  context: WorkContext,
+  context: IWorkContext,
   tenantId: string,
 ): Promise<IResult<ICertificateAuthority, IRequestError>> {
   const ring = await keyRingOf(tenantId);

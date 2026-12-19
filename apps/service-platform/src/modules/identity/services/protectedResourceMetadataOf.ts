@@ -1,10 +1,10 @@
 import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
-import type { ProtectedResourceMetadata } from "../interfaces/ProtectedResourceMetadata.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IProtectedResourceMetadata } from "../interfaces/IProtectedResourceMetadata.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import { tenantIssuerOf } from "../../../services/tenantIssuerOf.ts";
-import type { ResourcePathInput } from "../../../interfaces/ResourcePathInput.ts";
+import type { IResourcePath } from "../../../interfaces/IResourcePath.ts";
 import { findOAuthResource } from "../../../services/findOAuthResource.ts";
 
 /**
@@ -18,9 +18,9 @@ import { findOAuthResource } from "../../../services/findOAuthResource.ts";
  * @returns The metadata, or `404`.
  */
 export function protectedResourceMetadataOf(
-  context: RequestContext,
-  input: ResourcePathInput,
-): IResult<ProtectedResourceMetadata, IRequestError> {
+  context: IRequestContext,
+  input: IResourcePath,
+): IResult<IProtectedResourceMetadata, IRequestError> {
   const resource = findOAuthResource(input);
   if (resource === undefined) {
     return err({ code: "not_found", detail: "No product declares this path as an OAuth resource." });

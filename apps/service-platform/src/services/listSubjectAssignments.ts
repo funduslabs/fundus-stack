@@ -1,6 +1,6 @@
-import type { RequestContext } from "../interfaces/RequestContext.ts";
-import type { Assignment } from "../interfaces/Assignment.ts";
-import type { SubjectAssignmentsInput } from "../interfaces/SubjectAssignmentsInput.ts";
+import type { IRequestContext } from "../interfaces/IRequestContext.ts";
+import type { IAssignment } from "../interfaces/IAssignment.ts";
+import type { IListSubjectAssignmentsArgs } from "../interfaces/IListSubjectAssignmentsArgs.ts";
 import { listSubjectAssignmentRows } from "../repositories/listSubjectAssignmentRows.ts";
 
 /**
@@ -8,8 +8,8 @@ import { listSubjectAssignmentRows } from "../repositories/listSubjectAssignment
  * checked that it may see them.
  */
 export async function listSubjectAssignments(
-  _context: RequestContext,
-  input: SubjectAssignmentsInput,
-): Promise<Assignment[]> {
+  _context: IRequestContext,
+  input: IListSubjectAssignmentsArgs,
+): Promise<IAssignment[]> {
   return listSubjectAssignmentRows(input.transaction, { subject: input.subject, kind: input.kind });
 }

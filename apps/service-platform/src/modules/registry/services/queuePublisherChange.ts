@@ -1,6 +1,6 @@
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
 import { enqueueRelationshipWrite } from "../../../repositories/enqueueRelationshipWrite.ts";
-import type { PublisherChangeInput } from "../interfaces/PublisherChangeInput.ts";
+import type { IQueuePublisherChangeArgs } from "../interfaces/IQueuePublisherChangeArgs.ts";
 import { toEventPublisherRelationship } from "./toEventPublisherRelationship.ts";
 
 /**
@@ -9,8 +9,8 @@ import { toEventPublisherRelationship } from "./toEventPublisherRelationship.ts"
  * tenant. The same account on both sides changes nothing.
  */
 export async function queuePublisherChange(
-  transaction: TenantTransaction,
-  input: PublisherChangeInput,
+  transaction: ITenantTransaction,
+  input: IQueuePublisherChangeArgs,
 ): Promise<void> {
   const { tenantId } = transaction;
   if (input.from === input.to) return;

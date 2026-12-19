@@ -2,8 +2,8 @@ import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
 import { hasResourcePermission } from "../../../services/hasResourcePermission.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { ServiceAccountIdInput } from "../interfaces/ServiceAccountIdInput.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IAssertCustomerServiceAccountArgs } from "../interfaces/IAssertCustomerServiceAccountArgs.ts";
 
 /**
  * Checks that the caller may let a service account deliver the events of a
@@ -16,8 +16,8 @@ import type { ServiceAccountIdInput } from "../interfaces/ServiceAccountIdInput.
  * @returns Nothing, or why the account cannot be used.
  */
 export async function assertCustomerServiceAccount(
-  context: RequestContext,
-  input: ServiceAccountIdInput,
+  context: IRequestContext,
+  input: IAssertCustomerServiceAccountArgs,
 ): Promise<IResult<void, IRequestError>> {
   const permitted = await assertTenantPermission(context, { permission: "platform.manage_service_accounts" });
   if (!permitted.isOk) return permitted;

@@ -1,4 +1,4 @@
-import type { UserFilters } from "../interfaces/UserFilters.ts";
+import type { IUserFilters } from "../interfaces/IUserFilters.ts";
 
 /**
  * The filters of a user list from the parsed `filter[…]` parameters and
@@ -6,9 +6,9 @@ import type { UserFilters } from "../interfaces/UserFilters.ts";
  * holding one of the roles directly).
  */
 export function userFiltersOf(
-  filters: Readonly<Record<string, string[]>>,
+  filters: Readonly<Record<string, readonly string[]>>,
   visibleIds: readonly string[],
-): UserFilters {
+): IUserFilters {
   return {
     visibleIds,
     ids: filters["id"] ?? [],

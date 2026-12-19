@@ -1,12 +1,12 @@
 import { namespaceOf } from "@fundusstack/manifest";
-import type { PlatformConfig } from "../interfaces/PlatformConfig.ts";
-import type { ProductRegistry } from "../interfaces/ProductRegistry.ts";
+import type { IPlatformConfig } from "../interfaces/IPlatformConfig.ts";
+import type { IProductRegistry } from "../interfaces/IProductRegistry.ts";
 
 /**
  * The registry at start: every configured product, unreachable until its
  * manifest has been read.
  */
-export function createProductRegistry(config: PlatformConfig): ProductRegistry {
+export function createProductRegistry(config: IPlatformConfig): IProductRegistry {
   return {
     products: config.products.map((product) => ({
       slug: product.slug,

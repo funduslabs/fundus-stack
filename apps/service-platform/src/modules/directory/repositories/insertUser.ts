@@ -1,6 +1,6 @@
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { InsertUserInput } from "../interfaces/InsertUserInput.ts";
-import type { User } from "../../../interfaces/User.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { IInsertUserArgs } from "../interfaces/IInsertUserArgs.ts";
+import type { IUser } from "../../../interfaces/IUser.ts";
 import { directoryUser } from "../../../tables/directoryUser.ts";
 
 /**
@@ -9,9 +9,9 @@ import { directoryUser } from "../../../tables/directoryUser.ts";
  * with that address or `externalId`.
  */
 export async function insertUser(
-  transaction: TenantTransaction,
-  input: InsertUserInput,
-): Promise<User | undefined> {
+  transaction: ITenantTransaction,
+  input: IInsertUserArgs,
+): Promise<IUser | undefined> {
   const [user] = await transaction.database
     .insert(directoryUser)
     .values({

@@ -1,12 +1,14 @@
 import { asc, eq } from "drizzle-orm";
-import type { TenantTransaction } from "../interfaces/TenantTransaction.ts";
-import type { CustomerService } from "../interfaces/CustomerService.ts";
+import type { ITenantTransaction } from "../interfaces/ITenantTransaction.ts";
+import type { ICustomerService } from "../interfaces/ICustomerService.ts";
 import { registryCustomerService } from "../tables/registryCustomerService.ts";
 
 /**
  * Reads every customer service of the transaction's tenant, by slug.
  */
-export async function listAllCustomerServiceRows(transaction: TenantTransaction): Promise<CustomerService[]> {
+export async function listAllCustomerServiceRows(
+  transaction: ITenantTransaction,
+): Promise<ICustomerService[]> {
   return transaction.database
     .select()
     .from(registryCustomerService)

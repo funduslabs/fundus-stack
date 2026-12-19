@@ -1,6 +1,6 @@
 import { ok } from "@fundusstack/core";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
-import type { EventConsumer } from "../../../interfaces/EventConsumer.ts";
+import type { IEventConsumer } from "../../../interfaces/IEventConsumer.ts";
 import { deleteDelegationRows } from "../repositories/deleteDelegationRows.ts";
 import { endDelegation } from "./endDelegation.ts";
 import { eventCutoffOf } from "../../../repositories/eventCutoffOf.ts";
@@ -18,7 +18,7 @@ const REASONS: Readonly<Record<string, string>> = {
  * user already, because a delegation needs the user to be a member of the
  * tenant; this makes the end permanent, so a reactivated user delegates anew.
  */
-export const endDelegationsOfRemovedUser: EventConsumer = async (context, event) => {
+export const endDelegationsOfRemovedUser: IEventConsumer = async (context, event) => {
   const reason = REASONS[event.type];
   if (reason === undefined) return ok(undefined);
   const { userId } = event.data as { readonly userId?: unknown };

@@ -1,7 +1,7 @@
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
 import { principalActorOf } from "../../../services/principalActorOf.ts";
-import type { UserChangeEventsInput } from "../interfaces/UserChangeEventsInput.ts";
+import type { IEmitUserChangeEventsArgs } from "../interfaces/IEmitUserChangeEventsArgs.ts";
 
 /**
  * Emits the events of a user change: `platform.user.updated` with the names of the
@@ -9,8 +9,8 @@ import type { UserChangeEventsInput } from "../interfaces/UserChangeEventsInput.
  * status changed. Event data carries ids and names of attributes only.
  */
 export async function emitUserChangeEvents(
-  context: RequestContext,
-  input: UserChangeEventsInput,
+  context: IRequestContext,
+  input: IEmitUserChangeEventsArgs,
 ): Promise<void> {
   const { transaction, user, changes } = input;
   const actor = principalActorOf(context);

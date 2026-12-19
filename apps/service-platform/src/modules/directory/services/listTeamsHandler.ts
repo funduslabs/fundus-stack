@@ -8,15 +8,15 @@ import {
 } from "@fundusstack/server";
 import { toTeamResource } from "./toTeamResource.ts";
 import { listTeams } from "./listTeams.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { ListTeamsRequest } from "../interfaces/ListTeamsRequest.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IListTeamsRequest } from "../interfaces/IListTeamsRequest.ts";
 
 /**
  * `GET /organization/teams`: a page of the teams the principal may see.
  */
 export async function listTeamsHandler(
-  context: RequestContext,
-  input: ListTeamsRequest,
+  context: IRequestContext,
+  input: IListTeamsRequest,
 ): Promise<IResult<IOperationResult, IRequestError>> {
   const page = await listTeams(context, input.query);
   if (!page.isOk) return page;

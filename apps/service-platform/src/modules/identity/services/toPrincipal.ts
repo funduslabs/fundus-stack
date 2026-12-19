@@ -1,11 +1,11 @@
-import type { Principal } from "../../../interfaces/Principal.ts";
-import type { Session } from "../interfaces/Session.ts";
-import type { SignInRealm } from "../../../interfaces/SignInRealm.ts";
+import type { IPrincipal } from "../../../interfaces/IPrincipal.ts";
+import type { ISession } from "../interfaces/ISession.ts";
+import type { ISignInRealm } from "../../../interfaces/ISignInRealm.ts";
 
 /**
  * The principal of an authenticated session.
  */
-export function toPrincipal(realm: SignInRealm, session: Session): Principal {
+export function toPrincipal(realm: ISignInRealm, session: ISession): IPrincipal {
   const credential = {
     type: "session" as const,
     sessionId: session.id,

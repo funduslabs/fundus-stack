@@ -2,11 +2,11 @@ import { err, type IResult, ok } from "@fundusstack/core";
 import { checkIfMatch, computeEtag, type IRequestError } from "@fundusstack/server";
 import { notFoundError } from "../../../errors/notFoundError.ts";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
 import { principalActorOf } from "../../../services/principalActorOf.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
-import type { DeleteGatewayRouteInput } from "../interfaces/DeleteGatewayRouteInput.ts";
+import type { IDeleteGatewayRouteArgs } from "../interfaces/IDeleteGatewayRouteArgs.ts";
 import { toGatewayRouteResource } from "./toGatewayRouteResource.ts";
 import { deleteGatewayRouteRow } from "../repositories/deleteGatewayRouteRow.ts";
 import { findGatewayRoute } from "../repositories/findGatewayRoute.ts";
@@ -23,8 +23,8 @@ import { routingServiceOf } from "./routingServiceOf.ts";
  * @returns Nothing, or why the deletion was refused.
  */
 export async function deleteGatewayRoute(
-  context: RequestContext,
-  input: DeleteGatewayRouteInput,
+  context: IRequestContext,
+  input: IDeleteGatewayRouteArgs,
 ): Promise<IResult<void, IRequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;

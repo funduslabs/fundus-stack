@@ -1,16 +1,16 @@
 import { and, eq } from "drizzle-orm";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { ExternalIdInput } from "../interfaces/ExternalIdInput.ts";
-import type { Team } from "../interfaces/Team.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { IExternalId } from "../interfaces/IExternalId.ts";
+import type { ITeam } from "../interfaces/ITeam.ts";
 import { directoryTeam } from "../tables/directoryTeam.ts";
 
 /**
  * Finds the team of the transaction's tenant with an external id.
  */
 export async function findTeamByExternalId(
-  transaction: TenantTransaction,
-  input: ExternalIdInput,
-): Promise<Team | undefined> {
+  transaction: ITenantTransaction,
+  input: IExternalId,
+): Promise<ITeam | undefined> {
   const [team] = await transaction.database
     .select()
     .from(directoryTeam)

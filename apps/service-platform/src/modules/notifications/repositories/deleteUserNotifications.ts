@@ -1,10 +1,10 @@
 import { and, eq } from "drizzle-orm";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
 import { notificationsNotification } from "../tables/notificationsNotification.ts";
 
 /** Deletes every notification of a user of the transaction's tenant. */
 export async function deleteUserNotifications(
-  transaction: TenantTransaction,
+  transaction: ITenantTransaction,
   input: { readonly userId: string },
 ): Promise<void> {
   await transaction.database

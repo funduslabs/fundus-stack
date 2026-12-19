@@ -2,13 +2,13 @@ import { err, type IResult, ok } from "@fundusstack/core";
 import { checkDocumentId, checkIfMatch, computeEtag, type IRequestError } from "@fundusstack/server";
 import { notFoundError } from "../../../errors/notFoundError.ts";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
 import { principalActorOf } from "../../../services/principalActorOf.ts";
-import type { Application } from "../interfaces/Application.ts";
-import type { ApplicationChangesInput } from "../interfaces/ApplicationChangesInput.ts";
-import type { UpdateApplicationInput } from "../interfaces/UpdateApplicationInput.ts";
+import type { IApplication } from "../interfaces/IApplication.ts";
+import type { ISetApplicationStatusArgs } from "../interfaces/ISetApplicationStatusArgs.ts";
+import type { IUpdateApplicationArgs } from "../interfaces/IUpdateApplicationArgs.ts";
 import { toApplicationResource } from "./toApplicationResource.ts";
 import { lockApplication } from "../repositories/lockApplication.ts";
 import { setApplicationStatus } from "../repositories/setApplicationStatus.ts";
@@ -28,9 +28,9 @@ import { endAuthorizations } from "./endAuthorizations.ts";
  * @returns The application as stored, or why it was not changed.
  */
 export async function updateApplication(
-  context: RequestContext,
-  input: UpdateApplicationInput,
-): Promise<IResult<Application, IRequestError>> {
+  context: IRequestContext,
+  input: IUpdateApplicationArgs,
+): Promise<IResult<IApplication, IRequestError>> {
   const documentId = checkDocumentId({ documentId: input.document.data.id, resourceId: input.applicationId });
   if (!documentId.isOk) return documentId;
   const tenant = await applicationsTenantOf(context);
@@ -62,10 +62,10 @@ export async function updateApplication(
  * @returns The application as stored.
  */
 async function changeStatus(
-  context: RequestContext,
-  transaction: TenantTransaction,
-  input: ApplicationChangesInput,
-): Promise<IResult<Application, IRequestError>> {
+  context: IRequestContext,
+  transaction: ITenantTransaction,
+  input: ISetApplicationStatusArgs,
+): Promise<IResult<IApplication, IRequestError>> {
   const { applicationId } = input;
   const application = await setApplicationStatus(transaction, input);
   if (!application.isOk) return application;

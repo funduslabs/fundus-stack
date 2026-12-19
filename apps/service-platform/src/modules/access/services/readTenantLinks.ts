@@ -2,8 +2,8 @@ import { readRelationships, type IRelationship } from "@fundusstack/authz";
 import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { spiceDbFailure } from "../../../services/spiceDbFailure.ts";
-import type { TenantLinks } from "../interfaces/TenantLinks.ts";
-import type { TenantLinksInput } from "../interfaces/TenantLinksInput.ts";
+import type { ITenantLinks } from "../interfaces/ITenantLinks.ts";
+import type { IReadTenantLinksArgs } from "../interfaces/IReadTenantLinksArgs.ts";
 import { useSpiceDb } from "../../../clients/useSpiceDb.ts";
 
 /** Definitions of the base schema without a relation `tenant`: their objects belong to no tenant. */
@@ -23,7 +23,9 @@ const SHARED_DEFINITIONS: readonly string[] = [
  * @param input - The tenant and the definitions.
  * @returns The links, owned and foreign objects, or `500` `internal` when a read fails (`spiceDbFailure`).
  */
-export async function readTenantLinks(input: TenantLinksInput): Promise<IResult<TenantLinks, IRequestError>> {
+export async function readTenantLinks(
+  input: IReadTenantLinksArgs,
+): Promise<IResult<ITenantLinks, IRequestError>> {
   const { tenantId, types } = input;
   const links: IRelationship[] = [];
   const owned = new Set([`tenant:${tenantId}`]);

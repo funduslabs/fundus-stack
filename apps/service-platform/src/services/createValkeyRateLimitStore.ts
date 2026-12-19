@@ -1,6 +1,6 @@
 import { err, ok } from "@fundusstack/core";
 import type { Valkey } from "iovalkey";
-import type { RateLimitStore } from "../interfaces/RateLimitStore.ts";
+import type { IRateLimitStore } from "../interfaces/IRateLimitStore.ts";
 
 /** Prefix of the Valkey keys of rate limit windows; the limited key follows. */
 const KEY_PREFIX = "fundus:rate-limits:";
@@ -10,7 +10,7 @@ const KEY_PREFIX = "fundus:rate-limits:";
  * every replica counts against the same limit. The first request of a
  * window sets its expiry; the key disappears when the window ends.
  */
-export function createValkeyRateLimitStore(valkey: Valkey): RateLimitStore {
+export function createValkeyRateLimitStore(valkey: Valkey): IRateLimitStore {
   return {
     increment: async (input) => {
       const key = `${KEY_PREFIX}${input.key}`;

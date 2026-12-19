@@ -1,6 +1,6 @@
-import type { KeySetInput } from "../interfaces/KeySetInput.ts";
-import type { SigningKeySet } from "../interfaces/SigningKeySet.ts";
-import type { SigningKeyRow } from "../interfaces/SigningKeyRow.ts";
+import type { ISigningKeySetOfArgs } from "../interfaces/ISigningKeySetOfArgs.ts";
+import type { ISigningKeySet } from "../interfaces/ISigningKeySet.ts";
+import type { ISigningKeyRow } from "../interfaces/ISigningKeyRow.ts";
 
 /** Longest lifetime of a JWT the keys sign (product credentials, 5 minutes). */
 const LONGEST_JWT_LIFETIME_MS = 300_000;
@@ -14,7 +14,7 @@ const LONGEST_JWT_LIFETIME_MS = 300_000;
  * cached JWKS and every issued JWT still verify. The next key is due
  * twice `jwksMaxAge` before the signing key's rotation time.
  */
-export function signingKeySetOf(input: KeySetInput): SigningKeySet {
+export function signingKeySetOf(input: ISigningKeySetOfArgs): ISigningKeySet {
   const overlap = 2 * input.jwksMaxAgeMs;
   const rows = input.rows;
   const signsFrom = (index: number): number =>
@@ -23,10 +23,10 @@ export function signingKeySetOf(input: KeySetInput): SigningKeySet {
   rows.forEach((_row, index) => {
     if (signsFrom(index) <= input.now) signingIndex = index;
   });
-  const signing = rows[signingIndex] as SigningKeyRow;
+  const signing = rows[signingIndex] as ISigningKeyRow;
   const newest = rows.length - 1;
-  const published: SigningKeyRow[] = [];
-  const retired: SigningKeyRow[] = [];
+  const published: ISigningKeyRow[] = [];
+  const retired: ISigningKeyRow[] = [];
   rows.forEach((row, index) => {
     const replacedAt = index < signingIndex ? signsFrom(index + 1) : Number.POSITIVE_INFINITY;
     (replacedAt + overlap + LONGEST_JWT_LIFETIME_MS > input.now ? published : retired).push(row);

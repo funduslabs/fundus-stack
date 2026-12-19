@@ -1,16 +1,16 @@
 import { and, eq } from "drizzle-orm";
-import type { TenantTransaction } from "../interfaces/TenantTransaction.ts";
-import type { GatewayRoute } from "../interfaces/GatewayRoute.ts";
-import type { GatewayRouteAudience } from "../interfaces/GatewayRouteAudience.ts";
+import type { ITenantTransaction } from "../interfaces/ITenantTransaction.ts";
+import type { IGatewayRoute } from "../interfaces/IGatewayRoute.ts";
+import type { IGatewayRouteAudience } from "../interfaces/IGatewayRouteAudience.ts";
 import { registryGatewayRoute } from "../tables/registryGatewayRoute.ts";
 
 /**
  * Finds the gateway route of a service to a target in the transaction's tenant.
  */
 export async function findGatewayRouteOfTarget(
-  transaction: TenantTransaction,
-  input: GatewayRouteAudience,
-): Promise<GatewayRoute | undefined> {
+  transaction: ITenantTransaction,
+  input: IGatewayRouteAudience,
+): Promise<IGatewayRoute | undefined> {
   const [route] = await transaction.database
     .select()
     .from(registryGatewayRoute)

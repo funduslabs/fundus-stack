@@ -2,8 +2,8 @@ import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import { deletionPeriodMs } from "../../../constants/deletionPeriodMs.ts";
-import type { WorkContext } from "../../../interfaces/WorkContext.ts";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
+import type { IWorkContext } from "../../../interfaces/IWorkContext.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
 import { hasOpenRelationships } from "../../../repositories/hasOpenRelationships.ts";
 import { findRegisteredProduct } from "../../../services/findRegisteredProduct.ts";
 import { internalError } from "../../../services/internalError.ts";
@@ -15,7 +15,7 @@ import { findProductDeletion } from "../../../repositories/findProductDeletion.t
 import { lockTenantProducts } from "../../../repositories/lockTenantProducts.ts";
 import { findEnabledProduct } from "../../../repositories/findEnabledProduct.ts";
 import { lockTenantStatus } from "../services/lockTenantStatus.ts";
-import type { DeleteConfirmedProductDataInput } from "../interfaces/DeleteConfirmedProductDataInput.ts";
+import type { IDeleteConfirmedProductDataArgs } from "../interfaces/IDeleteConfirmedProductDataArgs.ts";
 
 /** The actor of the events the platform repeats by itself. */
 const SYSTEM_ACTOR = { type: "system" } as const;
@@ -36,8 +36,8 @@ const SYSTEM_ACTOR = { type: "system" } as const;
  * @returns Whether it deleted, or why it failed.
  */
 export function deleteConfirmedProductData(
-  context: WorkContext,
-  input: DeleteConfirmedProductDataInput,
+  context: IWorkContext,
+  input: IDeleteConfirmedProductDataArgs,
 ): Promise<IResult<boolean, IRequestError>> {
   return runTenantTransaction(context, {
     tenantId: input.tenantId,
@@ -47,8 +47,8 @@ export function deleteConfirmedProductData(
 
 /** In the transaction that holds the tenant: deletes when everything holds, and tells whether it did. */
 async function deleteIfConfirmed(
-  transaction: TenantTransaction,
-  input: DeleteConfirmedProductDataInput,
+  transaction: ITenantTransaction,
+  input: IDeleteConfirmedProductDataArgs,
 ): Promise<IResult<boolean, IRequestError>> {
   const { product } = input;
   // The lock order of an operator's change of the product: the tenant, then its products.

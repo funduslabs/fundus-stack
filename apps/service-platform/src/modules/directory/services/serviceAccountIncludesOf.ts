@@ -1,11 +1,11 @@
 import { type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import { toIncludedPermissions } from "../../../services/toIncludedPermissions.ts";
-import type { ServiceAccountIncludes } from "../interfaces/ServiceAccountIncludes.ts";
-import type { ServiceAccountIncludesInput } from "../interfaces/ServiceAccountIncludesInput.ts";
+import type { IServiceAccountIncludes } from "../interfaces/IServiceAccountIncludes.ts";
+import type { IServiceAccountIncludesOfArgs } from "../interfaces/IServiceAccountIncludesOfArgs.ts";
 import { collectServiceAccountIncludes } from "./collectServiceAccountIncludes.ts";
 import { includeVisibilityOf } from "./includeVisibilityOf.ts";
 
@@ -21,9 +21,9 @@ import { includeVisibilityOf } from "./includeVisibilityOf.ts";
  * @returns The linkage and the included resources, or why they cannot be read.
  */
 export async function serviceAccountIncludesOf(
-  context: RequestContext,
-  input: ServiceAccountIncludesInput,
-): Promise<IResult<ServiceAccountIncludes, IRequestError>> {
+  context: IRequestContext,
+  input: IServiceAccountIncludesOfArgs,
+): Promise<IResult<IServiceAccountIncludes, IRequestError>> {
   if (input.include.length === 0 || input.serviceAccounts.length === 0) {
     return ok({ relationships: new Map(), included: [] });
   }

@@ -1,6 +1,6 @@
 import { and, eq } from "drizzle-orm";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { TenantBeingDeleted } from "../interfaces/TenantBeingDeleted.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { ITenantBeingDeleted } from "../interfaces/ITenantBeingDeleted.ts";
 import { tenancyTenant } from "../../../tables/tenancyTenant.ts";
 
 /**
@@ -9,8 +9,8 @@ import { tenancyTenant } from "../../../tables/tenancyTenant.ts";
  * transaction holds it (another replica deletes it).
  */
 export async function claimTenantBeingDeleted(
-  transaction: TenantTransaction,
-): Promise<TenantBeingDeleted | undefined> {
+  transaction: ITenantTransaction,
+): Promise<ITenantBeingDeleted | undefined> {
   const [tenant] = await transaction.database
     .select({
       markedForDeletionAt: tenancyTenant.markedForDeletionAt,

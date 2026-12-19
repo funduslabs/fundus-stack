@@ -2,11 +2,11 @@ import type { IResult } from "@fundusstack/core";
 import { type IListPage, parseFilters, readListPage, type IRequestError } from "@fundusstack/server";
 import { lookupPermittedIds } from "../../../services/lookupPermittedIds.ts";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import { findUserIdsWithRoles } from "../../../repositories/findUserIdsWithRoles.ts";
-import type { ListUsersInput } from "../interfaces/ListUsersInput.ts";
-import type { User } from "../../../interfaces/User.ts";
+import type { IListUsersInput } from "../interfaces/IListUsersInput.ts";
+import type { IUser } from "../../../interfaces/IUser.ts";
 import { userSortValueOf } from "./userSortValueOf.ts";
 import { listUserRows } from "../repositories/listUserRows.ts";
 import { userFiltersOf } from "./userFiltersOf.ts";
@@ -22,9 +22,9 @@ import { userFiltersOf } from "./userFiltersOf.ts";
  * @returns The page, or why it cannot be read.
  */
 export async function listUsers(
-  context: RequestContext,
-  query: ListUsersInput,
-): Promise<IResult<IListPage<User>, IRequestError>> {
+  context: IRequestContext,
+  query: IListUsersInput,
+): Promise<IResult<IListPage<IUser>, IRequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
   const filters = parseFilters(query);

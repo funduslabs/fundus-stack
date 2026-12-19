@@ -1,11 +1,11 @@
 import { attempt } from "@fundusstack/core";
 import { createLocalJWKSet, errors, type JWTVerifyGetKey } from "jose";
-import type { RequestContext } from "../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../interfaces/IRequestContext.ts";
 import { fetchClientJwks } from "./fetchClientJwks.ts";
 import { requestTenantOf } from "./requestTenantOf.ts";
-import type { CachedClientJwks } from "../interfaces/CachedClientJwks.ts";
-import type { ClientJwks } from "../interfaces/ClientJwks.ts";
-import type { ClientKeySource } from "../interfaces/ClientKeySource.ts";
+import type { ICachedClientJwks } from "../interfaces/ICachedClientJwks.ts";
+import type { IClientJwks } from "../interfaces/IClientJwks.ts";
+import type { IClientKeySource } from "../interfaces/IClientKeySource.ts";
 import { useClientKeysCache } from "../clients/useClientKeysCache.ts";
 import { usePlatformConfig } from "../clients/usePlatformConfig.ts";
 
@@ -24,7 +24,10 @@ const MAX_ENTRIES = 1000;
  * @param source - The client's keys or their URL.
  * @returns The key lookup.
  */
-export function createClientKeysResolver(context: RequestContext, source: ClientKeySource): JWTVerifyGetKey {
+export function createClientKeysResolver(
+  context: IRequestContext,
+  source: IClientKeySource,
+): JWTVerifyGetKey {
   const { jwks, jwksUri } = source;
   return async (header, token) => {
     if (jwksUri === null) return keyOf(jwks ?? { keys: [] })(header, token);
@@ -40,12 +43,12 @@ export function createClientKeysResolver(context: RequestContext, source: Client
 }
 
 /** `jose`'s lookup in a set of keys. */
-function keyOf(jwks: ClientJwks): JWTVerifyGetKey {
+function keyOf(jwks: IClientJwks): JWTVerifyGetKey {
   return createLocalJWKSet(jwks);
 }
 
 /** The cached keys of a URL, fetched when missing or too old. */
-async function cachedKeysOf(context: RequestContext, url: string): Promise<CachedClientJwks> {
+async function cachedKeysOf(context: IRequestContext, url: string): Promise<ICachedClientJwks> {
   const cached = useClientKeysCache().get(url);
   const isFresh =
     cached !== undefined && Date.now() - cached.fetchedAt < usePlatformConfig().oauth.jwksUri.maxAge;
@@ -58,7 +61,7 @@ async function cachedKeysOf(context: RequestContext, url: string): Promise<Cache
  * cannot be fetched are logged and count as none, so the assertion is
  * refused.
  */
-async function refetch(context: RequestContext, url: string): Promise<CachedClientJwks> {
+async function refetch(context: IRequestContext, url: string): Promise<ICachedClientJwks> {
   const tenant = requestTenantOf(context);
   const { allowPrivateNetworks } = usePlatformConfig().oauth.jwksUri;
   const fetched = tenant.isOk

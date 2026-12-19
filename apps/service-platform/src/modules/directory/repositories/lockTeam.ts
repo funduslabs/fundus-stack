@@ -1,17 +1,14 @@
 import { and, eq } from "drizzle-orm";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { Team } from "../interfaces/Team.ts";
-import type { TeamIdInput } from "../interfaces/TeamIdInput.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { ITeam } from "../interfaces/ITeam.ts";
+import type { ITeamId } from "../interfaces/ITeamId.ts";
 import { directoryTeam } from "../tables/directoryTeam.ts";
 
 /**
  * Finds a team of the transaction's tenant and locks it until the
  * transaction ends, so a change compares and writes the same version.
  */
-export async function lockTeam(
-  transaction: TenantTransaction,
-  input: TeamIdInput,
-): Promise<Team | undefined> {
+export async function lockTeam(transaction: ITenantTransaction, input: ITeamId): Promise<ITeam | undefined> {
   const [team] = await transaction.database
     .select()
     .from(directoryTeam)

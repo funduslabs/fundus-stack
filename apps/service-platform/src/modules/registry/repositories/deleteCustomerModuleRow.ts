@@ -1,14 +1,14 @@
 import { and, eq } from "drizzle-orm";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { CustomerModuleIdInput } from "../interfaces/CustomerModuleIdInput.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { ICustomerModuleId } from "../interfaces/ICustomerModuleId.ts";
 import { registryCustomerModule } from "../tables/registryCustomerModule.ts";
 
 /**
  * Deletes a customer module of the transaction's tenant.
  */
 export async function deleteCustomerModuleRow(
-  transaction: TenantTransaction,
-  input: CustomerModuleIdInput,
+  transaction: ITenantTransaction,
+  input: ICustomerModuleId,
 ): Promise<void> {
   await transaction.database
     .delete(registryCustomerModule)

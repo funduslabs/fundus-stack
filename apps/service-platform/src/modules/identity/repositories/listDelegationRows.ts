@@ -1,8 +1,8 @@
 import { and, asc, desc, eq, gt, sql, type SQL } from "drizzle-orm";
 import { keysetCondition } from "../../../repositories/keysetCondition.ts";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { Delegation } from "../interfaces/Delegation.ts";
-import type { SubjectListQuery } from "../interfaces/SubjectListQuery.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { IDelegation } from "../interfaces/IDelegation.ts";
+import type { ISubjectListQuery } from "../interfaces/ISubjectListQuery.ts";
 import { identityDelegation } from "../tables/identityDelegation.ts";
 
 /** The sort expressions of delegations: creation time in milliseconds, then the id. */
@@ -18,9 +18,9 @@ function delegationColumns(): Readonly<Record<string, SQL>> {
  * order, starting after the cursor (keyset pagination).
  */
 export async function listDelegationRows(
-  transaction: TenantTransaction,
-  input: SubjectListQuery,
-): Promise<Delegation[]> {
+  transaction: ITenantTransaction,
+  input: ISubjectListQuery,
+): Promise<IDelegation[]> {
   const columns = input.sort.map((field) => delegationColumns()[field.field] as SQL);
   const after =
     input.cursor === undefined

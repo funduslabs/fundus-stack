@@ -1,15 +1,15 @@
-import type { CustomerModule } from "../interfaces/CustomerModule.ts";
-import type { CustomerModuleUpdatePlan } from "../interfaces/CustomerModuleUpdatePlan.ts";
-import type { CustomerModulesUpdateDocument } from "../interfaces/CustomerModulesUpdateDocument.ts";
+import type { ICustomerModule } from "../interfaces/ICustomerModule.ts";
+import type { ICustomerModuleUpdatePlan } from "../interfaces/ICustomerModuleUpdatePlan.ts";
+import type { ICustomerModulesUpdateDocument } from "../interfaces/ICustomerModulesUpdateDocument.ts";
 
 /**
  * The columns an update document changes, and the names of the changed
  * attributes; attributes equal to the stored ones change nothing.
  */
 export function customerModuleChangesOf(
-  current: CustomerModule,
-  attributes: CustomerModulesUpdateDocument["data"]["attributes"],
-): CustomerModuleUpdatePlan {
+  current: ICustomerModule,
+  attributes: ICustomerModulesUpdateDocument["data"]["attributes"],
+): ICustomerModuleUpdatePlan {
   const changed: string[] = [];
   const changes: Record<string, unknown> = {};
   for (const name of ["name", "description", "url", "status"] as const) {

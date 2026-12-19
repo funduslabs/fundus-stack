@@ -3,8 +3,8 @@ import { createResourceResult, type IOperationResult, type IRequestError } from 
 import { toMfaFactorResource } from "./toMfaFactorResource.ts";
 import { verifyUserMfaFactor } from "./verifyUserMfaFactor.ts";
 import { ownUserIdOf } from "./ownUserIdOf.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { VerifyUserMfaFactorRequest } from "../interfaces/VerifyUserMfaFactorRequest.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IVerifyUserMfaFactorRequest } from "../interfaces/IVerifyUserMfaFactorRequest.ts";
 
 /**
  * `POST /auth/mfa-factors/{id}/verify`: activates a pending
@@ -15,8 +15,8 @@ import type { VerifyUserMfaFactorRequest } from "../interfaces/VerifyUserMfaFact
  * @returns The answer, or why the app was not activated.
  */
 export async function verifyUserMfaFactorHandler(
-  context: RequestContext,
-  input: VerifyUserMfaFactorRequest,
+  context: IRequestContext,
+  input: IVerifyUserMfaFactorRequest,
 ): Promise<IResult<IOperationResult, IRequestError>> {
   const userId = ownUserIdOf(context);
   if (!userId.isOk) return userId;

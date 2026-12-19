@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import type { PlatformTransaction } from "../interfaces/PlatformTransaction.ts";
+import type { IPlatformTransaction } from "../interfaces/IPlatformTransaction.ts";
 import { sessionPurgeSetting } from "../constants/sessionPurgeSetting.ts";
 import { useDatabase } from "../clients/useDatabase.ts";
 
@@ -11,7 +11,7 @@ import { useDatabase } from "../clients/useDatabase.ts";
  * repositories use it, and they delete expired rows only.
  */
 export function withSessionPurgeTransaction<TResult>(
-  work: (database: PlatformTransaction) => Promise<TResult>,
+  work: (database: IPlatformTransaction) => Promise<TResult>,
 ): Promise<TResult> {
   return useDatabase().transaction(async (database) => {
     await database.execute(sql`select set_config(${sessionPurgeSetting}, 'on', true)`);

@@ -2,8 +2,8 @@ import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { sql } from "drizzle-orm";
 import { platformSchema } from "../../../tables/platformSchema.ts";
-import type { TenantDataTable } from "../../../interfaces/TenantDataTable.ts";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
+import type { ITenantDataTable } from "../../../interfaces/ITenantDataTable.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
 import { internalError } from "../../../services/internalError.ts";
 
 /**
@@ -16,8 +16,8 @@ import { internalError } from "../../../services/internalError.ts";
  * @returns Nothing, or why the deletion must not run.
  */
 export async function assertDeletionCoversSchema(
-  transaction: TenantTransaction,
-  tables: readonly TenantDataTable[],
+  transaction: ITenantTransaction,
+  tables: readonly ITenantDataTable[],
 ): Promise<IResult<void, IRequestError>> {
   // From the catalogue: `information_schema` hides a table the role has no rights on.
   const rows = await transaction.database.execute<{ name: string }>(

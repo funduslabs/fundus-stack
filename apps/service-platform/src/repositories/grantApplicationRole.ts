@@ -1,4 +1,4 @@
-import type { OwnerConnectionInput } from "../interfaces/OwnerConnectionInput.ts";
+import type { IGrantApplicationRoleArgs } from "../interfaces/IGrantApplicationRoleArgs.ts";
 import { migrationsTable } from "../constants/migrationsTable.ts";
 import { platformSchema } from "../tables/platformSchema.ts";
 
@@ -8,7 +8,7 @@ import { platformSchema } from "../tables/platformSchema.ts";
  * ownership (so row-level security applies) and no access to the migration
  * records. Runs after every migration, so new tables are covered.
  */
-export async function grantApplicationRole(input: OwnerConnectionInput): Promise<void> {
+export async function grantApplicationRole(input: IGrantApplicationRoleArgs): Promise<void> {
   const { owner, applicationRole } = input;
   const schema = owner(platformSchema.schemaName);
   const role = owner(applicationRole);

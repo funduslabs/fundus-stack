@@ -1,6 +1,6 @@
 import { eq, sql } from "drizzle-orm";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { TeamIdInput } from "../interfaces/TeamIdInput.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { ITeamId } from "../interfaces/ITeamId.ts";
 import { directoryTeam } from "../tables/directoryTeam.ts";
 
 /**
@@ -8,8 +8,8 @@ import { directoryTeam } from "../tables/directoryTeam.ts";
  * recursive query. The trees are acyclic, so it ends.
  */
 export async function listAncestorTeamIds(
-  transaction: TenantTransaction,
-  input: TeamIdInput,
+  transaction: ITenantTransaction,
+  input: ITeamId,
 ): Promise<string[]> {
   const rows = await transaction.database.execute<{ id: string }>(sql`
     with recursive ancestors (id, parent_id) as (

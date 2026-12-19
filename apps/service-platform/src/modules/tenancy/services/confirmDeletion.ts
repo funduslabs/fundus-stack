@@ -1,10 +1,10 @@
 import type { IResult } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
-import type { DeletionConfirmationResult } from "../interfaces/DeletionConfirmationResult.ts";
-import type { DeletionEventType } from "../interfaces/DeletionEventType.ts";
+import type { IDeletionConfirmationResult } from "../interfaces/IDeletionConfirmationResult.ts";
+import type { IDeletionEventType } from "../interfaces/IDeletionEventType.ts";
 import { confirmingServiceOf } from "./confirmingServiceOf.ts";
 import { confirmProductDeletion } from "./confirmProductDeletion.ts";
 import { confirmTenantDeletion } from "./confirmTenantDeletion.ts";
@@ -19,9 +19,9 @@ import { confirmTenantDeletion } from "./confirmTenantDeletion.ts";
  * @returns What the confirmation did, or why it is refused.
  */
 export async function confirmDeletion(
-  context: RequestContext,
-  eventType: DeletionEventType,
-): Promise<IResult<DeletionConfirmationResult, IRequestError>> {
+  context: IRequestContext,
+  eventType: IDeletionEventType,
+): Promise<IResult<IDeletionConfirmationResult, IRequestError>> {
   const service = confirmingServiceOf(context);
   if (!service.isOk) return service;
   const tenant = requestTenantOf(context);

@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import type { PlatformTransaction } from "../interfaces/PlatformTransaction.ts";
+import type { IPlatformTransaction } from "../interfaces/IPlatformTransaction.ts";
 import { notificationPurgeSetting } from "../constants/notificationPurgeSetting.ts";
 import { useDatabase } from "../clients/useDatabase.ts";
 
@@ -11,7 +11,7 @@ import { useDatabase } from "../clients/useDatabase.ts";
  * it, and it deletes expired rows only.
  */
 export function withNotificationPurgeTransaction<TResult>(
-  work: (database: PlatformTransaction) => Promise<TResult>,
+  work: (database: IPlatformTransaction) => Promise<TResult>,
 ): Promise<TResult> {
   return useDatabase().transaction(async (database) => {
     await database.execute(sql`select set_config(${notificationPurgeSetting}, 'on', true)`);

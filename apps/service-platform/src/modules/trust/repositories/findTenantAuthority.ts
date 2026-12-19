@@ -1,12 +1,12 @@
 import { and, eq } from "drizzle-orm";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { StoredTenantAuthority } from "../interfaces/StoredTenantAuthority.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { IStoredTenantAuthority } from "../interfaces/IStoredTenantAuthority.ts";
 import { trustTenantAuthority } from "../tables/trustTenantAuthority.ts";
 
 /** The authority of the transaction's tenant, if it has one yet. */
 export async function findTenantAuthority(
-  transaction: TenantTransaction,
-): Promise<StoredTenantAuthority | undefined> {
+  transaction: ITenantTransaction,
+): Promise<IStoredTenantAuthority | undefined> {
   const [row] = await transaction.database
     .select({
       tenantId: trustTenantAuthority.tenantId,

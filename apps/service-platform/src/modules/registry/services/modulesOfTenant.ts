@@ -1,6 +1,6 @@
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
-import type { WorkContext } from "../../../interfaces/WorkContext.ts";
-import type { TenantModule } from "../interfaces/TenantModule.ts";
+import type { IWorkContext } from "../../../interfaces/IWorkContext.ts";
+import type { ITenantModule } from "../interfaces/ITenantModule.ts";
 import { findEnabledProducts } from "../repositories/findEnabledProducts.ts";
 import { listActiveCustomerModuleRows } from "../repositories/listActiveCustomerModuleRows.ts";
 import { useProductRegistry } from "../../../clients/useProductRegistry.ts";
@@ -15,9 +15,9 @@ import { useProductRegistry } from "../../../clients/useProductRegistry.ts";
  * load (`Module federation.md`, Conflicts).
  */
 export async function modulesOfTenant(
-  context: WorkContext,
+  context: IWorkContext,
   input: { readonly tenantId: string },
-): Promise<TenantModule[]> {
+): Promise<ITenantModule[]> {
   const { enabled, customerModules } = await withTenantTransaction(context, {
     tenantId: input.tenantId,
     work: async (transaction) => ({
@@ -25,7 +25,7 @@ export async function modulesOfTenant(
       customerModules: await listActiveCustomerModuleRows(transaction),
     }),
   });
-  const installed = useProductRegistry().products.flatMap((product): TenantModule[] => {
+  const installed = useProductRegistry().products.flatMap((product): ITenantModule[] => {
     const module = product.config.module;
     if (module === undefined || !enabled.has(product.slug)) return [];
     return [
@@ -40,7 +40,7 @@ export async function modulesOfTenant(
   });
   return [
     ...installed,
-    ...customerModules.map((customerModule): TenantModule => ({
+    ...customerModules.map((customerModule): ITenantModule => ({
       slug: customerModule.slug,
       name: customerModule.name,
       description: customerModule.description,

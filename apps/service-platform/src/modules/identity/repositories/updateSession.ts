@@ -1,10 +1,10 @@
 import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { and, eq } from "drizzle-orm";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
 import { internalError } from "../../../services/internalError.ts";
-import type { Session } from "../interfaces/Session.ts";
-import type { UpdateSessionInput } from "../interfaces/UpdateSessionInput.ts";
+import type { ISession } from "../interfaces/ISession.ts";
+import type { IUpdateSessionArgs } from "../interfaces/IUpdateSessionArgs.ts";
 import { identitySession } from "../tables/identitySession.ts";
 
 /**
@@ -12,9 +12,9 @@ import { identitySession } from "../tables/identitySession.ts";
  * records its token in the transaction, for the gateway to forget.
  */
 export async function updateSession(
-  transaction: TenantTransaction,
-  input: UpdateSessionInput,
-): Promise<IResult<Session, IRequestError>> {
+  transaction: ITenantTransaction,
+  input: IUpdateSessionArgs,
+): Promise<IResult<ISession, IRequestError>> {
   const [session] = await transaction.database
     .update(identitySession)
     .set(input.changes)

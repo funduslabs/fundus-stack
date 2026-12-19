@@ -1,7 +1,7 @@
 import { and, eq } from "drizzle-orm";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { Notification } from "../interfaces/Notification.ts";
-import type { NotificationKey } from "../interfaces/NotificationKey.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { INotification } from "../interfaces/INotification.ts";
+import type { INotificationKey } from "../interfaces/INotificationKey.ts";
 import { notificationsNotification } from "../tables/notificationsNotification.ts";
 
 /**
@@ -9,9 +9,9 @@ import { notificationsNotification } from "../tables/notificationsNotification.t
  * the transaction ends, so two changes cannot pass the same `If-Match`.
  */
 export async function findNotification(
-  transaction: TenantTransaction,
-  input: NotificationKey & { readonly forUpdate?: boolean },
-): Promise<Notification | undefined> {
+  transaction: ITenantTransaction,
+  input: INotificationKey & { readonly forUpdate?: boolean },
+): Promise<INotification | undefined> {
   const query = transaction.database
     .select()
     .from(notificationsNotification)

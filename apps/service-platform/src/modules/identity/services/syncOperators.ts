@@ -3,11 +3,11 @@ import type { IRequestError } from "@fundusstack/server";
 import { readRelationships, type IRelationshipUpdate } from "@fundusstack/authz";
 import { sql } from "drizzle-orm";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
 import { internalError } from "../../../services/internalError.ts";
 import { spiceDbFailure } from "../../../services/spiceDbFailure.ts";
 import { installationObject } from "../../../constants/installationObject.ts";
-import type { WorkContext } from "../../../interfaces/WorkContext.ts";
+import type { IWorkContext } from "../../../interfaces/IWorkContext.ts";
 import { operatorPartition } from "../../../constants/operatorPartition.ts";
 import { hasOpenRelationships } from "../../../repositories/hasOpenRelationships.ts";
 import { enqueueRelationshipDelete } from "../../../repositories/enqueueRelationshipDelete.ts";
@@ -46,7 +46,7 @@ import { useSpiceDb } from "../../../clients/useSpiceDb.ts";
  * @param context - The context of the application.
  * @returns Nothing, or why the operators are not in line yet.
  */
-export async function syncOperators(context: WorkContext): Promise<IResult<void, IRequestError>> {
+export async function syncOperators(context: IWorkContext): Promise<IResult<void, IRequestError>> {
   const configured = new Set(usePlatformConfig().operators.map((email) => operatorIdOf(email)));
   for (;;) {
     const outcome = await runTenantTransaction(context, {
@@ -71,7 +71,7 @@ export async function syncOperators(context: WorkContext): Promise<IResult<void,
  * @returns `waiting` while changes of another replica are open, `queued` or `done`, or why SpiceDB could not be read.
  */
 async function queueOperatorChanges(
-  transaction: TenantTransaction,
+  transaction: ITenantTransaction,
   configured: ReadonlySet<string>,
 ): Promise<IResult<"waiting" | "queued" | "done", IRequestError>> {
   await transaction.database.execute(sql`select pg_advisory_xact_lock(${operatorSyncLockKey})`);

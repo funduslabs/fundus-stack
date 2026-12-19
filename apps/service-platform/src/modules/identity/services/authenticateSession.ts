@@ -1,9 +1,9 @@
 import { type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { hashToken } from "../../../services/hashToken.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { AuthenticateSessionInput } from "../../../interfaces/AuthenticateSessionInput.ts";
-import type { Principal } from "../../../interfaces/Principal.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IAuthenticateSessionArgs } from "../../../interfaces/IAuthenticateSessionArgs.ts";
+import type { IPrincipal } from "../../../interfaces/IPrincipal.ts";
 import { toPrincipal } from "./toPrincipal.ts";
 import { findActiveSessionByTokenHash } from "../repositories/findActiveSessionByTokenHash.ts";
 import { isSessionSubjectActive } from "./isSessionSubjectActive.ts";
@@ -20,12 +20,12 @@ import { runRealmTransaction } from "../../../services/runRealmTransaction.ts";
  * @returns The principal, `undefined` for a cookie that does not check out, or why recording the request failed.
  */
 export function authenticateSession(
-  context: RequestContext,
-  input: AuthenticateSessionInput,
-): Promise<IResult<Principal | undefined, IRequestError>> {
+  context: IRequestContext,
+  input: IAuthenticateSessionArgs,
+): Promise<IResult<IPrincipal | undefined, IRequestError>> {
   return runRealmTransaction(context, {
     realm: input.realm,
-    work: async (transaction): Promise<IResult<Principal | undefined, IRequestError>> => {
+    work: async (transaction): Promise<IResult<IPrincipal | undefined, IRequestError>> => {
       const at = new Date();
       const session = await findActiveSessionByTokenHash(transaction, {
         tokenHash: hashToken(input.token),

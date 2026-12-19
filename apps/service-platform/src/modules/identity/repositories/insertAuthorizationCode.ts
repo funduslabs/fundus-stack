@@ -1,18 +1,18 @@
 import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
 import { internalError } from "../../../services/internalError.ts";
-import type { AuthorizationCode } from "../interfaces/AuthorizationCode.ts";
-import type { NewAuthorizationCode } from "../interfaces/NewAuthorizationCode.ts";
+import type { IAuthorizationCode } from "../interfaces/IAuthorizationCode.ts";
+import type { INewAuthorizationCode } from "../interfaces/INewAuthorizationCode.ts";
 import { oauthAuthorizationCode } from "../tables/oauthAuthorizationCode.ts";
 
 /**
  * Inserts an authorization code (its hash) into the transaction's tenant.
  */
 export async function insertAuthorizationCode(
-  transaction: TenantTransaction,
-  input: NewAuthorizationCode,
-): Promise<IResult<AuthorizationCode, IRequestError>> {
+  transaction: ITenantTransaction,
+  input: INewAuthorizationCode,
+): Promise<IResult<IAuthorizationCode, IRequestError>> {
   const [code] = await transaction.database
     .insert(oauthAuthorizationCode)
     .values({ tenantId: transaction.tenantId, ...input })

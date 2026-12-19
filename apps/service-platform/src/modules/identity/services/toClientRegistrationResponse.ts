@@ -1,18 +1,20 @@
-import type { ClientRegistrationResponse } from "../interfaces/ClientRegistrationResponse.ts";
-import type { RegisteredApplication } from "../interfaces/RegisteredApplication.ts";
+import type { IClientRegistrationResponse } from "../interfaces/IClientRegistrationResponse.ts";
+import type { IRegisteredApplication } from "../interfaces/IRegisteredApplication.ts";
 
 /**
  * The registration response (RFC 7591 §3.2.1): the stored metadata with
  * its defaults, the `client_id`, and the secret of a confidential client.
  */
-export function toClientRegistrationResponse(registered: RegisteredApplication): ClientRegistrationResponse {
+export function toClientRegistrationResponse(
+  registered: IRegisteredApplication,
+): IClientRegistrationResponse {
   const { application, secret } = registered;
   return {
     client_id: application.id,
     client_id_issued_at: Math.floor(application.createdAt.getTime() / 1000),
     client_name: application.clientName,
     redirect_uris: [...application.redirectUris],
-    grant_types: [...application.grantTypes] as ClientRegistrationResponse["grant_types"],
+    grant_types: [...application.grantTypes] as IClientRegistrationResponse["grant_types"],
     response_types: ["code"],
     token_endpoint_auth_method: application.tokenEndpointAuthMethod,
     ...(application.clientUri === null ? {} : { client_uri: application.clientUri }),

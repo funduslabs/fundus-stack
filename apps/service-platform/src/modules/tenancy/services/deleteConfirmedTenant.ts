@@ -1,11 +1,11 @@
 import { type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { WorkContext } from "../../../interfaces/WorkContext.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { IWorkContext } from "../../../interfaces/IWorkContext.ts";
 import { hasPendingMessages } from "../../../repositories/hasPendingMessages.ts";
-import type { DeleteConfirmedTenantInput } from "../interfaces/DeleteConfirmedTenantInput.ts";
-import type { TenantBeingDeleted } from "../interfaces/TenantBeingDeleted.ts";
+import type { IDeleteConfirmedTenantArgs } from "../interfaces/IDeleteConfirmedTenantArgs.ts";
+import type { ITenantBeingDeleted } from "../interfaces/ITenantBeingDeleted.ts";
 import { purgeDueRepeatMs } from "../../../constants/purgeDueRepeatMs.ts";
 import { claimTenantBeingDeleted } from "../repositories/claimTenantBeingDeleted.ts";
 import { deleteTenantRows } from "../repositories/deleteTenantRows.ts";
@@ -34,8 +34,8 @@ const SYSTEM_ACTOR = { type: "system" } as const;
  * @returns Whether it deleted the tenant, or why it failed.
  */
 export function deleteConfirmedTenant(
-  context: WorkContext,
-  input: DeleteConfirmedTenantInput,
+  context: IWorkContext,
+  input: IDeleteConfirmedTenantArgs,
 ): Promise<IResult<boolean, IRequestError>> {
   const { tenantId, tables } = input;
   return runTenantTransaction(context, {
@@ -62,15 +62,15 @@ export function deleteConfirmedTenant(
 }
 
 /** Whether the tenant has been marked long enough, checked again where the data is deleted. */
-function isPeriodOver(tenant: TenantBeingDeleted): boolean {
+function isPeriodOver(tenant: ITenantBeingDeleted): boolean {
   const markedAt = tenant.markedForDeletionAt?.getTime();
   return markedAt !== undefined && Date.now() >= markedAt + deletionPeriodMs;
 }
 
 /** Emits `platform.tenant.purge_due` again when the last one is 24 hours old. */
 async function repeatPurgeDue(input: {
-  readonly transaction: TenantTransaction;
-  readonly tenant: TenantBeingDeleted;
+  readonly transaction: ITenantTransaction;
+  readonly tenant: ITenantBeingDeleted;
 }): Promise<void> {
   const { transaction, tenant } = input;
   if (tenant.purgeDueAt !== null && Date.now() < tenant.purgeDueAt.getTime() + purgeDueRepeatMs) return;

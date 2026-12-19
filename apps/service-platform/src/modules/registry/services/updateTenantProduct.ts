@@ -1,16 +1,16 @@
 import { err, type IResult, ok } from "@fundusstack/core";
 import { checkDocumentId, checkIfMatch, type IRequestError } from "@fundusstack/server";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { RegisteredProduct } from "../../../interfaces/RegisteredProduct.ts";
-import type { ProductDeletion } from "../../../interfaces/ProductDeletion.ts";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IRegisteredProduct } from "../../../interfaces/IRegisteredProduct.ts";
+import type { IProductDeletion } from "../../../interfaces/IProductDeletion.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
 import { applyQueuedRelationships } from "../../../repositories/applyQueuedRelationships.ts";
 import { reserveQueuedRelationships } from "../../../repositories/reserveQueuedRelationships.ts";
 import { principalActorOf } from "../../../services/principalActorOf.ts";
-import type { ChangeTenantProductInput } from "../interfaces/ChangeTenantProductInput.ts";
-import type { TenantProductView } from "../interfaces/TenantProductView.ts";
-import type { TenantProductsUpdateDocument } from "../interfaces/TenantProductsUpdateDocument.ts";
+import type { IUpdateTenantProductArgs } from "../interfaces/IUpdateTenantProductArgs.ts";
+import type { ITenantProductView } from "../interfaces/ITenantProductView.ts";
+import type { ITenantProductsUpdateDocument } from "../interfaces/ITenantProductsUpdateDocument.ts";
 import { findEnabledProduct } from "../../../repositories/findEnabledProduct.ts";
 import { findProductDeletion } from "../../../repositories/findProductDeletion.ts";
 import { lockTenantProducts } from "../../../repositories/lockTenantProducts.ts";
@@ -24,7 +24,7 @@ import { startProductPurge } from "./startProductPurge.ts";
 import { useProductRegistry } from "../../../clients/useProductRegistry.ts";
 
 /** The attributes of the update document. */
-type TenantProductAttributes = TenantProductsUpdateDocument["data"]["attributes"];
+type ITenantProductAttributes = ITenantProductsUpdateDocument["data"]["attributes"];
 
 /**
  * Enables or disables a product for a tenant (operators), in the
@@ -43,9 +43,9 @@ type TenantProductAttributes = TenantProductsUpdateDocument["data"]["attributes"
  * @returns The product as it is now, or why the change was refused.
  */
 export async function updateTenantProduct(
-  context: RequestContext,
-  input: ChangeTenantProductInput,
-): Promise<IResult<TenantProductView, IRequestError>> {
+  context: IRequestContext,
+  input: IUpdateTenantProductArgs,
+): Promise<IResult<ITenantProductView, IRequestError>> {
   const { tenantId, product, countActiveUsers } = input;
   const document = checkDocumentId({ documentId: input.document.data.id, resourceId: product });
   if (!document.isOk) return document;
@@ -62,9 +62,9 @@ export async function updateTenantProduct(
 
 /** The change in the transaction of the tenant; whether the product was switched on or off. */
 async function changeTenantProduct(
-  context: RequestContext,
-  transaction: TenantTransaction,
-  input: { readonly change: ChangeTenantProductInput; readonly installed: RegisteredProduct },
+  context: IRequestContext,
+  transaction: ITenantTransaction,
+  input: { readonly change: IUpdateTenantProductArgs; readonly installed: IRegisteredProduct },
 ): Promise<IResult<boolean, IRequestError>> {
   const { tenantId, product, ifMatch, document } = input.change;
   const changeable = await input.change.assertChangeable(transaction);
@@ -103,14 +103,14 @@ async function changeTenantProduct(
 }
 
 /** Whether the final deletion of the product's data has started. */
-function isBeingDeleted(deletion: ProductDeletion | undefined): boolean {
+function isBeingDeleted(deletion: IProductDeletion | undefined): boolean {
   return deletion !== undefined && deletion.purgeDueAt !== null;
 }
 
 /** The `409` of a change of `enabled` or `dataStatus` the state of the product's data does not allow. */
 function checkDataStatus(
-  attributes: TenantProductAttributes,
-  deletion: ProductDeletion | undefined,
+  attributes: ITenantProductAttributes,
+  deletion: IProductDeletion | undefined,
 ): IResult<void, IRequestError> {
   const beingDeleted = isBeingDeleted(deletion);
   if (attributes.enabled === true && beingDeleted) {

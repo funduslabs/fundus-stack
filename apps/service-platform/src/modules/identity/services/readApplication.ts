@@ -2,9 +2,9 @@ import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { notFoundError } from "../../../errors/notFoundError.ts";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { Application } from "../interfaces/Application.ts";
-import type { ApplicationIdInput } from "../interfaces/ApplicationIdInput.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IApplication } from "../interfaces/IApplication.ts";
+import type { IApplicationId } from "../interfaces/IApplicationId.ts";
 import { findApplication } from "../repositories/findApplication.ts";
 import { applicationsTenantOf } from "./applicationsTenantOf.ts";
 
@@ -17,9 +17,9 @@ import { applicationsTenantOf } from "./applicationsTenantOf.ts";
  * @returns The application, or why it cannot be read.
  */
 export async function readApplication(
-  context: RequestContext,
-  input: ApplicationIdInput,
-): Promise<IResult<Application, IRequestError>> {
+  context: IRequestContext,
+  input: IApplicationId,
+): Promise<IResult<IApplication, IRequestError>> {
   const tenant = await applicationsTenantOf(context);
   if (!tenant.isOk) return tenant;
   const application = await withTenantTransaction(context, {

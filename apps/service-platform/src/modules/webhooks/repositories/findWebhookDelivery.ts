@@ -1,16 +1,16 @@
 import { and, eq, gt, isNotNull } from "drizzle-orm";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { DeliveryLookup } from "../interfaces/DeliveryLookup.ts";
-import type { WebhookDelivery } from "../interfaces/WebhookDelivery.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { IDeliveryLookup } from "../interfaces/IDeliveryLookup.ts";
+import type { IWebhookDelivery } from "../interfaces/IWebhookDelivery.ts";
 import { webhooksDelivery } from "../tables/webhooksDelivery.ts";
 
 /**
  * Finds a delivery to a subscription of the transaction's tenant that is still kept.
  */
 export async function findWebhookDelivery(
-  transaction: TenantTransaction,
-  input: DeliveryLookup,
-): Promise<WebhookDelivery | undefined> {
+  transaction: ITenantTransaction,
+  input: IDeliveryLookup,
+): Promise<IWebhookDelivery | undefined> {
   const [delivery] = await transaction.database
     .select()
     .from(webhooksDelivery)

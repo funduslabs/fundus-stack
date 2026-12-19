@@ -1,7 +1,7 @@
 import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { SignInRealm } from "../../../interfaces/SignInRealm.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { ISignInRealm } from "../../../interfaces/ISignInRealm.ts";
 import { servesOperators } from "./servesOperators.ts";
 
 /**
@@ -14,9 +14,9 @@ import { servesOperators } from "./servesOperators.ts";
  * @returns The realm, or the `422`.
  */
 export function signInRealmFor(
-  context: RequestContext,
+  context: IRequestContext,
   principalType: "user" | "operator",
-): IResult<SignInRealm, IRequestError> {
+): IResult<ISignInRealm, IRequestError> {
   if (principalType === "operator" && servesOperators(context)) return ok({ kind: "operator" });
   if (principalType === "user" && context.tenant !== undefined)
     return ok({ kind: "user", tenant: context.tenant });

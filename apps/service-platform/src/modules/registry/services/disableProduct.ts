@@ -1,6 +1,6 @@
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
-import type { DisableProductInput } from "../interfaces/DisableProductInput.ts";
+import type { IDisableProductArgs } from "../interfaces/IDisableProductArgs.ts";
 import { deleteEnabledProduct } from "../repositories/deleteEnabledProduct.ts";
 import { insertProductDeletion } from "../repositories/insertProductDeletion.ts";
 
@@ -15,8 +15,8 @@ import { insertProductDeletion } from "../repositories/insertProductDeletion.ts"
  * (`queueEnabledRelationships`).
  */
 export async function disableProduct(
-  transaction: TenantTransaction,
-  input: DisableProductInput,
+  transaction: ITenantTransaction,
+  input: IDisableProductArgs,
 ): Promise<boolean> {
   const row = await deleteEnabledProduct(transaction, { product: input.product });
   if (row === undefined) return false;

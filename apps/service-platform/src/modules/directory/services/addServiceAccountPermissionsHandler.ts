@@ -1,15 +1,15 @@
 import { type IResult, ok } from "@fundusstack/core";
 import type { IOperationResult, IRequestError } from "@fundusstack/server";
 import { changeHolderAssignments } from "./changeHolderAssignments.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { AddServiceAccountPermissionsRequest } from "../interfaces/AddServiceAccountPermissionsRequest.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IAddServiceAccountPermissionsRequest } from "../interfaces/IAddServiceAccountPermissionsRequest.ts";
 
 /**
  * `POST /organization/service-accounts/{id}/relationships/permissions`: gives permissions to a service account, additively.
  */
 export async function addServiceAccountPermissionsHandler(
-  context: RequestContext,
-  input: AddServiceAccountPermissionsRequest,
+  context: IRequestContext,
+  input: IAddServiceAccountPermissionsRequest,
 ): Promise<IResult<IOperationResult, IRequestError>> {
   const done = await changeHolderAssignments(context, {
     access: input.access,

@@ -4,8 +4,8 @@ import { decryptSecret } from "../../../services/decryptSecret.ts";
 import { findTotpCounter } from "../../../services/findTotpCounter.ts";
 import { hashToken } from "../../../services/hashToken.ts";
 import { normalizeRecoveryCode } from "../../../services/normalizeRecoveryCode.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { CheckMfaCodeInput } from "../interfaces/CheckMfaCodeInput.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { ICheckMfaCodeArgs } from "../interfaces/ICheckMfaCodeArgs.ts";
 import { findUnusedRecoveryCode } from "../repositories/findUnusedRecoveryCode.ts";
 import { listActiveMfaFactors } from "../repositories/listActiveMfaFactors.ts";
 import { markRecoveryCodeUsed } from "../repositories/markRecoveryCodeUsed.ts";
@@ -22,8 +22,8 @@ import { mfaSecretBindingOf } from "./mfaSecretBindingOf.ts";
  * @returns Whether the code was accepted, or why it could not be checked.
  */
 export async function checkMfaCode(
-  context: RequestContext,
-  input: CheckMfaCodeInput,
+  context: IRequestContext,
+  input: ICheckMfaCodeArgs,
 ): Promise<IResult<boolean, IRequestError>> {
   if (input.code !== undefined) return checkAuthenticatorCode(context, { ...input, code: input.code });
   if (input.recoveryCode === undefined) return ok(false);
@@ -38,8 +38,8 @@ export async function checkMfaCode(
 
 /** Checks a TOTP code against every active authenticator app and records the step it used. */
 async function checkAuthenticatorCode(
-  _context: RequestContext,
-  input: CheckMfaCodeInput & { readonly code: string },
+  _context: IRequestContext,
+  input: ICheckMfaCodeArgs & { readonly code: string },
 ): Promise<IResult<boolean, IRequestError>> {
   const factors = await listActiveMfaFactors(input.transaction, { subjectId: input.subjectId });
   for (const factor of factors) {

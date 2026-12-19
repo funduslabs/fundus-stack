@@ -1,5 +1,5 @@
 import type { IReadinessCheck } from "@fundusstack/server";
-import type { RealtimeHub } from "../interfaces/RealtimeHub.ts";
+import type { IRealtimeHub } from "../interfaces/IRealtimeHub.ts";
 import { usePlatformConfig } from "../clients/usePlatformConfig.ts";
 import { useRealtimeHub } from "../clients/useRealtimeHub.ts";
 
@@ -14,7 +14,7 @@ export function createValkeyReadinessCheck(): IReadinessCheck {
 }
 
 /** Pings Valkey and fails when it takes longer than the timeout. */
-async function withTimeout(realtime: RealtimeHub, timeoutMs: number): Promise<void> {
+async function withTimeout(realtime: IRealtimeHub, timeoutMs: number): Promise<void> {
   let timer: NodeJS.Timeout | undefined;
   const timeout = new Promise<never>((_resolve, reject) => {
     timer = setTimeout(() => reject(new Error("Valkey did not answer in time.")), timeoutMs);

@@ -4,10 +4,10 @@ import { hashToken } from "../../../services/hashToken.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
 import { enqueueRelationshipWrite } from "../../../repositories/enqueueRelationshipWrite.ts";
 import { reserveQueuedRelationships } from "../../../repositories/reserveQueuedRelationships.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { AcceptInvitationTokenInput } from "../interfaces/AcceptInvitationTokenInput.ts";
-import type { Invitation } from "../../../interfaces/Invitation.ts";
-import type { User } from "../../../interfaces/User.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IAcceptInvitationTokenArgs } from "../interfaces/IAcceptInvitationTokenArgs.ts";
+import type { IInvitation } from "../../../interfaces/IInvitation.ts";
+import type { IUser } from "../../../interfaces/IUser.ts";
 import { toNewUserRelationships } from "./toNewUserRelationships.ts";
 import { findInvitationByTokenHash } from "../repositories/findInvitationByTokenHash.ts";
 import { insertUser } from "../repositories/insertUser.ts";
@@ -29,9 +29,9 @@ import { joinInvitedTeams } from "./joinInvitedTeams.ts";
  * @returns The new user, `undefined` for a token that is not valid, or why the roles cannot be given.
  */
 export async function acceptInvitationToken(
-  context: RequestContext,
-  input: AcceptInvitationTokenInput,
-): Promise<IResult<User | undefined, IRequestError>> {
+  context: IRequestContext,
+  input: IAcceptInvitationTokenArgs,
+): Promise<IResult<IUser | undefined, IRequestError>> {
   const { transaction } = input;
   const invitation = await findInvitationByTokenHash(transaction, { tokenHash: hashToken(input.token) });
   if (invitation === undefined || !isAcceptable(invitation)) return ok(undefined);
@@ -60,6 +60,6 @@ export async function acceptInvitationToken(
 }
 
 /** Whether an invitation can still be accepted. */
-function isAcceptable(invitation: Invitation): boolean {
+function isAcceptable(invitation: IInvitation): boolean {
   return invitation.status === "pending" && invitation.expiresAt.getTime() > Date.now();
 }

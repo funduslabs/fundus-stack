@@ -1,6 +1,6 @@
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { enqueueRelationshipDelete } from "../../../repositories/enqueueRelationshipDelete.ts";
-import type { CustomerServiceAccessInput } from "../../../interfaces/CustomerServiceAccessInput.ts";
+import type { IDeleteCustomerServiceAccessArgs } from "../../../interfaces/IDeleteCustomerServiceAccessArgs.ts";
 import { deleteProductPermissionRows } from "../repositories/deleteProductPermissionRows.ts";
 
 /**
@@ -12,8 +12,8 @@ import { deleteProductPermissionRows } from "../repositories/deleteProductPermis
  * keeps its own.
  */
 export async function deleteCustomerServiceAccess(
-  _context: RequestContext,
-  input: CustomerServiceAccessInput,
+  _context: IRequestContext,
+  input: IDeleteCustomerServiceAccessArgs,
 ): Promise<void> {
   const { transaction, slug } = input;
   await deleteProductPermissionRows(transaction, { product: slug });

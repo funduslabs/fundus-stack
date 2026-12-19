@@ -1,7 +1,7 @@
 import { type IResult, ok } from "@fundusstack/core";
 import type { IOperationResult, IRequestError } from "@fundusstack/server";
 import { userinfoOf } from "./userinfoOf.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 
 /**
  * `GET /auth/oauth/userinfo`: the claims about the user of the access token.
@@ -10,7 +10,7 @@ import type { RequestContext } from "../../../interfaces/RequestContext.ts";
  * @returns The answer, or `401` `invalid_token`.
  */
 export async function getUserinfoHandler(
-  context: RequestContext,
+  context: IRequestContext,
 ): Promise<IResult<IOperationResult, IRequestError>> {
   const claims = await userinfoOf(context);
   if (!claims.isOk) return claims;

@@ -1,13 +1,13 @@
 import { attemptSync, err, type IResult, isUuid, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { decodeJwt } from "jose";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { SERVICE_JWT_SECONDS } from "../../../constants/SERVICE_JWT_SECONDS.ts";
 import { signServiceJwt } from "../../../services/signServiceJwt.ts";
 import { verifyServiceJwt } from "../../../services/verifyServiceJwt.ts";
 import { tenantIssuerOf } from "../../../services/tenantIssuerOf.ts";
-import type { ExchangeTokenInput } from "../interfaces/ExchangeTokenInput.ts";
-import type { ServiceToken } from "../interfaces/ServiceToken.ts";
+import type { IExchangeTokenArgs } from "../interfaces/IExchangeTokenArgs.ts";
+import type { IServiceToken } from "../interfaces/IServiceToken.ts";
 import { activeTenantOf } from "./activeTenantOf.ts";
 import { assertReceiver } from "./assertReceiver.ts";
 import { authenticateService } from "./authenticateService.ts";
@@ -31,9 +31,9 @@ import { invalidSubjectTokenError } from "./invalidSubjectTokenError.ts";
  * @returns The JWT, or why it is refused.
  */
 export async function exchangeToken(
-  context: RequestContext,
-  input: ExchangeTokenInput,
-): Promise<IResult<ServiceToken, IRequestError>> {
+  context: IRequestContext,
+  input: IExchangeTokenArgs,
+): Promise<IResult<IServiceToken, IRequestError>> {
   const { body } = input;
   const service = await authenticateService(context, { body });
   if (!service.isOk) return service;

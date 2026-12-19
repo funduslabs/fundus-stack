@@ -1,14 +1,14 @@
 import { isUuid } from "@fundusstack/core";
 import type { IPlatformJwtClaims } from "@fundusstack/server";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { findRegisteredProduct } from "../../../services/findRegisteredProduct.ts";
 import { verifyServiceJwt } from "../../../services/verifyServiceJwt.ts";
 import { tenantIssuerOf } from "../../../services/tenantIssuerOf.ts";
-import type { AuthenticateProductJwtInput } from "../../../interfaces/AuthenticateProductJwtInput.ts";
-import type { ExchangedJwtCredential } from "../../../interfaces/ExchangedJwtCredential.ts";
-import type { ProductJwtCredential } from "../../../interfaces/ProductJwtCredential.ts";
-import type { Principal } from "../../../interfaces/Principal.ts";
+import type { IAuthenticateProductJwtArgs } from "../../../interfaces/IAuthenticateProductJwtArgs.ts";
+import type { IExchangedJwtCredential } from "../../../interfaces/IExchangedJwtCredential.ts";
+import type { IProductJwtCredential } from "../../../interfaces/IProductJwtCredential.ts";
+import type { IPrincipal } from "../../../interfaces/IPrincipal.ts";
 import { activePrincipalOf } from "./activePrincipalOf.ts";
 
 /** The receiver of every JWT the platform accepts from a service. */
@@ -30,9 +30,9 @@ const PLATFORM = "platform";
  * product) too: a service never sends on the JWT it received (§ 9.7 (1)).
  */
 export async function authenticateProductJwt(
-  context: RequestContext,
-  input: AuthenticateProductJwtInput,
-): Promise<Principal | undefined> {
+  context: IRequestContext,
+  input: IAuthenticateProductJwtArgs,
+): Promise<IPrincipal | undefined> {
   const claims = await verifyServiceJwt(context, {
     token: input.token,
     audience: PLATFORM,
@@ -69,7 +69,7 @@ export async function authenticateProductJwt(
  */
 function callerCredentialOf(
   claims: IPlatformJwtClaims,
-): ExchangedJwtCredential | ProductJwtCredential | undefined {
+): IExchangedJwtCredential | IProductJwtCredential | undefined {
   if (claims.act === undefined) return { type: "exchangedJwt", tokenId: claims.jti };
   const service = claims.act.sub;
   if (findRegisteredProduct(service) === undefined) return undefined;

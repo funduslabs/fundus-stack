@@ -1,7 +1,7 @@
 import { checkPermission } from "@fundusstack/authz";
 import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
-import type { OwnerCheckInput } from "../interfaces/OwnerCheckInput.ts";
+import type { IIsActiveTenantOwnerArgs } from "../interfaces/IIsActiveTenantOwnerArgs.ts";
 import { spiceDbFailure } from "../../../services/spiceDbFailure.ts";
 import { useSpiceDb } from "../../../clients/useSpiceDb.ts";
 
@@ -12,7 +12,9 @@ import { useSpiceDb } from "../../../clients/useSpiceDb.ts";
  * @param input - The tenant and the user.
  * @returns Whether the user is an active owner, or the `500` of a failed check.
  */
-export async function isActiveTenantOwner(input: OwnerCheckInput): Promise<IResult<boolean, IRequestError>> {
+export async function isActiveTenantOwner(
+  input: IIsActiveTenantOwnerArgs,
+): Promise<IResult<boolean, IRequestError>> {
   const result = await checkPermission(useSpiceDb(), {
     resource: { type: "tenant", id: input.tenantId },
     permission: "is_owner",

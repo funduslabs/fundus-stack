@@ -1,4 +1,4 @@
-import type { DirectoryOperations } from "../../../interfaces/DirectoryOperations.ts";
+import type { IDirectoryOperations } from "../../../interfaces/IDirectoryOperations.ts";
 import { inviteUser } from "./inviteUser.ts";
 import { reissueOpenInvitation } from "./reissueOpenInvitation.ts";
 import { reissueOwnerInvitation } from "./reissueOwnerInvitation.ts";
@@ -8,7 +8,7 @@ import { suspendServiceAccountsOfOwner } from "./suspendServiceAccountsOfOwner.t
 /**
  * The steps of directory that tenancy runs, for the routes, commands, plugins and outbox consumers to pass on.
  */
-export const directoryOperations: DirectoryOperations = {
+export const directoryOperations: IDirectoryOperations = {
   inviteUser,
   reissueOpenInvitation,
   reissueOwnerInvitation,

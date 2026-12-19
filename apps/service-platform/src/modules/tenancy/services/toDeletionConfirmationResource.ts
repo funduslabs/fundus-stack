@@ -1,14 +1,14 @@
 import type { IJsonApiResource } from "@fundusstack/server";
-import type { DeletionConfirmation } from "../interfaces/DeletionConfirmation.ts";
-import type { DeletionEventType } from "../interfaces/DeletionEventType.ts";
+import type { IDeletionConfirmation } from "../interfaces/IDeletionConfirmation.ts";
+import type { IDeletionEventType } from "../interfaces/IDeletionEventType.ts";
 
 /**
  * Turns the confirmation of a service into its `deletion-confirmations`
  * resource; `confirmedAt` is `null` while the platform waits for it.
  */
 export function toDeletionConfirmationResource(
-  eventType: DeletionEventType,
-  confirmation: DeletionConfirmation,
+  eventType: IDeletionEventType,
+  confirmation: IDeletionConfirmation,
 ): IJsonApiResource {
   return {
     type: "deletion-confirmations",

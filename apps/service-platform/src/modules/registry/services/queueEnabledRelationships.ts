@@ -1,8 +1,8 @@
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
 import { enqueueRelationshipDelete } from "../../../repositories/enqueueRelationshipDelete.ts";
 import { enqueueRelationshipWrite } from "../../../repositories/enqueueRelationshipWrite.ts";
 import { toEnabledRelationships } from "./toEnabledRelationships.ts";
-import type { QueueEnabledRelationshipsInput } from "../interfaces/QueueEnabledRelationshipsInput.ts";
+import type { IQueueEnabledRelationshipsArgs } from "../interfaces/IQueueEnabledRelationshipsArgs.ts";
 
 /**
  * Queues in the outbox, in the caller's transaction, what SpiceDB must
@@ -12,8 +12,8 @@ import type { QueueEnabledRelationshipsInput } from "../interfaces/QueueEnabledR
  * queue follows the rows.
  */
 export async function queueEnabledRelationships(
-  transaction: TenantTransaction,
-  input: QueueEnabledRelationshipsInput,
+  transaction: ITenantTransaction,
+  input: IQueueEnabledRelationshipsArgs,
 ): Promise<void> {
   const { tenantId } = transaction;
   const updates = input.enabled.flatMap((product) =>

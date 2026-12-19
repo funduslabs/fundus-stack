@@ -17,7 +17,7 @@ import { closeClients } from "./services/closeClients.ts";
 import resetOperatorAccess from "./commands/reset-operator-access.ts";
 import resetOwnerAccess from "./commands/reset-owner-access.ts";
 import sendOwnerInvitation from "./commands/send-owner-invitation.ts";
-import type { ServerCommand } from "./interfaces/ServerCommand.ts";
+import type { IServerCommand } from "./interfaces/IServerCommand.ts";
 
 /** The commands by name. */
 const COMMANDS = {
@@ -31,7 +31,7 @@ await runCommandLine(process.argv.slice(2));
 /** Runs the command the first argument names with the arguments after it and prints what it did. */
 async function runCommandLine(args: readonly string[]): Promise<void> {
   const [name = "", ...rest] = args;
-  const command: ServerCommand | undefined = Object.hasOwn(COMMANDS, name)
+  const command: IServerCommand | undefined = Object.hasOwn(COMMANDS, name)
     ? COMMANDS[name as keyof typeof COMMANDS]
     : undefined;
   if (command === undefined) {
@@ -49,7 +49,7 @@ async function runCommandLine(args: readonly string[]): Promise<void> {
 
 /** Runs a command with the service logger, then closes the connections the command opened. */
 async function runCommand(
-  command: ServerCommand,
+  command: IServerCommand,
   args: readonly string[],
 ): Promise<IResult<string, IRequestError>> {
   const ran = await attempt(() => command({ logger: useLogger() }, args));

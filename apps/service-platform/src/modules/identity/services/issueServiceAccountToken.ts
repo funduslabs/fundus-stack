@@ -3,13 +3,13 @@ import type { IRequestError } from "@fundusstack/server";
 import { createOpaqueToken } from "../../../services/createOpaqueToken.ts";
 import { hashToken } from "../../../services/hashToken.ts";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { findRegisteredProduct } from "../../../services/findRegisteredProduct.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import { isProductEnabled } from "../../../services/isProductEnabled.ts";
-import type { Tenant } from "../../../interfaces/Tenant.ts";
-import type { IssueServiceAccountTokenInput } from "../interfaces/IssueServiceAccountTokenInput.ts";
-import type { ServiceAccountAccessToken } from "../interfaces/ServiceAccountAccessToken.ts";
+import type { ITenant } from "../../../interfaces/ITenant.ts";
+import type { IIssueServiceAccountTokenArgs } from "../interfaces/IIssueServiceAccountTokenArgs.ts";
+import type { IServiceAccountAccessToken } from "../interfaces/IServiceAccountAccessToken.ts";
 import { insertServiceAccountToken } from "../repositories/insertServiceAccountToken.ts";
 import { updateCredential } from "../repositories/updateCredential.ts";
 import { authenticateServiceAccountClient } from "./authenticateServiceAccountClient.ts";
@@ -35,9 +35,9 @@ const ACCESS_TOKEN_PREFIX = "fcat_";
  * @returns The access token, or why it is refused.
  */
 export async function issueServiceAccountToken(
-  context: RequestContext,
-  input: IssueServiceAccountTokenInput,
-): Promise<IResult<ServiceAccountAccessToken, IRequestError>> {
+  context: IRequestContext,
+  input: IIssueServiceAccountTokenArgs,
+): Promise<IResult<IServiceAccountAccessToken, IRequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
   const { body, account } = input;
@@ -70,8 +70,8 @@ export async function issueServiceAccountToken(
 
 /** The receiver of the token: `platform`, or a product the tenant has enabled; else `invalid_target`. */
 async function receiverOf(
-  context: RequestContext,
-  args: { readonly tenant: Tenant; readonly input: IssueServiceAccountTokenInput },
+  context: IRequestContext,
+  args: { readonly tenant: ITenant; readonly input: IIssueServiceAccountTokenArgs },
 ): Promise<IResult<string, IRequestError>> {
   const { tenant, input } = args;
   if (input.body.resource !== undefined && input.body.resource !== `urn:fundus:tenant:${tenant.id}`) {

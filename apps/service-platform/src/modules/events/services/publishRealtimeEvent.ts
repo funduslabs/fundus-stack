@@ -1,5 +1,5 @@
 import { attempt, ok } from "@fundusstack/core";
-import type { EventConsumer } from "../../../interfaces/EventConsumer.ts";
+import type { IEventConsumer } from "../../../interfaces/IEventConsumer.ts";
 import { isOperatorEvent } from "../../../services/isOperatorEvent.ts";
 import { withoutTraceContext } from "../../../services/withoutTraceContext.ts";
 import { useRealtimeHub } from "../../../clients/useRealtimeHub.ts";
@@ -11,7 +11,7 @@ import { useRealtimeHub } from "../../../clients/useRealtimeHub.ts";
  * no stream, even when a product gave them an audience. The realtime channel may lose events, so a failure is
  * logged and does not hold back the outbox.
  */
-export const publishRealtimeEvent: EventConsumer = async (context, event) => {
+export const publishRealtimeEvent: IEventConsumer = async (context, event) => {
   if (event.audience === undefined || event.audience.length === 0 || isOperatorEvent(event)) {
     return ok(undefined);
   }

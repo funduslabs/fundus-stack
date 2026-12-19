@@ -1,14 +1,14 @@
 import { and, eq } from "drizzle-orm";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { ConsentUseInput } from "../interfaces/ConsentUseInput.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { IRecordConsentUseArgs } from "../interfaces/IRecordConsentUseArgs.ts";
 import { oauthConsent } from "../tables/oauthConsent.ts";
 
 /**
  * Records that a user's consents to an application were used (`lastUsedAt`).
  */
 export async function recordConsentUse(
-  transaction: TenantTransaction,
-  input: ConsentUseInput,
+  transaction: ITenantTransaction,
+  input: IRecordConsentUseArgs,
 ): Promise<void> {
   await transaction.database
     .update(oauthConsent)

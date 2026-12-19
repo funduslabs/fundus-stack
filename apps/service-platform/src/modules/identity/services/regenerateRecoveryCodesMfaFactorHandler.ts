@@ -3,8 +3,8 @@ import { createResourceDocument, type IOperationResult, type IRequestError } fro
 import { toRecoveryCodeSetResource } from "./toRecoveryCodeSetResource.ts";
 import { regenerateUserRecoveryCodes } from "./regenerateUserRecoveryCodes.ts";
 import { ownUserIdOf } from "./ownUserIdOf.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { RegenerateRecoveryCodesMfaFactorRequest } from "../interfaces/RegenerateRecoveryCodesMfaFactorRequest.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IRegenerateRecoveryCodesMfaFactorRequest } from "../interfaces/IRegenerateRecoveryCodesMfaFactorRequest.ts";
 
 /**
  * `POST /auth/mfa-factors/{id}/regenerate-recovery-codes`: replaces the app's
@@ -15,8 +15,8 @@ import type { RegenerateRecoveryCodesMfaFactorRequest } from "../interfaces/Rege
  * @returns The answer, or why the codes were not replaced.
  */
 export async function regenerateRecoveryCodesMfaFactorHandler(
-  context: RequestContext,
-  input: RegenerateRecoveryCodesMfaFactorRequest,
+  context: IRequestContext,
+  input: IRegenerateRecoveryCodesMfaFactorRequest,
 ): Promise<IResult<IOperationResult, IRequestError>> {
   const userId = ownUserIdOf(context);
   if (!userId.isOk) return userId;

@@ -2,10 +2,10 @@ import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { notFoundError } from "../../../errors/notFoundError.ts";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
-import type { Delegation } from "../interfaces/Delegation.ts";
-import type { DelegationIdInput } from "../interfaces/DelegationIdInput.ts";
+import type { IDelegation } from "../interfaces/IDelegation.ts";
+import type { IDelegationId } from "../interfaces/IDelegationId.ts";
 import { findDelegationById } from "../repositories/findDelegationById.ts";
 
 /**
@@ -16,9 +16,9 @@ import { findDelegationById } from "../repositories/findDelegationById.ts";
  * @returns The delegation, or why it cannot be read.
  */
 export async function readDelegation(
-  context: RequestContext,
-  input: DelegationIdInput,
-): Promise<IResult<Delegation, IRequestError>> {
+  context: IRequestContext,
+  input: IDelegationId,
+): Promise<IResult<IDelegation, IRequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
   const delegation = await withTenantTransaction(context, {

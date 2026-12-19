@@ -8,8 +8,8 @@ import {
 } from "@fundusstack/server";
 import { toUserSessionResource } from "./toUserSessionResource.ts";
 import { listUserSessions } from "./listUserSessions.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { ListUserSessionsRequest } from "../interfaces/ListUserSessionsRequest.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IListUserSessionsRequest } from "../interfaces/IListUserSessionsRequest.ts";
 
 /**
  * `GET /organization/users/{userId}/sessions`: a page of the user's sessions
@@ -20,8 +20,8 @@ import type { ListUserSessionsRequest } from "../interfaces/ListUserSessionsRequ
  * @returns The answer, or why the page cannot be listed.
  */
 export async function listUserSessionsHandler(
-  context: RequestContext,
-  input: ListUserSessionsRequest,
+  context: IRequestContext,
+  input: IListUserSessionsRequest,
 ): Promise<IResult<IOperationResult, IRequestError>> {
   const listed = await listUserSessions(context, { userId: input.path.userId, query: input.query });
   if (!listed.isOk) return listed;

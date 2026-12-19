@@ -2,8 +2,8 @@ import { lookupResources } from "@fundusstack/authz";
 import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { SubjectLookupInput } from "../interfaces/SubjectLookupInput.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { ILookupSubjectResourceIdsArgs } from "../interfaces/ILookupSubjectResourceIdsArgs.ts";
 import { customerResourcePrefixOf } from "./customerResourcePrefixOf.ts";
 import { customerResourceTypeOf } from "./customerResourceTypeOf.ts";
 import { spiceDbQuestionError } from "./spiceDbQuestionError.ts";
@@ -23,8 +23,8 @@ import { useSpiceDb } from "../../../clients/useSpiceDb.ts";
  * @returns The ids, or why they could not be looked up (`spiceDbQuestionError`).
  */
 export async function lookupSubjectResourceIds(
-  context: RequestContext,
-  input: SubjectLookupInput,
+  context: IRequestContext,
+  input: ILookupSubjectResourceIdsArgs,
 ): Promise<IResult<string[], IRequestError>> {
   const { query, subject, consistency } = input;
   const inTenant = await subjectsInTenant(context, { subjects: [subject], consistency });

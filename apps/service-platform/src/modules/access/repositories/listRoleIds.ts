@@ -1,9 +1,9 @@
 import { eq } from "drizzle-orm";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
 import { accessRole } from "../../../tables/accessRole.ts";
 
 /** The ids of every role of the transaction's tenant. */
-export async function listRoleIds(transaction: TenantTransaction): Promise<string[]> {
+export async function listRoleIds(transaction: ITenantTransaction): Promise<string[]> {
   const rows = await transaction.database
     .select({ id: accessRole.id })
     .from(accessRole)

@@ -1,6 +1,6 @@
-import type { CustomerService } from "../../../interfaces/CustomerService.ts";
-import type { CustomerServiceUpdatePlan } from "../interfaces/CustomerServiceUpdatePlan.ts";
-import type { CustomerServicesUpdateDocument } from "../interfaces/CustomerServicesUpdateDocument.ts";
+import type { ICustomerService } from "../../../interfaces/ICustomerService.ts";
+import type { ICustomerServiceUpdatePlan } from "../interfaces/ICustomerServiceUpdatePlan.ts";
+import type { ICustomerServicesUpdateDocument } from "../interfaces/ICustomerServicesUpdateDocument.ts";
 
 /**
  * The columns an update document changes, and the names of the changed
@@ -8,9 +8,9 @@ import type { CustomerServicesUpdateDocument } from "../interfaces/CustomerServi
  * nothing.
  */
 export function customerServiceChangesOf(
-  current: CustomerService,
-  data: CustomerServicesUpdateDocument["data"],
-): CustomerServiceUpdatePlan {
+  current: ICustomerService,
+  data: ICustomerServicesUpdateDocument["data"],
+): ICustomerServiceUpdatePlan {
   const attributes = data.attributes ?? {};
   const changed: string[] = [];
   const changes: Record<string, unknown> = {};

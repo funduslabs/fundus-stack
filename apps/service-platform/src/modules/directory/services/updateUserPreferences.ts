@@ -1,9 +1,9 @@
 import { type IResult, ok } from "@fundusstack/core";
 import { checkIfMatch, computeEtag, type IRequestError } from "@fundusstack/server";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { UpdateUserPreferencesInput } from "../interfaces/UpdateUserPreferencesInput.ts";
-import type { User } from "../../../interfaces/User.ts";
-import type { UserChanges } from "../interfaces/UserChanges.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IUpdateUserPreferencesArgs } from "../interfaces/IUpdateUserPreferencesArgs.ts";
+import type { IUser } from "../../../interfaces/IUser.ts";
+import type { IUserChanges } from "../interfaces/IUserChanges.ts";
 import { toUserResource } from "../../../services/toUserResource.ts";
 import { lockUser } from "../repositories/lockUser.ts";
 import { updateUserRow } from "../repositories/updateUserRow.ts";
@@ -21,9 +21,9 @@ import { emitUserChangeEvents } from "./emitUserChangeEvents.ts";
  * @returns The user as stored, `undefined` when it is gone, or the `412`.
  */
 export async function updateUserPreferences(
-  context: RequestContext,
-  input: UpdateUserPreferencesInput,
-): Promise<IResult<User | undefined, IRequestError>> {
+  context: IRequestContext,
+  input: IUpdateUserPreferencesArgs,
+): Promise<IResult<IUser | undefined, IRequestError>> {
   const { transaction } = input;
   const user = await lockUser(transaction, { userId: input.userId });
   if (user === undefined || user.deletedAt !== null) return ok(undefined);
@@ -32,7 +32,7 @@ export async function updateUserPreferences(
     currentEtag: computeEtag(toUserResource(context, user)),
   });
   if (!fresh.isOk) return fresh;
-  const changes: UserChanges = {
+  const changes: IUserChanges = {
     ...(input.preferences.locale === undefined || input.preferences.locale === user.locale
       ? {}
       : { locale: input.preferences.locale }),

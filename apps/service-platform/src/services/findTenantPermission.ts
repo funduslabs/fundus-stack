@@ -1,10 +1,10 @@
 import { type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { findCatalogPermission } from "./findCatalogPermission.ts";
-import type { PermissionDefinition } from "../interfaces/PermissionDefinition.ts";
+import type { IPermissionDefinition } from "../interfaces/IPermissionDefinition.ts";
 import { isCustomerServiceSlug } from "./isCustomerServiceSlug.ts";
-import type { RequestContext } from "../interfaces/RequestContext.ts";
-import type { CataloguePermissionInput } from "../interfaces/CataloguePermissionInput.ts";
+import type { IRequestContext } from "../interfaces/IRequestContext.ts";
+import type { IFindTenantPermissionArgs } from "../interfaces/IFindTenantPermissionArgs.ts";
 import { tenantCatalogPermissions } from "./tenantCatalogPermissions.ts";
 
 /**
@@ -13,9 +13,9 @@ import { tenantCatalogPermissions } from "./tenantCatalogPermissions.ts";
  * service's permission (`x-…`) reads the database.
  */
 export async function findTenantPermission(
-  context: RequestContext,
-  input: CataloguePermissionInput,
-): Promise<IResult<PermissionDefinition | undefined, IRequestError>> {
+  context: IRequestContext,
+  input: IFindTenantPermissionArgs,
+): Promise<IResult<IPermissionDefinition | undefined, IRequestError>> {
   const slug = input.permissionId.slice(0, Math.max(0, input.permissionId.indexOf(".")));
   if (!isCustomerServiceSlug(slug)) return ok(findCatalogPermission(input.permissionId));
   const catalogue = await tenantCatalogPermissions(context, input);

@@ -6,12 +6,12 @@ import {
   readListPage,
   type IRequestError,
 } from "@fundusstack/server";
-import type { ListInvitationsQuery } from "../interfaces/ListInvitationsQuery.ts";
+import type { IListInvitationsQuery } from "../interfaces/IListInvitationsQuery.ts";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
-import type { Invitation } from "../../../interfaces/Invitation.ts";
+import type { IInvitation } from "../../../interfaces/IInvitation.ts";
 import { invitationSortValueOf } from "./invitationSortValueOf.ts";
 import { listInvitationRows } from "../repositories/listInvitationRows.ts";
 
@@ -25,9 +25,9 @@ import { listInvitationRows } from "../repositories/listInvitationRows.ts";
  * @returns The page, or why it cannot be read.
  */
 export async function listInvitations(
-  context: RequestContext,
-  query: ListInvitationsQuery,
-): Promise<IResult<IListPage<Invitation>, IRequestError>> {
+  context: IRequestContext,
+  query: IListInvitationsQuery,
+): Promise<IResult<IListPage<IInvitation>, IRequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
   const include = parseInclude({ value: query.include, allowed: ["invitedBy"] });

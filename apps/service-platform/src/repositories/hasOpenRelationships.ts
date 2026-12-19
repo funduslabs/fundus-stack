@@ -1,5 +1,5 @@
 import { and, eq, inArray, sql } from "drizzle-orm";
-import type { TenantTransaction } from "../interfaces/TenantTransaction.ts";
+import type { ITenantTransaction } from "../interfaces/ITenantTransaction.ts";
 import { outboxMessage } from "../tables/outboxMessage.ts";
 
 /**
@@ -8,7 +8,7 @@ import { outboxMessage } from "../tables/outboxMessage.ts";
  * `applyQueuedRelationships` it never waits and never writes, so an outbox
  * consumer can call it without waiting for messages of its own batch.
  */
-export async function hasOpenRelationships(transaction: TenantTransaction): Promise<boolean> {
+export async function hasOpenRelationships(transaction: ITenantTransaction): Promise<boolean> {
   const rows = await transaction.database
     .select({ id: outboxMessage.id })
     .from(outboxMessage)

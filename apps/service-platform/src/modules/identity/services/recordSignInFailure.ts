@@ -1,9 +1,9 @@
 import { type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { SignInFailureInput } from "../interfaces/SignInFailureInput.ts";
-import type { VerificationResult } from "../interfaces/VerificationResult.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IRecordSignInFailureArgs } from "../interfaces/IRecordSignInFailureArgs.ts";
+import type { IVerificationResult } from "../interfaces/IVerificationResult.ts";
 import { updateSignIn } from "../repositories/updateSignIn.ts";
 import { actorOf } from "./actorOf.ts";
 import { eventTypeOf } from "./eventTypeOf.ts";
@@ -13,9 +13,9 @@ import { eventTypeOf } from "./eventTypeOf.ts";
  * when none is left, and emits `platform.sign_in.failed`.
  */
 export async function recordSignInFailure(
-  _context: RequestContext,
-  input: SignInFailureInput,
-): Promise<IResult<VerificationResult, IRequestError>> {
+  _context: IRequestContext,
+  input: IRecordSignInFailureArgs,
+): Promise<IResult<IVerificationResult, IRequestError>> {
   const attemptsRemaining = Math.max(0, input.signIn.attemptsRemaining - 1);
   const updated = await updateSignIn(input.transaction, {
     signInId: input.signIn.id,

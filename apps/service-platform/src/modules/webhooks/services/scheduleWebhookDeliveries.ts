@@ -1,6 +1,6 @@
 import { createUuidV7, ok } from "@fundusstack/core";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
-import type { EventConsumer } from "../../../interfaces/EventConsumer.ts";
+import type { IEventConsumer } from "../../../interfaces/IEventConsumer.ts";
 import { insertWebhookDelivery } from "../repositories/insertWebhookDelivery.ts";
 import { isOperatorEvent } from "../../../services/isOperatorEvent.ts";
 import { platformSlug } from "../../../constants/platformSlug.ts";
@@ -21,7 +21,7 @@ import { isProductEnabled } from "../../../services/isProductEnabled.ts";
  * beside the outbox, so a slow or failing endpoint holds back neither the
  * outbox nor other endpoints.
  */
-export const scheduleWebhookDeliveries: EventConsumer = async (context, event) => {
+export const scheduleWebhookDeliveries: IEventConsumer = async (context, event) => {
   if (isOperatorEvent(event)) return ok(undefined);
   const producer = serviceOfEventType(event.type);
   if (

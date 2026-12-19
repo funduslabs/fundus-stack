@@ -3,8 +3,8 @@ import { readCookie, type IOperationResult, type IRequestError } from "@fundusst
 import { interactionCookieName } from "./interactionCookieName.ts";
 import { toSignInResult } from "./toSignInResult.ts";
 import { verifyMfaSignIn } from "./verifyMfaSignIn.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { VerifyMfaSignInRequest } from "../interfaces/VerifyMfaSignInRequest.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IVerifyMfaSignInRequest } from "../interfaces/IVerifyMfaSignInRequest.ts";
 
 /**
  * `POST /auth/sign-ins/{id}/verify-mfa`: verifies the second factor and
@@ -15,8 +15,8 @@ import type { VerifyMfaSignInRequest } from "../interfaces/VerifyMfaSignInReques
  * @returns The answer, or why the step was refused.
  */
 export async function verifyMfaSignInHandler(
-  context: RequestContext,
-  input: VerifyMfaSignInRequest,
+  context: IRequestContext,
+  input: IVerifyMfaSignInRequest,
 ): Promise<IResult<IOperationResult, IRequestError>> {
   const { code, recoveryCode } = input.body.data.attributes;
   const outcome = await verifyMfaSignIn(context, {

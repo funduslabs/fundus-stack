@@ -1,7 +1,7 @@
 import { type IResult, ok } from "@fundusstack/core";
 import { readRequestFields, type IRequestError } from "@fundusstack/server";
 import type { H3Event } from "nitro";
-import type { RequestContext } from "../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../interfaces/IRequestContext.ts";
 import { readPlatformRequestState } from "./readPlatformRequestState.ts";
 
 /**
@@ -10,7 +10,7 @@ import { readPlatformRequestState } from "./readPlatformRequestState.ts";
  * context, logger, client address) and what the route middleware added
  * (tenant, principal).
  */
-export function readRequestContext(event: H3Event): IResult<RequestContext, IRequestError> {
+export function readRequestContext(event: H3Event): IResult<IRequestContext, IRequestError> {
   const { tenant, principal } = readPlatformRequestState(event);
   const fields = readRequestFields(event);
   if (!fields.isOk) return fields;

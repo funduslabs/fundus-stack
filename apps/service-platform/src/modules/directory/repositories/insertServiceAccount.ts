@@ -1,6 +1,6 @@
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { NewServiceAccount } from "../interfaces/NewServiceAccount.ts";
-import type { ServiceAccount } from "../../../interfaces/ServiceAccount.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { INewServiceAccount } from "../interfaces/INewServiceAccount.ts";
+import type { IServiceAccount } from "../../../interfaces/IServiceAccount.ts";
 import { directoryServiceAccount } from "../../../tables/directoryServiceAccount.ts";
 
 /**
@@ -8,9 +8,9 @@ import { directoryServiceAccount } from "../../../tables/directoryServiceAccount
  * when another account has its name.
  */
 export async function insertServiceAccount(
-  transaction: TenantTransaction,
-  input: NewServiceAccount,
-): Promise<ServiceAccount | undefined> {
+  transaction: ITenantTransaction,
+  input: INewServiceAccount,
+): Promise<IServiceAccount | undefined> {
   const [serviceAccount] = await transaction.database
     .insert(directoryServiceAccount)
     .values({ ...input, tenantId: transaction.tenantId })

@@ -2,16 +2,16 @@ import { type IResult, ok } from "@fundusstack/core";
 import { createCollectionDocument, type IOperationResult, type IRequestError } from "@fundusstack/server";
 import { toAssigneeIdentifier } from "./toAssigneeIdentifier.ts";
 import { listPermissionAssignees } from "./listPermissionAssignees.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { ListPermissionAssigneesRequest } from "../interfaces/ListPermissionAssigneesRequest.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IListPermissionAssigneesRequest } from "../interfaces/IListPermissionAssigneesRequest.ts";
 
 /**
  * `GET /organization/permissions/{id}/relationships/assignees`: who was
  * given the permission directly (linkage).
  */
 export async function listPermissionAssigneesHandler(
-  context: RequestContext,
-  input: ListPermissionAssigneesRequest,
+  context: IRequestContext,
+  input: IListPermissionAssigneesRequest,
 ): Promise<IResult<IOperationResult, IRequestError>> {
   const listed = await listPermissionAssignees(context, { targetId: input.path.id, query: input.query });
   if (!listed.isOk) return listed;

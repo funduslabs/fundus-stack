@@ -3,7 +3,7 @@ import type { IRequestError } from "@fundusstack/server";
 import { createHash } from "node:crypto";
 import { type JWTPayload, jwtVerify } from "jose";
 import { clientAssertionAlgorithms } from "../../../constants/clientAssertionAlgorithms.ts";
-import type { VerifyClientAssertionInput } from "../interfaces/VerifyClientAssertionInput.ts";
+import type { IVerifyClientAssertionArgs } from "../interfaces/IVerifyClientAssertionArgs.ts";
 import { reserveAssertionId } from "../repositories/reserveAssertionId.ts";
 import { invalidClientError } from "./invalidClientError.ts";
 
@@ -22,7 +22,7 @@ const MAX_LIFETIME_SECONDS = 300;
  * @returns Nothing, or `invalid_client` when a check fails.
  */
 export async function verifyClientAssertion(
-  input: VerifyClientAssertionInput,
+  input: IVerifyClientAssertionArgs,
 ): Promise<IResult<void, IRequestError>> {
   const verified = await verifiedClaimsOf(input);
   if (!verified.isOk) return verified;
@@ -42,7 +42,7 @@ export async function verifyClientAssertion(
 
 /** The claims of an assertion whose signature, `iss`, `sub` and times hold. */
 async function verifiedClaimsOf(
-  input: VerifyClientAssertionInput,
+  input: IVerifyClientAssertionArgs,
 ): Promise<IResult<JWTPayload, IRequestError>> {
   const verified = await attempt(() =>
     jwtVerify(input.assertion, input.keys, {

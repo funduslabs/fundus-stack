@@ -1,6 +1,6 @@
 import { timingSafeEqual } from "node:crypto";
 import { computeTotp } from "./computeTotp.ts";
-import type { FindTotpCounterInput } from "../interfaces/FindTotpCounterInput.ts";
+import type { IFindTotpCounterArgs } from "../interfaces/IFindTotpCounterArgs.ts";
 import { totpStepMs } from "../constants/totpStepMs.ts";
 
 /** Time steps accepted before and after the current one, for clock drift. */
@@ -11,7 +11,7 @@ const DRIFT_STEPS = 1;
  * clock drift. Steps up to `lastUsedCounter` are refused, so a code cannot
  * be used twice. Returns `undefined` when the code does not match.
  */
-export function findTotpCounter(input: FindTotpCounterInput): number | undefined {
+export function findTotpCounter(input: IFindTotpCounterArgs): number | undefined {
   const current = Math.floor(input.at / totpStepMs);
   for (let counter = current - DRIFT_STEPS; counter <= current + DRIFT_STEPS; counter += 1) {
     if (input.lastUsedCounter !== null && counter <= input.lastUsedCounter) continue;

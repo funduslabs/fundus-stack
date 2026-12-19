@@ -1,14 +1,14 @@
 import type { IJsonApiResource } from "@fundusstack/server";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { ServiceAccountCredential } from "../interfaces/ServiceAccountCredential.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IServiceAccountCredential } from "../interfaces/IServiceAccountCredential.ts";
 
 /**
  * Turns a credential into its resource `service-account-credentials` with
  * the linkage of its service account. The secret is never part of it.
  */
 export function toCredentialResource(
-  _context: RequestContext,
-  credential: ServiceAccountCredential,
+  _context: IRequestContext,
+  credential: IServiceAccountCredential,
 ): IJsonApiResource {
   return {
     type: "service-account-credentials",

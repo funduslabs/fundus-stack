@@ -1,14 +1,14 @@
 import type { IJsonApiResource } from "@fundusstack/server";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { WebhookSubscription } from "../interfaces/WebhookSubscription.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IWebhookSubscription } from "../interfaces/IWebhookSubscription.ts";
 
 /**
  * Turns a subscription into its `webhook-subscriptions` resource; the
  * secret is never part of it.
  */
 export function toWebhookSubscriptionResource(
-  _context: RequestContext,
-  subscription: WebhookSubscription,
+  _context: IRequestContext,
+  subscription: IWebhookSubscription,
 ): IJsonApiResource {
   return {
     type: "webhook-subscriptions",

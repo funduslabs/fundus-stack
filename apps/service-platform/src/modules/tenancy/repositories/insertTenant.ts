@@ -1,6 +1,6 @@
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { NewTenant } from "../interfaces/NewTenant.ts";
-import type { Tenant } from "../../../interfaces/Tenant.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { INewTenant } from "../interfaces/INewTenant.ts";
+import type { ITenant } from "../../../interfaces/ITenant.ts";
 import { tenancyTenant } from "../../../tables/tenancyTenant.ts";
 import { tenantColumns } from "../../../repositories/tenantColumns.ts";
 
@@ -9,9 +9,9 @@ import { tenantColumns } from "../../../repositories/tenantColumns.ts";
  * Returns `undefined` when the slug or the address is taken.
  */
 export async function insertTenant(
-  transaction: TenantTransaction,
-  input: NewTenant,
-): Promise<Tenant | undefined> {
+  transaction: ITenantTransaction,
+  input: INewTenant,
+): Promise<ITenant | undefined> {
   const [tenant] = await transaction.database
     .insert(tenancyTenant)
     .values(input)

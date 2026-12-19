@@ -1,8 +1,8 @@
 import { and, asc, desc, eq, inArray, sql, type SQL } from "drizzle-orm";
 import { keysetCondition } from "../../../repositories/keysetCondition.ts";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { CustomerService } from "../../../interfaces/CustomerService.ts";
-import type { CustomerServiceListQuery } from "../interfaces/CustomerServiceListQuery.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { ICustomerService } from "../../../interfaces/ICustomerService.ts";
+import type { ICustomerServiceListQuery } from "../interfaces/ICustomerServiceListQuery.ts";
 import { registryCustomerService } from "../../../tables/registryCustomerService.ts";
 import { customerServiceSortColumns } from "./customerServiceSortColumns.ts";
 
@@ -11,9 +11,9 @@ import { customerServiceSortColumns } from "./customerServiceSortColumns.ts";
  * filters, in the sort order, starting after the cursor (keyset pagination).
  */
 export async function listCustomerServiceRows(
-  transaction: TenantTransaction,
-  input: CustomerServiceListQuery,
-): Promise<CustomerService[]> {
+  transaction: ITenantTransaction,
+  input: ICustomerServiceListQuery,
+): Promise<ICustomerService[]> {
   const columns = input.sort.map((field) => customerServiceSortColumns()[field.field] as SQL);
   const after =
     input.cursor === undefined

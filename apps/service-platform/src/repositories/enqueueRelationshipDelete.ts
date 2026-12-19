@@ -1,5 +1,5 @@
 import type { IRelationshipDeletion } from "@fundusstack/authz";
-import type { TenantTransaction } from "../interfaces/TenantTransaction.ts";
+import type { ITenantTransaction } from "../interfaces/ITenantTransaction.ts";
 import { outboxTransactionOf } from "../services/outboxTransactionOf.ts";
 
 /**
@@ -7,7 +7,7 @@ import { outboxTransactionOf } from "../services/outboxTransactionOf.ts";
  * outbox, in the transaction of the data change it belongs to.
  */
 export async function enqueueRelationshipDelete(
-  transaction: TenantTransaction,
+  transaction: ITenantTransaction,
   input: IRelationshipDeletion,
 ): Promise<void> {
   await transaction.outbox.enqueueRelationshipDelete(outboxTransactionOf(transaction), {

@@ -1,10 +1,10 @@
 import { err, type IResult, ok } from "@fundusstack/core";
 import { checkIfMatch, computeEtag, type IRequestError } from "@fundusstack/server";
 import { notFoundError } from "../../../errors/notFoundError.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { CurrentSubscriptionInput } from "../interfaces/CurrentSubscriptionInput.ts";
-import type { WebhookSubscription } from "../interfaces/WebhookSubscription.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { ILockCurrentSubscriptionArgs } from "../interfaces/ILockCurrentSubscriptionArgs.ts";
+import type { IWebhookSubscription } from "../interfaces/IWebhookSubscription.ts";
 import { lockWebhookSubscription } from "../repositories/lockWebhookSubscription.ts";
 import { toWebhookSubscriptionResource } from "./toWebhookSubscriptionResource.ts";
 
@@ -19,10 +19,10 @@ import { toWebhookSubscriptionResource } from "./toWebhookSubscriptionResource.t
  * @returns The locked subscription, or why the change is refused.
  */
 export async function lockCurrentSubscription(
-  context: RequestContext,
-  transaction: TenantTransaction,
-  input: CurrentSubscriptionInput,
-): Promise<IResult<WebhookSubscription, IRequestError>> {
+  context: IRequestContext,
+  transaction: ITenantTransaction,
+  input: ILockCurrentSubscriptionArgs,
+): Promise<IResult<IWebhookSubscription, IRequestError>> {
   const current = await lockWebhookSubscription(transaction, input);
   if (current === undefined) return err(notFoundError("The webhook subscription"));
   const fresh = checkIfMatch({

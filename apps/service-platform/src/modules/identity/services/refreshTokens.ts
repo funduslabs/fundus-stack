@@ -1,17 +1,17 @@
 import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
-import type { UserTokenResponse } from "../interfaces/UserTokenResponse.ts";
+import type { IUserTokenResponse } from "../interfaces/IUserTokenResponse.ts";
 import { hashToken } from "../../../services/hashToken.ts";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { principalActorOf } from "../../../services/principalActorOf.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import { findUserById } from "../../../repositories/findUserById.ts";
 import { oauthError } from "../../../errors/oauthError.ts";
-import type { Grant } from "../interfaces/Grant.ts";
-import type { GrantPrincipalInput } from "../interfaces/GrantPrincipalInput.ts";
-import type { RefreshInput } from "../interfaces/RefreshInput.ts";
-import type { TokenExchange } from "../interfaces/TokenExchange.ts";
+import type { IGrant } from "../interfaces/IGrant.ts";
+import type { IToGrantPrincipalArgs } from "../interfaces/IToGrantPrincipalArgs.ts";
+import type { IRefreshTokensArgs } from "../interfaces/IRefreshTokensArgs.ts";
+import type { ITokenExchange } from "../interfaces/ITokenExchange.ts";
 import { insertTokens } from "../repositories/insertTokens.ts";
 import { lockGrant } from "../repositories/lockGrant.ts";
 import { lockTokenByHash } from "../repositories/lockTokenByHash.ts";
@@ -35,19 +35,19 @@ import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
  * with `openid`.
  */
 export async function refreshTokens(
-  context: RequestContext,
-  input: RefreshInput,
-): Promise<IResult<UserTokenResponse, IRequestError>> {
+  context: IRequestContext,
+  input: IRefreshTokensArgs,
+): Promise<IResult<IUserTokenResponse, IRequestError>> {
   const { application, body } = input;
   const at = new Date();
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
   const exchange = await runTenantTransaction(context, {
     tenantId: tenant.value.id,
-    work: async (transaction): Promise<IResult<TokenExchange, IRequestError>> => {
+    work: async (transaction): Promise<IResult<ITokenExchange, IRequestError>> => {
       const token = await lockTokenByHash(transaction, { hash: hashToken(body.refresh_token) });
       if (token?.kind !== "refresh") return ok(refusedExchange("The refresh token is unknown."));
-      const grant = (await lockGrant(transaction, { grantId: token.grantId })) as Grant;
+      const grant = (await lockGrant(transaction, { grantId: token.grantId })) as IGrant;
       if (token.rotatedAt !== null) {
         await revokeReusedGrant({ transaction, grant, reusedId: token.id, actor: principalActorOf(context) });
         return ok(refusedExchange("The refresh token was used before; its grant is revoked."));
@@ -85,8 +85,8 @@ export async function refreshTokens(
 
 /** Whether the user of a grant for a product may still use it; a grant for sign-in only always may. */
 async function mayStillUseProduct(
-  context: RequestContext,
-  input: GrantPrincipalInput,
+  context: IRequestContext,
+  input: IToGrantPrincipalArgs,
 ): Promise<IResult<boolean, IRequestError>> {
   const product = input.grant.product;
   if (product === null) return ok(true);

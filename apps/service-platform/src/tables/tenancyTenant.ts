@@ -2,7 +2,7 @@ import { sql } from "drizzle-orm";
 import { boolean, jsonb, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
 import { uuidColumn } from "./uuidColumn.ts";
 import { platformSchema } from "./platformSchema.ts";
-import type { TenantSettings } from "../interfaces/TenantSettings.ts";
+import type { ITenantSettings } from "../interfaces/ITenantSettings.ts";
 
 /**
  * The tenants of the installation. The one table without `tenant_id` and
@@ -48,7 +48,7 @@ export const tenancyTenant = platformSchema.table(
       .default("en"),
     /** Settings of the tenant's admins, defaults applied. */
     settings: jsonb("settings")
-      .$type<TenantSettings>()
+      .$type<ITenantSettings>()
       .notNull()
       .default({ serviceAccounts: { onOwnerDeactivated: "suspend" }, security: { mfaRequired: false } }),
     /**

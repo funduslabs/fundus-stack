@@ -6,8 +6,8 @@ import {
   type IOperationResult,
   type IRequestError,
 } from "@fundusstack/server";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { ListGatewayRoutesRequest } from "../interfaces/ListGatewayRoutesRequest.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IListGatewayRoutesRequest } from "../interfaces/IListGatewayRoutesRequest.ts";
 import { toGatewayRouteResource } from "./toGatewayRouteResource.ts";
 import { listGatewayRoutes } from "./listGatewayRoutes.ts";
 
@@ -15,8 +15,8 @@ import { listGatewayRoutes } from "./listGatewayRoutes.ts";
  * `GET /gateway-routes`: a page of the calling service's gateway routes.
  */
 export async function listGatewayRoutesHandler(
-  context: RequestContext,
-  input: ListGatewayRoutesRequest,
+  context: IRequestContext,
+  input: IListGatewayRoutesRequest,
 ): Promise<IResult<IOperationResult, IRequestError>> {
   const listed = await listGatewayRoutes(context, input.query);
   if (!listed.isOk) return listed;

@@ -1,7 +1,7 @@
 import { attemptSync, isUuid } from "@fundusstack/core";
 import { decodeJwt } from "jose";
 import { findTenantById } from "../repositories/findTenantById.ts";
-import type { Tenant } from "../interfaces/Tenant.ts";
+import type { ITenant } from "../interfaces/ITenant.ts";
 
 /** A compact JWT: three base64url parts. */
 const JWT_PATTERN = /^[\w-]+\.[\w-]+\.[\w-]+$/u;
@@ -15,7 +15,7 @@ const JWT_PATTERN = /^[\w-]+\.[\w-]+\.[\w-]+$/u;
 export async function tenantOfJwt(input: {
   readonly token: string;
   readonly beingDeleted: boolean;
-}): Promise<Tenant | "none" | undefined> {
+}): Promise<ITenant | "none" | undefined> {
   if (!JWT_PATTERN.test(input.token)) return undefined;
   const claims = attemptSync(() => decodeJwt(input.token));
   if (!claims.isOk) return undefined;

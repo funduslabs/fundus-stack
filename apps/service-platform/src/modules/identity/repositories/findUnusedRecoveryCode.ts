@@ -1,6 +1,6 @@
 import { and, eq, isNull } from "drizzle-orm";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { FindRecoveryCodeInput } from "../interfaces/FindRecoveryCodeInput.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { IFindUnusedRecoveryCodeArgs } from "../interfaces/IFindUnusedRecoveryCodeArgs.ts";
 import { identityMfaFactor } from "../tables/identityMfaFactor.ts";
 import { identityRecoveryCode } from "../tables/identityRecoveryCode.ts";
 
@@ -9,8 +9,8 @@ import { identityRecoveryCode } from "../tables/identityRecoveryCode.ts";
  * of a user or operator, and locks it until the transaction ends.
  */
 export async function findUnusedRecoveryCode(
-  transaction: TenantTransaction,
-  input: FindRecoveryCodeInput,
+  transaction: ITenantTransaction,
+  input: IFindUnusedRecoveryCodeArgs,
 ): Promise<string | undefined> {
   const [code] = await transaction.database
     .select({ id: identityRecoveryCode.id })

@@ -2,8 +2,8 @@ import { err, type IResult, ok } from "@fundusstack/core";
 import { checkIfMatch, computeEtag, type IRequestError } from "@fundusstack/server";
 import { notFoundError } from "../../../errors/notFoundError.ts";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { DeleteLocalModuleInput } from "../interfaces/DeleteLocalModuleInput.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IDeleteLocalModuleArgs } from "../interfaces/IDeleteLocalModuleArgs.ts";
 import { toLocalModuleResource } from "./toLocalModuleResource.ts";
 import { deleteLocalModuleRow } from "../repositories/deleteLocalModuleRow.ts";
 import { lockLocalModule } from "../repositories/lockLocalModule.ts";
@@ -19,8 +19,8 @@ import { localModuleOwnerOf } from "./localModuleOwnerOf.ts";
  * @returns Nothing, or why the deletion was refused.
  */
 export async function deleteLocalModule(
-  context: RequestContext,
-  input: DeleteLocalModuleInput,
+  context: IRequestContext,
+  input: IDeleteLocalModuleArgs,
 ): Promise<IResult<void, IRequestError>> {
   const owner = await localModuleOwnerOf(context);
   if (!owner.isOk) return owner;

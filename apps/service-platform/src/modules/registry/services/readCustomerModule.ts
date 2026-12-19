@@ -2,9 +2,9 @@ import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { notFoundError } from "../../../errors/notFoundError.ts";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { CustomerModule } from "../interfaces/CustomerModule.ts";
-import type { CustomerModuleIdInput } from "../interfaces/CustomerModuleIdInput.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { ICustomerModule } from "../interfaces/ICustomerModule.ts";
+import type { ICustomerModuleId } from "../interfaces/ICustomerModuleId.ts";
 import { findCustomerModule } from "../repositories/findCustomerModule.ts";
 import { permittedTenantIdOf } from "./permittedTenantIdOf.ts";
 
@@ -18,9 +18,9 @@ import { permittedTenantIdOf } from "./permittedTenantIdOf.ts";
  * @returns The module, or why it is not answered.
  */
 export async function readCustomerModule(
-  context: RequestContext,
-  input: CustomerModuleIdInput,
-): Promise<IResult<CustomerModule, IRequestError>> {
+  context: IRequestContext,
+  input: ICustomerModuleId,
+): Promise<IResult<ICustomerModule, IRequestError>> {
   const tenantId = await permittedTenantIdOf(context, { permission: "platform.manage_modules" });
   if (!tenantId.isOk) return tenantId;
   const customerModule = await withTenantTransaction(context, {

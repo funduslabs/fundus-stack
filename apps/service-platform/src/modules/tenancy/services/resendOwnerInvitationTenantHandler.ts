@@ -1,8 +1,8 @@
 import { type IResult, ok } from "@fundusstack/core";
 import { createResourceResult, type IOperationResult, type IRequestError } from "@fundusstack/server";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { toTenantResource } from "./toTenantResource.ts";
-import type { ResendOwnerInvitationTenantRequest } from "../interfaces/ResendOwnerInvitationTenantRequest.ts";
+import type { IResendOwnerInvitationTenantRequest } from "../interfaces/IResendOwnerInvitationTenantRequest.ts";
 import { resendOwnerInvitationTenant } from "./resendOwnerInvitationTenant.ts";
 
 /**
@@ -14,8 +14,8 @@ import { resendOwnerInvitationTenant } from "./resendOwnerInvitationTenant.ts";
  * @returns The response, or why the invitation could not be sent again.
  */
 export async function resendOwnerInvitationTenantHandler(
-  context: RequestContext,
-  input: ResendOwnerInvitationTenantRequest,
+  context: IRequestContext,
+  input: IResendOwnerInvitationTenantRequest,
 ): Promise<IResult<IOperationResult, IRequestError>> {
   const tenant = await resendOwnerInvitationTenant(context, {
     tenantId: input.path.id,

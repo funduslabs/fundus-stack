@@ -1,14 +1,14 @@
 import { type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { applyQueuedRelationships } from "../../../repositories/applyQueuedRelationships.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
 import { enqueueRelationshipWrite } from "../../../repositories/enqueueRelationshipWrite.ts";
 import { reserveQueuedRelationships } from "../../../repositories/reserveQueuedRelationships.ts";
 import { principalActorOf } from "../../../services/principalActorOf.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
-import type { ChangeTeamMembersInput } from "../interfaces/ChangeTeamMembersInput.ts";
+import type { IRemoveTeamMembersArgs } from "../interfaces/IRemoveTeamMembersArgs.ts";
 import { toTeamMemberReference } from "./toTeamMemberReference.ts";
 import { toTeamMembershipUpdate } from "./toTeamMembershipUpdate.ts";
 import { deleteTeamMembers } from "../repositories/deleteTeamMembers.ts";
@@ -24,8 +24,8 @@ import { loadManageableTeam } from "./loadManageableTeam.ts";
  * @returns Nothing, or why the members were not removed.
  */
 export async function removeTeamMembers(
-  context: RequestContext,
-  input: ChangeTeamMembersInput,
+  context: IRequestContext,
+  input: IRemoveTeamMembersArgs,
 ): Promise<IResult<void, IRequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;

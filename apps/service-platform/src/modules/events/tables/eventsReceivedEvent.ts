@@ -2,7 +2,7 @@ import { jsonb, primaryKey, text, timestamp, uniqueIndex } from "drizzle-orm/pg-
 import { platformSchema } from "../../../tables/platformSchema.ts";
 import { tenantIsolationPolicy } from "../../../repositories/tenantIsolationPolicy.ts";
 import { uuidColumn } from "../../../tables/uuidColumn.ts";
-import type { ReceivedEventPayload } from "../interfaces/ReceivedEventPayload.ts";
+import type { IReceivedEventPayload } from "../interfaces/IReceivedEventPayload.ts";
 
 /**
  * The events services delivered with `POST /events`, with the
@@ -22,7 +22,7 @@ export const eventsReceivedEvent = platformSchema
       /** The id of the producer's outbox entry; its retries send the same. */
       idempotencyKey: text("idempotency_key").notNull(),
       /** The event as accepted: type, actor, time, data and audience. */
-      payload: jsonb("payload").$type<ReceivedEventPayload>().notNull(),
+      payload: jsonb("payload").$type<IReceivedEventPayload>().notNull(),
       /** SHA-256 of the canonical content, to tell a retry from another event with the same key. */
       contentHash: text("content_hash").notNull(),
       /** When the platform accepted it. */

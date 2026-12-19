@@ -1,11 +1,11 @@
 import { type IResult, ok } from "@fundusstack/core";
 import { checkDocumentId, type IRequestError } from "@fundusstack/server";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { applyQueuedRelationships } from "../../../repositories/applyQueuedRelationships.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
-import type { Role } from "../../../interfaces/Role.ts";
-import type { UpdateRoleInput } from "../interfaces/UpdateRoleInput.ts";
+import type { IRole } from "../../../interfaces/IRole.ts";
+import type { IUpdateRoleArgs } from "../interfaces/IUpdateRoleArgs.ts";
 import { changeRole } from "./changeRole.ts";
 
 /**
@@ -21,9 +21,9 @@ import { changeRole } from "./changeRole.ts";
  * @returns The role after the change, or the refusal.
  */
 export async function updateRole(
-  context: RequestContext,
-  input: UpdateRoleInput,
-): Promise<IResult<Role, IRequestError>> {
+  context: IRequestContext,
+  input: IUpdateRoleArgs,
+): Promise<IResult<IRole, IRequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
   const tenantId = tenant.value.id;

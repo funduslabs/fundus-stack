@@ -1,8 +1,8 @@
 import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
 import { deletionPeriodMs } from "../../../constants/deletionPeriodMs.ts";
-import type { StartProductPurgeInput } from "../interfaces/StartProductPurgeInput.ts";
+import type { IStartProductPurgeArgs } from "../interfaces/IStartProductPurgeArgs.ts";
 import { emitProductPurgeDue } from "../../../services/emitProductPurgeDue.ts";
 import { productDataConflict } from "./productDataConflict.ts";
 
@@ -17,8 +17,8 @@ import { productDataConflict } from "./productDataConflict.ts";
  * @returns Nothing, or why the deletion cannot start.
  */
 export async function startProductPurge(
-  transaction: TenantTransaction,
-  input: StartProductPurgeInput,
+  transaction: ITenantTransaction,
+  input: IStartProductPurgeArgs,
 ): Promise<IResult<void, IRequestError>> {
   const { product, actor, deletion } = input;
   if (input.enabled) return err(productDataConflict("Disable the product first."));

@@ -1,8 +1,8 @@
 import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { findRegisteredProduct } from "../../../services/findRegisteredProduct.ts";
-import type { RegisteredProduct } from "../../../interfaces/RegisteredProduct.ts";
+import type { IRegisteredProduct } from "../../../interfaces/IRegisteredProduct.ts";
 
 /**
  * The service whose credential makes the request: only that says which
@@ -11,7 +11,7 @@ import type { RegisteredProduct } from "../../../interfaces/RegisteredProduct.ts
  * @param context - The request context.
  * @returns The service, or the `403` of another principal.
  */
-export function confirmingServiceOf(context: RequestContext): IResult<RegisteredProduct, IRequestError> {
+export function confirmingServiceOf(context: IRequestContext): IResult<IRegisteredProduct, IRequestError> {
   const principal = context.principal;
   const service =
     principal?.type === "service_account" && principal.credential.type === "serviceCredential"

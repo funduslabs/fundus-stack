@@ -2,16 +2,16 @@ import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
-import type { WorkContext } from "../../../interfaces/WorkContext.ts";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { User } from "../../../interfaces/User.ts";
+import type { IWorkContext } from "../../../interfaces/IWorkContext.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { IUser } from "../../../interfaces/IUser.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
 import { ownerRoleIdOf } from "../../../services/ownerRoleIdOf.ts";
 import { findUserByEmail } from "../../../repositories/findUserByEmail.ts";
 import { assertTenantChangeable } from "../services/assertTenantChangeable.ts";
-import type { OwnerAccessReset } from "../interfaces/OwnerAccessReset.ts";
-import type { OwnerInvitationInput } from "../interfaces/OwnerInvitationInput.ts";
-import type { TenantOwnerAccessResetInput } from "../interfaces/TenantOwnerAccessResetInput.ts";
+import type { IOwnerAccessReset } from "../interfaces/IOwnerAccessReset.ts";
+import type { IInviteOwnerArgs } from "../interfaces/IInviteOwnerArgs.ts";
+import type { IResetOwnerAccessOfTenantArgs } from "../interfaces/IResetOwnerAccessOfTenantArgs.ts";
 import { isActiveTenantOwner } from "./isActiveTenantOwner.ts";
 
 /** `reason` of the sessions the reset revokes. */
@@ -35,9 +35,9 @@ const SESSION_REASON = "owner_access_reset";
  * @returns What the reset did, or why it is refused.
  */
 export async function resetOwnerAccessOfTenant(
-  context: WorkContext,
-  input: TenantOwnerAccessResetInput,
-): Promise<IResult<OwnerAccessReset, IRequestError>> {
+  context: IWorkContext,
+  input: IResetOwnerAccessOfTenantArgs,
+): Promise<IResult<IOwnerAccessReset, IRequestError>> {
   const { tenant } = input;
   const email = input.email.toLowerCase();
   const user = await withTenantTransaction(context, {
@@ -63,10 +63,10 @@ export async function resetOwnerAccessOfTenant(
 
 /** In the transaction of the tenant: resets or invites the owner and emits the event. */
 async function resetInTransaction(
-  context: WorkContext,
-  transaction: TenantTransaction,
-  input: TenantOwnerAccessResetInput & { readonly user: User | undefined },
-): Promise<IResult<OwnerAccessReset, IRequestError>> {
+  context: IWorkContext,
+  transaction: ITenantTransaction,
+  input: IResetOwnerAccessOfTenantArgs & { readonly user: IUser | undefined },
+): Promise<IResult<IOwnerAccessReset, IRequestError>> {
   const { tenant, actor, user, email } = input;
   const changeable = await assertTenantChangeable(transaction);
   if (!changeable.isOk) return changeable;
@@ -91,9 +91,12 @@ async function resetInTransaction(
 
 /** Takes the active owner back to signing in with an email code alone. */
 async function resetOwner(
-  context: WorkContext,
-  input: TenantOwnerAccessResetInput & { readonly transaction: TenantTransaction; readonly userId: string },
-): Promise<IResult<OwnerAccessReset, IRequestError>> {
+  context: IWorkContext,
+  input: IResetOwnerAccessOfTenantArgs & {
+    readonly transaction: ITenantTransaction;
+    readonly userId: string;
+  },
+): Promise<IResult<IOwnerAccessReset, IRequestError>> {
   const { transaction, userId, actor } = input;
   const deleted = await input.resetUserCredentials(context, {
     transaction,
@@ -106,9 +109,9 @@ async function resetOwner(
 
 /** Invites the address as a new owner of the transaction's tenant, or gives its open owner invitation a new link. */
 async function inviteOwner(
-  context: WorkContext,
-  input: OwnerInvitationInput,
-): Promise<IResult<OwnerAccessReset, IRequestError>> {
+  context: IWorkContext,
+  input: IInviteOwnerArgs,
+): Promise<IResult<IOwnerAccessReset, IRequestError>> {
   const ownerRoleId = await ownerRoleIdOf(context, input);
   if (!ownerRoleId.isOk) return ownerRoleId;
   const reissued = await input.directory.reissueOpenInvitation({

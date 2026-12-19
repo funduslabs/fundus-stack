@@ -1,7 +1,7 @@
 import { type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { lookupPermittedIds } from "../../../services/lookupPermittedIds.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { ownCustomerServiceSlugOf } from "./ownCustomerServiceSlugOf.ts";
 
 /**
@@ -14,7 +14,7 @@ import { ownCustomerServiceSlugOf } from "./ownCustomerServiceSlugOf.ts";
  * @returns The namespaces, or why they could not be read.
  */
 export async function writableNamespacesOf(
-  context: RequestContext,
+  context: IRequestContext,
 ): Promise<IResult<string[], IRequestError>> {
   const namespaces = await lookupPermittedIds(context, {
     resourceType: "product_namespace",

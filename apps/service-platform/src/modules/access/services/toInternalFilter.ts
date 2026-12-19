@@ -1,5 +1,5 @@
 import type { IReadRelationshipsFilter } from "@fundusstack/authz";
-import type { TenantFilterInput } from "../interfaces/TenantFilterInput.ts";
+import type { IToInternalFilterArgs } from "../interfaces/IToInternalFilterArgs.ts";
 import { customerResourcePrefixOf } from "./customerResourcePrefixOf.ts";
 import { customerResourceTypeOf } from "./customerResourceTypeOf.ts";
 import { toInternalObject } from "./toInternalObject.ts";
@@ -10,7 +10,7 @@ import { toInternalObject } from "./toInternalObject.ts";
  * `customer_resource` objects of the tenant below its prefix, or the one
  * object of `resourceId`; a subject of one is its `customer_resource`.
  */
-export function toInternalFilter(input: TenantFilterInput): IReadRelationshipsFilter {
+export function toInternalFilter(input: IToInternalFilterArgs): IReadRelationshipsFilter {
   const { tenantId, filter } = input;
   const { subject, ...rest } = filter;
   const internalSubject = subject === undefined ? undefined : internalSubjectOf(tenantId, subject);

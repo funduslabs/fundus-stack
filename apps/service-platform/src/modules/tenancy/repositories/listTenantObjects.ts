@@ -1,16 +1,16 @@
 import type { IObjectReference } from "@fundusstack/authz";
 import { sql } from "drizzle-orm";
 import { platformSchema } from "../../../tables/platformSchema.ts";
-import type { TenantDataTable } from "../../../interfaces/TenantDataTable.ts";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
+import type { ITenantDataTable } from "../../../interfaces/ITenantDataTable.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
 
 /**
  * The SpiceDB objects the rows of the transaction's tenant are, from the
  * tables that name an `objectType`.
  */
 export async function listTenantObjects(
-  transaction: TenantTransaction,
-  tables: readonly TenantDataTable[],
+  transaction: ITenantTransaction,
+  tables: readonly ITenantDataTable[],
 ): Promise<IObjectReference[]> {
   const objects: IObjectReference[] = [];
   for (const { table, objectType } of tables) {

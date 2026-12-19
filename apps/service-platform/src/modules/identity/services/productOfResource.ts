@@ -1,6 +1,6 @@
 import { type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import { tenantIssuerOf } from "../../../services/tenantIssuerOf.ts";
 import { findOAuthResource } from "../../../services/findOAuthResource.ts";
@@ -17,7 +17,7 @@ import { findOAuthResource } from "../../../services/findOAuthResource.ts";
  * @returns The slug or `undefined`, or `404` on a host without a tenant.
  */
 export function productOfResource(
-  context: RequestContext,
+  context: IRequestContext,
   resource: string,
 ): IResult<string | undefined, IRequestError> {
   const tenant = requestTenantOf(context);

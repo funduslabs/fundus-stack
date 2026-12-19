@@ -12,8 +12,8 @@ import { toIncludedPermissions } from "../../../services/toIncludedPermissions.t
 import { toRoleResource } from "../../../services/toRoleResource.ts";
 import { listRoles } from "./listRoles.ts";
 import { roleIncludes } from "./roleIncludes.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { ListRolesRequest } from "../interfaces/ListRolesRequest.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IListRolesRequest } from "../interfaces/IListRolesRequest.ts";
 
 /**
  * `GET /organization/roles`: a page of the organization's roles, with
@@ -24,8 +24,8 @@ import type { ListRolesRequest } from "../interfaces/ListRolesRequest.ts";
  * @returns The response, or why the roles cannot be read.
  */
 export async function listRolesHandler(
-  context: RequestContext,
-  input: ListRolesRequest,
+  context: IRequestContext,
+  input: IListRolesRequest,
 ): Promise<IResult<IOperationResult, IRequestError>> {
   const include = parseInclude({ value: input.query.include, allowed: roleIncludes });
   if (!include.isOk) return include;

@@ -1,12 +1,12 @@
 import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { Role } from "../../../interfaces/Role.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IRole } from "../../../interfaces/IRole.ts";
 import { findRoleRows } from "../../../repositories/findRoleRows.ts";
 import { loadRoles } from "../../../services/loadRoles.ts";
-import type { AssignmentTarget } from "../interfaces/AssignmentTarget.ts";
-import type { ConferringTargets } from "../interfaces/ConferringTargets.ts";
-import type { ResolveTargetsInput } from "../interfaces/ResolveTargetsInput.ts";
+import type { IAssignmentTarget } from "../interfaces/IAssignmentTarget.ts";
+import type { IConferringTargets } from "../interfaces/IConferringTargets.ts";
+import type { IResolveTargets } from "../interfaces/IResolveTargets.ts";
 import { builtInRoleError } from "./builtInRoleError.ts";
 import { validationError } from "./validationError.ts";
 
@@ -22,14 +22,14 @@ import { validationError } from "./validationError.ts";
  * @returns The known roles with what they confer, or the refusal of the first entry.
  */
 export async function resolveRoleTargets(
-  context: RequestContext,
-  input: ResolveTargetsInput,
-  entries: readonly AssignmentTarget[],
-): Promise<IResult<ConferringTargets, IRequestError>> {
+  context: IRequestContext,
+  input: IResolveTargets,
+  entries: readonly IAssignmentTarget[],
+): Promise<IResult<IConferringTargets, IRequestError>> {
   const rows = await findRoleRows(input.transaction, { roleIds: entries.map((entry) => entry.id) });
   const loaded = await loadRoles(context, { transaction: input.transaction, rows });
   if (!loaded.isOk) return loaded;
-  const roles = new Map<string, Role>(loaded.value.map((role) => [role.id, role]));
+  const roles = new Map<string, IRole>(loaded.value.map((role) => [role.id, role]));
   for (const entry of entries) {
     const refusal = refusalOf(input, entry, roles.get(entry.id));
     if (refusal !== undefined) return err(refusal);
@@ -47,9 +47,9 @@ export async function resolveRoleTargets(
 
 /** Why an entry naming a role (`undefined` when unknown) cannot be given or taken, or `undefined`. */
 function refusalOf(
-  input: ResolveTargetsInput,
-  entry: AssignmentTarget,
-  role: Role | undefined,
+  input: IResolveTargets,
+  entry: IAssignmentTarget,
+  role: IRole | undefined,
 ): IRequestError | undefined {
   if (role?.builtIn === "member")
     return builtInRoleError("Every active user holds the member role.", entry.pointer);

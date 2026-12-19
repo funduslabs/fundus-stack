@@ -1,8 +1,8 @@
 import { type IResult, ok } from "@fundusstack/core";
 import type { IOperationResult, IRequestError } from "@fundusstack/server";
 import { issueTokens } from "./issueTokens.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { TokenRequest } from "../interfaces/TokenRequest.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { ITokenRequest } from "../interfaces/ITokenRequest.ts";
 
 /**
  * `POST /auth/oauth/token`: exchanges a code, refreshes tokens, or issues
@@ -13,8 +13,8 @@ import type { TokenRequest } from "../interfaces/TokenRequest.ts";
  * @returns The answer, or the OAuth error.
  */
 export async function tokenHandler(
-  context: RequestContext,
-  input: TokenRequest,
+  context: IRequestContext,
+  input: ITokenRequest,
 ): Promise<IResult<IOperationResult, IRequestError>> {
   const tokens = await issueTokens(context, input.body, input.peerName);
   if (!tokens.isOk) return tokens;

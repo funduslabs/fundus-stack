@@ -1,4 +1,4 @@
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { isInternalHost } from "../../../services/isInternalHost.ts";
 import { tenantIssuerOf } from "../../../services/tenantIssuerOf.ts";
 import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
@@ -11,13 +11,13 @@ import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
  * (`publicScheme`), or the internal address as the services call it, which
  * is HTTPS end to end.
  */
-export function tokenEndpointAudiencesOf(context: RequestContext): readonly string[] {
+export function tokenEndpointAudiencesOf(context: IRequestContext): readonly string[] {
   const issuer = issuerOf(context);
   return [issuer, `${issuer}api/platform/v1/auth/oauth/token`];
 }
 
 /** The issuer of the host of the request. */
-function issuerOf(context: RequestContext): string {
+function issuerOf(context: IRequestContext): string {
   if (context.tenant !== undefined) return tenantIssuerOf(context.tenant);
   if (isInternalHost(usePlatformConfig(), context.url.host)) return `${context.url.origin}/`;
   return `${usePlatformConfig().publicScheme}://${context.url.host}/`;

@@ -1,9 +1,9 @@
 import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { eq } from "drizzle-orm";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { Tenant } from "../../../interfaces/Tenant.ts";
-import type { UpdateTenantInput } from "../interfaces/UpdateTenantInput.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { ITenant } from "../../../interfaces/ITenant.ts";
+import type { IUpdateTenantRowArgs } from "../interfaces/IUpdateTenantRowArgs.ts";
 import { tenancyTenant } from "../../../tables/tenancyTenant.ts";
 import { tenantColumns } from "../../../repositories/tenantColumns.ts";
 import { internalError } from "../../../services/internalError.ts";
@@ -17,9 +17,9 @@ import { internalError } from "../../../services/internalError.ts";
  * @returns The tenant as stored, or why it failed.
  */
 export async function updateTenantRow(
-  transaction: TenantTransaction,
-  input: UpdateTenantInput,
-): Promise<IResult<Tenant, IRequestError>> {
+  transaction: ITenantTransaction,
+  input: IUpdateTenantRowArgs,
+): Promise<IResult<ITenant, IRequestError>> {
   const [tenant] = await transaction.database
     .update(tenancyTenant)
     .set({ ...input.changes, updatedAt: new Date() })

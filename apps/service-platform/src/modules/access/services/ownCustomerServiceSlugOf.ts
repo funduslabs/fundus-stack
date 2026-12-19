@@ -2,7 +2,7 @@ import { type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { subjectOf } from "../../../services/subjectOf.ts";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import { findCustomerServiceOfAccount } from "../../../repositories/findCustomerServiceOfAccount.ts";
 
@@ -15,7 +15,7 @@ import { findCustomerServiceOfAccount } from "../../../repositories/findCustomer
  * @returns The slug or `undefined`, or `404` when the host has no organization.
  */
 export async function ownCustomerServiceSlugOf(
-  context: RequestContext,
+  context: IRequestContext,
 ): Promise<IResult<string | undefined, IRequestError>> {
   const subject = subjectOf(context);
   if (subject?.type !== "service_account") return ok(undefined);

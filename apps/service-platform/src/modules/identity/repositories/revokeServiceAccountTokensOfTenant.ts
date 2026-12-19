@@ -1,6 +1,6 @@
 import { and, eq, isNull, lte } from "drizzle-orm";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { OpenOfTenantInput } from "../interfaces/OpenOfTenantInput.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { IOpenOfTenant } from "../interfaces/IOpenOfTenant.ts";
 import { identityServiceAccountToken } from "../tables/identityServiceAccountToken.ts";
 
 /**
@@ -8,8 +8,8 @@ import { identityServiceAccountToken } from "../tables/identityServiceAccountTok
  * tenant that were issued up to a moment.
  */
 export async function revokeServiceAccountTokensOfTenant(
-  transaction: TenantTransaction,
-  input: OpenOfTenantInput,
+  transaction: ITenantTransaction,
+  input: IOpenOfTenant,
 ): Promise<void> {
   const revoked = await transaction.database
     .update(identityServiceAccountToken)

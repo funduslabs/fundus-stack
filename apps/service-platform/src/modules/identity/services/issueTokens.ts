@@ -1,10 +1,10 @@
 import { err, type IResult, isUuid, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
-import type { ProductCredentialResponse } from "../interfaces/ProductCredentialResponse.ts";
-import type { TokenRequestBody } from "../interfaces/TokenRequestBody.ts";
-import type { UserTokenResponse } from "../interfaces/UserTokenResponse.ts";
+import type { IProductCredentialResponse } from "../interfaces/IProductCredentialResponse.ts";
+import type { ITokenRequestBody } from "../interfaces/ITokenRequestBody.ts";
+import type { IUserTokenResponse } from "../interfaces/IUserTokenResponse.ts";
 import { GATEWAY_NAME } from "../../../constants/GATEWAY_NAME.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { exchangeGatewayCredential } from "../services/exchangeGatewayCredential.ts";
 import { exchangeToken } from "../services/exchangeToken.ts";
 import { findServiceAccountClient } from "../services/findServiceAccountClient.ts";
@@ -13,7 +13,7 @@ import { issueServiceAccountToken } from "../services/issueServiceAccountToken.t
 import { issueServiceToken } from "../services/issueServiceToken.ts";
 import { oauthError } from "../../../errors/oauthError.ts";
 import { readClientAuthentication } from "../services/readClientAuthentication.ts";
-import type { ServiceAccountAccessToken } from "../interfaces/ServiceAccountAccessToken.ts";
+import type { IServiceAccountAccessToken } from "../interfaces/IServiceAccountAccessToken.ts";
 import { authenticateApplication } from "./authenticateApplication.ts";
 import { authenticateOAuthAccessToken } from "./authenticateOAuthAccessToken.ts";
 import { exchangeAuthorizationCode } from "./exchangeAuthorizationCode.ts";
@@ -39,11 +39,11 @@ import { refreshTokens } from "./refreshTokens.ts";
  * @returns The tokens, or why they are refused.
  */
 export async function issueTokens(
-  context: RequestContext,
-  body: TokenRequestBody,
+  context: IRequestContext,
+  body: ITokenRequestBody,
   peerName: string | undefined,
 ): Promise<
-  IResult<UserTokenResponse | ProductCredentialResponse | ServiceAccountAccessToken, IRequestError>
+  IResult<IUserTokenResponse | IProductCredentialResponse | IServiceAccountAccessToken, IRequestError>
 > {
   if (body.grant_type === "client_credentials") return issueClientCredentials(context, body);
   const host = activeHost(context);
@@ -70,9 +70,9 @@ export async function issueTokens(
 
 /** The client credentials grant: of a service account of the tenant, or of a service of the installation. */
 async function issueClientCredentials(
-  context: RequestContext,
-  body: Extract<TokenRequestBody, { grant_type: "client_credentials" }>,
-): Promise<IResult<ProductCredentialResponse | ServiceAccountAccessToken, IRequestError>> {
+  context: IRequestContext,
+  body: Extract<ITokenRequestBody, { grant_type: "client_credentials" }>,
+): Promise<IResult<IProductCredentialResponse | IServiceAccountAccessToken, IRequestError>> {
   const account = await findServiceAccountClient(context, body);
   if (!account.isOk) return account;
   if (account.value !== undefined) {
@@ -86,15 +86,15 @@ async function issueClientCredentials(
 
 /** The token exchange grant: of the gateway for a credential of a client, or of a service of the installation. */
 async function issueExchangedToken(
-  context: RequestContext,
+  context: IRequestContext,
   input: {
     readonly body: Extract<
-      TokenRequestBody,
+      ITokenRequestBody,
       { grant_type: "urn:ietf:params:oauth:grant-type:token-exchange" }
     >;
     readonly peerName: string | undefined;
   },
-): Promise<IResult<ProductCredentialResponse, IRequestError>> {
+): Promise<IResult<IProductCredentialResponse, IRequestError>> {
   const { body } = input;
   if (body.client_id === GATEWAY_NAME) {
     return exchangeGatewayCredential(context, {
@@ -108,7 +108,7 @@ async function issueExchangedToken(
 }
 
 /** `404` on the host of a tenant that is not active (on the operator address the grant checks the tenant). */
-function activeHost(context: RequestContext): IResult<void, IRequestError> {
+function activeHost(context: IRequestContext): IResult<void, IRequestError> {
   if (context.tenant === undefined || context.tenant.status === "active") return ok(undefined);
   return err({ code: "not_found", detail: `No operation has the path ${context.url.pathname}.` });
 }
@@ -120,9 +120,9 @@ function activeHost(context: RequestContext): IResult<void, IRequestError> {
  * service's is its slug.
  */
 async function refuseApplication(
-  context: RequestContext,
+  context: IRequestContext,
   body: Extract<
-    TokenRequestBody,
+    ITokenRequestBody,
     {
       grant_type:
         | "client_credentials"

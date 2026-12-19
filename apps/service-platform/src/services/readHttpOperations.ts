@@ -1,6 +1,6 @@
 import type { H3Event } from "nitro";
 import { HTTP_OPERATIONS_KEY } from "../constants/HTTP_OPERATIONS_KEY.ts";
-import type { HttpOperations } from "../interfaces/HttpOperations.ts";
+import type { IHttpOperations } from "../interfaces/IHttpOperations.ts";
 
 /**
  * Reads what the HTTP layer runs of the modules, which the Nitro plugin, the
@@ -10,6 +10,6 @@ import type { HttpOperations } from "../interfaces/HttpOperations.ts";
  * @param event - The request event.
  * @returns The operations of the modules.
  */
-export function readHttpOperations(event: H3Event): HttpOperations {
-  return event.context[HTTP_OPERATIONS_KEY] as HttpOperations;
+export function readHttpOperations(event: H3Event): IHttpOperations {
+  return event.context[HTTP_OPERATIONS_KEY] as IHttpOperations;
 }

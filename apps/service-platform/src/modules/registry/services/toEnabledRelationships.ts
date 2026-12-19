@@ -1,5 +1,5 @@
 import type { IRelationship } from "@fundusstack/authz";
-import type { TenantProductInput } from "../../../interfaces/TenantProductInput.ts";
+import type { ITenantProduct } from "../../../interfaces/ITenantProduct.ts";
 import { toEnabledRelationship } from "../../../services/toEnabledRelationship.ts";
 import { toServiceMemberRelationship } from "./toServiceMemberRelationship.ts";
 
@@ -8,6 +8,6 @@ import { toServiceMemberRelationship } from "./toServiceMemberRelationship.ts";
  * `tenant#enabled_<namespace>@product:<slug>` and
  * `tenant#member@service_account:<slug>`.
  */
-export function toEnabledRelationships(input: TenantProductInput): IRelationship[] {
+export function toEnabledRelationships(input: ITenantProduct): IRelationship[] {
   return [toEnabledRelationship(input), toServiceMemberRelationship(input)];
 }

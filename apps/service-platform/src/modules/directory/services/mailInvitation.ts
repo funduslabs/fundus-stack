@@ -1,7 +1,7 @@
 import { attempt } from "@fundusstack/core";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
-import type { InvitedUser } from "../../../interfaces/InvitedUser.ts";
+import type { IInvitedUser } from "../../../interfaces/IInvitedUser.ts";
 import { sendInvitationMail } from "./sendInvitationMail.ts";
 
 /**
@@ -13,7 +13,7 @@ import { sendInvitationMail } from "./sendInvitationMail.ts";
  * @param input - The invitation and the token of its link.
  * @returns Nothing; the mail is sent or its failure logged.
  */
-export async function mailInvitation(context: RequestContext, input: InvitedUser): Promise<void> {
+export async function mailInvitation(context: IRequestContext, input: IInvitedUser): Promise<void> {
   const tenant = requestTenantOf(context);
   const sent = tenant.isOk
     ? await attempt(() =>

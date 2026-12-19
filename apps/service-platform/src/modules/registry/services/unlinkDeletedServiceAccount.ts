@@ -1,7 +1,7 @@
 import { isUuid, ok } from "@fundusstack/core";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
-import type { EventConsumer } from "../../../interfaces/EventConsumer.ts";
+import type { IEventConsumer } from "../../../interfaces/IEventConsumer.ts";
 import { findCustomerServiceOfAccount } from "../../../repositories/findCustomerServiceOfAccount.ts";
 import { updateCustomerServiceRow } from "../repositories/updateCustomerServiceRow.ts";
 import { queuePublisherChange } from "./queuePublisherChange.ts";
@@ -11,7 +11,7 @@ import { queuePublisherChange } from "./queuePublisherChange.ts";
  * the account belonged to has none any more, the account's right to deliver
  * events is deleted and `platform.customer_service.updated` is emitted.
  */
-export const unlinkDeletedServiceAccount: EventConsumer = async (context, event) => {
+export const unlinkDeletedServiceAccount: IEventConsumer = async (context, event) => {
   if (event.type !== "platform.service_account.deleted") return ok(undefined);
   const { serviceAccountId } = event.data as { readonly serviceAccountId?: unknown };
   if (typeof serviceAccountId !== "string" || !isUuid(serviceAccountId)) return ok(undefined);

@@ -1,5 +1,5 @@
 import { sql, type SQL } from "drizzle-orm";
-import type { ApplicationSortField } from "../interfaces/ApplicationSortField.ts";
+import type { IApplicationSortField } from "../interfaces/IApplicationSortField.ts";
 import { oauthApplication } from "../tables/oauthApplication.ts";
 
 /**
@@ -9,7 +9,7 @@ import { oauthApplication } from "../tables/oauthApplication.ts";
  *
  * @returns The expressions by field.
  */
-export function applicationSortColumns(): Readonly<Record<ApplicationSortField, SQL>> {
+export function applicationSortColumns(): Readonly<Record<IApplicationSortField, SQL>> {
   return {
     clientName: sql`${oauthApplication.clientName}`,
     registeredAt: sql`date_trunc('milliseconds', ${oauthApplication.createdAt})`,

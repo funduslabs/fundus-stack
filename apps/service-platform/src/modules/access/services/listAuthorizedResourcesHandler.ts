@@ -7,8 +7,8 @@ import {
 } from "@fundusstack/server";
 import { type IResult, ok } from "@fundusstack/core";
 import { listAuthorizedResourceIds } from "./listAuthorizedResourceIds.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { ListAuthorizedResourcesRequest } from "../interfaces/ListAuthorizedResourcesRequest.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IListAuthorizedResourcesRequest } from "../interfaces/IListAuthorizedResourcesRequest.ts";
 
 /**
  * `GET /authz/resources`: a page of the resources a subject has a
@@ -16,8 +16,8 @@ import type { ListAuthorizedResourcesRequest } from "../interfaces/ListAuthorize
  * id (policy 08 § 8.7 (1)).
  */
 export async function listAuthorizedResourcesHandler(
-  context: RequestContext,
-  input: ListAuthorizedResourcesRequest,
+  context: IRequestContext,
+  input: IListAuthorizedResourcesRequest,
 ): Promise<IResult<IOperationResult, IRequestError>> {
   const consistency = input.headers["fundus-consistency"];
   const listed = await listAuthorizedResourceIds(context, {

@@ -1,10 +1,10 @@
 import type { IJsonApiResource } from "@fundusstack/server";
-import type { CustomerService } from "../../../interfaces/CustomerService.ts";
+import type { ICustomerService } from "../../../interfaces/ICustomerService.ts";
 
 /**
  * Turns a customer service into its `customer-services` resource.
  */
-export function toCustomerServiceResource(customerService: CustomerService): IJsonApiResource {
+export function toCustomerServiceResource(customerService: ICustomerService): IJsonApiResource {
   return {
     type: "customer-services",
     id: customerService.id,

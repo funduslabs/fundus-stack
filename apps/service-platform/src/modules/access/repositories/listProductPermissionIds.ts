@@ -1,6 +1,6 @@
 import { and, eq, like } from "drizzle-orm";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { ProductPrefixInput } from "../interfaces/ProductPrefixInput.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { IProductPrefix } from "../interfaces/IProductPrefix.ts";
 import { accessAssignment } from "../../../tables/accessAssignment.ts";
 import { accessRolePermission } from "../../../tables/accessRolePermission.ts";
 
@@ -9,8 +9,8 @@ import { accessRolePermission } from "../../../tables/accessRolePermission.ts";
  * given to a role or directly to a subject.
  */
 export async function listProductPermissionIds(
-  transaction: TenantTransaction,
-  input: ProductPrefixInput,
+  transaction: ITenantTransaction,
+  input: IProductPrefix,
 ): Promise<string[]> {
   const prefix = `${input.product}.%`;
   const inRoles = await transaction.database

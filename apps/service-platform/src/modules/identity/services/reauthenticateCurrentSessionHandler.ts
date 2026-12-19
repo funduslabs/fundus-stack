@@ -2,8 +2,8 @@ import { type IResult, ok } from "@fundusstack/core";
 import { createResourceDocument, type IOperationResult, type IRequestError } from "@fundusstack/server";
 import { toSessionResource } from "./toSessionResource.ts";
 import { reauthenticateCurrentSession } from "./reauthenticateCurrentSession.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { ReauthenticateCurrentSessionRequest } from "../interfaces/ReauthenticateCurrentSessionRequest.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IReauthenticateCurrentSessionRequest } from "../interfaces/IReauthenticateCurrentSessionRequest.ts";
 
 /**
  * `POST /auth/sessions/current/reauthenticate`: confirms the session with a factor.
@@ -13,8 +13,8 @@ import type { ReauthenticateCurrentSessionRequest } from "../interfaces/Reauthen
  * @returns The answer, or why the session was not confirmed.
  */
 export async function reauthenticateCurrentSessionHandler(
-  context: RequestContext,
-  input: ReauthenticateCurrentSessionRequest,
+  context: IRequestContext,
+  input: IReauthenticateCurrentSessionRequest,
 ): Promise<IResult<IOperationResult, IRequestError>> {
   const { code, recoveryCode } = input.body.data.attributes;
   const session = await reauthenticateCurrentSession(context, { code, recoveryCode });

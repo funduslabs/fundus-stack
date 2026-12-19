@@ -2,13 +2,13 @@ import { createUuidV7, err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { notFoundError } from "../../../errors/notFoundError.ts";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
 import { internalError } from "../../../services/internalError.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
-import type { DeliveryIdInput } from "../interfaces/DeliveryIdInput.ts";
-import type { WebhookDelivery } from "../interfaces/WebhookDelivery.ts";
+import type { IDeliveryId } from "../interfaces/IDeliveryId.ts";
+import type { IWebhookDelivery } from "../interfaces/IWebhookDelivery.ts";
 import { findWebhookDelivery } from "../repositories/findWebhookDelivery.ts";
 import { insertWebhookDelivery } from "../repositories/insertWebhookDelivery.ts";
 import { lockWebhookSubscription } from "../repositories/lockWebhookSubscription.ts";
@@ -26,9 +26,9 @@ import { deliveryRetentionStartOf } from "./deliveryRetentionStartOf.ts";
  * @returns The new delivery, or why it was refused.
  */
 export async function redeliverWebhookDelivery(
-  context: RequestContext,
-  input: DeliveryIdInput,
-): Promise<IResult<WebhookDelivery, IRequestError>> {
+  context: IRequestContext,
+  input: IDeliveryId,
+): Promise<IResult<IWebhookDelivery, IRequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
   const permitted = await assertTenantPermission(context, { permission: "platform.manage_webhooks" });
@@ -41,9 +41,9 @@ export async function redeliverWebhookDelivery(
 
 /** Schedules the redelivery in the transaction, once the original and its active subscription are found. */
 async function scheduleRedelivery(
-  transaction: TenantTransaction,
-  input: DeliveryIdInput,
-): Promise<IResult<WebhookDelivery, IRequestError>> {
+  transaction: ITenantTransaction,
+  input: IDeliveryId,
+): Promise<IResult<IWebhookDelivery, IRequestError>> {
   const original = await findWebhookDelivery(transaction, {
     deliveryId: input.deliveryId,
     createdAfter: deliveryRetentionStartOf(),

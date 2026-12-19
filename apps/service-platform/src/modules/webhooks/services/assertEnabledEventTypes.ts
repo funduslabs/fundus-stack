@@ -1,9 +1,9 @@
 import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
-import type { WorkContext } from "../../../interfaces/WorkContext.ts";
+import type { IWorkContext } from "../../../interfaces/IWorkContext.ts";
 import { productOfEventType } from "../../../services/productOfEventType.ts";
 import { isProductEnabled } from "../../../services/isProductEnabled.ts";
-import type { EnabledEventTypesInput } from "../interfaces/EnabledEventTypesInput.ts";
+import type { IAssertEnabledEventTypesArgs } from "../interfaces/IAssertEnabledEventTypesArgs.ts";
 
 /**
  * Fails with `422` `validation_failed` and the pointer of the first entry of
@@ -16,8 +16,8 @@ import type { EnabledEventTypesInput } from "../interfaces/EnabledEventTypesInpu
  * @returns Nothing, or the `422`.
  */
 export async function assertEnabledEventTypes(
-  context: WorkContext,
-  input: EnabledEventTypesInput,
+  context: IWorkContext,
+  input: IAssertEnabledEventTypesArgs,
 ): Promise<IResult<void, IRequestError>> {
   const eventTypes = input.eventTypes ?? [];
   for (const [index, eventType] of eventTypes.entries()) {

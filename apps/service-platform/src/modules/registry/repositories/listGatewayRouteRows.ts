@@ -1,8 +1,8 @@
 import { and, asc, desc, eq, sql, type SQL } from "drizzle-orm";
 import { keysetCondition } from "../../../repositories/keysetCondition.ts";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { GatewayRoute } from "../../../interfaces/GatewayRoute.ts";
-import type { GatewayRouteListQuery } from "../interfaces/GatewayRouteListQuery.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { IGatewayRoute } from "../../../interfaces/IGatewayRoute.ts";
+import type { IGatewayRouteListQuery } from "../interfaces/IGatewayRouteListQuery.ts";
 import { registryGatewayRoute } from "../../../tables/registryGatewayRoute.ts";
 import { gatewayRouteSortColumns } from "./gatewayRouteSortColumns.ts";
 
@@ -11,9 +11,9 @@ import { gatewayRouteSortColumns } from "./gatewayRouteSortColumns.ts";
  * sort order, starting after the cursor (keyset pagination).
  */
 export async function listGatewayRouteRows(
-  transaction: TenantTransaction,
-  input: GatewayRouteListQuery,
-): Promise<GatewayRoute[]> {
+  transaction: ITenantTransaction,
+  input: IGatewayRouteListQuery,
+): Promise<IGatewayRoute[]> {
   const columns = input.sort.map((field) => gatewayRouteSortColumns()[field.field] as SQL);
   const after =
     input.cursor === undefined

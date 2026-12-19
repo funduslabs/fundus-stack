@@ -1,14 +1,14 @@
 import { and, eq, inArray, isNull } from "drizzle-orm";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { GrantIdsInput } from "../interfaces/GrantIdsInput.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { IRevokeTokensOfGrantsArgs } from "../interfaces/IRevokeTokensOfGrantsArgs.ts";
 import { oauthToken } from "../tables/oauthToken.ts";
 
 /**
  * Revokes every open access and refresh token of the grants.
  */
 export async function revokeTokensOfGrants(
-  transaction: TenantTransaction,
-  input: GrantIdsInput,
+  transaction: ITenantTransaction,
+  input: IRevokeTokensOfGrantsArgs,
 ): Promise<void> {
   if (input.grantIds.length === 0) return;
   await transaction.database

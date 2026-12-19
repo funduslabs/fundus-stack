@@ -1,6 +1,6 @@
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { GatewayRoute } from "../../../interfaces/GatewayRoute.ts";
-import type { NewGatewayRoute } from "../interfaces/NewGatewayRoute.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { IGatewayRoute } from "../../../interfaces/IGatewayRoute.ts";
+import type { INewGatewayRoute } from "../interfaces/INewGatewayRoute.ts";
 import { registryGatewayRoute } from "../../../tables/registryGatewayRoute.ts";
 
 /**
@@ -8,9 +8,9 @@ import { registryGatewayRoute } from "../../../tables/registryGatewayRoute.ts";
  * service has a route to this target there.
  */
 export async function insertGatewayRoute(
-  transaction: TenantTransaction,
-  input: NewGatewayRoute,
-): Promise<GatewayRoute | undefined> {
+  transaction: ITenantTransaction,
+  input: INewGatewayRoute,
+): Promise<IGatewayRoute | undefined> {
   const [gatewayRoute] = await transaction.database
     .insert(registryGatewayRoute)
     .values({ tenantId: transaction.tenantId, ...input })

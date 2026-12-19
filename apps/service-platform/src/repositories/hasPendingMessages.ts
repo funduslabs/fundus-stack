@@ -1,5 +1,5 @@
 import { and, eq } from "drizzle-orm";
-import type { TenantTransaction } from "../interfaces/TenantTransaction.ts";
+import type { ITenantTransaction } from "../interfaces/ITenantTransaction.ts";
 import { outboxMessage } from "../tables/outboxMessage.ts";
 
 /**
@@ -7,7 +7,7 @@ import { outboxMessage } from "../tables/outboxMessage.ts";
  * are not worked off: events whose reactions may write rows, and
  * relationship changes for SpiceDB.
  */
-export async function hasPendingMessages(transaction: TenantTransaction): Promise<boolean> {
+export async function hasPendingMessages(transaction: ITenantTransaction): Promise<boolean> {
   const rows = await transaction.database
     .select({ id: outboxMessage.id })
     .from(outboxMessage)

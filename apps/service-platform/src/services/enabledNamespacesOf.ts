@@ -1,7 +1,7 @@
 import { checkBulkPermissions } from "@fundusstack/authz";
 import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
-import type { EnabledNamespacesInput } from "../interfaces/EnabledNamespacesInput.ts";
+import type { IEnabledNamespacesOfArgs } from "../interfaces/IEnabledNamespacesOfArgs.ts";
 import { toEnabledRelationship } from "./toEnabledRelationship.ts";
 import { spiceDbFailure } from "./spiceDbFailure.ts";
 import { useProductRegistry } from "../clients/useProductRegistry.ts";
@@ -15,7 +15,7 @@ import { useSpiceDb } from "../clients/useSpiceDb.ts";
  * product that was just disabled is denied at once.
  */
 export async function enabledNamespacesOf(
-  input: EnabledNamespacesInput,
+  input: IEnabledNamespacesOfArgs,
 ): Promise<IResult<ReadonlySet<string>, IRequestError>> {
   const installed = useProductRegistry().products.filter((product) =>
     input.namespaces.includes(product.namespace),

@@ -1,14 +1,14 @@
 import { and, eq } from "drizzle-orm";
-import type { TenantTransaction } from "../interfaces/TenantTransaction.ts";
-import type { RecordSignInInput } from "../interfaces/RecordSignInInput.ts";
+import type { ITenantTransaction } from "../interfaces/ITenantTransaction.ts";
+import type { IRecordUserSignInArgs } from "../interfaces/IRecordUserSignInArgs.ts";
 import { directoryUser } from "../tables/directoryUser.ts";
 
 /**
  * Sets `lastSignInAt` of a user.
  */
 export async function recordUserSignIn(
-  transaction: TenantTransaction,
-  input: RecordSignInInput,
+  transaction: ITenantTransaction,
+  input: IRecordUserSignInArgs,
 ): Promise<void> {
   await transaction.database
     .update(directoryUser)

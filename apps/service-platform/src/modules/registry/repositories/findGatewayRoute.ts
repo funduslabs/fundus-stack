@@ -1,7 +1,7 @@
 import { and, eq } from "drizzle-orm";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { GatewayRoute } from "../../../interfaces/GatewayRoute.ts";
-import type { GatewayRouteIdInput } from "../interfaces/GatewayRouteIdInput.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { IGatewayRoute } from "../../../interfaces/IGatewayRoute.ts";
+import type { IGatewayRouteId } from "../interfaces/IGatewayRouteId.ts";
 import { registryGatewayRoute } from "../../../tables/registryGatewayRoute.ts";
 
 /**
@@ -10,9 +10,9 @@ import { registryGatewayRoute } from "../../../tables/registryGatewayRoute.ts";
  * writes the same version.
  */
 export async function findGatewayRoute(
-  transaction: TenantTransaction,
-  input: GatewayRouteIdInput & { readonly isLocked?: boolean },
-): Promise<GatewayRoute | undefined> {
+  transaction: ITenantTransaction,
+  input: IGatewayRouteId & { readonly isLocked?: boolean },
+): Promise<IGatewayRoute | undefined> {
   const query = transaction.database
     .select()
     .from(registryGatewayRoute)

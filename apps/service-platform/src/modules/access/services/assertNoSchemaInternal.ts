@@ -1,7 +1,7 @@
 import { spiceDbPermissionNameOf } from "@fundusstack/authz";
 import { type IResult, err, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
-import type { PermissionQuestion } from "../interfaces/PermissionQuestion.ts";
+import type { IPermissionQuestion } from "../interfaces/IPermissionQuestion.ts";
 import { invalidRequestError } from "./invalidRequestError.ts";
 
 /** The relations of `role` a caller may ask about; the others hold the role's permissions. */
@@ -22,7 +22,7 @@ const ROLE_RELATIONS: readonly string[] = ["tenant", "assignee"] as const;
  * @returns Nothing, or the refusal of the first internal one.
  */
 export function assertNoSchemaInternal(
-  questions: readonly PermissionQuestion[],
+  questions: readonly IPermissionQuestion[],
 ): IResult<void, IRequestError> {
   const internal = questions.find(({ type, permission }) => {
     const name = spiceDbPermissionNameOf(permission);

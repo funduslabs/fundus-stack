@@ -1,7 +1,7 @@
 import { type IResult, ok } from "@fundusstack/core";
 import type { IOperationResult, IRequestError } from "@fundusstack/server";
 import { authorizationServerMetadataOf } from "./authorizationServerMetadataOf.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import { tenantIssuerOf } from "../../../services/tenantIssuerOf.ts";
 import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
@@ -14,7 +14,7 @@ import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
  * @returns The answer, or `404` on a host without a tenant.
  */
 export async function getAuthorizationServerMetadataHandler(
-  context: RequestContext,
+  context: IRequestContext,
 ): Promise<IResult<IOperationResult, IRequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;

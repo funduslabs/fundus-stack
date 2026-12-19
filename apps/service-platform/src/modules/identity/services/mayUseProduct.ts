@@ -1,10 +1,10 @@
 import { type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { holdsPermission } from "../../../services/holdsPermission.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { findRegisteredProduct } from "../../../services/findRegisteredProduct.ts";
 import { isProductEnabled } from "../../../services/isProductEnabled.ts";
-import type { ProductUseInput } from "../interfaces/ProductUseInput.ts";
+import type { IMayUseProductArgs } from "../interfaces/IMayUseProductArgs.ts";
 
 /**
  * Whether a user may use a product now: it is enabled for the user's tenant
@@ -15,8 +15,8 @@ import type { ProductUseInput } from "../interfaces/ProductUseInput.ts";
  * @returns Whether the user may use it, or why the check failed.
  */
 export async function mayUseProduct(
-  context: RequestContext,
-  input: ProductUseInput,
+  context: IRequestContext,
+  input: IMayUseProductArgs,
 ): Promise<IResult<boolean, IRequestError>> {
   const product = findRegisteredProduct(input.product);
   if (product === undefined) return ok(false);

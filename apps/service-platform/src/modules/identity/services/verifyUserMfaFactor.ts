@@ -1,9 +1,9 @@
 import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { notFoundError } from "../../../errors/notFoundError.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { ActivatedMfaFactor } from "../interfaces/ActivatedMfaFactor.ts";
-import type { VerifyUserMfaFactorInput } from "../interfaces/VerifyUserMfaFactorInput.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IActivatedMfaFactor } from "../interfaces/IActivatedMfaFactor.ts";
+import type { IVerifyUserMfaFactorArgs } from "../interfaces/IVerifyUserMfaFactorArgs.ts";
 import { lockMfaFactor } from "../repositories/lockMfaFactor.ts";
 import { activateMfaFactor } from "./activateMfaFactor.ts";
 import { mfaKeyRingOf } from "./mfaKeyRingOf.ts";
@@ -21,9 +21,9 @@ import { wrongCodeError } from "./wrongCodeError.ts";
  * @returns The active app with its recovery codes, or why it was not activated.
  */
 export async function verifyUserMfaFactor(
-  context: RequestContext,
-  input: VerifyUserMfaFactorInput,
-): Promise<IResult<ActivatedMfaFactor, IRequestError>> {
+  context: IRequestContext,
+  input: IVerifyUserMfaFactorArgs,
+): Promise<IResult<IActivatedMfaFactor, IRequestError>> {
   const realm = userRealmOf(context);
   if (!realm.isOk) return realm;
   const ring = await mfaKeyRingOf(realm.value);

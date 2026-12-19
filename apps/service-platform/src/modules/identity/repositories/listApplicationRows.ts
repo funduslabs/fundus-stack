@@ -1,10 +1,10 @@
 import { and, asc, desc, eq, ilike, inArray, sql, type SQL } from "drizzle-orm";
 import { keysetCondition } from "../../../repositories/keysetCondition.ts";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { Application } from "../interfaces/Application.ts";
-import type { ApplicationListQuery } from "../interfaces/ApplicationListQuery.ts";
-import type { ApplicationSortField } from "../interfaces/ApplicationSortField.ts";
-import type { ApplicationStatus } from "../interfaces/ApplicationStatus.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { IApplication } from "../interfaces/IApplication.ts";
+import type { IApplicationListQuery } from "../interfaces/IApplicationListQuery.ts";
+import type { IApplicationSortField } from "../interfaces/IApplicationSortField.ts";
+import type { IApplicationStatus } from "../interfaces/IApplicationStatus.ts";
 import { oauthApplication } from "../tables/oauthApplication.ts";
 import { applicationSortColumns } from "./applicationSortColumns.ts";
 
@@ -16,10 +16,10 @@ const TIMESTAMP_FIELDS: readonly string[] = ["registeredAt", "lastUsedAt"] as co
  * filters, in the sort order, starting after the cursor (keyset pagination).
  */
 export async function listApplicationRows(
-  transaction: TenantTransaction,
-  input: ApplicationListQuery,
-): Promise<Application[]> {
-  const columns = input.sort.map((field) => applicationSortColumns()[field.field as ApplicationSortField]);
+  transaction: ITenantTransaction,
+  input: IApplicationListQuery,
+): Promise<IApplication[]> {
+  const columns = input.sort.map((field) => applicationSortColumns()[field.field as IApplicationSortField]);
   const after =
     input.cursor === undefined
       ? undefined
@@ -40,7 +40,7 @@ export async function listApplicationRows(
       and(
         eq(oauthApplication.tenantId, transaction.tenantId),
         input.statuses.length > 0
-          ? inArray(oauthApplication.status, input.statuses as ApplicationStatus[])
+          ? inArray(oauthApplication.status, input.statuses as IApplicationStatus[])
           : undefined,
         pattern === undefined ? undefined : ilike(oauthApplication.clientName, pattern),
         after,

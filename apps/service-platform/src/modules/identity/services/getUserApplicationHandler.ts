@@ -8,8 +8,8 @@ import {
 } from "@fundusstack/server";
 import { toAuthorizedApplicationResource } from "./toAuthorizedApplicationResource.ts";
 import { readUserApplication } from "./readUserApplication.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { GetUserApplicationRequest } from "../interfaces/GetUserApplicationRequest.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IGetUserApplicationRequest } from "../interfaces/IGetUserApplicationRequest.ts";
 
 /**
  * `GET /organization/users/{userId}/authorized-applications/{id}`: one
@@ -21,8 +21,8 @@ import type { GetUserApplicationRequest } from "../interfaces/GetUserApplication
  * @returns The answer, or why the application cannot be read.
  */
 export async function getUserApplicationHandler(
-  context: RequestContext,
-  input: GetUserApplicationRequest,
+  context: IRequestContext,
+  input: IGetUserApplicationRequest,
 ): Promise<IResult<IOperationResult, IRequestError>> {
   const include = parseInclude({ value: input.query.include, allowed: ["application", "products"] });
   if (!include.isOk) return include;

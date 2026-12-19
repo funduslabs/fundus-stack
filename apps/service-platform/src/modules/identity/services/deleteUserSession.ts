@@ -2,14 +2,14 @@ import { err, type IResult, ok } from "@fundusstack/core";
 import { checkIfMatch, computeEtag, type IRequestError } from "@fundusstack/server";
 import { notFoundError } from "../../../errors/notFoundError.ts";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { IfMatchCondition } from "../../../interfaces/IfMatchCondition.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IIfMatchCondition } from "../../../interfaces/IIfMatchCondition.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
 import { principalActorOf } from "../../../services/principalActorOf.ts";
 import { partitionOf } from "../../../services/partitionOf.ts";
-import type { RevokedSession } from "../interfaces/RevokedSession.ts";
-import type { Session } from "../interfaces/Session.ts";
-import type { UserSessionInput } from "../interfaces/UserSessionInput.ts";
+import type { IRevokedSession } from "../interfaces/IRevokedSession.ts";
+import type { ISession } from "../interfaces/ISession.ts";
+import type { IReadUserSessionArgs } from "../interfaces/IReadUserSessionArgs.ts";
 import { readPermittedUser } from "../../../services/readPermittedUser.ts";
 import { findSession } from "../repositories/findSession.ts";
 import { updateSession } from "../repositories/updateSession.ts";
@@ -29,9 +29,9 @@ import { toUserSessionResource } from "./toUserSessionResource.ts";
  * @returns Whether it was the caller's session, or why it was not revoked.
  */
 export async function deleteUserSession(
-  context: RequestContext,
-  input: UserSessionInput & IfMatchCondition,
-): Promise<IResult<RevokedSession, IRequestError>> {
+  context: IRequestContext,
+  input: IReadUserSessionArgs & IIfMatchCondition,
+): Promise<IResult<IRevokedSession, IRequestError>> {
   const realm = userRealmOf(context);
   if (!realm.isOk) return realm;
   const user = await readPermittedUser(context, { userId: input.userId, permission: "manage_credentials" });
@@ -65,6 +65,6 @@ export async function deleteUserSession(
 }
 
 /** Whether a session belongs to the user and has not ended. */
-function isOpenSessionOf(session: Session, userId: string): boolean {
+function isOpenSessionOf(session: ISession, userId: string): boolean {
   return session.subjectId === userId && session.revokedAt === null && session.expiresAt > new Date();
 }

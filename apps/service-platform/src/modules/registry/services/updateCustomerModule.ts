@@ -2,11 +2,11 @@ import { err, type IResult, ok } from "@fundusstack/core";
 import { checkDocumentId, checkIfMatch, computeEtag, type IRequestError } from "@fundusstack/server";
 import { notFoundError } from "../../../errors/notFoundError.ts";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
 import { principalActorOf } from "../../../services/principalActorOf.ts";
-import type { CustomerModule } from "../interfaces/CustomerModule.ts";
-import type { UpdateCustomerModuleInput } from "../interfaces/UpdateCustomerModuleInput.ts";
+import type { ICustomerModule } from "../interfaces/ICustomerModule.ts";
+import type { IUpdateCustomerModuleArgs } from "../interfaces/IUpdateCustomerModuleArgs.ts";
 import { toCustomerModuleResource } from "./toCustomerModuleResource.ts";
 import { lockCustomerModule } from "../repositories/lockCustomerModule.ts";
 import { updateCustomerModuleRow } from "../repositories/updateCustomerModuleRow.ts";
@@ -27,9 +27,9 @@ import { permittedTenantIdOf } from "./permittedTenantIdOf.ts";
  * @returns The module as stored, or why the change was refused.
  */
 export async function updateCustomerModule(
-  context: RequestContext,
-  input: UpdateCustomerModuleInput,
-): Promise<IResult<CustomerModule, IRequestError>> {
+  context: IRequestContext,
+  input: IUpdateCustomerModuleArgs,
+): Promise<IResult<ICustomerModule, IRequestError>> {
   const { id, attributes } = input.document.data;
   const document = checkDocumentId({ documentId: id, resourceId: input.customerModuleId });
   if (!document.isOk) return document;

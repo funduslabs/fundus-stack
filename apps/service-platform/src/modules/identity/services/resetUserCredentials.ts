@@ -1,7 +1,7 @@
 import { type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
-import type { WorkContext } from "../../../interfaces/WorkContext.ts";
-import type { ResetCredentialsInput } from "../interfaces/ResetCredentialsInput.ts";
+import type { IWorkContext } from "../../../interfaces/IWorkContext.ts";
+import type { IResetUserCredentialsArgs } from "../interfaces/IResetUserCredentialsArgs.ts";
 import { deleteMfaFactorsOfSubject } from "../repositories/deleteMfaFactorsOfSubject.ts";
 import { revokeOpenSessions } from "./revokeOpenSessions.ts";
 import { syncUserMfaEnabled } from "./syncUserMfaEnabled.ts";
@@ -18,8 +18,8 @@ import { syncUserMfaEnabled } from "./syncUserMfaEnabled.ts";
  * @returns The ids of the deleted apps, or why a session could not be revoked.
  */
 export async function resetUserCredentials(
-  context: WorkContext,
-  input: ResetCredentialsInput,
+  context: IWorkContext,
+  input: IResetUserCredentialsArgs,
 ): Promise<IResult<string[], IRequestError>> {
   const factorIds = await deleteMfaFactorsOfSubject(input.transaction, { subjectId: input.userId });
   await syncUserMfaEnabled(context, input);

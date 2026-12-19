@@ -1,15 +1,15 @@
 import { type IResult, ok } from "@fundusstack/core";
 import type { IOperationResult, IRequestError } from "@fundusstack/server";
 import { changeHolderAssignments } from "./changeHolderAssignments.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { DeleteTeamRolesRequest } from "../interfaces/DeleteTeamRolesRequest.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IDeleteTeamRolesRequest } from "../interfaces/IDeleteTeamRolesRequest.ts";
 
 /**
  * `DELETE /organization/teams/{id}/relationships/roles`: takes roles from a team.
  */
 export async function deleteTeamRolesHandler(
-  context: RequestContext,
-  input: DeleteTeamRolesRequest,
+  context: IRequestContext,
+  input: IDeleteTeamRolesRequest,
 ): Promise<IResult<IOperationResult, IRequestError>> {
   const done = await changeHolderAssignments(context, {
     access: input.access,

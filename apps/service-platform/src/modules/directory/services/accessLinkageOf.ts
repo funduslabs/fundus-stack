@@ -1,10 +1,10 @@
 import { type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { effectivePermissionIdsOf } from "../../../services/effectivePermissionIdsOf.ts";
 import { listSubjectAssignments } from "../../../services/listSubjectAssignments.ts";
-import type { AccessLinkage } from "../interfaces/AccessLinkage.ts";
-import type { AccessLinkageInput } from "../interfaces/AccessLinkageInput.ts";
+import type { IAccessLinkage } from "../interfaces/IAccessLinkage.ts";
+import type { IAccessLinkageOfArgs } from "../interfaces/IAccessLinkageOfArgs.ts";
 
 /**
  * The `roles`, `permissions` and `effectivePermissions` linkage of one
@@ -16,9 +16,9 @@ import type { AccessLinkageInput } from "../interfaces/AccessLinkageInput.ts";
  * @returns The linkage with the ids it names, or why it cannot be read.
  */
 export async function accessLinkageOf(
-  context: RequestContext,
-  input: AccessLinkageInput,
-): Promise<IResult<AccessLinkage, IRequestError>> {
+  context: IRequestContext,
+  input: IAccessLinkageOfArgs,
+): Promise<IResult<IAccessLinkage, IRequestError>> {
   const { transaction, subject, wanted } = input;
   const linkage: Record<string, unknown> = {};
   const roleIds: string[] = [];

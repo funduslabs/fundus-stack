@@ -1,12 +1,12 @@
 import type { IJsonApiResource } from "@fundusstack/server";
 import { findRegisteredProduct } from "../../../services/findRegisteredProduct.ts";
-import type { AuthorizationView } from "../interfaces/AuthorizationView.ts";
+import type { IAuthorizationView } from "../interfaces/IAuthorizationView.ts";
 
 /**
  * Turns a pending authorization into its `authorizations` resource for the
  * consent screen: the application, the product and the claims asked for.
  */
-export function toAuthorizationResource(view: AuthorizationView): IJsonApiResource {
+export function toAuthorizationResource(view: IAuthorizationView): IJsonApiResource {
   const { authorization, application } = view;
   const product = authorization.product === null ? undefined : findRegisteredProduct(authorization.product);
   return {

@@ -1,5 +1,5 @@
 import { and, count, eq, inArray, sql } from "drizzle-orm";
-import type { TenantTransaction } from "../interfaces/TenantTransaction.ts";
+import type { ITenantTransaction } from "../interfaces/ITenantTransaction.ts";
 import { outboxMessage } from "../tables/outboxMessage.ts";
 
 /**
@@ -7,7 +7,7 @@ import { outboxMessage } from "../tables/outboxMessage.ts";
  * tenant still holds that are not worked off. Only looks, like
  * `hasOpenRelationships`.
  */
-export async function countOpenRelationships(transaction: TenantTransaction): Promise<number> {
+export async function countOpenRelationships(transaction: ITenantTransaction): Promise<number> {
   const [row] = await transaction.database
     .select({ open: count() })
     .from(outboxMessage)

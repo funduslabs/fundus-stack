@@ -8,15 +8,15 @@ import {
 } from "@fundusstack/server";
 import { toInvitationResource } from "./toInvitationResource.ts";
 import { listInvitations } from "./listInvitations.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { ListInvitationsRequest } from "../interfaces/ListInvitationsRequest.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IListInvitationsRequest } from "../interfaces/IListInvitationsRequest.ts";
 
 /**
  * `GET /organization/invitations`: a page of the organization's invitations.
  */
 export async function listInvitationsHandler(
-  context: RequestContext,
-  input: ListInvitationsRequest,
+  context: IRequestContext,
+  input: IListInvitationsRequest,
 ): Promise<IResult<IOperationResult, IRequestError>> {
   const page = await listInvitations(context, input.query);
   if (!page.isOk) return page;

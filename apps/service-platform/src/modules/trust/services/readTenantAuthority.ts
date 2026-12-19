@@ -2,7 +2,7 @@ import { type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import { findTenantAuthority } from "../repositories/findTenantAuthority.ts";
 import { ensureTenantAuthority } from "./ensureTenantAuthority.ts";
@@ -15,7 +15,7 @@ import { ensureTenantAuthority } from "./ensureTenantAuthority.ts";
  * outside the organization, `403` for a member without it): the
  * certificate is public, whoever configures such a server needs it.
  */
-export async function readTenantAuthority(context: RequestContext): Promise<IResult<string, IRequestError>> {
+export async function readTenantAuthority(context: IRequestContext): Promise<IResult<string, IRequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
   const tenantId = tenant.value.id;

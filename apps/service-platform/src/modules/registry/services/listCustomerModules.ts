@@ -1,9 +1,9 @@
 import type { IResult } from "@fundusstack/core";
 import { type IListPage, parseFilters, readListPage, type IRequestError } from "@fundusstack/server";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { CustomerModule } from "../interfaces/CustomerModule.ts";
-import type { ListCustomerModulesQuery } from "../interfaces/ListCustomerModulesQuery.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { ICustomerModule } from "../interfaces/ICustomerModule.ts";
+import type { IListCustomerModulesQuery } from "../interfaces/IListCustomerModulesQuery.ts";
 import { customerModuleSortValueOf } from "./customerModuleSortValueOf.ts";
 import { listCustomerModuleRows } from "../repositories/listCustomerModuleRows.ts";
 import { permittedTenantIdOf } from "./permittedTenantIdOf.ts";
@@ -17,9 +17,9 @@ import { permittedTenantIdOf } from "./permittedTenantIdOf.ts";
  * @returns The page, or why the list was refused.
  */
 export async function listCustomerModules(
-  context: RequestContext,
-  query: ListCustomerModulesQuery,
-): Promise<IResult<IListPage<CustomerModule>, IRequestError>> {
+  context: IRequestContext,
+  query: IListCustomerModulesQuery,
+): Promise<IResult<IListPage<ICustomerModule>, IRequestError>> {
   const tenantId = await permittedTenantIdOf(context, { permission: "platform.manage_modules" });
   if (!tenantId.isOk) return tenantId;
   const statuses = parseFilters(query)["status"] ?? [];

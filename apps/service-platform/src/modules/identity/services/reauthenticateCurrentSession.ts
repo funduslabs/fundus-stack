@@ -2,11 +2,11 @@ import { err, type IResult, ok } from "@fundusstack/core";
 import type { IKeyRing } from "@fundusstack/secrets";
 import type { IRequestError } from "@fundusstack/server";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { MfaCodeInput } from "../interfaces/MfaCodeInput.ts";
-import type { RealmTransactionStep } from "../interfaces/RealmTransactionStep.ts";
-import type { ReauthenticationOutcome } from "../interfaces/ReauthenticationOutcome.ts";
-import type { Session } from "../interfaces/Session.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IMfaCode } from "../interfaces/IMfaCode.ts";
+import type { IRealmTransactionStep } from "../interfaces/IRealmTransactionStep.ts";
+import type { IReauthenticationOutcome } from "../interfaces/IReauthenticationOutcome.ts";
+import type { ISession } from "../interfaces/ISession.ts";
 import { listActiveMfaFactors } from "../repositories/listActiveMfaFactors.ts";
 import { updateSession } from "../repositories/updateSession.ts";
 import { checkMfaCode } from "./checkMfaCode.ts";
@@ -30,9 +30,9 @@ import { wrongCodeError } from "./wrongCodeError.ts";
  * @returns The confirmed session, or why it was not confirmed.
  */
 export async function reauthenticateCurrentSession(
-  context: RequestContext,
-  input: MfaCodeInput,
-): Promise<IResult<Session, IRequestError>> {
+  context: IRequestContext,
+  input: IMfaCode,
+): Promise<IResult<ISession, IRequestError>> {
   const realm = realmOfPrincipal(context);
   if (!realm.isOk) return realm;
   const ring = await mfaKeyRingOf(realm.value);
@@ -49,10 +49,10 @@ export async function reauthenticateCurrentSession(
 
 /** Checks the code against the caller's active apps and confirms the session. */
 async function confirmInTransaction(
-  context: RequestContext,
-  step: RealmTransactionStep & { readonly keyRing: IKeyRing },
-  input: MfaCodeInput,
-): Promise<IResult<ReauthenticationOutcome, IRequestError>> {
+  context: IRequestContext,
+  step: IRealmTransactionStep & { readonly keyRing: IKeyRing },
+  input: IMfaCode,
+): Promise<IResult<IReauthenticationOutcome, IRequestError>> {
   const { transaction, realm } = step;
   const session = await loadCurrentSession(context, transaction);
   if (!session.isOk) return session;

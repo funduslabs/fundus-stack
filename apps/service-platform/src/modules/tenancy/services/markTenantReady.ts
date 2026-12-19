@@ -1,10 +1,10 @@
 import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
-import type { WorkContext } from "../../../interfaces/WorkContext.ts";
+import type { IWorkContext } from "../../../interfaces/IWorkContext.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
 import { hasOpenRelationships } from "../../../repositories/hasOpenRelationships.ts";
-import type { MarkTenantReadyInput } from "../interfaces/MarkTenantReadyInput.ts";
+import type { IMarkTenantReadyArgs } from "../interfaces/IMarkTenantReadyArgs.ts";
 import { lockTenant } from "../repositories/lockTenant.ts";
 import { updateTenantRow } from "../repositories/updateTenantRow.ts";
 
@@ -23,8 +23,8 @@ const SYSTEM_ACTOR = { type: "system" } as const;
  * @returns Whether the tenant is set up, or why it could not be marked.
  */
 export function markTenantReady(
-  context: WorkContext,
-  input: MarkTenantReadyInput,
+  context: IWorkContext,
+  input: IMarkTenantReadyArgs,
 ): Promise<IResult<boolean, IRequestError>> {
   const { tenantId, waitForRelationships } = input;
   return runTenantTransaction(context, {

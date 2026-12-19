@@ -1,8 +1,8 @@
 import { type IResult, ok } from "@fundusstack/core";
 import type { IOperationResult, IRequestError } from "@fundusstack/server";
 import { authorize } from "./authorize.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { AuthorizeRequest } from "../interfaces/AuthorizeRequest.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IAuthorizeRequest } from "../interfaces/IAuthorizeRequest.ts";
 
 /**
  * `GET /auth/oauth/authorize`: redirects the browser to the sign-in or
@@ -13,8 +13,8 @@ import type { AuthorizeRequest } from "../interfaces/AuthorizeRequest.ts";
  * @returns The redirect, or the `400` page.
  */
 export async function authorizeHandler(
-  context: RequestContext,
-  input: AuthorizeRequest,
+  context: IRequestContext,
+  input: IAuthorizeRequest,
 ): Promise<IResult<IOperationResult, IRequestError>> {
   const location = await authorize(context, input.query);
   if (!location.isOk) return location;

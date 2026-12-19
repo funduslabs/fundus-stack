@@ -1,6 +1,6 @@
 import type { IJsonApiResource } from "@fundusstack/server";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { ServiceAccount } from "../../../interfaces/ServiceAccount.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IServiceAccount } from "../../../interfaces/IServiceAccount.ts";
 import { serviceAccountStatusOf } from "../../../services/serviceAccountStatusOf.ts";
 
 /**
@@ -8,8 +8,8 @@ import { serviceAccountStatusOf } from "../../../services/serviceAccountStatusOf
  * linkage of its owner and links to its roles and permissions.
  */
 export function toServiceAccountResource(
-  _context: RequestContext,
-  serviceAccount: ServiceAccount,
+  _context: IRequestContext,
+  serviceAccount: IServiceAccount,
 ): IJsonApiResource {
   const self = `/api/platform/v1/organization/service-accounts/${serviceAccount.id}`;
   return {

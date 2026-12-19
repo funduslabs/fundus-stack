@@ -3,9 +3,9 @@ import { readBearerToken, type IRequestError, toHttpError } from "@fundusstack/s
 import type { Middleware } from "nitro/h3";
 import { resourceMetadataChallengeOf } from "./resourceMetadataChallengeOf.ts";
 import { isProductEnabled } from "./isProductEnabled.ts";
-import type { Principal } from "../interfaces/Principal.ts";
-import type { OperationsContext } from "../interfaces/OperationsContext.ts";
-import type { Tenant } from "../interfaces/Tenant.ts";
+import type { IPrincipal } from "../interfaces/IPrincipal.ts";
+import type { IOperationsContext } from "../interfaces/IOperationsContext.ts";
+import type { ITenant } from "../interfaces/ITenant.ts";
 import { findRegisteredProduct } from "./findRegisteredProduct.ts";
 import { enforceRateLimit } from "./enforceRateLimit.ts";
 import { readOperationsContext } from "./readOperationsContext.ts";
@@ -72,7 +72,7 @@ export const admissionMiddleware: Middleware = async (event, next) => {
 
 /** The answer of the admission of a call to the product `slug`, `rest` being the path below `/api/<slug>`. */
 async function admit(
-  context: OperationsContext,
+  context: IOperationsContext,
   input: { readonly slug: string; readonly rest: string },
 ): Promise<IResult<Response, IRequestError>> {
   const { slug } = input;
@@ -120,15 +120,15 @@ async function admit(
 
 /** The caller of an admission, with the tenant and the principal of its JWT for the receiver, or `401`. */
 async function callerOf(
-  context: OperationsContext,
+  context: IOperationsContext,
   receiver: string,
 ): Promise<
-  IResult<OperationsContext & { readonly tenant: Tenant; readonly principal: Principal }, IRequestError>
+  IResult<IOperationsContext & { readonly tenant: ITenant; readonly principal: IPrincipal }, IRequestError>
 > {
   const token = readBearerToken(context.request);
   const claimed = token === undefined ? undefined : await tenantOfJwt({ token, beingDeleted: false });
   const tenant = claimed === "none" ? undefined : claimed;
-  const tenanted: OperationsContext = { ...context, ...(tenant === undefined ? {} : { tenant }) };
+  const tenanted: IOperationsContext = { ...context, ...(tenant === undefined ? {} : { tenant }) };
   const principal =
     token === undefined || tenant === undefined
       ? undefined
@@ -143,7 +143,7 @@ async function callerOf(
  * tenant of the host, as the client finds it there (RFC 9728, an answer of
  * the authorisation server).
  */
-async function unauthenticated(context: OperationsContext): Promise<IRequestError> {
+async function unauthenticated(context: IOperationsContext): Promise<IRequestError> {
   const found = await attempt(() => tenantOfAddress(context, { beingDeleted: false }));
   const tenant = found.isOk && found.value.isOk ? found.value.value : undefined;
   const challenge =

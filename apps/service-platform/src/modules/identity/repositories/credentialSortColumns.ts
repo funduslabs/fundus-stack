@@ -1,5 +1,5 @@
 import { sql, type SQL } from "drizzle-orm";
-import type { CredentialSortField } from "../interfaces/CredentialSortField.ts";
+import type { ICredentialSortField } from "../interfaces/ICredentialSortField.ts";
 import { identityServiceAccountCredential } from "../tables/identityServiceAccountCredential.ts";
 
 /**
@@ -8,7 +8,7 @@ import { identityServiceAccountCredential } from "../tables/identityServiceAccou
  *
  * @returns The expressions by field.
  */
-export function credentialSortColumns(): Readonly<Record<CredentialSortField, SQL>> {
+export function credentialSortColumns(): Readonly<Record<ICredentialSortField, SQL>> {
   return {
     createdAt: sql`date_trunc('milliseconds', ${identityServiceAccountCredential.createdAt})`,
     lastUsedAt: sql`coalesce(date_trunc('milliseconds', ${identityServiceAccountCredential.lastUsedAt}), '-infinity'::timestamptz)`,

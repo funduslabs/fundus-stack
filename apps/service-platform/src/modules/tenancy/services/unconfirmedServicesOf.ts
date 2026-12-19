@@ -1,4 +1,4 @@
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
 import { listDeletionConfirmations } from "../repositories/listDeletionConfirmations.ts";
 import { useProductRegistry } from "../../../clients/useProductRegistry.ts";
 
@@ -8,7 +8,7 @@ import { useProductRegistry } from "../../../clients/useProductRegistry.ts";
  * installed when the final deletion started, so removing a service from the
  * configuration waives nothing.
  */
-export async function unconfirmedServicesOf(transaction: TenantTransaction): Promise<string[]> {
+export async function unconfirmedServicesOf(transaction: ITenantTransaction): Promise<string[]> {
   const rows = await listDeletionConfirmations(transaction);
   const confirmed = new Set(rows.filter((row) => row.confirmedAt !== null).map((row) => row.service));
   const required = new Set([

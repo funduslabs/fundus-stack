@@ -1,10 +1,10 @@
 import type { IResult } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { applyQueuedRelationships } from "../../../repositories/applyQueuedRelationships.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
-import type { DeleteRoleInput } from "../interfaces/DeleteRoleInput.ts";
+import type { IDeleteRoleArgs } from "../interfaces/IDeleteRoleArgs.ts";
 import { removeRole } from "./removeRole.ts";
 
 /**
@@ -19,8 +19,8 @@ import { removeRole } from "./removeRole.ts";
  * @returns Nothing, or the refusal.
  */
 export async function deleteRole(
-  context: RequestContext,
-  input: DeleteRoleInput,
+  context: IRequestContext,
+  input: IDeleteRoleArgs,
 ): Promise<IResult<void, IRequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;

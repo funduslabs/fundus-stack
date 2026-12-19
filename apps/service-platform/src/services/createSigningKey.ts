@@ -3,7 +3,7 @@ import type { IRequestError } from "@fundusstack/server";
 import { exportJWK, generateKeyPair } from "jose";
 import { type IKeyRing } from "@fundusstack/secrets";
 import { encryptSecret } from "./encryptSecret.ts";
-import type { NewSigningKey } from "../interfaces/NewSigningKey.ts";
+import type { INewSigningKey } from "../interfaces/INewSigningKey.ts";
 import { signingKeyBindingOf } from "./signingKeyBindingOf.ts";
 
 /**
@@ -14,7 +14,7 @@ import { signingKeyBindingOf } from "./signingKeyBindingOf.ts";
 export async function createSigningKey(
   keyRing: IKeyRing,
   createdAt: Date,
-): Promise<IResult<NewSigningKey, IRequestError>> {
+): Promise<IResult<INewSigningKey, IRequestError>> {
   const id = createUuidV7();
   const pair = await generateKeyPair("RS256", { modulusLength: 2048, extractable: true });
   const publicJwk = await exportJWK(pair.publicKey);

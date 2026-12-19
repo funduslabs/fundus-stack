@@ -6,8 +6,8 @@ import {
   type IOperationResult,
   type IRequestError,
 } from "@fundusstack/server";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { ListLocalModulesRequest } from "../interfaces/ListLocalModulesRequest.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IListLocalModulesRequest } from "../interfaces/IListLocalModulesRequest.ts";
 import { toLocalModuleResource } from "./toLocalModuleResource.ts";
 import { listLocalModules } from "./listLocalModules.ts";
 
@@ -15,8 +15,8 @@ import { listLocalModules } from "./listLocalModules.ts";
  * `GET /auth/local-modules`: a page of the organization's local modules.
  */
 export async function listLocalModulesHandler(
-  context: RequestContext,
-  input: ListLocalModulesRequest,
+  context: IRequestContext,
+  input: IListLocalModulesRequest,
 ): Promise<IResult<IOperationResult, IRequestError>> {
   const listed = await listLocalModules(context, input.query);
   if (!listed.isOk) return listed;

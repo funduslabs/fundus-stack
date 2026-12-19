@@ -1,14 +1,14 @@
 import { and, eq } from "drizzle-orm";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { ApplicationUseInput } from "../interfaces/ApplicationUseInput.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { IRecordApplicationUseArgs } from "../interfaces/IRecordApplicationUseArgs.ts";
 import { oauthApplication } from "../tables/oauthApplication.ts";
 
 /**
  * Records that tokens were issued to an application (`lastUsedAt`).
  */
 export async function recordApplicationUse(
-  transaction: TenantTransaction,
-  input: ApplicationUseInput,
+  transaction: ITenantTransaction,
+  input: IRecordApplicationUseArgs,
 ): Promise<void> {
   await transaction.database
     .update(oauthApplication)

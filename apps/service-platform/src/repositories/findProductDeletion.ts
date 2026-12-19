@@ -1,7 +1,7 @@
 import { and, eq } from "drizzle-orm";
-import type { TenantTransaction } from "../interfaces/TenantTransaction.ts";
-import type { ProductDeletion } from "../interfaces/ProductDeletion.ts";
-import type { ProductSlugInput } from "../interfaces/ProductSlugInput.ts";
+import type { ITenantTransaction } from "../interfaces/ITenantTransaction.ts";
+import type { IProductDeletion } from "../interfaces/IProductDeletion.ts";
+import type { IProductSlug } from "../interfaces/IProductSlug.ts";
 import { registryProductDeletion } from "../tables/registryProductDeletion.ts";
 
 /**
@@ -9,9 +9,9 @@ import { registryProductDeletion } from "../tables/registryProductDeletion.ts";
  * data waits to be deleted.
  */
 export async function findProductDeletion(
-  transaction: TenantTransaction,
-  input: ProductSlugInput,
-): Promise<ProductDeletion | undefined> {
+  transaction: ITenantTransaction,
+  input: IProductSlug,
+): Promise<IProductDeletion | undefined> {
   const [row] = await transaction.database
     .select()
     .from(registryProductDeletion)

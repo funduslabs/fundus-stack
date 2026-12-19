@@ -7,8 +7,8 @@ import {
 } from "@fundusstack/server";
 import { toTenantResource } from "./toTenantResource.ts";
 import { readTenant } from "./readTenant.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { GetTenantRequest } from "../interfaces/GetTenantRequest.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IGetTenantRequest } from "../interfaces/IGetTenantRequest.ts";
 
 /**
  * `GET /tenants/{id}`: one tenant (operators), with the `ETag` of the whole
@@ -19,8 +19,8 @@ import type { GetTenantRequest } from "../interfaces/GetTenantRequest.ts";
  * @returns The response, or the `404` of an unknown tenant.
  */
 export async function getTenantHandler(
-  context: RequestContext,
-  input: GetTenantRequest,
+  context: IRequestContext,
+  input: IGetTenantRequest,
 ): Promise<IResult<IOperationResult, IRequestError>> {
   const tenant = await readTenant(context, { tenantId: input.path.id });
   if (!tenant.isOk) return tenant;

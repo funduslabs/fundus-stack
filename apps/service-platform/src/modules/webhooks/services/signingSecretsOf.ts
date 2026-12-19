@@ -2,7 +2,7 @@ import { type IResult, ok } from "@fundusstack/core";
 import { keyRingOf } from "../../../services/keyRingOf.ts";
 import type { IRequestError } from "@fundusstack/server";
 import { decryptSecret } from "../../../services/decryptSecret.ts";
-import type { WebhookSubscription } from "../interfaces/WebhookSubscription.ts";
+import type { IWebhookSubscription } from "../interfaces/IWebhookSubscription.ts";
 import { webhookSecretBindingOf } from "./webhookSecretBindingOf.ts";
 
 /**
@@ -13,7 +13,7 @@ import { webhookSecretBindingOf } from "./webhookSecretBindingOf.ts";
  * @returns The plain secrets, or why one could not be decrypted.
  */
 export async function signingSecretsOf(
-  subscription: WebhookSubscription,
+  subscription: IWebhookSubscription,
 ): Promise<IResult<string[], IRequestError>> {
   const ring = await keyRingOf(subscription.tenantId);
   if (!ring.isOk) return ring;

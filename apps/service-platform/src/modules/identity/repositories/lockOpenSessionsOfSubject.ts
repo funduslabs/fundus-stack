@@ -1,7 +1,7 @@
 import { and, eq, isNull, lte } from "drizzle-orm";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { OpenSessionsInput } from "../interfaces/OpenSessionsInput.ts";
-import type { Session } from "../interfaces/Session.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { ILockOpenSessionsOfSubjectArgs } from "../interfaces/ILockOpenSessionsOfSubjectArgs.ts";
+import type { ISession } from "../interfaces/ISession.ts";
 import { identitySession } from "../tables/identitySession.ts";
 
 /**
@@ -9,9 +9,9 @@ import { identitySession } from "../tables/identitySession.ts";
  * created up to a moment, and locks them until the transaction ends.
  */
 export async function lockOpenSessionsOfSubject(
-  transaction: TenantTransaction,
-  input: OpenSessionsInput,
-): Promise<Session[]> {
+  transaction: ITenantTransaction,
+  input: ILockOpenSessionsOfSubjectArgs,
+): Promise<ISession[]> {
   return transaction.database
     .select()
     .from(identitySession)

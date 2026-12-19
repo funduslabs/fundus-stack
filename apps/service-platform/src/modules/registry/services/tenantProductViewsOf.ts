@@ -1,6 +1,6 @@
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
-import type { WorkContext } from "../../../interfaces/WorkContext.ts";
-import type { TenantProductView } from "../interfaces/TenantProductView.ts";
+import type { IWorkContext } from "../../../interfaces/IWorkContext.ts";
+import type { ITenantProductView } from "../interfaces/ITenantProductView.ts";
 import { findEnabledProducts } from "../repositories/findEnabledProducts.ts";
 import { findProductDeletions } from "../repositories/findProductDeletions.ts";
 import { useProductRegistry } from "../../../clients/useProductRegistry.ts";
@@ -10,9 +10,9 @@ import { useProductRegistry } from "../../../clients/useProductRegistry.ts";
  * tenant and what of it waits to be deleted, without the number of its users.
  */
 export async function tenantProductViewsOf(
-  context: WorkContext,
+  context: IWorkContext,
   input: { readonly tenantId: string },
-): Promise<TenantProductView[]> {
+): Promise<ITenantProductView[]> {
   const { rows, deletions } = await withTenantTransaction(context, {
     tenantId: input.tenantId,
     work: async (transaction) => ({

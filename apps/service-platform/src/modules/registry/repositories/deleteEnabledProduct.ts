@@ -1,7 +1,7 @@
 import { and, eq } from "drizzle-orm";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { EnabledProduct } from "../../../interfaces/EnabledProduct.ts";
-import type { ProductSlugInput } from "../../../interfaces/ProductSlugInput.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { IEnabledProduct } from "../../../interfaces/IEnabledProduct.ts";
+import type { IProductSlug } from "../../../interfaces/IProductSlug.ts";
 import { registryEnabledProduct } from "../../../tables/registryEnabledProduct.ts";
 
 /**
@@ -9,9 +9,9 @@ import { registryEnabledProduct } from "../../../tables/registryEnabledProduct.t
  * row, or `undefined` when the product was not enabled.
  */
 export async function deleteEnabledProduct(
-  transaction: TenantTransaction,
-  input: ProductSlugInput,
-): Promise<EnabledProduct | undefined> {
+  transaction: ITenantTransaction,
+  input: IProductSlug,
+): Promise<IEnabledProduct | undefined> {
   const [row] = await transaction.database
     .delete(registryEnabledProduct)
     .where(

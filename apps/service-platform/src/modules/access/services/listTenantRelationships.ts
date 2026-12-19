@@ -3,9 +3,9 @@ import { type IResult, ok } from "@fundusstack/core";
 import type { IListPage, IRequestError } from "@fundusstack/server";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
 import { hasTenantPermission } from "../../../services/hasTenantPermission.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
-import type { RelationshipsQueryInput } from "../interfaces/RelationshipsQueryInput.ts";
+import type { IListTenantRelationshipsArgs } from "../interfaces/IListTenantRelationshipsArgs.ts";
 import { formatSubjectReference } from "./formatSubjectReference.ts";
 import { toExternalObject } from "./toExternalObject.ts";
 import { toInternalFilter } from "./toInternalFilter.ts";
@@ -33,8 +33,8 @@ import { writableNamespacesOf } from "./writableNamespacesOf.ts";
  * @returns The page of relationships, or why it could not be read.
  */
 export async function listTenantRelationships(
-  context: RequestContext,
-  input: RelationshipsQueryInput,
+  context: IRequestContext,
+  input: IListTenantRelationshipsArgs,
 ): Promise<IResult<IListPage<IRelationship>, IRequestError>> {
   const permitted = await assertTenantPermission(context, { permission: "platform.read_relationships" });
   if (!permitted.isOk) return permitted;
@@ -73,7 +73,7 @@ export async function listTenantRelationships(
 
 /** The namespaces the caller may read: every one (`undefined`) with `platform.view_access`, else those it may write. */
 async function readableNamespacesOf(
-  context: RequestContext,
+  context: IRequestContext,
 ): Promise<IResult<string[] | undefined, IRequestError>> {
   const viewsAccess = await hasTenantPermission(context, { permission: "platform.view_access" });
   if (!viewsAccess.isOk) return viewsAccess;

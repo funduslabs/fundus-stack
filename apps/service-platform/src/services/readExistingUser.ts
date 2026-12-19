@@ -2,10 +2,10 @@ import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { notFoundError } from "../errors/notFoundError.ts";
 import { withTenantTransaction } from "../repositories/withTenantTransaction.ts";
-import type { RequestContext } from "../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../interfaces/IRequestContext.ts";
 import { requestTenantOf } from "./requestTenantOf.ts";
-import type { User } from "../interfaces/User.ts";
-import type { UserIdInput } from "../interfaces/UserIdInput.ts";
+import type { IUser } from "../interfaces/IUser.ts";
+import type { IUserId } from "../interfaces/IUserId.ts";
 import { findUserById } from "../repositories/findUserById.ts";
 
 /**
@@ -13,9 +13,9 @@ import { findUserById } from "../repositories/findUserById.ts";
  * unknown user, one of another organization and a deleted one are `404`.
  */
 export async function readExistingUser(
-  context: RequestContext,
-  input: UserIdInput,
-): Promise<IResult<User, IRequestError>> {
+  context: IRequestContext,
+  input: IUserId,
+): Promise<IResult<IUser, IRequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
   const user = await withTenantTransaction(context, {

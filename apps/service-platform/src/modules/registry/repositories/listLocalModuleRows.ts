@@ -1,8 +1,8 @@
 import { and, asc, desc, eq, sql, type SQL } from "drizzle-orm";
 import { keysetCondition } from "../../../repositories/keysetCondition.ts";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { LocalModule } from "../interfaces/LocalModule.ts";
-import type { LocalModuleListQuery } from "../interfaces/LocalModuleListQuery.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { ILocalModule } from "../interfaces/ILocalModule.ts";
+import type { ILocalModuleListQuery } from "../interfaces/ILocalModuleListQuery.ts";
 import { registryLocalModule } from "../tables/registryLocalModule.ts";
 import { localModuleSortColumns } from "./localModuleSortColumns.ts";
 
@@ -11,9 +11,9 @@ import { localModuleSortColumns } from "./localModuleSortColumns.ts";
  * sort order, starting after the cursor (keyset pagination).
  */
 export async function listLocalModuleRows(
-  transaction: TenantTransaction,
-  input: LocalModuleListQuery,
-): Promise<LocalModule[]> {
+  transaction: ITenantTransaction,
+  input: ILocalModuleListQuery,
+): Promise<ILocalModule[]> {
   const columns = input.sort.map((field) => localModuleSortColumns()[field.field] as SQL);
   const after =
     input.cursor === undefined

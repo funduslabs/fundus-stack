@@ -2,17 +2,17 @@ import { attempt, createUuidV7, err, type IResult, ok } from "@fundusstack/core"
 import type { IRequestError } from "@fundusstack/server";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { Tenant } from "../../../interfaces/Tenant.ts";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { ITenant } from "../../../interfaces/ITenant.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
 import { applyQueuedRelationships } from "../../../repositories/applyQueuedRelationships.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
 import { enqueueRelationshipWrite } from "../../../repositories/enqueueRelationshipWrite.ts";
 import { reserveQueuedRelationships } from "../../../repositories/reserveQueuedRelationships.ts";
 import { principalActorOf } from "../../../services/principalActorOf.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
-import type { CreateUserInput } from "../interfaces/CreateUserInput.ts";
-import type { User } from "../../../interfaces/User.ts";
+import type { ICreateUserArgs } from "../interfaces/ICreateUserArgs.ts";
+import type { IUser } from "../../../interfaces/IUser.ts";
 import { toNewUserRelationships } from "./toNewUserRelationships.ts";
 import { findTeamIds } from "../repositories/findTeamIds.ts";
 import { findUserByExternalId } from "../repositories/findUserByExternalId.ts";
@@ -39,9 +39,9 @@ import { unknownTeamError } from "./unknownTeamError.ts";
  * @returns The new user, or why it was not created.
  */
 export async function createUser(
-  context: RequestContext,
-  input: CreateUserInput,
-): Promise<IResult<User, IRequestError>> {
+  context: IRequestContext,
+  input: ICreateUserArgs,
+): Promise<IResult<IUser, IRequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
   const permitted = await checkCreationPermissions(context, input);
@@ -58,8 +58,8 @@ export async function createUser(
 
 /** Checks `platform.manage_users`, and what roles and teams of the new user need. */
 async function checkCreationPermissions(
-  context: RequestContext,
-  input: CreateUserInput,
+  context: IRequestContext,
+  input: ICreateUserArgs,
 ): Promise<IResult<void, IRequestError>> {
   const permitted = await assertTenantPermission(context, { permission: "platform.manage_users" });
   if (!permitted.isOk) return permitted;
@@ -76,10 +76,10 @@ async function checkCreationPermissions(
 
 /** Inserts the user with its relationships, roles and teams and emits `platform.user.created`. */
 async function storeUser(
-  context: RequestContext,
-  transaction: TenantTransaction,
-  input: CreateUserInput,
-): Promise<IResult<User, IRequestError>> {
+  context: IRequestContext,
+  transaction: ITenantTransaction,
+  input: ICreateUserArgs,
+): Promise<IResult<IUser, IRequestError>> {
   const { attributes, relationships } = input.document.data;
   const roles = relationships?.roles?.data ?? [];
   const teams = (relationships?.teams?.data ?? []).map((team) => team.id);
@@ -121,7 +121,7 @@ async function storeUser(
 }
 
 /** Mails the new user a welcome; a failure is logged, the user stays. */
-async function welcome(context: RequestContext, tenant: Tenant, user: User): Promise<void> {
+async function welcome(context: IRequestContext, tenant: ITenant, user: IUser): Promise<void> {
   const mail = { to: user.email, organizationName: tenant.name, host: context.url.host };
   const sent = await attempt(() => sendWelcomeMail(mail));
   if (!sent.isOk) context.logger.error("welcome mail failed", { userId: user.id, error: sent.error });

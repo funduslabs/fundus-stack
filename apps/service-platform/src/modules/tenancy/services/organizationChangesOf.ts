@@ -1,7 +1,7 @@
 import { isDeepStrictEqual } from "node:util";
-import type { Tenant } from "../../../interfaces/Tenant.ts";
-import type { TenantChanges } from "../interfaces/TenantChanges.ts";
-import type { UpdateOrganizationInput } from "../interfaces/UpdateOrganizationInput.ts";
+import type { ITenant } from "../../../interfaces/ITenant.ts";
+import type { ITenantChanges } from "../interfaces/ITenantChanges.ts";
+import type { IUpdateOrganizationArgs } from "../interfaces/IUpdateOrganizationArgs.ts";
 import { mergeSettings } from "./mergeSettings.ts";
 
 /**
@@ -9,9 +9,9 @@ import { mergeSettings } from "./mergeSettings.ts";
  * attributes whose value differs.
  */
 export function organizationChangesOf(
-  tenant: Tenant,
-  attributes: UpdateOrganizationInput["document"]["data"]["attributes"],
-): TenantChanges {
+  tenant: ITenant,
+  attributes: IUpdateOrganizationArgs["document"]["data"]["attributes"],
+): ITenantChanges {
   const settings =
     attributes.settings === undefined ? undefined : mergeSettings(tenant.settings, attributes.settings);
   return {

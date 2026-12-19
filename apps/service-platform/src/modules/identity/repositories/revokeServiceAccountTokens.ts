@@ -1,14 +1,14 @@
 import { and, eq, inArray, isNull } from "drizzle-orm";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { CredentialIdsInput } from "../interfaces/CredentialIdsInput.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { IRevokeServiceAccountTokensArgs } from "../interfaces/IRevokeServiceAccountTokensArgs.ts";
 import { identityServiceAccountToken } from "../tables/identityServiceAccountToken.ts";
 
 /**
  * Revokes the access tokens that were issued for the credentials, at once.
  */
 export async function revokeServiceAccountTokens(
-  transaction: TenantTransaction,
-  input: CredentialIdsInput,
+  transaction: ITenantTransaction,
+  input: IRevokeServiceAccountTokensArgs,
 ): Promise<void> {
   if (input.credentialIds.length === 0) return;
   const revoked = await transaction.database

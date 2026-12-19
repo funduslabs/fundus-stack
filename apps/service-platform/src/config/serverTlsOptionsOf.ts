@@ -2,7 +2,7 @@ import { createLogger, err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { createMtlsServerOptions, loadTlsIdentity, type IMtlsServerSettings } from "@fundusstack/mtls";
 import packageJson from "../../package.json" with { type: "json" };
-import type { PlatformConfig } from "../interfaces/PlatformConfig.ts";
+import type { IPlatformConfig } from "../interfaces/IPlatformConfig.ts";
 
 /**
  * The options of the HTTPS server for `platform.http.tls`, or `undefined`
@@ -14,7 +14,7 @@ import type { PlatformConfig } from "../interfaces/PlatformConfig.ts";
  * platform configured for TLS never serves plain HTTP.
  */
 export function serverTlsOptionsOf(
-  config: PlatformConfig,
+  config: IPlatformConfig,
 ): IResult<IMtlsServerSettings | undefined, IRequestError> {
   if (config.http.tls === undefined) return ok(undefined);
   const logger = createLogger({

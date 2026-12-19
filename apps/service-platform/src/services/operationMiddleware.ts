@@ -1,6 +1,6 @@
 import { describeOperation } from "@fundusstack/server";
 import type { Middleware } from "nitro/h3";
-import type { OperationMiddlewareInput } from "../interfaces/OperationMiddlewareInput.ts";
+import type { IOperationMiddlewareArgs } from "../interfaces/IOperationMiddlewareArgs.ts";
 import { rateLimit } from "./rateLimit.ts";
 import { requireAuthentication } from "./requireAuthentication.ts";
 import { requireOperatorPermission } from "./requireOperatorPermission.ts";
@@ -15,7 +15,7 @@ import { resolveTenant } from "./resolveTenant.ts";
  * `requireOperatorPermission` (`403`). A creating `POST` appends `idempotency()`; every
  * route ends with `operationResponses(...)`.
  */
-export function operationMiddleware(input: OperationMiddlewareInput): Middleware[] {
+export function operationMiddleware(input: IOperationMiddlewareArgs): Middleware[] {
   return [
     describeOperation({
       operationId: input.operationId,

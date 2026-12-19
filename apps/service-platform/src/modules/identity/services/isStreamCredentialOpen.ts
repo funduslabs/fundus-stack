@@ -1,4 +1,4 @@
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { isCredentialOpen } from "./isCredentialOpen.ts";
 import { isOAuthAccessTokenOpen } from "./isOAuthAccessTokenOpen.ts";
 
@@ -8,7 +8,7 @@ import { isOAuthAccessTokenOpen } from "./isOAuthAccessTokenOpen.ts";
  * token was not signed out, revoked or expired since. A stream without a
  * principal has none.
  */
-export async function isStreamCredentialOpen(context: RequestContext): Promise<boolean> {
+export async function isStreamCredentialOpen(context: IRequestContext): Promise<boolean> {
   const { principal } = context;
   if (principal === undefined) return false;
   const at = new Date();

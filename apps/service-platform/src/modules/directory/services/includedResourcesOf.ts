@@ -1,11 +1,11 @@
 import { type IResult, ok } from "@fundusstack/core";
 import type { IJsonApiResource, IRequestError } from "@fundusstack/server";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { findRoleRows } from "../../../repositories/findRoleRows.ts";
 import { loadRoles } from "../../../services/loadRoles.ts";
 import { toRoleResource } from "../../../services/toRoleResource.ts";
 import { toUserResource } from "../../../services/toUserResource.ts";
-import type { IncludedResourcesInput } from "../interfaces/IncludedResourcesInput.ts";
+import type { IIncludedResourcesOfArgs } from "../interfaces/IIncludedResourcesOfArgs.ts";
 import { findTeamsByIds } from "../repositories/findTeamsByIds.ts";
 import { findUsersByIds } from "../repositories/findUsersByIds.ts";
 import { toTeamResource } from "./toTeamResource.ts";
@@ -19,8 +19,8 @@ import { toTeamResource } from "./toTeamResource.ts";
  * @returns The resources, or why the roles cannot be loaded.
  */
 export async function includedResourcesOf(
-  context: RequestContext,
-  input: IncludedResourcesInput,
+  context: IRequestContext,
+  input: IIncludedResourcesOfArgs,
 ): Promise<IResult<IJsonApiResource[], IRequestError>> {
   const { transaction } = input;
   const users = await findUsersByIds(transaction, { userIds: [...new Set(input.userIds)] });

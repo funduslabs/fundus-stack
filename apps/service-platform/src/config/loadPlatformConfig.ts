@@ -1,7 +1,7 @@
 import { loadFundusConfig } from "@fundusstack/config";
 import type { IResult } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
-import type { PlatformConfig } from "../interfaces/PlatformConfig.ts";
+import type { IPlatformConfig } from "../interfaces/IPlatformConfig.ts";
 import { platformConfigSchema } from "../schemas/platformConfigSchema.ts";
 
 /**
@@ -9,6 +9,6 @@ import { platformConfigSchema } from "../schemas/platformConfigSchema.ts";
  * `FUNDUS_CONFIG`, else the one in the working directory) and fails fast when
  * it is invalid.
  */
-export function loadPlatformConfig(): IResult<PlatformConfig, IRequestError> {
+export function loadPlatformConfig(): IResult<IPlatformConfig, IRequestError> {
   return loadFundusConfig({ schema: platformConfigSchema, section: "platform" });
 }

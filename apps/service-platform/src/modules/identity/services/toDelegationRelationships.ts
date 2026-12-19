@@ -1,5 +1,5 @@
 import type { IRelationshipUpdate } from "@fundusstack/authz";
-import type { Delegation } from "../interfaces/Delegation.ts";
+import type { IDelegation } from "../interfaces/IDelegation.ts";
 
 /**
  * The relationships of a delegation (policy § 9.8 (4)): its tenant, the
@@ -7,7 +7,7 @@ import type { Delegation } from "../interfaces/Delegation.ts";
  * which expires with the delegation, and the service account of every
  * receiver.
  */
-export function toDelegationRelationships(delegation: Delegation): IRelationshipUpdate[] {
+export function toDelegationRelationships(delegation: IDelegation): IRelationshipUpdate[] {
   const resource = { type: "delegation", id: delegation.id };
   const touch = (
     relation: string,

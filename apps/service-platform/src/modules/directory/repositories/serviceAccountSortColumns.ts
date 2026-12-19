@@ -1,5 +1,5 @@
 import { sql, type SQL } from "drizzle-orm";
-import type { ServiceAccountSortField } from "../interfaces/ServiceAccountSortField.ts";
+import type { IServiceAccountSortField } from "../interfaces/IServiceAccountSortField.ts";
 import { directoryServiceAccount } from "../../../tables/directoryServiceAccount.ts";
 
 /**
@@ -8,7 +8,7 @@ import { directoryServiceAccount } from "../../../tables/directoryServiceAccount
  *
  * @returns The expressions by field.
  */
-export function serviceAccountSortColumns(): Readonly<Record<ServiceAccountSortField, SQL>> {
+export function serviceAccountSortColumns(): Readonly<Record<IServiceAccountSortField, SQL>> {
   return {
     name: sql`${directoryServiceAccount.name}`,
     createdAt: sql`date_trunc('milliseconds', ${directoryServiceAccount.createdAt})`,

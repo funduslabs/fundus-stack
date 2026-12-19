@@ -1,10 +1,10 @@
 import type { IRequestError } from "@fundusstack/server";
 import { createUuidV7, err, type IResult, ok } from "@fundusstack/core";
 import { sql } from "drizzle-orm";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
 import { internalError } from "../../../services/internalError.ts";
-import type { Consent } from "../interfaces/Consent.ts";
-import type { ConsentUpsert } from "../interfaces/ConsentUpsert.ts";
+import type { IConsent } from "../interfaces/IConsent.ts";
+import type { IConsentUpsert } from "../interfaces/IConsentUpsert.ts";
 import { oauthConsent } from "../tables/oauthConsent.ts";
 
 /**
@@ -12,9 +12,9 @@ import { oauthConsent } from "../tables/oauthConsent.ts";
  * sign-in; an existing one keeps its `authorizedAt` and gains the claims.
  */
 export async function upsertConsent(
-  transaction: TenantTransaction,
-  input: ConsentUpsert,
-): Promise<IResult<Consent, IRequestError>> {
+  transaction: ITenantTransaction,
+  input: IConsentUpsert,
+): Promise<IResult<IConsent, IRequestError>> {
   const [consent] = await transaction.database
     .insert(oauthConsent)
     .values({

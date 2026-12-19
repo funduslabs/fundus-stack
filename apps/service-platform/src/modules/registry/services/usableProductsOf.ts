@@ -1,8 +1,8 @@
 import { type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { hasTenantPermission } from "../../../services/hasTenantPermission.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { ProductView } from "../interfaces/ProductView.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IProductView } from "../interfaces/IProductView.ts";
 import { isProductUsable } from "./isProductUsable.ts";
 
 /**
@@ -16,9 +16,9 @@ import { isProductUsable } from "./isProductUsable.ts";
  * @returns The products the caller may see, or why that could not be checked.
  */
 export async function usableProductsOf(
-  context: RequestContext,
-  views: readonly ProductView[],
-): Promise<IResult<ProductView[], IRequestError>> {
+  context: IRequestContext,
+  views: readonly IProductView[],
+): Promise<IResult<IProductView[], IRequestError>> {
   if (views.length === 0) return ok([]);
   const administrator = await hasTenantPermission(context, { permission: "platform.manage_organization" });
   if (!administrator.isOk) return administrator;

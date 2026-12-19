@@ -1,13 +1,16 @@
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { NewTeam } from "../interfaces/NewTeam.ts";
-import type { Team } from "../interfaces/Team.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { INewTeam } from "../interfaces/INewTeam.ts";
+import type { ITeam } from "../interfaces/ITeam.ts";
 import { directoryTeam } from "../tables/directoryTeam.ts";
 
 /**
  * Inserts a team into the transaction's tenant; `undefined` when another
  * team has its `externalId`.
  */
-export async function insertTeam(transaction: TenantTransaction, input: NewTeam): Promise<Team | undefined> {
+export async function insertTeam(
+  transaction: ITenantTransaction,
+  input: INewTeam,
+): Promise<ITeam | undefined> {
   const [team] = await transaction.database
     .insert(directoryTeam)
     .values({ ...input, tenantId: transaction.tenantId })

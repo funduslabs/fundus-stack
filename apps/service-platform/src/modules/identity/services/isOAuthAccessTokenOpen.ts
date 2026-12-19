@@ -1,6 +1,6 @@
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
-import type { WorkContext } from "../../../interfaces/WorkContext.ts";
-import type { OAuthAccessTokenOfTenantInput } from "../interfaces/OAuthAccessTokenOfTenantInput.ts";
+import type { IWorkContext } from "../../../interfaces/IWorkContext.ts";
+import type { IIsOAuthAccessTokenOpenArgs } from "../interfaces/IIsOAuthAccessTokenOpenArgs.ts";
 import { isAccessTokenOpen } from "../repositories/isAccessTokenOpen.ts";
 
 /**
@@ -9,8 +9,8 @@ import { isAccessTokenOpen } from "../repositories/isAccessTokenOpen.ts";
  * blocked.
  */
 export function isOAuthAccessTokenOpen(
-  context: WorkContext,
-  input: OAuthAccessTokenOfTenantInput,
+  context: IWorkContext,
+  input: IIsOAuthAccessTokenOpenArgs,
 ): Promise<boolean> {
   return withTenantTransaction(context, {
     tenantId: input.tenantId,

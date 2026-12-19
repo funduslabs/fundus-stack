@@ -2,12 +2,12 @@ import { setTimeout as sleep } from "node:timers/promises";
 import { attempt } from "@fundusstack/core";
 import { assertApplicationRole } from "../repositories/assertApplicationRole.ts";
 import { migrateDatabase } from "../repositories/migrateDatabase.ts";
-import type { WorkContext } from "../interfaces/WorkContext.ts";
+import type { IWorkContext } from "../interfaces/IWorkContext.ts";
 import type { IPollingWorker } from "@fundusstack/events-server";
 import { startOutboxDispatcher } from "./startOutboxDispatcher.ts";
-import type { BackgroundWorker } from "../interfaces/BackgroundWorker.ts";
-import type { RunningApplication } from "../interfaces/RunningApplication.ts";
-import type { StartInput } from "../interfaces/StartInput.ts";
+import type { IBackgroundWorker } from "../interfaces/IBackgroundWorker.ts";
+import type { IRunningApplication } from "../interfaces/IRunningApplication.ts";
+import type { IStartApplicationArgs } from "../interfaces/IStartApplicationArgs.ts";
 import { retryStartStep } from "./retryStartStep.ts";
 import { usePlatformConfig } from "../clients/usePlatformConfig.ts";
 import { useStartState } from "../clients/useStartState.ts";
@@ -25,11 +25,11 @@ import { useStartState } from "../clients/useStartState.ts";
  * `durations.manifestRefresh`. The server answers meanwhile;
  * `GET /api/platform/v1/health/ready` fails until both steps are done.
  */
-export function startApplication(context: WorkContext, input: StartInput): RunningApplication {
+export function startApplication(context: IWorkContext, input: IStartApplicationArgs): IRunningApplication {
   const controller = new AbortController();
   const { signal } = controller;
   let dispatcher: IPollingWorker | undefined;
-  let workers: BackgroundWorker[] = [];
+  let workers: IBackgroundWorker[] = [];
   const database = retryStartStep(context, {
     name: "database migrations",
     step: useStartState().database,
@@ -82,8 +82,8 @@ export function startApplication(context: WorkContext, input: StartInput): Runni
 
 /** Reads the manifests again every `durations.manifestRefresh` until the service stops. */
 async function refreshPeriodically(
-  context: WorkContext,
-  options: { readonly input: StartInput; readonly signal: AbortSignal },
+  context: IWorkContext,
+  options: { readonly input: IStartApplicationArgs; readonly signal: AbortSignal },
 ): Promise<void> {
   while (!options.signal.aborted) {
     // Shutdown aborts the wait; the loop then ends.

@@ -1,7 +1,7 @@
 import { applySparseFieldsets, createCollectionDocument, parseFieldsets } from "@fundusstack/server";
 import type { IOperationResult } from "@fundusstack/server";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { CredentialListResultInput } from "../interfaces/CredentialListResultInput.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { ICredentialListResultArgs } from "../interfaces/ICredentialListResultArgs.ts";
 import { toCredentialResource } from "./toCredentialResource.ts";
 
 /**
@@ -9,8 +9,8 @@ import { toCredentialResource } from "./toCredentialResource.ts";
  * the requested sparse fieldsets and the paging links.
  */
 export function credentialListResult(
-  context: RequestContext,
-  input: CredentialListResultInput,
+  context: IRequestContext,
+  input: ICredentialListResultArgs,
 ): IOperationResult {
   const { page } = input;
   const fieldsets = parseFieldsets(input.query);

@@ -1,15 +1,15 @@
 import { createUuidV7, err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
-import type { ClientRegistrationRequest } from "../interfaces/ClientRegistrationRequest.ts";
+import type { IClientRegistrationRequest } from "../interfaces/IClientRegistrationRequest.ts";
 import { createOpaqueToken } from "../../../services/createOpaqueToken.ts";
 import { hashToken } from "../../../services/hashToken.ts";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
 import { principalActorOf } from "../../../services/principalActorOf.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import { oauthError } from "../../../errors/oauthError.ts";
-import type { RegisteredApplication } from "../interfaces/RegisteredApplication.ts";
+import type { IRegisteredApplication } from "../interfaces/IRegisteredApplication.ts";
 import { claimsOfScope } from "./claimsOfScope.ts";
 import { clientKeysProblemOf } from "./clientKeysProblemOf.ts";
 import { redirectUriProblemOf } from "./redirectUriProblemOf.ts";
@@ -32,9 +32,9 @@ const DEFAULT_GRANT_TYPES: readonly string[] = ["authorization_code", "refresh_t
  * @returns The application with its secret, or why the metadata is refused.
  */
 export async function registerApplication(
-  context: RequestContext,
-  request: ClientRegistrationRequest,
-): Promise<IResult<RegisteredApplication, IRequestError>> {
+  context: IRequestContext,
+  request: IClientRegistrationRequest,
+): Promise<IResult<IRegisteredApplication, IRequestError>> {
   const refusal = metadataProblemOf(request);
   if (refusal !== undefined) return err(refusal);
   const tenant = requestTenantOf(context);
@@ -75,7 +75,7 @@ export async function registerApplication(
 }
 
 /** What is wrong with the client metadata, as its OAuth error; `undefined` when nothing is. */
-function metadataProblemOf(request: ClientRegistrationRequest): IRequestError | undefined {
+function metadataProblemOf(request: IClientRegistrationRequest): IRequestError | undefined {
   for (const uri of request.redirect_uris) {
     const problem = redirectUriProblemOf(uri);
     if (problem !== undefined) return oauthError("invalid_redirect_uri", problem);

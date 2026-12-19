@@ -3,8 +3,8 @@ import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { catalogPermissions } from "../../../services/catalogPermissions.ts";
 import { spiceDbFailure } from "../../../services/spiceDbFailure.ts";
-import type { ProductAccessInput } from "../../../interfaces/ProductAccessInput.ts";
-import type { TenantLinks } from "../interfaces/TenantLinks.ts";
+import type { IDeleteProductAccessArgs } from "../../../interfaces/IDeleteProductAccessArgs.ts";
+import type { ITenantLinks } from "../interfaces/ITenantLinks.ts";
 import { deleteProductPermissionRows } from "../repositories/deleteProductPermissionRows.ts";
 import { listProductPermissionIds } from "../repositories/listProductPermissionIds.ts";
 import { listRoleIds } from "../repositories/listRoleIds.ts";
@@ -29,7 +29,9 @@ import { useSpiceDb } from "../../../clients/useSpiceDb.ts";
  * @param input - The transaction of the tenant and the product.
  * @returns Nothing, or `500` `internal` when a call of SpiceDB fails (`spiceDbFailure`); the rows then stay.
  */
-export async function deleteProductAccess(input: ProductAccessInput): Promise<IResult<void, IRequestError>> {
+export async function deleteProductAccess(
+  input: IDeleteProductAccessArgs,
+): Promise<IResult<void, IRequestError>> {
   const { transaction, product } = input;
   const { tenantId } = transaction;
   const schema = await readSchema(useSpiceDb());
@@ -66,7 +68,7 @@ export async function deleteProductAccess(input: ProductAccessInput): Promise<IR
 }
 
 /** The exact SpiceDB names of the product's permissions: a prefix of them would not tell `a.b_c` from `a-b.c`. */
-async function permissionNamesOf(input: ProductAccessInput): Promise<Set<string>> {
+async function permissionNamesOf(input: IDeleteProductAccessArgs): Promise<Set<string>> {
   const slug = input.product.slug;
   return new Set(
     [
@@ -79,7 +81,7 @@ async function permissionNamesOf(input: ProductAccessInput): Promise<Set<string>
 }
 
 /** Whether a relationship of a product's definition goes with the tenant: not a `tenant` link, and of an object of the tenant. */
-function isOfTenant(tenantLinks: TenantLinks, { resource, relation, subject }: IRelationship): boolean {
+function isOfTenant(tenantLinks: ITenantLinks, { resource, relation, subject }: IRelationship): boolean {
   if (relation === "tenant" && subject.type === "tenant") return false;
   const key = `${resource.type}:${resource.id}`;
   return (

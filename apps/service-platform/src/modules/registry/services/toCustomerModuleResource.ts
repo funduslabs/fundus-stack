@@ -1,10 +1,10 @@
 import type { IJsonApiResource } from "@fundusstack/server";
-import type { CustomerModule } from "../interfaces/CustomerModule.ts";
+import type { ICustomerModule } from "../interfaces/ICustomerModule.ts";
 
 /**
  * Turns a customer module into its `customer-modules` resource.
  */
-export function toCustomerModuleResource(customerModule: CustomerModule): IJsonApiResource {
+export function toCustomerModuleResource(customerModule: ICustomerModule): IJsonApiResource {
   return {
     type: "customer-modules",
     id: customerModule.id,

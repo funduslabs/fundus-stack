@@ -1,7 +1,7 @@
 import { and, eq } from "drizzle-orm";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { MfaFactor } from "../interfaces/MfaFactor.ts";
-import type { SubjectFactorInput } from "../interfaces/SubjectFactorInput.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { IMfaFactor } from "../interfaces/IMfaFactor.ts";
+import type { ILockMfaFactorArgs } from "../interfaces/ILockMfaFactorArgs.ts";
 import { identityMfaFactor } from "../tables/identityMfaFactor.ts";
 
 /**
@@ -9,9 +9,9 @@ import { identityMfaFactor } from "../tables/identityMfaFactor.ts";
  * transaction ends; an app of someone else is not found.
  */
 export async function lockMfaFactor(
-  transaction: TenantTransaction,
-  input: SubjectFactorInput,
-): Promise<MfaFactor | undefined> {
+  transaction: ITenantTransaction,
+  input: ILockMfaFactorArgs,
+): Promise<IMfaFactor | undefined> {
   const [factor] = await transaction.database
     .select()
     .from(identityMfaFactor)

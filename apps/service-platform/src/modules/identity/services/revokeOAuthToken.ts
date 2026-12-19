@@ -2,20 +2,20 @@ import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
 import { hashToken } from "../../../services/hashToken.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
 import { principalActorOf } from "../../../services/principalActorOf.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import { oauthError } from "../../../errors/oauthError.ts";
-import type { RevokeTokenInput } from "../interfaces/RevokeTokenInput.ts";
+import type { IRevokeOAuthTokenArgs } from "../interfaces/IRevokeOAuthTokenArgs.ts";
 import { lockGrant } from "../repositories/lockGrant.ts";
 import { lockTokenByHash } from "../repositories/lockTokenByHash.ts";
 import { revokeGrantRows } from "../repositories/revokeGrantRows.ts";
 import { revokeTokensOfGrants } from "../repositories/revokeTokensOfGrants.ts";
 import { updateTokenRow } from "../repositories/updateTokenRow.ts";
 import { authenticateClient } from "./authenticateClient.ts";
-import type { Application } from "../interfaces/Application.ts";
+import type { IApplication } from "../interfaces/IApplication.ts";
 
 /** A compact JWT: three base64url parts. */
 const JWT_PATTERN = /^[\w-]+\.[\w-]+\.[\w-]+$/u;
@@ -33,8 +33,8 @@ const JWT_PATTERN = /^[\w-]+\.[\w-]+\.[\w-]+$/u;
  * @returns Nothing, or the OAuth error.
  */
 export async function revokeOAuthToken(
-  context: RequestContext,
-  input: RevokeTokenInput,
+  context: IRequestContext,
+  input: IRevokeOAuthTokenArgs,
 ): Promise<IResult<void, IRequestError>> {
   const application = await authenticateClient(context, { body: input.body, endpoint: "revoke" });
   if (!application.isOk) return application;
@@ -52,11 +52,11 @@ export async function revokeOAuthToken(
 
 /** Revokes the token in the transaction when it is one of the application's, and emits the event. */
 async function revokeOwnToken(
-  context: RequestContext,
+  context: IRequestContext,
   args: {
-    readonly transaction: TenantTransaction;
-    readonly application: Application;
-    readonly input: RevokeTokenInput;
+    readonly transaction: ITenantTransaction;
+    readonly application: IApplication;
+    readonly input: IRevokeOAuthTokenArgs;
   },
 ): Promise<void> {
   const { transaction } = args;

@@ -1,13 +1,13 @@
 import { and, asc, eq, inArray } from "drizzle-orm";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { Team } from "../interfaces/Team.ts";
-import type { TeamIdsInput } from "../interfaces/TeamIdsInput.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { ITeam } from "../interfaces/ITeam.ts";
+import type { ITeamIds } from "../interfaces/ITeamIds.ts";
 import { directoryTeam } from "../tables/directoryTeam.ts";
 
 /**
  * The teams of the transaction's tenant with these ids, by id.
  */
-export async function findTeamsByIds(transaction: TenantTransaction, input: TeamIdsInput): Promise<Team[]> {
+export async function findTeamsByIds(transaction: ITenantTransaction, input: ITeamIds): Promise<ITeam[]> {
   if (input.teamIds.length === 0) return [];
   return transaction.database
     .select()

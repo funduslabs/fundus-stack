@@ -1,11 +1,11 @@
 import type { IRelationshipUpdate } from "@fundusstack/authz";
-import type { TeamMembershipChangeInput } from "../interfaces/TeamMembershipChangeInput.ts";
+import type { IToTeamMembershipUpdateArgs } from "../interfaces/IToTeamMembershipUpdateArgs.ts";
 
 /**
  * The SpiceDB change of one team membership: `team#member` of the user or
  * service account, written or deleted.
  */
-export function toTeamMembershipUpdate(input: TeamMembershipChangeInput): IRelationshipUpdate {
+export function toTeamMembershipUpdate(input: IToTeamMembershipUpdateArgs): IRelationshipUpdate {
   return {
     operation: input.operation,
     relationship: {

@@ -1,9 +1,9 @@
 import { type IResult, ok } from "@fundusstack/core";
 import type { IOperationResult, IRequestError } from "@fundusstack/server";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { toTenantProductResult } from "./toTenantProductResult.ts";
 import { updateTenantProduct } from "./updateTenantProduct.ts";
-import type { UpdateTenantProductRequest } from "../interfaces/UpdateTenantProductRequest.ts";
+import type { IUpdateTenantProductRequest } from "../interfaces/IUpdateTenantProductRequest.ts";
 import { countActiveUsersOf } from "./countActiveUsersOf.ts";
 
 /**
@@ -13,8 +13,8 @@ import { countActiveUsersOf } from "./countActiveUsersOf.ts";
  * tenant before), a tenant that is being deleted `409`.
  */
 export async function updateTenantProductHandler(
-  context: RequestContext,
-  input: UpdateTenantProductRequest,
+  context: IRequestContext,
+  input: IUpdateTenantProductRequest,
 ): Promise<IResult<IOperationResult, IRequestError>> {
   const { tenantId, id } = input.path;
   const view = await updateTenantProduct(context, {

@@ -1,5 +1,5 @@
-import type { PermissionDefinition } from "../interfaces/PermissionDefinition.ts";
-import type { TenantTransaction } from "../interfaces/TenantTransaction.ts";
+import type { IPermissionDefinition } from "../interfaces/IPermissionDefinition.ts";
+import type { ITenantTransaction } from "../interfaces/ITenantTransaction.ts";
 import { listCustomerServiceManifests } from "../repositories/listCustomerServiceManifests.ts";
 
 /**
@@ -8,7 +8,9 @@ import { listCustomerServiceManifests } from "../repositories/listCustomerServic
  * customers), `<slug>.<name>` with their English texts. They belong to this
  * tenant alone, and no customer service has `<slug>.use`.
  */
-export async function customerPermissionsOf(transaction: TenantTransaction): Promise<PermissionDefinition[]> {
+export async function customerPermissionsOf(
+  transaction: ITenantTransaction,
+): Promise<IPermissionDefinition[]> {
   const services = await listCustomerServiceManifests(transaction);
   return services.flatMap(({ slug, manifest }) =>
     manifest.permissions.map((permission) => ({

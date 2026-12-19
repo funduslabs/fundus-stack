@@ -1,16 +1,13 @@
 import { and, eq, or } from "drizzle-orm";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { FormerUserInput } from "../interfaces/FormerUserInput.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { IFormerUser } from "../interfaces/IFormerUser.ts";
 import { identitySignIn } from "../tables/identitySignIn.ts";
 
 /**
  * Deletes every sign-in of a deleted user, also those started with its
  * address while it could not sign in.
  */
-export async function deleteSignInRows(
-  transaction: TenantTransaction,
-  input: FormerUserInput,
-): Promise<void> {
+export async function deleteSignInRows(transaction: ITenantTransaction, input: IFormerUser): Promise<void> {
   await transaction.database
     .delete(identitySignIn)
     .where(

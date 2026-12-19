@@ -1,7 +1,7 @@
 import { and, eq } from "drizzle-orm";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { Grant } from "../interfaces/Grant.ts";
-import type { GrantIdInput } from "../interfaces/GrantIdInput.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { IGrant } from "../interfaces/IGrant.ts";
+import type { ILockGrantArgs } from "../interfaces/ILockGrantArgs.ts";
 import { oauthGrant } from "../tables/oauthGrant.ts";
 
 /**
@@ -9,9 +9,9 @@ import { oauthGrant } from "../tables/oauthGrant.ts";
  * the transaction.
  */
 export async function lockGrant(
-  transaction: TenantTransaction,
-  input: GrantIdInput,
-): Promise<Grant | undefined> {
+  transaction: ITenantTransaction,
+  input: ILockGrantArgs,
+): Promise<IGrant | undefined> {
   const [grant] = await transaction.database
     .select()
     .from(oauthGrant)

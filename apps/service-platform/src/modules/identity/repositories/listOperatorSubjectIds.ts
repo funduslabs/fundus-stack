@@ -1,5 +1,5 @@
 import { and, eq, isNotNull } from "drizzle-orm";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
 import { identityMfaFactor } from "../tables/identityMfaFactor.ts";
 import { identitySession } from "../tables/identitySession.ts";
 import { identitySignIn } from "../tables/identitySignIn.ts";
@@ -9,7 +9,7 @@ import { identitySignIn } from "../tables/identitySignIn.ts";
  * its recovery codes) or a sign-in in the operator partition of the
  * transaction.
  */
-export async function listOperatorSubjectIds(transaction: TenantTransaction): Promise<Set<string>> {
+export async function listOperatorSubjectIds(transaction: ITenantTransaction): Promise<Set<string>> {
   const { database, tenantId } = transaction;
   const [sessions, factors, signIns] = await Promise.all([
     database

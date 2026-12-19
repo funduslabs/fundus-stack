@@ -2,7 +2,7 @@ import { readRelationships } from "@fundusstack/authz";
 import { err, type IResult } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { spiceDbFailure } from "../../../services/spiceDbFailure.ts";
-import type { MatchingDeletionInput } from "../interfaces/MatchingDeletionInput.ts";
+import type { IDeleteMatchingRelationshipsArgs } from "../interfaces/IDeleteMatchingRelationshipsArgs.ts";
 import { deleteRelationshipBatches } from "./deleteRelationshipBatches.ts";
 import { useSpiceDb } from "../../../clients/useSpiceDb.ts";
 
@@ -14,7 +14,7 @@ import { useSpiceDb } from "../../../clients/useSpiceDb.ts";
  * @returns Nothing, or `500` `internal` when a call of SpiceDB fails (`spiceDbFailure`).
  */
 export async function deleteMatchingRelationships(
-  input: MatchingDeletionInput,
+  input: IDeleteMatchingRelationshipsArgs,
 ): Promise<IResult<void, IRequestError>> {
   const relationships = await readRelationships(useSpiceDb(), {
     filter: input.filter,

@@ -1,11 +1,11 @@
 import { type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import { toIncludedPermissions } from "../../../services/toIncludedPermissions.ts";
-import type { UserIncludes } from "../interfaces/UserIncludes.ts";
-import type { UserIncludesInput } from "../interfaces/UserIncludesInput.ts";
+import type { IUserIncludes } from "../interfaces/IUserIncludes.ts";
+import type { IUserIncludesOfArgs } from "../interfaces/IUserIncludesOfArgs.ts";
 import { collectUserIncludes } from "./collectUserIncludes.ts";
 import { includeVisibilityOf } from "./includeVisibilityOf.ts";
 
@@ -21,9 +21,9 @@ import { includeVisibilityOf } from "./includeVisibilityOf.ts";
  * @returns The linkage and the included resources, or why they cannot be read.
  */
 export async function userIncludesOf(
-  context: RequestContext,
-  input: UserIncludesInput,
-): Promise<IResult<UserIncludes, IRequestError>> {
+  context: IRequestContext,
+  input: IUserIncludesOfArgs,
+): Promise<IResult<IUserIncludes, IRequestError>> {
   if (input.include.length === 0 || input.users.length === 0)
     return ok({ relationships: new Map(), included: [] });
   const visibility = await includeVisibilityOf(context, input.include);

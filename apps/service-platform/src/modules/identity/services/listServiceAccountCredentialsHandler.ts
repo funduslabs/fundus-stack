@@ -1,7 +1,7 @@
 import { type IResult, ok } from "@fundusstack/core";
 import type { IOperationResult, IRequestError } from "@fundusstack/server";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { ListServiceAccountCredentialsRequest } from "../interfaces/ListServiceAccountCredentialsRequest.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IListServiceAccountCredentialsRequest } from "../interfaces/IListServiceAccountCredentialsRequest.ts";
 import { credentialListResult } from "./credentialListResult.ts";
 import { listServiceAccountCredentials } from "./listServiceAccountCredentials.ts";
 
@@ -14,8 +14,8 @@ import { listServiceAccountCredentials } from "./listServiceAccountCredentials.t
  * @returns The answer, or why the page cannot be listed.
  */
 export async function listServiceAccountCredentialsHandler(
-  context: RequestContext,
-  input: ListServiceAccountCredentialsRequest,
+  context: IRequestContext,
+  input: IListServiceAccountCredentialsRequest,
 ): Promise<IResult<IOperationResult, IRequestError>> {
   const page = await listServiceAccountCredentials(context, {
     serviceAccountId: input.path.serviceAccountId,

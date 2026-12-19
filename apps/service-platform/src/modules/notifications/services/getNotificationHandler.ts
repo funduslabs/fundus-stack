@@ -7,15 +7,15 @@ import {
   type IRequestError,
 } from "@fundusstack/server";
 import { type IResult, ok } from "@fundusstack/core";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { GetNotificationRequest } from "../interfaces/GetNotificationRequest.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IGetNotificationRequest } from "../interfaces/IGetNotificationRequest.ts";
 import { toNotificationResource } from "./toNotificationResource.ts";
 import { readNotification } from "./readNotification.ts";
 
 /** `GET /auth/notifications/{id}`: one of the caller's own notifications, with its `ETag`. */
 export async function getNotificationHandler(
-  context: RequestContext,
-  input: GetNotificationRequest,
+  context: IRequestContext,
+  input: IGetNotificationRequest,
 ): Promise<IResult<IOperationResult, IRequestError>> {
   const read = await readNotification(context, { notificationId: input.path.id });
   if (!read.isOk) return read;

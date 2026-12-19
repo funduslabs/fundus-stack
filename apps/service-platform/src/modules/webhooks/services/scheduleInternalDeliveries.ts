@@ -1,7 +1,7 @@
 import { createUuidV7, ok } from "@fundusstack/core";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
 import { matchesEventType } from "../../../services/matchesEventType.ts";
-import type { EventConsumer } from "../../../interfaces/EventConsumer.ts";
+import type { IEventConsumer } from "../../../interfaces/IEventConsumer.ts";
 import { insertWebhookDelivery } from "../repositories/insertWebhookDelivery.ts";
 import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 
@@ -13,7 +13,7 @@ import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
  * delivery worker (`startWebhookDeliveryWorker`) attempts them beside the
  * outbox.
  */
-export const scheduleInternalDeliveries: EventConsumer = async (context, event) => {
+export const scheduleInternalDeliveries: IEventConsumer = async (context, event) => {
   const subscribers = usePlatformConfig().internalSubscribers.filter((subscriber) =>
     matchesEventType(subscriber.eventTypes, event.type),
   );

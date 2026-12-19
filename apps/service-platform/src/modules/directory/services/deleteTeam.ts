@@ -1,8 +1,8 @@
 import { err, type IResult, ok } from "@fundusstack/core";
 import { checkIfMatch, computeEtag, type IRequestError } from "@fundusstack/server";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
 import { applyQueuedRelationships } from "../../../repositories/applyQueuedRelationships.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
 import { enqueueRelationshipDelete } from "../../../repositories/enqueueRelationshipDelete.ts";
@@ -10,8 +10,8 @@ import { enqueueRelationshipWrite } from "../../../repositories/enqueueRelations
 import { reserveQueuedRelationships } from "../../../repositories/reserveQueuedRelationships.ts";
 import { principalActorOf } from "../../../services/principalActorOf.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
-import type { DeleteTeamInput } from "../interfaces/DeleteTeamInput.ts";
-import type { Team } from "../interfaces/Team.ts";
+import type { IDeleteTeamArgs } from "../interfaces/IDeleteTeamArgs.ts";
+import type { ITeam } from "../interfaces/ITeam.ts";
 import { toTeamParentUpdates } from "./toTeamParentUpdates.ts";
 import { toTeamResource } from "./toTeamResource.ts";
 import { deleteTeamRow } from "../repositories/deleteTeamRow.ts";
@@ -29,8 +29,8 @@ import { managedExternallyError } from "./managedExternallyError.ts";
  * @returns Nothing, or why the team was not deleted.
  */
 export async function deleteTeam(
-  context: RequestContext,
-  input: DeleteTeamInput,
+  context: IRequestContext,
+  input: IDeleteTeamArgs,
 ): Promise<IResult<void, IRequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
@@ -56,9 +56,9 @@ export async function deleteTeam(
 
 /** Removes the team's assignments, row and relationships and emits `platform.team.deleted`. */
 async function removeTeam(
-  context: RequestContext,
-  transaction: TenantTransaction,
-  removal: { readonly team: Team; readonly input: DeleteTeamInput },
+  context: IRequestContext,
+  transaction: ITenantTransaction,
+  removal: { readonly team: ITeam; readonly input: IDeleteTeamArgs },
 ): Promise<IResult<void, IRequestError>> {
   const { team } = removal;
   const subject = { type: "team" as const, id: team.id };

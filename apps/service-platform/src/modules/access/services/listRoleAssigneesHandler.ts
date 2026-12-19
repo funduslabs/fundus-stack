@@ -2,16 +2,16 @@ import { type IResult, ok } from "@fundusstack/core";
 import { createCollectionDocument, type IOperationResult, type IRequestError } from "@fundusstack/server";
 import { toAssigneeIdentifier } from "./toAssigneeIdentifier.ts";
 import { listRoleAssignees } from "./listRoleAssignees.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { ListRoleAssigneesRequest } from "../interfaces/ListRoleAssigneesRequest.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IListRoleAssigneesRequest } from "../interfaces/IListRoleAssigneesRequest.ts";
 
 /**
  * `GET /organization/roles/{id}/relationships/assignees`: who holds the
  * role directly (linkage).
  */
 export async function listRoleAssigneesHandler(
-  context: RequestContext,
-  input: ListRoleAssigneesRequest,
+  context: IRequestContext,
+  input: IListRoleAssigneesRequest,
 ): Promise<IResult<IOperationResult, IRequestError>> {
   const listed = await listRoleAssignees(context, { targetId: input.path.id, query: input.query });
   if (!listed.isOk) return listed;

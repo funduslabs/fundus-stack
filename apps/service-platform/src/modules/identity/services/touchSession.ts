@@ -1,8 +1,8 @@
 import { ok, type IResult } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { Session } from "../interfaces/Session.ts";
-import type { TouchSessionInput } from "../interfaces/TouchSessionInput.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { ISession } from "../interfaces/ISession.ts";
+import type { ITouchSessionArgs } from "../interfaces/ITouchSessionArgs.ts";
 import { shortenAddress } from "./shortenAddress.ts";
 import { updateSession } from "../repositories/updateSession.ts";
 import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
@@ -12,9 +12,9 @@ import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
  * address, at most once per `durations.sessionActivity`.
  */
 export async function touchSession(
-  context: RequestContext,
-  input: TouchSessionInput,
-): Promise<IResult<Session, IRequestError>> {
+  context: IRequestContext,
+  input: ITouchSessionArgs,
+): Promise<IResult<ISession, IRequestError>> {
   const sinceLastActivity = input.at.getTime() - input.session.lastActiveAt.getTime();
   if (sinceLastActivity < usePlatformConfig().durations.sessionActivity) return ok(input.session);
   return updateSession(input.transaction, {

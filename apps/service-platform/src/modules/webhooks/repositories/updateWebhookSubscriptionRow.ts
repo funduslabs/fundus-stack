@@ -2,9 +2,9 @@ import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { internalError } from "../../../services/internalError.ts";
 import { and, eq } from "drizzle-orm";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { SubscriptionChangesInput } from "../interfaces/SubscriptionChangesInput.ts";
-import type { WebhookSubscription } from "../interfaces/WebhookSubscription.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { IUpdateWebhookSubscriptionRowArgs } from "../interfaces/IUpdateWebhookSubscriptionRowArgs.ts";
+import type { IWebhookSubscription } from "../interfaces/IWebhookSubscription.ts";
 import { webhooksSubscription } from "../tables/webhooksSubscription.ts";
 
 /**
@@ -12,9 +12,9 @@ import { webhooksSubscription } from "../tables/webhooksSubscription.ts";
  * `updated_at`. Returns the subscription as stored.
  */
 export async function updateWebhookSubscriptionRow(
-  transaction: TenantTransaction,
-  input: SubscriptionChangesInput,
-): Promise<IResult<WebhookSubscription, IRequestError>> {
+  transaction: ITenantTransaction,
+  input: IUpdateWebhookSubscriptionRowArgs,
+): Promise<IResult<IWebhookSubscription, IRequestError>> {
   const [subscription] = await transaction.database
     .update(webhooksSubscription)
     .set({ ...input.changes, updatedAt: new Date() })

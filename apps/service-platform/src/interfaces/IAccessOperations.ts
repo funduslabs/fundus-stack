@@ -1,0 +1,71 @@
+import type { IResult } from "@fundusstack/core";
+import type { IRequestError } from "@fundusstack/server";
+import type { IRequestContext } from "./IRequestContext.ts";
+import type { IBuiltInRoles } from "./IBuiltInRoles.ts";
+import type { ICreateBuiltInRolesArgs } from "./ICreateBuiltInRolesArgs.ts";
+import type { IDeleteProductAccessArgs } from "./IDeleteProductAccessArgs.ts";
+import type { IDeleteTenantRelationshipsArgs } from "./IDeleteTenantRelationshipsArgs.ts";
+import type { IChangeAssignments } from "./IChangeAssignments.ts";
+import type { IDeleteCustomerServiceAccessArgs } from "./IDeleteCustomerServiceAccessArgs.ts";
+import type { ICheckInvitationRolesArgs } from "./ICheckInvitationRolesArgs.ts";
+import type { IGiveInvitedRolesArgs } from "./IGiveInvitedRolesArgs.ts";
+import type { IRemoveSubjectAssignmentsArgs } from "./IRemoveSubjectAssignmentsArgs.ts";
+import type { ITakenAssignments } from "./ITakenAssignments.ts";
+import type { IAssertTeamAccessHeldArgs } from "./IAssertTeamAccessHeldArgs.ts";
+import type { ITransaction } from "./ITransaction.ts";
+
+/**
+ * The writes of access that directory, registry and tenancy run inside their own
+ * transactions. access implements them (`accessOperations`); the routes,
+ * commands and plugins pass them on, so that no module imports another
+ * (07 Code style § 7.8 (4)).
+ */
+export interface IAccessOperations {
+  /** Gives roles or permissions to a user, team or service account. */
+  readonly giveAssignments: (
+    context: IRequestContext,
+    input: IChangeAssignments,
+  ) => Promise<IResult<void, IRequestError>>;
+  /** Takes roles or permissions from a user, team or service account. */
+  readonly takeAssignments: (
+    context: IRequestContext,
+    input: IChangeAssignments,
+  ) => Promise<IResult<ITakenAssignments, IRequestError>>;
+  /** Removes every assignment of a user, team or service account that is deleted. */
+  readonly removeSubjectAssignments: (
+    context: IRequestContext,
+    input: IRemoveSubjectAssignmentsArgs,
+  ) => Promise<IResult<void, IRequestError>>;
+  /** Checks the roles of a new invitation and returns their ids. */
+  readonly checkInvitationRoles: (
+    context: IRequestContext,
+    input: ICheckInvitationRolesArgs,
+  ) => Promise<IResult<readonly string[], IRequestError>>;
+  /** Gives the roles of an accepted invitation to the new user. */
+  readonly giveInvitedRoles: (
+    context: IRequestContext,
+    input: IGiveInvitedRolesArgs,
+  ) => Promise<IResult<void, IRequestError>>;
+  /** Refuses new members of a team that confers access the caller does not hold. */
+  readonly assertTeamAccessHeld: (
+    context: IRequestContext,
+    input: IAssertTeamAccessHeldArgs,
+  ) => Promise<IResult<void, IRequestError>>;
+  /** Creates the built-in roles of a new tenant. */
+  readonly createBuiltInRoles: (
+    input: ICreateBuiltInRolesArgs,
+  ) => Promise<IResult<IBuiltInRoles, IRequestError>>;
+  /** Deletes the relationships of a tenant that is deleted for good. */
+  readonly deleteTenantRelationships: (
+    input: IDeleteTenantRelationshipsArgs,
+  ) => Promise<IResult<void, IRequestError>>;
+  /** Deletes what a product granted in a tenant whose data of the product is deleted. */
+  readonly deleteProductAccess: (input: IDeleteProductAccessArgs) => Promise<IResult<void, IRequestError>>;
+  /** Deletes what a customer service granted in its tenant when it is deleted. */
+  readonly deleteCustomerServiceAccess: (
+    context: IRequestContext,
+    input: IDeleteCustomerServiceAccessArgs,
+  ) => Promise<void>;
+  /** Takes people-only permissions from the service accounts and teams they were given to before. */
+  readonly dropNonPersonAssignments: (input: ITransaction) => Promise<void>;
+}

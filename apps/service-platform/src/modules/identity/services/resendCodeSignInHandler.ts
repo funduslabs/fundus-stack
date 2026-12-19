@@ -3,8 +3,8 @@ import { readCookie, type IOperationResult, type IRequestError } from "@fundusst
 import { interactionCookieName } from "./interactionCookieName.ts";
 import { toSignInResult } from "./toSignInResult.ts";
 import { resendCodeSignIn } from "./resendCodeSignIn.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { ResendCodeSignInRequest } from "../interfaces/ResendCodeSignInRequest.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IResendCodeSignInRequest } from "../interfaces/IResendCodeSignInRequest.ts";
 
 /**
  * `POST /auth/sign-ins/{id}/resend-code`: mails a new code.
@@ -14,8 +14,8 @@ import type { ResendCodeSignInRequest } from "../interfaces/ResendCodeSignInRequ
  * @returns The answer, or why the step was refused.
  */
 export async function resendCodeSignInHandler(
-  context: RequestContext,
-  input: ResendCodeSignInRequest,
+  context: IRequestContext,
+  input: IResendCodeSignInRequest,
 ): Promise<IResult<IOperationResult, IRequestError>> {
   const outcome = await resendCodeSignIn(context, {
     signInId: input.path.id,

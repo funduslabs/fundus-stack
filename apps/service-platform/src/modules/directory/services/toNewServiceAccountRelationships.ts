@@ -1,12 +1,12 @@
 import type { IRelationshipUpdate } from "@fundusstack/authz";
-import type { ServiceAccount } from "../../../interfaces/ServiceAccount.ts";
+import type { IServiceAccount } from "../../../interfaces/IServiceAccount.ts";
 import { toServiceAccountMembershipUpdate } from "./toServiceAccountMembershipUpdate.ts";
 
 /**
  * The SpiceDB relationships of a new service account: its tenant, itself
  * (it may always see itself) and, when active, its tenant membership.
  */
-export function toNewServiceAccountRelationships(serviceAccount: ServiceAccount): IRelationshipUpdate[] {
+export function toNewServiceAccountRelationships(serviceAccount: IServiceAccount): IRelationshipUpdate[] {
   const resource = { type: "service_account", id: serviceAccount.id };
   return [
     {

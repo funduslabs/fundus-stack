@@ -1,5 +1,5 @@
 import { sql, type SQL } from "drizzle-orm";
-import type { UserSortField } from "../interfaces/UserSortField.ts";
+import type { IUserSortField } from "../interfaces/IUserSortField.ts";
 import { directoryUser } from "../../../tables/directoryUser.ts";
 
 /**
@@ -9,7 +9,7 @@ import { directoryUser } from "../../../tables/directoryUser.ts";
  *
  * @returns The expressions by field.
  */
-export function userSortColumns(): Readonly<Record<UserSortField, SQL>> {
+export function userSortColumns(): Readonly<Record<IUserSortField, SQL>> {
   return {
     displayName: sql`${directoryUser.displayName}`,
     email: sql`${directoryUser.email}`,

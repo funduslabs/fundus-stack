@@ -1,11 +1,11 @@
 import { type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { catalogPermissions } from "./catalogPermissions.ts";
-import type { PermissionDefinition } from "../interfaces/PermissionDefinition.ts";
+import type { IPermissionDefinition } from "../interfaces/IPermissionDefinition.ts";
 import { withTenantTransaction } from "../repositories/withTenantTransaction.ts";
-import type { RequestContext } from "../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../interfaces/IRequestContext.ts";
 import { requestTenantOf } from "./requestTenantOf.ts";
-import type { CatalogueInput } from "../interfaces/CatalogueInput.ts";
+import type { ITenantCatalogPermissionsArgs } from "../interfaces/ITenantCatalogPermissionsArgs.ts";
 import { customerPermissionsOf } from "./customerPermissionsOf.ts";
 import { useProductRegistry } from "../clients/useProductRegistry.ts";
 
@@ -15,9 +15,9 @@ import { useProductRegistry } from "../clients/useProductRegistry.ts";
  * services (`customerPermissionsOf`), which no other tenant sees.
  */
 export async function tenantCatalogPermissions(
-  context: RequestContext,
-  input: CatalogueInput,
-): Promise<IResult<PermissionDefinition[], IRequestError>> {
+  context: IRequestContext,
+  input: ITenantCatalogPermissionsArgs,
+): Promise<IResult<IPermissionDefinition[], IRequestError>> {
   if (input.transaction !== undefined) {
     return ok([
       ...catalogPermissions(useProductRegistry()),

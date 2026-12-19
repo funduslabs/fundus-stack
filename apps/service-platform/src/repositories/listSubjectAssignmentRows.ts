@@ -1,16 +1,16 @@
 import { and, asc, eq } from "drizzle-orm";
-import type { TenantTransaction } from "../interfaces/TenantTransaction.ts";
-import type { Assignment } from "../interfaces/Assignment.ts";
-import type { SubjectAssignmentsInput } from "../interfaces/SubjectAssignmentsInput.ts";
+import type { ITenantTransaction } from "../interfaces/ITenantTransaction.ts";
+import type { IAssignment } from "../interfaces/IAssignment.ts";
+import type { IListSubjectAssignmentsArgs } from "../interfaces/IListSubjectAssignmentsArgs.ts";
 import { accessAssignment } from "../tables/accessAssignment.ts";
 
 /**
  * The direct assignments of one kind of a subject, by target id.
  */
 export async function listSubjectAssignmentRows(
-  transaction: TenantTransaction,
-  input: Omit<SubjectAssignmentsInput, "transaction">,
-): Promise<Assignment[]> {
+  transaction: ITenantTransaction,
+  input: Omit<IListSubjectAssignmentsArgs, "transaction">,
+): Promise<IAssignment[]> {
   return transaction.database
     .select()
     .from(accessAssignment)

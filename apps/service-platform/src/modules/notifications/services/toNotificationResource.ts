@@ -1,8 +1,8 @@
 import type { IJsonApiResource } from "@fundusstack/server";
-import type { Notification } from "../interfaces/Notification.ts";
+import type { INotification } from "../interfaces/INotification.ts";
 
 /** Turns a notification into its `notifications` resource, in the reader's language. */
-export function toNotificationResource(notification: Notification, language: "en" | "de"): IJsonApiResource {
+export function toNotificationResource(notification: INotification, language: "en" | "de"): IJsonApiResource {
   return {
     type: "notifications",
     id: notification.id,

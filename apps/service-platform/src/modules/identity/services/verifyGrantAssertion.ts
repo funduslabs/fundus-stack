@@ -4,9 +4,9 @@ import { createHash } from "node:crypto";
 import { type JWTPayload, jwtVerify } from "jose";
 import { clientAssertionAlgorithms } from "../../../constants/clientAssertionAlgorithms.ts";
 import { createClientKeysResolver } from "../../../services/createClientKeysResolver.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { GrantAssertionInput } from "../interfaces/GrantAssertionInput.ts";
-import type { GrantAssertionSubject } from "../interfaces/GrantAssertionSubject.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IVerifyGrantAssertionArgs } from "../interfaces/IVerifyGrantAssertionArgs.ts";
+import type { IGrantAssertionSubject } from "../interfaces/IGrantAssertionSubject.ts";
 import { reserveAssertionId } from "../repositories/reserveAssertionId.ts";
 import { oauthError } from "../../../errors/oauthError.ts";
 import { tokenEndpointAudiencesOf } from "./tokenEndpointAudiencesOf.ts";
@@ -29,9 +29,9 @@ const MAX_LIFETIME_SECONDS = 300;
  * @returns The user and the tenant, or `invalid_grant` when a check fails.
  */
 export async function verifyGrantAssertion(
-  context: RequestContext,
-  input: GrantAssertionInput,
-): Promise<IResult<GrantAssertionSubject, IRequestError>> {
+  context: IRequestContext,
+  input: IVerifyGrantAssertionArgs,
+): Promise<IResult<IGrantAssertionSubject, IRequestError>> {
   const verified = await verifiedClaimsOf(context, input);
   if (!verified.isOk) return verified;
   const claims = verified.value;
@@ -52,8 +52,8 @@ export async function verifyGrantAssertion(
 
 /** The claims of an assertion whose signature, `iss` and times hold. */
 async function verifiedClaimsOf(
-  context: RequestContext,
-  input: GrantAssertionInput,
+  context: IRequestContext,
+  input: IVerifyGrantAssertionArgs,
 ): Promise<IResult<JWTPayload, IRequestError>> {
   const jwks = input.service.config.jwks;
   if (jwks === undefined) return err(refused());
@@ -69,7 +69,7 @@ async function verifiedClaimsOf(
 }
 
 /** The tenant the assertion names, which must be the host's when there is one; `undefined` otherwise. */
-function tenantOf(context: RequestContext, claims: JWTPayload): string | undefined {
+function tenantOf(context: IRequestContext, claims: JWTPayload): string | undefined {
   const named = claims["tenantId"];
   const host = context.tenant?.id;
   if (named === undefined && host !== undefined) return host;

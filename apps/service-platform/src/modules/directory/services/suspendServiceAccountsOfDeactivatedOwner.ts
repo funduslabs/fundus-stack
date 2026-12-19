@@ -1,5 +1,5 @@
 import { ok } from "@fundusstack/core";
-import type { EventConsumer } from "../../../interfaces/EventConsumer.ts";
+import type { IEventConsumer } from "../../../interfaces/IEventConsumer.ts";
 import { suspendServiceAccountsOfOwner } from "./suspendServiceAccountsOfOwner.ts";
 import { findTenantById } from "../../../repositories/findTenantById.ts";
 
@@ -10,7 +10,7 @@ import { findTenantById } from "../../../repositories/findTenantById.ts";
  * (`platform.service_account.suspended`, reason `owner_deactivated`); with `keep`
  * they go on working. A failed suspension fails the message.
  */
-export const suspendServiceAccountsOfDeactivatedOwner: EventConsumer = async (context, event) => {
+export const suspendServiceAccountsOfDeactivatedOwner: IEventConsumer = async (context, event) => {
   if (event.type !== "platform.user.deactivated" && event.type !== "platform.user.deleted")
     return ok(undefined);
   const { userId } = event.data as { readonly userId?: unknown };

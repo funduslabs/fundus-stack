@@ -1,9 +1,9 @@
 import { and, asc, desc, eq, gt, ilike, inArray, isNull, lte, or, sql, type SQL } from "drizzle-orm";
 import { keysetCondition } from "../../../repositories/keysetCondition.ts";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { ServiceAccount } from "../../../interfaces/ServiceAccount.ts";
-import type { ServiceAccountListQuery } from "../interfaces/ServiceAccountListQuery.ts";
-import type { ServiceAccountSortField } from "../interfaces/ServiceAccountSortField.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { IServiceAccount } from "../../../interfaces/IServiceAccount.ts";
+import type { IServiceAccountListQuery } from "../interfaces/IServiceAccountListQuery.ts";
+import type { IServiceAccountSortField } from "../interfaces/IServiceAccountSortField.ts";
 import { directoryServiceAccount } from "../../../tables/directoryServiceAccount.ts";
 import { serviceAccountSortColumns } from "./serviceAccountSortColumns.ts";
 
@@ -13,12 +13,12 @@ import { serviceAccountSortColumns } from "./serviceAccountSortColumns.ts";
  * pagination).
  */
 export async function listServiceAccountRows(
-  transaction: TenantTransaction,
-  input: ServiceAccountListQuery,
-): Promise<ServiceAccount[]> {
+  transaction: ITenantTransaction,
+  input: IServiceAccountListQuery,
+): Promise<IServiceAccount[]> {
   if (input.visibleIds.length === 0) return [];
   const columns = input.sort.map(
-    (field) => serviceAccountSortColumns()[field.field as ServiceAccountSortField],
+    (field) => serviceAccountSortColumns()[field.field as IServiceAccountSortField],
   );
   const after =
     input.cursor === undefined
@@ -55,7 +55,7 @@ export async function listServiceAccountRows(
 }
 
 /** `filter[status]` on the shown status: an expired account is `suspended`. */
-function statusCondition(input: ServiceAccountListQuery): SQL | undefined {
+function statusCondition(input: IServiceAccountListQuery): SQL | undefined {
   const wanted = new Set(input.statuses);
   if (wanted.size === 0 || (wanted.has("active") && wanted.has("suspended"))) return undefined;
   const table = directoryServiceAccount;

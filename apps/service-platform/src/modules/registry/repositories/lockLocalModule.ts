@@ -1,7 +1,7 @@
 import { and, eq } from "drizzle-orm";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { LocalModule } from "../interfaces/LocalModule.ts";
-import type { LocalModuleIdInput } from "../interfaces/LocalModuleIdInput.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { ILocalModule } from "../interfaces/ILocalModule.ts";
+import type { ILocalModuleId } from "../interfaces/ILocalModuleId.ts";
 import { registryLocalModule } from "../tables/registryLocalModule.ts";
 
 /**
@@ -10,9 +10,9 @@ import { registryLocalModule } from "../tables/registryLocalModule.ts";
  * version. The module of another user is not found.
  */
 export async function lockLocalModule(
-  transaction: TenantTransaction,
-  input: LocalModuleIdInput,
-): Promise<LocalModule | undefined> {
+  transaction: ITenantTransaction,
+  input: ILocalModuleId,
+): Promise<ILocalModule | undefined> {
   const [localModule] = await transaction.database
     .select()
     .from(registryLocalModule)

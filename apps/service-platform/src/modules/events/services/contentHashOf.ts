@@ -1,11 +1,11 @@
 import { createHash } from "node:crypto";
-import type { ReceivedEventPayload } from "../interfaces/ReceivedEventPayload.ts";
+import type { IReceivedEventPayload } from "../interfaces/IReceivedEventPayload.ts";
 
 /**
  * SHA-256 of a delivered event's content in a canonical form (object keys
  * sorted), so the same event delivered again hashes the same.
  */
-export function contentHashOf(payload: ReceivedEventPayload): string {
+export function contentHashOf(payload: IReceivedEventPayload): string {
   return createHash("sha256").update(canonical(payload)).digest("hex");
 }
 

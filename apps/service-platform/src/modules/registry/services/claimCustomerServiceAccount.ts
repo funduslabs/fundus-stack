@@ -1,6 +1,6 @@
 import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
 import { findCustomerServiceOfAccount } from "../../../repositories/findCustomerServiceOfAccount.ts";
 import { customerServiceAccountTakenError } from "./customerServiceAccountTakenError.ts";
 
@@ -15,7 +15,7 @@ import { customerServiceAccountTakenError } from "./customerServiceAccountTakenE
  * @returns Nothing, or the `409`.
  */
 export async function claimCustomerServiceAccount(
-  transaction: TenantTransaction,
+  transaction: ITenantTransaction,
   serviceAccountId: string | null | undefined,
 ): Promise<IResult<void, IRequestError>> {
   if (serviceAccountId === null || serviceAccountId === undefined) return ok(undefined);

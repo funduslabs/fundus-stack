@@ -3,10 +3,10 @@ import type { IRequestError } from "@fundusstack/server";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
 import { notFoundError } from "../../../errors/notFoundError.ts";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
-import type { Team } from "../interfaces/Team.ts";
-import type { TeamIdInput } from "../interfaces/TeamIdInput.ts";
+import type { ITeam } from "../interfaces/ITeam.ts";
+import type { ITeamId } from "../interfaces/ITeamId.ts";
 import { findTeamById } from "../repositories/findTeamById.ts";
 
 /**
@@ -18,9 +18,9 @@ import { findTeamById } from "../repositories/findTeamById.ts";
  * @returns The team, or why it cannot be read.
  */
 export async function readTeam(
-  context: RequestContext,
-  input: TeamIdInput,
-): Promise<IResult<Team, IRequestError>> {
+  context: IRequestContext,
+  input: ITeamId,
+): Promise<IResult<ITeam, IRequestError>> {
   const permitted = await assertTenantPermission(context, { permission: "platform.view_directory" });
   if (!permitted.isOk) return permitted;
   const tenant = requestTenantOf(context);

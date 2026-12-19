@@ -1,7 +1,7 @@
 import { and, count, eq, isNull, max, sql } from "drizzle-orm";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { FactorIdInput } from "../interfaces/FactorIdInput.ts";
-import type { RecoveryCodeSet } from "../interfaces/RecoveryCodeSet.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { IFactorId } from "../interfaces/IFactorId.ts";
+import type { IRecoveryCodeSet } from "../interfaces/IRecoveryCodeSet.ts";
 import { identityRecoveryCode } from "../tables/identityRecoveryCode.ts";
 
 /**
@@ -9,9 +9,9 @@ import { identityRecoveryCode } from "../tables/identityRecoveryCode.ts";
  * they were generated; `undefined` when the app has none.
  */
 export async function readRecoveryCodeSet(
-  transaction: TenantTransaction,
-  input: FactorIdInput,
-): Promise<RecoveryCodeSet | undefined> {
+  transaction: ITenantTransaction,
+  input: IFactorId,
+): Promise<IRecoveryCodeSet | undefined> {
   const [row] = await transaction.database
     .select({
       remaining: count(sql`case when ${isNull(identityRecoveryCode.usedAt)} then 1 end`),

@@ -1,8 +1,8 @@
 import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { CheckTeamUpdateInput } from "../interfaces/CheckTeamUpdateInput.ts";
-import type { TeamChanges } from "../interfaces/TeamChanges.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { ICheckTeamUpdateArgs } from "../interfaces/ICheckTeamUpdateArgs.ts";
+import type { ITeamChanges } from "../interfaces/ITeamChanges.ts";
 import { findTeamByExternalId } from "../repositories/findTeamByExternalId.ts";
 import { checkTeamParent } from "./checkTeamParent.ts";
 import { externalIdTakenError } from "./externalIdTakenError.ts";
@@ -22,9 +22,9 @@ import { teamChangesOf } from "./teamChangesOf.ts";
  * @returns The changes, or why they are refused.
  */
 export async function checkTeamUpdate(
-  context: RequestContext,
-  input: CheckTeamUpdateInput,
-): Promise<IResult<TeamChanges, IRequestError>> {
+  context: IRequestContext,
+  input: ICheckTeamUpdateArgs,
+): Promise<IResult<ITeamChanges, IRequestError>> {
   const { transaction, team } = input;
   const { attributes, relationships } = input.document.data;
   const parentId = parentIdOf(relationships?.parent);

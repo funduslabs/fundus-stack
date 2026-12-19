@@ -1,15 +1,15 @@
 import type { IJsonApiResource } from "@fundusstack/server";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { RecoveryCodeSet } from "../interfaces/RecoveryCodeSet.ts";
-import type { UserFactorInput } from "../interfaces/UserFactorInput.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IRecoveryCodeSet } from "../interfaces/IRecoveryCodeSet.ts";
+import type { IUserFactor } from "../interfaces/IUserFactor.ts";
 
 /**
  * Turns the counted recovery codes of an authenticator app into their
  * `recovery-code-sets` resource, which has the id of the app.
  */
 export function toRecoveryCodeSetResource(
-  _context: RequestContext,
-  input: UserFactorInput & { readonly set: RecoveryCodeSet },
+  _context: IRequestContext,
+  input: IUserFactor & { readonly set: IRecoveryCodeSet },
 ): IJsonApiResource {
   return {
     type: "recovery-code-sets",

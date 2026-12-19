@@ -1,6 +1,6 @@
 import { and, eq } from "drizzle-orm";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { DeadDeliveryInput } from "../interfaces/DeadDeliveryInput.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { IMarkDeliveryDeadArgs } from "../interfaces/IMarkDeliveryDeadArgs.ts";
 import { webhooksDelivery } from "../tables/webhooksDelivery.ts";
 
 /**
@@ -10,8 +10,8 @@ import { webhooksDelivery } from "../tables/webhooksDelivery.ts";
  * claim holds the delivery by now.
  */
 export async function markDeliveryDead(
-  transaction: TenantTransaction,
-  input: DeadDeliveryInput,
+  transaction: ITenantTransaction,
+  input: IMarkDeliveryDeadArgs,
 ): Promise<void> {
   await transaction.database
     .update(webhooksDelivery)

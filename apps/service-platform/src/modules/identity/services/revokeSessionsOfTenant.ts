@@ -3,7 +3,7 @@ import { runTenantTransaction } from "../../../repositories/runTenantTransaction
 import { isTenantAddressChangedEvent } from "../../../services/isTenantAddressChangedEvent.ts";
 import { isTenantSuspendedEvent } from "../../../services/isTenantSuspendedEvent.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
-import type { EventConsumer } from "../../../interfaces/EventConsumer.ts";
+import type { IEventConsumer } from "../../../interfaces/IEventConsumer.ts";
 import { lockOpenSessionsOfTenant } from "../repositories/lockOpenSessionsOfTenant.ts";
 import { updateSession } from "../repositories/updateSession.ts";
 import { eventCutoffOf } from "../../../repositories/eventCutoffOf.ts";
@@ -17,7 +17,7 @@ import { eventCutoffOf } from "../../../repositories/eventCutoffOf.ts";
  * a later sign-in stay. The old origin is closed already; this makes the end
  * permanent and visible.
  */
-export const revokeSessionsOfTenant: EventConsumer = async (context, event) => {
+export const revokeSessionsOfTenant: IEventConsumer = async (context, event) => {
   const suspended = isTenantSuspendedEvent(event);
   if (!suspended && !isTenantAddressChangedEvent(event)) return ok(undefined);
   const reason = suspended ? "tenant_suspended" : "tenant_address_changed";

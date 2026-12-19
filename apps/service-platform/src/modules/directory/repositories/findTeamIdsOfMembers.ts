@@ -1,14 +1,14 @@
 import { and, asc, eq, inArray } from "drizzle-orm";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { MemberIdsInput } from "../interfaces/MemberIdsInput.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { IFindTeamIdsOfMembersArgs } from "../interfaces/IFindTeamIdsOfMembersArgs.ts";
 import { directoryTeamMember } from "../tables/directoryTeamMember.ts";
 
 /**
  * The teams each user or service account is a direct member of, by its id.
  */
 export async function findTeamIdsOfMembers(
-  transaction: TenantTransaction,
-  input: MemberIdsInput,
+  transaction: ITenantTransaction,
+  input: IFindTeamIdsOfMembersArgs,
 ): Promise<Map<string, string[]>> {
   const byMember = new Map<string, string[]>();
   if (input.memberIds.length === 0) return byMember;

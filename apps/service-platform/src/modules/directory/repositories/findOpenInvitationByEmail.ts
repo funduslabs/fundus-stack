@@ -1,16 +1,16 @@
 import { and, eq, gt } from "drizzle-orm";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { EmailInput } from "../../../interfaces/EmailInput.ts";
-import type { Invitation } from "../../../interfaces/Invitation.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { IEmail } from "../../../interfaces/IEmail.ts";
+import type { IInvitation } from "../../../interfaces/IInvitation.ts";
 import { directoryInvitation } from "../../../tables/directoryInvitation.ts";
 
 /**
  * Finds a pending invitation of an address that has not expired.
  */
 export async function findOpenInvitationByEmail(
-  transaction: TenantTransaction,
-  input: EmailInput,
-): Promise<Invitation | undefined> {
+  transaction: ITenantTransaction,
+  input: IEmail,
+): Promise<IInvitation | undefined> {
   const [invitation] = await transaction.database
     .select()
     .from(directoryInvitation)

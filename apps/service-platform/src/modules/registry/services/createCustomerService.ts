@@ -1,14 +1,14 @@
 import { createUuidV7, err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
 import { applyQueuedRelationships } from "../../../repositories/applyQueuedRelationships.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
 import { reserveQueuedRelationships } from "../../../repositories/reserveQueuedRelationships.ts";
 import { principalActorOf } from "../../../services/principalActorOf.ts";
-import type { CreateCustomerServiceInput } from "../interfaces/CreateCustomerServiceInput.ts";
-import type { CustomerService } from "../../../interfaces/CustomerService.ts";
+import type { ICreateCustomerServiceInput } from "../interfaces/ICreateCustomerServiceInput.ts";
+import type { ICustomerService } from "../../../interfaces/ICustomerService.ts";
 import { insertCustomerService } from "../repositories/insertCustomerService.ts";
 import { assertCustomerServiceAccount } from "./assertCustomerServiceAccount.ts";
 import { assertCustomerServiceTarget } from "./assertCustomerServiceTarget.ts";
@@ -32,9 +32,9 @@ import { permittedTenantIdOf } from "./permittedTenantIdOf.ts";
  * @returns The service as stored, or why it was refused.
  */
 export async function createCustomerService(
-  context: RequestContext,
-  input: CreateCustomerServiceInput,
-): Promise<IResult<CustomerService, IRequestError>> {
+  context: IRequestContext,
+  input: ICreateCustomerServiceInput,
+): Promise<IResult<ICustomerService, IRequestError>> {
   const tenantId = await permittedTenantIdOf(context, { permission: "platform.manage_services" });
   if (!tenantId.isOk) return tenantId;
   const target = assertCustomerServiceTarget(input);
@@ -55,10 +55,10 @@ export async function createCustomerService(
 
 /** Stores the service, claims its service account and emits the event, in the transaction. */
 async function insertWithAccount(
-  context: RequestContext,
-  transaction: TenantTransaction,
-  input: Omit<CreateCustomerServiceInput, "serviceAccountId"> & { readonly serviceAccountId: string | null },
-): Promise<IResult<CustomerService, IRequestError>> {
+  context: IRequestContext,
+  transaction: ITenantTransaction,
+  input: Omit<ICreateCustomerServiceInput, "serviceAccountId"> & { readonly serviceAccountId: string | null },
+): Promise<IResult<ICustomerService, IRequestError>> {
   const { serviceAccountId } = input;
   if (serviceAccountId !== null) await lockCustomerServiceAccounts(transaction);
   const claimed = await claimCustomerServiceAccount(transaction, serviceAccountId);

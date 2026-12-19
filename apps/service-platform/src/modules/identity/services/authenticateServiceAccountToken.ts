@@ -1,10 +1,10 @@
 import { hashToken } from "../../../services/hashToken.ts";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { findServiceAccountById } from "../../../repositories/findServiceAccountById.ts";
 import { serviceAccountStatusOf } from "../../../services/serviceAccountStatusOf.ts";
-import type { AuthenticateServiceAccountTokenInput } from "../../../interfaces/AuthenticateServiceAccountTokenInput.ts";
-import type { ServiceAccountPrincipal } from "../../../interfaces/ServiceAccountPrincipal.ts";
+import type { IAuthenticateServiceAccountTokenArgs } from "../../../interfaces/IAuthenticateServiceAccountTokenArgs.ts";
+import type { IServiceAccountPrincipal } from "../../../interfaces/IServiceAccountPrincipal.ts";
 import { findActiveServiceAccountToken } from "../repositories/findActiveServiceAccountToken.ts";
 
 /**
@@ -16,9 +16,9 @@ import { findActiveServiceAccountToken } from "../repositories/findActiveService
  * Returns the service account, or `undefined`.
  */
 export function authenticateServiceAccountToken(
-  context: RequestContext,
-  input: AuthenticateServiceAccountTokenInput,
-): Promise<ServiceAccountPrincipal | undefined> {
+  context: IRequestContext,
+  input: IAuthenticateServiceAccountTokenArgs,
+): Promise<IServiceAccountPrincipal | undefined> {
   return withTenantTransaction(context, {
     tenantId: input.tenant.id,
     work: async (transaction) => {

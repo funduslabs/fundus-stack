@@ -1,7 +1,7 @@
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
 import { principalActorOf } from "../../../services/principalActorOf.ts";
-import type { ServiceAccountChangeEventsInput } from "../interfaces/ServiceAccountChangeEventsInput.ts";
+import type { IEmitServiceAccountChangeEventsArgs } from "../interfaces/IEmitServiceAccountChangeEventsArgs.ts";
 
 /**
  * Emits the events of a service account change: `platform.service_account.updated`
@@ -9,8 +9,8 @@ import type { ServiceAccountChangeEventsInput } from "../interfaces/ServiceAccou
  * or `platform.service_account.reactivated` when the status changed.
  */
 export async function emitServiceAccountChangeEvents(
-  context: RequestContext,
-  input: ServiceAccountChangeEventsInput,
+  context: IRequestContext,
+  input: IEmitServiceAccountChangeEventsArgs,
 ): Promise<void> {
   const { transaction, serviceAccount, changes } = input;
   const actor = principalActorOf(context);

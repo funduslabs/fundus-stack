@@ -4,10 +4,10 @@ import { hasResourcePermission } from "../../../services/hasResourcePermission.t
 import { notFoundError } from "../../../errors/notFoundError.ts";
 import { permissionMissingError } from "../../../errors/permissionMissingError.ts";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
-import type { ServiceAccount } from "../../../interfaces/ServiceAccount.ts";
-import type { ServiceAccountIdInput } from "../../../interfaces/ServiceAccountIdInput.ts";
+import type { IServiceAccount } from "../../../interfaces/IServiceAccount.ts";
+import type { IServiceAccountId } from "../../../interfaces/IServiceAccountId.ts";
 import { findServiceAccountById } from "../../../repositories/findServiceAccountById.ts";
 
 /**
@@ -20,9 +20,9 @@ import { findServiceAccountById } from "../../../repositories/findServiceAccount
  * @returns The service account, or why it cannot be read.
  */
 export async function readServiceAccount(
-  context: RequestContext,
-  input: ServiceAccountIdInput,
-): Promise<IResult<ServiceAccount, IRequestError>> {
+  context: IRequestContext,
+  input: IServiceAccountId,
+): Promise<IResult<IServiceAccount, IRequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
   const serviceAccount = await runTenantTransaction(context, {

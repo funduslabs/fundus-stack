@@ -1,6 +1,6 @@
 import { err, type IEventEnvelope, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
-import type { TenantTransaction } from "../interfaces/TenantTransaction.ts";
+import type { ITenantTransaction } from "../interfaces/ITenantTransaction.ts";
 import { outboxTransactionOf } from "../services/outboxTransactionOf.ts";
 import { internalError } from "../services/internalError.ts";
 
@@ -11,7 +11,7 @@ import { internalError } from "../services/internalError.ts";
  * event keeps the product's.
  */
 export async function enqueueEvent(
-  transaction: TenantTransaction,
+  transaction: ITenantTransaction,
   event: IEventEnvelope,
 ): Promise<IResult<void, IRequestError>> {
   const queued = await transaction.outbox.enqueueEvent(outboxTransactionOf(transaction), event);

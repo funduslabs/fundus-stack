@@ -1,11 +1,11 @@
 import { attempt } from "@fundusstack/core";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
 import { sendMail } from "../../../services/sendMail.ts";
-import type { WorkContext } from "../../../interfaces/WorkContext.ts";
+import type { IWorkContext } from "../../../interfaces/IWorkContext.ts";
 import { updateProductDeletion } from "../../../repositories/updateProductDeletion.ts";
 import { updateDeletionRemindedAt } from "../repositories/updateDeletionRemindedAt.ts";
 import { deletionReminderPeriodMs } from "../constants/deletionReminderPeriodMs.ts";
-import type { WaitingDeletions } from "../interfaces/WaitingDeletions.ts";
+import type { IWaitingDeletions } from "../interfaces/IWaitingDeletions.ts";
 import { tryLockDeletionReminders } from "../repositories/tryLockDeletionReminders.ts";
 import { listWaitingDeletions } from "./listWaitingDeletions.ts";
 import { useDatabase } from "../../../clients/useDatabase.ts";
@@ -19,7 +19,7 @@ import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
  * operators sends none. It records the reminder when at least one operator got
  * the mail; else the next round tries again. One replica at a time.
  */
-export async function sendDeletionReminders(context: WorkContext): Promise<void> {
+export async function sendDeletionReminders(context: IWorkContext): Promise<void> {
   if (usePlatformConfig().operators.length === 0) return;
   await useDatabase().transaction(async (database) => {
     if (!(await tryLockDeletionReminders(database))) return;
@@ -31,7 +31,7 @@ export async function sendDeletionReminders(context: WorkContext): Promise<void>
 }
 
 /** Mails the list to every operator; whether at least one mail went out. */
-async function mailOperators(context: WorkContext, waiting: WaitingDeletions): Promise<boolean> {
+async function mailOperators(context: IWorkContext, waiting: IWaitingDeletions): Promise<boolean> {
   const text = [
     "These wait to be deleted for good. Nothing is deleted by itself: an operator starts or cancels each deletion.",
     "",
@@ -50,7 +50,7 @@ async function mailOperators(context: WorkContext, waiting: WaitingDeletions): P
 }
 
 /** Records on every listed tenant and product that operators were reminded now. */
-async function recordReminder(context: WorkContext, waiting: WaitingDeletions): Promise<void> {
+async function recordReminder(context: IWorkContext, waiting: IWaitingDeletions): Promise<void> {
   await updateDeletionRemindedAt(waiting.tenantIds);
   const remindedAt = new Date();
   for (const { tenantId, product } of waiting.products) {

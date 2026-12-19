@@ -1,11 +1,11 @@
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
 import { lockTenant } from "../repositories/lockTenant.ts";
 
 /**
  * Locks the transaction's tenant and tells whether background work may still
  * write its data: not when it is gone or being deleted.
  */
-export async function isTenantChangeable(transaction: TenantTransaction): Promise<boolean> {
+export async function isTenantChangeable(transaction: ITenantTransaction): Promise<boolean> {
   const tenant = await lockTenant(transaction);
   return tenant !== undefined && tenant.status !== "being_deleted";
 }

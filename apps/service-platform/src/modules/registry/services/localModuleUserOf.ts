@@ -1,6 +1,6 @@
 import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 
 /**
  * The id of the user who owns the local modules a request reads or writes:
@@ -11,7 +11,7 @@ import type { RequestContext } from "../../../interfaces/RequestContext.ts";
  * @param context - The request context with its principal.
  * @returns The id of the user, or the `403`.
  */
-export function localModuleUserOf(context: RequestContext): IResult<string, IRequestError> {
+export function localModuleUserOf(context: IRequestContext): IResult<string, IRequestError> {
   const principal = context.principal;
   if (principal?.type !== "user" || principal.tenantId !== context.tenant?.id) {
     return err({ code: "forbidden", detail: "Only a user has local modules." });

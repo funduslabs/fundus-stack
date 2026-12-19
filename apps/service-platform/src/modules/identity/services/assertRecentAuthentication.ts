@@ -1,6 +1,6 @@
 import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 
 /**
@@ -12,7 +12,7 @@ import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
  * @param context - The context of the request.
  * @returns Nothing, or the refusal.
  */
-export function assertRecentAuthentication(context: RequestContext): IResult<void, IRequestError> {
+export function assertRecentAuthentication(context: IRequestContext): IResult<void, IRequestError> {
   const credential = context.principal?.credential;
   const authenticatedAt = credential?.type === "session" ? credential.authenticatedAt.getTime() : 0;
   if (Date.now() - authenticatedAt <= usePlatformConfig().durations.reauthentication) return ok(undefined);

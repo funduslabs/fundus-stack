@@ -1,11 +1,11 @@
 import type { IJsonApiResource } from "@fundusstack/server";
-import type { RequestContext } from "../interfaces/RequestContext.ts";
-import type { Role } from "../interfaces/Role.ts";
+import type { IRequestContext } from "../interfaces/IRequestContext.ts";
+import type { IRole } from "../interfaces/IRole.ts";
 
 /**
  * Turns a role into its `roles` resource.
  */
-export function toRoleResource(_context: RequestContext, role: Role): IJsonApiResource {
+export function toRoleResource(_context: IRequestContext, role: IRole): IJsonApiResource {
   const self = `/api/platform/v1/organization/roles/${role.id}`;
   return {
     type: "roles",

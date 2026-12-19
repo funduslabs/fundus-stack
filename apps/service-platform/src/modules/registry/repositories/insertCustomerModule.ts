@@ -1,6 +1,6 @@
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { CustomerModule } from "../interfaces/CustomerModule.ts";
-import type { NewCustomerModule } from "../interfaces/NewCustomerModule.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { ICustomerModule } from "../interfaces/ICustomerModule.ts";
+import type { INewCustomerModule } from "../interfaces/INewCustomerModule.ts";
 import { registryCustomerModule } from "../tables/registryCustomerModule.ts";
 
 /**
@@ -8,9 +8,9 @@ import { registryCustomerModule } from "../tables/registryCustomerModule.ts";
  * the tenant has a module with this slug.
  */
 export async function insertCustomerModule(
-  transaction: TenantTransaction,
-  input: NewCustomerModule,
-): Promise<CustomerModule | undefined> {
+  transaction: ITenantTransaction,
+  input: INewCustomerModule,
+): Promise<ICustomerModule | undefined> {
   const [customerModule] = await transaction.database
     .insert(registryCustomerModule)
     .values({ tenantId: transaction.tenantId, ...input })

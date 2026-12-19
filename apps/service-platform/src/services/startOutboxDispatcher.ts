@@ -1,9 +1,9 @@
 import { type IResult, ok } from "@fundusstack/core";
 import type { IPollingWorker } from "@fundusstack/events-server";
 import type { IRequestError } from "@fundusstack/server";
-import type { WorkContext } from "../interfaces/WorkContext.ts";
+import type { IWorkContext } from "../interfaces/IWorkContext.ts";
 import { outboxDispatcherOf } from "./outboxDispatcherOf.ts";
-import type { OutboxConsumers } from "../interfaces/OutboxConsumers.ts";
+import type { IOutboxConsumers } from "../interfaces/IOutboxConsumers.ts";
 
 /**
  * Starts this replica's outbox dispatcher: claims and works off batches
@@ -13,8 +13,8 @@ import type { OutboxConsumers } from "../interfaces/OutboxConsumers.ts";
  * The modules' `consumers` handle the events.
  */
 export function startOutboxDispatcher(
-  context: WorkContext,
-  consumers: OutboxConsumers,
+  context: IWorkContext,
+  consumers: IOutboxConsumers,
 ): IResult<IPollingWorker, IRequestError> {
   const dispatcher = outboxDispatcherOf(context, consumers);
   return dispatcher.isOk ? ok(dispatcher.value.start()) : dispatcher;

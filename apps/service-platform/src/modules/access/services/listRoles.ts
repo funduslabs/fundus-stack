@@ -2,10 +2,10 @@ import { type IResult, ok } from "@fundusstack/core";
 import { type IListPage, parseFilters, readListPage, type IRequestError } from "@fundusstack/server";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
-import type { ListRolesInput } from "../interfaces/ListRolesInput.ts";
-import type { Role } from "../../../interfaces/Role.ts";
+import type { IListRolesInput } from "../interfaces/IListRolesInput.ts";
+import type { IRole } from "../../../interfaces/IRole.ts";
 import { roleSortValueOf } from "./roleSortValueOf.ts";
 import { listRoleRows } from "../repositories/listRoleRows.ts";
 import { loadRoles } from "../../../services/loadRoles.ts";
@@ -22,9 +22,9 @@ import { tenantCatalogPermissions } from "../../../services/tenantCatalogPermiss
  * @returns The page of roles, or why it cannot be read.
  */
 export async function listRoles(
-  context: RequestContext,
-  query: ListRolesInput,
-): Promise<IResult<IListPage<Role>, IRequestError>> {
+  context: IRequestContext,
+  query: IListRolesInput,
+): Promise<IResult<IListPage<IRole>, IRequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
   const filters = parseFilters(query);
@@ -32,7 +32,7 @@ export async function listRoles(
   if (!permitted.isOk) return permitted;
   return runTenantTransaction(context, {
     tenantId: tenant.value.id,
-    work: async (transaction): Promise<IResult<IListPage<Role>, IRequestError>> => {
+    work: async (transaction): Promise<IResult<IListPage<IRole>, IRequestError>> => {
       const catalogue = await tenantCatalogPermissions(context, { transaction });
       if (!catalogue.isOk) return catalogue;
       const known = new Set(catalogue.value.map((permission) => permission.id));

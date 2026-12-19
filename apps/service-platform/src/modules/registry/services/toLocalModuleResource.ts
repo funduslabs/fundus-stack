@@ -1,10 +1,10 @@
 import type { IJsonApiResource } from "@fundusstack/server";
-import type { LocalModule } from "../interfaces/LocalModule.ts";
+import type { ILocalModule } from "../interfaces/ILocalModule.ts";
 
 /**
  * Turns a local module into its `local-modules` resource.
  */
-export function toLocalModuleResource(localModule: LocalModule): IJsonApiResource {
+export function toLocalModuleResource(localModule: ILocalModule): IJsonApiResource {
   return {
     type: "local-modules",
     id: localModule.id,

@@ -11,16 +11,16 @@ import { toServiceAccountResource } from "./toServiceAccountResource.ts";
 import { listServiceAccounts } from "./listServiceAccounts.ts";
 import { serviceAccountIncludes } from "./serviceAccountIncludes.ts";
 import { serviceAccountIncludesOf } from "./serviceAccountIncludesOf.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { ListServiceAccountsRequest } from "../interfaces/ListServiceAccountsRequest.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IListServiceAccountsRequest } from "../interfaces/IListServiceAccountsRequest.ts";
 
 /**
  * `GET /organization/service-accounts`: a page of the service accounts the
  * principal may see, with their owners as `include` asks.
  */
 export async function listServiceAccountsHandler(
-  context: RequestContext,
-  input: ListServiceAccountsRequest,
+  context: IRequestContext,
+  input: IListServiceAccountsRequest,
 ): Promise<IResult<IOperationResult, IRequestError>> {
   const include = parseInclude({ value: input.query.include, allowed: serviceAccountIncludes });
   if (!include.isOk) return include;

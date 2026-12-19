@@ -3,7 +3,7 @@ import type { IRequestError } from "@fundusstack/server";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
 import { updateCredential } from "../repositories/updateCredential.ts";
 import { revokeServiceAccountTokens } from "../repositories/revokeServiceAccountTokens.ts";
-import type { EndCredentialsInput } from "../interfaces/EndCredentialsInput.ts";
+import type { IEndServiceAccountCredentialsArgs } from "../interfaces/IEndServiceAccountCredentialsArgs.ts";
 
 /**
  * Revokes the credentials at once with every access token that was issued
@@ -13,7 +13,7 @@ import type { EndCredentialsInput } from "../interfaces/EndCredentialsInput.ts";
  * @returns Nothing, or why a credential could not be revoked.
  */
 export async function endServiceAccountCredentials(
-  input: EndCredentialsInput,
+  input: IEndServiceAccountCredentialsArgs,
 ): Promise<IResult<void, IRequestError>> {
   const { transaction, credentials } = input;
   const at = new Date();

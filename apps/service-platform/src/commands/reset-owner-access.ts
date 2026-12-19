@@ -6,9 +6,9 @@ import { directoryOperations } from "../modules/directory/services/directoryOper
 import { findSetupTenant } from "../modules/tenancy/repositories/findSetupTenant.ts";
 import { findTenantBySlug } from "../modules/tenancy/repositories/findTenantBySlug.ts";
 import { resetOwnerAccessOfTenant } from "../modules/tenancy/services/resetOwnerAccessOfTenant.ts";
-import type { Tenant } from "../interfaces/Tenant.ts";
+import type { ITenant } from "../interfaces/ITenant.ts";
 import { resetUserCredentials } from "../modules/identity/services/resetUserCredentials.ts";
-import type { WorkContext } from "../interfaces/WorkContext.ts";
+import type { IWorkContext } from "../interfaces/IWorkContext.ts";
 
 /** How the command is called. */
 const USAGE = "Usage: reset-owner-access <email> [<tenant slug>]";
@@ -25,7 +25,7 @@ const USAGE = "Usage: reset-owner-access <email> [<tenant slug>]";
  * tenant, an address of a user who is no owner, or a failed mail.
  */
 export default async function resetOwnerAccess(
-  context: WorkContext,
+  context: IWorkContext,
   args: readonly string[],
 ): Promise<IResult<string, IRequestError>> {
   const [address, slug, ...rest] = args;
@@ -67,7 +67,7 @@ export default async function resetOwnerAccess(
 }
 
 /** The tenant with the slug, or the tenant of `platform.setup` without one. */
-async function tenantOf(slug: string | undefined): Promise<IResult<Tenant, IRequestError>> {
+async function tenantOf(slug: string | undefined): Promise<IResult<ITenant, IRequestError>> {
   if (slug === undefined) {
     const tenant = await findSetupTenant();
     if (tenant === undefined)

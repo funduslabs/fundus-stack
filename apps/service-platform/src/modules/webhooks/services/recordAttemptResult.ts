@@ -1,12 +1,12 @@
 import { type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
-import type { WorkContext } from "../../../interfaces/WorkContext.ts";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
+import type { IWorkContext } from "../../../interfaces/IWorkContext.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
-import type { AttemptResultInput } from "../interfaces/AttemptResultInput.ts";
-import type { DeliveryAttemptRecord } from "../interfaces/DeliveryAttemptRecord.ts";
-import type { WebhookSubscription } from "../interfaces/WebhookSubscription.ts";
+import type { IRecordAttemptResultArgs } from "../interfaces/IRecordAttemptResultArgs.ts";
+import type { IDeliveryAttemptRecord } from "../interfaces/IDeliveryAttemptRecord.ts";
+import type { IWebhookSubscription } from "../interfaces/IWebhookSubscription.ts";
 import { countSubscriptionFailure } from "../repositories/countSubscriptionFailure.ts";
 import { lockWebhookSubscription } from "../repositories/lockWebhookSubscription.ts";
 import { recordDeliveryAttempt } from "../repositories/recordDeliveryAttempt.ts";
@@ -33,8 +33,8 @@ const WORKER_ACTOR = { type: "system" } as const;
  * @returns Nothing, or why it could not be recorded.
  */
 export async function recordAttemptResult(
-  context: WorkContext,
-  input: AttemptResultInput,
+  context: IWorkContext,
+  input: IRecordAttemptResultArgs,
 ): Promise<IResult<void, IRequestError>> {
   const { delivery } = input.target;
   const recorded = await runTenantTransaction(context, {
@@ -60,9 +60,9 @@ export async function recordAttemptResult(
  * claim was taken over.
  */
 async function recordAttempt(
-  transaction: TenantTransaction,
-  input: AttemptResultInput,
-): Promise<IResult<DeliveryAttemptRecord["status"] | undefined, IRequestError>> {
+  transaction: ITenantTransaction,
+  input: IRecordAttemptResultArgs,
+): Promise<IResult<IDeliveryAttemptRecord["status"] | undefined, IRequestError>> {
   const { delivery } = input.target;
   const { claimToken, outcome } = input;
   const subscriptionId = input.target.subscription.id;
@@ -91,8 +91,8 @@ async function recordAttempt(
 
 /** Counts a failure against the subscription and disables it at `webhooks.disableAfterFailures` in a row. */
 async function countFailure(
-  transaction: TenantTransaction,
-  subscription: WebhookSubscription,
+  transaction: ITenantTransaction,
+  subscription: IWebhookSubscription,
 ): Promise<IResult<void, IRequestError>> {
   const subscriptionId = subscription.id;
   const failures = await countSubscriptionFailure(transaction, { subscriptionId });

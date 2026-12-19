@@ -1,10 +1,10 @@
 import { type IResult, isUuid, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { findServiceAccountById } from "../../../repositories/findServiceAccountById.ts";
-import type { ServiceAccount } from "../../../interfaces/ServiceAccount.ts";
-import type { ClientAuthenticationFields } from "../interfaces/ClientAuthenticationFields.ts";
+import type { IServiceAccount } from "../../../interfaces/IServiceAccount.ts";
+import type { IClientAuthenticationFields } from "../interfaces/IClientAuthenticationFields.ts";
 import { readClientAuthentication } from "./readClientAuthentication.ts";
 
 /**
@@ -18,9 +18,9 @@ import { readClientAuthentication } from "./readClientAuthentication.ts";
  * @returns The service account or `undefined`, or `invalid_client` for a broken client authentication.
  */
 export async function findServiceAccountClient(
-  context: RequestContext,
-  body: ClientAuthenticationFields,
-): Promise<IResult<ServiceAccount | undefined, IRequestError>> {
+  context: IRequestContext,
+  body: IClientAuthenticationFields,
+): Promise<IResult<IServiceAccount | undefined, IRequestError>> {
   const tenant = context.tenant;
   const presented = readClientAuthentication(context, body);
   if (!presented.isOk) return presented;

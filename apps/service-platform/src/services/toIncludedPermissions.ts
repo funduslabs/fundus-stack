@@ -2,8 +2,8 @@ import { type IResult, ok } from "@fundusstack/core";
 import type { IJsonApiResource, IRequestError } from "@fundusstack/server";
 import { findCatalogPermission } from "./findCatalogPermission.ts";
 import { isCustomerServiceSlug } from "./isCustomerServiceSlug.ts";
-import type { RequestContext } from "../interfaces/RequestContext.ts";
-import type { IncludedPermissionsInput } from "../interfaces/IncludedPermissionsInput.ts";
+import type { IRequestContext } from "../interfaces/IRequestContext.ts";
+import type { IToIncludedPermissionsArgs } from "../interfaces/IToIncludedPermissionsArgs.ts";
 import { tenantCatalogPermissions } from "./tenantCatalogPermissions.ts";
 import { toPermissionResource } from "./toPermissionResource.ts";
 
@@ -13,8 +13,8 @@ import { toPermissionResource } from "./toPermissionResource.ts";
  * read the catalogue from the database.
  */
 export async function toIncludedPermissions(
-  context: RequestContext,
-  input: IncludedPermissionsInput,
+  context: IRequestContext,
+  input: IToIncludedPermissionsArgs,
 ): Promise<IResult<IJsonApiResource[], IRequestError>> {
   const ids = [...new Set(input.permissionIds)];
   const ofCustomers = ids.some((id) => isCustomerServiceSlug(id.slice(0, Math.max(0, id.indexOf(".")))));

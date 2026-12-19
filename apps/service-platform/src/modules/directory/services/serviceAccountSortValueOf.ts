@@ -1,14 +1,14 @@
-import type { ServiceAccount } from "../../../interfaces/ServiceAccount.ts";
-import type { ServiceAccountSortField } from "../interfaces/ServiceAccountSortField.ts";
+import type { IServiceAccount } from "../../../interfaces/IServiceAccount.ts";
+import type { IServiceAccountSortField } from "../interfaces/IServiceAccountSortField.ts";
 
 /**
  * The cursor value of a service account for a sort field.
  */
-export function serviceAccountSortValueOf(serviceAccount: ServiceAccount, field: string): string {
-  const values: Readonly<Record<ServiceAccountSortField, string>> = {
+export function serviceAccountSortValueOf(serviceAccount: IServiceAccount, field: string): string {
+  const values: Readonly<Record<IServiceAccountSortField, string>> = {
     name: serviceAccount.name,
     createdAt: serviceAccount.createdAt.toISOString(),
     id: serviceAccount.id,
   };
-  return values[field as ServiceAccountSortField];
+  return values[field as IServiceAccountSortField];
 }

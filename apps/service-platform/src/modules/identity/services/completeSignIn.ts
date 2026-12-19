@@ -1,9 +1,9 @@
 import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { internalError } from "../../../services/internalError.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { CompleteSignInInput } from "../interfaces/CompleteSignInInput.ts";
-import type { SignInOutcome } from "../interfaces/SignInOutcome.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { ICompleteSignInArgs } from "../interfaces/ICompleteSignInArgs.ts";
+import type { ISignInOutcome } from "../interfaces/ISignInOutcome.ts";
 import { updateSignIn } from "../repositories/updateSignIn.ts";
 import { createSession } from "./createSession.ts";
 
@@ -16,9 +16,9 @@ import { createSession } from "./createSession.ts";
  * @returns The outcome with the session, or why it failed.
  */
 export async function completeSignIn(
-  context: RequestContext,
-  input: CompleteSignInInput,
-): Promise<IResult<SignInOutcome, IRequestError>> {
+  context: IRequestContext,
+  input: ICompleteSignInArgs,
+): Promise<IResult<ISignInOutcome, IRequestError>> {
   const subjectId = input.signIn.subjectId;
   if (subjectId === null) return err(internalError(`Sign-in ${input.signIn.id} has no subject to sign in.`));
   const issuedSession = await createSession(context, {

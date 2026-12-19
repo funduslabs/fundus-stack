@@ -5,12 +5,12 @@ import { hashToken } from "../../../services/hashToken.ts";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
 import { notFoundError } from "../../../errors/notFoundError.ts";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
 import { principalActorOf } from "../../../services/principalActorOf.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
-import type { Invitation } from "../../../interfaces/Invitation.ts";
-import type { InvitationIdInput } from "../interfaces/InvitationIdInput.ts";
+import type { IInvitation } from "../../../interfaces/IInvitation.ts";
+import type { IInvitationId } from "../interfaces/IInvitationId.ts";
 import { lockInvitation } from "../repositories/lockInvitation.ts";
 import { updateInvitationRow } from "../repositories/updateInvitationRow.ts";
 import { invitationNotPendingError } from "./invitationNotPendingError.ts";
@@ -28,9 +28,9 @@ import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
  * @returns The invitation as stored, or why it was not resent.
  */
 export async function resendInvitation(
-  context: RequestContext,
-  input: InvitationIdInput,
-): Promise<IResult<Invitation, IRequestError>> {
+  context: IRequestContext,
+  input: IInvitationId,
+): Promise<IResult<IInvitation, IRequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
   const permitted = await assertTenantPermission(context, { permission: "platform.manage_users" });

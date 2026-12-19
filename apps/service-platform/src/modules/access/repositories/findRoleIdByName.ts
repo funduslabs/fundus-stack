@@ -1,14 +1,14 @@
 import { and, eq } from "drizzle-orm";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { RoleNameInput } from "../interfaces/RoleNameInput.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { IFindRoleIdByNameArgs } from "../interfaces/IFindRoleIdByNameArgs.ts";
 import { accessRole } from "../../../tables/accessRole.ts";
 
 /**
  * The id of the role of the transaction's tenant with this name.
  */
 export async function findRoleIdByName(
-  transaction: TenantTransaction,
-  input: RoleNameInput,
+  transaction: ITenantTransaction,
+  input: IFindRoleIdByNameArgs,
 ): Promise<string | undefined> {
   const [row] = await transaction.database
     .select({ id: accessRole.id })

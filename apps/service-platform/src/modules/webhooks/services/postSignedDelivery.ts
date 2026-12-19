@@ -2,10 +2,10 @@ import { attempt, err, type IResult } from "@fundusstack/core";
 import { postWebhook, signWebhook } from "@fundusstack/events-server";
 import { formatTraceparent } from "@fundusstack/server";
 import { withoutTraceContext } from "../../../services/withoutTraceContext.ts";
-import type { WorkContext } from "../../../interfaces/WorkContext.ts";
-import type { AttemptOutcome } from "../interfaces/AttemptOutcome.ts";
-import type { SignedPostInput } from "../interfaces/SignedPostInput.ts";
-import type { SignedRequest } from "../interfaces/SignedRequest.ts";
+import type { IWorkContext } from "../../../interfaces/IWorkContext.ts";
+import type { IAttemptOutcome } from "../interfaces/IAttemptOutcome.ts";
+import type { IPostSignedDeliveryArgs } from "../interfaces/IPostSignedDeliveryArgs.ts";
+import type { ISignedRequest } from "../interfaces/ISignedRequest.ts";
 import { postThroughWayOut } from "./postThroughWayOut.ts";
 import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 
@@ -25,9 +25,9 @@ import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
  * @returns How the attempt ended; a post that failed or threw is a failed attempt.
  */
 export async function postSignedDelivery(
-  context: WorkContext,
-  input: SignedPostInput,
-): Promise<AttemptOutcome> {
+  context: IWorkContext,
+  input: IPostSignedDeliveryArgs,
+): Promise<IAttemptOutcome> {
   const request = signedRequestOf(context, input);
   const sent = await attempt(() => post(input, request));
   const posted = sent.isOk ? sent.value : err(sent.error);
@@ -45,7 +45,7 @@ export async function postSignedDelivery(
 }
 
 /** The body and the signed headers of a delivery; only a service of the operator gets the trace context. */
-function signedRequestOf(context: WorkContext, input: SignedPostInput): SignedRequest {
+function signedRequestOf(context: IWorkContext, input: IPostSignedDeliveryArgs): ISignedRequest {
   const internal = input.chosenBy === "operator";
   const body = JSON.stringify(internal ? input.event : withoutTraceContext(input.event));
   const timestamp = Math.floor(Date.now() / 1000);
@@ -62,7 +62,10 @@ function signedRequestOf(context: WorkContext, input: SignedPostInput): SignedRe
 }
 
 /** Posts through the way out for a tenant's endpoint, directly for a service of the operator. */
-async function post(input: SignedPostInput, request: SignedRequest): Promise<IResult<number, Error>> {
+async function post(
+  input: IPostSignedDeliveryArgs,
+  request: ISignedRequest,
+): Promise<IResult<number, Error>> {
   if (input.chosenBy === "tenant") {
     const wayOutUrl = usePlatformConfig().wayOut.url;
     return postThroughWayOut({ wayOutUrl, tenantId: input.tenantId, url: input.url, ...request });

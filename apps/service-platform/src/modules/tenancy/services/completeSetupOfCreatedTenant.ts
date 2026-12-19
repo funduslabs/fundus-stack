@@ -1,5 +1,5 @@
 import { err, ok } from "@fundusstack/core";
-import type { EventConsumer } from "../../../interfaces/EventConsumer.ts";
+import type { IEventConsumer } from "../../../interfaces/IEventConsumer.ts";
 import { internalError } from "../../../services/internalError.ts";
 import { markTenantReady } from "./markTenantReady.ts";
 
@@ -18,7 +18,7 @@ import { markTenantReady } from "./markTenantReady.ts";
  * @param event - The event the outbox works off.
  * @returns Nothing, or why the setup is not complete yet.
  */
-export const completeSetupOfCreatedTenant: EventConsumer = async (context, event) => {
+export const completeSetupOfCreatedTenant: IEventConsumer = async (context, event) => {
   if (event.type !== "platform.tenant.created") return ok(undefined);
   const { tenantId } = event;
   const ready = await markTenantReady(context, { tenantId, waitForRelationships: true });

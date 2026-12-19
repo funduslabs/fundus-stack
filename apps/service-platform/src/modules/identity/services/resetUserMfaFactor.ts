@@ -7,13 +7,13 @@ import { notFoundError } from "../../../errors/notFoundError.ts";
 import { permissionNotHeldError } from "../../../errors/permissionNotHeldError.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import { spiceDbFailure } from "../../../services/spiceDbFailure.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
 import { principalActorOf } from "../../../services/principalActorOf.ts";
 import { findUserById } from "../../../repositories/findUserById.ts";
-import type { User } from "../../../interfaces/User.ts";
-import type { UserFactorInput } from "../interfaces/UserFactorInput.ts";
+import type { IUser } from "../../../interfaces/IUser.ts";
+import type { IUserFactor } from "../interfaces/IUserFactor.ts";
 import { deleteMfaFactor } from "../repositories/deleteMfaFactor.ts";
 import { lockMfaFactor } from "../repositories/lockMfaFactor.ts";
 import { revokeOpenSessions } from "./revokeOpenSessions.ts";
@@ -34,9 +34,9 @@ import { useSpiceDb } from "../../../clients/useSpiceDb.ts";
  * @returns The user, or why the app was not reset.
  */
 export async function resetUserMfaFactor(
-  context: RequestContext,
-  input: UserFactorInput,
-): Promise<IResult<User, IRequestError>> {
+  context: IRequestContext,
+  input: IUserFactor,
+): Promise<IResult<IUser, IRequestError>> {
   const permitted = await assertTenantPermission(context, { permission: "platform.manage_users" });
   if (!permitted.isOk) return permitted;
   if (context.principal?.id === input.userId) {
@@ -54,10 +54,10 @@ export async function resetUserMfaFactor(
 
 /** Deletes the app, revokes the user's sessions and returns the user. */
 async function resetInTransaction(
-  context: RequestContext,
-  transaction: TenantTransaction,
-  input: UserFactorInput,
-): Promise<IResult<User, IRequestError>> {
+  context: IRequestContext,
+  transaction: ITenantTransaction,
+  input: IUserFactor,
+): Promise<IResult<IUser, IRequestError>> {
   const factor = await lockMfaFactor(transaction, { subjectId: input.userId, factorId: input.factorId });
   if (factor === undefined) return err(notFoundError("The authenticator app"));
   await deleteMfaFactor(transaction, { factorId: factor.id });
@@ -80,7 +80,7 @@ async function resetInTransaction(
 
 /** Refuses with `403` when the user is an owner and the caller is none: nobody gives themselves an owner's access. */
 async function assertMayResetOwner(
-  context: RequestContext,
+  context: IRequestContext,
   input: { readonly tenantId: string; readonly userId: string },
 ): Promise<IResult<void, IRequestError>> {
   const target = await checkPermission(useSpiceDb(), {

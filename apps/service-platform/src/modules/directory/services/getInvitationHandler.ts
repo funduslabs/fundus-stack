@@ -8,16 +8,16 @@ import {
 } from "@fundusstack/server";
 import { toInvitationResource } from "./toInvitationResource.ts";
 import { readInvitation } from "./readInvitation.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { GetInvitationRequest } from "../interfaces/GetInvitationRequest.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IGetInvitationRequest } from "../interfaces/IGetInvitationRequest.ts";
 
 /**
  * `GET /organization/invitations/{id}`: one invitation. `include` is
  * checked and accepted; included users follow later.
  */
 export async function getInvitationHandler(
-  context: RequestContext,
-  input: GetInvitationRequest,
+  context: IRequestContext,
+  input: IGetInvitationRequest,
 ): Promise<IResult<IOperationResult, IRequestError>> {
   const include = parseInclude({ value: input.query.include, allowed: ["invitedBy", "user"] });
   if (!include.isOk) return include;

@@ -1,6 +1,6 @@
 import { and, eq, sql } from "drizzle-orm";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { DeliveryAttemptRecord } from "../interfaces/DeliveryAttemptRecord.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { IDeliveryAttemptRecord } from "../interfaces/IDeliveryAttemptRecord.ts";
 import { webhooksDelivery } from "../tables/webhooksDelivery.ts";
 
 /**
@@ -10,8 +10,8 @@ import { webhooksDelivery } from "../tables/webhooksDelivery.ts";
  * was recorded.
  */
 export async function recordDeliveryAttempt(
-  transaction: TenantTransaction,
-  input: DeliveryAttemptRecord,
+  transaction: ITenantTransaction,
+  input: IDeliveryAttemptRecord,
 ): Promise<boolean> {
   const now = new Date();
   const rows = await transaction.database

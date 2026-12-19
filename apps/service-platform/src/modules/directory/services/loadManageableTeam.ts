@@ -2,9 +2,9 @@ import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
 import { notFoundError } from "../../../errors/notFoundError.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { Team } from "../interfaces/Team.ts";
-import type { TeamInTransactionInput } from "../interfaces/TeamInTransactionInput.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { ITeam } from "../interfaces/ITeam.ts";
+import type { ILoadManageableTeamArgs } from "../interfaces/ILoadManageableTeamArgs.ts";
 import { lockTeam } from "../repositories/lockTeam.ts";
 
 /**
@@ -16,9 +16,9 @@ import { lockTeam } from "../repositories/lockTeam.ts";
  * @returns The locked team, or why it cannot be changed.
  */
 export async function loadManageableTeam(
-  context: RequestContext,
-  input: TeamInTransactionInput,
-): Promise<IResult<Team, IRequestError>> {
+  context: IRequestContext,
+  input: ILoadManageableTeamArgs,
+): Promise<IResult<ITeam, IRequestError>> {
   const permitted = await assertTenantPermission(context, { permission: "platform.manage_teams" });
   if (!permitted.isOk) return permitted;
   const team = await lockTeam(input.transaction, { teamId: input.teamId });

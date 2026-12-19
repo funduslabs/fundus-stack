@@ -1,13 +1,13 @@
 import type { IJsonApiResource } from "@fundusstack/server";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { SignInResourceInput } from "../interfaces/SignInResourceInput.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IToSignInResourceArgs } from "../interfaces/IToSignInResourceArgs.ts";
 import { effectiveStatusOf } from "./effectiveStatusOf.ts";
 
 /**
  * Turns a sign-in into its `sign-ins` resource. Before the email code is
  * verified it looks the same whether or not the address can sign in.
  */
-export function toSignInResource(_context: RequestContext, input: SignInResourceInput): IJsonApiResource {
+export function toSignInResource(_context: IRequestContext, input: IToSignInResourceArgs): IJsonApiResource {
   const { signIn } = input;
   const resendAvailableAt = signIn.resendsRemaining > 0 ? signIn.resendAvailableAt : null;
   return {

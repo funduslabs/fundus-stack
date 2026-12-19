@@ -2,8 +2,8 @@ import { type IResult, ok } from "@fundusstack/core";
 import type { IOperationResult, IRequestError } from "@fundusstack/server";
 import { toSessionCookie } from "./toSessionCookie.ts";
 import { deleteUserSession } from "./deleteUserSession.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { DeleteUserSessionRequest } from "../interfaces/DeleteUserSessionRequest.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IDeleteUserSessionRequest } from "../interfaces/IDeleteUserSessionRequest.ts";
 
 /**
  * `DELETE /organization/users/{userId}/sessions/{id}`: revokes one
@@ -15,8 +15,8 @@ import type { DeleteUserSessionRequest } from "../interfaces/DeleteUserSessionRe
  * @returns The answer, or why the session was not revoked.
  */
 export async function deleteUserSessionHandler(
-  context: RequestContext,
-  input: DeleteUserSessionRequest,
+  context: IRequestContext,
+  input: IDeleteUserSessionRequest,
 ): Promise<IResult<IOperationResult, IRequestError>> {
   const revoked = await deleteUserSession(context, {
     userId: input.path.userId,

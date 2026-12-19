@@ -2,7 +2,7 @@ import { toHttpError } from "@fundusstack/server";
 import type { Middleware } from "nitro/h3";
 import { readPlatformRequestState } from "./readPlatformRequestState.ts";
 import { readRequestContext } from "./readRequestContext.ts";
-import type { SecurityScheme } from "../interfaces/SecurityScheme.ts";
+import type { ISecurityScheme } from "../interfaces/ISecurityScheme.ts";
 import { tenantOfAddress } from "./tenantOfAddress.ts";
 
 /**
@@ -14,7 +14,7 @@ import { tenantOfAddress } from "./tenantOfAddress.ts";
  * `beingDeleted`, a tenant being deleted is served too.
  */
 export function resolveTenant(options: {
-  readonly security: readonly (readonly SecurityScheme[])[];
+  readonly security: readonly (readonly ISecurityScheme[])[];
   readonly beingDeleted: boolean;
 }): Middleware {
   const { security, beingDeleted } = options;

@@ -2,16 +2,16 @@ import { createUuidV7, err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
 import { applyQueuedRelationships } from "../../../repositories/applyQueuedRelationships.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
 import { enqueueRelationshipWrite } from "../../../repositories/enqueueRelationshipWrite.ts";
 import { reserveQueuedRelationships } from "../../../repositories/reserveQueuedRelationships.ts";
 import { principalActorOf } from "../../../services/principalActorOf.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
-import type { CreateServiceAccountInput } from "../interfaces/CreateServiceAccountInput.ts";
-import type { ServiceAccount } from "../../../interfaces/ServiceAccount.ts";
+import type { ICreateServiceAccountArgs } from "../interfaces/ICreateServiceAccountArgs.ts";
+import type { IServiceAccount } from "../../../interfaces/IServiceAccount.ts";
 import { toNewServiceAccountRelationships } from "./toNewServiceAccountRelationships.ts";
 import { insertServiceAccount } from "../repositories/insertServiceAccount.ts";
 import { expiryOf } from "./expiryOf.ts";
@@ -32,9 +32,9 @@ import { serviceAccountNameTakenError } from "./serviceAccountNameTakenError.ts"
  * @returns The new service account, or why it was not created.
  */
 export async function createServiceAccount(
-  context: RequestContext,
-  input: CreateServiceAccountInput,
-): Promise<IResult<ServiceAccount, IRequestError>> {
+  context: IRequestContext,
+  input: ICreateServiceAccountArgs,
+): Promise<IResult<IServiceAccount, IRequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
   const permitted = await assertTenantPermission(context, { permission: "platform.manage_service_accounts" });
@@ -50,10 +50,10 @@ export async function createServiceAccount(
 
 /** Checks the owner and the expiry, inserts the account, queues its relationships and emits its event. */
 async function storeServiceAccount(
-  context: RequestContext,
-  transaction: TenantTransaction,
-  input: CreateServiceAccountInput,
-): Promise<IResult<ServiceAccount, IRequestError>> {
+  context: IRequestContext,
+  transaction: ITenantTransaction,
+  input: ICreateServiceAccountArgs,
+): Promise<IResult<IServiceAccount, IRequestError>> {
   const { attributes, relationships } = input.document.data;
   const owner = relationships.owner.data;
   if (!(await isActiveOwner(context, { transaction, owner }))) {

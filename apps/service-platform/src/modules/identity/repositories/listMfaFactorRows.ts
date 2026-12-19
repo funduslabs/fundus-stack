@@ -1,8 +1,8 @@
 import { and, asc, desc, eq, sql, type SQL } from "drizzle-orm";
 import { keysetCondition } from "../../../repositories/keysetCondition.ts";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { MfaFactor } from "../interfaces/MfaFactor.ts";
-import type { SubjectListQuery } from "../interfaces/SubjectListQuery.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { IMfaFactor } from "../interfaces/IMfaFactor.ts";
+import type { ISubjectListQuery } from "../interfaces/ISubjectListQuery.ts";
 import { identityMfaFactor } from "../tables/identityMfaFactor.ts";
 
 /** The sort expressions of authenticator apps: creation time in milliseconds, then the id. */
@@ -18,9 +18,9 @@ function mfaFactorColumns(): Readonly<Record<string, SQL>> {
  * order, starting after the cursor (keyset pagination).
  */
 export async function listMfaFactorRows(
-  transaction: TenantTransaction,
-  input: SubjectListQuery,
-): Promise<MfaFactor[]> {
+  transaction: ITenantTransaction,
+  input: ISubjectListQuery,
+): Promise<IMfaFactor[]> {
   const columns = input.sort.map((field) => mfaFactorColumns()[field.field] as SQL);
   const after =
     input.cursor === undefined

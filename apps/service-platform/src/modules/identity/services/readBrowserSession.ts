@@ -1,8 +1,8 @@
 import { type IResult, ok } from "@fundusstack/core";
 import { readCookie, type IRequestError, SESSION_COOKIE_NAMES } from "@fundusstack/server";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { authenticateSession } from "../services/authenticateSession.ts";
-import type { BrowserSession } from "../interfaces/BrowserSession.ts";
+import type { IBrowserSession } from "../interfaces/IBrowserSession.ts";
 
 /**
  * The signed-in user of the browser on the tenant host, from the
@@ -13,8 +13,8 @@ import type { BrowserSession } from "../interfaces/BrowserSession.ts";
  * @returns The session, `undefined` without a valid one, or why it could not be recorded.
  */
 export async function readBrowserSession(
-  context: RequestContext,
-): Promise<IResult<BrowserSession | undefined, IRequestError>> {
+  context: IRequestContext,
+): Promise<IResult<IBrowserSession | undefined, IRequestError>> {
   const token = readCookie(context.request, SESSION_COOKIE_NAMES.user);
   const tenant = context.tenant;
   if (token === undefined || tenant === undefined) return ok(undefined);

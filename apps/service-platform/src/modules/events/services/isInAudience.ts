@@ -2,7 +2,7 @@ import type { IObjectReference } from "@fundusstack/authz";
 import type { IEventAudience } from "@fundusstack/core";
 import { hasResourcePermission } from "../../../services/hasResourcePermission.ts";
 import { subjectOf } from "../../../services/subjectOf.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 
 /**
  * Whether the stream's principal is one entry of an event's audience: any
@@ -11,7 +11,7 @@ import type { RequestContext } from "../../../interfaces/RequestContext.ts";
  * SpiceDB grants the permission on the resource (`<type>:<id>`) for
  * `permission`. A check that fails counts as no, and is logged.
  */
-export async function isInAudience(context: RequestContext, entry: IEventAudience): Promise<boolean> {
+export async function isInAudience(context: IRequestContext, entry: IEventAudience): Promise<boolean> {
   if (entry.kind === "tenant") return true;
   const subject = subjectOf(context);
   if (subject === undefined) return false;

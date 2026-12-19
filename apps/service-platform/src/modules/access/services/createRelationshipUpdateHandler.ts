@@ -1,8 +1,8 @@
 import { createUuidV7, type IResult, ok } from "@fundusstack/core";
 import { createResourceDocument, type IOperationResult, type IRequestError } from "@fundusstack/server";
 import { writeProductRelationships } from "./writeProductRelationships.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { CreateRelationshipUpdateRequest } from "../interfaces/CreateRelationshipUpdateRequest.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { ICreateRelationshipUpdateRequest } from "../interfaces/ICreateRelationshipUpdateRequest.ts";
 
 /**
  * `POST /authz/relationship-updates`: atomic relationship changes of a
@@ -10,8 +10,8 @@ import type { CreateRelationshipUpdateRequest } from "../interfaces/CreateRelati
  * which is not stored; the ZedToken of the write is in the header.
  */
 export async function createRelationshipUpdateHandler(
-  context: RequestContext,
-  input: CreateRelationshipUpdateRequest,
+  context: IRequestContext,
+  input: ICreateRelationshipUpdateRequest,
 ): Promise<IResult<IOperationResult, IRequestError>> {
   const zedToken = await writeProductRelationships(context, { batch: input.body.data.attributes });
   if (!zedToken.isOk) return zedToken;

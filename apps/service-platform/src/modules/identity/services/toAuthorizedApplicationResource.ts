@@ -1,14 +1,14 @@
 import type { IJsonApiResource } from "@fundusstack/server";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { AuthorizedApplication } from "../interfaces/AuthorizedApplication.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IAuthorizedApplication } from "../interfaces/IAuthorizedApplication.ts";
 
 /**
  * Turns a user's authorisation of an application into its
  * `authorized-applications` resource; its id is the application's.
  */
 export function toAuthorizedApplicationResource(
-  _context: RequestContext,
-  authorized: AuthorizedApplication,
+  _context: IRequestContext,
+  authorized: IAuthorizedApplication,
 ): IJsonApiResource {
   const { application, signIn } = authorized;
   return {

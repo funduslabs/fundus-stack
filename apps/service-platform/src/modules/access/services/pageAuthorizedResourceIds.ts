@@ -1,7 +1,7 @@
 import { type IResult, ok } from "@fundusstack/core";
 import type { IListPage, IRequestError } from "@fundusstack/server";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { SubjectResourcesInput } from "../interfaces/SubjectResourcesInput.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IPageAuthorizedResourceIdsArgs } from "../interfaces/IPageAuthorizedResourceIdsArgs.ts";
 import { assertNoSchemaInternal } from "./assertNoSchemaInternal.ts";
 import { consistencyOf } from "./consistencyOf.ts";
 import { lookupSubjectResourceIds } from "./lookupSubjectResourceIds.ts";
@@ -22,8 +22,8 @@ import { pageByIdentifier } from "./pageByIdentifier.ts";
  * @returns The page of ids, or why it could not be read.
  */
 export async function pageAuthorizedResourceIds(
-  context: RequestContext,
-  input: SubjectResourcesInput,
+  context: IRequestContext,
+  input: IPageAuthorizedResourceIdsArgs,
 ): Promise<IResult<IListPage<string>, IRequestError>> {
   const { query, subject } = input;
   const internal = assertNoSchemaInternal([

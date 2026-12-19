@@ -1,11 +1,11 @@
 import { createUuidV7, err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
 import { principalActorOf } from "../../../services/principalActorOf.ts";
-import type { CreateCustomerModuleInput } from "../interfaces/CreateCustomerModuleInput.ts";
-import type { CustomerModule } from "../interfaces/CustomerModule.ts";
+import type { ICreateCustomerModuleInput } from "../interfaces/ICreateCustomerModuleInput.ts";
+import type { ICustomerModule } from "../interfaces/ICustomerModule.ts";
 import { insertCustomerModule } from "../repositories/insertCustomerModule.ts";
 import { assertCustomerModuleUrl } from "./assertCustomerModuleUrl.ts";
 import { customerModuleSlugTakenError } from "./customerModuleSlugTakenError.ts";
@@ -23,9 +23,9 @@ import { permittedTenantIdOf } from "./permittedTenantIdOf.ts";
  * @returns The module as stored, or why it was refused.
  */
 export async function createCustomerModule(
-  context: RequestContext,
-  input: CreateCustomerModuleInput,
-): Promise<IResult<CustomerModule, IRequestError>> {
+  context: IRequestContext,
+  input: ICreateCustomerModuleInput,
+): Promise<IResult<ICustomerModule, IRequestError>> {
   const tenantId = await permittedTenantIdOf(context, { permission: "platform.manage_modules" });
   if (!tenantId.isOk) return tenantId;
   const url = assertCustomerModuleUrl(input.url);

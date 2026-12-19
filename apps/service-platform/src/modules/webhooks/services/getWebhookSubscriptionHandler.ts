@@ -7,8 +7,8 @@ import {
 } from "@fundusstack/server";
 import { toWebhookSubscriptionResource } from "./toWebhookSubscriptionResource.ts";
 import { readWebhookSubscription } from "./readWebhookSubscription.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { GetWebhookSubscriptionRequest } from "../interfaces/GetWebhookSubscriptionRequest.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IGetWebhookSubscriptionRequest } from "../interfaces/IGetWebhookSubscriptionRequest.ts";
 
 /**
  * `GET /webhook-subscriptions/{id}`: one subscription, without its secret.
@@ -18,8 +18,8 @@ import type { GetWebhookSubscriptionRequest } from "../interfaces/GetWebhookSubs
  * @returns The `200`, or why it was refused.
  */
 export async function getWebhookSubscriptionHandler(
-  context: RequestContext,
-  input: GetWebhookSubscriptionRequest,
+  context: IRequestContext,
+  input: IGetWebhookSubscriptionRequest,
 ): Promise<IResult<IOperationResult, IRequestError>> {
   const subscription = await readWebhookSubscription(context, { subscriptionId: input.path.id });
   if (!subscription.isOk) return subscription;

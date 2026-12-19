@@ -1,9 +1,9 @@
 import { err, type IResult, ok } from "@fundusstack/core";
 import { checkDocumentId, type IRequestError } from "@fundusstack/server";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { updateUserPreferences } from "./updateUserPreferences.ts";
-import type { User } from "../../../interfaces/User.ts";
-import type { UpdateMeRequest } from "../interfaces/UpdateMeRequest.ts";
+import type { IUser } from "../../../interfaces/IUser.ts";
+import type { IUpdateMeRequest } from "../interfaces/IUpdateMeRequest.ts";
 import { realmOfPrincipal } from "../../../services/realmOfPrincipal.ts";
 import { runRealmTransaction } from "../../../services/runRealmTransaction.ts";
 import { notMeError } from "./notMeError.ts";
@@ -19,9 +19,9 @@ import { notMeError } from "./notMeError.ts";
  * @returns The user as stored, or why the change is refused.
  */
 export async function updateMe(
-  context: RequestContext,
-  input: UpdateMeRequest,
-): Promise<IResult<User, IRequestError>> {
+  context: IRequestContext,
+  input: IUpdateMeRequest,
+): Promise<IResult<IUser, IRequestError>> {
   const principal = context.principal;
   if (principal?.type !== "user") return err(notMeError());
   const document = checkDocumentId({ documentId: input.body.data.id, resourceId: principal.id });

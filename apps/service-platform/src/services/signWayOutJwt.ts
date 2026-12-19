@@ -1,9 +1,9 @@
 import type { IResult } from "@fundusstack/core";
 import { type IRequestError, WAY_OUT_AUDIENCE } from "@fundusstack/server";
-import type { Tenant } from "../interfaces/Tenant.ts";
+import type { ITenant } from "../interfaces/ITenant.ts";
 import { platformSlug } from "../constants/platformSlug.ts";
 import { tenantIssuerOf } from "./tenantIssuerOf.ts";
-import type { SignedJwt } from "../interfaces/SignedJwt.ts";
+import type { ISignedJwt } from "../interfaces/ISignedJwt.ts";
 import { signServiceJwt } from "./signServiceJwt.ts";
 
 /**
@@ -14,7 +14,7 @@ import { signServiceJwt } from "./signServiceJwt.ts";
  * @param tenant - The tenant, whose issuer signs it.
  * @returns The signed token.
  */
-export async function signWayOutJwt(tenant: Tenant): Promise<IResult<SignedJwt, IRequestError>> {
+export async function signWayOutJwt(tenant: ITenant): Promise<IResult<ISignedJwt, IRequestError>> {
   return signServiceJwt({
     issuer: tenantIssuerOf(tenant),
     audience: WAY_OUT_AUDIENCE,

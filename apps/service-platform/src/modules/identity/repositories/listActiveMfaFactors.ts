@@ -1,16 +1,16 @@
 import { and, asc, eq } from "drizzle-orm";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { MfaFactor } from "../interfaces/MfaFactor.ts";
-import type { SubjectIdInput } from "../interfaces/SubjectIdInput.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { IMfaFactor } from "../interfaces/IMfaFactor.ts";
+import type { ISubjectId } from "../interfaces/ISubjectId.ts";
 import { identityMfaFactor } from "../tables/identityMfaFactor.ts";
 
 /**
  * Lists the active authenticator apps of a user or operator, oldest first.
  */
 export async function listActiveMfaFactors(
-  transaction: TenantTransaction,
-  input: SubjectIdInput,
-): Promise<MfaFactor[]> {
+  transaction: ITenantTransaction,
+  input: ISubjectId,
+): Promise<IMfaFactor[]> {
   return transaction.database
     .select()
     .from(identityMfaFactor)

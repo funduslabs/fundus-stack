@@ -1,6 +1,6 @@
 import type { IJsonApiResource } from "@fundusstack/server";
-import type { PermissionDefinition } from "../interfaces/PermissionDefinition.ts";
-import type { RequestContext } from "../interfaces/RequestContext.ts";
+import type { IPermissionDefinition } from "../interfaces/IPermissionDefinition.ts";
+import type { IRequestContext } from "../interfaces/IRequestContext.ts";
 
 /**
  * Turns a permission of the catalogue into its `permissions` resource.
@@ -8,8 +8,8 @@ import type { RequestContext } from "../interfaces/RequestContext.ts";
  * `isPeopleOnly` tells whether only users may hold it.
  */
 export function toPermissionResource(
-  _context: RequestContext,
-  permission: PermissionDefinition,
+  _context: IRequestContext,
+  permission: IPermissionDefinition,
 ): IJsonApiResource {
   const self = `/api/platform/v1/organization/permissions/${permission.id}`;
   return {

@@ -1,10 +1,10 @@
 import { type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
-import type { WorkContext } from "../../../interfaces/WorkContext.ts";
+import type { IWorkContext } from "../../../interfaces/IWorkContext.ts";
 import { listActiveUserIds } from "../../../repositories/listActiveUserIds.ts";
 import { holdersOfProduct } from "./holdersOfProduct.ts";
-import type { TenantProductInput } from "../../../interfaces/TenantProductInput.ts";
+import type { ITenantProduct } from "../../../interfaces/ITenantProduct.ts";
 
 /**
  * How many active users of a tenant hold `<slug>.use`, as a number: the
@@ -13,8 +13,8 @@ import type { TenantProductInput } from "../../../interfaces/TenantProductInput.
  * product, not who did.
  */
 export async function countActiveUsersOf(
-  context: WorkContext,
-  input: TenantProductInput,
+  context: IWorkContext,
+  input: ITenantProduct,
 ): Promise<IResult<number, IRequestError>> {
   const holders = await holdersOfProduct(input);
   if (!holders.isOk) return holders;

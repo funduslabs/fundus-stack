@@ -1,14 +1,14 @@
 import { and, eq } from "drizzle-orm";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { CodeConsumptionInput } from "../interfaces/CodeConsumptionInput.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { IConsumeAuthorizationCodeArgs } from "../interfaces/IConsumeAuthorizationCodeArgs.ts";
 import { oauthAuthorizationCode } from "../tables/oauthAuthorizationCode.ts";
 
 /**
  * Marks an authorization code as exchanged.
  */
 export async function consumeAuthorizationCode(
-  transaction: TenantTransaction,
-  input: CodeConsumptionInput,
+  transaction: ITenantTransaction,
+  input: IConsumeAuthorizationCodeArgs,
 ): Promise<void> {
   await transaction.database
     .update(oauthAuthorizationCode)

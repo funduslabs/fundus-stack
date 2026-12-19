@@ -1,5 +1,5 @@
 import type { IQueuedRelationshipsOutcome, IApplyQueuedRelationshipsArgs } from "@fundusstack/events-server";
-import type { WorkContext } from "../interfaces/WorkContext.ts";
+import type { IWorkContext } from "../interfaces/IWorkContext.ts";
 import { outboxDispatcherOf } from "../services/outboxDispatcherOf.ts";
 
 /**
@@ -16,7 +16,7 @@ import { outboxDispatcherOf } from "../services/outboxDispatcherOf.ts";
  * tells whether everything was applied.
  */
 export async function applyQueuedRelationships(
-  context: WorkContext,
+  context: IWorkContext,
   input: IApplyQueuedRelationshipsArgs,
 ): Promise<IQueuedRelationshipsOutcome> {
   // Only relationship changes are applied here; the events stay for the dispatcher of the service.

@@ -1,7 +1,7 @@
 import { and, eq, gt, isNull } from "drizzle-orm";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { ActiveAccessToken } from "../interfaces/ActiveAccessToken.ts";
-import type { HashInput } from "../interfaces/HashInput.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { IActiveAccessToken } from "../interfaces/IActiveAccessToken.ts";
+import type { IHash } from "../interfaces/IHash.ts";
 import { oauthApplication } from "../tables/oauthApplication.ts";
 import { oauthGrant } from "../tables/oauthGrant.ts";
 import { oauthToken } from "../tables/oauthToken.ts";
@@ -12,9 +12,9 @@ import { oauthToken } from "../tables/oauthToken.ts";
  * application that is not blocked; with its grant.
  */
 export async function findActiveAccessToken(
-  transaction: TenantTransaction,
-  input: HashInput,
-): Promise<ActiveAccessToken | undefined> {
+  transaction: ITenantTransaction,
+  input: IHash,
+): Promise<IActiveAccessToken | undefined> {
   const [row] = await transaction.database
     .select({ token: oauthToken, grant: oauthGrant })
     .from(oauthToken)

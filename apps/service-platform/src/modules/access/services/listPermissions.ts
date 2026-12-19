@@ -6,11 +6,11 @@ import {
   readListPage,
   type IRequestError,
 } from "@fundusstack/server";
-import type { PermissionDefinition } from "../../../interfaces/PermissionDefinition.ts";
+import type { IPermissionDefinition } from "../../../interfaces/IPermissionDefinition.ts";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { tenantCatalogPermissions } from "../../../services/tenantCatalogPermissions.ts";
-import type { ListPermissionsInput } from "../interfaces/ListPermissionsInput.ts";
+import type { IListPermissionsInput } from "../interfaces/IListPermissionsInput.ts";
 
 /**
  * Lists the catalogue of permissions that can be given, by id: the
@@ -26,9 +26,9 @@ import type { ListPermissionsInput } from "../interfaces/ListPermissionsInput.ts
  * @returns The page of permissions, or why it cannot be read.
  */
 export async function listPermissions(
-  context: RequestContext,
-  query: ListPermissionsInput,
-): Promise<IResult<IListPage<PermissionDefinition>, IRequestError>> {
+  context: IRequestContext,
+  query: IListPermissionsInput,
+): Promise<IResult<IListPage<IPermissionDefinition>, IRequestError>> {
   const filters = parseFilters(query);
   const permitted = await assertTenantPermission(context, { permission: "platform.view_directory" });
   if (!permitted.isOk) return permitted;
@@ -41,7 +41,7 @@ export async function listPermissions(
       (namespaces === undefined || namespaces.includes(permission.namespace)) &&
       (products === undefined || (permission.product !== undefined && products.includes(permission.product))),
   );
-  return readListPage<PermissionDefinition>({
+  return readListPage<IPermissionDefinition>({
     query,
     sortable: [],
     defaultSort: [],

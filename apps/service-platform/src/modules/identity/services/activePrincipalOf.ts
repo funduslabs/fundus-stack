@@ -1,9 +1,9 @@
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
 import { findServiceAccountById } from "../../../repositories/findServiceAccountById.ts";
 import { findUserById } from "../../../repositories/findUserById.ts";
 import { serviceAccountStatusOf } from "../../../services/serviceAccountStatusOf.ts";
-import type { ActivePrincipalInput } from "../interfaces/ActivePrincipalInput.ts";
-import type { Principal } from "../../../interfaces/Principal.ts";
+import type { IActivePrincipalOfArgs } from "../interfaces/IActivePrincipalOfArgs.ts";
+import type { IPrincipal } from "../../../interfaces/IPrincipal.ts";
 
 /**
  * The principal a credential names, while it may still act: an active
@@ -12,9 +12,9 @@ import type { Principal } from "../../../interfaces/Principal.ts";
  * credentials stop working at once.
  */
 export async function activePrincipalOf(
-  transaction: TenantTransaction,
-  input: ActivePrincipalInput,
-): Promise<Principal | undefined> {
+  transaction: ITenantTransaction,
+  input: IActivePrincipalOfArgs,
+): Promise<IPrincipal | undefined> {
   const { credential } = input;
   const tenantId = transaction.tenantId;
   if (input.principalType === "user") {

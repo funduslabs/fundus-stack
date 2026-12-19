@@ -1,11 +1,11 @@
 import { createUuidV7, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
-import type { WorkContext } from "../../../interfaces/WorkContext.ts";
+import type { IWorkContext } from "../../../interfaces/IWorkContext.ts";
 import { isOperatorEvent } from "../../../services/isOperatorEvent.ts";
 import { platformSlug } from "../../../constants/platformSlug.ts";
 import { serviceOfEventType } from "../../../services/serviceOfEventType.ts";
-import type { CreateNotificationsInput } from "../interfaces/CreateNotificationsInput.ts";
+import type { ICreateNotificationsArgs } from "../interfaces/ICreateNotificationsArgs.ts";
 import { isProductEnabled } from "../../../services/isProductEnabled.ts";
 import { fillLink } from "./fillLink.ts";
 import { fillTemplate } from "./fillTemplate.ts";
@@ -21,8 +21,8 @@ import { receiversOf } from "./receiversOf.ts";
  * is the only way a notification is created.
  */
 export async function createNotifications(
-  context: WorkContext,
-  input: CreateNotificationsInput,
+  context: IWorkContext,
+  input: ICreateNotificationsArgs,
 ): Promise<IResult<void, IRequestError>> {
   const { event } = input;
   const product = serviceOfEventType(event.type);

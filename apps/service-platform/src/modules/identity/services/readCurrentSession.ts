@@ -1,7 +1,7 @@
 import type { IResult } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { Session } from "../interfaces/Session.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { ISession } from "../interfaces/ISession.ts";
 import { loadCurrentSession } from "./loadCurrentSession.ts";
 import { realmOfPrincipal } from "../../../services/realmOfPrincipal.ts";
 import { runRealmTransaction } from "../../../services/runRealmTransaction.ts";
@@ -12,7 +12,9 @@ import { runRealmTransaction } from "../../../services/runRealmTransaction.ts";
  * @param context - The context of the request.
  * @returns The session, or why it could not be read.
  */
-export async function readCurrentSession(context: RequestContext): Promise<IResult<Session, IRequestError>> {
+export async function readCurrentSession(
+  context: IRequestContext,
+): Promise<IResult<ISession, IRequestError>> {
   const realm = realmOfPrincipal(context);
   if (!realm.isOk) return realm;
   return runRealmTransaction(context, {

@@ -3,8 +3,8 @@ import { readBearerToken, type IRequestError, toHttpError } from "@fundusstack/s
 import type { H3Event, Middleware } from "nitro/h3";
 import { lookupCustomerServices } from "./lookupCustomerServices.ts";
 import { findTenantByHost } from "../repositories/findTenantByHost.ts";
-import type { Tenant } from "../interfaces/Tenant.ts";
-import type { OperationsContext } from "../interfaces/OperationsContext.ts";
+import type { ITenant } from "../interfaces/ITenant.ts";
+import type { IOperationsContext } from "../interfaces/IOperationsContext.ts";
 import { readOperationsContext } from "./readOperationsContext.ts";
 import { authenticateJwtCaller } from "./authenticateJwtCaller.ts";
 import { isOperatorHost } from "./isOperatorHost.ts";
@@ -22,7 +22,7 @@ const ADMISSION_HEADER = "x-fundus-admission";
  * its user) and the member of the answer that holds it.
  */
 const LOOKUPS: Readonly<
-  Record<string, (context: OperationsContext) => Promise<IResult<object, IRequestError>>>
+  Record<string, (context: IOperationsContext) => Promise<IResult<object, IRequestError>>>
 > = {
   "customer-services": async (context) => {
     const services = await lookupCustomerServices(context);
@@ -44,7 +44,7 @@ const ADDRESS_LOOKUP = "address";
  * services that confirm the deletion, so the platform decides there. A
  * tenant that is still being set up has no address yet.
  */
-const ADDRESS_ACCESS: Readonly<Record<Tenant["status"], "served" | "suspended" | undefined>> = {
+const ADDRESS_ACCESS: Readonly<Record<ITenant["status"], "served" | "suspended" | undefined>> = {
   setting_up: undefined,
   active: "served",
   suspended: "suspended",
@@ -53,7 +53,7 @@ const ADDRESS_ACCESS: Readonly<Record<Tenant["status"], "served" | "suspended" |
 } as const;
 
 /** The lookup of the address: the operator address, a tenant's address or `404`. */
-async function lookupAddress(context: OperationsContext): Promise<IResult<Response, IRequestError>> {
+async function lookupAddress(context: IOperationsContext): Promise<IResult<Response, IRequestError>> {
   const host = context.url.host.toLowerCase();
   if (isOperatorHost(usePlatformConfig(), host)) return ok(Response.json({ address: "operator" }));
   const tenant = await findTenantByHost({ host });
@@ -66,7 +66,7 @@ async function lookupAddress(context: OperationsContext): Promise<IResult<Respon
 
 /** The lookup of the way out: the tenant of the service's JWT, `401` for any other credential. */
 async function lookupWayOutCaller(
-  context: OperationsContext,
+  context: IOperationsContext,
   request: Request,
 ): Promise<IResult<Response, IRequestError>> {
   const token = readBearerToken(request);

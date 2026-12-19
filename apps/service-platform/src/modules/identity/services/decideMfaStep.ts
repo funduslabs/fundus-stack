@@ -1,7 +1,7 @@
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { findUserById } from "../../../repositories/findUserById.ts";
-import type { MfaStep } from "../interfaces/MfaStep.ts";
-import type { MfaStepInput } from "../interfaces/MfaStepInput.ts";
+import type { IMfaStep } from "../interfaces/IMfaStep.ts";
+import type { IDecideMfaStepArgs } from "../interfaces/IDecideMfaStepArgs.ts";
 import { listActiveMfaFactors } from "../repositories/listActiveMfaFactors.ts";
 
 /**
@@ -10,7 +10,7 @@ import { listActiveMfaFactors } from "../repositories/listActiveMfaFactors.ts";
  * for operators, break-glass users and tenants that require MFA; else
  * nothing.
  */
-export async function decideMfaStep(_context: RequestContext, input: MfaStepInput): Promise<MfaStep> {
+export async function decideMfaStep(_context: IRequestContext, input: IDecideMfaStepArgs): Promise<IMfaStep> {
   const factors = await listActiveMfaFactors(input.transaction, { subjectId: input.subjectId });
   if (factors.length > 0) return "mfa_required";
   if (input.realm.kind === "operator") return "mfa_enrollment_required";

@@ -1,5 +1,5 @@
 import type { IRelationshipUpdate } from "@fundusstack/authz";
-import type { RegisteredProduct } from "../../../interfaces/RegisteredProduct.ts";
+import type { IRegisteredProduct } from "../../../interfaces/IRegisteredProduct.ts";
 
 /** The relations of a product and the wildcards they hold: every principal, and every person for people-only permissions. */
 const PRODUCT_SUBJECTS = [
@@ -14,7 +14,7 @@ const PRODUCT_SUBJECTS = [
  * which a tenant reaches while it has the product enabled through
  * `enabled_<namespace>`.
  */
-export function toProductPrincipalUpdates(products: readonly RegisteredProduct[]): IRelationshipUpdate[] {
+export function toProductPrincipalUpdates(products: readonly IRegisteredProduct[]): IRelationshipUpdate[] {
   return products
     .filter((product) => product.manifest !== undefined)
     .flatMap((product) =>

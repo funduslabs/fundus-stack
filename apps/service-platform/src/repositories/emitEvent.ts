@@ -1,6 +1,6 @@
 import type { IEventEnvelope } from "@fundusstack/core";
-import type { TenantTransaction } from "../interfaces/TenantTransaction.ts";
-import type { EmitEventInput } from "../interfaces/EmitEventInput.ts";
+import type { ITenantTransaction } from "../interfaces/ITenantTransaction.ts";
+import type { IEmitEventArgs } from "../interfaces/IEmitEventArgs.ts";
 import { outboxTransactionOf } from "../services/outboxTransactionOf.ts";
 
 /**
@@ -10,8 +10,8 @@ import { outboxTransactionOf } from "../services/outboxTransactionOf.ts";
  * delivery (`platformAudienceOf`). Returns the event.
  */
 export function emitEvent<TType extends `platform.${string}`, TData>(
-  transaction: TenantTransaction,
-  input: EmitEventInput<TType, TData>,
+  transaction: ITenantTransaction,
+  input: IEmitEventArgs<TType, TData>,
 ): Promise<IEventEnvelope<TType, TData>> {
   return transaction.outbox.emitEvent(outboxTransactionOf(transaction), input);
 }

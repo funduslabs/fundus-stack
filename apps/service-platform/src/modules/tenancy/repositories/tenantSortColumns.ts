@@ -1,5 +1,5 @@
 import { sql, type SQL } from "drizzle-orm";
-import type { TenantSortField } from "../interfaces/TenantSortField.ts";
+import type { ITenantSortField } from "../interfaces/ITenantSortField.ts";
 import { tenancyTenant } from "../../../tables/tenancyTenant.ts";
 
 /**
@@ -8,7 +8,7 @@ import { tenancyTenant } from "../../../tables/tenancyTenant.ts";
  *
  * @returns The expressions by field.
  */
-export function tenantSortColumns(): Readonly<Record<TenantSortField, SQL>> {
+export function tenantSortColumns(): Readonly<Record<ITenantSortField, SQL>> {
   return {
     name: sql`${tenancyTenant.name}`,
     createdAt: sql`date_trunc('milliseconds', ${tenancyTenant.createdAt})`,

@@ -1,4 +1,4 @@
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
 import { enqueueRelationshipWrite } from "../../../repositories/enqueueRelationshipWrite.ts";
 import { toServiceGrantRelationship } from "./toServiceGrantRelationship.ts";
 import { useProductRegistry } from "../../../clients/useProductRegistry.ts";
@@ -9,7 +9,7 @@ import { useProductRegistry } from "../../../clients/useProductRegistry.ts";
  * transaction's tenant (`toServiceGrantRelationship`): for a new tenant, and
  * at every start for those that exist.
  */
-export async function queueServiceGrants(transaction: TenantTransaction): Promise<void> {
+export async function queueServiceGrants(transaction: ITenantTransaction): Promise<void> {
   const { tenantId } = transaction;
   const updates = useProductRegistry().products.map((product) => ({
     operation: "touch" as const,

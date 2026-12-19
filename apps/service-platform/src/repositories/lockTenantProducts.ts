@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import type { TenantTransaction } from "../interfaces/TenantTransaction.ts";
+import type { ITenantTransaction } from "../interfaces/ITenantTransaction.ts";
 
 /**
  * Takes the lock that serialises everything that changes which products a
@@ -9,7 +9,7 @@ import type { TenantTransaction } from "../interfaces/TenantTransaction.ts";
  * SpiceDB changes in the outbox, so the queue follows the rows: a disable
  * is never overtaken by a replica that read the row before it.
  */
-export async function lockTenantProducts(transaction: TenantTransaction): Promise<void> {
+export async function lockTenantProducts(transaction: ITenantTransaction): Promise<void> {
   await transaction.database.execute(
     sql`select pg_advisory_xact_lock(hashtextextended(${`registry_enabled_product:${transaction.tenantId}`}, 0))`,
   );

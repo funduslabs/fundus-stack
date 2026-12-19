@@ -1,12 +1,12 @@
 import { err, type IResult, ok } from "@fundusstack/core";
 import { checkDocumentId, checkIfMatch, computeEtag, type IRequestError } from "@fundusstack/server";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
 import { principalActorOf } from "../../../services/principalActorOf.ts";
-import type { ChangeTenantInput } from "../interfaces/ChangeTenantInput.ts";
-import type { Tenant } from "../../../interfaces/Tenant.ts";
+import type { IUpdateTenantArgs } from "../interfaces/IUpdateTenantArgs.ts";
+import type { ITenant } from "../../../interfaces/ITenant.ts";
 import { toTenantResource } from "./toTenantResource.ts";
 import { lockTenant } from "../repositories/lockTenant.ts";
 import { updateTenantRow } from "../repositories/updateTenantRow.ts";
@@ -35,9 +35,9 @@ import { unconfirmedServicesOf } from "./unconfirmedServicesOf.ts";
  * @returns The tenant as operators see it now, or why the change is refused.
  */
 export async function updateTenant(
-  context: RequestContext,
-  input: ChangeTenantInput,
-): Promise<IResult<Tenant, IRequestError>> {
+  context: IRequestContext,
+  input: IUpdateTenantArgs,
+): Promise<IResult<ITenant, IRequestError>> {
   const sameId = checkDocumentId({ documentId: input.document.data.id, resourceId: input.tenantId });
   if (!sameId.isOk) return sameId;
   const allowed = assertOperatorAttributes(input.document.data.attributes);
@@ -50,10 +50,10 @@ export async function updateTenant(
 
 /** In the transaction of the tenant: checks and applies the change, and emits its events. */
 async function changeTenant(
-  context: RequestContext,
-  transaction: TenantTransaction,
-  input: ChangeTenantInput,
-): Promise<IResult<Tenant, IRequestError>> {
+  context: IRequestContext,
+  transaction: ITenantTransaction,
+  input: IUpdateTenantArgs,
+): Promise<IResult<ITenant, IRequestError>> {
   const current = await lockTenant(transaction);
   if (current === undefined) return err({ code: "not_found", detail: "The tenant does not exist." });
   const view = current.status === "being_deleted" ? await viewOfDeleted({ transaction, current }) : current;
@@ -89,8 +89,8 @@ async function changeTenant(
 
 /** A tenant that is being deleted with the services that have not confirmed yet, as its resource shows it. */
 async function viewOfDeleted(input: {
-  readonly transaction: TenantTransaction;
-  readonly current: Tenant;
-}): Promise<Tenant> {
+  readonly transaction: ITenantTransaction;
+  readonly current: ITenant;
+}): Promise<ITenant> {
   return { ...input.current, unconfirmedServices: await unconfirmedServicesOf(input.transaction) };
 }

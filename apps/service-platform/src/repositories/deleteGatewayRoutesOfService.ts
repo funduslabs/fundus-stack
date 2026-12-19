@@ -1,12 +1,12 @@
 import { and, eq } from "drizzle-orm";
-import type { TenantTransaction } from "../interfaces/TenantTransaction.ts";
+import type { ITenantTransaction } from "../interfaces/ITenantTransaction.ts";
 import { registryGatewayRoute } from "../tables/registryGatewayRoute.ts";
 
 /**
  * Deletes every gateway route a service registered in the transaction's tenant.
  */
 export async function deleteGatewayRoutesOfService(
-  transaction: TenantTransaction,
+  transaction: ITenantTransaction,
   input: { readonly service: string },
 ): Promise<void> {
   await transaction.database

@@ -1,16 +1,16 @@
 import { and, eq, or } from "drizzle-orm";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { TeamMember } from "../interfaces/TeamMember.ts";
-import type { TeamMembersRowsInput } from "../interfaces/TeamMembersRowsInput.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { ITeamMember } from "../interfaces/ITeamMember.ts";
+import type { ITeamMembersRows } from "../interfaces/ITeamMembersRows.ts";
 import { directoryTeamMember } from "../tables/directoryTeamMember.ts";
 
 /**
  * Removes members from a team and returns those that were members.
  */
 export async function deleteTeamMembers(
-  transaction: TenantTransaction,
-  input: TeamMembersRowsInput,
-): Promise<TeamMember[]> {
+  transaction: ITenantTransaction,
+  input: ITeamMembersRows,
+): Promise<ITeamMember[]> {
   if (input.members.length === 0) return [];
   return transaction.database
     .delete(directoryTeamMember)

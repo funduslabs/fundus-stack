@@ -2,8 +2,8 @@ import { type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
 import { reserveQueuedRelationships } from "../../../repositories/reserveQueuedRelationships.ts";
-import type { InsertTenantWithOwnerInput } from "../interfaces/InsertTenantWithOwnerInput.ts";
-import type { TenantWithOwner } from "../interfaces/TenantWithOwner.ts";
+import type { IInsertTenantWithOwnerArgs } from "../interfaces/IInsertTenantWithOwnerArgs.ts";
+import type { ITenantWithOwner } from "../interfaces/ITenantWithOwner.ts";
 import { insertTenant } from "../repositories/insertTenant.ts";
 
 /**
@@ -17,8 +17,8 @@ import { insertTenant } from "../repositories/insertTenant.ts";
  * so a busy outbox dispatcher does not leave the new tenant `setting_up`.
  */
 export async function insertTenantWithOwner(
-  input: InsertTenantWithOwnerInput,
-): Promise<IResult<TenantWithOwner | undefined, IRequestError>> {
+  input: IInsertTenantWithOwnerArgs,
+): Promise<IResult<ITenantWithOwner | undefined, IRequestError>> {
   const { transaction, actor } = input;
   const tenant = await insertTenant(transaction, input.tenant);
   if (tenant === undefined) return ok(undefined);

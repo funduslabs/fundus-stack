@@ -4,10 +4,10 @@ import { assertTenantPermission } from "../../../services/assertTenantPermission
 import { notFoundError } from "../../../errors/notFoundError.ts";
 import { findServiceAccountById } from "../../../repositories/findServiceAccountById.ts";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
-import type { ListCredentialsInput } from "../interfaces/ListCredentialsInput.ts";
-import type { ServiceAccountCredential } from "../interfaces/ServiceAccountCredential.ts";
+import type { IListServiceAccountCredentialsArgs } from "../interfaces/IListServiceAccountCredentialsArgs.ts";
+import type { IServiceAccountCredential } from "../interfaces/IServiceAccountCredential.ts";
 import { credentialSortValueOf } from "./credentialSortValueOf.ts";
 import { listOpenCredentialRows } from "../repositories/listOpenCredentialRows.ts";
 
@@ -21,9 +21,9 @@ import { listOpenCredentialRows } from "../repositories/listOpenCredentialRows.t
  * @returns The page, or why it cannot be listed.
  */
 export async function listServiceAccountCredentials(
-  context: RequestContext,
-  input: ListCredentialsInput,
-): Promise<IResult<IListPage<ServiceAccountCredential>, IRequestError>> {
+  context: IRequestContext,
+  input: IListServiceAccountCredentialsArgs,
+): Promise<IResult<IListPage<IServiceAccountCredential>, IRequestError>> {
   const permitted = await assertTenantPermission(context, { permission: "platform.manage_service_accounts" });
   if (!permitted.isOk) return permitted;
   const tenant = requestTenantOf(context);

@@ -1,7 +1,7 @@
 import { and, eq } from "drizzle-orm";
-import type { TenantTransaction } from "../interfaces/TenantTransaction.ts";
-import type { CustomerService } from "../interfaces/CustomerService.ts";
-import type { ServiceAccountIdInput } from "../interfaces/ServiceAccountIdInput.ts";
+import type { ITenantTransaction } from "../interfaces/ITenantTransaction.ts";
+import type { ICustomerService } from "../interfaces/ICustomerService.ts";
+import type { IServiceAccountId } from "../interfaces/IServiceAccountId.ts";
 import { registryCustomerService } from "../tables/registryCustomerService.ts";
 
 /**
@@ -9,9 +9,9 @@ import { registryCustomerService } from "../tables/registryCustomerService.ts";
  * account belongs to; an account belongs to at most one.
  */
 export async function findCustomerServiceOfAccount(
-  transaction: TenantTransaction,
-  input: ServiceAccountIdInput,
-): Promise<CustomerService | undefined> {
+  transaction: ITenantTransaction,
+  input: IServiceAccountId,
+): Promise<ICustomerService | undefined> {
   const [customerService] = await transaction.database
     .select()
     .from(registryCustomerService)

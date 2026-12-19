@@ -3,8 +3,8 @@ import { readCookie, type IOperationResult, type IRequestError } from "@fundusst
 import { interactionCookieName } from "./interactionCookieName.ts";
 import { toSignInResult } from "./toSignInResult.ts";
 import { enrollMfaSignIn } from "./enrollMfaSignIn.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { EnrollMfaSignInRequest } from "../interfaces/EnrollMfaSignInRequest.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IEnrollMfaSignInRequest } from "../interfaces/IEnrollMfaSignInRequest.ts";
 
 /**
  * `POST /auth/sign-ins/{id}/enroll-mfa`: adds an authenticator app; its
@@ -15,8 +15,8 @@ import type { EnrollMfaSignInRequest } from "../interfaces/EnrollMfaSignInReques
  * @returns The answer, or why the step was refused.
  */
 export async function enrollMfaSignInHandler(
-  context: RequestContext,
-  input: EnrollMfaSignInRequest,
+  context: IRequestContext,
+  input: IEnrollMfaSignInRequest,
 ): Promise<IResult<IOperationResult, IRequestError>> {
   const outcome = await enrollMfaSignIn(context, {
     signInId: input.path.id,

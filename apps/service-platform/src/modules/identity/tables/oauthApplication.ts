@@ -1,5 +1,5 @@
 import { jsonb, primaryKey, text, timestamp } from "drizzle-orm/pg-core";
-import type { ClientJwks } from "../../../interfaces/ClientJwks.ts";
+import type { IClientJwks } from "../../../interfaces/IClientJwks.ts";
 import { platformSchema } from "../../../tables/platformSchema.ts";
 import { tenantIsolationPolicy } from "../../../repositories/tenantIsolationPolicy.ts";
 import { uuidColumn } from "../../../tables/uuidColumn.ts";
@@ -37,7 +37,7 @@ export const oauthApplication = platformSchema
       /** SHA-256 of the client secret; null for public clients. */
       clientSecretHash: text("client_secret_hash"),
       /** Public keys of a `private_key_jwt` client that registered them. */
-      jwks: jsonb("jwks").$type<ClientJwks>(),
+      jwks: jsonb("jwks").$type<IClientJwks>(),
       /** Where the keys of a `private_key_jwt` client are fetched from instead. */
       jwksUri: text("jwks_uri"),
       /** `software_id` of the registration. */

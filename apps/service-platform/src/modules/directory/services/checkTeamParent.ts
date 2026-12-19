@@ -1,7 +1,7 @@
 import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { ParentCheckInput } from "../interfaces/ParentCheckInput.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { ICheckTeamParentArgs } from "../interfaces/ICheckTeamParentArgs.ts";
 import { findTeamById } from "../repositories/findTeamById.ts";
 import { listAncestorTeamIds } from "../repositories/listAncestorTeamIds.ts";
 
@@ -16,8 +16,8 @@ const PARENT_POINTER = "/data/relationships/parent/data";
  * @returns Nothing, or why the parent is refused.
  */
 export async function checkTeamParent(
-  _context: RequestContext,
-  input: ParentCheckInput,
+  _context: IRequestContext,
+  input: ICheckTeamParentArgs,
 ): Promise<IResult<void, IRequestError>> {
   if (input.parentId === null) return ok(undefined);
   const parent = await findTeamById(input.transaction, { teamId: input.parentId });
