@@ -56,7 +56,9 @@ type ISave = (changes: Partial<IDevHostSettings>) => void;
 
 /** The props of a field of the settings. */
 interface IFieldProps {
+  /** The test platform whose language, theme or permissions the field changes. */
   readonly test: ITestPlatform;
+  /** Stores a changed setting so it survives a reload of the development host. */
   readonly save: ISave;
 }
 

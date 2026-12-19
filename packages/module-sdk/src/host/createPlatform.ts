@@ -10,8 +10,11 @@ import type {
 } from "../interfaces/Platform.ts";
 import type { Language } from "../languages.ts";
 
+/** What `createPlatform` builds a module's platform object from. */
 export interface CreatePlatformInput {
+  /** The signed-in user; only its contract members are copied. */
   readonly principal: PlatformPrincipal;
+  /** The current tenant; only its contract members are copied. */
   readonly tenant: PlatformTenant;
   /** The module: the slug and name of its registration and its version; `platform` for the host's own pages. */
   readonly module: PlatformModule;
@@ -30,10 +33,13 @@ export interface CreatePlatformInput {
 }
 
 /**
- * The platform object of one module (ADR G-0016 §4): it copies only the
+ * The platform object of one module: it copies only the
  * members of the contract, so nothing else the host knows (an email
  * address, a token) reaches the module. The event bus, the language and the
  * theme are shared by every module of the page, in `createPlatformRuntime`.
+ *
+ * @param input - The user, tenant, module, permissions, toast function and optional language and `fetch`.
+ * @returns A frozen platform object; throws `invalid_config` for a bad module slug or language.
  */
 export function createPlatform(input: CreatePlatformInput): Platform {
   return buildPlatform(input);
