@@ -29,7 +29,7 @@ export function createVaultClient(config: VaultConfig): VaultClient {
 /** Whether Vault refused the request because of the token itself. */
 function isInvalidToken(response: VaultResponse): boolean {
   if (response.status !== 403 || typeof response.body !== "object" || response.body === null) return false;
-  const { errors } = response.body as { errors?: unknown };
+  const errors: unknown = Reflect.get(response.body, "errors");
   return (
     Array.isArray(errors) &&
     errors.some((error) => typeof error === "string" && error.includes("invalid token"))
