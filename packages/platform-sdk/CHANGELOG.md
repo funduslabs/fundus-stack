@@ -1,5 +1,15 @@
 # @fundusstack/platform-sdk
 
+## 0.27.5
+
+### Patch Changes
+
+- cb9bf66: Every resource the SDK reads is parsed with a zod schema of its attributes as the OpenAPI document of the platform
+  describes them, instead of being taken as it comes: an attribute of the wrong type is a malformed answer
+  (`internal`, `502`), and an attribute the document does not name is dropped. The public API is unchanged.
+- Updated dependencies [def734b]
+  - @fundusstack/api-client@0.5.0
+
 ## 0.27.4
 
 ### Patch Changes
