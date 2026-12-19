@@ -325,11 +325,27 @@ The section `gateway` of `fundus.config.yaml` (`FUNDUS_CONFIG`, see `fundus.conf
 
 ## Tests
 
-The Cucumber features of `service-platform` run through the gateway: the test environment starts the platform on a
+The gateway's own features (`features/`, Cucumber) run against the image built from its Dockerfile:
+
+```bash
+pnpm --filter @fundusstack/service-gateway test:features
+FEATURES=features/credentialForwarding.feature pnpm --filter @fundusstack/service-gateway test:features
+```
+
+`scripts/runFeatures.ts` builds the images of `service-gateway` and `app-platform` (or uses the ones named in
+`SERVICE_GATEWAY_IMAGE` and `APP_PLATFORM_IMAGE`), runs Cucumber in one worker and removes the images it built. The
+hooks (`test/support/hooks.ts`) start, once per run and on a network of their own, Valkey, the `app-platform` image
+(the host page), a stub platform and the gateway in front of them, without TLS. The stub platform
+(`test/containers/stubPlatform.mjs`, a server of the test's own in a container) answers the gateway's address lookups
+and token exchanges, serves the platform's OpenAPI document and records what the gateway sends, so the scenarios check
+the forwarded credentials (`credentialForwarding.feature`). The gateway has no OpenAPI document of its own yet, so its
+scenarios carry no `@operation` tags and `features:check` does not cover it.
+
+The Cucumber features of `service-platform` run through the gateway too: the test environment starts the platform on a
 port of its own and the gateway on the public port, and every scenario sends its requests to the gateway
 (`apps/service-platform/features/flows/productProxy.feature` covers product calls, server-sent events, an MCP call over
 Streamable HTTP and timeouts; `tenantHosts.feature` and `suspendedTenant.feature` the addresses; `internalMtls.feature` a gateway and a platform with mutual TLS; `wayOut.feature` the way
-out; `customerServiceProxy.feature` the customer services and the addresses they must not have; `gatewayRouteProxy.feature` the gateway routes).
+out; `customerServiceProxy.feature` the customer services and the addresses they must not have; `gatewayRouteProxy.feature` the gateway routes; `credentialExchange.feature` the exchange against the real platform).
 
 ## Commands
 

@@ -1,41 +1,15 @@
 /**
- * @file `Given` steps for a gateway of the scenario's own in front of a stub
- * platform, which records what the gateway sends, and for the session ID
- * the gateway exchanges.
+ * @file `Given` steps for the session ID the gateway exchanges and the JWT
+ * it gets for it.
  */
-import { After, Given } from "@cucumber/cucumber";
+import { Given } from "@cucumber/cucumber";
 import { SESSION_COOKIE_NAMES } from "@fundusstack/server";
-import { findFreePort } from "@fundusstack/testing";
 import { ok } from "node:assert/strict";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";
 import { createTestClient } from "../../support/createTestClient.ts";
 import { sendHttpsRequest } from "../../support/http/sendHttpsRequest.ts";
 import { requirePrincipal } from "../../support/requirePrincipal.ts";
 import { requireTenant } from "../../support/requireTenant.ts";
-import { startGateway } from "../../support/service/startGateway.ts";
-import { waitForReadiness } from "../../support/service/waitForReadiness.ts";
-import { startStubPlatform } from "../../stubs/startStubPlatform.ts";
-
-Given("a gateway in front of a stub platform", async function (this: PlatformWorld) {
-  const { environment } = this;
-  const platform = await startStubPlatform();
-  this.stubPlatform = platform;
-  const gateway = await startGateway({
-    // Without mutual TLS, like its stub platform.
-    appPlatformUrl: environment.plainHostServer.url,
-    name: `stub-${this.scenarioId}-gateway`,
-    port: await findFreePort(),
-    platformUrl: platform.url,
-    valkeyUrl: environment.valkey.networkUrl ?? environment.valkey.url,
-    trustedNetworks: environment.trustedNetworks,
-    telemetry: { prometheusPort: await findFreePort(), otlpEndpoint: environment.otlpEndpoint },
-    runDirectory: environment.runDirectory,
-    network: environment.network,
-  });
-  this.replicas.push(gateway);
-  await waitForReadiness(gateway.port);
-  this.servicePort = gateway.port;
-});
 
 Given(
   "I remember the session of {string} in {string} as {string}",
@@ -80,7 +54,3 @@ Given(
     });
   },
 );
-
-After(async function (this: PlatformWorld) {
-  await this.stubPlatform?.close();
-});

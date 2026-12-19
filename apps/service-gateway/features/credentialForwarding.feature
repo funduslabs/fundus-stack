@@ -1,11 +1,10 @@
-@replica
 Feature: What the platform receives of a request's credential
   A service behind the gateway receives exactly one credential: on an
   operation of the platform that is not one of its authorisation server, a
   JWT in `Authorization` and no session cookie and no opaque token. The
   operations of the authorisation server (`x-fundus-credential: forwarded`)
   get the request unchanged, a public operation gets no credential, and an
-  operator's session becomes a JWT like a user's. The service here is a
+  operator's session becomes a JWT like a user's. The platform here is a
   stub that records what the gateway sends and serves the platform's OpenAPI
   document.
 

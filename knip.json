@@ -40,7 +40,8 @@
         "src/errorHandler.ts",
         "src/middleware/*.ts",
         "src/routes/**/*.ts",
-        "scripts/*.ts"
+        "scripts/*.ts",
+        "test/steps/**/*.ts"
       ]
     },
     "packages/module-sdk": {
