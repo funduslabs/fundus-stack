@@ -455,7 +455,10 @@ Every client of a scenario (the scenario's own "I", each principal) has its
 own cookies and client address (`X-Forwarded-For`, trusted from the run's
 network and Docker's bridges, whose gateways forward the published ports),
 so the small test rate limits of the gateway apply per client. A step that uses
-up a principal's rate limit uses up both its credential and its client address. The end-to-end scenarios of
+up a principal's rate limit uses up both its credential and its client address at once, in bursts sized by
+the requests the gateway's `RateLimit` header says are left, so a window that ends while it runs is used up
+again; it measures the time left by its own clock and, with less than 4 s, waits for the next window, within a
+time limit of three windows. The end-to-end scenarios of
 the host (`features/flows/moduleHost.feature`) open the build of
 `app-platform` (turbo builds it before the features) in jsdom on the
 tenant origin, with `*.platform.test` resolved to 127.0.0.1 in the test
