@@ -15,9 +15,10 @@ export function uncoveredRoutes(router: AnyRouter, paths: Iterable<string>): str
     const [, , found] = router.getMatchedRoutes(new URL(path, "http://story.invalid").pathname);
     if (found !== undefined) covered.add(found.id);
   }
-  return (Object.values(router.routesById) as AnyRoute[])
+  const routes: AnyRoute[] = Object.values(router.routesById);
+  return routes
     .filter(
       (route) => !route.isRoot && Object.keys(route.children ?? {}).length === 0 && !covered.has(route.id),
     )
-    .map((route) => route.fullPath as string);
+    .map((route): string => route.fullPath);
 }

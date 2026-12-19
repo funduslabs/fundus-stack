@@ -7,6 +7,6 @@ import type { IUnhandledFrame } from "../interfaces/IUnhandledFrame.ts";
  */
 export function isApiFrame({ frame }: IUnhandledFrame): boolean {
   if (frame.protocol !== "http") return false;
-  const { request } = frame.data as { readonly request: Request };
-  return new URL(request.url).pathname.startsWith("/api/");
+  const request: unknown = Reflect.get(Object(frame.data), "request");
+  return request instanceof Request && new URL(request.url).pathname.startsWith("/api/");
 }
