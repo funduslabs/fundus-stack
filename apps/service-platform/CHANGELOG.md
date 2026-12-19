@@ -1,5 +1,13 @@
 # @fundusstack/service-platform
 
+## 0.48.1
+
+### Patch Changes
+
+- 28d3617: Document every parameter and return value of the exported functions and every property of the interfaces of the
+  registry, tenancy, events, notifications, webhooks and trust modules in JSDoc, and drop citations of old decisions
+  from the comments. No change to the code.
+
 ## 0.48.0
 
 ### Minor Changes
