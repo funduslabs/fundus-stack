@@ -11,6 +11,11 @@ import { rowKeyOf } from "./rowKeyOf.ts";
  * key (HKDF of the tenant key version's encryption key and the pseudonym),
  * a fresh nonce, and the row as associated data. Result
  * `v1.<nonce>.<ciphertext and tag>`, base64url.
+ *
+ * @param tenantKey - The tenant key of the row's key version.
+ * @param row - The row the ciphertext is bound to.
+ * @param userId - The user id to encrypt.
+ * @returns The `subject` value to store.
  */
 export function encryptSubject(tenantKey: Uint8Array, row: ISubjectRow, userId: string): string {
   const nonce = randomBytes(NONCE_BYTES);

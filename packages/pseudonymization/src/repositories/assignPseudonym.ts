@@ -12,9 +12,13 @@ import { encryptSubject } from "../services/encryptSubject.ts";
 import { subjectLookups } from "../services/subjectLookups.ts";
 
 /**
- * Assignment (ADR 0013 §1.2): active key versions `FOR SHARE`, the subject
+ * Assignment: active key versions `FOR SHARE`, the subject
  * lock, the erasure journal, an existing row under any active version, or
  * else a new random pseudonym under the current version.
+ *
+ * @param context - The tables, keys and journal of the pseudonymization.
+ * @param input - The tenant transaction, the tenant and the user to assign a pseudonym to.
+ * @returns The subject's pseudonym, or `pseudonym_subject_erased` when the journal lists the subject.
  */
 export async function assignPseudonym(
   context: IPseudonymizerContext,

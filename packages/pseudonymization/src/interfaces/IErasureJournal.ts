@@ -5,7 +5,7 @@ import type { IPruneArgs } from "./IPruneArgs.ts";
 import type { IPseudonymTenant } from "./IPseudonymTenant.ts";
 
 /**
- * The erasure journal (ADR 0013 §5.3): the subjects erased per tenant,
+ * The erasure journal : the subjects erased per tenant,
  * kept outside the backups of the product database for as long as the
  * longest backup retention plus a margin. `createSqlErasureJournal` keeps
  * it in a PostgreSQL database of its own.

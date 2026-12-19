@@ -8,10 +8,14 @@ import type { IPseudonymizerContext } from "../interfaces/IPseudonymizerContext.
 import { rotatableVersionsOf } from "../services/rotatableVersionsOf.ts";
 
 /**
- * Starts a rotation (ADR 0013 §6): generates the key of the new version,
+ * Starts a rotation: generates the key of the new version,
  * makes it current and the old one previous, with the key versions row
  * locked `FOR UPDATE` so it waits for every writer that read the old
  * versions. One rotation at a time (`rotation_running`, 409).
+ *
+ * @param context - The tables and tenant keys of the pseudonymization.
+ * @param input - The tenant transaction, the tenant and the new key version.
+ * @returns The new current and previous versions, `rotation_running`, `tenant_purged` or `bad_request` for a version that is not higher than the current one.
  */
 export async function startKeyRotation(
   context: IPseudonymizerContext,

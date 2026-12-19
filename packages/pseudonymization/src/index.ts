@@ -1,5 +1,5 @@
 /**
- * @file Public API of `@fundusstack/pseudonymization` (ADR 0013): random
+ * @file Public API of `@fundusstack/pseudonymization`: random
  * pseudonyms with an encrypted mapping per tenant, re-identification only
  * with a four-eyes approval, erasure with a journal, key rotation and the
  * tenant purge.

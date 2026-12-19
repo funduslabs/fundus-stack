@@ -7,7 +7,14 @@ import type { ISubjectRow } from "../interfaces/ISubjectRow.ts";
 import { associatedDataOf } from "./associatedDataOf.ts";
 import { rowKeyOf } from "./rowKeyOf.ts";
 
-/** Decrypts a `subject`; a value that does not belong to the row or key throws `pseudonym_decryption_failed`. */
+/**
+ * Decrypts a `subject`; a value that does not belong to the row or key throws `pseudonym_decryption_failed`.
+ *
+ * @param tenantKey - The tenant key of the row's key version.
+ * @param row - The row the `subject` is bound to.
+ * @param subject - The stored `v1.<nonce>.<ciphertext and tag>` value.
+ * @returns The user id, or `pseudonym_decryption_failed`.
+ */
 export function decryptSubject(
   tenantKey: Uint8Array,
   row: ISubjectRow,

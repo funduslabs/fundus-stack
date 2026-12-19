@@ -12,10 +12,14 @@ import { decryptSubject } from "../services/decryptSubject.ts";
 const PAGE_SIZE = 500;
 
 /**
- * Journal replay after a restore (ADR 0013 §5.4), before the product
+ * Journal replay after a restore, before the product
  * serves any request: decrypts each mapping row, computes its `lookup`
  * under every key version the journal names, and deletes the rows that
  * match an entry.
+ *
+ * @param context - The tables, keys and journal of the pseudonymization.
+ * @param input - The tenant transaction and the tenant whose restored rows are checked.
+ * @returns How many restored mapping rows were deleted, or the error of the journal or the key store.
  */
 export async function replayErasureJournal(
   context: IPseudonymizerContext,

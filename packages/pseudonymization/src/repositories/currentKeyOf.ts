@@ -7,6 +7,10 @@ import { storedKeyOf } from "../services/storedKeyOf.ts";
  * The key of the tenant's current version, generated on first use. Only a
  * tenant without any mapping row gets a new key: rows without their key mean
  * it was never imported or got lost, and a new one would not fit them.
+ *
+ * @param context - The tables and tenant keys of the pseudonymization.
+ * @param input - The tenant transaction, the tenant and its current key version.
+ * @returns The key bytes, or the error of the key store or of a missing key.
  */
 export async function currentKeyOf(
   context: IPseudonymizerContext,

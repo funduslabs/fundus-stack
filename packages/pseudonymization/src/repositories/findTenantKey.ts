@@ -5,7 +5,13 @@ import type { IPseudonymKeyStore } from "../interfaces/IPseudonymKeyStore.ts";
 import { namesOf } from "../services/namesOf.ts";
 import { tenantKeyAssociatedData } from "../services/tenantKeyAssociatedData.ts";
 
-/** The decrypted bytes of a stored tenant key, `undefined` when the version is not stored. */
+/**
+ * The decrypted bytes of a stored tenant key, `undefined` when the version is not stored.
+ *
+ * @param store - The table location and the data keys that decrypt the stored key.
+ * @param input - The tenant transaction, the tenant and the key version to read.
+ * @returns The key bytes, `undefined` for a version that is not stored, or the error of the decryption.
+ */
 export async function findTenantKey(
   store: IPseudonymKeyStore,
   input: IPseudonymKey,

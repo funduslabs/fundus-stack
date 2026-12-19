@@ -5,10 +5,12 @@ import { tableNamesOf } from "./tableNamesOf.ts";
 import { tenantIsolationSql } from "./tenantIsolationSql.ts";
 
 /**
- * The SQL that creates the erasure journal `<prefix>_erasure` (ADR 0013
- * §5.3), for a database outside the product database's backups. Entries
+ * The SQL that creates the erasure journal `<prefix>_erasure`, for a database outside the product database's backups. Entries
  * are never updated, so the application role may only insert, read and
  * delete them.
+ *
+ * @param input - The schema, table prefix and application role of the journal.
+ * @returns The migration SQL, or `invalid_config` for a bad name.
  */
 export function erasureJournalMigrationSql(
   input: IPseudonymMigration,

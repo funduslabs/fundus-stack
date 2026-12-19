@@ -7,8 +7,13 @@ import { keyVersionsOf } from "../services/keyVersionsOf.ts";
 
 /**
  * The tenant's active key versions, read `FOR SHARE` so a rotation cannot
- * start until the transaction ends (ADR 0013 §6). A tenant without a row
+ * start until the transaction ends. A tenant without a row
  * gets one with the initial version. A purged tenant is `tenant_purged`.
+ *
+ * @param context - The table names and the initial key version for a tenant without a row.
+ * @param sql - The product's tenant transaction.
+ * @param tenantId - The tenant whose versions are read.
+ * @returns The current and previous key version, or `tenant_purged` while a purge has not finished.
  */
 export async function activeKeyVersions(
   context: IPseudonymizerContext,

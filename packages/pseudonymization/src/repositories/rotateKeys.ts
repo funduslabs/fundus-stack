@@ -16,11 +16,15 @@ import { encryptSubject } from "../services/encryptSubject.ts";
 const DEFAULT_BATCH_SIZE = 100;
 
 /**
- * One step of the rotation job (ADR 0013 §6). With rows left under the
+ * One step of the rotation job. With rows left under the
  * previous version: for each, the subject lock, then `subject` and `lookup`
  * under the current version in one statement; pseudonyms do not change.
  * Without: clears `previous`, in a step that holds no subject lock, so it
  * cannot deadlock with a writer waiting for one.
+ *
+ * @param context - The tables and tenant keys of the pseudonymization.
+ * @param input - The tenant transaction, the tenant and the rows per step.
+ * @returns How many rows were re-encrypted and whether the rotation is done, or the error of the key store.
  */
 export async function rotateKeys(
   context: IPseudonymizerContext,

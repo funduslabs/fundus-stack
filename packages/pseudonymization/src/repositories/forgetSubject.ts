@@ -36,10 +36,14 @@ async function journalSubject(
 }
 
 /**
- * IErasure (ADR 0013 §5.2): under the subject lock, the subject goes into
+ * Erasure: under the subject lock, the subject goes into
  * the erasure journal first and its mapping row is deleted. The journal
  * entry stays even if the product's transaction rolls back afterwards, so
  * the user stays fenced and a retry deletes the row.
+ *
+ * @param context - The tables, keys and journal of the pseudonymization.
+ * @param input - The tenant transaction, the tenant and the user to erase.
+ * @returns Whether a mapping row was deleted, or the error of the journal or the key store.
  */
 export async function forgetSubject(
   context: IPseudonymizerContext,

@@ -7,6 +7,10 @@ import type { IKeyVersions } from "../interfaces/IKeyVersions.ts";
  * The versions of a key versions row that may rotate to `version`: the
  * tenant is not being purged, no rotation is running and the new version is
  * higher than the current one.
+ *
+ * @param row - The tenant's key versions row, `undefined` when it has none.
+ * @param version - The new key version to rotate to.
+ * @returns The versions after the rotation, or `tenant_purged`, `rotation_running` or `bad_request`.
  */
 export function rotatableVersionsOf(
   row: Readonly<Record<string, unknown>> | undefined,

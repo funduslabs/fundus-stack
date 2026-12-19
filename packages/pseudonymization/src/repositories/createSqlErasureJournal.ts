@@ -11,6 +11,9 @@ import { tableNamesOf } from "../services/tableNamesOf.ts";
  * The erasure journal in a PostgreSQL database of its own, outside the
  * product database's backups (`erasureJournalMigrationSql`). Every
  * operation runs in its own tenant transaction of that database.
+ *
+ * @param input - The journal's table location and how to open a tenant transaction in its database.
+ * @returns The erasure journal, or `invalid_config` for a bad schema or prefix.
  */
 export function createSqlErasureJournal(
   input: ICreateSqlErasureJournalArgs,

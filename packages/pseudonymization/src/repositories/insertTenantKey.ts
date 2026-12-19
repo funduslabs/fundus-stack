@@ -8,6 +8,11 @@ import { tenantKeyAssociatedData } from "../services/tenantKeyAssociatedData.ts"
 /**
  * Encrypts a key (base64) with the tenant's data key and stores it, unless
  * the version is stored already: of concurrent writers the first wins.
+ *
+ * @param store - The table location and the data keys that encrypt the key.
+ * @param input - The tenant transaction, the tenant and the key version to store.
+ * @param key - The key bytes, base64 encoded.
+ * @returns Nothing on success, or the error of the encryption or the insert.
  */
 export async function insertTenantKey(
   store: IPseudonymKeyStore,
