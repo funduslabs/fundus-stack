@@ -12,6 +12,10 @@ import { useSpiceDb } from "../clients/useSpiceDb.ts";
  * Whether the request's principal has a permission on one resource,
  * evaluated by SpiceDB. A principal without a subject in the tenant has none.
  * A failed check is `500` `internal`.
+ *
+ * @param context - The request context with the principal and the tenant.
+ * @param input - The resource and the SpiceDB permission on it.
+ * @returns Whether the principal has the permission, or `internal`.
  */
 export async function hasResourcePermission(
   context: IRequestContext,

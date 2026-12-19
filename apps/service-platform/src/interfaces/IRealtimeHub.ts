@@ -2,8 +2,8 @@ import type { IEventEnvelope } from "@fundusstack/core";
 import type { IListenArgs } from "./IListenArgs.ts";
 
 /**
- * Fan-out of realtime events between replicas through Valkey pub/sub
- * (ADR G-0011 §8.7). The channel may lose events.
+ * Fan-out of realtime events between replicas through Valkey pub/sub.
+ * The channel may lose events.
  */
 export interface IRealtimeHub {
   /** Publishes an event to every replica, on the channel of its tenant. */

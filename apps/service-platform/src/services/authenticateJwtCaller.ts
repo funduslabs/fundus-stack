@@ -21,6 +21,10 @@ import { usePlatformConfig } from "../clients/usePlatformConfig.ts";
  * `iss`), never on the internal address, so the operations for operators
  * answer only through the operator address. Anything else is `401`
  * `unauthenticated`; no session cookie or opaque token counts here.
+ *
+ * @param context - The operations context with the request and its host.
+ * @param options - Whether a tenant that is being deleted is accepted.
+ * @returns The tenant (absent for an operator) and the principal, or `unauthenticated`.
  */
 export async function authenticateJwtCaller(
   context: IOperationsContext,

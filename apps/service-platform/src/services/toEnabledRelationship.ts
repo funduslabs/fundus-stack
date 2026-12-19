@@ -6,6 +6,9 @@ import type { ITenantProduct } from "../interfaces/ITenantProduct.ts";
  * The relationship that gives a tenant's principals a product's
  * permissions while the product is enabled for the tenant:
  * `tenant:<t>#enabled_<namespace>@product:<slug>`.
+ *
+ * @param input - The tenant and the product's slug.
+ * @returns The relationship.
  */
 export function toEnabledRelationship(input: ITenantProduct): IRelationship {
   return {

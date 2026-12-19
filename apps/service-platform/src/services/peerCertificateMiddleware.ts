@@ -19,6 +19,10 @@ const HEALTH_PATHS: readonly string[] = [
  * handshake itself lets such a connection in only for that reason.
  * Without `platform.http.tls` the platform serves plain HTTP and every
  * request goes on.
+ *
+ * @param event - The request event, with its path, method and TLS socket.
+ * @param next - Hands every permitted request on to the routes.
+ * @returns What `next` returns, or the `forbidden` answer.
  */
 export const peerCertificateMiddleware: Middleware = async (event, next) => {
   if (usePlatformConfig().http.tls === undefined) return next();

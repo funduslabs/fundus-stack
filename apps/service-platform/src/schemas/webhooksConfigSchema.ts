@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-/** Tenant webhooks (ADR G-0012 §9.4). */
+/** Tenant webhooks. */
 export const webhooksConfigSchema = z
   .object({
     /** Removed: the signing secrets are encrypted with the data keys of `keyManagement`. */

@@ -10,6 +10,10 @@ import { permissionMissingError } from "../errors/permissionMissingError.ts";
  * tenant-wide right: the check of an operation with the permission
  * `<slug>.<name>` (creating a webhook subscription needs
  * `platform.manage_webhooks`), made before its resource is looked up.
+ *
+ * @param context - The request context with the principal and the tenant.
+ * @param input - The permission the operation needs.
+ * @returns Nothing when it is held, else `permission_missing` or the error of the check.
  */
 export async function assertTenantPermission(
   context: IRequestContext,

@@ -7,13 +7,16 @@ const LONGEST_JWT_LIFETIME_MS = 300_000;
 
 /**
  * Decides from the creation times which key signs, which keys the JWKS
- * lists and whether the next key is due (ADR G-0012 §4): a key is
+ * lists and whether the next key is due: a key is
  * published twice `jwksMaxAge` before it signs (the very first key signs
  * at once), signs until the next one takes over, and stays published
  * twice `jwksMaxAge` plus the longest JWT lifetime after that, so every
  * cached JWKS and every issued JWT still verify. The next key is due
  * twice `jwksMaxAge` before the signing key's rotation time. `undefined`
  * while no key is stored.
+ *
+ * @param input - The stored keys, the current time, the rotation interval and `jwksMaxAge`, all in milliseconds.
+ * @returns The key set, or `undefined`.
  */
 export function signingKeySetOf(input: ISigningKeySetOfArgs): ISigningKeySet | undefined {
   const overlap = 2 * input.jwksMaxAgeMs;

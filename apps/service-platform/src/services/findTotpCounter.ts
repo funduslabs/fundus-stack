@@ -10,6 +10,9 @@ const DRIFT_STEPS = 1;
  * Finds the time step counter a TOTP code belongs to, within one step of
  * clock drift. Steps up to `lastUsedCounter` are refused, so a code cannot
  * be used twice. Returns `undefined` when the code does not match.
+ *
+ * @param input - The code, the secret, the time in milliseconds and the last counter used.
+ * @returns The matching counter, or `undefined`.
  */
 export function findTotpCounter(input: IFindTotpCounterArgs): number | undefined {
   const current = Math.floor(input.at / TOTP_STEP_MS);

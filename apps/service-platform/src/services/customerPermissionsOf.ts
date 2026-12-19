@@ -7,6 +7,9 @@ import { listCustomerServiceManifests } from "../repositories/listCustomerServic
  * transaction's tenant declare (`Authorisation.md`, Permissions of
  * customers), `<slug>.<name>` with their English texts. They belong to this
  * tenant alone, and no customer service has `<slug>.use`.
+ *
+ * @param transaction - The transaction of the tenant whose manifests are read.
+ * @returns The definitions of the permissions, without roles.
  */
 export async function customerPermissionsOf(
   transaction: ITenantTransaction,

@@ -23,6 +23,10 @@ const USAGE = "Usage: reset-owner-access <email> [<tenant slug>]";
  * mail. Prints what it did and no secret; running it again does the same
  * again. Fails with the reason when it cannot: a wrong call, no such
  * tenant, an address of a user who is no owner, or a failed mail.
+ *
+ * @param context - The work context the reset runs in.
+ * @param args - The arguments of the command line: the owner's address and an optional tenant slug.
+ * @returns The message to print, or `invalid_request` with the usage or the reason.
  */
 export default async function resetOwnerAccess(
   context: IWorkContext,

@@ -6,6 +6,10 @@ import { directoryUser } from "../tables/directoryUser.ts";
 
 /**
  * Finds a user of the transaction's tenant by mail address.
+ *
+ * @param transaction - The tenant transaction the directory is read in.
+ * @param input - The mail address, compared as stored.
+ * @returns The user, or `undefined` when the tenant has none with that address.
  */
 export async function findUserByEmail(
   transaction: ITenantTransaction,

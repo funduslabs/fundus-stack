@@ -3,7 +3,7 @@ import type { IPermissionDefinition } from "../interfaces/IPermissionDefinition.
 import { PLATFORM_PERMISSIONS } from "../constants/PLATFORM_PERMISSIONS.ts";
 
 /**
- * The whole permission catalogue (ADR G-0012 §6.6): the platform's own
+ * The whole permission catalogue: the platform's own
  * permissions, then for every product whose manifest the registry knows
  * `<slug>.use` and the permissions the manifest declares, with their
  * English texts and whether only people may hold them.

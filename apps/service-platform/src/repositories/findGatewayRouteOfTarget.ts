@@ -6,6 +6,10 @@ import { registryGatewayRoute } from "../tables/registryGatewayRoute.ts";
 
 /**
  * Finds the gateway route of a service to a target in the transaction's tenant.
+ *
+ * @param transaction - The tenant transaction the registry is read in.
+ * @param input - The service and the target the route leads to.
+ * @returns The route, or `undefined` when the service registered none to the target.
  */
 export async function findGatewayRouteOfTarget(
   transaction: ITenantTransaction,

@@ -6,6 +6,10 @@ import { listSubjectAssignmentRows } from "../repositories/listSubjectAssignment
 /**
  * The roles or permissions given directly to a subject; the caller has
  * checked that it may see them.
+ *
+ * @param _context - The request context, unused.
+ * @param input - The transaction, the subject and whether roles or permissions are listed.
+ * @returns The direct assignments of the subject.
  */
 export async function listSubjectAssignments(
   _context: IRequestContext,

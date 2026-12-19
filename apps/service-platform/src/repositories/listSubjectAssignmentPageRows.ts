@@ -14,6 +14,10 @@ function targetKey(): SQL {
  * Reads the direct assignments of one kind of a subject in the order of
  * their target id, the cursor value, starting after the cursor (keyset
  * pagination); all of them without a limit.
+ *
+ * @param transaction - The tenant transaction the assignments are read in.
+ * @param input - The subject, the kind, the sort, and the cursor and limit of the page.
+ * @returns The assignments of the page.
  */
 export async function listSubjectAssignmentPageRows(
   transaction: ITenantTransaction,

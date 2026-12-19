@@ -5,6 +5,8 @@ import { useRealtimeHub } from "../clients/useRealtimeHub.ts";
 
 /**
  * Readiness of Valkey: it answers a `PING` within the readiness timeout.
+ *
+ * @returns The readiness check `valkey:connection`.
  */
 export function createValkeyReadinessCheck(): IReadinessCheck {
   return {

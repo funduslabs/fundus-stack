@@ -9,6 +9,9 @@ import { createMtlsFetch, loadTlsIdentity, type IMtlsFetch, type ITlsFiles } fro
  * and refuses every `http:` address; without it, the global `fetch`. Fails
  * at start when the TLS files cannot be read: there is no fallback to plain
  * HTTP.
+ *
+ * @param input - The TLS files of `platform.http.tls`, if any, and the logger of reload failures.
+ * @returns The `fetch` with its `close`, or `invalid_config` when the TLS files cannot be read.
  */
 export function createInternalFetch(input: {
   readonly tls: ITlsFiles | undefined;

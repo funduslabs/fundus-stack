@@ -9,6 +9,10 @@ import { ownerRoleIdOf } from "./ownerRoleIdOf.ts";
 /**
  * Every direct assignment of the built-in `owner` role, as the transaction
  * sees it, so a change can check that the organization keeps an owner.
+ *
+ * @param context - The request context with the tenant.
+ * @param input - The transaction of the change.
+ * @returns The assignments of `owner`, or the error of finding the role.
  */
 export async function listOwnerAssignments(
   context: IRequestContext,

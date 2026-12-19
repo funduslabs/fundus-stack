@@ -5,7 +5,7 @@ import type { IPublicSigningJwk } from "../interfaces/IPublicSigningJwk.ts";
 
 /**
  * The keys that sign product JWTs and product credentials, shared by every
- * tenant and replica (ADR G-0012 §4). Like `tenancy_tenant` it has no
+ * tenant and replica. Like `tenancy_tenant` it has no
  * `tenant_id` and no row-level security: a key belongs to the
  * installation. The newest key is created ahead of its use; when it signs
  * and when an older key leaves the JWKS follows from the creation times.

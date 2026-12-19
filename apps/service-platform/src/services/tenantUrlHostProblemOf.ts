@@ -8,6 +8,9 @@ import { createAddressGuard } from "@fundusstack/server";
  * literal that no installation reaches is refused here: loopback,
  * link-local and metadata addresses. A host name is checked by the gateway
  * when it connects (DNS rebinding).
+ *
+ * @param url - The URL the tenant entered.
+ * @returns The reason the host is refused, or `undefined`.
  */
 export function tenantUrlHostProblemOf(url: URL): string | undefined {
   const host = url.hostname.replace(/^\[(.*)\]$/u, "$1");

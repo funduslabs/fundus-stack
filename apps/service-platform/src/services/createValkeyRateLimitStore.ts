@@ -9,6 +9,9 @@ const KEY_PREFIX = "fundus:rate-limits:";
  * Creates a `RateLimitStore` that counts in fixed windows in Valkey, so
  * every replica counts against the same limit. The first request of a
  * window sets its expiry; the key disappears when the window ends.
+ *
+ * @param valkey - The Valkey connection the counters live in.
+ * @returns The store for the rate limiter.
  */
 export function createValkeyRateLimitStore(valkey: Valkey): IRateLimitStore {
   return {

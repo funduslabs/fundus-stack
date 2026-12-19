@@ -5,7 +5,7 @@ import { uuidColumn } from "./uuidColumn.ts";
 
 /**
  * Direct assignments of roles and permissions to users, teams and service
- * accounts (ADR G-0012 §6.6). SpiceDB holds the same assignments as
+ * accounts. SpiceDB holds the same assignments as
  * relationships; this table holds what the API lists (`assignedAt`,
  * `shouldIncludeSubteams`).
  */

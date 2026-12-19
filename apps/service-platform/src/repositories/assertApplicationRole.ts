@@ -5,9 +5,11 @@ import { platformSchema } from "../tables/platformSchema.ts";
 import { useDatabase } from "../clients/useDatabase.ts";
 
 /**
- * Refuses an application role that row-level security would not hold
- * (ADR G-0011 §7.4.3): a superuser, a role with `BYPASSRLS`, or the owner of
- * a table of the `platform` schema.
+ * Refuses an application role that row-level security would not hold: a
+ * superuser, a role with `BYPASSRLS`, or the owner of a table of the
+ * `platform` schema.
+ *
+ * @returns Nothing when the role is held by row-level security, or `invalid_config` with the reason.
  */
 export async function assertApplicationRole(): Promise<IResult<void, IRequestError>> {
   const [role] = await useDatabase().execute<{

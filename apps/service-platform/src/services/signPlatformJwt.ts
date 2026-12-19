@@ -15,6 +15,9 @@ import { internalError } from "./internalError.ts";
 /**
  * Signs a JWT with the current signing key (RS256, `kid` in the header)
  * and sets `jti`, `iat` and `exp`.
+ *
+ * @param input - The claims and the lifetime of the JWT.
+ * @returns The signed JWT, or the error of loading the signing key.
  */
 export async function signPlatformJwt(
   input: ISignPlatformJwtArgs,

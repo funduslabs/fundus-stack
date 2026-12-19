@@ -11,6 +11,10 @@ import type { IOutboxConsumers } from "../interfaces/IOutboxConsumers.ts";
  * `durations.outboxRetention`, then waits `durations.outboxPoll`. Every
  * replica runs one; claiming keeps them from working on the same message.
  * The modules' `consumers` handle the events.
+ *
+ * @param context - The work context with the database, SpiceDB and the logger.
+ * @param consumers - The event consumers of the modules, by event type.
+ * @returns The running worker, or the error of creating the dispatcher.
  */
 export function startOutboxDispatcher(
   context: IWorkContext,

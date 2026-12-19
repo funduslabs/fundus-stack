@@ -34,7 +34,10 @@ function idempotencyMiddleware(settings: Omit<IRunIdempotentRequestArgs, "scopeO
  * for `durations.idempotencyKey`. Comes after `operationMiddleware` and
  * before `operationResponses`, so the written response is stored. With
  * `replay: "conflict"`, for answers with a session cookie or a secret shown
- * once (ADR 0014 §6.3), no response is stored and a retry is `409`.
+ * once, no response is stored and a retry is `409`.
+ *
+ * @param options - Whether a retry gets the stored response (default) or `409`.
+ * @returns The route middleware.
  */
 export function idempotency(options: { readonly replay?: "response" | "conflict" } = {}): Middleware {
   return idempotencyMiddleware(

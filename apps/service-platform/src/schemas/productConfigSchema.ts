@@ -9,8 +9,8 @@ import { isPlatformEventNamespace } from "../services/isPlatformEventNamespace.t
 const SLUG_PATTERN = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/u;
 
 /**
- * zod schema of one product in `platform.products` of `fundus.config.yaml`
- * (ADR G-0011 §3.4): its slug, the origin the proxy
+ * zod schema of one product in `platform.products` of `fundus.config.yaml`:
+ * its slug, the origin the proxy
  * forwards to and its manifest is read from, the secret or public keys of
  * its service account (policy § 9.7 (4)), the
  * proxy's rate limits for it.

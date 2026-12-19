@@ -11,6 +11,10 @@ import { readExistingUser } from "./readExistingUser.ts";
  * The check of an operation with the permission `user#<name>`: the user of
  * the path, as `readExistingUser` finds it (`404`), and the permission of the
  * principal on it (`403`).
+ *
+ * @param context - The request context with the principal and the tenant.
+ * @param input - The id of the user and the permission on it.
+ * @returns The user, or `not_found`, `permission_missing` or the error of SpiceDB.
  */
 export async function readPermittedUser(
   context: IRequestContext,

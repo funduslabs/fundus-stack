@@ -15,6 +15,10 @@ import { authenticateCredential } from "./authenticateCredential.ts";
  * product JWT) on a tenant host, and the operator session cookie on the
  * operator address. An operation that takes only OAuth access tokens (UserInfo)
  * answers `401` `invalid_token` with `WWW-Authenticate: Bearer` (RFC 6750).
+ *
+ * @param context - The operations context with the request and its host.
+ * @param security - The operation's alternatives of scheme names; empty for a public operation.
+ * @returns The principal or `undefined`, or `unauthenticated` or `invalid_token`.
  */
 export async function authenticateRequest(
   context: IOperationsContext,

@@ -11,6 +11,10 @@ import { findUserById } from "../repositories/findUserById.ts";
 /**
  * Reads one user of the organization, loaded with the tenant filter. An
  * unknown user, one of another organization and a deleted one are `404`.
+ *
+ * @param context - The request context with the tenant.
+ * @param input - The id of the user.
+ * @returns The user, or `not_found`.
  */
 export async function readExistingUser(
   context: IRequestContext,

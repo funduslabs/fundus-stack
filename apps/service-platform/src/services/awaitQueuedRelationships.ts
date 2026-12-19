@@ -10,6 +10,10 @@ import { withTenantTransaction } from "../repositories/withTenantTransaction.ts"
  * long queue of the same tenant one change after the other keeps waiting as
  * long as the queue gets shorter. `false` once a wait ends without progress:
  * SpiceDB fails, or a change waits in backoff.
+ *
+ * @param context - The work context with the database and SpiceDB.
+ * @param tenantId - The tenant whose queued changes are awaited.
+ * @returns `true` once the queue is applied, `false` when a wait ends without progress.
  */
 export async function awaitQueuedRelationships(context: IWorkContext, tenantId: string): Promise<boolean> {
   let open = Number.POSITIVE_INFINITY;

@@ -6,7 +6,10 @@ import { useRateLimitStore } from "../clients/useRateLimitStore.ts";
 /**
  * Counts one request against a limit and fails with `429` `rate_limited` with
  * `Retry-After`, `RateLimit` and `RateLimit-Policy` once the window is used
- * up (ADR G-0012 §10).
+ * up.
+ *
+ * @param input - The policy name, the counter's key, the limit and the window in milliseconds.
+ * @returns Nothing within the limit, else `rate_limited` or the error of the store.
  */
 export async function enforceRateLimit(input: IEnforceRateLimitArgs): Promise<IResult<void, IRequestError>> {
   const now = Date.now();

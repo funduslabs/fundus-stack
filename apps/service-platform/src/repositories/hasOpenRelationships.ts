@@ -7,6 +7,9 @@ import { outboxMessage } from "../tables/outboxMessage.ts";
  * relationship changes that are not worked off. Only looks: unlike
  * `applyQueuedRelationships` it never waits and never writes, so an outbox
  * consumer can call it without waiting for messages of its own batch.
+ *
+ * @param transaction - The tenant transaction whose outbox is looked at.
+ * @returns `true` when at least one relationship change is pending.
  */
 export async function hasOpenRelationships(transaction: ITenantTransaction): Promise<boolean> {
   const rows = await transaction.database

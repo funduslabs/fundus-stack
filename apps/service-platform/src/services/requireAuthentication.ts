@@ -16,6 +16,9 @@ import type { ISecurityScheme } from "../interfaces/ISecurityScheme.ts";
  * that takes only a platform JWT gets its tenant from the JWT
  * (`authenticateJwtCaller`); every other one looks its credentials up in the
  * tenant of the host.
+ *
+ * @param security - The operation's alternatives of scheme names; empty for a public operation.
+ * @returns The route middleware.
  */
 export function requireAuthentication(security: readonly (readonly ISecurityScheme[])[]): Middleware {
   return async (event, next) => {

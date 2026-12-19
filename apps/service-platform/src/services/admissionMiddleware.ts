@@ -60,6 +60,10 @@ const ROUTE_PATH = /^\/api\/[a-z][a-z0-9-]*\/v1\/proxy\/([^/]*)(\/.*)?$/u;
  *
  * Only `service-gateway` may reach this service. The header is no secret:
  * whoever sends it gets what the call would have been allowed anyway.
+ *
+ * @param event - The request event, with the admission header and the product path.
+ * @param next - Hands every request that is no admission on to the routes.
+ * @returns The admission answer, the error answer, or what `next` returns.
  */
 export const admissionMiddleware: Middleware = async (event, next) => {
   if (event.req.headers.get(ADMISSION_HEADER) !== "1") return next();

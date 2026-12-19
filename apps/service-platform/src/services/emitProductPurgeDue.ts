@@ -8,6 +8,9 @@ import { updateProductDeletion } from "../repositories/updateProductDeletion.ts"
  * tenant, which tells the product to delete the tenant's data and to confirm
  * it, and records when: the first call starts the final deletion, a later one
  * repeats the event.
+ *
+ * @param transaction - The transaction of the tenant whose data the product deletes.
+ * @param input - The product and the actor the event names.
  */
 export async function emitProductPurgeDue(
   transaction: ITenantTransaction,

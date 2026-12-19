@@ -89,17 +89,17 @@ const platformSettingsSchema = z.object({
    * `http.tls`.
    */
   wayOut: z.object({ url: z.url() }),
-  /** Traces and metrics (ADR G-0011 §10): OTLP export and the Prometheus endpoint, each off until configured. */
+  /** Traces and metrics: OTLP export and the Prometheus endpoint, each off until configured. */
   telemetry: telemetryConfigSchema,
-  /** The operators of the installation: email addresses that sign in on the operator address (ADR G-0012 §1.5). */
+  /** The operators of the installation: email addresses that sign in on the operator address. */
   operators: operatorsConfigSchema,
   /** Outgoing mail: sign-in codes and invitations. */
   mail: mailConfigSchema,
   /** Authenticator apps (TOTP). */
   mfa: mfaConfigSchema,
-  /** Valkey: realtime fan-out between replicas (pub/sub, ADR G-0011 §8.7). */
+  /** Valkey: realtime fan-out between replicas (pub/sub). */
   valkey: valkeyConfigSchema,
-  /** Tenant webhooks (ADR G-0012 §9.4). */
+  /** Tenant webhooks. */
   webhooks: webhooksConfigSchema,
   /**
    * The services of the installation that react to events of others
@@ -114,7 +114,7 @@ const platformSettingsSchema = z.object({
    */
   setup: setupConfigSchema.optional(),
   /**
-   * The products of the installation (ADR G-0011 §3.4): where each is
+   * The products of the installation: where each is
    * reached and its credential secret. Every product listed is installed;
    * which tenants have it enabled is data (`Product enablement`).
    */

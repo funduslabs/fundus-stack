@@ -10,6 +10,10 @@ import { findRolePermissionIds } from "../repositories/findRolePermissionIds.ts"
 /**
  * Completes stored roles with their permissions, in the same order; the
  * built-in `owner` with the whole catalogue of the tenant.
+ *
+ * @param context - The request context with the tenant.
+ * @param input - The transaction and the stored rows of the roles.
+ * @returns The roles, or the error of reading the catalogue.
  */
 export async function loadRoles(
   context: IRequestContext,

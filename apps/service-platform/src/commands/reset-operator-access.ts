@@ -15,6 +15,10 @@ const USAGE = "Usage: reset-operator-access <email>";
  * app. Prints what it did and no secret; running it again does the same
  * again. Fails with the reason for a wrong call or an address that is no
  * configured operator.
+ *
+ * @param context - The work context the reset runs in.
+ * @param args - The arguments of the command line: the operator's address.
+ * @returns The message to print, or `invalid_request` with the usage or the reason.
  */
 export default async function resetOperatorAccess(
   context: IWorkContext,

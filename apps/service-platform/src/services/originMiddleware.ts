@@ -12,6 +12,10 @@ const SAFE_METHODS: readonly string[] = ["GET", "HEAD", "OPTIONS"] as const;
  * on. It covers platform operations, product calls and the operator address.
  * `service-gateway` checks the same first, because it replaces the cookie of
  * most requests before they reach the platform.
+ *
+ * @param event - The request event, with its method, cookies and `Origin`.
+ * @param next - Hands every request that passes on to the routes.
+ * @returns What `next` returns, or the `forbidden` answer.
  */
 export const originMiddleware: Middleware = async (event, next) => {
   const request = event.req;

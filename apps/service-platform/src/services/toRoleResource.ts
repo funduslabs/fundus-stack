@@ -4,6 +4,10 @@ import type { IRole } from "../interfaces/IRole.ts";
 
 /**
  * Turns a role into its `roles` resource.
+ *
+ * @param _context - The request context, unused.
+ * @param role - The role with its permissions.
+ * @returns The JSON:API resource.
  */
 export function toRoleResource(_context: IRequestContext, role: IRole): IJsonApiResource {
   const self = `/api/platform/v1/organization/roles/${role.id}`;

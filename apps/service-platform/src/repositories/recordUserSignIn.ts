@@ -5,6 +5,9 @@ import { directoryUser } from "../tables/directoryUser.ts";
 
 /**
  * Sets `lastSignInAt` of a user.
+ *
+ * @param transaction - The tenant transaction the user is updated in.
+ * @param input - The user and the time of the sign-in.
  */
 export async function recordUserSignIn(
   transaction: ITenantTransaction,

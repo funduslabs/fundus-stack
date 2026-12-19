@@ -4,6 +4,8 @@ import { usePlatformConfig } from "../clients/usePlatformConfig.ts";
 
 /**
  * Sends one plain-text mail from `platform.mail.from`.
+ *
+ * @param input - The recipient, the subject and the text of the mail.
  */
 export async function sendMail(input: ISendMailArgs): Promise<void> {
   await useMailTransport().sendMail({

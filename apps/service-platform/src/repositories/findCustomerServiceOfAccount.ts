@@ -7,6 +7,10 @@ import { registryCustomerService } from "../tables/registryCustomerService.ts";
 /**
  * Finds the customer service of the transaction's tenant that the service
  * account belongs to; an account belongs to at most one.
+ *
+ * @param transaction - The tenant transaction the registry is read in.
+ * @param input - The id of the service account.
+ * @returns The customer service, or `undefined` when the account belongs to none.
  */
 export async function findCustomerServiceOfAccount(
   transaction: ITenantTransaction,

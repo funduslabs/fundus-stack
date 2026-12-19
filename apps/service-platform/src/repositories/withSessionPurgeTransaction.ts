@@ -9,6 +9,9 @@ import { useDatabase } from "../clients/useDatabase.ts";
  * sessions and sign-ins admits to the rows of every tenant, for reading and
  * deleting them only (`sessionPurgePolicies`). Only the worker's
  * repositories use it, and they delete expired rows only.
+ *
+ * @param work - What runs in the marked transaction.
+ * @returns What the work returns, once the transaction is committed.
  */
 export function withSessionPurgeTransaction<TResult>(
   work: (database: IPlatformTransaction) => Promise<TResult>,

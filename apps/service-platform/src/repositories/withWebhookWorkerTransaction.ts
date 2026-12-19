@@ -9,6 +9,9 @@ import { useDatabase } from "../clients/useDatabase.ts";
  * security admits to the deliveries of every tenant. Only the worker's
  * repositories (claim, purge) use it; each attempt itself runs in a tenant
  * transaction.
+ *
+ * @param work - What runs in the marked transaction.
+ * @returns What the work returns, once the transaction is committed.
  */
 export function withWebhookWorkerTransaction<TResult>(
   work: (database: IPlatformTransaction) => Promise<TResult>,

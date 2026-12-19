@@ -19,6 +19,9 @@ import { usePlatformConfig } from "../clients/usePlatformConfig.ts";
  * keys that left the JWKS, under an advisory lock so that replicas doing
  * this at the same time create one key. Returns the keys afterwards; a key
  * that cannot be encrypted rolls back.
+ *
+ * @param now - The current time in milliseconds since the epoch.
+ * @returns The stored keys, or the error of the key ring or the encryption.
  */
 export async function rotateSigningKeys(now: number): Promise<IResult<ISigningKeyRow[], IRequestError>> {
   const ring = await keyRingOf(INSTALLATION_KEY_OWNER);

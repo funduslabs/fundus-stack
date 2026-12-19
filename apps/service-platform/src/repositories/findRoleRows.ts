@@ -6,6 +6,10 @@ import { accessRole } from "../tables/accessRole.ts";
 
 /**
  * Of the given ids, the roles of the transaction's tenant.
+ *
+ * @param transaction - The tenant transaction the roles are read in.
+ * @param input - The ids of the roles; none queries nothing.
+ * @returns The rows of the roles found, without the ids the tenant has no role for.
  */
 export async function findRoleRows(transaction: ITenantTransaction, input: IRoleIds): Promise<IRoleRow[]> {
   if (input.roleIds.length === 0) return [];

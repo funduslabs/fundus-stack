@@ -12,6 +12,9 @@ import { listAllCustomerServiceRows } from "../repositories/listAllCustomerServi
  * `service-gateway`: where each is, which certificate authority its server
  * certificate has and whether it is active. It checks no permission; the
  * caller (the lookup middleware) has authenticated the request.
+ *
+ * @param context - The request context with the tenant.
+ * @returns The entries of the services, or `not_found` without a tenant.
  */
 export async function lookupCustomerServices(
   context: IRequestContext,

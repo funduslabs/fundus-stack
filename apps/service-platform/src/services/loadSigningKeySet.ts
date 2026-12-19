@@ -18,6 +18,9 @@ const LONGEST_CACHE_MS = 30_000;
  * `jwksMaxAge` (30 seconds at most), with the first or the next key
  * created when it is due. `reload` reads them again at once, for a JWT
  * whose key this replica has not seen yet.
+ *
+ * @param reload - `cached` to use a recent read, `reload` to read the table again now.
+ * @returns The current key set, or the error of reading or rotating the keys.
  */
 export async function loadSigningKeySet(
   reload: "cached" | "reload" = "cached",

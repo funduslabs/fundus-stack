@@ -12,6 +12,10 @@ import { findCustomerServiceOfAccount } from "../repositories/findCustomerServic
  * to: a service of the installation is its own account, a customer service
  * names one. `undefined` for every other account. It decides nothing; the
  * caller checked the permission.
+ *
+ * @param context - The request context with the tenant.
+ * @param input - The id of the service account.
+ * @returns The service's slug or `undefined`, or `not_found` without a tenant.
  */
 export async function producingServiceOf(
   context: IRequestContext,

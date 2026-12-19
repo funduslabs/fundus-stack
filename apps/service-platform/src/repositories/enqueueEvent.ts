@@ -9,6 +9,10 @@ import { internalError } from "../services/internalError.ts";
  * /events`) into the outbox as it is, so the outbox consumers forward it
  * like the platform's own events. The message gets its own id; the
  * event keeps the product's.
+ *
+ * @param transaction - The tenant transaction whose outbox takes the event.
+ * @param event - The product's event envelope, queued unchanged.
+ * @returns Nothing once queued, or `internal_error` when the outbox refuses it.
  */
 export async function enqueueEvent(
   transaction: ITenantTransaction,

@@ -14,6 +14,10 @@ function subjectKey(): SQL {
  * Reads the direct assignees of one role or permission in the order of
  * their kind and id, starting after the cursor (keyset pagination); all of
  * them without a limit.
+ *
+ * @param transaction - The tenant transaction the assignments are read in.
+ * @param input - The role or permission, the kind, the sort, and the cursor and limit of the page.
+ * @returns The assignments of the page.
  */
 export async function listTargetAssignmentRows(
   transaction: ITenantTransaction,

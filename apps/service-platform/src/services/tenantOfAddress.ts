@@ -15,6 +15,10 @@ import { usePlatformConfig } from "../clients/usePlatformConfig.ts";
  * the internal address have none (`undefined`). Any other host is `404`;
  * `service-gateway` answers it before, and decides which operations each
  * kind of address reaches.
+ *
+ * @param context - The request context with the URL of the request.
+ * @param options - Whether a tenant that is being deleted is accepted.
+ * @returns The tenant or `undefined`, or `not_found` for any other host.
  */
 export async function tenantOfAddress(
   context: IRequestContext,

@@ -6,6 +6,9 @@ import { registryCustomerService } from "../tables/registryCustomerService.ts";
 /**
  * Reads the manifests of the customer services of the transaction's tenant,
  * by slug; a service whose manifest was never fetched has none.
+ *
+ * @param transaction - The tenant transaction the registry is read in.
+ * @returns The slug and manifest of each service that has one, sorted by slug.
  */
 export async function listCustomerServiceManifests(
   transaction: ITenantTransaction,

@@ -10,6 +10,9 @@ import type { Valkey } from "iovalkey";
  * it commits: an entry written meanwhile is refused too. A Valkey that does
  * not answer does not stop the revocation; the gateway then drops the
  * credential when its cached JWT ends.
+ *
+ * @param input - The Valkey connection the keys are written to and the logger of its failures.
+ * @returns The call that takes the hashes of the revoked credentials.
  */
 export function createExchangeRefusals(input: {
   readonly valkey: Valkey;

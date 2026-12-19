@@ -25,6 +25,10 @@ import { useStartState } from "../clients/useStartState.ts";
  * key rotation, then reads the manifests again every
  * `durations.manifestRefresh`. The server answers meanwhile;
  * `GET /api/platform/v1/health/ready` fails until both steps are done.
+ *
+ * @param context - The work context with the database, SpiceDB and the logger.
+ * @param input - What the start needs beside the context, such as the modules' consumers and workers.
+ * @returns The running application, to stop on shutdown.
  */
 export function startApplication(context: IWorkContext, input: IStartApplicationArgs): IRunningApplication {
   const controller = new AbortController();

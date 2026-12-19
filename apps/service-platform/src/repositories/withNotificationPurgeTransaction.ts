@@ -9,6 +9,9 @@ import { useDatabase } from "../clients/useDatabase.ts";
  * notifications admits to the rows of every tenant, for reading and deleting
  * them only (`notificationPurgePolicies`). Only the worker's repository uses
  * it, and it deletes expired rows only.
+ *
+ * @param work - What runs in the marked transaction.
+ * @returns What the work returns, once the transaction is committed.
  */
 export function withNotificationPurgeTransaction<TResult>(
   work: (database: IPlatformTransaction) => Promise<TResult>,

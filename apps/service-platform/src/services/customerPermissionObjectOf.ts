@@ -8,6 +8,9 @@ import type { ITenantPermissionCheck } from "../interfaces/ITenantPermissionChec
  * `customer_permission:T/x-invoices/approve`, so the same slug in two
  * tenants never names the same object. `undefined` for every other
  * permission, which is one of the `tenant` definition.
+ *
+ * @param input - The tenant and the permission to check.
+ * @returns The object reference, or `undefined` for a permission of no customer service.
  */
 export function customerPermissionObjectOf(input: ITenantPermissionCheck): IObjectReference | undefined {
   const separator = input.permission.indexOf(".");

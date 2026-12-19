@@ -6,6 +6,9 @@ import { outboxMessage } from "../tables/outboxMessage.ts";
  * How many SpiceDB relationship changes the outbox of the transaction's
  * tenant still holds that are not worked off. Only looks, like
  * `hasOpenRelationships`.
+ *
+ * @param transaction - The tenant transaction whose outbox is counted.
+ * @returns The number of pending relationship writes and deletes, `0` when there are none.
  */
 export async function countOpenRelationships(transaction: ITenantTransaction): Promise<number> {
   const [row] = await transaction.database

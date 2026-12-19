@@ -8,6 +8,9 @@ const SHUT_STATES: readonly unknown[] = ["suspended", "deletion_due", "being_del
  * `platform.tenant.updated` that changed `status` to `suspended`, to
  * `deletion_due` or to `being_deleted`. The consumers that end what a
  * suspended tenant held, such as its sessions and tokens, react to it.
+ *
+ * @param event - The envelope of the event.
+ * @returns Whether the event shut the tenant.
  */
 export function isTenantSuspendedEvent(event: IEventEnvelope): boolean {
   if (event.type !== "platform.tenant.updated") return false;

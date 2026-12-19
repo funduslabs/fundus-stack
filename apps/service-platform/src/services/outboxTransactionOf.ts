@@ -4,6 +4,9 @@ import { executeStatement } from "../repositories/executeStatement.ts";
 
 /**
  * The tenant transaction of a state change as the outbox writes into it.
+ *
+ * @param transaction - The tenant transaction of the change.
+ * @returns The outbox's view of it: tenant, statement execution and trace parent.
  */
 export function outboxTransactionOf(transaction: ITenantTransaction): IOutboxTransaction {
   return {
