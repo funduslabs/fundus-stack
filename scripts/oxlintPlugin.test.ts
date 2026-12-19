@@ -474,3 +474,66 @@ void describe("fundus/types", () => {
     deepStrictEqual(lines("package-x/src/env.d.ts", source), []);
   });
 });
+
+void describe("fundus/jsdoc", () => {
+  const lines = (path: string, source: string): number[] => reported("jsdoc", path, source);
+
+  void it("requires a JSDoc comment with a summary before every export with a declaration", () => {
+    const source = [
+      "/** The limit. */",
+      "export const LIMIT = 1;",
+      "// Not JSDoc.",
+      "export const OTHER = 2;",
+      "/** @deprecated */",
+      "export const OLD = 3;",
+      "export { LIMIT as MAX };",
+      "",
+    ].join("\n");
+    deepStrictEqual(lines("package-x/src/constants/LIMIT.ts", source), [4, 6]);
+  });
+
+  void it("requires @param for every parameter and @returns unless nothing is returned", () => {
+    const source = [
+      "/**",
+      " * Adds.",
+      " *",
+      " * @param a - The first summand.",
+      " * @param b - The second summand.",
+      " * @returns The sum.",
+      " */",
+      "export function add(a: number, b = 1): number {",
+      "  return a + b;",
+      "}",
+      "/**",
+      " * Adds.",
+      " *",
+      " * @param a - The first summand.",
+      " */",
+      "export const sum = (a: number, ...rest: number[]): number => a + rest.length;",
+      "/**",
+      " * Logs.",
+      " *",
+      " * @param args - What to log.",
+      " */",
+      "export async function log({ text }: { readonly text: string }): Promise<void> {}",
+      "/** Stops. */",
+      "export function stop({ id }: { readonly id: string }): void {}",
+      "",
+    ].join("\n");
+    deepStrictEqual(lines("package-x/src/services/add.ts", source), [16, 24]);
+  });
+
+  void it("requires a JSDoc comment before every property of an interface", () => {
+    const source = [
+      "/** A user. */",
+      "export interface IUser {",
+      "  /** The id. */",
+      "  readonly id: string;",
+      "  readonly name: string;",
+      "  greet(): string;",
+      "}",
+      "",
+    ].join("\n");
+    deepStrictEqual(lines("package-x/src/interfaces/IUser.ts", source), [5, 6]);
+  });
+});

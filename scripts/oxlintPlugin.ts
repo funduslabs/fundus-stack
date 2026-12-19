@@ -10,8 +10,10 @@
 // fundus/file-layout and fundus/one-export: the folders and files of § 7.2 to § 7.4, in oxlintLayout.ts.
 // fundus/module-state: module-level let, var and const of § 7.12 (1) and (2), in oxlintModuleState.ts.
 // fundus/names and fundus/types: the names of § 7.6 (1) and (3) and the types of § 7.7 (1) and (3), in oxlintNames.ts.
+// fundus/jsdoc: the documentation comments of § 7.13, in oxlintJsdoc.ts.
 
 import { posix } from "node:path";
+import { jsdoc } from "./oxlintJsdoc.ts";
 import { fileLayout, oneExport } from "./oxlintLayout.ts";
 import { moduleState } from "./oxlintModuleState.ts";
 import { names, types } from "./oxlintNames.ts";
@@ -242,5 +244,6 @@ export default {
     "module-state": moduleState,
     names,
     types,
+    jsdoc,
   },
 };
