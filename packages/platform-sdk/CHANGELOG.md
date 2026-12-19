@@ -1,5 +1,11 @@
 # @fundusstack/platform-sdk
 
+## 0.27.3
+
+### Patch Changes
+
+- 33b0f25: Split the long and complex functions of the resources, the service credentials and the transport, and replace the type assertions with type guards and `Reflect.get`. No change to behaviour or the public API.
+
 ## 0.27.2
 
 ### Patch Changes

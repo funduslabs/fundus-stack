@@ -1,5 +1,13 @@
 # @fundusstack/service-gateway
 
+## 0.47.5
+
+### Patch Changes
+
+- Bundles the new versions of `@fundusstack/server`.
+- Updated dependencies [ec38953]
+  - @fundusstack/server@0.24.2
+
 ## 0.47.4
 
 ### Patch Changes
