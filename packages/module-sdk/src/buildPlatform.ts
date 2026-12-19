@@ -11,18 +11,24 @@ import type {
 } from "./interfaces/Platform.ts";
 import { isLanguage, type Language } from "./languages.ts";
 
-/** A slug of ADR G-0016 §1; `platform` is the host's own. */
+/** A module slug: lowercase words joined by hyphens; `platform` is the host's own. */
 const SLUG = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/u;
 
+/** What `buildPlatform` builds a platform object from. */
 export interface BuildPlatformInput {
+  /** The signed-in user; only its contract members are copied. */
   readonly principal: PlatformPrincipal;
+  /** The current tenant; only its contract members are copied. */
   readonly tenant: PlatformTenant;
+  /** The module that holds the platform object; its slug must be valid. */
   readonly module: PlatformModule;
   /** The tenant-wide permissions, copied; or a `PlatformPermissions` the platform object asks on every `has`. */
   readonly permissions: Iterable<string> | PlatformPermissions;
+  /** Shows a toast in the host's toaster. */
   readonly toast: (toast: PlatformToast) => void;
   /** The language of the messages of the default `fetch`; `en` by default. */
   readonly language?: Language;
+  /** The `fetch` of the platform object; `createPlatformFetch({ language })` by default. */
   readonly fetch?: PlatformFetch;
 }
 
@@ -30,6 +36,9 @@ export interface BuildPlatformInput {
  * A frozen platform object with only the members of the contract, so
  * nothing else the caller knows (an email address, a token) reaches the
  * module. Shared by the host's `createPlatform` and the test platform.
+ *
+ * @param input - The user, tenant, module, permissions, toast function and optional language and `fetch`.
+ * @returns The frozen platform object; throws `invalid_config` for a bad module slug or language.
  */
 export function buildPlatform(input: BuildPlatformInput): Platform {
   const { slug, name, version } = input.module;

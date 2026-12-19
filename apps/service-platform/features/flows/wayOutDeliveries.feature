@@ -7,7 +7,7 @@ Feature: Webhook deliveries to tenants leave through the way out of the gateway
   the address a host name resolves to when the gateway connects.
 
   Background:
-    Given an empty database
+    Given a fresh installation
     And the self-hosted installation starts with the setup section:
       | address      | acme-{scenario}.platform.test:{servicePort} |
       | organisation | Acme Corp                                   |

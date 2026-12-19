@@ -3,6 +3,9 @@
  * with one `/` and has no `\` or control character. The URL parser drops
  * tabs and newlines and reads `\` as `/`, so `"/\t/evil.example"` would
  * otherwise become `//evil.example`, another origin.
+ *
+ * @param path - The path or URL string a module wants to fetch.
+ * @returns `true` when the path stays on the page's own origin.
  */
 export function isOwnOriginPath(path: string): boolean {
   if (!path.startsWith("/") || path.startsWith("//")) return false;

@@ -1,7 +1,7 @@
 import { limitIdleTime, WAY_OUT_HEADERS } from "@fundusstack/server";
 import type { IncomingMessage } from "node:http";
-import { Readable } from "node:stream";
 import { sendHeadersAtOnce } from "../../../forwarding/sendHeadersAtOnce.ts";
+import { webStreamOf } from "../../../services/webStreamOf.ts";
 
 /**
  * Answer headers the way out does not pass back: those of one connection,
@@ -33,20 +33,26 @@ export function answerOfTarget(input: {
   readonly idleTimeoutMs: number;
 }): Response {
   const { upstream, method } = input;
-  const headers = new Headers();
-  for (const [name, values] of Object.entries(upstream.headersDistinct)) {
-    if (heldBack().includes(name)) continue;
-    for (const value of values ?? []) headers.append(name, value);
-  }
+  const headers = headersOf(upstream);
   const status = upstream.statusCode ?? 502;
   if (method === "HEAD" || status === 204 || status === 205 || status === 304) {
     upstream.destroy();
     return new Response(null, { status, headers });
   }
-  const body = Readable.toWeb(upstream) as ReadableStream<Uint8Array>;
+  const body = webStreamOf(upstream);
   return new Response(sendHeadersAtOnce(limitIdleTime(body, { idleTimeoutMs: input.idleTimeoutMs })), {
     status,
     statusText: upstream.statusMessage ?? "",
     headers,
   });
+}
+
+/** The headers of the target's answer that go back to the service. */
+function headersOf(upstream: IncomingMessage): Headers {
+  const headers = new Headers();
+  for (const [name, values] of Object.entries(upstream.headersDistinct)) {
+    if (heldBack().includes(name)) continue;
+    for (const value of values ?? []) headers.append(name, value);
+  }
+  return headers;
 }

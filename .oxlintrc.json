@@ -145,7 +145,7 @@
       }
     },
     {
-      "files": ["apps/service-gateway/src/**", "apps/service-platform/src/**", "packages/api-client/src/**"],
+      "files": ["apps/service-platform/src/**", "packages/api-client/src/**"],
       "rules": {
         "max-params": [
           "error",
@@ -156,7 +156,7 @@
       }
     },
     {
-      "files": ["apps/service-gateway/src/**", "packages/api-client/src/**"],
+      "files": ["packages/api-client/src/**"],
       "rules": {
         "max-depth": [
           "error",
@@ -201,6 +201,7 @@
     },
     {
       "files": [
+        "apps/service-gateway/src/**",
         "packages/approvals/src/**",
         "packages/authz/src/**",
         "packages/config/src/**",
@@ -260,6 +261,7 @@
     {
       "files": [
         "apps/app-platform/src/**",
+        "apps/service-gateway/src/**",
         "packages/api-client/src/**",
         "packages/approvals/src/**",
         "packages/authz/src/**",
@@ -267,6 +269,7 @@
         "packages/core/src/**",
         "packages/events-server/src/**",
         "packages/manifest/src/**",
+        "packages/module-sdk/src/**",
         "packages/mtls/src/**",
         "packages/platform-sdk/src/**",
         "packages/pseudonymization/src/**",

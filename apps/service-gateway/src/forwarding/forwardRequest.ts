@@ -1,11 +1,12 @@
 import { FundusError } from "@fundusstack/core";
 import type { IncomingMessage } from "node:http";
-import { Readable } from "node:stream";
 import { formatTraceparent, limitIdleTime } from "@fundusstack/server";
+import type { IForwardedRequest } from "./interfaces/IForwardedRequest.ts";
 import type { IForwardRequestArgs } from "./interfaces/IForwardRequestArgs.ts";
 import { isEventStream } from "./isEventStream.ts";
 import { sendHeadersAtOnce } from "./sendHeadersAtOnce.ts";
 import { sendRequest } from "./sendRequest.ts";
+import { webStreamOf } from "../services/webStreamOf.ts";
 
 /** Request headers the gateway does not pass on: hop-by-hop and those it sets itself. */
 const DROPPED_REQUEST_HEADERS: readonly string[] = [
@@ -50,8 +51,19 @@ const DROPPED_RESPONSE_HEADERS: readonly string[] = [
  * keep the `Host` of the client for `service-platform`, and passes the
  * encoding of the answer on as it is. With `gateway.tls` every request goes
  * over mutual TLS (`input.transport`) and an `http:` base is `502`.
+ *
+ * @param input - The request, the service it goes to, the transport and the headers to set or withhold.
+ * @returns The answer of the service; throws `499`, `502` or `504` when there is none.
  */
 export async function forwardRequest(input: IForwardRequestArgs): Promise<Response> {
+  const headers = requestHeadersOf(input);
+  const method = input.method ?? input.fields.request.method;
+  const upstream = await sendInTime(input, { method, headers, body: requestBodyOf(input, method) });
+  return answerOf(input, upstream, method);
+}
+
+/** The headers of the client that go on, the gateway's own and those of `input.headers` over them. */
+function requestHeadersOf(input: IForwardRequestArgs): Record<string, string> {
   const { fields } = input;
   const headers: Record<string, string> = {};
   fields.request.headers.forEach((value, name) => {
@@ -62,66 +74,88 @@ export async function forwardRequest(input: IForwardRequestArgs): Promise<Respon
   headers["x-forwarded-host"] = fields.url.host;
   headers["x-forwarded-proto"] = fields.url.protocol.replace(":", "");
   for (const [name, value] of Object.entries(input.headers)) headers[name] = value;
-  const method = input.method ?? fields.request.method;
-  const body =
-    input.body === undefined
-      ? method !== "GET" && method !== "HEAD" && input.isBodyless !== true
-        ? fields.request.body
-        : null
-      : new Response(input.body).body;
-  const clientGone = fields.request.signal;
+  return headers;
+}
+
+/** The body to send: `input.body`, else the client's, but for `GET`, `HEAD` and a bodyless request. */
+function requestBodyOf(input: IForwardRequestArgs, method: string): ReadableStream<Uint8Array> | null {
+  if (input.body !== undefined) return new Response(input.body).body;
+  return method !== "GET" && method !== "HEAD" && input.isBodyless !== true
+    ? input.fields.request.body
+    : null;
+}
+
+/** Sends the request; `499`, `504` or `502` when the client goes away, no answer comes in time or none comes. */
+async function sendInTime(input: IForwardRequestArgs, request: IForwardedRequest): Promise<IncomingMessage> {
   const waitForHeaders = new AbortController();
   const timer = setTimeout(
     () => waitForHeaders.abort(new DOMException("No answer in time.", "TimeoutError")),
     input.durations.forwardTimeout,
   );
-  let upstream: IncomingMessage;
   try {
-    upstream = await sendRequest({
+    return await sendRequest({
       transport: input.transport,
       ...(input.agent === undefined ? {} : { agent: input.agent }),
       base: new URL(input.base),
       path: input.path,
-      method,
-      headers,
-      body,
-      signal: AbortSignal.any([waitForHeaders.signal, clientGone]),
+      method: request.method,
+      headers: request.headers,
+      body: request.body,
+      signal: AbortSignal.any([waitForHeaders.signal, input.fields.request.signal]),
     });
   } catch (error) {
-    if (clientGone.aborted) {
-      throw new FundusError("client_closed_request", "The client closed the request.", {
-        status: 499,
-        cause: error,
-      });
-    }
-    const hasTimedOut = waitForHeaders.signal.aborted;
-    throw new FundusError(
-      hasTimedOut ? "gateway_timeout" : "bad_gateway",
-      `${input.service} ${hasTimedOut ? "did not answer in time" : "cannot be reached"}.`,
-      { status: hasTimedOut ? 504 : 502, cause: error },
-    );
+    throw unansweredError(input, error, waitForHeaders.signal);
   } finally {
     clearTimeout(timer);
   }
-  const answer = new Headers();
-  for (const [name, values] of Object.entries(upstream.headersDistinct)) {
-    if (DROPPED_RESPONSE_HEADERS.includes(name)) continue;
-    for (const value of values ?? []) answer.append(name, value);
+}
+
+/** The error of a request the service did not answer: the client went away, the time ran out, or it cannot be reached. */
+function unansweredError(
+  input: IForwardRequestArgs,
+  error: unknown,
+  waitForHeaders: AbortSignal,
+): FundusError {
+  if (input.fields.request.signal.aborted) {
+    return new FundusError("client_closed_request", "The client closed the request.", {
+      status: 499,
+      cause: error,
+    });
   }
-  answer.set("via", "1.1 fundus-gateway");
+  const hasTimedOut = waitForHeaders.aborted;
+  return new FundusError(
+    hasTimedOut ? "gateway_timeout" : "bad_gateway",
+    `${input.service} ${hasTimedOut ? "did not answer in time" : "cannot be reached"}.`,
+    { status: hasTimedOut ? 504 : 502, cause: error },
+  );
+}
+
+/** The answer of the service as the answer to the client, its body streamed with the idle limit of its kind. */
+function answerOf(input: IForwardRequestArgs, upstream: IncomingMessage, method: string): Response {
+  const headers = responseHeadersOf(upstream);
   const status = upstream.statusCode ?? 502;
-  const hasNoBody = method === "HEAD" || status === 204 || status === 205 || status === 304;
-  if (hasNoBody) {
+  if (method === "HEAD" || status === 204 || status === 205 || status === 304) {
     upstream.destroy();
-    return new Response(null, { status, headers: answer });
+    return new Response(null, { status, headers });
   }
-  const stream = Readable.toWeb(upstream) as ReadableStream<Uint8Array>;
-  const idleTimeoutMs = isEventStream(answer)
+  const stream = webStreamOf(upstream);
+  const idleTimeoutMs = isEventStream(headers)
     ? input.durations.eventStreamIdleTimeout
     : input.durations.forwardIdleTimeout;
   return new Response(sendHeadersAtOnce(limitIdleTime(stream, { idleTimeoutMs })), {
     status,
     statusText: upstream.statusMessage ?? "",
-    headers: answer,
+    headers,
   });
+}
+
+/** The headers of the service's answer that go back, and the gateway's `Via`. */
+function responseHeadersOf(upstream: IncomingMessage): Headers {
+  const headers = new Headers();
+  for (const [name, values] of Object.entries(upstream.headersDistinct)) {
+    if (DROPPED_RESPONSE_HEADERS.includes(name)) continue;
+    for (const value of values ?? []) headers.append(name, value);
+  }
+  headers.set("via", "1.1 fundus-gateway");
+  return headers;
 }

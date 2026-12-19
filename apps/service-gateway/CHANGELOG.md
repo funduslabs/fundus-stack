@@ -1,5 +1,21 @@
 # @fundusstack/service-gateway
 
+## 0.47.8
+
+### Patch Changes
+
+- d4bc48f: Document every parameter and return value of the exported functions and every property of the interfaces in
+  JSDoc. No change to the code.
+- 6cd1b38: Split the long and complex functions of forwarding, credential exchange, admission, the tenant transport, the address book and the access log, and replace the type assertions with zod schemas, type guards and a typed request context. No change to behaviour.
+
+## 0.47.7
+
+No changes in this release.
+
+## 0.47.6
+
+No changes in this release.
+
 ## 0.47.5
 
 ### Patch Changes

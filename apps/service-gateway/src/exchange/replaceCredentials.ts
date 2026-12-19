@@ -22,6 +22,9 @@ const BEARER_JWT = /^Bearer +[\w-]+\.[\w-]+\.[\w-]+$/iu;
  * one). A JWT of a service stays. The hash of the exchanged credential comes
  * along, so that an event stream can be closed when it is revoked. Every
  * other request goes on unchanged.
+ *
+ * @param input - The request fields, its raw path and what the exchange of a credential needs.
+ * @returns The headers to set and withhold with the hash of the exchanged credential, or the answer of a failed exchange.
  */
 export async function replaceCredentials(input: IReplaceCredentialsArgs): Promise<IPlatformForwarding> {
   const { request } = input.fields;
@@ -35,34 +38,41 @@ export async function replaceCredentials(input: IReplaceCredentialsArgs): Promis
   if (credential === "forwarded" || credential === "unchanged") return unchanged();
   const otherCookies = withoutSessionCookies(cookie);
   const headers: Record<string, string> = otherCookies === undefined ? {} : { cookie: otherCookies };
+  if (credential === "public") {
+    return { shouldForward: true, headers, withhold: new Set(["cookie", "authorization"]) };
+  }
+  return exchanged(input, headers, authorization);
+}
+
+/**
+ * The request with the platform JWT of the first presented credential the
+ * platform exchanges, and without the session cookies; without one, also
+ * without an `Authorization` that is no JWT.
+ */
+async function exchanged(
+  input: IReplaceCredentialsArgs,
+  headers: Readonly<Record<string, string>>,
+  authorization: string | null,
+): Promise<IPlatformForwarding> {
   const withhold = new Set(["cookie"]);
-  if (credential === "public")
-    return { shouldForward: true, headers, withhold: withhold.add("authorization") };
-  let jwt: string | undefined;
-  let credentialHash: string | undefined;
-  for (const presented of presentedCredentialsOf(request, "platform")) {
+  for (const presented of presentedCredentialsOf(input.fields.request, "platform")) {
     const exchange = await exchangeCredential({ ...input, credential: presented, receiver: "platform" });
     if (exchange.kind === "failed") return { shouldForward: false, answer: exchange.answer };
     if (exchange.kind === "token") {
-      jwt = exchange.token;
-      credentialHash = hashOfCredential(presented.value);
-      break;
+      const credentialHash = hashOfCredential(presented.value);
+      const caller = callerOfToken(exchange.token);
+      input.fields.identifyCaller(caller);
+      return {
+        shouldForward: true,
+        headers: { ...headers, authorization: `Bearer ${exchange.token}` },
+        withhold,
+        credentialHash,
+        ...(caller.tenantId === undefined ? {} : { tenantId: caller.tenantId }),
+      };
     }
   }
-  if (jwt === undefined || credentialHash === undefined) {
-    if (authorization !== null && !BEARER_JWT.test(authorization)) withhold.add("authorization");
-    return { shouldForward: true, headers, withhold };
-  }
-  const caller = callerOfToken(jwt);
-  input.fields.identifyCaller(caller);
-  headers["authorization"] = `Bearer ${jwt}`;
-  return {
-    shouldForward: true,
-    headers,
-    withhold,
-    credentialHash,
-    ...(caller.tenantId === undefined ? {} : { tenantId: caller.tenantId }),
-  };
+  if (authorization !== null && !BEARER_JWT.test(authorization)) withhold.add("authorization");
+  return { shouldForward: true, headers, withhold };
 }
 
 /** The request goes to the platform as it came. */

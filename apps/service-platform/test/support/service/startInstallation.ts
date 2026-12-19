@@ -7,6 +7,7 @@ import { internalTlsOf } from "./internalTlsOf.ts";
 import { startGateway } from "./startGateway.ts";
 import { startReplica } from "./startReplica.ts";
 import { waitForReadiness } from "./waitForReadiness.ts";
+import { scenarioStoresOf } from "../installation/scenarioStoresOf.ts";
 import { writeTestConfig } from "./writeTestConfig.ts";
 import { testWayOut } from "../wayOut/testWayOut.ts";
 
@@ -17,7 +18,7 @@ const READY_TIMEOUT_MS = 90_000;
 const OWNER_INVITATION_DURATION = "5m";
 
 /**
- * Starts a self-hosted installation on the scenario's database: replicas of
+ * Starts a self-hosted installation on the scenario's fresh installation: replicas of
  * the platform without operators and with `platform.setup`, and a gateway in
  * front of the last one, over mutual TLS with the run's internal authority. The requests of the scenario and of its helpers go
  * to that gateway from now on. An earlier start of the scenario is stopped
@@ -25,9 +26,11 @@ const OWNER_INVITATION_DURATION = "5m";
  */
 export async function startInstallation(world: PlatformWorld, input: InstallationInput): Promise<void> {
   const { environment } = world;
+  ok(
+    world.installation !== undefined,
+    "A self-hosted installation starts on a fresh installation: add Given a fresh installation.",
+  );
   await Promise.all(world.replicas.splice(0).map((replica) => replica.stop()));
-  // A platform without operators removes their relationships from the SpiceDB of the run.
-  world.operatorsReconfigured = true;
   const start = world.values.get("installationStarts") ?? "0";
   world.values.set("installationStarts", String(Number(start) + 1));
   const names = Array.from(
@@ -44,7 +47,7 @@ export async function startInstallation(world: PlatformWorld, input: Installatio
         wayOutUrl: `https://${hostOf(gatewayName)}:${wayOutPort}`,
         servicePort: environment.service.port,
         operatorSetup: "no-operators",
-        ...(world.database === undefined ? {} : { database: world.database }),
+        ...scenarioStoresOf(world),
         directory: environment.runDirectory,
         fileName: `${name}.yaml`,
         settings: [

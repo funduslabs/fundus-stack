@@ -7,6 +7,9 @@ import { usePlatformOperations } from "../clients/usePlatformOperations.ts";
  * operations of the platform whose `servers` name it, as the path was sent;
  * the address of a tenant every request but an operation that only the
  * operator address serves.
+ *
+ * @param input - The address the request came to, its method and raw path, and whether it calls a product.
+ * @returns `true` when the address serves the request.
  */
 export async function isServedAt(input: {
   readonly address: IAddress;

@@ -7,6 +7,7 @@ import type { WebhookDelivery } from "./WebhookDelivery.ts";
 import type { ClientKeyFixture } from "./ClientKeyFixture.ts";
 import type { CommandResult } from "./CommandResult.ts";
 import type { EventStream } from "./EventStream.ts";
+import type { FreshInstallation } from "./FreshInstallation.ts";
 import type { HostPage } from "./HostPage.ts";
 import type { JwksServer } from "./JwksServer.ts";
 import type { PendingRequest } from "./PendingRequest.ts";
@@ -62,8 +63,10 @@ export interface PlatformWorld extends IWorld {
   lastStreamedEvent?: Readonly<Record<string, unknown>>;
   /** The streamed answer of a product the last stream step read through the proxy. */
   lastStream?: ProxiedStream;
-  /** A database the scenario created (`Given an empty database`); database steps use it instead of the run's. */
+  /** A database the scenario created (`Given an empty database`, database tests); database steps use it instead of the run's. */
   database?: string;
+  /** The data stores of the fresh installation the scenario started (`Given a fresh installation`), stopped after it. */
+  installation?: FreshInstallation;
   /** Pages of the host the scenario opened in jsdom, the last one current, closed after it. */
   hostPages: HostPage[];
   /** Real browsers (Chromium) of the scenario by principal alias, closed after it. */

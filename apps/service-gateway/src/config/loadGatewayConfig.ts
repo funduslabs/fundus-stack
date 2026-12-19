@@ -7,6 +7,8 @@ import { gatewayConfigSchema } from "./gatewayConfigSchema.ts";
  * Reads the `gateway` section of `fundus.config.yaml` (the file named by
  * `FUNDUS_CONFIG`, else the one in the working directory) and fails fast
  * when it is invalid.
+ *
+ * @returns The validated configuration of the gateway; throws a `FundusError` when it cannot be read or is invalid.
  */
 export function loadGatewayConfig(): IGatewayConfig {
   const config = loadFundusConfig({ schema: gatewayConfigSchema, section: "gateway" });

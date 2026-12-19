@@ -17,6 +17,7 @@ import { startAppPlatform } from "../../support/containers/startAppPlatform.ts";
 import { startReplica } from "../../support/service/startReplica.ts";
 import { waitForReadiness } from "../../support/service/waitForReadiness.ts";
 import { writeInternalCertificates } from "../../support/service/writeInternalCertificates.ts";
+import { scenarioStoresOf } from "../../support/installation/scenarioStoresOf.ts";
 import { writeTestConfig } from "../../support/service/writeTestConfig.ts";
 
 Given(
@@ -34,7 +35,7 @@ Given(
       configFile: writeTestConfig({
         ...environment,
         servicePort: environment.service.port,
-        ...(this.database === undefined ? {} : { database: this.database }),
+        ...scenarioStoresOf(this),
         directory: environment.runDirectory,
         fileName: `${name}.yaml`,
         setting: {

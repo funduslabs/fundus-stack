@@ -1,5 +1,22 @@
 # @fundusstack/module-sdk
 
+## 0.47.8
+
+No changes in this release.
+
+## 0.47.7
+
+### Patch Changes
+
+- d2b254d: Document every parameter and return value of the exported functions and every property of the interfaces in
+  JSDoc, and drop citations of old decisions from the comments. No change to the code.
+
+## 0.47.6
+
+### Patch Changes
+
+- c7d6dae: Split the long and complex functions of the event stream, the event bus, the plugin registry, the test platform, the dev host and the module checks, and replace the type assertions with type guards and `Reflect.get`. No change to behaviour or the public API.
+
 ## 0.47.5
 
 No changes in this release.
