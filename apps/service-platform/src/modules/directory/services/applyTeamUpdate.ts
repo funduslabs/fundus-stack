@@ -48,6 +48,7 @@ export async function applyTeamUpdate(
   const parentId = changes.value.parentId;
   if (parentId !== undefined) {
     await enqueueRelationshipWrite(transaction, {
+      resource: { type: "team", id: team.value.id },
       updates: toTeamParentUpdates({ teamId: team.value.id, from: team.value.parentId, to: parentId }),
     });
     await reserveQueuedRelationships(transaction);

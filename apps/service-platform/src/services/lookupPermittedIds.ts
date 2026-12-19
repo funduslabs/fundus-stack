@@ -4,6 +4,7 @@ import type { IRequestError } from "@fundusstack/server";
 import type { IRequestContext } from "../interfaces/IRequestContext.ts";
 import { AUTHORIZATION_CONSISTENCY } from "../constants/AUTHORIZATION_CONSISTENCY.ts";
 import type { ILookupPermittedIdsArgs } from "../interfaces/ILookupPermittedIdsArgs.ts";
+import { countAuthzCheck } from "./countAuthzCheck.ts";
 import { subjectOf } from "./subjectOf.ts";
 import { spiceDbFailure } from "./spiceDbFailure.ts";
 import { useSpiceDb } from "../clients/useSpiceDb.ts";
@@ -24,6 +25,7 @@ export async function lookupPermittedIds(
 ): Promise<IResult<string[], IRequestError>> {
   const subject = subjectOf(context);
   if (subject === undefined) return ok([]);
+  countAuthzCheck("lookup", AUTHORIZATION_CONSISTENCY);
   const ids = await lookupResources(useSpiceDb(), {
     resourceType: input.resourceType,
     permission: input.permission,

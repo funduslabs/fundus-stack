@@ -42,6 +42,7 @@ export async function removeTeamMembers(
       const removed = await deleteTeamMembers(transaction, { teamId, members });
       if (removed.length === 0) return ok(undefined);
       await enqueueRelationshipWrite(transaction, {
+        resource: { type: "team", id: teamId },
         updates: removed.map((member) => toTeamMembershipUpdate({ operation: "delete", teamId, member })),
       });
       await reserveQueuedRelationships(transaction);

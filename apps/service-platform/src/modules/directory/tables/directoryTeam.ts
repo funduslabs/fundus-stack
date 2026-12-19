@@ -1,4 +1,4 @@
-import { foreignKey, index, primaryKey, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
+import { bigint, foreignKey, index, primaryKey, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
 import { platformSchema } from "../../../tables/platformSchema.ts";
 import { tenantIsolationPolicy } from "../../../repositories/tenantIsolationPolicy.ts";
 import { uuidColumn } from "../../../tables/uuidColumn.ts";
@@ -29,6 +29,10 @@ export const directoryTeam = platformSchema
       createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
       /** When the team last changed. */
       updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+      /** The ZedToken of the last relationship write of the row's resource, for `at_least_as_fresh` checks. */
+      zedToken: text("zed_token"),
+      /** The tenant's `authz_generation` the token was stored with; another one makes it stale. */
+      zedTokenGeneration: bigint("zed_token_generation", { mode: "number" }),
     },
     (table) => [
       primaryKey({ columns: [table.tenantId, table.id] }),

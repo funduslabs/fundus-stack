@@ -67,6 +67,7 @@ async function storeMembers(
   const added = await insertTeamMembers(transaction, { teamId, members: input.members });
   if (added.length === 0) return;
   await enqueueRelationshipWrite(transaction, {
+    resource: { type: "team", id: teamId },
     updates: added.map((member) => toTeamMembershipUpdate({ operation: "touch", teamId, member })),
   });
   await reserveQueuedRelationships(transaction);

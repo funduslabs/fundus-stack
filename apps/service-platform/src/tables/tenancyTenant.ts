@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { boolean, jsonb, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
+import { bigint, boolean, jsonb, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
 import { uuidColumn } from "./uuidColumn.ts";
 import { platformSchema } from "./platformSchema.ts";
 import type { ITenantSettings } from "../interfaces/ITenantSettings.ts";
@@ -60,6 +60,10 @@ export const tenancyTenant = platformSchema.table(
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     /** When the tenant was last changed. */
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+    /** Raised by every relationship change of the tenant beyond the links of a new resource; older stored tokens are stale. */
+    authzGeneration: bigint("authz_generation", { mode: "number" }).notNull().default(0),
+    /** The ZedToken of the membership change that set `authz_generation`; `null` after a change applied outside the outbox. */
+    zedToken: text("zed_token"),
   },
   (table) => [
     uniqueIndex("tenancy_tenant_slug").on(table.slug),

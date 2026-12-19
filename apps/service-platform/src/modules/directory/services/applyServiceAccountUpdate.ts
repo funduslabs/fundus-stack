@@ -55,6 +55,7 @@ export async function applyServiceAccountUpdate(
   await emitServiceAccountChangeEvents(context, { transaction, serviceAccount: updated.value, changes });
   if (changes.status !== undefined) {
     await enqueueRelationshipWrite(transaction, {
+      resource: { type: "service_account", id: updated.value.id },
       updates: [toServiceAccountMembershipUpdate(updated.value)],
     });
     await reserveQueuedRelationships(transaction);

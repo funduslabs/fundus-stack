@@ -5,6 +5,7 @@ import type { IRequestContext } from "../interfaces/IRequestContext.ts";
 import { AUTHORIZATION_CONSISTENCY } from "../constants/AUTHORIZATION_CONSISTENCY.ts";
 import type { ITenantPermission } from "../interfaces/ITenantPermission.ts";
 import type { IHeldTenantPermissionsArgs } from "../interfaces/IHeldTenantPermissionsArgs.ts";
+import { countAuthzCheck } from "./countAuthzCheck.ts";
 import { subjectOf } from "./subjectOf.ts";
 import { tenantPermissionCheckOf } from "./tenantPermissionCheckOf.ts";
 import { spiceDbFailure } from "./spiceDbFailure.ts";
@@ -27,6 +28,7 @@ export async function heldTenantPermissions<TPermission extends string = ITenant
   const subject = subjectOf(context);
   const tenant = context.tenant;
   if (subject === undefined || tenant === undefined || input.permissions.length === 0) return ok(new Set());
+  countAuthzCheck("tenant", AUTHORIZATION_CONSISTENCY);
   const result = await checkBulkPermissions(useSpiceDb(), {
     checks: input.permissions.map((permission) => ({
       ...tenantPermissionCheckOf({ tenantId: tenant.id, permission }),
