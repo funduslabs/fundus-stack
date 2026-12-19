@@ -13,6 +13,10 @@ const MAX_CAUSES = 3;
  * by its type; of an object, such as the error of a failed result
  * (`{ code, detail, cause }`), its `code` and its cause are described too,
  * never its `detail`.
+ *
+ * @param thrown - The caught value, of any type.
+ * @param causes - How many levels of causes are described below this one; defaults to 3.
+ * @returns The description to log: name, code, stack frames and the causes.
  */
 export function describeError(thrown: unknown, causes: number = MAX_CAUSES): ILoggedError {
   if (!(thrown instanceof Error)) return describeValue(thrown, causes);
