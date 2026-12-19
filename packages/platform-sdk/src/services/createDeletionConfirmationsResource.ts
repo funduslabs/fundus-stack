@@ -1,10 +1,9 @@
 import { jsonApiAccept, signalOption } from "@fundusstack/api-client";
-import { err, ok } from "@fundusstack/core";
-import { malformedAnswer } from "../errors/malformedAnswer.ts";
+import { ok } from "@fundusstack/core";
 import { readResource } from "./readResource.ts";
-import type { IDeletionConfirmation } from "../interfaces/IDeletionConfirmation.ts";
 import type { IDeletionConfirmationsResource } from "../interfaces/IDeletionConfirmationsResource.ts";
 import type { IPlatformApi } from "../interfaces/IPlatformApi.ts";
+import { deletionConfirmationSchema } from "../schemas/deletionConfirmationSchema.ts";
 
 /**
  * The deletions the calling service confirms (`/deletion-confirmations`).
@@ -15,22 +14,17 @@ import type { IPlatformApi } from "../interfaces/IPlatformApi.ts";
 export function createDeletionConfirmationsResource(api: IPlatformApi): IDeletionConfirmationsResource {
   const operation = "GET /deletion-confirmations/{id}";
   return {
-    get: async (eventType, options) => {
-      const read = await readResource<IDeletionConfirmation>(
+    // What a service deletes depends on `confirmedAt`, so the schema refuses an answer without it.
+    get: (eventType, options) =>
+      readResource(
         () =>
           api.GET("/api/platform/v1/deletion-confirmations/{id}", {
             params: { path: { id: eventType } },
             headers: jsonApiAccept,
             ...signalOption(options?.signal),
           }),
-        { operation, type: "deletion-confirmations" },
-      );
-      if (!read.isOk) return read;
-      // What a service deletes depends on it, so an answer that does not say is no answer.
-      const { confirmedAt } = read.value;
-      if (confirmedAt !== null && typeof confirmedAt !== "string") return err(malformedAnswer(operation));
-      return ok(read.value);
-    },
+        { operation, type: "deletion-confirmations", schema: deletionConfirmationSchema },
+      ),
     confirm: async (eventType, options) => {
       const confirmed = await readResource(
         () =>
@@ -39,7 +33,11 @@ export function createDeletionConfirmationsResource(api: IPlatformApi): IDeletio
             headers: { ...jsonApiAccept, "content-type": "application/vnd.api+json" },
             ...signalOption(options?.signal),
           }),
-        { operation: "POST /deletion-confirmations", type: "deletion-confirmations" },
+        {
+          operation: "POST /deletion-confirmations",
+          type: "deletion-confirmations",
+          schema: deletionConfirmationSchema,
+        },
       );
       return confirmed.isOk ? ok(undefined) : confirmed;
     },

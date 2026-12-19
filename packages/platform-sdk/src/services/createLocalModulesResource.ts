@@ -15,11 +15,11 @@ import { requireId } from "./requireId.ts";
 import { sendWithoutContent } from "./sendWithoutContent.ts";
 import type { IChangeRequest } from "../interfaces/IChangeRequest.ts";
 import type { ICreateLocalModuleArgs } from "../interfaces/ICreateLocalModuleArgs.ts";
-import type { ILocalModule } from "../interfaces/ILocalModule.ts";
 import type { ILocalModulesResource } from "../interfaces/ILocalModulesResource.ts";
 import type { IPlatformApi } from "../interfaces/IPlatformApi.ts";
 import type { IUpdateLocalModuleArgs } from "../interfaces/IUpdateLocalModuleArgs.ts";
 import type { IVersionedLocalModule } from "../interfaces/IVersionedLocalModule.ts";
+import { localModuleSchema } from "../schemas/localModuleSchema.ts";
 
 /** The JSON:API type of a local module. */
 const TYPE = "local-modules";
@@ -48,7 +48,7 @@ export function createLocalModulesResource(api: IPlatformApi): ILocalModulesReso
             ...signalOption(signal),
           }),
         operation,
-        (value) => toResource<ILocalModule>(value, { operation, type: TYPE }),
+        (value) => toResource(value, { operation, type: TYPE, schema: localModuleSchema }),
       );
     }),
     create: (input, options) => createLocalModule(api, input, options),
@@ -63,7 +63,7 @@ function toVersioned(
   of: string,
 ): IResult<IVersionedLocalModule, IApiError> {
   if (answer.etag === null) return err(malformedAnswer(of));
-  const resource = toResource<ILocalModule>(answer.data, { operation: of, type: TYPE });
+  const resource = toResource(answer.data, { operation: of, type: TYPE, schema: localModuleSchema });
   return resource.isOk ? ok({ ...resource.value, etag: answer.etag }) : resource;
 }
 

@@ -19,6 +19,7 @@ import type { IRelationshipPageRequest } from "../interfaces/IRelationshipPageRe
 import type { ITeam } from "../interfaces/ITeam.ts";
 import type { ITeamMember } from "../interfaces/ITeamMember.ts";
 import type { ITeamsResource } from "../interfaces/ITeamsResource.ts";
+import { teamSchema } from "../schemas/teamSchema.ts";
 
 /**
  * The teams of the organisation (`/organization/teams`) and their members, read-only.
@@ -40,7 +41,7 @@ export function createTeamsResource(api: IPlatformApi): ITeamsResource {
             ...signalOption(signal),
           }),
         operation,
-        (value) => toResource<ITeam>(value, { operation, type: "teams" }),
+        (value) => toResource(value, { operation, type: "teams", schema: teamSchema }),
       );
     }),
     get: (id, options) => getTeam(api, id, options),
@@ -57,14 +58,14 @@ async function getTeam(
 ): Promise<IResult<ITeam, IApiError>> {
   const checkedId = requireId(id, "team");
   if (!checkedId.isOk) return checkedId;
-  return readResource<ITeam>(
+  return readResource(
     () =>
       api.GET("/api/platform/v1/organization/teams/{id}", {
         params: { path: { id: checkedId.value } },
         headers: jsonApiAccept,
         ...signalOption(options?.signal),
       }),
-    { operation: "GET /organization/teams/{id}", type: "teams" },
+    { operation: "GET /organization/teams/{id}", type: "teams", schema: teamSchema },
   );
 }
 

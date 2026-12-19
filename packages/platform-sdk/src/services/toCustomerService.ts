@@ -3,6 +3,7 @@ import { type IResult, ok } from "@fundusstack/core";
 import type { ICustomerService } from "../interfaces/ICustomerService.ts";
 import { fieldOf } from "./fieldOf.ts";
 import { toResource } from "./toResource.ts";
+import { customerServiceSchema } from "../schemas/customerServiceSchema.ts";
 
 /**
  * A customer service with the id of its `serviceAccount` relationship.
@@ -12,9 +13,10 @@ import { toResource } from "./toResource.ts";
  * @returns The customer service, or the error for an object that is not one.
  */
 export function toCustomerService(value: unknown, operation: string): IResult<ICustomerService, IApiError> {
-  const customerService = toResource<Omit<ICustomerService, "serviceAccountId">>(value, {
+  const customerService = toResource(value, {
     operation,
     type: "customer-services",
+    schema: customerServiceSchema,
   });
   if (!customerService.isOk) return customerService;
   return ok({ ...customerService.value, serviceAccountId: serviceAccountIdOf(value) });

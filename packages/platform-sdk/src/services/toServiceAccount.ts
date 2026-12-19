@@ -3,6 +3,7 @@ import { type IResult, ok } from "@fundusstack/core";
 import type { IServiceAccount } from "../interfaces/IServiceAccount.ts";
 import { fieldOf } from "./fieldOf.ts";
 import { toResource } from "./toResource.ts";
+import { serviceAccountSchema } from "../schemas/serviceAccountSchema.ts";
 
 /**
  * A `service-accounts` resource object as a `ServiceAccount`, with the id of its owner when linked.
@@ -12,7 +13,11 @@ import { toResource } from "./toResource.ts";
  * @returns The service account, or the error for an object that is not a service account.
  */
 export function toServiceAccount(value: unknown, operation: string): IResult<IServiceAccount, IApiError> {
-  const serviceAccount = toResource<IServiceAccount>(value, { operation, type: "service-accounts" });
+  const serviceAccount = toResource(value, {
+    operation,
+    type: "service-accounts",
+    schema: serviceAccountSchema,
+  });
   if (!serviceAccount.isOk) return serviceAccount;
   const ownerId = ownerIdOf(value);
   return ok(ownerId === undefined ? serviceAccount.value : { ...serviceAccount.value, ownerId });

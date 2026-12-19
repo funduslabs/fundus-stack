@@ -20,8 +20,8 @@ import type { IPlatformApi } from "../interfaces/IPlatformApi.ts";
 import type { IUpdateWebhookSubscriptionArgs } from "../interfaces/IUpdateWebhookSubscriptionArgs.ts";
 import type { IVersionedWebhookSubscription } from "../interfaces/IVersionedWebhookSubscription.ts";
 import type { IWebhookSecret } from "../interfaces/IWebhookSecret.ts";
-import type { IWebhookSubscription } from "../interfaces/IWebhookSubscription.ts";
 import type { IWebhookSubscriptionsResource } from "../interfaces/IWebhookSubscriptionsResource.ts";
+import { webhookSubscriptionSchema } from "../schemas/webhookSubscriptionSchema.ts";
 
 /** The JSON:API type of a subscription. */
 const TYPE = "webhook-subscriptions";
@@ -48,7 +48,7 @@ export function createWebhookSubscriptionsResource(api: IPlatformApi): IWebhookS
             ...signalOption(signal),
           }),
         operation,
-        (value) => toResource<IWebhookSubscription>(value, { operation, type: TYPE }),
+        (value) => toResource(value, { operation, type: TYPE, schema: webhookSubscriptionSchema }),
       );
     }),
     get: (id, options) => getWebhookSubscription(api, id, options),
@@ -65,8 +65,8 @@ function toVersioned(
   of: string,
 ): IResult<IVersionedWebhookSubscription, IApiError> {
   if (answer.etag === null) return err(malformedAnswer(of));
-  const subscription = toResource<IWebhookSubscription>(answer.data, { operation: of, type: TYPE });
-  return subscription.isOk ? ok({ ...subscription.value, etag: answer.etag }) : subscription;
+  const read = toResource(answer.data, { operation: of, type: TYPE, schema: webhookSubscriptionSchema });
+  return read.isOk ? ok({ ...read.value, etag: answer.etag }) : read;
 }
 
 /** The subscription and the secret of an answer that shows it once. */

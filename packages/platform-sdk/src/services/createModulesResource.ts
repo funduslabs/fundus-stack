@@ -2,9 +2,9 @@ import { jsonApiAccept, listQuery, signalOption } from "@fundusstack/api-client"
 import { listOperations } from "./listOperations.ts";
 import { readResourcePage } from "./readResourcePage.ts";
 import { toResource } from "./toResource.ts";
-import type { IModule } from "../interfaces/IModule.ts";
 import type { IModulesResource } from "../interfaces/IModulesResource.ts";
 import type { IPlatformApi } from "../interfaces/IPlatformApi.ts";
+import { moduleSchema } from "../schemas/moduleSchema.ts";
 
 /** The JSON:API type of a module. */
 const TYPE = "modules";
@@ -29,7 +29,7 @@ export function createModulesResource(api: IPlatformApi): IModulesResource {
           ...signalOption(signal),
         }),
       operation,
-      (value) => toResource<IModule>(value, { operation, type: TYPE }),
+      (value) => toResource(value, { operation, type: TYPE, schema: moduleSchema }),
     );
   });
 }

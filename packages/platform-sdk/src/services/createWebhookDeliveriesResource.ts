@@ -18,6 +18,7 @@ import type { IPlatformApi } from "../interfaces/IPlatformApi.ts";
 import type { IRedeliverArgs } from "../interfaces/IRedeliverArgs.ts";
 import type { IWebhookDeliveriesResource } from "../interfaces/IWebhookDeliveriesResource.ts";
 import type { IWebhookDelivery } from "../interfaces/IWebhookDelivery.ts";
+import { webhookDeliverySchema } from "../schemas/webhookDeliverySchema.ts";
 
 /** The JSON:API type of a delivery. */
 const TYPE = "webhook-deliveries";
@@ -27,9 +28,10 @@ const TYPE = "webhook-deliveries";
  * its subscription and of the delivery it repeats.
  */
 function toWebhookDelivery(value: unknown, operation: string): IResult<IWebhookDelivery, IApiError> {
-  const delivery = toResource<Omit<IWebhookDelivery, "subscriptionId" | "redeliveryOf">>(value, {
+  const delivery = toResource(value, {
     operation,
     type: TYPE,
+    schema: webhookDeliverySchema,
   });
   if (!delivery.isOk) return delivery;
   const relationships = fieldOf(value, "relationships");

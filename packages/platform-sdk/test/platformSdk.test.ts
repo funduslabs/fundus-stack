@@ -1433,17 +1433,17 @@ describe("organization resources", () => {
 
   it("gets one resource of every kind by its id", async () => {
     const kinds = [
-      ["users", "01900000-0000-7310-8000-000000000000"],
-      ["teams", "01900000-0003-7310-8000-000000000000"],
-      ["service-accounts", "01900000-0004-7310-8000-000000000000"],
-      ["applications", "01900000-0011-7310-8000-000000000000"],
-      ["permissions", "mcp-gateway.use"],
-      ["roles", "01900000-0002-7310-8000-000000000000"],
+      ["users", "01900000-0000-7310-8000-000000000000", "displayName"],
+      ["teams", "01900000-0003-7310-8000-000000000000", "name"],
+      ["service-accounts", "01900000-0004-7310-8000-000000000000", "name"],
+      ["applications", "01900000-0011-7310-8000-000000000000", "clientName"],
+      ["permissions", "mcp-gateway.use", "name"],
+      ["roles", "01900000-0002-7310-8000-000000000000", "name"],
     ] as const;
-    for (const [type, id] of kinds) {
+    for (const [type, id, attribute] of kinds) {
       platform.answer(`${ORGANIZATION}/${type}/${id}`, () => ({
         status: 200,
-        body: { data: resource(type, id, { name: type }) },
+        body: { data: resource(type, id, { [attribute]: type, unknown: "dropped" }) },
       }));
     }
     const client = bearerClient();
@@ -1457,7 +1457,7 @@ describe("organization resources", () => {
       client.roles.get("01900000-0002-7310-8000-000000000000"),
     ]);
 
-    expect(read).toEqual(kinds.map(([type, id]) => ({ id, name: type })));
+    expect(read).toEqual(kinds.map(([type, id, attribute]) => ({ id, [attribute]: type })));
   });
 
   it("lists service accounts, applications, permissions and roles", async () => {
@@ -1595,6 +1595,17 @@ describe("organization answers and inputs", () => {
       (await rejectionOf(client.users.page({ filter: { "id]=x&filter[status": ["a"] } as never }))).code,
     ).toBe("bad_request");
     expect(platform.requests).toHaveLength(0);
+  });
+
+  it("refuses a resource whose attributes do not match its schema", async () => {
+    platform.answer(`${ORGANIZATION}/users/01900000-0000-7310-8000-000000000000`, () => ({
+      status: 200,
+      body: { data: resource("users", "01900000-0000-7310-8000-000000000000", { locale: "fr" }) },
+    }));
+
+    expect(await rejectionOf(bearerClient().users.get("01900000-0000-7310-8000-000000000000"))).toMatchObject(
+      { code: "internal", status: 502 },
+    );
   });
 
   it("refuses a resource without attributes and malformed next links", async () => {

@@ -42,7 +42,8 @@
   "dependencies": {
     "@fundusstack/api-client": "workspace:^",
     "@fundusstack/core": "workspace:^",
-    "openapi-fetch": "catalog:"
+    "openapi-fetch": "catalog:",
+    "zod": "catalog:"
   },
   "devDependencies": {
     "@fundusstack/tsconfig": "workspace:*",

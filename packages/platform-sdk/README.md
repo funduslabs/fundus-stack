@@ -197,7 +197,10 @@ Lists take `{ filter, sort?, pageSize? }`: `filter` holds the API's
 (`status: ["active"]`, `managedBy: [null]` for platform-managed records),
 `search` is a string. `list` is an async iterable over every page; `page`
 reads one page and returns `{ items, after }`, the `after` to pass for the
-next one. Resources come back flat, `{ id, ...attributes }`; members and
+next one. Resources come back flat, `{ id, ...attributes }`, parsed with a
+zod schema of their attributes as the OpenAPI document describes them: an
+attribute of the wrong type is a malformed answer (`internal`, `502`), one
+the document does not name is dropped. Members and
 assignees as `{ type, id }` (assignees with `shouldIncludeSubteams` and
 `assignedAt`). Ids must be platform ids (UUIDs, permissions
 `<slug>.<name>`), filter lists non-empty with values that are neither
