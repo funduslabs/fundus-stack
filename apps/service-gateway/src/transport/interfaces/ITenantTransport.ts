@@ -1,4 +1,5 @@
 import type { Agent } from "node:https";
+import type { IAgentForArgs } from "./IAgentForArgs.ts";
 
 /**
  * How the gateway reaches the servers of a tenant, such as its customer
@@ -17,10 +18,5 @@ export interface ITenantTransport {
    * fails with `502` when there is none and none can be had, and when the
    * address guard of `gateway.wayOut` is not ready.
    */
-  readonly agentFor: (input: {
-    readonly tenantId: string;
-    readonly authority?: string;
-    /** Ends the wait for the address guard, such as when the client goes away. */
-    readonly signal?: AbortSignal;
-  }) => Promise<Agent>;
+  readonly agentFor: (input: IAgentForArgs) => Promise<Agent>;
 }

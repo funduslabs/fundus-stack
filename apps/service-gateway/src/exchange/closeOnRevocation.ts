@@ -1,4 +1,5 @@
 import type { IExchangeCache } from "./interfaces/IExchangeCache.ts";
+import type { IRevocationWatch } from "./interfaces/IRevocationWatch.ts";
 
 /**
  * The body of an event stream that the gateway opened with the JWT of an
@@ -18,47 +19,65 @@ export function closeOnRevocation(input: {
   let timer: NodeJS.Timeout | undefined;
   let isChecking = false;
   let hasEnded = false;
-  const end = (): void => {
-    hasEnded = true;
-    clearInterval(timer);
+  const watch: IRevocationWatch = {
+    reader,
+    credentialHash: input.credentialHash,
+    cache: input.cache,
+    hasEnded: () => hasEnded,
+    end: () => {
+      hasEnded = true;
+      clearInterval(timer);
+    },
+  };
+  /** Checks for the revocation, unless a check still runs or the stream ended. */
+  const check = (controller: ReadableStreamDefaultController<Uint8Array>): void => {
+    if (isChecking || hasEnded) return;
+    isChecking = true;
+    void closeIfRevoked(watch, controller).finally(() => {
+      isChecking = false;
+    });
   };
   return new ReadableStream<Uint8Array>({
     start: (controller) => {
-      timer = setInterval(() => {
-        if (isChecking || hasEnded) return;
-        isChecking = true;
-        void input.cache
-          .isRevoked(input.credentialHash)
-          .then((isRevoked) => {
-            if (!isRevoked || hasEnded) return;
-            end();
-            reader.cancel().catch(() => {});
-            controller.close();
-          })
-          .finally(() => {
-            isChecking = false;
-          });
-      }, input.intervalMs);
+      timer = setInterval(() => check(controller), input.intervalMs);
     },
-    pull: async (controller) => {
-      try {
-        const { done: isDone, value } = await reader.read();
-        if (hasEnded) return;
-        if (isDone) {
-          end();
-          controller.close();
-          return;
-        }
-        controller.enqueue(value);
-      } catch (error) {
-        if (hasEnded) return;
-        end();
-        controller.error(error);
-      }
-    },
+    pull: (controller) => pullInto(watch, controller),
     cancel: async (reason) => {
-      end();
+      watch.end();
       await reader.cancel(reason).catch(() => {});
     },
   });
+}
+
+/** Closes the stream and cancels the body of the service once the credential is revoked. */
+async function closeIfRevoked(
+  watch: IRevocationWatch,
+  controller: ReadableStreamDefaultController<Uint8Array>,
+): Promise<void> {
+  const isRevoked = await watch.cache.isRevoked(watch.credentialHash);
+  if (!isRevoked || watch.hasEnded()) return;
+  watch.end();
+  watch.reader.cancel().catch(() => {});
+  controller.close();
+}
+
+/** Passes the next chunk of the body of the service on, or its end or error. */
+async function pullInto(
+  watch: IRevocationWatch,
+  controller: ReadableStreamDefaultController<Uint8Array>,
+): Promise<void> {
+  try {
+    const { done: isDone, value } = await watch.reader.read();
+    if (watch.hasEnded()) return;
+    if (isDone) {
+      watch.end();
+      controller.close();
+      return;
+    }
+    controller.enqueue(value);
+  } catch (error) {
+    if (watch.hasEnded()) return;
+    watch.end();
+    controller.error(error);
+  }
 }

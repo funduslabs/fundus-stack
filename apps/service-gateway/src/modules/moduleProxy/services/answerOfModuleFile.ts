@@ -1,4 +1,3 @@
-import { Readable } from "node:stream";
 import { err, type IResult, ok } from "@fundusstack/core";
 import { limitIdleTime, type IRequestError } from "@fundusstack/server";
 import type { IAnswerOfModuleFileArgs } from "../interfaces/IAnswerOfModuleFileArgs.ts";
@@ -6,6 +5,7 @@ import { CACHE_CONTROL } from "../constants/CACHE_CONTROL.ts";
 import { MODULE_FILE_CACHE } from "../constants/MODULE_FILE_CACHE.ts";
 import { MODULE_FILE_HEADERS } from "../constants/MODULE_FILE_HEADERS.ts";
 import { keepWhileStreaming } from "./keepWhileStreaming.ts";
+import { webStreamOf } from "../../../services/webStreamOf.ts";
 
 /** Response headers of the module's server passed on: what lets the browser revalidate. */
 const PASSED_HEADERS = ["etag", "last-modified"] as const;
@@ -23,28 +23,35 @@ const PASSED_HEADERS = ["etag", "last-modified"] as const;
 export function answerOfModuleFile(args: IAnswerOfModuleFileArgs): IResult<Response, IRequestError> {
   const { upstream } = args;
   const status = upstream.statusCode ?? 502;
-  if (status !== 200 && status !== 304) {
+  if (status !== 200 && status !== 304) return refusalOf(args, status);
+  const headers = headersOf(args);
+  if (args.method === "HEAD" || status === 304) {
     upstream.destroy();
-    if (status === 404) return err({ code: "not_found", detail: "No such module file." });
-    return err({ code: "bad_gateway", detail: `${args.key.slug} answered ${status}.` });
+    return ok(new Response(null, { status, headers }));
   }
+  const body = limitIdleTime(webStreamOf(upstream), { idleTimeoutMs: args.idleTimeoutMs });
+  return ok(new Response(args.cache === undefined ? body : kept(args, body), { status, headers }));
+}
+
+/** The error for any status of the module's server but `200` and `304`, whose answer is closed. */
+function refusalOf(args: IAnswerOfModuleFileArgs, status: number): IResult<Response, IRequestError> {
+  args.upstream.destroy();
+  if (status === 404) return err({ code: "not_found", detail: "No such module file." });
+  return err({ code: "bad_gateway", detail: `${args.key.slug} answered ${status}.` });
+}
+
+/** The headers of the answer: those of every module file, the media type, the caching and the server's validators. */
+function headersOf(args: IAnswerOfModuleFileArgs): Headers {
   const headers = new Headers({
     ...MODULE_FILE_HEADERS,
     "content-type": args.contentType,
     "cache-control": args.cache === undefined ? CACHE_CONTROL.revalidated : CACHE_CONTROL.hashed,
   });
   for (const name of PASSED_HEADERS) {
-    const value = upstream.headers[name];
+    const value = args.upstream.headers[name];
     if (typeof value === "string") headers.set(name, value);
   }
-  if (args.method === "HEAD" || status === 304) {
-    upstream.destroy();
-    return ok(new Response(null, { status, headers }));
-  }
-  const body = limitIdleTime(Readable.toWeb(upstream) as ReadableStream<Uint8Array>, {
-    idleTimeoutMs: args.idleTimeoutMs,
-  });
-  return ok(new Response(args.cache === undefined ? body : kept(args, body), { status, headers }));
+  return headers;
 }
 
 /** The body, kept in the cache once it arrived whole. */

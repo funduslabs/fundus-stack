@@ -2,10 +2,9 @@ import { attempt, err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import http, { type ClientRequest, type IncomingMessage } from "node:http";
 import https from "node:https";
-import { Readable } from "node:stream";
-import type { ReadableStream as NodeReadableStream } from "node:stream/web";
 import { wayOutError } from "../errors/wayOutError.ts";
 import type { IOpenTargetArgs } from "../interfaces/IOpenTargetArgs.ts";
+import { nodeStreamOf } from "../../../services/nodeStreamOf.ts";
 
 /**
  * Connects to the target and sends the request, streamed, and resolves as
@@ -60,7 +59,7 @@ function send(args: IOpenTargetArgs, stalled: AbortSignal, onProgress: () => voi
     request.on("error", reject);
     if (args.body === null) request.end();
     else {
-      const source = Readable.fromWeb(args.body as NodeReadableStream);
+      const source = nodeStreamOf(args.body);
       source.on("data", onProgress);
       source.once("error", (error) => request.destroy(error));
       source.pipe(request);
