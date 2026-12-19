@@ -9,6 +9,9 @@ import { useMockServiceWorker } from "../clients/useMockServiceWorker.ts";
  * with the server of `setupMockApi`. Every story starts with only its own
  * handlers. A request below `/api/` that no handler answers gets a warning
  * in Storybook and fails the test in Vitest.
+ *
+ * @param context - The loader context of the story; only its `parameters.mockApi` is read.
+ * @returns An empty object, since the loader adds nothing to the story's context.
  */
 export async function mockApiLoader(context: {
   readonly parameters: { readonly mockApi?: IMockApiParameter };

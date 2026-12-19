@@ -13,6 +13,8 @@ import { MOCK_SERVICE_WORKER } from "../constants/MOCK_SERVICE_WORKER.ts";
  * ```ts
  * viteFinal: (config) => mergeConfig(config, { plugins: [mockServiceWorker()] }),
  * ```
+ *
+ * @returns The Vite plugin.
  */
 export function mockServiceWorker(): Plugin {
   let root = process.cwd();

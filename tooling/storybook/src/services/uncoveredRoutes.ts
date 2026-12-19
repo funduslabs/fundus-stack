@@ -8,6 +8,10 @@ import type { AnyRoute, AnyRouter } from "@tanstack/react-router";
  * ```ts
  * expect(uncoveredRoutes(router, storyPaths)).toEqual([]);
  * ```
+ *
+ * @param router - The router of the app.
+ * @param paths - The URL paths (with search or hash allowed) the stories show.
+ * @returns The full paths of the pages no story covers; empty when every page has a story.
  */
 export function uncoveredRoutes(router: AnyRouter, paths: Iterable<string>): string[] {
   const covered = new Set<string>();
