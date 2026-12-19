@@ -8,6 +8,7 @@ import { findFreePort, interpolate, waitUntil } from "@fundusstack/testing";
 import { ok } from "node:assert/strict";
 import { join } from "node:path";
 import { sendTlsRequest } from "../../support/http/sendTlsRequest.ts";
+import { recordApiCall } from "../../support/recordApiCall.ts";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";
 import { startReplica } from "../../support/service/startReplica.ts";
 import { writeInternalCertificates } from "../../support/service/writeInternalCertificates.ts";
@@ -83,7 +84,13 @@ When(
       authorityFile: certificates.authorityFile,
       client: certificates.gateway,
     });
-    this.exchanges.push(exchange);
+    // Recorded like every other call, so the coverage gate and the schema steps see the operation.
+    const operation = recordApiCall({
+      method: exchange.request.method,
+      path: exchange.request.path,
+      status: exchange.response.status,
+    });
+    this.exchanges.push(operation === undefined ? exchange : { ...exchange, operation });
     this.pendingRequest = { headers: {} };
   },
 );
