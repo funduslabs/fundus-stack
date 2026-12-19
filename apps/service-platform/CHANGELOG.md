@@ -1,5 +1,12 @@
 # @fundusstack/service-platform
 
+## 0.47.9
+
+### Patch Changes
+
+- c135e2c: Document every parameter and return value of the exported functions and every property of the interfaces in
+  JSDoc outside the feature modules, and drop citations of old decisions from the comments. No change to the code.
+
 ## 0.47.8
 
 No changes in this release.
