@@ -4,7 +4,8 @@
 // sentence; that of an exported function has `@param <name> <description>` for every parameter and, unless its
 // return type is `void` or `Promise<void>`, `@returns <description>`; every property and method of an interface is
 // directly preceded by a JSDoc comment. A destructured parameter needs a `@param` of any name, as TypeScript
-// matches it by position. Re-exports (`export { a } from …`) are documented where they are declared.
+// matches it by position. Re-exports (`export { a } from …`) are documented where they are declared. An
+// overloaded function is documented on its overload signatures; its implementation signature needs no comment.
 
 type Node = { type: string; parent?: Node; [key: string]: unknown };
 type Comment = { type: string; value: string };
@@ -102,10 +103,30 @@ function tagProblems(fn: Node, text: string): string[] {
   return problems;
 }
 
+/** The name a function declares, if it has one. */
+function functionName(fn: Node | undefined): string | undefined {
+  const id = childOf(fn, "id");
+  return id?.type === "Identifier" ? String(id["name"]) : undefined;
+}
+
+/** Whether an exported function declaration implements the exported overload signature directly before it. */
+function isOverloadImplementation(node: Node, declaration: Node): boolean {
+  if (declaration.type !== "FunctionDeclaration") return false;
+  const siblings = node.parent?.["body"];
+  if (!Array.isArray(siblings)) return false;
+  const previous = siblings[siblings.indexOf(node) - 1] as Node | undefined;
+  const signature = childOf(previous, "declaration");
+  return (
+    signature?.type === "TSDeclareFunction" &&
+    functionName(signature) !== undefined &&
+    functionName(signature) === functionName(declaration)
+  );
+}
+
 /** Checks the JSDoc comment before an exported declaration. */
 function checkExport(context: Context, node: Node): void {
   const declaration = childOf(node, "declaration");
-  if (declaration === undefined) return;
+  if (declaration === undefined || isOverloadImplementation(node, declaration)) return;
   const text = jsdocBefore(context, node);
   if (text === undefined || !hasSummary(text)) {
     context.report({
