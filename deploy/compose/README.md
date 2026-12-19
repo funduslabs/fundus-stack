@@ -1,9 +1,11 @@
 # Compose setup of the platform
 
 The Fundus platform for local product development and end-to-end tests:
-the platform with its infrastructure, without products. A self-hosted
-installation with one tenant on `http://localhost:3000`, and Mailpit, which
-catches every mail.
+the three deployables of the platform, `app-platform`, `service-platform` and
+`service-gateway`, each from its own image, with their infrastructure and
+without products. A self-hosted installation with one tenant on
+`http://localhost:3000`, and Mailpit, which catches every mail. Only the
+gateway and Mailpit publish a port.
 
 This README describes the code as it is today. The target architecture of the
 platform differs in places (among them a module image and a service image per
@@ -18,13 +20,12 @@ instances without high availability; production installations use the
 
 | Service        | What it is                                                                                                | Reached at                       |
 | -------------- | --------------------------------------------------------------------------------------------------------- | -------------------------------- |
-| `proxy`        | Caddy: the one published port, in front of the gateway                                                    | `http://localhost:3000`          |
-| `gateway`      | The image `service-gateway` (`apps/service-gateway`): every request passes it                             | through `proxy`                  |
+| `gateway`      | The image `service-gateway` (`apps/service-gateway`): the one entry point, every request passes it        | `http://localhost:3000`          |
 | `platform`     | The image `service-platform` (`apps/service-platform`), 2 replicas (`PLATFORM_REPLICAS`)                  | through `gateway`                |
 | `app-platform` | The image `app-platform` (`apps/app-platform`): the host page as static files, started before the gateway | through `gateway`                |
 | `postgres`     | PostgreSQL 18: database `fundus` (schema `platform` and its two roles), database `spicedb`                | `docker compose exec postgres …` |
 | `spicedb`      | SpiceDB on PostgreSQL (`spicedb-migrate` migrates its datastore first)                                    | `http://spicedb:8443` inside     |
-| `valkey`       | Valkey: realtime fan-out between the replicas                                                             | `redis://valkey:6379` inside     |
+| `valkey`       | Valkey: realtime fan-out between the replicas, the gateway's cached JWTs and rate limit counters          | `redis://valkey:6379` inside     |
 | `mailpit`      | Mailpit: sign-in codes and invitations                                                                    | `http://localhost:8025`          |
 
 Image versions are pinned like the test containers of `@fundusstack/testing`.
@@ -82,12 +83,13 @@ migrated (`/health/ready`; the image's health check). Scale with
 `docker compose up -d --scale platform=3`; the gateway picks new replicas up
 within seconds. The platform is reachable from the gateway alone: it
 publishes no port, and every request from outside passes the gateway. The
-gateway has a fixed address (`10.89.250.11` in the
-network `10.89.250.0/24`, outside the range Docker hands out there), which
-`http.trustedProxies` of the platform trusts, so rate limits and logs see the
-client's address; the proxy's (`10.89.250.10`) is trusted by the gateway
-(`gateway.config.yaml`). Change both if the subnet clashes with a network of yours. The other networks are
-`10.89.251.0/24` to `10.89.253.0/24`; `wayOut.clusterNetworks` in `gateway.config.yaml` names all four, so change it
+gateway runs as one replica and publishes the port itself, without a load
+balancer in front; several replicas of the gateway would need one. It has a
+fixed address (`10.89.250.11` in the network `10.89.250.0/24`, outside the
+range Docker hands out there), which `http.trustedProxies` of the platform
+trusts, so rate limits and logs see the client's address. Change both if the
+subnet clashes with a network of yours. The other networks are
+`10.89.251.0/24` to `10.89.254.0/24`; `wayOut.clusterNetworks` in `gateway.config.yaml` names all five, so change it
 with them. A project that was started with other subnets needs one `docker compose down` (the data stays).
 
 The platform calls URLs that tenants entered, their webhooks and the `jwks_uri` of clients, through the way out of
@@ -98,10 +100,11 @@ required: without `wayOut` in `gateway.config.yaml` and `platform.wayOut.url` in
 
 | Network (`fundus_…`) | Who is in it                                     | Products                                                   |
 | -------------------- | ------------------------------------------------ | ---------------------------------------------------------- |
-| `fundus`             | `proxy`, `gateway`, `platform`                   | join it to reach the platform                              |
+| `fundus`             | `gateway`, `platform`                            | join it to reach the platform                              |
 | `database`           | `postgres`                                       | join it if they keep data (own roles)                      |
 | `platform`           | `platform`, `postgres`, SpiceDB, Valkey, Mailpit | never: Mailpit holds sign-in codes, Valkey has no password |
 | `exchange`           | `gateway`, Valkey                                | never: Valkey holds the JWTs of the gateway for a minute   |
+| `host`               | `gateway`, `app-platform`                        | never: the host page is served by the gateway alone        |
 
 ## Mutual TLS
 
@@ -137,9 +140,10 @@ start: change them before it. `address` is applied at every start, and a new
 one ends every session and token.
 
 **1. The owner accepts the invitation.** The mail "You are invited to Acme"
-links to `…/invitations/accept#token=<token>`, a screen of `app-platform`;
-post the token instead. Accepting signs the owner in. The session cookie goes
-to a temporary folder outside the checkout.
+links to `http://localhost:3000/invitations/accept#token=<token>`, a screen of
+`app-platform`: open it, enter a name, and the owner is signed in. Without a
+browser, post the token instead, as `smoke-test.sh` does. The session cookie
+goes to a temporary folder outside the checkout.
 
 ```bash
 API=http://localhost:3000/api/platform/v1

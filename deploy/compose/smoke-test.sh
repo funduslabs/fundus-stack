@@ -1,16 +1,21 @@
 #!/bin/sh
-# Checks a running compose setup (CI runs it after `docker compose up`):
-# every platform replica is healthy, products' networks hold only what they
-# may reach, the platform is ready through the proxy, the tenant of `setup`
+# Checks a running compose setup started from empty volumes (CI runs it after
+# `docker compose up`): every platform replica is healthy, only the gateway
+# and Mailpit publish a port, products' networks hold only what they may
+# reach, the platform is ready through the gateway, the tenant of `setup`
 # answers at its address and serves the sign-in page, its owner's invitation
-# arrived in Mailpit, the server command sends it again, the owner reset invites the owner again and
-# the operator reset refuses an address that is no operator. Honours
-# FUNDUS_PORT and MAILPIT_PORT.
+# arrived in Mailpit, the server command sends it again, the owner reset
+# invites the owner again, the operator reset refuses an address that is no
+# operator, and the owner accepts the invitation and signs in with an email
+# code, both through the gateway. Honours FUNDUS_PORT and MAILPIT_PORT.
 set -eu
 
 base="http://localhost:${FUNDUS_PORT:-3000}"
+api="$base/api/platform/v1"
 mailpit="http://localhost:${MAILPIT_PORT:-8025}"
 owner="owner@example.com"
+jars=$(mktemp -d)
+trap 'rm -rf "$jars"' EXIT
 
 # Polls a command once a second until it succeeds or the seconds run out.
 retry() {
@@ -33,6 +38,20 @@ all_healthy() {
 }
 echo "Waiting for every platform replica to be healthy"
 retry 180 all_healthy || { echo "Not every platform replica became healthy." >&2; exit 1; }
+
+# Every published port points to the gateway (policy § 9.5 (1)), but Mailpit's.
+for id in $(docker compose ps --quiet); do
+  ports=$(docker inspect --format '{{range $port, $bindings := .NetworkSettings.Ports}}{{if $bindings}}{{$port}} {{end}}{{end}}' "$id")
+  [ -n "$ports" ] || continue
+  service=$(docker inspect --format '{{index .Config.Labels "com.docker.compose.service"}}' "$id")
+  case "$service" in
+    gateway | mailpit) ;;
+    *)
+      echo "$service publishes $ports; only the gateway and Mailpit may." >&2
+      exit 1
+      ;;
+  esac
+done
 
 # Products join fundus_fundus and fundus_database: Mailpit, Valkey and
 # SpiceDB must not be in them.
@@ -95,3 +114,48 @@ if docker compose exec -T platform node .output/commands/index.mjs reset-operato
   exit 1
 fi
 echo "The operator reset refused an address that is no operator."
+
+# The text of the newest mail to the owner whose subject holds $1.
+latest_mail() {
+  id=$(curl -sf "$mailpit/api/v1/search?query=to:$owner%20subject:%22$1%22&limit=1" |
+    sed -n 's/.*"messages":\[{[^}]*"ID":"\([^"]*\)".*/\1/p')
+  [ -n "$id" ] && curl -sf "$mailpit/api/v1/message/$id" | sed -n 's/.*"Text":"\([^"]*\)".*/\1/p'
+}
+
+# The owner accepts the newest invitation, as the link in the mail does, and
+# is signed in by it: the session cookie authenticates at the gateway.
+token=$(latest_mail "You%20are%20invited" | sed -n 's/.*#token=\([A-Za-z0-9_-]*\).*/\1/p')
+[ -n "$token" ] || { echo "The invitation holds no token." >&2; exit 1; }
+latest_mail "You%20are%20invited" | grep -q "$base/invitations/accept#token=" ||
+  { echo "The invitation does not link to $base." >&2; exit 1; }
+status=$(curl -s -o /dev/null -w '%{http_code}' -c "$jars/accepted" -H "Origin: $base" \
+  -H 'content-type: application/vnd.api+json' "$api/auth/invitation-acceptances" \
+  -d "{\"data\":{\"type\":\"invitation-acceptances\",\"attributes\":{\"token\":\"$token\",\"displayName\":\"Olivia Owner\"}}}")
+[ "$status" = 201 ] || { echo "Accepting the invitation answered $status." >&2; exit 1; }
+status=$(curl -s -o /dev/null -w '%{http_code}' -b "$jars/accepted" "$api/auth/me")
+[ "$status" = 200 ] || { echo "The owner is not signed in after accepting: $status." >&2; exit 1; }
+echo "The owner accepted the invitation and is signed in."
+
+# A new sign-in with an email code from Mailpit, through the gateway.
+codes() {
+  curl -sf "$mailpit/api/v1/search?query=to:$owner%20subject:%22Your%20sign-in%20code%22" |
+    sed -n 's/.*"messages_count":\([0-9]*\).*/\1/p'
+}
+has_codes() {
+  [ "$(codes)" -ge "$1" ]
+}
+before=$(codes)
+sign_in=$(curl -sf -c "$jars/signed-in" -H "Origin: $base" -H 'content-type: application/vnd.api+json' \
+  "$api/auth/sign-ins" -d "{\"data\":{\"type\":\"sign-ins\",\"attributes\":{\"email\":\"$owner\"}}}") ||
+  { echo "The sign-in was not started." >&2; exit 1; }
+sign_in_id=$(echo "$sign_in" | sed -n 's/.*"data":{[^}]*"id":"\([^"]*\)".*/\1/p')
+[ -n "$sign_in_id" ] || { echo "The sign-in has no id: $sign_in" >&2; exit 1; }
+retry 30 has_codes $((before + 1)) || { echo "No sign-in code arrived in Mailpit." >&2; exit 1; }
+code=$(latest_mail "Your%20sign-in%20code" | sed -n 's/.*code is \([0-9]\{6\}\).*/\1/p')
+status=$(curl -s -o /dev/null -w '%{http_code}' -b "$jars/signed-in" -c "$jars/signed-in" -H "Origin: $base" \
+  -H 'content-type: application/vnd.api+json' "$api/auth/sign-ins/$sign_in_id/verify-email-code" \
+  -d "{\"data\":{\"type\":\"sign-in-codes\",\"attributes\":{\"code\":\"$code\"}}}")
+[ "$status" = 200 ] || { echo "Verifying the sign-in code answered $status." >&2; exit 1; }
+me=$(curl -sf -b "$jars/signed-in" "$api/auth/me") || { echo "The owner is not signed in by the code." >&2; exit 1; }
+echo "$me" | grep -q "$owner" || { echo "Signed in as someone else: $me" >&2; exit 1; }
+echo "The owner signed in with an email code through the gateway."
