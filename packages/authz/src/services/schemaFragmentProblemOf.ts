@@ -50,18 +50,19 @@ export function schemaFragmentProblemOf(input: ISchemaFragment): string | undefi
   while (rest !== "") {
     const block = BLOCK_PATTERN.exec(rest);
     if (block === null) return UNREADABLE;
-    const [, kind = "", name = "", body = ""] = block;
-    const local = name.startsWith(`${input.namespace}/`) ? name.slice(input.namespace.length + 1) : "";
-    if (!LOCAL_NAME_PATTERN.test(local)) {
-      return `the ${kind} ${name} is outside ${input.namespace}/`;
-    }
-    if (kind === "definition") {
-      const problem = definitionProblemOf(name, body);
-      if (problem !== undefined) return problem;
-    }
+    const problem = blockProblemOf(block, input.namespace);
+    if (problem !== undefined) return problem;
     rest = rest.slice(block[0].length).replace(/^[\s;]+/u, "");
   }
   return undefined;
+}
+
+/** Why a definition or caveat breaks the rules, or `undefined`. */
+function blockProblemOf(block: RegExpExecArray, namespace: string): string | undefined {
+  const [, kind = "", name = "", body = ""] = block;
+  const local = name.startsWith(`${namespace}/`) ? name.slice(namespace.length + 1) : "";
+  if (!LOCAL_NAME_PATTERN.test(local)) return `the ${kind} ${name} is outside ${namespace}/`;
+  return kind === "definition" ? definitionProblemOf(name, body) : undefined;
 }
 
 /** Why the body of a definition breaks the rules, or `undefined`. */
@@ -92,17 +93,9 @@ function statementsOf(body: string): string[] {
   const statements: string[] = [];
   let open = "";
   for (const line of body.split("\n")) {
-    for (const [index, part] of line.split(";").entries()) {
-      if (index > 0 && open.trim() !== "") {
-        statements.push(open);
-        open = "";
-      }
-      open = `${open} ${part}`;
-    }
-    if (STATEMENT_END_PATTERN.test(open.trim())) {
-      statements.push(open);
-      open = "";
-    }
+    const split = splitLine(open, line);
+    statements.push(...split.statements);
+    open = split.open;
   }
   if (open.trim() !== "") statements.push(open);
   return statements.map((statement) =>
@@ -111,6 +104,21 @@ function statementsOf(body: string): string[] {
       .replaceAll(/ ?-> ?/gu, "->")
       .trim(),
   );
+}
+
+/** The statements a line ends, given the statement still open before it, and the one it leaves open. */
+function splitLine(open: string, line: string): { readonly statements: string[]; readonly open: string } {
+  const statements: string[] = [];
+  let rest = open;
+  for (const [index, part] of line.split(";").entries()) {
+    if (index > 0 && rest.trim() !== "") {
+      statements.push(rest);
+      rest = "";
+    }
+    rest = `${rest} ${part}`;
+  }
+  if (STATEMENT_END_PATTERN.test(rest.trim())) return { statements: [...statements, rest], open: "" };
+  return { statements, open: rest };
 }
 
 /** Whether `+` or `-` (not the arrow `->`) occurs outside parentheses. */

@@ -9,7 +9,8 @@ import type { ISpiceDbError } from "../interfaces/ISpiceDbError.ts";
  */
 export function parseSpiceDbJson<TValue>(text: string): IResult<TValue, ISpiceDbError> {
   try {
-    return ok(JSON.parse(text) as TValue);
+    const value: TValue = JSON.parse(text);
+    return ok(value);
   } catch (error) {
     return err({ spiceDbStatus: undefined, detail: "SpiceDB answered no valid JSON", cause: error });
   }
