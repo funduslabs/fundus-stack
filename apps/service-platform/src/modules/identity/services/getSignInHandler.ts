@@ -7,7 +7,7 @@ import {
   type IOperationResult,
   type IRequestError,
 } from "@fundusstack/server";
-import { interactionCookieName } from "./interactionCookieName.ts";
+import { INTERACTION_COOKIE_NAME } from "./INTERACTION_COOKIE_NAME.ts";
 import { toSignInResource } from "./toSignInResource.ts";
 import { readSignIn } from "./readSignIn.ts";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
@@ -26,7 +26,7 @@ export async function getSignInHandler(
 ): Promise<IResult<IOperationResult, IRequestError>> {
   const outcome = await readSignIn(context, {
     signInId: input.path.id,
-    interactionSecret: readCookie(context.request, interactionCookieName),
+    interactionSecret: readCookie(context.request, INTERACTION_COOKIE_NAME),
   });
   if (!outcome.isOk) return outcome;
   const resource = toSignInResource(context, { signIn: outcome.value.signIn, at: new Date() });

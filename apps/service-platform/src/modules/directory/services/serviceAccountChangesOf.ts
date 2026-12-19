@@ -1,9 +1,6 @@
 import type { IServiceAccount } from "../../../interfaces/IServiceAccount.ts";
 import type { IServiceAccountChanges } from "../interfaces/IServiceAccountChanges.ts";
-import type { IUpdateServiceAccountArgs } from "../interfaces/IUpdateServiceAccountArgs.ts";
-
-/** The attributes of `PATCH /organization/service-accounts/{id}`. */
-type IServiceAccountAttributes = IUpdateServiceAccountArgs["document"]["data"]["attributes"];
+import type { IServiceAccountAttributes } from "../interfaces/IServiceAccountAttributes.ts";
 
 /** Attributes compared as they are. */
 const CHANGEABLE = ["name", "description", "status"] as const;

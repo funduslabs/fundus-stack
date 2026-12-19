@@ -1,6 +1,6 @@
 import { jsonb, text, timestamp } from "drizzle-orm/pg-core";
 import { platformSchema } from "../../../tables/platformSchema.ts";
-import type { IProductManifest } from "../../../interfaces/IProductManifest.ts";
+import type { IFundusManifest } from "@fundusstack/manifest";
 import type { IProductStatus } from "../../../interfaces/IProductStatus.ts";
 
 /**
@@ -16,7 +16,7 @@ export const registryProduct = platformSchema.table("registry_product", {
   /** The outcome of the last read. */
   status: text("status").$type<IProductStatus>().notNull(),
   /** The last manifest that fitted; null if none ever did. */
-  manifest: jsonb("manifest").$type<IProductManifest>(),
+  manifest: jsonb("manifest").$type<IFundusManifest>(),
   /** Why the product is off, or why its last manifest is in use; null when all is well. */
   reason: text("reason"),
   /** When the manifest was read last. */

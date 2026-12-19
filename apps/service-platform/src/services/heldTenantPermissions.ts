@@ -2,7 +2,7 @@ import { checkBulkPermissions } from "@fundusstack/authz";
 import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import type { IRequestContext } from "../interfaces/IRequestContext.ts";
-import { authorizationConsistency } from "../constants/authorizationConsistency.ts";
+import { AUTHORIZATION_CONSISTENCY } from "../constants/AUTHORIZATION_CONSISTENCY.ts";
 import type { ITenantPermission } from "../interfaces/ITenantPermission.ts";
 import type { IHeldTenantPermissionsArgs } from "../interfaces/IHeldTenantPermissionsArgs.ts";
 import { subjectOf } from "./subjectOf.ts";
@@ -27,7 +27,7 @@ export async function heldTenantPermissions(
       ...tenantPermissionCheckOf({ tenantId: tenant.id, permission }),
       subject,
     })),
-    consistency: authorizationConsistency,
+    consistency: AUTHORIZATION_CONSISTENCY,
   });
   if (!result.isOk) return err(spiceDbFailure(result.error));
   const { allowed } = result.value;

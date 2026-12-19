@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { outboxDispatcherSetting } from "../constants/outboxDispatcherSetting.ts";
+import { OUTBOX_DISPATCHER_SETTING } from "../constants/OUTBOX_DISPATCHER_SETTING.ts";
 import type { IPlatformTransaction } from "../interfaces/IPlatformTransaction.ts";
 import { useDatabase } from "../clients/useDatabase.ts";
 
@@ -13,7 +13,7 @@ export function withOutboxDispatcherTransaction<TResult>(
   work: (database: IPlatformTransaction) => Promise<TResult>,
 ): Promise<TResult> {
   return useDatabase().transaction(async (database) => {
-    await database.execute(sql`select set_config(${outboxDispatcherSetting}, 'on', true)`);
+    await database.execute(sql`select set_config(${OUTBOX_DISPATCHER_SETTING}, 'on', true)`);
     return work(database);
   });
 }

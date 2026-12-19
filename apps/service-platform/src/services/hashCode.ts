@@ -1,6 +1,6 @@
 import { randomBytes, scrypt } from "node:crypto";
 import { promisify } from "node:util";
-import { codeHashLength } from "../constants/codeHashLength.ts";
+import { CODE_HASH_LENGTH } from "../constants/CODE_HASH_LENGTH.ts";
 
 /** `scrypt` as a promise. */
 
@@ -11,6 +11,6 @@ import { codeHashLength } from "../constants/codeHashLength.ts";
  */
 export async function hashCode(code: string): Promise<string> {
   const salt = randomBytes(16);
-  const hash = (await promisify(scrypt)(code, salt, codeHashLength)) as Buffer;
+  const hash = (await promisify(scrypt)(code, salt, CODE_HASH_LENGTH)) as Buffer;
   return `${salt.toString("base64url")}.${hash.toString("base64url")}`;
 }

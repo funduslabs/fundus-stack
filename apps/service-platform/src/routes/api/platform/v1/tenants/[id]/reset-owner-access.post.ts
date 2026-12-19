@@ -18,7 +18,7 @@ import { resetOwnerAccessTenantPathSchema } from "../../../../../../modules/tena
 import { resetOwnerAccessTenantRequestBodySchema } from "../../../../../../modules/tenancy/schemas/resetOwnerAccessTenantRequestBodySchema.ts";
 import { emptyQuerySchema } from "../../../../../../schemas/emptyQuerySchema.ts";
 import { tenantsDocumentSchema } from "../../../../../../schemas/tenantsDocumentSchema.ts";
-import { directoryOperations } from "../../../../../../modules/directory/services/directoryOperations.ts";
+import { DIRECTORY_OPERATIONS } from "../../../../../../modules/directory/services/DIRECTORY_OPERATIONS.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -110,7 +110,7 @@ export default defineHandler({
     });
     if (!body.isOk) throw toHttpError(body.error);
     const result = await resetOwnerAccessTenantHandler(context.value, {
-      directory: directoryOperations,
+      directory: DIRECTORY_OPERATIONS,
       path: path.value,
       headers: headers.value,
       body: body.value,

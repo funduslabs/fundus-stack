@@ -6,7 +6,7 @@ import { emitEvent } from "../../../repositories/emitEvent.ts";
 import { principalActorOf } from "../../../services/principalActorOf.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import type { ICreatedWebhookSubscription } from "../interfaces/ICreatedWebhookSubscription.ts";
-import type { ICreateWebhookSubscriptionInput } from "../interfaces/ICreateWebhookSubscriptionInput.ts";
+import type { IWebhookSubscriptionAttributes } from "../interfaces/IWebhookSubscriptionAttributes.ts";
 import { insertWebhookSubscription } from "../repositories/insertWebhookSubscription.ts";
 import { assertSubscriptionAttributes } from "./assertSubscriptionAttributes.ts";
 import { createEncryptedSecret } from "./createEncryptedSecret.ts";
@@ -23,7 +23,7 @@ import { createEncryptedSecret } from "./createEncryptedSecret.ts";
  */
 export async function createWebhookSubscription(
   context: IRequestContext,
-  input: ICreateWebhookSubscriptionInput,
+  input: IWebhookSubscriptionAttributes,
 ): Promise<IResult<ICreatedWebhookSubscription, IRequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;

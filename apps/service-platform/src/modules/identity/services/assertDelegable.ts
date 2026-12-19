@@ -2,7 +2,7 @@ import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { findRegisteredProduct } from "../../../services/findRegisteredProduct.ts";
-import { platformSlug } from "../../../constants/platformSlug.ts";
+import { PLATFORM_SLUG } from "../../../constants/PLATFORM_SLUG.ts";
 import { isProductEnabled } from "../../../services/isProductEnabled.ts";
 import type { ICreateDelegationArgs } from "../interfaces/ICreateDelegationArgs.ts";
 
@@ -27,7 +27,7 @@ export async function assertDelegable(
     return invalid("service is not a service of the installation enabled for the organization.", "service");
   }
   for (const receiver of input.receivers) {
-    const known = receiver === platformSlug || (await isEnabledService(context, input.tenantId, receiver));
+    const known = receiver === PLATFORM_SLUG || (await isEnabledService(context, input.tenantId, receiver));
     if (!known || receiver === input.service) {
       return invalid(`${receiver} is not a receiver the service may call.`, "receivers");
     }

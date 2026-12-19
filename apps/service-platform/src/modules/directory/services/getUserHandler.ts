@@ -8,7 +8,7 @@ import {
 import { toUserResource } from "../../../services/toUserResource.ts";
 import { readPermittedUser } from "../../../services/readPermittedUser.ts";
 import { requestedIncludes } from "./requestedIncludes.ts";
-import { singleUserIncludes } from "./singleUserIncludes.ts";
+import { SINGLE_USER_INCLUDES } from "./SINGLE_USER_INCLUDES.ts";
 import { userIncludesOf } from "./userIncludesOf.ts";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import type { IGetUserRequest } from "../interfaces/IGetUserRequest.ts";
@@ -25,7 +25,7 @@ export async function getUserHandler(
   if (!user.isOk) return user;
   const includes = await userIncludesOf(context, {
     users: [user.value],
-    include: requestedIncludes(input.query.include, singleUserIncludes),
+    include: requestedIncludes(input.query.include, SINGLE_USER_INCLUDES),
   });
   if (!includes.isOk) return includes;
   const relationships = includes.value.relationships.get(user.value.id);

@@ -1,5 +1,5 @@
 import { readCookie } from "@fundusstack/server";
-import { browserCookieName } from "./browserCookieName.ts";
+import { BROWSER_COOKIE_NAME } from "./BROWSER_COOKIE_NAME.ts";
 import { hashToken } from "./hashToken.ts";
 import type { IRequestContext } from "../interfaces/IRequestContext.ts";
 
@@ -14,6 +14,6 @@ import type { IRequestContext } from "../interfaces/IRequestContext.ts";
 export function idempotencyScopeOf(context: IRequestContext): string {
   const tenant = context.tenant?.id ?? "base";
   if (context.principal !== undefined) return `${tenant}:${context.principal.id}`;
-  const browser = readCookie(context.request, browserCookieName);
+  const browser = readCookie(context.request, BROWSER_COOKIE_NAME);
   return `${tenant}:client:${context.clientAddress}${browser === undefined ? "" : `:browser:${hashToken(browser)}`}`;
 }

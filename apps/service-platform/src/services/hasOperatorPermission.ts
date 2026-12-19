@@ -2,8 +2,8 @@ import { checkPermission } from "@fundusstack/authz";
 import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import type { IRequestContext } from "../interfaces/IRequestContext.ts";
-import { authorizationConsistency } from "../constants/authorizationConsistency.ts";
-import { installationObject } from "../constants/installationObject.ts";
+import { AUTHORIZATION_CONSISTENCY } from "../constants/AUTHORIZATION_CONSISTENCY.ts";
+import { INSTALLATION_OBJECT } from "../constants/INSTALLATION_OBJECT.ts";
 import { spiceDbFailure } from "./spiceDbFailure.ts";
 import { useSpiceDb } from "../clients/useSpiceDb.ts";
 
@@ -21,10 +21,10 @@ export async function hasOperatorPermission(
   const principal = context.principal;
   if (principal === undefined) return ok(false);
   const result = await checkPermission(useSpiceDb(), {
-    resource: installationObject,
+    resource: INSTALLATION_OBJECT,
     permission: "operator",
     subject: { type: principal.type, id: principal.id },
-    consistency: authorizationConsistency,
+    consistency: AUTHORIZATION_CONSISTENCY,
   });
   return result.isOk ? ok(result.value.isAllowed) : err(spiceDbFailure(result.error));
 }

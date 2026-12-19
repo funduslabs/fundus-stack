@@ -2,7 +2,7 @@ import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import type { IRequestContext } from "../interfaces/IRequestContext.ts";
 import { hasTenantPermission } from "./hasTenantPermission.ts";
-import type { ITenantPermissionInput } from "../interfaces/ITenantPermissionInput.ts";
+import type { IRequiredTenantPermission } from "../interfaces/IRequiredTenantPermission.ts";
 import { permissionMissingError } from "../errors/permissionMissingError.ts";
 
 /**
@@ -13,7 +13,7 @@ import { permissionMissingError } from "../errors/permissionMissingError.ts";
  */
 export async function assertTenantPermission(
   context: IRequestContext,
-  input: ITenantPermissionInput,
+  input: IRequiredTenantPermission,
 ): Promise<IResult<void, IRequestError>> {
   const held = await hasTenantPermission(context, input);
   if (!held.isOk) return held;

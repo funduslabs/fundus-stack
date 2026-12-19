@@ -1,6 +1,6 @@
 import { sql } from "drizzle-orm";
 import type { IPlatformTransaction } from "../interfaces/IPlatformTransaction.ts";
-import { sessionPurgeSetting } from "../constants/sessionPurgeSetting.ts";
+import { SESSION_PURGE_SETTING } from "../constants/SESSION_PURGE_SETTING.ts";
 import { useDatabase } from "../clients/useDatabase.ts";
 
 /**
@@ -14,7 +14,7 @@ export function withSessionPurgeTransaction<TResult>(
   work: (database: IPlatformTransaction) => Promise<TResult>,
 ): Promise<TResult> {
   return useDatabase().transaction(async (database) => {
-    await database.execute(sql`select set_config(${sessionPurgeSetting}, 'on', true)`);
+    await database.execute(sql`select set_config(${SESSION_PURGE_SETTING}, 'on', true)`);
     return work(database);
   });
 }

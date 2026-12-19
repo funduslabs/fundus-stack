@@ -1,6 +1,6 @@
 import { sql } from "drizzle-orm";
 import type { IPlatformTransaction } from "../interfaces/IPlatformTransaction.ts";
-import { notificationPurgeSetting } from "../constants/notificationPurgeSetting.ts";
+import { NOTIFICATION_PURGE_SETTING } from "../constants/NOTIFICATION_PURGE_SETTING.ts";
 import { useDatabase } from "../clients/useDatabase.ts";
 
 /**
@@ -14,7 +14,7 @@ export function withNotificationPurgeTransaction<TResult>(
   work: (database: IPlatformTransaction) => Promise<TResult>,
 ): Promise<TResult> {
   return useDatabase().transaction(async (database) => {
-    await database.execute(sql`select set_config(${notificationPurgeSetting}, 'on', true)`);
+    await database.execute(sql`select set_config(${NOTIFICATION_PURGE_SETTING}, 'on', true)`);
     return work(database);
   });
 }

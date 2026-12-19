@@ -1,7 +1,7 @@
 import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
-import { deletionPeriodMs } from "../../../constants/deletionPeriodMs.ts";
+import { DELETION_PERIOD_MS } from "../../../constants/DELETION_PERIOD_MS.ts";
 import type { IStartProductPurgeArgs } from "../interfaces/IStartProductPurgeArgs.ts";
 import { emitProductPurgeDue } from "../../../services/emitProductPurgeDue.ts";
 import { productDataConflict } from "./productDataConflict.ts";
@@ -29,7 +29,7 @@ export async function startProductPurge(
       ),
     );
   }
-  const allowedAt = deletion.disabledAt.getTime() + deletionPeriodMs;
+  const allowedAt = deletion.disabledAt.getTime() + DELETION_PERIOD_MS;
   if (Date.now() < allowedAt) {
     return err(productDataConflict(`The final deletion can start on ${new Date(allowedAt).toISOString()}.`));
   }

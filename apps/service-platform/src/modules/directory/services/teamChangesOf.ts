@@ -1,9 +1,6 @@
 import type { ITeam } from "../interfaces/ITeam.ts";
 import type { ITeamChanges } from "../interfaces/ITeamChanges.ts";
-import type { IUpdateTeamArgs } from "../interfaces/IUpdateTeamArgs.ts";
-
-/** The attributes of a team update document. */
-type ITeamAttributes = IUpdateTeamArgs["document"]["data"]["attributes"];
+import type { ITeamAttributes } from "../interfaces/ITeamAttributes.ts";
 
 /** Attributes a team update may set. */
 const CHANGEABLE = ["name", "description", "externalId", "managedBy"] as const;

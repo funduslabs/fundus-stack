@@ -6,7 +6,7 @@ import type { IRegisteredProduct } from "./IRegisteredProduct.ts";
  */
 export interface IProductRegistry {
   /** Every configured product, in configuration order. */
-  products: readonly IRegisteredProduct[];
+  readonly products: readonly IRegisteredProduct[];
   /** The SpiceDB schema this replica wrote last; absent before the first write. */
-  schema?: string;
+  readonly schema?: string;
 }

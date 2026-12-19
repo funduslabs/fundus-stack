@@ -1,6 +1,6 @@
 import { type IResult, ok } from "@fundusstack/core";
 import { readCookie, type IOperationResult, type IRequestError } from "@fundusstack/server";
-import { interactionCookieName } from "./interactionCookieName.ts";
+import { INTERACTION_COOKIE_NAME } from "./INTERACTION_COOKIE_NAME.ts";
 import { toSignInResult } from "./toSignInResult.ts";
 import { resendCodeSignIn } from "./resendCodeSignIn.ts";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
@@ -19,7 +19,7 @@ export async function resendCodeSignInHandler(
 ): Promise<IResult<IOperationResult, IRequestError>> {
   const outcome = await resendCodeSignIn(context, {
     signInId: input.path.id,
-    interactionSecret: readCookie(context.request, interactionCookieName),
+    interactionSecret: readCookie(context.request, INTERACTION_COOKIE_NAME),
   });
   if (!outcome.isOk) return outcome;
   return ok(toSignInResult(context, { outcome: outcome.value, status: 200 }));

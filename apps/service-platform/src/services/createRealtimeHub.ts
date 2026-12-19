@@ -3,7 +3,7 @@ import { createValkeyConnection } from "./createValkeyConnection.ts";
 import type { IRealtimeHub } from "../interfaces/IRealtimeHub.ts";
 import type { ICreateRealtimeHubArgs } from "../interfaces/ICreateRealtimeHubArgs.ts";
 import type { IRealtimeListener } from "../interfaces/IRealtimeListener.ts";
-import { realtimeChannelPrefix } from "../constants/realtimeChannelPrefix.ts";
+import { REALTIME_CHANNEL_PREFIX } from "../constants/REALTIME_CHANNEL_PREFIX.ts";
 
 /**
  * Creates this replica's realtime hub: one Valkey connection publishes on
@@ -22,14 +22,14 @@ export function createRealtimeHub(input: ICreateRealtimeHubArgs): IRealtimeHub {
   publisher.on("error", logError);
   subscriber.on("error", logError);
   subscriber.on("pmessage", (_pattern: string, channel: string, message: string) => {
-    const tenantListeners = listeners.get(channel.slice(realtimeChannelPrefix.length));
+    const tenantListeners = listeners.get(channel.slice(REALTIME_CHANNEL_PREFIX.length));
     if (tenantListeners === undefined) return;
     const event = JSON.parse(message) as IEventEnvelope;
     for (const listener of tenantListeners) listener(event);
   });
   const subscribe = (): Promise<void> => {
     if (subscription !== undefined) return subscription;
-    const subscribing = subscriber.psubscribe(`${realtimeChannelPrefix}*`).then(() => undefined);
+    const subscribing = subscriber.psubscribe(`${REALTIME_CHANNEL_PREFIX}*`).then(() => undefined);
     subscription = subscribing;
     // A failed subscription is tried again by the next listener; this one gets the rejection.
     void attempt(() => subscribing).then((subscribed) => {
@@ -39,7 +39,7 @@ export function createRealtimeHub(input: ICreateRealtimeHubArgs): IRealtimeHub {
   };
   return {
     publish: async (event) => {
-      await publisher.publish(`${realtimeChannelPrefix}${event.tenantId}`, JSON.stringify(event));
+      await publisher.publish(`${REALTIME_CHANNEL_PREFIX}${event.tenantId}`, JSON.stringify(event));
     },
     listen: async ({ tenantId, listener }) => {
       await subscribe();

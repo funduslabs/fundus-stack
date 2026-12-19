@@ -15,10 +15,10 @@ export interface ITenantTransaction {
   /** The outbox of the platform, which the transaction writes its messages to. */
   readonly outbox: IPlatformOutbox;
   /**
-   * Hashes of the sessions and opaque tokens this transaction revokes; what
-   * the gateway cached for them is deleted before it commits.
+   * Records hashes of the sessions and opaque tokens this transaction
+   * revokes; what the gateway cached for them is deleted before it commits.
    */
-  readonly revokedCredentialHashes: string[];
+  readonly recordRevokedCredentials: (hashes: readonly string[]) => void;
   /** W3C `traceparent` of the span the work runs in; every event emitted in the transaction carries it. */
   readonly traceparent?: string;
 }

@@ -2,7 +2,7 @@ import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import type { ITenant } from "../../../interfaces/ITenant.ts";
 import type { ITenantChanges } from "../interfaces/ITenantChanges.ts";
-import { deletionPeriodMs } from "../../../constants/deletionPeriodMs.ts";
+import { DELETION_PERIOD_MS } from "../../../constants/DELETION_PERIOD_MS.ts";
 
 /**
  * Refuses (`409` `conflict`) what an operator may not change now: anything
@@ -30,7 +30,7 @@ export function assertStatusChange(tenant: ITenant, changes: ITenantChanges): IR
   if (tenant.status !== "deletion_due" || tenant.markedForDeletionAt === null) {
     return conflict("Mark the tenant for deletion first.");
   }
-  const allowedAt = tenant.markedForDeletionAt.getTime() + deletionPeriodMs;
+  const allowedAt = tenant.markedForDeletionAt.getTime() + DELETION_PERIOD_MS;
   if (Date.now() < allowedAt) {
     return conflict(`The final deletion can start on ${new Date(allowedAt).toISOString()}.`);
   }

@@ -10,7 +10,6 @@ import { reserveQueuedRelationships } from "../../../repositories/reserveQueuedR
 import { principalActorOf } from "../../../services/principalActorOf.ts";
 import type { IUpdateTenantProductArgs } from "../interfaces/IUpdateTenantProductArgs.ts";
 import type { ITenantProductView } from "../interfaces/ITenantProductView.ts";
-import type { ITenantProductsUpdateDocument } from "../interfaces/ITenantProductsUpdateDocument.ts";
 import { findEnabledProduct } from "../../../repositories/findEnabledProduct.ts";
 import { findProductDeletion } from "../../../repositories/findProductDeletion.ts";
 import { lockTenantProducts } from "../../../repositories/lockTenantProducts.ts";
@@ -22,9 +21,7 @@ import { queueEnabledRelationships } from "./queueEnabledRelationships.ts";
 import { readTenantProduct } from "./readTenantProduct.ts";
 import { startProductPurge } from "./startProductPurge.ts";
 import { useProductRegistry } from "../../../clients/useProductRegistry.ts";
-
-/** The attributes of the update document. */
-type ITenantProductAttributes = ITenantProductsUpdateDocument["data"]["attributes"];
+import type { ITenantProductAttributes } from "../interfaces/ITenantProductAttributes.ts";
 
 /**
  * Enables or disables a product for a tenant (operators), in the

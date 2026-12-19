@@ -2,7 +2,7 @@ import { attempt, err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { z } from "zod";
 import { sendInvitationMail } from "../modules/directory/services/sendInvitationMail.ts";
-import { directoryOperations } from "../modules/directory/services/directoryOperations.ts";
+import { DIRECTORY_OPERATIONS } from "../modules/directory/services/DIRECTORY_OPERATIONS.ts";
 import { findSetupTenant } from "../modules/tenancy/repositories/findSetupTenant.ts";
 import { findTenantBySlug } from "../modules/tenancy/repositories/findTenantBySlug.ts";
 import { resetOwnerAccessOfTenant } from "../modules/tenancy/services/resetOwnerAccessOfTenant.ts";
@@ -39,7 +39,7 @@ export default async function resetOwnerAccess(
     email: email.data,
     actor: { type: "system" },
     resetUserCredentials,
-    directory: directoryOperations,
+    directory: DIRECTORY_OPERATIONS,
   });
   if (!result.isOk) return result;
   const reset = result.value;

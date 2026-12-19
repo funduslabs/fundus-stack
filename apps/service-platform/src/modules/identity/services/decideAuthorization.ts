@@ -3,7 +3,6 @@ import type { IRequestError } from "@fundusstack/server";
 import { notFoundError } from "../../../errors/notFoundError.ts";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
-import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
 import { principalActorOf } from "../../../services/principalActorOf.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
@@ -11,7 +10,6 @@ import { tenantIssuerOf } from "../../../services/tenantIssuerOf.ts";
 import type { IApplication } from "../interfaces/IApplication.ts";
 import type { IDecideAuthorizationArgs } from "../interfaces/IDecideAuthorizationArgs.ts";
 import type { IDecidedAuthorization } from "../interfaces/IDecidedAuthorization.ts";
-import type { IPendingAuthorization } from "../interfaces/IPendingAuthorization.ts";
 import { findApplication } from "../repositories/findApplication.ts";
 import { listConsentRows } from "../repositories/listConsentRows.ts";
 import { lockSessionAuthorization } from "../repositories/lockSessionAuthorization.ts";
@@ -23,14 +21,7 @@ import { issueAuthorizationCode } from "./issueAuthorizationCode.ts";
 import { mayUseProduct } from "./mayUseProduct.ts";
 import { readAuthorization } from "./readAuthorization.ts";
 import { sessionOfPrincipal } from "./sessionOfPrincipal.ts";
-
-/** What the transaction of a decision knows besides the request. */
-interface IDecisionStep {
-  readonly transaction: ITenantTransaction;
-  readonly authorization: IPendingAuthorization;
-  readonly application: IApplication;
-  readonly back: (parameters: Readonly<Record<string, string>>) => string;
-}
+import type { IDecisionStep } from "../interfaces/IDecisionStep.ts";
 
 /**
  * Records the user's decision on a pending authorization of their own

@@ -1,6 +1,7 @@
+import type { InferSelectModel } from "drizzle-orm";
 import type { directoryTeamMember } from "../tables/directoryTeamMember.ts";
 
 /**
  * A direct member of a team, as stored.
  */
-export type ITeamMember = typeof directoryTeamMember.$inferSelect;
+export interface ITeamMember extends InferSelectModel<typeof directoryTeamMember> {}

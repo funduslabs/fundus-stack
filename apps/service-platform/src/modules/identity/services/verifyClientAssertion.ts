@@ -2,7 +2,7 @@ import { attempt, err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { createHash } from "node:crypto";
 import { type JWTPayload, jwtVerify } from "jose";
-import { clientAssertionAlgorithms } from "../../../constants/clientAssertionAlgorithms.ts";
+import { CLIENT_ASSERTION_ALGORITHMS } from "../../../constants/CLIENT_ASSERTION_ALGORITHMS.ts";
 import type { IVerifyClientAssertionArgs } from "../interfaces/IVerifyClientAssertionArgs.ts";
 import { reserveAssertionId } from "../repositories/reserveAssertionId.ts";
 import { invalidClientError } from "./invalidClientError.ts";
@@ -46,7 +46,7 @@ async function verifiedClaimsOf(
 ): Promise<IResult<JWTPayload, IRequestError>> {
   const verified = await attempt(() =>
     jwtVerify(input.assertion, input.keys, {
-      algorithms: [...clientAssertionAlgorithms],
+      algorithms: [...CLIENT_ASSERTION_ALGORITHMS],
       issuer: input.clientId,
       subject: input.clientId,
       clockTolerance: TOLERANCE_SECONDS,

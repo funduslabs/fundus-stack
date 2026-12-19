@@ -4,6 +4,9 @@ import type { subjectEvaluationsCreateDocumentSchema } from "../schemas/subjectE
 /**
  * The attributes of a `subject-evaluations` document: the checks to answer.
  */
-export type ISubjectEvaluationsCreate = z.infer<
-  typeof subjectEvaluationsCreateDocumentSchema
->["data"]["attributes"];
+export type ISubjectEvaluationsCreate =
+  z.infer<typeof subjectEvaluationsCreateDocumentSchema> extends {
+    readonly data: { readonly attributes: infer TAttributes };
+  }
+    ? TAttributes
+    : never;

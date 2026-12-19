@@ -9,7 +9,7 @@ import { toServiceAccountResource } from "./toServiceAccountResource.ts";
 import { readServiceAccount } from "./readServiceAccount.ts";
 import { requestedIncludes } from "./requestedIncludes.ts";
 import { serviceAccountIncludesOf } from "./serviceAccountIncludesOf.ts";
-import { singleServiceAccountIncludes } from "./singleServiceAccountIncludes.ts";
+import { SINGLE_SERVICE_ACCOUNT_INCLUDES } from "./SINGLE_SERVICE_ACCOUNT_INCLUDES.ts";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import type { IGetServiceAccountRequest } from "../interfaces/IGetServiceAccountRequest.ts";
 
@@ -25,7 +25,7 @@ export async function getServiceAccountHandler(
   if (!serviceAccount.isOk) return serviceAccount;
   const includes = await serviceAccountIncludesOf(context, {
     serviceAccounts: [serviceAccount.value],
-    include: requestedIncludes(input.query.include, singleServiceAccountIncludes),
+    include: requestedIncludes(input.query.include, SINGLE_SERVICE_ACCOUNT_INCLUDES),
   });
   if (!includes.isOk) return includes;
   const relationships = includes.value.relationships.get(serviceAccount.value.id);

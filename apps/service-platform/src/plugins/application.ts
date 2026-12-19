@@ -9,10 +9,10 @@ import { useLogger } from "../clients/useLogger.ts";
 import type { IWorkContext } from "../interfaces/IWorkContext.ts";
 import { closeClients } from "../services/closeClients.ts";
 import { refreshProducts } from "../modules/registry/services/refreshProducts.ts";
-import { registryOperations } from "../modules/registry/services/registryOperations.ts";
+import { REGISTRY_OPERATIONS } from "../modules/registry/services/REGISTRY_OPERATIONS.ts";
 import { syncEnabledProducts } from "../modules/registry/services/syncEnabledProducts.ts";
-import { accessOperations } from "../modules/access/services/accessOperations.ts";
-import { directoryOperations } from "../modules/directory/services/directoryOperations.ts";
+import { ACCESS_OPERATIONS } from "../modules/access/services/ACCESS_OPERATIONS.ts";
+import { DIRECTORY_OPERATIONS } from "../modules/directory/services/DIRECTORY_OPERATIONS.ts";
 import { INSTALLATION_KEY_OWNER } from "@fundusstack/secrets";
 import { applySetup } from "../modules/tenancy/services/applySetup.ts";
 import { isTenantChangeable } from "../modules/tenancy/services/isTenantChangeable.ts";
@@ -23,7 +23,7 @@ import { startSessionPurgeWorker } from "../modules/identity/services/startSessi
 import { syncOperators } from "../modules/identity/services/syncOperators.ts";
 import { startWebhookDeliveryWorker } from "../modules/webhooks/services/startWebhookDeliveryWorker.ts";
 import { startNotificationPurgeWorker } from "../modules/notifications/services/startNotificationPurgeWorker.ts";
-import { tenantDataTables } from "../constants/tenantDataTables.ts";
+import { TENANT_DATA_TABLES } from "../constants/TENANT_DATA_TABLES.ts";
 import { HTTP_OPERATIONS_KEY } from "../constants/HTTP_OPERATIONS_KEY.ts";
 import { endAuthorizationsOfRemovedUser } from "../modules/identity/services/endAuthorizationsOfRemovedUser.ts";
 import { endAuthorizationsOfSuspendedTenant } from "../modules/identity/services/endAuthorizationsOfSuspendedTenant.ts";
@@ -99,7 +99,7 @@ const outboxConsumers: IOutboxConsumers = {
  * (`readHttpOperations`): it combines modules so that the services of the
  * HTTP layer need not import them.
  */
-const httpOperations: IHttpOperations = {
+const HTTP_OPERATIONS: IHttpOperations = {
   authenticateSession,
   authenticateOAuthAccessToken,
   authenticateServiceAccountToken,
@@ -134,15 +134,15 @@ export default definePlugin((nitroApp) => {
     refreshProducts,
     applySetup: (context) =>
       applySetup(context, {
-        directory: directoryOperations,
-        access: accessOperations,
-        registry: registryOperations,
+        directory: DIRECTORY_OPERATIONS,
+        access: ACCESS_OPERATIONS,
+        registry: REGISTRY_OPERATIONS,
       }),
     syncEnabledProducts: async (context) =>
       syncEnabledProducts(context, {
         tenantIds: await listTenantIds(),
         isTenantChangeable,
-        dropNonPersonAssignments: accessOperations.dropNonPersonAssignments,
+        dropNonPersonAssignments: ACCESS_OPERATIONS.dropNonPersonAssignments,
       }),
     syncOperators,
     rewrapDataKeys: async (context) => {
@@ -158,14 +158,15 @@ export default definePlugin((nitroApp) => {
       startWebhookDeliveryWorker,
       startSessionPurgeWorker,
       startNotificationPurgeWorker,
-      (context) => startTenantDeletionWorker(context, { tables: tenantDataTables, access: accessOperations }),
-      (context) => startDataDeletionWorker(context, { access: accessOperations }),
+      (context) =>
+        startTenantDeletionWorker(context, { tables: TENANT_DATA_TABLES, access: ACCESS_OPERATIONS }),
+      (context) => startDataDeletionWorker(context, { access: ACCESS_OPERATIONS }),
     ],
   });
   context.logger.info("service started");
   nitroApp.hooks.hook("request", (event) => {
     // Nitro passes the H3Event of the request, typed by its `HTTPEvent` interface.
-    (event as H3Event).context[HTTP_OPERATIONS_KEY] = httpOperations;
+    (event as H3Event).context[HTTP_OPERATIONS_KEY] = HTTP_OPERATIONS;
   });
   nitroApp.hooks.hook("close", async () => {
     context.logger.info("service stopping");

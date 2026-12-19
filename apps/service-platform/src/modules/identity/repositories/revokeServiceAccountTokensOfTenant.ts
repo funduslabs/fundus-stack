@@ -22,5 +22,5 @@ export async function revokeServiceAccountTokensOfTenant(
       ),
     )
     .returning({ tokenHash: identityServiceAccountToken.tokenHash });
-  transaction.revokedCredentialHashes.push(...revoked.map((token) => token.tokenHash));
+  transaction.recordRevokedCredentials(revoked.map((token) => token.tokenHash));
 }

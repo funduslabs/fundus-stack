@@ -9,7 +9,7 @@ import type { ISigningKeyRow } from "../interfaces/ISigningKeyRow.ts";
 import { deleteSigningKeys } from "../repositories/deleteSigningKeys.ts";
 import { insertSigningKey } from "../repositories/insertSigningKey.ts";
 import { listSigningKeys } from "../repositories/listSigningKeys.ts";
-import { signingKeyLockKey } from "../constants/signingKeyLockKey.ts";
+import { SIGNING_KEY_LOCK_KEY } from "../constants/SIGNING_KEY_LOCK_KEY.ts";
 import { signingKeySetOf } from "./signingKeySetOf.ts";
 import { useDatabase } from "../clients/useDatabase.ts";
 import { usePlatformConfig } from "../clients/usePlatformConfig.ts";
@@ -25,7 +25,7 @@ export async function rotateSigningKeys(now: number): Promise<IResult<ISigningKe
   if (!ring.isOk) return ring;
   const keyRing = ring.value;
   return runTransaction(useDatabase(), async (transaction) => {
-    await transaction.execute(sql`select pg_advisory_xact_lock(${signingKeyLockKey})`);
+    await transaction.execute(sql`select pg_advisory_xact_lock(${SIGNING_KEY_LOCK_KEY})`);
     const rows = await listSigningKeys(transaction);
     const set =
       rows.length === 0

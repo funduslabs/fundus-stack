@@ -3,7 +3,7 @@ import { type PgPolicy, pgPolicy } from "drizzle-orm/pg-core";
 
 /**
  * The row-level security policies that let the session purge worker (see
- * `sessionPurgeSetting`) read and delete the rows of every tenant; it can
+ * `SESSION_PURGE_SETTING`) read and delete the rows of every tenant; it can
  * neither insert nor change one.
  */
 export function sessionPurgePolicies(): [PgPolicy, PgPolicy] {

@@ -1,6 +1,6 @@
 import type { IJsonApiResource } from "@fundusstack/server";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
-import { totpStepMs } from "../../../constants/totpStepMs.ts";
+import { TOTP_STEP_MS } from "../../../constants/TOTP_STEP_MS.ts";
 import type { IMfaFactor } from "../interfaces/IMfaFactor.ts";
 
 /**
@@ -16,7 +16,9 @@ export function toMfaFactorResource(_context: IRequestContext, factor: IMfaFacto
       name: factor.name,
       status: factor.status,
       lastUsedAt:
-        factor.lastUsedCounter === null ? null : new Date(factor.lastUsedCounter * totpStepMs).toISOString(),
+        factor.lastUsedCounter === null
+          ? null
+          : new Date(factor.lastUsedCounter * TOTP_STEP_MS).toISOString(),
       createdAt: factor.createdAt.toISOString(),
     },
     links: { self: `/api/platform/v1/organization/users/${factor.subjectId}/mfa-factors/${factor.id}` },

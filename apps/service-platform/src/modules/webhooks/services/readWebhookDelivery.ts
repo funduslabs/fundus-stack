@@ -8,7 +8,7 @@ import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import type { IDeliveryResult } from "../interfaces/IDeliveryResult.ts";
 import type { IReadWebhookDeliveryArgs } from "../interfaces/IReadWebhookDeliveryArgs.ts";
 import { findWebhookDelivery } from "../repositories/findWebhookDelivery.ts";
-import { deliveryIncludes } from "./deliveryIncludes.ts";
+import { DELIVERY_INCLUDES } from "./DELIVERY_INCLUDES.ts";
 import { deliveryRetentionStartOf } from "./deliveryRetentionStartOf.ts";
 import { includedSubscriptionsOf } from "./includedSubscriptionsOf.ts";
 
@@ -27,7 +27,7 @@ export async function readWebhookDelivery(
 ): Promise<IResult<IDeliveryResult, IRequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
-  const include = parseInclude({ value: input.include, allowed: deliveryIncludes });
+  const include = parseInclude({ value: input.include, allowed: DELIVERY_INCLUDES });
   if (!include.isOk) return include;
   const permitted = await assertTenantPermission(context, { permission: "platform.manage_webhooks" });
   if (!permitted.isOk) return permitted;

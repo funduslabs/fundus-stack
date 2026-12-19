@@ -1,6 +1,6 @@
 import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
-import { eventTypePattern } from "../../../constants/eventTypePattern.ts";
+import { EVENT_TYPE_PATTERN } from "../../../constants/EVENT_TYPE_PATTERN.ts";
 import { tenantUrlHostProblemOf } from "../../../services/tenantUrlHostProblemOf.ts";
 import type { IWebhookTarget } from "../interfaces/IWebhookTarget.ts";
 import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
@@ -20,7 +20,7 @@ export function assertWebhookTarget(input: IWebhookTarget): IResult<void, IReque
     const url = checkUrl(input.url);
     if (!url.isOk) return url;
   }
-  const index = (input.eventTypes ?? []).findIndex((eventType) => !eventTypePattern.test(eventType));
+  const index = (input.eventTypes ?? []).findIndex((eventType) => !EVENT_TYPE_PATTERN.test(eventType));
   if (index !== -1) {
     return invalid(`/data/attributes/eventTypes/${index}`, "Not an event type, a namespace with .* or *.");
   }

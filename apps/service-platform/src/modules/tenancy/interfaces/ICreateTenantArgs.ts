@@ -5,7 +5,12 @@ import type { tenantsCreateDocumentSchema } from "../schemas/tenantsCreateDocume
 import type { z } from "zod";
 
 /** The attributes of the request document. */
-type ITenantAttributes = z.infer<typeof tenantsCreateDocumentSchema>["data"]["attributes"];
+type ITenantAttributes =
+  z.infer<typeof tenantsCreateDocumentSchema> extends {
+    readonly data: { readonly attributes: infer TAttributes };
+  }
+    ? TAttributes
+    : never;
 
 /**
  * The attributes of `POST /tenants`, with the steps of other modules that the creation runs.

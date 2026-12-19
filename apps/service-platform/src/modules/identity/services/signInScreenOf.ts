@@ -1,5 +1,5 @@
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
-import type { IAuthorizationRequest } from "../interfaces/IAuthorizationRequest.ts";
+import type { IAuthorizeQuery } from "../interfaces/IAuthorizeQuery.ts";
 import { screenUrlOf } from "./screenUrlOf.ts";
 import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 
@@ -18,11 +18,7 @@ import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
  * @param issuer - The issuer of the host's tenant.
  * @returns The URL of the sign-in screen.
  */
-export function signInScreenOf(
-  context: IRequestContext,
-  request: IAuthorizationRequest,
-  issuer: string,
-): string {
+export function signInScreenOf(context: IRequestContext, request: IAuthorizeQuery, issuer: string): string {
   const again = new URL(context.url);
   if (request.prompt === "login") again.searchParams.delete("prompt");
   again.searchParams.delete("max_age");

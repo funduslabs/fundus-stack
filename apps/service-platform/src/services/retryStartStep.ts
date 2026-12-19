@@ -15,7 +15,7 @@ export async function retryStartStep(context: IWorkContext, input: IRetryStartSt
     const ran = await attempt(() => input.run());
     const error = ran.isOk ? (ran.value.isOk ? undefined : ran.value.error) : ran.error;
     if (error === undefined) {
-      input.step.done = true;
+      input.step.complete();
       context.logger.info("start step done", { step: input.name });
       return;
     }

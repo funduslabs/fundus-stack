@@ -13,7 +13,7 @@ import { addServiceAccountPermissionsHandler } from "../../../../../../../../mod
 import { addServiceAccountPermissionsPathSchema } from "../../../../../../../../modules/directory/schemas/addServiceAccountPermissionsPathSchema.ts";
 import { emptyQuerySchema } from "../../../../../../../../schemas/emptyQuerySchema.ts";
 import { permissionLinkageDocumentSchema } from "../../../../../../../../schemas/permissionLinkageDocumentSchema.ts";
-import { accessOperations } from "../../../../../../../../modules/access/services/accessOperations.ts";
+import { ACCESS_OPERATIONS } from "../../../../../../../../modules/access/services/ACCESS_OPERATIONS.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -69,7 +69,7 @@ export default defineHandler({
     const result = await addServiceAccountPermissionsHandler(context.value, {
       path: path.value,
       body: body.value,
-      access: accessOperations,
+      access: ACCESS_OPERATIONS,
     });
     if (!result.isOk) throw toHttpError(result.error);
     return result.value;

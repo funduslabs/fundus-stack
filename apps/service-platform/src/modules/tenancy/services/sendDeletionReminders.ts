@@ -4,7 +4,7 @@ import { sendMail } from "../../../services/sendMail.ts";
 import type { IWorkContext } from "../../../interfaces/IWorkContext.ts";
 import { updateProductDeletion } from "../../../repositories/updateProductDeletion.ts";
 import { updateDeletionRemindedAt } from "../repositories/updateDeletionRemindedAt.ts";
-import { deletionReminderPeriodMs } from "../constants/deletionReminderPeriodMs.ts";
+import { DELETION_REMINDER_PERIOD_MS } from "../constants/DELETION_REMINDER_PERIOD_MS.ts";
 import type { IWaitingDeletions } from "../interfaces/IWaitingDeletions.ts";
 import { tryLockDeletionReminders } from "../repositories/tryLockDeletionReminders.ts";
 import { listWaitingDeletions } from "./listWaitingDeletions.ts";
@@ -24,7 +24,7 @@ export async function sendDeletionReminders(context: IWorkContext): Promise<void
   await useDatabase().transaction(async (database) => {
     if (!(await tryLockDeletionReminders(database))) return;
     const waiting = await listWaitingDeletions(context);
-    const due = Date.now() - deletionReminderPeriodMs;
+    const due = Date.now() - DELETION_REMINDER_PERIOD_MS;
     if (!waiting.items.some((item) => item.since.getTime() <= due)) return;
     if (await mailOperators(context, waiting)) await recordReminder(context, waiting);
   });

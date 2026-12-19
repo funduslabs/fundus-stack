@@ -3,7 +3,7 @@ import { defineHandler, defineRouteMeta } from "nitro";
 import { useServerApplication } from "../../../../../clients/useServerApplication.ts";
 
 /** The outcome of every readiness check, by its name (`postgres:connection`). */
-const checksSchema = {
+const CHECKS_SCHEMA = {
   type: "object",
   description: "One entry per readiness check, by its name (`postgres:connection`).",
   additionalProperties: {
@@ -56,7 +56,7 @@ defineRouteMeta({
                     attributes: {
                       type: "object",
                       required: ["status", "checks"],
-                      properties: { status: { type: "string", const: "pass" }, checks: checksSchema },
+                      properties: { status: { type: "string", const: "pass" }, checks: CHECKS_SCHEMA },
                     },
                   },
                 },
@@ -95,7 +95,7 @@ defineRouteMeta({
                     ],
                   },
                 },
-                meta: { type: "object", required: ["checks"], properties: { checks: checksSchema } },
+                meta: { type: "object", required: ["checks"], properties: { checks: CHECKS_SCHEMA } },
               },
             },
           },

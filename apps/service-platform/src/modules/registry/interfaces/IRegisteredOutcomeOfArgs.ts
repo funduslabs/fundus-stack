@@ -1,5 +1,5 @@
 import type { IProductConfig } from "../../../interfaces/IProductConfig.ts";
-import type { IProductManifest } from "../../../interfaces/IProductManifest.ts";
+import type { IFundusManifest } from "@fundusstack/manifest";
 import type { IManifestReading } from "./IManifestReading.ts";
 import type { IStoredProduct } from "./IStoredProduct.ts";
 
@@ -12,7 +12,7 @@ export interface IRegisteredOutcomeOfArgs {
   /** What reading its manifest gave now. */
   readonly reading: IManifestReading;
   /** Its last accepted manifest, if it is still usable. */
-  readonly stored: IProductManifest | undefined;
+  readonly stored: IFundusManifest | undefined;
   /** What the registry stored about it last. */
   readonly previous: IStoredProduct | undefined;
   /** The version of this platform. */

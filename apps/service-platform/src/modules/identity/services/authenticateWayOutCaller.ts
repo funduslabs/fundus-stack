@@ -2,7 +2,7 @@ import { attemptSync, isUuid } from "@fundusstack/core";
 import { WAY_OUT_AUDIENCE } from "@fundusstack/server";
 import { decodeJwt } from "jose";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
-import { platformSlug } from "../../../constants/platformSlug.ts";
+import { PLATFORM_SLUG } from "../../../constants/PLATFORM_SLUG.ts";
 import { findRegisteredProduct } from "../../../services/findRegisteredProduct.ts";
 import { verifyServiceJwt } from "../../../services/verifyServiceJwt.ts";
 import { tenantIssuerOf } from "../../../services/tenantIssuerOf.ts";
@@ -36,7 +36,7 @@ export async function authenticateWayOutCaller(
   });
   if (claims === undefined) return undefined;
   const caller = claims.client_id;
-  if (caller !== platformSlug && findRegisteredProduct(caller) === undefined) return undefined;
+  if (caller !== PLATFORM_SLUG && findRegisteredProduct(caller) === undefined) return undefined;
   return { tenantId: tenant.id };
 }
 

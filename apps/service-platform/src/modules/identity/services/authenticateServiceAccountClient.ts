@@ -7,7 +7,6 @@ import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import { tenantIssuerOf } from "../../../services/tenantIssuerOf.ts";
 import { serviceAccountStatusOf } from "../../../services/serviceAccountStatusOf.ts";
-import type { IPresentedClient } from "../interfaces/IPresentedClient.ts";
 import type { IAuthenticateServiceAccountClientArgs } from "../interfaces/IAuthenticateServiceAccountClientArgs.ts";
 import type { IServiceAccountCredential } from "../interfaces/IServiceAccountCredential.ts";
 import { findOpenCredentials } from "../repositories/findOpenCredentials.ts";
@@ -15,13 +14,7 @@ import { invalidClientError } from "./invalidClientError.ts";
 import { readClientAuthentication } from "./readClientAuthentication.ts";
 import { secretMatches } from "./secretMatches.ts";
 import { verifyClientAssertion } from "./verifyClientAssertion.ts";
-
-/** What `matchingCredentialOf` compares. */
-interface IMatchingCredentialOfArgs {
-  readonly presented: IPresentedClient;
-  readonly account: IAuthenticateServiceAccountClientArgs["account"];
-  readonly credentials: readonly IServiceAccountCredential[];
-}
+import type { IMatchingCredentialOfArgs } from "../interfaces/IMatchingCredentialOfArgs.ts";
 
 /**
  * Authenticates a service account of the host's tenant at the token

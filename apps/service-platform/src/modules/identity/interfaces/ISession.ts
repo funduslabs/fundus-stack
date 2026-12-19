@@ -1,6 +1,7 @@
+import type { InferSelectModel } from "drizzle-orm";
 import type { identitySession } from "../tables/identitySession.ts";
 
 /**
  * A session as stored.
  */
-export type ISession = typeof identitySession.$inferSelect;
+export interface ISession extends InferSelectModel<typeof identitySession> {}

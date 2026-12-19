@@ -474,6 +474,12 @@
       }
     },
     {
+      "files": ["apps/service-platform/src/**"],
+      "rules": {
+        "fundus/types": "error"
+      }
+    },
+    {
       "files": ["**/src/testing/**", "**/*.test.ts", "**/*.test.tsx", "**/test/**"],
       "rules": {
         "fundus/module-state": "off",

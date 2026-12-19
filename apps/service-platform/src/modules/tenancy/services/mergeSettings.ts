@@ -1,8 +1,5 @@
 import type { ITenantSettings } from "../../../interfaces/ITenantSettings.ts";
-import type { IUpdateOrganizationArgs } from "../interfaces/IUpdateOrganizationArgs.ts";
-
-/** The `settings` member of `PATCH /organization`. */
-type ISettingsChange = IUpdateOrganizationArgs["document"]["data"]["attributes"]["settings"];
+import type { ISettingsChange } from "../interfaces/ISettingsChange.ts";
 
 /**
  * The settings after a change: every member the request sets replaces the

@@ -2,7 +2,7 @@ import { isSpiceDbInvalidArgument, writeRelationships, writeSchema } from "@fund
 import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import type { IWorkContext } from "../../../interfaces/IWorkContext.ts";
-import type { IProductManifest } from "../../../interfaces/IProductManifest.ts";
+import type { IFundusManifest } from "@fundusstack/manifest";
 import type { IRegisteredProduct } from "../../../interfaces/IRegisteredProduct.ts";
 import type { IWriteProductSchemaArgs } from "../interfaces/IWriteProductSchemaArgs.ts";
 import { toNamespaceWriterUpdates } from "./toNamespaceWriterUpdates.ts";
@@ -12,6 +12,7 @@ import { deleteRetiredRelationships } from "./deleteRetiredRelationships.ts";
 import { schemaOf } from "./schemaOf.ts";
 import { spiceDbFailure } from "../../../services/spiceDbFailure.ts";
 import { useProductRegistry } from "../../../clients/useProductRegistry.ts";
+import { useProductRegistryStore } from "../../../clients/useProductRegistryStore.ts";
 import { useSpiceDb } from "../../../clients/useSpiceDb.ts";
 
 /**
@@ -60,12 +61,12 @@ async function writeChanged(products: readonly IRegisteredProduct[]): Promise<IR
   const updates = [...toProductPrincipalUpdates(products), ...toNamespaceWriterUpdates(products)];
   const relationships = updates.length > 0 ? await writeRelationships(useSpiceDb(), { updates }) : ok("");
   if (!relationships.isOk) return err(spiceDbFailure(relationships.error));
-  useProductRegistry().schema = schema;
+  useProductRegistryStore().write({ ...useProductRegistry(), schema });
   return ok(undefined);
 }
 
 /** The product as `incompatible` with its stored manifest, or none when none was ever stored. */
-function fallBack(product: IRegisteredProduct, stored: IProductManifest | undefined): IRegisteredProduct {
+function fallBack(product: IRegisteredProduct, stored: IFundusManifest | undefined): IRegisteredProduct {
   const { manifest: _manifest, ...rest } = product;
   return {
     ...rest,
