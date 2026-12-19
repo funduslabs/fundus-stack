@@ -18,18 +18,19 @@ export function checkOAuthUrl(
 ): IResult<URL, IError<"oauth_url_forbidden">> {
   const url = URL.parse(text);
   if (url === null) return forbidden(`The ${what} is not a URL.`, text);
+  const problem = problemOf(context, url);
+  return problem === undefined ? ok(url) : forbidden(`The ${what} ${problem}.`, text);
+}
+
+/** Why the URL may not be called, completing "The <what> …", or `undefined`. */
+function problemOf(context: IOAuthContext, url: URL): string | undefined {
   const isLoopback = isLoopbackHost(url.hostname);
-  if (isLoopback && !context.isLoopbackAllowed) {
-    return forbidden(`The ${what} must not be a loopback address.`, text);
-  }
-  if (url.protocol !== "https:" && !(url.protocol === "http:" && isLoopback)) {
-    return forbidden(`The ${what} must use HTTPS.`, text);
-  }
+  if (isLoopback && !context.isLoopbackAllowed) return "must not be a loopback address";
+  if (url.protocol !== "https:" && !(url.protocol === "http:" && isLoopback)) return "must use HTTPS";
   if (url.username !== "" || url.password !== "" || url.hash !== "") {
-    return forbidden(`The ${what} must not hold user info or a fragment.`, text);
+    return "must not hold user info or a fragment";
   }
-  if (!context.isAllowedUrl(url)) return forbidden(`The ${what} is not allowed.`, text);
-  return ok(url);
+  return context.isAllowedUrl(url) ? undefined : "is not allowed";
 }
 
 /** The error for a refused URL. */

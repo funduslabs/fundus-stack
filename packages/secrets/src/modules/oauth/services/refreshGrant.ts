@@ -1,12 +1,11 @@
-import { err, type IError, type IResult } from "@fundusstack/core";
+import type { IError, IResult } from "@fundusstack/core";
 import { assertGrantOf } from "./assertGrantOf.ts";
-import { grantAssociatedDataOf } from "./grantAssociatedDataOf.ts";
+import { decryptGrantToken } from "./decryptGrantToken.ts";
 import { grantOf } from "./grantOf.ts";
 import type { IGrantCall } from "../interfaces/IGrantCall.ts";
 import type { IOAuthContext } from "../interfaces/IOAuthContext.ts";
 import type { IOAuthGrant } from "../interfaces/IOAuthGrant.ts";
 import { requestTokens } from "./requestTokens.ts";
-import { decryptWithKeyRings } from "./decryptWithKeyRings.ts";
 
 /**
  * Renews the access token with the refresh token. The result replaces the
@@ -21,24 +20,7 @@ export async function refreshGrant(
   const checked = assertGrantOf(input);
   if (!checked.isOk) return checked;
   const { grant, target, client, owner } = input;
-  if (grant.refreshToken === undefined) {
-    return err({
-      code: "oauth_grant_invalid",
-      detail: "The grant has no refresh token; connect again.",
-      cause: { issuer: target.issuer },
-    });
-  }
-  const associatedData = grantAssociatedDataOf({
-    ...grant,
-    owner,
-    associatedData: input.associatedData,
-    use: "oauth_refresh_token",
-  });
-  if (!associatedData.isOk) return associatedData;
-  const refreshToken = decryptWithKeyRings(context, {
-    ciphertext: grant.refreshToken,
-    associatedData: associatedData.value,
-  });
+  const refreshToken = decryptGrantToken(context, input, "oauth_refresh_token");
   if (!refreshToken.isOk) return refreshToken;
   const tokens = await requestTokens(context, {
     target,

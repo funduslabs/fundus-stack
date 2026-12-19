@@ -6,6 +6,7 @@ import { fetchMetadata } from "./fetchMetadata.ts";
 import type { IDiscoverOAuthTargetArgs } from "../interfaces/IDiscoverOAuthTargetArgs.ts";
 import type { IOAuthContext } from "../interfaces/IOAuthContext.ts";
 import type { IOAuthTarget } from "../interfaces/IOAuthTarget.ts";
+import type { IResourceIssuer } from "../interfaces/IResourceIssuer.ts";
 import { parseBearerChallenge } from "./parseBearerChallenge.ts";
 import { protectedResourceMetadataSchema } from "../schemas/protectedResourceMetadataSchema.ts";
 import { safeUrlOf } from "./safeUrlOf.ts";
@@ -24,20 +25,13 @@ export async function discoverOAuthTarget(
   context: IOAuthContext,
   input: IDiscoverOAuthTargetArgs,
 ): Promise<IResult<IOAuthTarget, IError>> {
-  const resourceUrl = checkOAuthUrl(context, input.resource, "resource");
-  if (!resourceUrl.isOk) return resourceUrl;
-  const challenge = input.wwwAuthenticate === undefined ? {} : parseBearerChallenge(input.wwwAuthenticate);
-  const found =
-    input.issuer === undefined
-      ? await issuerOfResource(context, input, resourceUrl.value, challenge.resourceMetadata)
-      : ok({ issuer: input.issuer, resource: undefined, scopes: undefined });
+  const found = await resourceIssuerOf(context, input);
   if (!found.isOk) return found;
-  const { issuer, resource } = found.value;
-  const scopes = challenge.scopes ?? found.value.scopes;
-  const metadata = await serverMetadataOf(context, issuer, input.signal);
+  const metadata = await serverMetadataOf(context, found.value.issuer, input.signal);
   if (!metadata.isOk) return metadata;
   const endpoints = endpointsOf(context, metadata.value);
   if (!endpoints.isOk) return endpoints;
+  const { issuer, resource, scopes } = found.value;
   return ok({
     issuer,
     ...(resource === undefined ? {} : { resource }),
@@ -51,31 +45,45 @@ export async function discoverOAuthTarget(
   });
 }
 
+/**
+ * The issuer the caller names, or else the one of the resource's metadata
+ * from the challenge's `resource_metadata` or the well-known URL.
+ */
+async function resourceIssuerOf(
+  context: IOAuthContext,
+  input: IDiscoverOAuthTargetArgs,
+): Promise<IResult<IResourceIssuer, IError>> {
+  const resourceUrl = checkOAuthUrl(context, input.resource, "resource");
+  if (!resourceUrl.isOk) return resourceUrl;
+  const challenge = input.wwwAuthenticate === undefined ? {} : parseBearerChallenge(input.wwwAuthenticate);
+  if (input.issuer !== undefined)
+    return ok({ issuer: input.issuer, resource: undefined, scopes: challenge.scopes });
+  const urls =
+    challenge.resourceMetadata === undefined
+      ? wellKnownUrlsOf(resourceUrl.value, "oauth-protected-resource", "resource")
+      : [challenge.resourceMetadata];
+  const found = await issuerOfResource(context, input, urls);
+  if (!found.isOk) return found;
+  return ok({ ...found.value, scopes: challenge.scopes ?? found.value.scopes });
+}
+
 /** The issuer, resource and scopes that a protected resource's metadata (RFC 9728) names. */
 async function issuerOfResource(
   context: IOAuthContext,
   input: IDiscoverOAuthTargetArgs,
-  resourceUrl: URL,
-  resourceMetadata: string | undefined,
-): Promise<
-  IResult<{ issuer: string; resource: string | undefined; scopes: readonly string[] | undefined }, IError>
-> {
-  const urls =
-    resourceMetadata === undefined
-      ? wellKnownUrlsOf(resourceUrl, "oauth-protected-resource", "resource")
-      : [resourceMetadata];
+  urls: readonly string[],
+): Promise<IResult<IResourceIssuer, IError>> {
   const fetched = await fetchMetadata(context, urls, input.signal);
   if (!fetched.isOk) return fetched;
   const parsed = protectedResourceMetadataSchema.safeParse(fetched.value);
-  if (!parsed.success) return discoveryFailed("The resource's metadata is malformed.", input.resource);
+  const issuer = parsed.data?.authorization_servers[0];
+  if (!parsed.success || issuer === undefined) {
+    return discoveryFailed("The resource's metadata is malformed.", input.resource);
+  }
   if (parsed.data.resource !== input.resource) {
     return discoveryFailed("The resource's metadata names another resource.", input.resource);
   }
-  return ok({
-    issuer: parsed.data.authorization_servers[0] as string,
-    resource: parsed.data.resource,
-    scopes: parsed.data.scopes_supported,
-  });
+  return ok({ issuer, resource: parsed.data.resource, scopes: parsed.data.scopes_supported });
 }
 
 /** The metadata of an authorization server (RFC 8414, OpenID Connect Discovery as fallback), checked. */
@@ -98,16 +106,22 @@ async function serverMetadataOf(
   const metadata = parsed.data;
   if (metadata.issuer !== issuer)
     return discoveryFailed("The authorization server names another issuer.", issuer);
-  if (!(metadata.code_challenge_methods_supported ?? []).includes("S256")) {
-    return unsupported("The authorization server does not offer S256 PKCE.", issuer);
-  }
-  if (!(metadata.response_types_supported ?? ["code"]).includes("code")) {
-    return unsupported("The authorization server does not offer the authorization code flow.", issuer);
-  }
+  const missing = missingCapabilityOf(metadata);
+  return missing === undefined
+    ? ok(metadata)
+    : unsupported(`The authorization server does not offer ${missing}.`, issuer);
+}
+
+/** What of the code flow with S256 PKCE the server does not offer, or `undefined`. */
+function missingCapabilityOf(
+  metadata: z.infer<typeof authorizationServerMetadataSchema>,
+): string | undefined {
+  if (!(metadata.code_challenge_methods_supported ?? []).includes("S256")) return "S256 PKCE";
+  if (!(metadata.response_types_supported ?? ["code"]).includes("code")) return "the authorization code flow";
   if (!(metadata.grant_types_supported ?? ["authorization_code"]).includes("authorization_code")) {
-    return unsupported("The authorization server does not offer the authorization code grant.", issuer);
+    return "the authorization code grant";
   }
-  return ok(metadata);
+  return undefined;
 }
 
 /** The endpoints of the metadata, each checked like every URL of the target. */
@@ -125,22 +139,27 @@ function endpointsOf(
   if (!authorization.isOk) return authorization;
   const token = checkOAuthUrl(context, metadata.token_endpoint, "token endpoint");
   if (!token.isOk) return token;
-  const registration =
-    metadata.registration_endpoint === undefined
-      ? undefined
-      : checkOAuthUrl(context, metadata.registration_endpoint, "registration endpoint");
-  if (registration !== undefined && !registration.isOk) return registration;
-  const revocation =
-    metadata.revocation_endpoint === undefined
-      ? undefined
-      : checkOAuthUrl(context, metadata.revocation_endpoint, "revocation endpoint");
-  if (revocation !== undefined && !revocation.isOk) return revocation;
+  const registration = optionalEndpointOf(context, metadata.registration_endpoint, "registration endpoint");
+  if (!registration.isOk) return registration;
+  const revocation = optionalEndpointOf(context, metadata.revocation_endpoint, "revocation endpoint");
+  if (!revocation.isOk) return revocation;
   return ok({
     authorizationEndpoint: authorization.value.href,
     tokenEndpoint: token.value.href,
-    ...(registration === undefined ? {} : { registrationEndpoint: registration.value.href }),
-    ...(revocation === undefined ? {} : { revocationEndpoint: revocation.value.href }),
+    ...(registration.value === undefined ? {} : { registrationEndpoint: registration.value }),
+    ...(revocation.value === undefined ? {} : { revocationEndpoint: revocation.value }),
   });
+}
+
+/** The checked URL of an endpoint the metadata may leave out. */
+function optionalEndpointOf(
+  context: IOAuthContext,
+  text: string | undefined,
+  what: string,
+): IResult<string | undefined, IError> {
+  if (text === undefined) return ok(undefined);
+  const url = checkOAuthUrl(context, text, what);
+  return url.isOk ? ok(url.value.href) : url;
 }
 
 /** The error for metadata that cannot be trusted. */

@@ -15,6 +15,15 @@ const PART_PATTERN = /^[A-Za-z0-9_-]*$/;
 export function parseCiphertext(
   ciphertext: string,
 ): IResult<ICiphertextParts, IError<"secret_decryption_failed">> {
+  const result = partsOf(ciphertext);
+  if (result === undefined || result.iv.length !== IV_BYTES || result.tag.length !== TAG_BYTES) {
+    return err({ code: "secret_decryption_failed", detail: "The ciphertext is malformed." });
+  }
+  return ok(result);
+}
+
+/** The decoded parts of a ciphertext of the current version, before their lengths are checked. */
+function partsOf(ciphertext: string): ICiphertextParts | undefined {
   const parts = ciphertext.split(".");
   const [version, keyId = "", iv = "", tag = "", encrypted = ""] = parts;
   const isValid =
@@ -22,16 +31,11 @@ export function parseCiphertext(
     version === CIPHERTEXT_VERSION &&
     keyId !== "" &&
     parts.every((part) => PART_PATTERN.test(part));
-  const result = isValid
-    ? {
-        keyId,
-        iv: Buffer.from(iv, "base64url"),
-        tag: Buffer.from(tag, "base64url"),
-        encrypted: Buffer.from(encrypted, "base64url"),
-      }
-    : undefined;
-  if (result === undefined || result.iv.length !== IV_BYTES || result.tag.length !== TAG_BYTES) {
-    return err({ code: "secret_decryption_failed", detail: "The ciphertext is malformed." });
-  }
-  return ok(result);
+  if (!isValid) return undefined;
+  return {
+    keyId,
+    iv: Buffer.from(iv, "base64url"),
+    tag: Buffer.from(tag, "base64url"),
+    encrypted: Buffer.from(encrypted, "base64url"),
+  };
 }

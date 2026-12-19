@@ -2,6 +2,8 @@ import { err, type IError, type IResult, ok } from "@fundusstack/core";
 import { assertClientOf } from "./assertClientOf.ts";
 import { grantAssociatedDataOf } from "./grantAssociatedDataOf.ts";
 import { grantOf } from "./grantOf.ts";
+import type { IAuthorizationCallback } from "../interfaces/IAuthorizationCallback.ts";
+import type { IAuthorizationStatePayload } from "../interfaces/IAuthorizationStatePayload.ts";
 import type { ICompleteAuthorizationArgs } from "../interfaces/ICompleteAuthorizationArgs.ts";
 import type { IOAuthContext } from "../interfaces/IOAuthContext.ts";
 import type { IOAuthGrant } from "../interfaces/IOAuthGrant.ts";
@@ -25,12 +27,11 @@ export async function completeAuthorization(
   input: ICompleteAuthorizationArgs,
 ): Promise<IResult<IOAuthGrant, IError>> {
   const { target, client, owner } = input;
-  const issuer = target.issuer;
   const checked = assertClientOf(target, client);
   if (!checked.isOk) return checked;
   const bound = grantAssociatedDataOf({
     owner,
-    issuer,
+    issuer: target.issuer,
     clientId: client.clientId,
     associatedData: input.associatedData,
     use: "oauth_access_token",
@@ -38,12 +39,45 @@ export async function completeAuthorization(
   if (!bound.isOk) return bound;
   const callback = callbackOf(input.parameters);
   if (!callback.isOk) return callback;
-  const { state, code, error, iss } = callback.value;
-  const payload = openAuthorizationState(context, { state, owner, sessionBinding: input.sessionBinding });
+  const started = await consumedStateOf(context, input, callback.value);
+  if (!started.isOk) return started;
+  if (callback.value.error !== undefined) return denied(target.issuer, callback.value.error);
+  const tokens = await requestTokens(context, {
+    target,
+    client,
+    tenantId: owner.tenantId,
+    parameters: codeGrantOf(callback.value, started.value),
+    signal: input.signal,
+  });
+  if (!tokens.isOk) return tokens;
+  return grantOf(context, {
+    tokens: tokens.value,
+    issuer: target.issuer,
+    clientId: client.clientId,
+    owner,
+    associatedData: input.associatedData,
+  });
+}
+
+/**
+ * The state the authorization started with, once it is checked against the
+ * callback and consumed.
+ */
+async function consumedStateOf(
+  context: IOAuthContext,
+  input: ICompleteAuthorizationArgs,
+  callback: IAuthorizationCallback,
+): Promise<IResult<IAuthorizationStatePayload, IError>> {
+  const payload = openAuthorizationState(context, {
+    state: callback.state,
+    owner: input.owner,
+    sessionBinding: input.sessionBinding,
+  });
   if (!payload.isOk) return payload;
   const started = payload.value;
+  const { target, client } = input;
   if (
-    started.iss !== issuer ||
+    started.iss !== target.issuer ||
     started.cid !== client.clientId ||
     started.res !== target.resource ||
     started.te !== target.tokenEndpoint
@@ -55,50 +89,54 @@ export async function completeAuthorization(
   }
   if (input.redirectUri !== started.ru)
     return callbackInvalid("The callback arrived at another redirect URI.");
-  const isIssRequired = started.isIssRequired || target.isIssParameterSupported;
-  if ((iss === undefined && isIssRequired) || (iss !== undefined && iss !== issuer)) {
+  if (!isIssuerAccepted(input, started, callback.iss))
     return callbackInvalid("The callback names another issuer.");
-  }
   if (!(await input.consumeState(started.id, new Date(started.exp)))) {
     return err({ code: "oauth_state_invalid", detail: "The authorization was already completed." });
   }
-  if (error !== undefined) {
-    const known = oauthErrorCodeOf({ error });
-    return err({
-      code: "oauth_authorization_denied",
-      detail: "The authorization was not granted.",
-      cause: { issuer, ...(known === undefined ? {} : { error: known }) },
-    });
-  }
-  const tokens = await requestTokens(context, {
-    target,
-    client,
-    tenantId: owner.tenantId,
-    parameters: {
-      grant_type: "authorization_code",
-      code: code ?? "",
-      redirect_uri: started.ru,
-      code_verifier: started.cv,
-    },
-    signal: input.signal,
-  });
-  if (!tokens.isOk) return tokens;
-  return grantOf(context, {
-    tokens: tokens.value,
-    issuer,
-    clientId: client.clientId,
-    owner,
-    associatedData: input.associatedData,
+  return ok(started);
+}
+
+/**
+ * Whether `iss` names the issuer; without `iss`, whether the server
+ * announced it neither at the start nor now.
+ */
+function isIssuerAccepted(
+  input: ICompleteAuthorizationArgs,
+  started: IAuthorizationStatePayload,
+  iss: string | undefined,
+): boolean {
+  if (iss !== undefined) return iss === input.target.issuer;
+  return !started.isIssRequired && !input.target.isIssParameterSupported;
+}
+
+/** The token request parameters that exchange the code with the PKCE verifier. */
+function codeGrantOf(
+  callback: IAuthorizationCallback,
+  started: IAuthorizationStatePayload,
+): Readonly<Record<string, string>> {
+  return {
+    grant_type: "authorization_code",
+    code: callback.code ?? "",
+    redirect_uri: started.ru,
+    code_verifier: started.cv,
+  };
+}
+
+/** The error for a callback that carries an error. */
+function denied(issuer: string, error: string): IResult<never, IError<"oauth_authorization_denied">> {
+  const known = oauthErrorCodeOf({ error });
+  return err({
+    code: "oauth_authorization_denied",
+    detail: "The authorization was not granted.",
+    cause: { issuer, ...(known === undefined ? {} : { error: known }) },
   });
 }
 
 /** The parameters of a callback: a state, and either a code or an error. */
 function callbackOf(
   parameters: Readonly<Record<string, unknown>>,
-): IResult<
-  { state: string; code: string | undefined; error: string | undefined; iss: string | undefined },
-  IError<"oauth_callback_invalid">
-> {
+): IResult<IAuthorizationCallback, IError<"oauth_callback_invalid">> {
   const state = parameterOf(parameters, "state");
   if (!state.isOk) return state;
   const code = parameterOf(parameters, "code");

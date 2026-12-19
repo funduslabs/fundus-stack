@@ -2,7 +2,7 @@ import { attempt, err, type IError, type IResult, isErrorCode, ok } from "@fundu
 import { formatSecretReference } from "./formatSecretReference.ts";
 import type { IAnySecretProvider } from "../interfaces/IAnySecretProvider.ts";
 import type { IResolvedSecret } from "../interfaces/IResolvedSecret.ts";
-import type { ISecretProvider } from "../interfaces/ISecretProvider.ts";
+import type { ISecretResolveContext } from "../interfaces/ISecretResolveContext.ts";
 import type { ISecretReference } from "../interfaces/ISecretReference.ts";
 import type { ISecretResolver } from "../interfaces/ISecretResolver.ts";
 import { parseSecretReference } from "./parseSecretReference.ts";
@@ -35,8 +35,9 @@ export function createSecretResolver(
           err({ code: "invalid_secret_reference", detail: "The secret reference is malformed." }),
         );
       }
-      const provider = byScheme.get(reference.scheme) as ISecretProvider | undefined;
-      if (provider === undefined) {
+      const provider = byScheme.get(reference.scheme);
+      const resolve = provider === undefined ? undefined : resolveOf(provider, reference);
+      if (resolve === undefined) {
         return Promise.resolve(
           err({
             code: "secret_provider_missing",
@@ -44,9 +45,23 @@ export function createSecretResolver(
           }),
         );
       }
-      return resolvedResultOf(() => provider.resolve(reference, context));
+      return resolvedResultOf(() => resolve(context));
     },
   });
+}
+
+/** The provider's resolution of the reference, when the provider is of its scheme. */
+function resolveOf(
+  provider: IAnySecretProvider,
+  reference: ISecretReference,
+): ((context: ISecretResolveContext) => Promise<IResolvedSecret>) | undefined {
+  if (provider.scheme === "vault" && reference.scheme === "vault") {
+    return (context) => provider.resolve(reference, context);
+  }
+  if (provider.scheme === "azkv" && reference.scheme === "azkv") {
+    return (context) => provider.resolve(reference, context);
+  }
+  return undefined;
 }
 
 /** The text of a parsed reference, or an empty string for one of an unknown scheme. */

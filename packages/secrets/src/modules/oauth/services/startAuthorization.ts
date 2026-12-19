@@ -26,7 +26,6 @@ export function startAuthorization(
   if (!checked.isOk) return checked;
   const endpoint = checkOAuthUrl(context, target.authorizationEndpoint, "authorization endpoint");
   if (!endpoint.isOk) return endpoint;
-  const url = endpoint.value;
   const redirect = URL.parse(input.redirectUri);
   if (redirect === null || redirect.search !== "" || redirect.hash !== "") {
     return err({
@@ -36,35 +35,53 @@ export function startAuthorization(
   }
   const associatedData = stateAssociatedDataOf(input);
   if (!associatedData.isOk) return associatedData;
-  const id = randomBytes(16).toString("base64url");
-  const verifier = randomBytes(32).toString("base64url");
-  const expiresAt = new Date(Date.now() + context.authorizationTtl);
-  const payload: IAuthorizationStatePayload = {
-    id,
-    iss: target.issuer,
-    cid: client.clientId,
-    ru: input.redirectUri,
-    res: target.resource,
-    te: target.tokenEndpoint,
-    isIssRequired: target.isIssParameterSupported,
-    cv: verifier,
-    exp: expiresAt.getTime(),
-    ctx: input.context,
-  };
+  const payload = statePayloadOf(context, input);
   const state = encryptSecret({
     keyRing: context.keyRing,
     plaintext: JSON.stringify(payload),
     associatedData: associatedData.value,
   });
   if (!state.isOk) return state;
+  const url = endpoint.value;
+  for (const [name, value] of Object.entries(authorizationParametersOf(input, payload, state.value))) {
+    url.searchParams.set(name, value);
+  }
+  return ok({ url: url.href, state: state.value, id: payload.id, expiresAt: new Date(payload.exp) });
+}
+
+/** What the state holds: a new id and PKCE verifier, the target, client and redirect URI, and the expiry. */
+function statePayloadOf(context: IOAuthContext, input: IStartAuthorizationArgs): IAuthorizationStatePayload {
+  const { target, client } = input;
+  return {
+    id: randomBytes(16).toString("base64url"),
+    iss: target.issuer,
+    cid: client.clientId,
+    ru: input.redirectUri,
+    res: target.resource,
+    te: target.tokenEndpoint,
+    isIssRequired: target.isIssParameterSupported,
+    cv: randomBytes(32).toString("base64url"),
+    exp: Date.now() + context.authorizationTtl,
+    ctx: input.context,
+  };
+}
+
+/** The query parameters of the authorization URL. */
+function authorizationParametersOf(
+  input: IStartAuthorizationArgs,
+  payload: IAuthorizationStatePayload,
+  state: string,
+): Record<string, string> {
+  const { target, client } = input;
   const scopes = input.scopes ?? target.scopes;
-  url.searchParams.set("response_type", "code");
-  url.searchParams.set("client_id", client.clientId);
-  url.searchParams.set("redirect_uri", input.redirectUri);
-  url.searchParams.set("code_challenge", createHash("sha256").update(verifier).digest("base64url"));
-  url.searchParams.set("code_challenge_method", "S256");
-  url.searchParams.set("state", state.value);
-  if (scopes !== undefined && scopes.length > 0) url.searchParams.set("scope", scopes.join(" "));
-  if (target.resource !== undefined) url.searchParams.set("resource", target.resource);
-  return ok({ url: url.href, state: state.value, id, expiresAt });
+  return {
+    response_type: "code",
+    client_id: client.clientId,
+    redirect_uri: input.redirectUri,
+    code_challenge: createHash("sha256").update(payload.cv).digest("base64url"),
+    code_challenge_method: "S256",
+    state,
+    ...(scopes !== undefined && scopes.length > 0 ? { scope: scopes.join(" ") } : {}),
+    ...(target.resource === undefined ? {} : { resource: target.resource }),
+  };
 }

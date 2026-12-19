@@ -33,6 +33,6 @@ const KNOWN_ERROR_CODES: readonly string[] = [
  * read, so nothing a target writes reaches a message or a log.
  */
 export function oauthErrorCodeOf(body: unknown): string | undefined {
-  const error = typeof body === "object" && body !== null ? (body as { error?: unknown }).error : undefined;
+  const error: unknown = typeof body === "object" && body !== null ? Reflect.get(body, "error") : undefined;
   return typeof error === "string" && KNOWN_ERROR_CODES.includes(error) ? error : undefined;
 }

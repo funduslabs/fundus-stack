@@ -35,28 +35,41 @@ export function createTransitKeyManagement(
       const parsed = encryptedSchema.safeParse(data.value);
       return parsed.success ? ok(parsed.data.ciphertext) : malformed("encrypt", parsed.error);
     },
-    unwrapDataKey: async ({ wrappedKey, owner }) => {
-      const aad = associatedDataOf(owner);
-      if (!aad.isOk) return aad;
-      const data = await transitRequest(config, "decrypt", {
-        ciphertext: wrappedKey,
-        associated_data: aad.value,
-      });
-      if (!data.isOk) return data;
-      const parsed = decryptedSchema.safeParse(data.value);
-      return parsed.success
-        ? ok(Buffer.from(parsed.data.plaintext, "base64"))
-        : malformed("decrypt", parsed.error);
-    },
-    needsRewrap: async (wrappedKey) => {
-      const data = await transitRequest(config, "keys");
-      if (!data.isOk) return data;
-      const parsed = keySchema.safeParse(data.value);
-      return parsed.success
-        ? ok(!wrappedKey.startsWith(`vault:v${parsed.data.latest_version}:`))
-        : malformed("keys", parsed.error);
-    },
+    unwrapDataKey: async ({ wrappedKey, owner }) => unwrapDataKey(config, wrappedKey, owner),
+    needsRewrap: async (wrappedKey) => needsRewrap(config, wrappedKey),
   });
+}
+
+/** Decrypts a wrapped data key with transit. */
+async function unwrapDataKey(
+  config: Omit<ITransitKeyManagementConfig, "type">,
+  wrappedKey: string,
+  owner: string,
+): Promise<IResult<Buffer, IKeyManagementError>> {
+  const aad = associatedDataOf(owner);
+  if (!aad.isOk) return aad;
+  const data = await transitRequest(config, "decrypt", {
+    ciphertext: wrappedKey,
+    associated_data: aad.value,
+  });
+  if (!data.isOk) return data;
+  const parsed = decryptedSchema.safeParse(data.value);
+  return parsed.success
+    ? ok(Buffer.from(parsed.data.plaintext, "base64"))
+    : malformed("decrypt", parsed.error);
+}
+
+/** Whether a wrapped data key uses an older version of the transit key. */
+async function needsRewrap(
+  config: Omit<ITransitKeyManagementConfig, "type">,
+  wrappedKey: string,
+): Promise<IResult<boolean, IKeyManagementError>> {
+  const data = await transitRequest(config, "keys");
+  if (!data.isOk) return data;
+  const parsed = keySchema.safeParse(data.value);
+  return parsed.success
+    ? ok(!wrappedKey.startsWith(`vault:v${parsed.data.latest_version}:`))
+    : malformed("keys", parsed.error);
 }
 
 /** The `503` of an answer of transit that is not the documented one. */

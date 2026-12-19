@@ -33,27 +33,31 @@ const SECRET_NAME_ENDINGS = [
  * `{ name, message, stack, cause, … }`, objects with `toJSON` their JSON
  * form, binary data `[REDACTED]`; dates are kept.
  */
-export function redactSecrets<TValue>(value: TValue, options: IRedactSecretsArgs = {}): TValue {
+export function redactSecrets<TValue>(value: TValue, options?: IRedactSecretsArgs): TValue;
+export function redactSecrets(value: unknown, options: IRedactSecretsArgs = {}): unknown {
   const secrets = (options.secrets ?? []).filter((secret) => secret !== "");
-  return redactValue(value, secrets, new WeakMap()) as TValue;
+  return redactValue(value, secrets, new WeakMap());
 }
 
 /** Redacts one value, remembering copies so cycles stay cycles. */
 function redactValue(value: unknown, secrets: readonly string[], copies: WeakMap<object, unknown>): unknown {
   if (typeof value === "string") return redactString(value, secrets);
-  if (value === null || typeof value !== "object") return value;
-  if (value instanceof Date) return value;
+  if (value === null || typeof value !== "object" || value instanceof Date) return value;
   if (ArrayBuffer.isView(value) || value instanceof ArrayBuffer) return REDACTED;
-  const known = copies.get(value);
-  if (known !== undefined) return known;
+  return copies.get(value) ?? redactObject(value, secrets, copies);
+}
+
+/** Redacts an object not seen before: an array item by item, an object with `toJSON` its JSON form. */
+function redactObject(value: object, secrets: readonly string[], copies: WeakMap<object, unknown>): unknown {
   if (Array.isArray(value)) {
     const copy: unknown[] = [];
     copies.set(value, copy);
     for (const item of value) copy.push(redactValue(item, secrets, copies));
     return copy;
   }
-  if (!(value instanceof Error) && typeof (value as { toJSON?: unknown }).toJSON === "function") {
-    return redactValue((value as { toJSON: () => unknown }).toJSON(), secrets, copies);
+  const toJSON: unknown = value instanceof Error ? undefined : Reflect.get(value, "toJSON");
+  if (typeof toJSON === "function") {
+    return redactValue(Reflect.apply(toJSON, value, []), secrets, copies);
   }
   const copy: Record<string, unknown> = {};
   copies.set(value, copy);
