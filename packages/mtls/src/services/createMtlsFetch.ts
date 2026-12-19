@@ -48,10 +48,21 @@ export function createMtlsFetch(identity: ITlsIdentity): IMtlsFetch | undefined 
 
 /** The request options for undici, without the options that are not set. */
 function undiciInitOf(init: IMtlsRequestInit | undefined): Parameters<typeof undiciFetch>[1] {
-  const headers = init?.headers instanceof Headers ? [...init.headers] : Object.entries(init?.headers ?? {});
   return {
     method: init?.method ?? "GET",
-    headers,
+    headers: headersOf(init),
+    ...optionalInitOf(init),
+  };
+}
+
+/** The headers of the request as pairs of name and value. */
+function headersOf(init: IMtlsRequestInit | undefined): [string, string][] {
+  return init?.headers instanceof Headers ? [...init.headers] : Object.entries(init?.headers ?? {});
+}
+
+/** The options of the request that are set: body, duplex, signal and redirect. */
+function optionalInitOf(init: IMtlsRequestInit | undefined): Parameters<typeof undiciFetch>[1] {
+  return {
     ...(init?.body === undefined ? {} : { body: init.body }),
     ...(init?.duplex === undefined ? {} : { duplex: init.duplex }),
     ...(init?.signal === undefined ? {} : { signal: init.signal }),
