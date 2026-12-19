@@ -31,7 +31,7 @@ Given(
 );
 
 Given("the webhook receiver answers {int}", async function (this: PlatformWorld, status: number) {
-  await this.environment.webhookReceiver.respondWith(status);
+  await this.environment.webhookReceiver.respondWith(webhookReceiverPathOf(this.scenarioId), status);
 });
 
 Given(

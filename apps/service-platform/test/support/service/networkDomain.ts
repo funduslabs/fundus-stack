@@ -1,7 +1,12 @@
+import { workerNumber } from "../workerNumber.ts";
+
 /**
- * The domain of the services' containers on the run's network: the
- * platform, the gateway and their replicas are `<name>.test.internal`, so
- * that the certificates of the run's internal authority, made out to
- * `*.test.internal`, serve all of them.
+ * The domain of this worker's service containers on the run's network: the
+ * platform, the gateway and their replicas are `<name>.w<worker>.test.internal`,
+ * so that the names of the workers sharing the network differ and the
+ * certificates of the worker's internal authority, made out to
+ * `*.w<worker>.test.internal`, serve all of its containers.
  */
-export const networkDomain = "test.internal";
+export function networkDomain(): string {
+  return `w${workerNumber()}.test.internal`;
+}

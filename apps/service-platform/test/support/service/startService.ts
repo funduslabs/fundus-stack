@@ -22,7 +22,7 @@ export function startService(input: PlatformProcessInput): Promise<IServiceConta
     files: [...filesOfConfig(input.configFile), authorityFile],
     runDirectory: input.runDirectory,
     livenessPath: "/api/platform/v1/health/live",
-    domain: networkDomain,
+    domain: networkDomain(),
     name: input.name ?? "service",
     ...(input.isTls === true ? { isTls: true } : {}),
   });

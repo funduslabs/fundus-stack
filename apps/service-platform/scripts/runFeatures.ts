@@ -1,15 +1,21 @@
 /**
  * @file Run by `pnpm test:features`: builds the images of `service-platform`
  * and `service-gateway` once from their Dockerfiles (policy 06 § 6.3 (1)),
- * runs Cucumber against them and removes them again, also when a scenario
- * or the build fails, so a run leaves no image behind. Images named in
- * `SERVICE_PLATFORM_IMAGE` and `SERVICE_GATEWAY_IMAGE` are used as they are
- * and kept, for repeated runs of a few features.
+ * starts what the workers share (`startSharedInfrastructure`: PostgreSQL,
+ * Valkey, Mailpit, the OpenTelemetry Collector and the webhook receiver),
+ * runs Cucumber against them and stops and removes it all again, also when
+ * a scenario or the build fails, so a run leaves no container or image
+ * behind. Images named in `SERVICE_PLATFORM_IMAGE` and
+ * `SERVICE_GATEWAY_IMAGE` are used as they are and kept, for repeated runs
+ * of a few features.
  */
-import { spawnSync } from "node:child_process";
+import { spawn } from "node:child_process";
+import { once } from "node:events";
 import { randomBytes } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { buildServiceImage, removeServiceImage } from "@fundusstack/testing";
+import { startSharedInfrastructure } from "../test/support/containers/startSharedInfrastructure.ts";
+import { workerCount } from "../test/support/workerCount.ts";
 
 const repository = fileURLToPath(new URL("../../../", import.meta.url));
 const run = randomBytes(4).toString("hex");
@@ -21,6 +27,7 @@ const services = [
 ] as const;
 
 const built: string[] = [];
+let stopShared: (() => Promise<void>) | undefined;
 let status = 1;
 try {
   for (const service of services) {
@@ -34,8 +41,16 @@ try {
       tag,
     });
   }
-  status = spawnSync("cucumber-js", { stdio: "inherit", env: process.env }).status ?? 1;
+  const shared = await startSharedInfrastructure(Math.max(workerCount(), 1));
+  stopShared = shared.stop;
+  const cucumber = spawn("cucumber-js", {
+    stdio: "inherit",
+    env: { ...process.env, FUNDUS_TEST_SHARED: JSON.stringify(shared.shared) },
+  });
+  const [code] = (await once(cucumber, "exit")) as [number | null];
+  status = code ?? 1;
 } finally {
+  await stopShared?.();
   for (const tag of built) await removeServiceImage(tag);
 }
 process.exit(status);

@@ -386,19 +386,26 @@ Containers (SpiceDB, Valkey, Mailpit, pinned images), the service's container,
 HTTP exchanges with an explicit `Host`, Mailpit, the generic response steps
 and the coverage gate come from `@fundusstack/testing`.
 
-Each Cucumber process creates a Docker network of its own and starts
-PostgreSQL (with an owner and an application role, like an operator creates
-them), SpiceDB (in-memory datastore), Valkey and Mailpit on it with
-`GenericContainer`, the OpenTelemetry Collector (`startOtelCollector`) and the
-webhook receiver (`test/containers/webhookReceiver.mjs`) as containers on it,
-the stubs on the private address of the machine (which the containers reach), and the image of the service as the container
-`platform.test.internal` with a generated test `fundus.config.yaml` and the
-files it names copied in (short durations, response validation on, the data
-stores by their names on the network, the Prometheus endpoint on a free port
-and OTLP export to the collector every 200 ms;
+A run shares one Docker network and its infrastructure between its
+workers (`scripts/runFeatures.ts`, `startSharedInfrastructure`): PostgreSQL
+(with an owner and an application role per database, like an operator
+creates them; each worker has the database `platform_w<N>`), Valkey (each
+worker uses database `<N>`), Mailpit (scenarios and each worker's operators
+use addresses of their own), the OpenTelemetry Collector (`startOtelCollector`
+with one receiver per worker; each worker reads its own with
+`followOtelCollector`) and the webhook receiver (`test/containers/webhookReceiver.mjs`;
+each scenario posts below a path of its own). Each worker starts its own
+SpiceDB (in-memory datastore; the platform rewrites its schema when a
+scenario changes a product's manifest, which other workers must not see),
+the stubs on the private address of the machine (which the containers
+reach), and the image of the service as the container
+`platform.w<N>.test.internal` with a generated test `fundus.config.yaml` and
+the files it names copied in (short durations, response validation on, the
+data stores by their names on the network, the Prometheus endpoint on a free
+port and OTLP export to the collector every 200 ms;
 `test/support/service/createTestConfig.ts`), then the image of
 `service-gateway` in front of it. Every container publishes its ports on the
-same ports of the host, and the run's certificates name `*.test.internal`,
+same ports of the host, and the worker's certificates name `*.w<N>.test.internal`,
 so replicas and gateways of a scenario are containers too; server commands
 run in a container of the image (`runServerCommand`). Requests reach tenant hosts
 (`<slug>.platform.test`) through the `Host` header. Every scenario gets fresh
@@ -432,13 +439,15 @@ steps; scenarios that pause a container or start extra
 replicas on their own database are undone by the `After` hook. A
 failed scenario prints its last exchanges and the service log.
 
-**Parallel workers** (`cucumber.mjs`): Cucumber runs one worker per CPU
-core, at most four, and each worker starts its own environment.
+**Parallel workers** (`cucumber.mjs`, `workerCount`): Cucumber runs one
+worker per CPU core, at most four; each worker starts its own SpiceDB,
+platform and gateway next to the infrastructure the run shares.
 `CUCUMBER_PARALLEL` overrides the number. The workers are threads of one
 process and share the memory of the machine, so a scenario that starts
 service containers of its own (replicas, about 250 MB each) is tagged
 `@replica`, and at most one of those runs at a time; `startReplica` refuses
-to start one for a scenario without the tag.
+to start one for a scenario without the tag. A scenario that pauses the
+shared PostgreSQL is tagged `@exclusive` and runs alone.
 
 **Single features**: `FEATURES` (comma-separated paths or globs, relative to
 this folder) runs only these, after a build:

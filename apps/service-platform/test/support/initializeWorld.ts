@@ -2,6 +2,7 @@ import { randomBytes } from "node:crypto";
 import { createTestClient } from "./createTestClient.ts";
 import type { PlatformWorld } from "./interfaces/PlatformWorld.ts";
 import type { TestEnvironment } from "./interfaces/TestEnvironment.ts";
+import { EXCLUSIVE_TAG } from "./exclusiveTag.ts";
 import { REPLICA_TAG } from "./replicaTag.ts";
 import { certificateValueOf } from "./registry/certificateValueOf.ts";
 import { webhookReceiverUrlOf } from "./webhooks/webhookReceiverUrlOf.ts";
@@ -42,6 +43,7 @@ export function initializeWorld(
   world.pendingRequest = { headers: {} };
   world.exchanges = [];
   world.startsReplicas = tags.includes(REPLICA_TAG);
+  world.runsAlone = tags.includes(EXCLUSIVE_TAG);
   world.replicas = [];
   world.hostServers = [];
   world.mailServers = [];
