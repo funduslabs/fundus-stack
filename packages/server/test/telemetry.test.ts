@@ -1,6 +1,8 @@
+import { execFile } from "node:child_process";
 import { createServer } from "node:http";
 import { syncBuiltinESMExports } from "node:module";
 import { type AddressInfo, connect } from "node:net";
+import { fileURLToPath } from "node:url";
 import { createLogger, FundusError, type ILogEntry } from "@fundusstack/core";
 import { defineHandler, H3, HTTPResponse } from "h3";
 import { http, HttpResponse } from "msw";
@@ -121,6 +123,9 @@ function createApp(telemetry: ITelemetry | undefined): { readonly app: H3; reado
   return { app, entries };
 }
 
+/** The Prometheus endpoint of a test: a free port on loopback. */
+const LOCAL_PROMETHEUS = { port: 0, host: "127.0.0.1" } as const;
+
 function startTelemetry(config: ICreateTelemetryArgs["config"]): ITelemetry {
   const telemetry = createTelemetry({
     config,
@@ -136,9 +141,7 @@ function startTelemetry(config: ICreateTelemetryArgs["config"]): ITelemetry {
 }
 
 async function readMetrics(telemetry: ITelemetry): Promise<string> {
-  const url = await telemetry.prometheusUrl;
-  if (url === undefined) throw new Error("The Prometheus endpoint does not listen.");
-  return (await fetch(url)).text();
+  return (await fetch(await telemetry.prometheusUrl)).text();
 }
 
 /** Sends a request as raw bytes, so that targets `fetch` would refuse reach the server; returns the raw answer. */
@@ -199,6 +202,7 @@ describe("createTelemetry", () => {
     const telemetry = createTelemetry({
       config: telemetryConfigSchema.parse({
         otlp: { endpoint: collector.endpoint, headers: { "x-token": "secret" } },
+        prometheus: LOCAL_PROMETHEUS,
       }),
       build: { name: "demo", version: "1.2.3" },
       logger: createLogger({
@@ -248,7 +252,7 @@ describe("createTelemetry", () => {
   });
 
   it("keeps a caller's decision not to sample, and exports nothing without OTLP", async () => {
-    const { app } = createApp(startTelemetry({}));
+    const { app } = createApp(startTelemetry({ prometheus: LOCAL_PROMETHEUS }));
     const unsampled = await app.request("http://demo.test/things/1", {
       headers: { traceparent: "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-00" },
     });
@@ -262,9 +266,7 @@ describe("createTelemetry", () => {
   });
 
   it("serves request metrics per operation and the product's own on the Prometheus endpoint", async () => {
-    const telemetry = startTelemetry(
-      telemetryConfigSchema.parse({ prometheus: { port: 0, host: "127.0.0.1" } }),
-    );
+    const telemetry = startTelemetry(telemetryConfigSchema.parse({ prometheus: LOCAL_PROMETHEUS }));
     const calls = telemetry.meter.createCounter("demo.calls", { description: "Calls of the demo." });
     calls.add(3, { "demo.kind": "test" });
     const { app } = createApp(telemetry);
@@ -295,7 +297,7 @@ describe("createTelemetry", () => {
     );
     expect(metrics).toContain('demo_calls_total{demo_kind="test"} 3');
     expect(metrics).toContain('service_name="demo"');
-    const url = new URL((await telemetry.prometheusUrl) ?? "");
+    const url = new URL(await telemetry.prometheusUrl);
     expect((await fetch(new URL("/other", url))).status).toBe(404);
     expect((await fetch(url, { method: "POST" })).status).toBe(404);
     expect(await sendRawRequest(url, "GET // HTTP/1.1\r\nHost: x\r\nConnection: close\r\n\r\n")).toMatch(
@@ -306,7 +308,7 @@ describe("createTelemetry", () => {
 
   it("does not open the Prometheus endpoint after an immediate shutdown", async () => {
     const telemetry = createTelemetry({
-      config: { prometheus: { port: 0, host: "127.0.0.1" } },
+      config: { prometheus: LOCAL_PROMETHEUS },
       build: { name: "demo", version: "1.2.3" },
       logger: createLogger({
         service: { name: "service-test", version: "0.0.0" },
@@ -315,29 +317,22 @@ describe("createTelemetry", () => {
       }),
     });
     await telemetry.shutdown();
-    const url = await telemetry.prometheusUrl;
-    if (url === undefined) return;
-    await expect(fetch(url)).rejects.toThrow("fetch failed");
+    await expect(fetch(await telemetry.prometheusUrl)).rejects.toThrow("fetch failed");
   });
 
-  it("logs a Prometheus port that is taken and keeps running", async () => {
+  it("ends the process when the Prometheus port is taken", async () => {
     const taken = createServer();
     await new Promise<void>((resolve) => taken.listen(0, "127.0.0.1", resolve));
     cleanUps.push(() => new Promise((resolve) => taken.close(() => resolve())));
-    const entries: ILogEntry[] = [];
-    const telemetry = createTelemetry({
-      config: { prometheus: { port: (taken.address() as AddressInfo).port, host: "127.0.0.1" } },
-      build: { name: "demo", version: "1.2.3" },
-      logger: createLogger({
-        service: { name: "service-test", version: "0.0.0" },
-        level: "error",
-        sink: (entry) => entries.push(entry),
-      }),
+    const script = fileURLToPath(new URL("support/startTelemetryOnPort.ts", import.meta.url));
+    const port = String((taken.address() as AddressInfo).port);
+    const ended = await new Promise<{ code: number | null; stdout: string }>((resolve) => {
+      const child = execFile(process.execPath, [script, port], { timeout: 20_000 }, (_error, stdout) =>
+        resolve({ code: child.exitCode, stdout }),
+      );
     });
-    cleanUps.push(telemetry.shutdown);
-    expect(await telemetry.prometheusUrl).toBeUndefined();
-    expect(entries[0]?.msg).toBe("prometheus endpoint failed");
-    const { app } = createApp(telemetry);
-    expect((await app.request("http://demo.test/things/1")).status).toBe(200);
+    expect(ended.code).toBe(1);
+    const entry = JSON.parse(ended.stdout.trim().split("\n").at(-1) ?? "{}") as ILogEntry;
+    expect(entry).toMatchObject({ level: "error", msg: "prometheus endpoint cannot listen" });
   });
 });

@@ -205,7 +205,7 @@ deliveries to tenant subscriptions and the realtime channel carry neither
 `platform.telemetry.otlp` exports traces and metrics to a collector (off
 until configured); the Prometheus endpoint is always open, on
 `platform.telemetry.prometheus` (port `9464` of every address by default). The endpoint has its own port, so neither the routes nor
-the admission serve it.
+the admission serve it. A port it cannot listen on stops the start.
 
 Health and version are routes like the API operations (tag `system`), but
 without tenant, authentication or rate limit, on every host. The admission is

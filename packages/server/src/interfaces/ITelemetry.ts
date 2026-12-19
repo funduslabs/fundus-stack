@@ -12,8 +12,8 @@ export interface ITelemetry {
   readonly meter: Meter;
   /** `http.server.request.duration` in seconds, by operation id, method, status and error type. */
   readonly requestDuration: Histogram;
-  /** URL of the Prometheus endpoint once it listens; `undefined` when it is off or could not listen. */
-  readonly prometheusUrl: Promise<string | undefined>;
+  /** URL of the Prometheus endpoint once it listens. */
+  readonly prometheusUrl: Promise<string>;
   /** Exports what is still buffered, then stops the exporters and the Prometheus endpoint. */
   readonly shutdown: () => Promise<void>;
 }
