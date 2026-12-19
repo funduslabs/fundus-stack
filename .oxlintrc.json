@@ -292,8 +292,6 @@
         "**/*.stories.tsx",
         "**/*.test.ts",
         "**/*.test.tsx",
-        "apps/service-platform/src/modules/access/**",
-        "apps/service-platform/src/modules/directory/**",
         "apps/service-platform/src/modules/events/**",
         "apps/service-platform/src/modules/notifications/**",
         "apps/service-platform/src/modules/registry/**",
