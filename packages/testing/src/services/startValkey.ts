@@ -21,7 +21,7 @@ export async function startValkey(
   const container = await onNetwork(
     new GenericContainer(input.image ?? containerImages.valkey),
     input.network,
-    NETWORK_NAME,
+    input.name ?? NETWORK_NAME,
   )
     .withCommand(["valkey-server", "--save", "", "--appendonly", "no"])
     .withExposedPorts(VALKEY_PORT)
@@ -33,7 +33,9 @@ export async function startValkey(
     container,
     endpoint: {
       url: `redis://${container.getHost()}:${container.getMappedPort(VALKEY_PORT)}`,
-      ...(input.network === undefined ? {} : { networkUrl: `redis://${NETWORK_NAME}:${VALKEY_PORT}` }),
+      ...(input.network === undefined
+        ? {}
+        : { networkUrl: `redis://${input.name ?? NETWORK_NAME}:${VALKEY_PORT}` }),
     },
   };
 }
