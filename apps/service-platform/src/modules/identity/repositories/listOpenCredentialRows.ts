@@ -1,7 +1,6 @@
-import { and, asc, desc, eq, isNull, sql, type SQL } from "drizzle-orm";
-import { keysetCondition } from "../../../repositories/keysetCondition.ts";
+import { and, eq, isNull } from "drizzle-orm";
+import { sortConditionsOf } from "../../../repositories/sortConditionsOf.ts";
 import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
-import type { ICredentialSortField } from "../interfaces/ICredentialSortField.ts";
 import type { IServiceAccountCredential } from "../interfaces/IServiceAccountCredential.ts";
 import type { ISubjectListQuery } from "../interfaces/ISubjectListQuery.ts";
 import { identityServiceAccountCredential } from "../tables/identityServiceAccountCredential.ts";
@@ -15,17 +14,7 @@ export async function listOpenCredentialRows(
   transaction: ITenantTransaction,
   input: ISubjectListQuery,
 ): Promise<IServiceAccountCredential[]> {
-  const columns = input.sort.map((field) => credentialSortColumns()[field.field as ICredentialSortField]);
-  const after =
-    input.cursor === undefined
-      ? undefined
-      : keysetCondition(
-          input.sort.map((field, index) => ({
-            column: columns[index] as SQL,
-            direction: field.direction,
-            value: field.field === "id" ? input.cursor?.[index] : sql`${input.cursor?.[index]}::timestamptz`,
-          })),
-        );
+  const { after, orderBy } = sortConditionsOf(input, credentialSortColumns(), ["createdAt", "lastUsedAt"]);
   return transaction.database
     .select()
     .from(identityServiceAccountCredential)
@@ -37,10 +26,6 @@ export async function listOpenCredentialRows(
         after,
       ),
     )
-    .orderBy(
-      ...input.sort.map((field, index) =>
-        (field.direction === "ascending" ? asc : desc)(columns[index] as SQL),
-      ),
-    )
+    .orderBy(...orderBy)
     .limit(input.limit);
 }

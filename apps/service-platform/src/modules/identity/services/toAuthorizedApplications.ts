@@ -14,7 +14,9 @@ export function toAuthorizedApplications(
   for (const row of rows) {
     byApplication.set(row.application.id, [...(byApplication.get(row.application.id) ?? []), row]);
   }
-  return [...byApplication.values()].map((group) => {
+  return [...byApplication.values()].flatMap((group) => {
+    const [first] = group;
+    if (first === undefined) return [];
     const consents = group.map((row) => row.consent);
     const used = consents.flatMap((consent) =>
       consent.lastUsedAt === null ? [] : [consent.lastUsedAt.getTime()],
@@ -22,11 +24,11 @@ export function toAuthorizedApplications(
     const signIn = consents.find((consent) => consent.product === null);
     return {
       userId,
-      application: (group[0] as IConsentRow).application,
+      application: first.application,
       ...(signIn === undefined ? {} : { signIn }),
       access: consents.filter((consent) => consent.product !== null),
       authorizedAt: new Date(Math.min(...consents.map((consent) => consent.authorizedAt.getTime()))),
       lastUsedAt: used.length === 0 ? null : new Date(Math.max(...used)),
-    };
+    } satisfies IAuthorizedApplication;
   });
 }

@@ -5,6 +5,7 @@ import { createOpaqueToken } from "../../../services/createOpaqueToken.ts";
 import { hashCode } from "../../../services/hashCode.ts";
 import { hashToken } from "../../../services/hashToken.ts";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { ISignInRealm } from "../../../interfaces/ISignInRealm.ts";
 import { enforceRateLimit } from "../../../services/enforceRateLimit.ts";
 import type { ISignInOutcome } from "../interfaces/ISignInOutcome.ts";
 import type { IStartSignInArgs } from "../interfaces/IStartSignInArgs.ts";
@@ -34,12 +35,7 @@ export async function startSignIn(
   const realm = signInRealmFor(context, input.principalType);
   if (!realm.isOk) return realm;
   const email = input.email.toLowerCase();
-  const limited = await enforceRateLimit({
-    policy: "sign-in-address",
-    key: `sign-in:${partitionOf(realm.value)}:${email}`,
-    limit: config.rateLimits.signInsPerAddress,
-    windowMs: config.durations.signInAddressWindow,
-  });
+  const limited = await limitSignInsOfAddress(realm.value, email);
   if (!limited.isOk) return limited;
   const interactionSecret = createOpaqueToken();
   const code = createEmailCode();
@@ -69,4 +65,18 @@ export async function startSignIn(
   if (!signIn.isOk) return signIn;
   if (signIn.value.subjectId !== null) sendSignInCodeMail(context, { to: email, code });
   return ok({ signIn: signIn.value, realm: realm.value, interactionSecret });
+}
+
+/** Counts a sign-in of the address in its realm; refused beyond the limit per window. */
+async function limitSignInsOfAddress(
+  realm: ISignInRealm,
+  email: string,
+): Promise<IResult<void, IRequestError>> {
+  const config = usePlatformConfig();
+  return enforceRateLimit({
+    policy: "sign-in-address",
+    key: `sign-in:${partitionOf(realm)}:${email}`,
+    limit: config.rateLimits.signInsPerAddress,
+    windowMs: config.durations.signInAddressWindow,
+  });
 }

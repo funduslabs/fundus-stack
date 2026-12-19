@@ -12,17 +12,16 @@ import { oauthError } from "../../../errors/oauthError.ts";
 import type { IExchangeAuthorizationCodeArgs } from "../interfaces/IExchangeAuthorizationCodeArgs.ts";
 import type { IGrant } from "../interfaces/IGrant.ts";
 import type { ITokenExchange } from "../interfaces/ITokenExchange.ts";
+import type { ITokenExchangeArgs } from "../interfaces/ITokenExchangeArgs.ts";
+import type { IAuthorizationCode } from "../interfaces/IAuthorizationCode.ts";
 import { consumeAuthorizationCode } from "../repositories/consumeAuthorizationCode.ts";
-import { insertTokens } from "../repositories/insertTokens.ts";
 import { lockAuthorizationCode } from "../repositories/lockAuthorizationCode.ts";
-import { lockGrant } from "../repositories/lockGrant.ts";
-import { recordApplicationUse } from "../repositories/recordApplicationUse.ts";
-import { recordConsentUse } from "../repositories/recordConsentUse.ts";
 import { refusedExchange } from "./refusedExchange.ts";
 import { pkceMatches } from "./pkceMatches.ts";
 import { revokeReusedGrant } from "./revokeReusedGrant.ts";
 import { tokenResponseOf } from "./tokenResponseOf.ts";
-import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
+import { issueExchangeTokens } from "./issueExchangeTokens.ts";
+import { lockExistingGrant } from "./lockExistingGrant.ts";
 
 /**
  * The authorization code grant: the code must be known, unused, unexpired
@@ -38,50 +37,70 @@ export async function exchangeAuthorizationCode(
   context: IRequestContext,
   input: IExchangeAuthorizationCodeArgs,
 ): Promise<IResult<IUserTokenResponse, IRequestError>> {
-  const { application, body } = input;
   const at = new Date();
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
   const exchange = await runTenantTransaction(context, {
     tenantId: tenant.value.id,
-    work: async (transaction): Promise<IResult<ITokenExchange, IRequestError>> => {
-      const code = await lockAuthorizationCode(transaction, { hash: hashToken(body.code) });
-      if (code === undefined) return ok(refusedExchange("The code is unknown."));
-      const grant = (await lockGrant(transaction, { grantId: code.grantId })) as IGrant;
-      if (code.consumedAt !== null) {
-        await revokeReusedGrant({ transaction, grant, reusedId: code.id, actor: principalActorOf(context) });
-        return ok(refusedExchange("The code was used before; its grant is revoked."));
-      }
-      if (grant.applicationId !== application.id)
-        return ok(refusedExchange("The code was issued to another client."));
-      if (grant.revokedAt !== null || code.expiresAt <= at) return ok(refusedExchange("The code expired."));
-      if (code.redirectUri !== body.redirect_uri)
-        return ok(refusedExchange("redirect_uri differs from the authorization."));
-      if (!pkceMatches({ verifier: body.code_verifier, challenge: code.codeChallenge })) {
-        return ok(refusedExchange("code_verifier does not match the code_challenge."));
-      }
-      if (body.resource !== undefined && body.resource !== grant.resource) {
-        return ok(refusedExchange("resource differs from the authorization.", "invalid_target"));
-      }
-      const user = await findUserById(transaction, { userId: grant.userId });
-      if (user?.status !== "active") return ok(refusedExchange("The user is not active."));
-      if (!(await isSessionOpen(transaction, { sessionId: grant.sessionId, at }))) {
-        return ok(refusedExchange("The session that authorized the code has ended."));
-      }
-      await consumeAuthorizationCode(transaction, { codeId: code.id, at });
-      const tokens = await insertTokens(transaction, {
-        grantId: grant.id,
-        at,
-        accessTokenMs: usePlatformConfig().durations.accessToken,
-        refreshTokenMs: usePlatformConfig().durations.refreshToken,
-      });
-      await recordApplicationUse(transaction, { applicationId: application.id, at });
-      await recordConsentUse(transaction, { userId: grant.userId, applicationId: application.id, at });
-      return ok({ kind: "issued", grant, user, tokens, nonce: code.nonce });
-    },
+    work: async (transaction) => exchangeCodeIn({ context, transaction, input, at }),
   });
   if (!exchange.isOk) return exchange;
   const issued = exchange.value;
   if (issued.kind === "refused") return err(oauthError(issued.error, issued.description));
   return tokenResponseOf(context, issued);
+}
+
+/** The transaction of a code exchange: checks the code, its grant and the user, then issues the tokens. */
+async function exchangeCodeIn(
+  args: ITokenExchangeArgs<IExchangeAuthorizationCodeArgs>,
+): Promise<IResult<ITokenExchange, IRequestError>> {
+  const { context, transaction, input, at } = args;
+  const code = await lockAuthorizationCode(transaction, { hash: hashToken(input.body.code) });
+  if (code === undefined) return ok(refusedExchange("The code is unknown."));
+  const locked = await lockExistingGrant(transaction, { grantId: code.grantId });
+  if (!locked.isOk) return locked;
+  const grant = locked.value;
+  if (code.consumedAt !== null) {
+    await revokeReusedGrant({ transaction, grant, reusedId: code.id, actor: principalActorOf(context) });
+    return ok(refusedExchange("The code was used before; its grant is revoked."));
+  }
+  const refusal = codeRefusalOf(args, code, grant);
+  if (refusal !== undefined) return ok(refusal);
+  const user = await findUserById(transaction, { userId: grant.userId });
+  if (user?.status !== "active") return ok(refusedExchange("The user is not active."));
+  if (!(await isSessionOpen(transaction, { sessionId: grant.sessionId, at }))) {
+    return ok(refusedExchange("The session that authorized the code has ended."));
+  }
+  await consumeAuthorizationCode(transaction, { codeId: code.id, at });
+  return issueExchangeTokens({
+    transaction,
+    application: input.application,
+    grant,
+    user,
+    at,
+    nonce: code.nonce,
+  });
+}
+
+/** Why an unused code cannot be exchanged by this request; `undefined` when it can. */
+function codeRefusalOf(
+  args: ITokenExchangeArgs<IExchangeAuthorizationCodeArgs>,
+  code: IAuthorizationCode,
+  grant: IGrant,
+): ITokenExchange | undefined {
+  const { input, at } = args;
+  const { application, body } = input;
+  if (grant.applicationId !== application.id)
+    return refusedExchange("The code was issued to another client.");
+  if (grant.revokedAt !== null || code.expiresAt <= at) return refusedExchange("The code expired.");
+  if (code.redirectUri !== body.redirect_uri) {
+    return refusedExchange("redirect_uri differs from the authorization.");
+  }
+  if (!pkceMatches({ verifier: body.code_verifier, challenge: code.codeChallenge })) {
+    return refusedExchange("code_verifier does not match the code_challenge.");
+  }
+  if (body.resource !== undefined && body.resource !== grant.resource) {
+    return refusedExchange("resource differs from the authorization.", "invalid_target");
+  }
+  return undefined;
 }

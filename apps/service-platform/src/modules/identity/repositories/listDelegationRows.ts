@@ -1,5 +1,5 @@
-import { and, asc, desc, eq, gt, sql, type SQL } from "drizzle-orm";
-import { keysetCondition } from "../../../repositories/keysetCondition.ts";
+import { and, eq, gt, sql, type SQL } from "drizzle-orm";
+import { sortConditionsOf } from "../../../repositories/sortConditionsOf.ts";
 import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
 import type { IDelegation } from "../interfaces/IDelegation.ts";
 import type { ISubjectListQuery } from "../interfaces/ISubjectListQuery.ts";
@@ -21,17 +21,7 @@ export async function listDelegationRows(
   transaction: ITenantTransaction,
   input: ISubjectListQuery,
 ): Promise<IDelegation[]> {
-  const columns = input.sort.map((field) => delegationColumns()[field.field] as SQL);
-  const after =
-    input.cursor === undefined
-      ? undefined
-      : keysetCondition(
-          input.sort.map((field, index) => ({
-            column: columns[index] as SQL,
-            direction: field.direction,
-            value: field.field === "id" ? input.cursor?.[index] : sql`${input.cursor?.[index]}::timestamptz`,
-          })),
-        );
+  const { after, orderBy } = sortConditionsOf(input, delegationColumns(), ["createdAt"]);
   return transaction.database
     .select()
     .from(identityDelegation)
@@ -43,10 +33,6 @@ export async function listDelegationRows(
         after,
       ),
     )
-    .orderBy(
-      ...input.sort.map((field, index) =>
-        (field.direction === "ascending" ? asc : desc)(columns[index] as SQL),
-      ),
-    )
+    .orderBy(...orderBy)
     .limit(input.limit);
 }

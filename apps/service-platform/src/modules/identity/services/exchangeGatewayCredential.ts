@@ -10,6 +10,7 @@ import type { ITenant } from "../../../interfaces/ITenant.ts";
 import { gatewayRouteAudienceOf } from "../../../services/gatewayRouteAudienceOf.ts";
 import type { IExchangeGatewayCredentialArgs } from "../interfaces/IExchangeGatewayCredentialArgs.ts";
 import type { IPrincipal } from "../../../interfaces/IPrincipal.ts";
+import type { IUserPrincipal } from "../../../interfaces/IUserPrincipal.ts";
 import type { IServiceToken } from "../interfaces/IServiceToken.ts";
 import type { ITokenExchangeRequest } from "../interfaces/ITokenExchangeRequest.ts";
 import { authenticateServiceAccountToken } from "./authenticateServiceAccountToken.ts";
@@ -61,15 +62,8 @@ export async function exchangeGatewayCredential(
   if (presented.value?.method !== "none" || input.peerName !== GATEWAY_NAME) return err(invalidClientError());
   const tenant = context.tenant;
   if (tenant === undefined) return exchangeOperatorSession(context, body);
-  const principal = await principalOf(context, {
-    tenant,
-    body,
-    authenticateOAuthAccessToken: input.authenticateOAuthAccessToken,
-  });
+  const principal = await tenantPrincipalOf(context, input, tenant);
   if (!principal.isOk) return principal;
-  if (principal.value === undefined || principal.value.type === "operator") {
-    return err(invalidSubjectTokenError());
-  }
   const receiver = await assertGatewayReceiver(context, { tenantId: tenant.id, audience: body.audience });
   if (!receiver.isOk) return receiver;
   context.identifyCaller({ sub: principal.value.id, tenantId: tenant.id });
@@ -130,6 +124,24 @@ function serviceTokenOf(token: string): IServiceToken {
   };
 }
 
+/** The principal of the presented credential in the tenant of the host; `invalid_grant` for nobody or an operator. */
+async function tenantPrincipalOf(
+  context: IRequestContext,
+  input: IExchangeGatewayCredentialArgs,
+  tenant: ITenant,
+): Promise<IResult<Exclude<IPrincipal, { type: "operator" }>, IRequestError>> {
+  const principal = await principalOf(context, {
+    tenant,
+    body: input.body,
+    authenticateOAuthAccessToken: input.authenticateOAuthAccessToken,
+  });
+  if (!principal.isOk) return principal;
+  if (principal.value === undefined || principal.value.type === "operator") {
+    return err(invalidSubjectTokenError());
+  }
+  return ok(principal.value);
+}
+
 /**
  * The principal of the presented session ID, service account token (issued
  * for the receiver) or OAuth access token (of a grant for the receiver), in
@@ -155,12 +167,17 @@ async function principalOf(
     return ok(await authenticateServiceAccountToken(context, { tenant, token, audience }));
   }
   if (!token.startsWith(OAUTH_ACCESS_TOKEN_PREFIX)) return ok(undefined);
-  const principal = await input.authenticateOAuthAccessToken({ tenant, token });
+  return ok(grantPrincipalFor(await input.authenticateOAuthAccessToken({ tenant, token }), audience));
+}
+
+/** The user of an OAuth access token, if the product of its grant is the audience. */
+function grantPrincipalFor(
+  principal: IUserPrincipal | undefined,
+  audience: string,
+): IUserPrincipal | undefined {
   const credential = principal?.credential;
   // An OAuth access token works only for the product of its grant.
-  return ok(
-    credential?.type === "oauthAccessToken" && credential.product === audience ? principal : undefined,
-  );
+  return credential?.type === "oauthAccessToken" && credential.product === audience ? principal : undefined;
 }
 
 /** The `client_id` of the JWT: the platform for a browser session, the application of an OAuth grant, else the caller. */

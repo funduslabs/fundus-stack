@@ -36,10 +36,7 @@ export async function authenticateService(
   const service = presented === undefined ? undefined : findRegisteredProduct(presented.clientId);
   if (presented === undefined || service === undefined) return err(invalidClientError());
   if (presented.method === "client_secret_basic") {
-    const expected = service.config.secret;
-    if (expected === undefined || !secretMatches({ presented: presented.secret, expected }))
-      return err(invalidClientError());
-    return ok(service);
+    return isSecretOf(service, presented.secret) ? ok(service) : err(invalidClientError());
   }
   const jwks = service.config.jwks;
   if (presented.method !== "private_key_jwt" || jwks === undefined) return err(invalidClientError());
@@ -51,4 +48,10 @@ export async function authenticateService(
     audiences: tokenEndpointAudiencesOf(context),
   });
   return verified.isOk ? ok(service) : verified;
+}
+
+/** Whether a secret is the one configured for the service; a service without one has none. */
+function isSecretOf(service: IRegisteredProduct, secret: string): boolean {
+  const expected = service.config.secret;
+  return expected !== undefined && secretMatches({ presented: secret, expected });
 }

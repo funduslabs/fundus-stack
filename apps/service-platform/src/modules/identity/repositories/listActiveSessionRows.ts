@@ -1,8 +1,7 @@
-import { and, asc, desc, eq, gt, isNull, sql, type SQL } from "drizzle-orm";
-import { keysetCondition } from "../../../repositories/keysetCondition.ts";
+import { and, eq, gt, isNull } from "drizzle-orm";
+import { sortConditionsOf } from "../../../repositories/sortConditionsOf.ts";
 import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
 import type { ISession } from "../interfaces/ISession.ts";
-import type { ISessionSortField } from "../interfaces/ISessionSortField.ts";
 import type { ISubjectListQuery } from "../interfaces/ISubjectListQuery.ts";
 import { identitySession } from "../tables/identitySession.ts";
 import { sessionSortColumns } from "./sessionSortColumns.ts";
@@ -15,17 +14,7 @@ export async function listActiveSessionRows(
   transaction: ITenantTransaction,
   input: ISubjectListQuery,
 ): Promise<ISession[]> {
-  const columns = input.sort.map((field) => sessionSortColumns()[field.field as ISessionSortField]);
-  const after =
-    input.cursor === undefined
-      ? undefined
-      : keysetCondition(
-          input.sort.map((field, index) => ({
-            column: columns[index] as SQL,
-            direction: field.direction,
-            value: field.field === "id" ? input.cursor?.[index] : sql`${input.cursor?.[index]}::timestamptz`,
-          })),
-        );
+  const { after, orderBy } = sortConditionsOf(input, sessionSortColumns(), ["createdAt", "lastActiveAt"]);
   return transaction.database
     .select()
     .from(identitySession)
@@ -38,10 +27,6 @@ export async function listActiveSessionRows(
         after,
       ),
     )
-    .orderBy(
-      ...input.sort.map((field, index) =>
-        (field.direction === "ascending" ? asc : desc)(columns[index] as SQL),
-      ),
-    )
+    .orderBy(...orderBy)
     .limit(input.limit);
 }

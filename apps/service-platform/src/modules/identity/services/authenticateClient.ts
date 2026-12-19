@@ -30,25 +30,15 @@ export async function authenticateClient(
   context: IRequestContext,
   input: IClientRequest,
 ): Promise<IResult<IApplication, IRequestError>> {
-  const tenant = context.tenant;
   const presented = readClientAuthentication(context, input.body);
   if (!presented.isOk) return presented;
-  const clientId = presented.value?.clientId;
-  const application =
-    tenant === undefined || clientId === undefined
-      ? undefined
-      : await withTenantTransaction(context, {
-          tenantId: tenant.id,
-          work: (transaction) => findApplication(transaction, { applicationId: clientId }),
-        });
   const client = presented.value;
+  const application = await findClientApplication(context, client?.clientId);
   if (application === undefined || client?.method !== application.tokenEndpointAuthMethod) {
     return err(invalidClientError());
   }
-  if (client.method === "client_secret_basic") {
-    const expected = application.clientSecretHash;
-    if (expected === null || !secretMatches({ presented: hashToken(client.secret), expected }))
-      return err(invalidClientError());
+  if (client.method === "client_secret_basic" && !isSecretOf(application, client.secret)) {
+    return err(invalidClientError());
   }
   if (client.method !== "private_key_jwt") return ok(application);
   const verified = await verifyAssertion(context, {
@@ -57,6 +47,25 @@ export async function authenticateClient(
     endpoint: input.endpoint,
   });
   return verified.isOk ? ok(application) : verified;
+}
+
+/** The application of the host's tenant with the `client_id`; none without a tenant or a `client_id`. */
+async function findClientApplication(
+  context: IRequestContext,
+  clientId: string | undefined,
+): Promise<IApplication | undefined> {
+  const tenant = context.tenant;
+  if (tenant === undefined || clientId === undefined) return undefined;
+  return withTenantTransaction(context, {
+    tenantId: tenant.id,
+    work: (transaction) => findApplication(transaction, { applicationId: clientId }),
+  });
+}
+
+/** Whether a secret is the application's; an application without a secret hash has none. */
+function isSecretOf(application: IApplication, secret: string): boolean {
+  const expected = application.clientSecretHash;
+  return expected !== null && secretMatches({ presented: hashToken(secret), expected });
 }
 
 /** Verifies the assertion against the application's registered keys. */

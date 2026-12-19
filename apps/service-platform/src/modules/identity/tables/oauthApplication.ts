@@ -1,5 +1,6 @@
 import { jsonb, primaryKey, text, timestamp } from "drizzle-orm/pg-core";
 import type { IClientJwks } from "../../../interfaces/IClientJwks.ts";
+import type { IApplicationGrantType } from "../interfaces/IApplicationGrantType.ts";
 import { platformSchema } from "../../../tables/platformSchema.ts";
 import { tenantIsolationPolicy } from "../../../repositories/tenantIsolationPolicy.ts";
 import { uuidColumn } from "../../../tables/uuidColumn.ts";
@@ -27,7 +28,7 @@ export const oauthApplication = platformSchema
       /** The registered redirect URIs, matched exactly (the loopback port aside). */
       redirectUris: jsonb("redirect_uris").$type<readonly string[]>().notNull(),
       /** The grants it may use: `authorization_code`, `refresh_token`. */
-      grantTypes: jsonb("grant_types").$type<readonly string[]>().notNull(),
+      grantTypes: jsonb("grant_types").$type<readonly IApplicationGrantType[]>().notNull(),
       /** How it authenticates at the token endpoint; `none` for public clients. */
       tokenEndpointAuthMethod: text("token_endpoint_auth_method", {
         enum: ["none", "client_secret_basic", "private_key_jwt"],

@@ -18,7 +18,7 @@ import { upsertConsent } from "../repositories/upsertConsent.ts";
 import { authorizationRedirectOf } from "./authorizationRedirectOf.ts";
 import { consentEventOf } from "./consentEventOf.ts";
 import { issueAuthorizationCode } from "./issueAuthorizationCode.ts";
-import { mayUseProduct } from "./mayUseProduct.ts";
+import { mayUseOptionalProduct } from "./mayUseOptionalProduct.ts";
 import { readAuthorization } from "./readAuthorization.ts";
 import { sessionOfPrincipal } from "./sessionOfPrincipal.ts";
 import type { IDecisionStep } from "../interfaces/IDecisionStep.ts";
@@ -43,11 +43,9 @@ export async function decideAuthorization(
   if (!session.isOk) return session;
   const view = await readAuthorization(context, { authorizationId: input.authorizationId });
   if (!view.isOk) return view;
-  const product = view.value.authorization.product;
-  const usable =
-    product === null
-      ? ok(true)
-      : await mayUseProduct(context, { principal: session.value.principal, product });
+  const { principal } = session.value;
+  const { product } = view.value.authorization;
+  const usable = await mayUseOptionalProduct(context, { principal, product });
   if (!usable.isOk) return usable;
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
