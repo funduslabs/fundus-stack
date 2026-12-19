@@ -10,6 +10,9 @@ import type { IWithdrawApprovalRequestArgs } from "../interfaces/IWithdrawApprov
  * Withdraws a pending request. Fails with `invalid_request` (invalid
  * `now`), `tenant_mismatch`,
  * `request_closed` or `request_expired`.
+ *
+ * @param input - The request, the withdrawing principal, an optional reason and the time of the withdrawal.
+ * @returns The `withdrawn` change to store, or the failure code named above.
  */
 export function withdrawApprovalRequest(
   input: IWithdrawApprovalRequestArgs,

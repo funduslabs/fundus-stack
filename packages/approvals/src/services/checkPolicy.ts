@@ -25,6 +25,9 @@ const REASON_RULES: readonly unknown[] = [
  * Checks a policy from configuration or from a stored request, since either
  * may hold values this package does not know. Returns the `invalid_request`
  * failure, or `undefined` when the policy is valid.
+ *
+ * @param policy - The policy to check: separation, required approvals and reason rule.
+ * @returns The `invalid_request` failure naming the faulty field, or `undefined` when the policy is valid.
  */
 export function checkPolicy(policy: IApprovalPolicy): IResult<never, IApprovalFailure> | undefined {
   if (!SEPARATIONS.includes(policy.separation)) {

@@ -14,6 +14,9 @@ import type { ICreateApprovalRequestArgs } from "../interfaces/ICreateApprovalRe
  * unknown `separation` or `decisionReason`, a `requiredApprovals` that is not
  * an integer from 1 to 100, an invalid `now`, or an `expiresAt` that is not
  * in the future.
+ *
+ * @param input - The tenant, subject, requester, policy, optional reason and expiry, and the time of creation.
+ * @returns The `requested` change to store, or `invalid_request` for the cases above.
  */
 export function createApprovalRequest(
   input: ICreateApprovalRequestArgs,

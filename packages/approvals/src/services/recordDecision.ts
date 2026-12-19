@@ -18,6 +18,9 @@ import type { IRecordDecisionArgs } from "../interfaces/IRecordDecisionArgs.ts";
  * Applies the decision rules shared by approving and rejecting, and returns
  * the change. A rejection closes the request at once; an approval closes it
  * when the policy's number of approvals is reached.
+ *
+ * @param input - The request, the deciding principal, the outcome, an optional reason and the time of the decision.
+ * @returns The change to store, or the failure of the checks that apply to a decision.
  */
 export function recordDecision(input: IRecordDecisionArgs): IResult<IApprovalChange, IApprovalFailure> {
   const { request, approver, outcome } = input;
