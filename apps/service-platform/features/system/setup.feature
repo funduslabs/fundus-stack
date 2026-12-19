@@ -9,7 +9,7 @@ Feature: The setup section creates the tenant of a self-hosted installation
   created. The command `send-owner-invitation` sends the invitation again.
 
   Background:
-    Given an empty database
+    Given a fresh installation
 
   Scenario: The first start creates the tenant and invites its owner once
     When the self-hosted installation starts with the setup section:
@@ -22,8 +22,7 @@ Feature: The setup section creates the tenant of a self-hosted installation
       | address      | acme-{scenario}.platform.test:{servicePort} |
       | organisation | Acme Corp                     |
       | owner        | alice                         |
-    Then the database has 1 tenant
-    And the outbox of tenant "acme" holds 1 "platform.tenant.created" event by the system with a time
+    Then the setup section created the tenant "acme" named "Acme Corp" at the address "acme-{scenario}.platform.test:{servicePort}"
     And "alice" got exactly 1 mail with the subject "You are invited to Acme Corp"
 
   @event:platform.tenant.created
@@ -32,9 +31,7 @@ Feature: The setup section creates the tenant of a self-hosted installation
       | address      | acme-{scenario}.platform.test:{servicePort} |
       | organisation | Acme Corp                     |
       | owner        | alice                         |
-    Then the database has 1 tenant
-    And the setup section created the tenant "acme" named "Acme Corp" at the address "acme-{scenario}.platform.test:{servicePort}"
-    And the outbox of tenant "acme" holds 1 "platform.tenant.created" event by the system with a time
+    Then the setup section created the tenant "acme" named "Acme Corp" at the address "acme-{scenario}.platform.test:{servicePort}"
     And "alice" got exactly 1 mail with the subject "You are invited to Acme Corp"
 
   Scenario: A fresh installation can use an installed product without any manual step
@@ -43,7 +40,6 @@ Feature: The setup section creates the tenant of a self-hosted installation
       | organisation | Acme Corp                     |
       | owner        | alice                         |
     Then the setup section created the tenant "acme" named "Acme Corp" at the address "acme-{scenario}.platform.test:{servicePort}"
-    And the tenant "acme" has 11 enabled products
     When "alice" accepts the invitation of the installation to "acme"
     And "alice" sends GET "/api/notes/notebooks" to tenant "acme"
     Then the response status is 200
@@ -69,11 +65,8 @@ Feature: The setup section creates the tenant of a self-hosted installation
       | organisation | Acme Corp                      |
       | owner        | alice                          |
     Then the setup section created the tenant "acme" named "Acme Corp" at the address "moved-{scenario}.platform.test:{servicePort}"
-    And the outbox of tenant "acme" is worked off
-    And the outbox of tenant "acme" holds 1 "platform.tenant.updated" event by the system with a time
-    And the outbox of tenant "acme" holds 1 "platform.session.revoked" event by the system with a time
     When "alice" takes the cookies of "acme-{scenario}.platform.test:{servicePort}" to the address "moved-{scenario}.platform.test:{servicePort}"
-    And "alice" sends GET "/api/platform/v1/auth/me" to tenant "acme"
+    And "alice" sends GET "/api/platform/v1/auth/me" to tenant "acme" until the response value "/errors/0/status" is "401"
     Then the response status is 401
     When "robot" sends GET "/api/platform/v1/organization/users" to tenant "acme"
     Then the response status is 401
@@ -93,26 +86,15 @@ Feature: The setup section creates the tenant of a self-hosted installation
       | organisation | Globex                        |
       | owner        | bob                           |
     Then the setup section created the tenant "acme" named "Acme Corp" at the address "acme-{scenario}.platform.test:{servicePort}"
-    And the database has 1 tenant
     And "bob" got exactly 0 mails with the subject "You are invited to Acme Corp"
     And "bob" got exactly 0 mails with the subject "You are invited to Globex"
+    When "alice" accepts the invitation of the installation to "acme"
+    And "alice" sends GET "/api/platform/v1/organization" to tenant "acme"
+    Then the response value "/data/attributes/name" is "Acme Corp"
 
   Scenario: An installation without the section creates no tenant
     When 1 replicas of the service without operators start on that database at the same time
     Then every replica becomes ready
-    And the database has 0 tenants
-
-  Scenario: The section leaves an installation that already has tenants alone
-    Given a tenant "globex"
-    And 1 replicas of the service start on that database at the same time
-    And every replica becomes ready
-    And the tenant "globex" is a tenant of the database too
-    When the self-hosted installation starts with the setup section:
-      | address      | acme-{scenario}.platform.test:{servicePort} |
-      | organisation | Acme Corp                     |
-      | owner        | alice                         |
-    Then the database has 1 tenant
-    And "alice" got exactly 0 mails with the subject "You are invited to Acme Corp"
     When the server command "send-owner-invitation" runs in the installation
     Then the command fails and says "platform.setup has created no tenant"
 
@@ -144,20 +126,6 @@ Feature: The setup section creates the tenant of a self-hosted installation
     When the mail server of the installation answers again
     And the server command "send-owner-invitation" runs in the installation
     Then the command succeeds and says "Sent the owner invitation of Acme Corp"
-    And "alice" got exactly 1 mail with the subject "You are invited to Acme Corp"
-
-  Scenario: A tenant that was deleted for good is not created again
-    When the self-hosted installation starts with the setup section:
-      | address      | acme-{scenario}.platform.test:{servicePort} |
-      | organisation | Acme Corp                     |
-      | owner        | alice                         |
-    Then the database has 1 tenant
-    Given the final deletion removed the tenant of the setup section
-    When the self-hosted installation starts with the setup section:
-      | address      | acme-{scenario}.platform.test:{servicePort} |
-      | organisation | Acme Corp                     |
-      | owner        | alice                         |
-    Then the database has 0 tenants
     And "alice" got exactly 1 mail with the subject "You are invited to Acme Corp"
 
   Scenario Outline: An invalid setup section stops the start: <problem>

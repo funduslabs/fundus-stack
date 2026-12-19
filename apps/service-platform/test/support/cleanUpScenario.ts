@@ -1,4 +1,3 @@
-import { useDatabase } from "@fundusstack/testing";
 import { claimOutboxAtCommit } from "./database/claimOutboxAtCommit.ts";
 import { restoreOperators } from "./identity/restoreOperators.ts";
 import type { PlatformWorld } from "./interfaces/PlatformWorld.ts";
@@ -12,7 +11,7 @@ import { webhookReceiverPathOf } from "./webhooks/webhookReceiverPathOf.ts";
  * containers, waits for requests still running, answers the requests the
  * webhook receiver holds for it and forgets the answers it set there, stops extra service processes, writes the relationships a
  * scenario took from SpiceDB again, puts the operators of the run
- * back when a scenario started a service with others, and drops the scenario's own database.
+ * back when a scenario started a service with others, and stops the data stores of its fresh installation.
  */
 export async function cleanUpScenario(world: PlatformWorld): Promise<void> {
   for (const stream of world.eventStreams.values()) stream.close();
@@ -34,11 +33,5 @@ export async function cleanUpScenario(world: PlatformWorld): Promise<void> {
   if (world.operatorsReconfigured) {
     await restoreOperators(world.environment, { resetHarness: world.harnessOperatorErased });
   }
-  const database = world.database;
-  if (database !== undefined) {
-    await useDatabase(
-      world.environment.postgres.url,
-      (sql) => sql`drop database ${sql(database)} with (force)`,
-    );
-  }
+  await Promise.all((world.installation?.containers ?? []).map((container) => container.stop()));
 }

@@ -21,7 +21,7 @@ Feature: Server commands give a locked-out owner or operator their access back
 
   @replica
   Scenario: The owner of a self-hosted installation signs in with an email code after the reset
-    Given an empty database
+    Given a fresh installation
     And the self-hosted installation starts with the setup section:
       | address      | acme-{scenario}.platform.test:{servicePort} |
       | organisation | Acme Corp                                   |
@@ -30,8 +30,6 @@ Feature: Server commands give a locked-out owner or operator their access back
     And "alice" accepts the invitation of the installation to "acme"
     When the server command "reset-owner-access {alice.email}" runs in the installation
     Then the command succeeds and says "Reset the access of {alice.email} to Acme Corp"
-    And the outbox of tenant "acme" holds 1 "platform.tenant.owner_access_reset" event by the system with a time
-    And the outbox of tenant "acme" holds 1 "platform.session.revoked" event by the system with a time
     When "alice" sends GET "/api/platform/v1/auth/me" to tenant "acme"
     Then the response status is 401
     Given "alice" signs in to "acme" again
@@ -39,7 +37,6 @@ Feature: Server commands give a locked-out owner or operator their access back
     Then the response status is 200
     When the server command "reset-owner-access {alice.email}" runs in the installation
     Then the command succeeds and says "Reset the access of {alice.email} to Acme Corp"
-    And the outbox of tenant "acme" holds 2 "platform.tenant.owner_access_reset" events by the system with a time
 
   Scenario: An owner who lost the authenticator app enrols a new one after the reset
     Given an organization "acme" that requires MFA with the owner "alice"

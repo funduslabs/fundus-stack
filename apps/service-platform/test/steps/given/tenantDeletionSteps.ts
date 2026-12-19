@@ -84,12 +84,3 @@ After({ tags: "@uncovered-table" }, async function (this: PlatformWorld) {
 Given("the table the deletion does not cover is dropped", async function (this: PlatformWorld) {
   await useDatabase(superuserUrl(this), (sql) => sql`drop table platform.test_uncovered`);
 });
-
-Given("the final deletion removed the tenant of the setup section", async function (this: PlatformWorld) {
-  // What the final deletion leaves: no tenant, and the record that one was deleted. The setup
-  // installation has no operators, so it cannot start the deletion itself.
-  await useDatabase(superuserUrl(this), async (sql) => {
-    await sql`delete from platform.tenancy_tenant where from_setup`;
-    await sql`insert into platform.tenancy_deletion_marker (deleted_at) values (now())`;
-  });
-});

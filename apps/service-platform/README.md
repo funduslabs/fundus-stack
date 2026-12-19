@@ -360,7 +360,14 @@ public interface shows: data isolation (`dataIsolation.feature` and the
 contract feature `dataIsolation`, registered by `defineDatabaseContractSteps`),
 the erasure of a user (`eraseUser.feature`) and data written before a
 migration (`permissionIdsWithSlugs.feature`, set up by `earlierDatabaseSteps.ts`).
-The service tests in `features/` must not touch a data store.
+The service tests in `features/` must not touch a data store. A scenario that
+needs an installation of its own, e.g. the first start with `platform.setup`
+(`setup.feature`), starts with `Given a fresh installation`: an empty
+PostgreSQL and SpiceDB in containers of its own, which the services it starts
+use and the `After` hook stops. It checks the outcome through the API,
+Mailpit and the server commands only. A database test that prepares data
+before a migration starts with `Given an empty database` instead, a database
+of its own on the run's PostgreSQL.
 
 Every scenario of a feature named after an operation is tagged with the
 statuses of that operation it shows (`@operation:<operationId>:<status>`),
