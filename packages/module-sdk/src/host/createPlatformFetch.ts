@@ -17,7 +17,7 @@ const CODE_BY_STATUS: Readonly<Record<number, IErrorCode>> = {
   429: "rate_limited",
 } as const;
 
-/** The SDK's own user-facing texts (ADR G-0011 §10). */
+/** The SDK's own user-facing texts , by language. */
 const MESSAGES: Readonly<Record<Language, { failed: (status: number) => string; unreachable: string }>> = {
   en: {
     failed: (status) => `The request failed (${status}).`,
@@ -29,6 +29,7 @@ const MESSAGES: Readonly<Record<Language, { failed: (status: number) => string; 
   },
 } as const;
 
+/** What `createPlatformFetch` sends with and which language it reports in. */
 export interface CreatePlatformFetchOptions {
   /** Sends the request; the browser's `fetch` by default (tests pass their own). */
   readonly send?: (request: Request) => Promise<Response>;
@@ -37,13 +38,16 @@ export interface CreatePlatformFetchOptions {
 }
 
 /**
- * The `fetch` of a platform object (ADR G-0016 §4): only paths of the page's
+ * The `fetch` of a platform object: only paths of the page's
  * own origin, with the session cookie (`credentials: "same-origin"`), never
  * a credential header of the module, with `traceparent`
  * added, without following redirects. A JSON:API (or problem) error answer
  * is thrown as `FundusError` with its `code`, `detail`, status, every
  * error object in `details.errors` and `Retry-After` in seconds in
  * `details.retryAfter`.
+ *
+ * @param options - The function that sends the request and the language of the SDK's own error messages.
+ * @returns A `fetch` that refuses foreign origins and credential headers and throws `FundusError` for error answers.
  */
 export function createPlatformFetch(options: CreatePlatformFetchOptions = {}): PlatformFetch {
   const send = options.send ?? ((request: Request) => globalThis.fetch(request));

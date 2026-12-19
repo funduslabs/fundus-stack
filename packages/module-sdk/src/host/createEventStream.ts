@@ -4,7 +4,7 @@ import type { IServerEventEnvelope } from "../interfaces/IServerEventEnvelope.ts
 import type { IServerEventSource } from "../interfaces/IServerEventSource.ts";
 import { isOwnOriginPath } from "../isOwnOriginPath.ts";
 
-/** The platform's realtime stream (ADR 0010, `GET /events`). */
+/** The platform's realtime stream, `GET /events`. */
 const DEFAULT_URL = "/api/platform/v1/events";
 
 /** The constructor of `EventSource`; tests pass a fake. */
@@ -13,11 +13,13 @@ type EventSourceLike = Pick<EventSource, "close"> & {
 };
 type EventSourceConstructor = new (url: string) => EventSourceLike;
 
+/** What `createEventStream` connects to and filters by. */
 export interface CreateEventStreamOptions {
   /** Events of any other tenant are dropped. */
   readonly tenantId: string;
   /** Path of the stream on the tenant origin; `/api/platform/v1/events` by default. */
   readonly url?: string;
+  /** The `EventSource` constructor to connect with; the page's own by default. */
   readonly EventSource?: EventSourceConstructor;
   /** Called when a message is not an event envelope or a handler throws; `reportError` of the page by default. */
   readonly onError?: (error: unknown) => void;
@@ -47,25 +49,36 @@ interface IStreamConnection {
 
 /** What `createConnection` connects to and where the messages of the tenant origin go. */
 interface IStreamConnectionArgs {
+  /** The URL of the stream on the tenant origin. */
   readonly url: URL;
+  /** The `EventSource` constructor to connect with. */
   readonly Source: EventSourceConstructor;
+  /** Receives an error of the connection, e.g. a message from a foreign origin. */
   readonly reportError: (error: unknown) => void;
+  /** Receives every message that came from the tenant origin. */
   readonly onMessage: (message: MessageEvent) => void;
 }
 
 /** A message of the stream and where its event goes. */
 interface IDispatchArgs {
+  /** The message to parse and deliver. */
   readonly message: MessageEvent;
+  /** The tenant whose events are delivered; others are dropped. */
   readonly tenantId: string;
+  /** The subscribers, by event type or wildcard. */
   readonly handlers: ReadonlyMap<string, ReadonlySet<PlatformEventHandler>>;
+  /** Receives a malformed message or the error a handler threw. */
   readonly reportError: (error: unknown) => void;
 }
 
 /**
- * The realtime channel of the host (ADR G-0011 §8.7): one `EventSource` on
+ * The realtime channel of the host: one `EventSource` on
  * `GET /events?types=…` for the types every mounted component subscribed
  * to, opened again when that set changes. The channel may lose events;
  * modules refetch through the API.
+ *
+ * @param options - The tenant whose events are delivered, and optionally the stream path, `EventSource` and error handler.
+ * @returns The stream to subscribe to by event type; throws `invalid_config` for a path outside the tenant origin.
  */
 export function createEventStream(options: CreateEventStreamOptions): PlatformEventStream {
   const url = streamUrl(options.url ?? DEFAULT_URL);
