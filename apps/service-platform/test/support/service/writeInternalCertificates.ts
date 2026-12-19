@@ -72,7 +72,7 @@ async function writeIssued(input: {
     authority: input.authority,
     commonName: input.name,
     usages: input.usages,
-    dnsNames: ["localhost", `*.${networkDomain}`],
+    dnsNames: ["localhost", `*.${networkDomain()}`],
     ipAddresses: [privateAddressOfHost(), "127.0.0.1"],
     validForMs: VALID_FOR_MS,
   });

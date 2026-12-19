@@ -36,7 +36,7 @@ Feature: Readiness
       }
       """
 
-  @operation:getReadiness:503
+  @operation:getReadiness:503 @exclusive
   Scenario: The service is not ready while PostgreSQL does not answer
     When PostgreSQL stops answering
     And I send GET "/api/platform/v1/health/ready"

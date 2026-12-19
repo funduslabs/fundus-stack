@@ -100,7 +100,7 @@ export async function startGateway(input: {
     environment,
     files: [...filesOfConfig(configFile), environment.NODE_EXTRA_CA_CERTS],
     runDirectory: input.runDirectory,
-    domain: networkDomain,
+    domain: networkDomain(),
     name,
   });
 }

@@ -81,6 +81,8 @@ export interface PlatformWorld extends IWorld {
   harnessOperatorErased: boolean;
   /** Whether the scenario is tagged `@replica` and so may start service processes of its own. */
   startsReplicas: boolean;
+  /** Whether the scenario runs alone (`@exclusive`), so it may pause a data store the workers share. */
+  runsAlone: boolean;
   /** Extra service processes the scenario started, stopped after it. */
   replicas: IServiceContainer[];
   /** Images of `app-platform` of the scenario's own, for a gateway with its own authority, stopped after it. */
@@ -114,7 +116,7 @@ export interface PlatformWorld extends IWorld {
   /** Whether a busy replica claims every outbox message at its commit (`claimOutboxAtCommit`), stopped after the scenario. */
   outboxClaimedAtCommit: boolean;
   /** Containers the scenario paused, resumed after it. */
-  pausedContainers: StartedTestContainer[];
+  pausedContainers: string[];
   /** Relationships the scenario took from SpiceDB, written again afterwards. */
   removedRelationships: string[];
 }

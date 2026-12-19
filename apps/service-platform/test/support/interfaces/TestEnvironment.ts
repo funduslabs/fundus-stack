@@ -1,5 +1,5 @@
 import type { IMtlsFetch } from "@fundusstack/mtls";
-import type { IOtelCollector, IServiceContainer } from "@fundusstack/testing";
+import type { IOtelRecords, IServiceContainer } from "@fundusstack/testing";
 import type { StartedNetwork } from "testcontainers";
 import type { StubProduct } from "../../stubs/interfaces/StubProduct.ts";
 import type { WebhookReceiver } from "./WebhookReceiver.ts";
@@ -33,8 +33,8 @@ export interface TestEnvironment extends StartedContainers {
   readonly plainHostServer: { readonly url: string; readonly stop: () => Promise<void> };
   /** The webhook receiver that records deliveries. */
   readonly webhookReceiver: WebhookReceiver;
-  /** The OpenTelemetry Collector the services export their traces and metrics to. */
-  readonly otlpCollector: IOtelCollector;
+  /** What this worker's receiver of the run's OpenTelemetry Collector received, where the services export their traces and metrics. */
+  readonly otlpCollector: IOtelRecords & { readonly stop: () => void };
   /** The collector's OTLP/HTTP receiver on the run's network, as the services' configurations name it. */
   readonly otlpEndpoint: string;
   /** URL of the service's Prometheus endpoint, on a port of its own. */

@@ -171,7 +171,7 @@ Feature: Start a sign-in
     And the response is the error "idempotency_key_reused"
     And the error source header is "Idempotency-Key"
 
-  @operation:createSignIn:201 @operation:createSignIn:409
+  @operation:createSignIn:201 @operation:createSignIn:409 @exclusive
   Scenario: A retry while the first request still runs is a conflict
     Given "olga" is an operator
     And PostgreSQL stops answering

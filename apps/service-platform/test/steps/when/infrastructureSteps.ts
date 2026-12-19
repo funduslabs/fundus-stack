@@ -9,6 +9,7 @@ import { setTimeout as sleep } from "node:timers/promises";
 import { createUuidV7 } from "@fundusstack/core";
 import { findFreePort, useDatabase, waitUntil } from "@fundusstack/testing";
 import { Given, When } from "@cucumber/cucumber";
+import { EXCLUSIVE_TAG } from "../../support/exclusiveTag.ts";
 import { containerOf } from "../../support/containerOf.ts";
 import { applicationUrl } from "../../support/database/applicationUrl.ts";
 import { waitForEventBacklog } from "../../support/database/waitForEventBacklog.ts";
@@ -21,6 +22,10 @@ import { requireTenant } from "../../support/requireTenant.ts";
 import { setContainerPaused } from "../../support/setContainerPaused.ts";
 
 When("{word} stops answering", async function (this: PlatformWorld, dependency: string) {
+  ok(
+    dependency !== "PostgreSQL" || this.runsAlone,
+    `The workers share PostgreSQL: a scenario that pauses it needs the tag ${EXCLUSIVE_TAG}.`,
+  );
   const container = containerOf(this, dependency);
   await setContainerPaused(container, "paused");
   this.pausedContainers.push(container);

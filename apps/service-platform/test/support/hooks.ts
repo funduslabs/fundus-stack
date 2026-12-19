@@ -6,7 +6,7 @@
  * whatever a scenario changed in the shared environment undone after it.
  * At most one scenario tagged `@replica` runs at a time: the workers share
  * the memory of one machine, and replicas that several workers start at
- * once are its highest peaks.
+ * once are its highest peaks. A scenario tagged `@exclusive` runs alone.
  */
 import { formatExchange } from "@fundusstack/testing";
 import { readFileSync } from "node:fs";
@@ -24,6 +24,7 @@ import { cleanUpScenario } from "./cleanUpScenario.ts";
 import { initializeWorld } from "./initializeWorld.ts";
 import type { PlatformWorld } from "./interfaces/PlatformWorld.ts";
 import type { TestEnvironment } from "./interfaces/TestEnvironment.ts";
+import { EXCLUSIVE_TAG } from "./exclusiveTag.ts";
 import { REPLICA_TAG } from "./replicaTag.ts";
 import { startEnvironment } from "./startEnvironment.ts";
 import { stopEnvironment } from "./stopEnvironment.ts";
@@ -43,7 +44,16 @@ setDefaultTimeout(STEP_TIMEOUT_MS);
 const startsReplicas = (pickle: { readonly tags: readonly { readonly name: string }[] }): boolean =>
   pickle.tags.some((tag) => tag.name === REPLICA_TAG);
 
-setParallelCanAssign((pickle, running) => !startsReplicas(pickle) || !running.some(startsReplicas));
+/** Whether a scenario pauses a data store the workers share, so it runs alone. */
+const isExclusive = (pickle: { readonly tags: readonly { readonly name: string }[] }): boolean =>
+  pickle.tags.some((tag) => tag.name === EXCLUSIVE_TAG);
+
+setParallelCanAssign(
+  (pickle, running) =>
+    !running.some(isExclusive) &&
+    (!isExclusive(pickle) || running.length === 0) &&
+    (!startsReplicas(pickle) || !running.some(startsReplicas)),
+);
 
 /** The environment of this Cucumber process, set by `BeforeAll`. */
 let environment: TestEnvironment | undefined;
@@ -55,7 +65,6 @@ BeforeAll({ timeout: START_TIMEOUT_MS }, async () => {
 Before(async function (this: PlatformWorld, { pickle }) {
   if (environment === undefined) throw new Error("The test environment did not start.");
   environment.stubProduct.clear();
-  await environment.webhookReceiver.clear();
   environment.otlpCollector.clear();
   initializeWorld(
     this,

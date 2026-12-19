@@ -1,13 +1,15 @@
 import { createMtlsFetch, loadTlsIdentity, tlsFilesSchema } from "@fundusstack/mtls";
-import { findFreePort, saveOpenApiDocument, startOtelCollector } from "@fundusstack/testing";
+import { findFreePort, followOtelCollector, saveOpenApiDocument } from "@fundusstack/testing";
 import { ok } from "node:assert/strict";
 import { mkdtempSync } from "node:fs";
-import { Network } from "testcontainers";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { startHostServer } from "../stubs/startHostServer.ts";
 import { startStubProduct } from "../stubs/startStubProduct.ts";
-import { startWebhookReceiver } from "./containers/startWebhookReceiver.ts";
+import { connectWebhookReceiver } from "./containers/connectWebhookReceiver.ts";
+import { networkOf } from "./containers/networkOf.ts";
+import { sharedInfrastructure } from "./containers/sharedInfrastructure.ts";
+import { workerNumber } from "./workerNumber.ts";
 import { startContainers } from "./containers/startContainers.ts";
 import { buildSampleRemote } from "./modules/buildSampleRemote.ts";
 import { coverageDirectory } from "./coverageDirectory.ts";
@@ -32,22 +34,25 @@ import { testBaseHost } from "./testBaseHost.ts";
 const DOCKER_BRIDGES = "172.16.0.0/12";
 
 /**
- * Starts everything a test run needs: a network of its own, the PostgreSQL,
- * SpiceDB, Valkey and Mailpit containers (empty) on it, the build of the
- * sample remote, the run's internal authority, the stub product, the image
- * of `app-platform`, the webhook receiver and the stub OTLP collector on the
- * private address of this machine, then the run's image of the service as a
- * container on the network with a generated test `fundus.config.yaml`,
- * waits until it has migrated the database and written the SpiceDB schema,
- * then the image of `service-gateway` in front of it on the public port
- * (`service`), and saves the platform's published OpenAPI document for the
- * API coverage gate. The platform, the gateway and the stub product connect
- * over mutual TLS, as in an installation: the platform knows the gateway
- * only by its certificate (`tls_client_auth`).
+ * Starts everything one worker of a test run needs: on the network and
+ * next to the data stores the run shares (`sharedInfrastructure`), the
+ * worker's database and SpiceDB, the build of the sample remote, the
+ * worker's internal authority, the stub product, the image of
+ * `app-platform`, the stubs on the private address of this machine, then
+ * the run's image of the service as a container with a generated test
+ * `fundus.config.yaml`, waits until it has migrated the database and
+ * written the SpiceDB schema, then the image of `service-gateway` in front
+ * of it on the public port (`service`), and saves the platform's published
+ * OpenAPI document for the API coverage gate. It reads the run's webhook
+ * receiver and its own receiver of the OpenTelemetry Collector. The
+ * platform, the gateway and the stub product connect over mutual TLS, as in
+ * an installation: the platform knows the gateway only by its certificate
+ * (`tls_client_auth`).
  */
 export async function startEnvironment(): Promise<TestEnvironment> {
   const runDirectory = mkdtempSync(join(tmpdir(), "fundus-service-platform-test-"));
-  const network = await new Network().start();
+  const shared = sharedInfrastructure();
+  const network = await networkOf(shared);
   const trustedNetworks = [await subnetOf(network), DOCKER_BRIDGES];
   const servicePort = await findFreePort();
   const platformPort = await findFreePort();
@@ -55,13 +60,13 @@ export async function startEnvironment(): Promise<TestEnvironment> {
   const gatewayPrometheusPort = await findFreePort();
   const wayOutPort = await findFreePort();
   const [containers, moduleDirectory, webhookReceiver, otlpCollector, certificates] = await Promise.all([
-    startContainers(network),
+    startContainers(shared, network),
     buildSampleRemote(runDirectory),
-    startWebhookReceiver(network),
-    startOtelCollector({ network }),
+    connectWebhookReceiver(shared.webhookReceiver),
+    followOtelCollector({ containerId: shared.otelCollector.containerId, receiver: workerNumber() }),
     writeInternalCertificates(internalDirectoryOf(runDirectory)),
   ]);
-  const otlpEndpoint = otlpCollector.networkUrl ?? otlpCollector.url;
+  const otlpEndpoint = shared.otelCollector.networkUrls[workerNumber()] ?? "";
   const hostServer = await startHostServer({
     directory: hostDirectory(),
     tls: { ...certificates.appPlatform, authorityFile: certificates.authorityFile },

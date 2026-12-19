@@ -7,5 +7,5 @@ import { networkDomain } from "./networkDomain.ts";
  * starts: a platform names its gateway's way out before the gateway runs.
  */
 export function hostOf(name: string): string {
-  return `${networkAliasOf(name)}.${networkDomain}`;
+  return `${networkAliasOf(name)}.${networkDomain()}`;
 }
