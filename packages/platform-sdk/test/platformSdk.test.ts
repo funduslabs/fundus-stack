@@ -1993,7 +1993,14 @@ describe("customer services", () => {
         data: {
           type: "customer-services",
           id: "01900000-000f-7310-8000-000000000000",
-          attributes: { slug: "x-invoices", url: "https://invoices.test", status: "active" },
+          attributes: {
+            slug: "x-invoices",
+            url: "https://invoices.test",
+            status: "active",
+            manifestState: "pending",
+            manifestReason: null,
+            manifestFetchedAt: null,
+          },
         },
       },
     }));
@@ -2010,6 +2017,9 @@ describe("customer services", () => {
       slug: "x-invoices",
       url: "https://invoices.test",
       status: "active",
+      manifestState: "pending",
+      manifestReason: null,
+      manifestFetchedAt: null,
       serviceAccountId: null,
       etag: '"v1"',
     });
