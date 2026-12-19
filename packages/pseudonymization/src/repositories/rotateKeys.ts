@@ -4,6 +4,7 @@ import { keyVersionsOf } from "../services/keyVersionsOf.ts";
 import { checkTenantTransaction } from "./checkTenantTransaction.ts";
 import type { IKeyRotationProgress } from "../interfaces/IKeyRotationProgress.ts";
 import type { IRotateKeysArgs } from "../interfaces/IRotateKeysArgs.ts";
+import type { ITenantWork } from "../interfaces/ITenantWork.ts";
 import { lockSubject } from "./lockSubject.ts";
 import { lookupOf } from "../services/lookupOf.ts";
 import type { IPseudonymizerContext } from "../interfaces/IPseudonymizerContext.ts";
@@ -70,10 +71,9 @@ async function rotateBatch(
 ): Promise<IResult<IKeyRotationProgress, IError>> {
   const { names } = context;
   const { previous, current } = versions;
-  const previousKey = await storedKeyOf(context, { sql, tenantId, version: previous });
-  if (!previousKey.isOk) return previousKey;
-  const currentKey = await storedKeyOf(context, { sql, tenantId, version: current });
-  if (!currentKey.isOk) return currentKey;
+  const keys = await keysOf(context, { sql, tenantId }, versions);
+  if (!keys.isOk) return keys;
+  const { previousKey, currentKey } = keys.value;
   const rows = await sql.query(
     `select pseudonym, subject from ${names.mapping} where tenant_id = $1 and key_version = $2
      order by pseudonym limit $3`,
@@ -83,18 +83,14 @@ async function rotateBatch(
   for (const candidate of rows) {
     const pseudonym = String(candidate["pseudonym"]);
     const userId = decryptSubject(
-      previousKey.value,
+      previousKey,
       { tenantId, pseudonym, keyVersion: previous },
       String(candidate["subject"]),
     );
     if (!userId.isOk) return userId;
-    const lookup = lookupOf(currentKey.value, tenantId, userId.value);
-    await lockSubject(sql, names.lockScope, tenantId, lookup);
-    const subject = encryptSubject(
-      currentKey.value,
-      { tenantId, pseudonym, keyVersion: current },
-      userId.value,
-    );
+    const lookup = lookupOf(currentKey, tenantId, userId.value);
+    await lockSubject({ sql, scope: names.lockScope, tenantId, lookup });
+    const subject = encryptSubject(currentKey, { tenantId, pseudonym, keyVersion: current }, userId.value);
     // A row erased meanwhile is gone; one rotated meanwhile no longer has the previous version.
     const updated = await sql.query(
       `update ${names.mapping} set subject = $3, lookup = $4, key_version = $5
@@ -104,4 +100,17 @@ async function rotateBatch(
     rotated += updated.length;
   }
   return ok({ rotated, isDone: false });
+}
+
+/** The stored keys of the previous and the current version. */
+async function keysOf(
+  context: IPseudonymizerContext,
+  { sql, tenantId }: ITenantWork,
+  versions: { readonly previous: number; readonly current: number },
+): Promise<IResult<{ readonly previousKey: Uint8Array; readonly currentKey: Uint8Array }, IError>> {
+  const previousKey = await storedKeyOf(context, { sql, tenantId, version: versions.previous });
+  if (!previousKey.isOk) return previousKey;
+  const currentKey = await storedKeyOf(context, { sql, tenantId, version: versions.current });
+  if (!currentKey.isOk) return currentKey;
+  return ok({ previousKey: previousKey.value, currentKey: currentKey.value });
 }

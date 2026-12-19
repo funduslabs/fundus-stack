@@ -27,27 +27,49 @@ export async function replayErasureJournal(
   const entries = await context.journal.entries({ tenantId });
   if (!entries.isOk) return entries;
   if (entries.value.length === 0) return ok({ deleted: 0 });
-  const erased = new Set(entries.value.map((entry) => JSON.stringify([entry.keyVersion, entry.lookup])));
-  const journalKeys = await journalKeysOf(context, input, entries.value);
-  if (!journalKeys.isOk) return journalKeys;
+  const listing = {
+    erased: new Set(entries.value.map((entry) => JSON.stringify([entry.keyVersion, entry.lookup]))),
+    journalKeys: await journalKeysOf(context, input, entries.value),
+  };
+  if (!listing.journalKeys.isOk) return listing.journalKeys;
   let deleted = 0;
   let after = "";
   for (;;) {
-    const rows = await pageOf(sql, context.names.mapping, tenantId, after);
+    const rows = await pageOf(context, input, after);
     if (rows.length === 0) return ok({ deleted });
-    for (const row of rows) {
-      const pseudonym = String(row["pseudonym"]);
-      after = pseudonym;
-      const listed = await isListed(context, input, { row, erased, journalKeys: journalKeys.value });
-      if (!listed.isOk) return listed;
-      if (!listed.value) continue;
-      const removed = await sql.query(
-        `delete from ${context.names.mapping} where tenant_id = $1 and pseudonym = $2 returning pseudonym`,
-        [tenantId, pseudonym],
-      );
-      deleted += removed.length;
-    }
+    const page = await deleteListed(context, input, {
+      rows,
+      erased: listing.erased,
+      journalKeys: listing.journalKeys.value,
+    });
+    if (!page.isOk) return page;
+    deleted += page.value;
+    after = String(rows.at(-1)?.["pseudonym"]);
   }
+}
+
+/** Deletes the rows of one page whose subject the journal lists; the number deleted. */
+async function deleteListed(
+  context: IPseudonymizerContext,
+  input: ITenantWork,
+  page: {
+    readonly rows: readonly Record<string, unknown>[];
+    readonly erased: ReadonlySet<string>;
+    readonly journalKeys: readonly { readonly version: number; readonly key: Uint8Array }[];
+  },
+): Promise<IResult<number, IError>> {
+  let deleted = 0;
+  for (const row of page.rows) {
+    const listed = await isListed(context, input, { ...page, row });
+    if (!listed.isOk) return listed;
+    if (!listed.value) continue;
+    const removed = await input.sql.query(
+      `delete from ${context.names.mapping} where tenant_id = $1 and pseudonym = $2 returning pseudonym`,
+      [input.tenantId, String(row["pseudonym"])],
+    );
+    deleted += removed.length;
+  }
+  return ok(deleted);
 }
 
 /** Whether the subject of a mapping row is listed in the journal under one of its keys. */
@@ -90,13 +112,12 @@ async function journalKeysOf(
 
 /** One page of mapping rows after a pseudonym. */
 function pageOf(
-  sql: ITenantWork["sql"],
-  mapping: string,
-  tenantId: string,
+  context: IPseudonymizerContext,
+  { sql, tenantId }: ITenantWork,
   after: string,
 ): Promise<readonly Record<string, unknown>[]> {
   return sql.query(
-    `select pseudonym, subject, key_version from ${mapping} where tenant_id = $1 and pseudonym > $2
+    `select pseudonym, subject, key_version from ${context.names.mapping} where tenant_id = $1 and pseudonym > $2
      order by pseudonym limit ${PAGE_SIZE}`,
     [tenantId, after],
   );

@@ -29,7 +29,7 @@ export async function assignPseudonym(
   if (!versions.isOk) return versions;
   const lookups = await subjectLookups(context, versions.value, input);
   if (!lookups.isOk) return lookups;
-  await lockSubject(sql, context.names.lockScope, tenantId, lookups.value.current);
+  await lockSubject({ sql, scope: context.names.lockScope, tenantId, lookup: lookups.value.current });
   const erased = await isErased(context, input);
   if (!erased.isOk) return erased;
   if (erased.value) {
@@ -38,12 +38,8 @@ export async function assignPseudonym(
       detail: "The user was deleted; no pseudonym is assigned.",
     });
   }
-  const placeholders = lookups.value.all.map((_, index) => `$${index + 2}`).join(", ");
-  const [existing] = await sql.query(
-    `select pseudonym from ${context.names.mapping} where tenant_id = $1 and lookup in (${placeholders})`,
-    [tenantId, ...lookups.value.all],
-  );
-  if (existing !== undefined) return ok(String(existing["pseudonym"]));
+  const existing = await existingPseudonymOf(context, input, lookups.value.all);
+  if (existing !== undefined) return ok(existing);
   const pseudonym = createPseudonym();
   const key = await storedKeyOf(context, { sql, tenantId, version: versions.value.current });
   if (!key.isOk) return key;
@@ -57,4 +53,18 @@ export async function assignPseudonym(
     [tenantId, pseudonym, encrypted, lookups.value.current, versions.value.current],
   );
   return ok(pseudonym);
+}
+
+/** The pseudonym of the subject's row under any of its lookups, if it has one. */
+async function existingPseudonymOf(
+  context: IPseudonymizerContext,
+  { sql, tenantId }: ISubject,
+  lookups: readonly string[],
+): Promise<string | undefined> {
+  const placeholders = lookups.map((_, index) => `$${index + 2}`).join(", ");
+  const [existing] = await sql.query(
+    `select pseudonym from ${context.names.mapping} where tenant_id = $1 and lookup in (${placeholders})`,
+    [tenantId, ...lookups],
+  );
+  return existing === undefined ? undefined : String(existing["pseudonym"]);
 }
