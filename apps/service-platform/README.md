@@ -421,7 +421,10 @@ scenario changes a product's manifest, which other workers must not see),
 the stubs on the private address of the machine (which the containers
 reach), and the image of the service as the container
 `platform.w<N>.test.internal` with a generated test `fundus.config.yaml` and
-the files it names copied in (short durations, response validation on, the
+the files it names copied in (short durations but the product's sign-in
+lifetime, which every sign-in of a loaded run must finish within; a scenario
+that waits for a sign-in to expire shortens it on a service of its own with
+`Given the service runs with the setting "<path>" set to "<value>"`; response validation on, the
 data stores by their names on the network, the Prometheus endpoint on a free
 port and OTLP export to the collector every 200 ms;
 `test/support/service/createTestConfig.ts`), then the image of

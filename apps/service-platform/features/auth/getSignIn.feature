@@ -26,8 +26,11 @@ Feature: Read a sign-in
       """
     And the response matches the documented schema
 
+  @replica
   @operation:getSignIn:200
   Scenario: A sign-in past its code's lifetime is expired
+    Given the service runs with the setting "platform.durations.signInCode" set to "5s"
+    And I started a sign-in of "alice" to tenant "acme"
     When 6 seconds pass
     And I send GET "/api/platform/v1/auth/sign-ins/{signIn}" to tenant "acme"
     Then the response status is 200

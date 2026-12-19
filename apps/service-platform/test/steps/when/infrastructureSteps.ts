@@ -170,6 +170,19 @@ Given(
   },
 );
 
+Given(
+  "the service runs with the setting {string} set to {string}",
+  { timeout: 150_000 },
+  async function (this: PlatformWorld, path: string, value: string) {
+    // Its addresses are those of the shared service, so the tenants of the scenario are found there.
+    await startReplicaBehindGateway(this, {
+      name: `set-${this.scenarioId}`,
+      config: { settings: [{ path: path.split("."), value }] },
+      readyTimeoutMs: 120_000,
+    });
+  },
+);
+
 When(
   "the service is started with the setting {string} set to {string}",
   { timeout: 60_000 },

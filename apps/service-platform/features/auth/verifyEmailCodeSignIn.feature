@@ -159,9 +159,11 @@ Feature: Verify the emailed code
     Then the response status is 409
     And the response is the error "conflict"
 
+  @replica
   @operation:verifyEmailCodeSignIn:409
   Scenario: An expired sign-in cannot be completed
     Given an organization "acme" with the owner "alice"
+    And the service runs with the setting "platform.durations.signInCode" set to "5s"
     And I started a sign-in of "alice" to tenant "acme"
     And "alice" receives a mail with the subject "Your sign-in code"
     And I remember the text matching "code is (\d{6})" in the mail as "code"
