@@ -1,10 +1,8 @@
 import { type IApiError, jsonApiAccept } from "@fundusstack/api-client";
 import { err, type IResult, ok } from "@fundusstack/core";
-import { platformError } from "../errors/platformError.ts";
 import { consistencyHeader } from "./consistencyHeader.ts";
 import { answerOf } from "./answerOf.ts";
-import { malformedAnswer } from "../errors/malformedAnswer.ts";
-import { readPlatformDocument } from "./readPlatformDocument.ts";
+import { evaluatePermissions } from "./evaluatePermissions.ts";
 import { readPages } from "./readPages.ts";
 import { readResourcePage } from "./readResourcePage.ts";
 import { toPlatformError } from "../errors/toPlatformError.ts";
@@ -12,17 +10,18 @@ import { toResource } from "./toResource.ts";
 import { JSON_API_CONTENT } from "../constants/JSON_API_CONTENT.ts";
 import { readZedToken } from "./readZedToken.ts";
 import type { IAuthzResource } from "../interfaces/IAuthzResource.ts";
+import type { ICheckArgs } from "../interfaces/ICheckArgs.ts";
+import type { IListRelationshipsArgs } from "../interfaces/IListRelationshipsArgs.ts";
+import type { IListResourcesArgs } from "../interfaces/IListResourcesArgs.ts";
 import type { IPlatformApi } from "../interfaces/IPlatformApi.ts";
-import type { IEvaluation } from "../interfaces/IEvaluation.ts";
+import type { IPlatformPage } from "../interfaces/IPlatformPage.ts";
 import type { IRelationship } from "../interfaces/IRelationship.ts";
+import type { IRelationshipDeletion } from "../interfaces/IRelationshipDeletion.ts";
 import type { IRelationshipFilter } from "../interfaces/IRelationshipFilter.ts";
-
-/** Most checks of one evaluation. */
-const MAX_CHECKS = 500;
+import type { IRelationshipsWritten } from "../interfaces/IRelationshipsWritten.ts";
+import type { IUpdateRelationshipsArgs } from "../interfaces/IUpdateRelationshipsArgs.ts";
 
 /** The operations, as errors about their answers name them. */
-const EVALUATE = "POST /authz/evaluations";
-const EVALUATE_SUBJECTS = "POST /authz/subject-evaluations";
 const LIST_RESOURCES = "GET /authz/resources";
 const LIST_SUBJECT_RESOURCES = "GET /authz/subject-resources";
 const LIST_RELATIONSHIPS = "GET /authz/relationships";
@@ -33,140 +32,120 @@ const LIST_RELATIONSHIPS = "GET /authz/relationships";
  * writes returned, lists as async iterables over every page.
  */
 export function createAuthzResource(api: IPlatformApi): IAuthzResource {
-  const evaluate: IAuthzResource["evaluate"] = async ({ checks, consistency }) => {
-    if (checks.length < 1 || checks.length > MAX_CHECKS) {
-      return err(
-        platformError("bad_request", `An evaluation takes 1 to ${MAX_CHECKS} checks, not ${checks.length}.`),
-      );
-    }
-    const isAboutSubjects = checks.some((check) => check.subject !== undefined);
-    const operation = isAboutSubjects ? EVALUATE_SUBJECTS : EVALUATE;
-    const type = isAboutSubjects ? "subject-evaluations" : "evaluations";
-    const params = { header: consistencyHeader(consistency) };
-    const asked = checks.map(({ resource, permission, subject }) => ({
-      resource,
-      permission,
-      ...(subject === undefined ? {} : { subject }),
-    }));
-    const results = await readPlatformDocument(
-      () =>
-        isAboutSubjects
-          ? api.POST("/api/platform/v1/authz/subject-evaluations", {
-              params,
-              headers: JSON_API_CONTENT,
-              body: { data: { type: "subject-evaluations", attributes: { checks: asked } } },
-            })
-          : api.POST("/api/platform/v1/authz/evaluations", {
-              params,
-              headers: JSON_API_CONTENT,
-              body: { data: { type: "evaluations", attributes: { checks: asked } } },
-            }),
-      operation,
-      (value) => {
-        const evaluation = toResource<IEvaluation>(value, { operation, type });
-        return evaluation.isOk ? ok(evaluation.value.results) : evaluation;
-      },
-    );
-    if (!results.isOk) return results;
-    if (!Array.isArray(results.value)) return err(malformedAnswer(operation));
-    if (results.value.length !== checks.length) {
-      return err({
-        ...platformError(
-          "internal",
-          `The platform answered ${results.value.length} results to ${checks.length} checks.`,
-        ),
-        status: 502,
-      });
-    }
-    return ok(results.value.map((result) => result.isAllowed));
-  };
-
   return {
-    evaluate,
-    check: async ({ consistency, ...check }) => {
-      const allowed = await evaluate({
-        checks: [check],
-        ...(consistency === undefined ? {} : { consistency }),
-      });
-      return allowed.isOk ? ok(allowed.value[0] === true) : allowed;
+    evaluate: (input) => evaluatePermissions(api, input),
+    check: (input) => check(api, input),
+    listResources: (input) => readPages((after) => resourcesPage(api, input, after)),
+    listRelationships: (input = {}) => readPages((after) => relationshipsPage(api, input, after)),
+    updateRelationships: (input) => updateRelationships(api, input),
+    deleteRelationships: (input) => deleteRelationships(api, input),
+  };
+}
+
+/** One check as an evaluation of one. */
+async function check(api: IPlatformApi, input: ICheckArgs): Promise<IResult<boolean, IApiError>> {
+  const { consistency, ...asked } = input;
+  const allowed = await evaluatePermissions(api, {
+    checks: [asked],
+    ...(consistency === undefined ? {} : { consistency }),
+  });
+  return allowed.isOk ? ok(allowed.value[0] === true) : allowed;
+}
+
+/** One page of `GET /authz/resources` or, with a subject, `/authz/subject-resources`. */
+function resourcesPage(
+  api: IPlatformApi,
+  input: IListResourcesArgs,
+  after: string | undefined,
+): Promise<IResult<IPlatformPage<string>, IApiError>> {
+  const { subject } = input;
+  const operation = subject === undefined ? LIST_RESOURCES : LIST_SUBJECT_RESOURCES;
+  const type = subject === undefined ? "resources" : "subject-resources";
+  const params = {
+    header: consistencyHeader(input.consistency),
+    query: {
+      "filter[type]": input.type,
+      "filter[permission]": input.permission,
+      ...(input.pageSize === undefined ? {} : { "page[size]": input.pageSize }),
+      ...(after === undefined ? {} : { "page[after]": after }),
     },
-    listResources: (input) => {
-      const { subject } = input;
-      const operation = subject === undefined ? LIST_RESOURCES : LIST_SUBJECT_RESOURCES;
-      const type = subject === undefined ? "resources" : "subject-resources";
-      return readPages((after) => {
-        const params = {
+  };
+  return readResourcePage(
+    () =>
+      subject === undefined
+        ? api.GET("/api/platform/v1/authz/resources", { params, headers: jsonApiAccept })
+        : api.GET("/api/platform/v1/authz/subject-resources", {
+            params: { ...params, query: { ...params.query, "filter[subject]": subject } },
+            headers: jsonApiAccept,
+          }),
+    operation,
+    (value) => {
+      const resource = toResource<{ id: string }>(value, { operation, type });
+      return resource.isOk ? ok(resource.value.id) : resource;
+    },
+  );
+}
+
+/** One page of `GET /authz/relationships`. */
+function relationshipsPage(
+  api: IPlatformApi,
+  input: IListRelationshipsArgs,
+  after: string | undefined,
+): Promise<IResult<IPlatformPage<IRelationship>, IApiError>> {
+  return readResourcePage(
+    () =>
+      api.GET("/api/platform/v1/authz/relationships", {
+        params: {
           header: consistencyHeader(input.consistency),
           query: {
-            "filter[type]": input.type,
-            "filter[permission]": input.permission,
+            ...relationshipFilterQuery(input),
             ...(input.pageSize === undefined ? {} : { "page[size]": input.pageSize }),
             ...(after === undefined ? {} : { "page[after]": after }),
           },
-        };
-        return readResourcePage(
-          () =>
-            subject === undefined
-              ? api.GET("/api/platform/v1/authz/resources", { params, headers: jsonApiAccept })
-              : api.GET("/api/platform/v1/authz/subject-resources", {
-                  params: { ...params, query: { ...params.query, "filter[subject]": subject } },
-                  headers: jsonApiAccept,
-                }),
-          operation,
-          (value) => {
-            const resource = toResource<{ id: string }>(value, { operation, type });
-            return resource.isOk ? ok(resource.value.id) : resource;
-          },
-        );
-      });
-    },
-    listRelationships: (input = {}) =>
-      readPages((after) =>
-        readResourcePage(
-          () =>
-            api.GET("/api/platform/v1/authz/relationships", {
-              params: {
-                header: consistencyHeader(input.consistency),
-                query: {
-                  ...relationshipFilterQuery(input),
-                  ...(input.pageSize === undefined ? {} : { "page[size]": input.pageSize }),
-                  ...(after === undefined ? {} : { "page[after]": after }),
-                },
-              },
-              headers: jsonApiAccept,
-            }),
-          LIST_RELATIONSHIPS,
-          toRelationship,
-        ),
-      ),
-    updateRelationships: async ({ updates, idempotencyKey }) => {
-      const answered = await answerOf(
-        api.POST("/api/platform/v1/authz/relationship-updates", {
-          params: { header: idempotencyKey === undefined ? {} : { "Idempotency-Key": idempotencyKey } },
-          headers: JSON_API_CONTENT,
-          body: { data: { type: "relationship-updates", attributes: { updates: [...updates] } } },
-        }),
-      );
-      if (!answered.isOk) return answered;
-      const { error, response } = answered.value;
-      if (!response.ok) return err(toPlatformError(response, error));
-      return readZedToken(response);
-    },
-    deleteRelationships: async (input) => {
-      const answered = await answerOf(
-        api.DELETE("/api/platform/v1/authz/relationships", {
-          params: {
-            query: { ...relationshipFilterQuery(input), "filter[resourceType]": input.resourceType },
-          },
-          headers: jsonApiAccept,
-        }),
-      );
-      if (!answered.isOk) return answered;
-      const { error, response } = answered.value;
-      if (!response.ok) return err(toPlatformError(response, error));
-      return readZedToken(response);
-    },
-  };
+        },
+        headers: jsonApiAccept,
+      }),
+    LIST_RELATIONSHIPS,
+    toRelationship,
+  );
+}
+
+/** `POST /authz/relationship-updates`: writes relationships and returns the `Fundus-ZedToken`. */
+async function updateRelationships(
+  api: IPlatformApi,
+  input: IUpdateRelationshipsArgs,
+): Promise<IResult<IRelationshipsWritten, IApiError>> {
+  const { updates, idempotencyKey } = input;
+  const answered = await answerOf(
+    api.POST("/api/platform/v1/authz/relationship-updates", {
+      params: { header: idempotencyKey === undefined ? {} : { "Idempotency-Key": idempotencyKey } },
+      headers: JSON_API_CONTENT,
+      body: { data: { type: "relationship-updates", attributes: { updates: [...updates] } } },
+    }),
+  );
+  if (!answered.isOk) return answered;
+  const { error, response } = answered.value;
+  if (!response.ok) return err(toPlatformError(response, error));
+  return readZedToken(response);
+}
+
+/** `DELETE /authz/relationships`: deletes the relationships of a filter and returns the `Fundus-ZedToken`. */
+async function deleteRelationships(
+  api: IPlatformApi,
+  input: IRelationshipDeletion,
+): Promise<IResult<IRelationshipsWritten, IApiError>> {
+  const answered = await answerOf(
+    api.DELETE("/api/platform/v1/authz/relationships", {
+      params: {
+        query: { ...relationshipFilterQuery(input), "filter[resourceType]": input.resourceType },
+      },
+      headers: jsonApiAccept,
+    }),
+  );
+  if (!answered.isOk) return answered;
+  const { error, response } = answered.value;
+  if (!response.ok) return err(toPlatformError(response, error));
+  return readZedToken(response);
 }
 
 /** A `relationships` resource as the relationship it describes; its id repeats its attributes. */

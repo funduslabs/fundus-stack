@@ -1,18 +1,18 @@
 import type { IApiError } from "@fundusstack/api-client";
-import { err, type IResult, ok } from "@fundusstack/core";
+import { err } from "@fundusstack/core";
 import { platformError } from "../errors/platformError.ts";
 import createClient from "openapi-fetch";
+import { cachedServiceCredential } from "./cachedServiceCredential.ts";
 import { internalOrigin } from "./internalOrigin.ts";
 import { reachPlatform } from "./reachPlatform.ts";
 import { readTokenClaims } from "./readTokenClaims.ts";
 import type { ICachedCredential } from "../interfaces/ICachedCredential.ts";
 import type { IRequestServiceCredentialArgs } from "../interfaces/IRequestServiceCredentialArgs.ts";
-import type { IPlatformCredential } from "../interfaces/IPlatformCredential.ts";
 import type { IPlatformTransport } from "../interfaces/IPlatformTransport.ts";
 import type { IServiceCredentials } from "../interfaces/IServiceCredentials.ts";
+import type { IServiceCredentialsContext } from "../interfaces/IServiceCredentialsContext.ts";
 import type { ICreateServiceCredentialsArgs } from "../interfaces/ICreateServiceCredentialsArgs.ts";
 import type { paths } from "../generated/v1.ts";
-import { requestServiceCredential } from "./requestServiceCredential.ts";
 
 /** Default of `renewBeforeExpiry`: ten seconds, a sixth of the 60 seconds a JWT lives. */
 const DEFAULT_RENEW_BEFORE_EXPIRY = 10_000;
@@ -45,103 +45,92 @@ const ACCESS_TOKEN_TYPE = "urn:ietf:params:oauth:token-type:access_token";
 export function createServiceCredentials(input: ICreateServiceCredentialsArgs): IServiceCredentials {
   const internal = input.internalUrl === undefined ? undefined : internalOrigin(input.internalUrl);
   const baseUrl = internal?.isOk === true ? internal.value : input.platformUrl;
-  const api = createClient<paths>({ baseUrl, fetch: reachPlatform(input.fetch) });
-  const tokenEndpoint = `${new URL(baseUrl).origin}${TOKEN_PATH}`;
-  const renewBeforeExpiry = input.renewBeforeExpiry ?? DEFAULT_RENEW_BEFORE_EXPIRY;
-  const cache = new Map<string, ICachedCredential>();
-
-  /** The cached credential under `key` while it is fresh, otherwise a new one from `grant`. */
-  const credentialFor = (
-    key: string,
-    request: Pick<IRequestServiceCredentialArgs, "grant" | "tenantId">,
-  ): Promise<IResult<IPlatformCredential, IApiError>> => {
-    const cached = cache.get(key);
-    if (cached !== undefined && (cached.renewAt === undefined || Date.now() < cached.renewAt))
-      return cached.promise;
-    const requestedAt = Date.now();
-    const entry: ICachedCredential = {
-      promise: requestServiceCredential({
-        api,
-        tokenEndpoint,
-        serviceSlug: input.serviceSlug,
-        authentication: input.authentication,
-        ...request,
-      }).then((issued) => {
-        if (!issued.isOk) {
-          // A failed request is not cached, so the next call asks again.
-          if (cache.get(key) === entry) cache.delete(key);
-          return issued;
-        }
-        const { credential, lifetime } = issued.value;
-        // The entry is readonly: a copy with the credential replaces it, unless a later request already did.
-        if (cache.get(key) === entry) {
-          cache.set(key, {
-            ...entry,
-            credential,
-            renewAt: requestedAt + lifetime - Math.min(renewBeforeExpiry, lifetime / 2),
-            expiresAt: requestedAt + lifetime,
-          });
-        }
-        return ok(credential);
-      }),
-    };
-    dropExpired(cache);
-    cache.set(key, entry);
-    return entry.promise;
+  const context: IServiceCredentialsContext = {
+    api: createClient<paths>({ baseUrl, fetch: reachPlatform(input.fetch) }),
+    tokenEndpoint: `${new URL(baseUrl).origin}${TOKEN_PATH}`,
+    serviceSlug: input.serviceSlug,
+    authentication: input.authentication,
+    renewBeforeExpiry: input.renewBeforeExpiry ?? DEFAULT_RENEW_BEFORE_EXPIRY,
+    cache: new Map<string, ICachedCredential>(),
+    ...(internal?.isOk === false ? { refusal: internal.error } : {}),
   };
+  return {
+    forTenant: (tenantId, options) => tenantTransport(context, tenantId, options?.audience ?? PLATFORM),
+    exchange: (receivedJwt, options) =>
+      exchangeTransport(context, receivedJwt, options?.audience ?? PLATFORM),
+    forUser: (tenantId, userId, options) =>
+      userTransport(context, { tenantId, userId }, options?.audience ?? PLATFORM),
+  };
+}
 
-  /** The transport of one cache key. */
-  const transportOf = (
-    key: string,
-    request: Pick<IRequestServiceCredentialArgs, "grant" | "tenantId">,
-  ): IPlatformTransport => ({
-    credential: () => credentialFor(key, request),
-    renew: (rejected) => {
-      if (cache.get(key)?.credential?.token === rejected.token) cache.delete(key);
+/** The transport of the client credentials grant for one tenant and receiver. */
+function tenantTransport(
+  context: IServiceCredentialsContext,
+  tenantId: string,
+  audience: string,
+): IPlatformTransport {
+  if (context.refusal !== undefined) return refusedTransport(context.refusal);
+  if (!UUID.test(tenantId)) {
+    return refusedTransport(platformError("bad_request", `${tenantId} is not a tenant id.`));
+  }
+  return transportOf(context, `client_credentials\u0000${audience}\u0000${tenantId}`, {
+    tenantId,
+    grant: { grant_type: "client_credentials", resource: `urn:fundus:tenant:${tenantId}`, audience },
+  });
+}
+
+/** The transport of the token exchange grant for one received JWT and receiver. */
+function exchangeTransport(
+  context: IServiceCredentialsContext,
+  receivedJwt: string,
+  audience: string,
+): IPlatformTransport {
+  if (context.refusal !== undefined) return refusedTransport(context.refusal);
+  const claims = readTokenClaims(receivedJwt);
+  if (!claims.isOk) return refusedTransport(claims.error);
+  const { tenantId } = claims.value;
+  return transportOf(context, `token-exchange\u0000${audience}\u0000${receivedJwt}`, {
+    tenantId,
+    grant: {
+      grant_type: "urn:ietf:params:oauth:grant-type:token-exchange",
+      subject_token: receivedJwt,
+      subject_token_type: ACCESS_TOKEN_TYPE,
+      audience,
     },
   });
+}
 
+/** The transport of the jwt-bearer grant for one user and receiver. */
+function userTransport(
+  context: IServiceCredentialsContext,
+  user: { readonly tenantId: string; readonly userId: string },
+  audience: string,
+): IPlatformTransport {
+  const { tenantId, userId } = user;
+  if (context.refusal !== undefined) return refusedTransport(context.refusal);
+  if (!("privateKey" in context.authentication)) {
+    return refusedTransport(platformError("bad_request", "The jwt-bearer grant needs private_key_jwt."));
+  }
+  const invalidId = [tenantId, userId].find((id) => !UUID.test(id));
+  if (invalidId !== undefined) {
+    return refusedTransport(platformError("bad_request", `${invalidId} is not an id.`));
+  }
+  return transportOf(context, `jwt-bearer\u0000${audience}\u0000${tenantId}\u0000${userId}`, {
+    tenantId,
+    grant: { grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer", audience, userId },
+  });
+}
+
+/** The transport of one cache key. */
+function transportOf(
+  context: IServiceCredentialsContext,
+  key: string,
+  request: Pick<IRequestServiceCredentialArgs, "grant" | "tenantId">,
+): IPlatformTransport {
   return {
-    forTenant: (tenantId, options) => {
-      const audience = options?.audience ?? PLATFORM;
-      if (internal?.isOk === false) return refusedTransport(internal.error);
-      if (!UUID.test(tenantId)) {
-        return refusedTransport(platformError("bad_request", `${tenantId} is not a tenant id.`));
-      }
-      return transportOf(`client_credentials\u0000${audience}\u0000${tenantId}`, {
-        tenantId,
-        grant: { grant_type: "client_credentials", resource: `urn:fundus:tenant:${tenantId}`, audience },
-      });
-    },
-    exchange: (receivedJwt, options) => {
-      const audience = options?.audience ?? PLATFORM;
-      if (internal?.isOk === false) return refusedTransport(internal.error);
-      const claims = readTokenClaims(receivedJwt);
-      if (!claims.isOk) return refusedTransport(claims.error);
-      const { tenantId } = claims.value;
-      return transportOf(`token-exchange\u0000${audience}\u0000${receivedJwt}`, {
-        tenantId,
-        grant: {
-          grant_type: "urn:ietf:params:oauth:grant-type:token-exchange",
-          subject_token: receivedJwt,
-          subject_token_type: ACCESS_TOKEN_TYPE,
-          audience,
-        },
-      });
-    },
-    forUser: (tenantId, userId, options) => {
-      const audience = options?.audience ?? PLATFORM;
-      if (internal?.isOk === false) return refusedTransport(internal.error);
-      if (!("privateKey" in input.authentication)) {
-        return refusedTransport(platformError("bad_request", "The jwt-bearer grant needs private_key_jwt."));
-      }
-      for (const id of [tenantId, userId]) {
-        if (!UUID.test(id)) return refusedTransport(platformError("bad_request", `${id} is not an id.`));
-      }
-      return transportOf(`jwt-bearer\u0000${audience}\u0000${tenantId}\u0000${userId}`, {
-        tenantId,
-        grant: { grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer", audience, userId },
-      });
+    credential: () => cachedServiceCredential(context, key, request),
+    renew: (rejected) => {
+      if (context.cache.get(key)?.credential?.token === rejected.token) context.cache.delete(key);
     },
   };
 }
@@ -149,12 +138,4 @@ export function createServiceCredentials(input: ICreateServiceCredentialsArgs): 
 /** A transport whose every credential fails with `error`, so nothing is sent. */
 function refusedTransport(error: IApiError): IPlatformTransport {
   return { credential: async () => err(error) };
-}
-
-/** Removes the credentials that have expired, so tenants and requests no longer served do not pile up. */
-function dropExpired(cache: Map<string, ICachedCredential>): void {
-  const now = Date.now();
-  for (const [key, cached] of cache) {
-    if (cached.expiresAt !== undefined && cached.expiresAt <= now) cache.delete(key);
-  }
 }

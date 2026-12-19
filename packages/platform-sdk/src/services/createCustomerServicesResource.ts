@@ -1,15 +1,23 @@
-import { type IApiError, jsonApiAccept, listQuery, signalOption } from "@fundusstack/api-client";
+import {
+  type IApiError,
+  jsonApiAccept,
+  listQuery,
+  type IRequestSettings,
+  signalOption,
+} from "@fundusstack/api-client";
 import { err, type IResult, ok } from "@fundusstack/core";
-import { answerOf } from "./answerOf.ts";
 import { listOperations } from "./listOperations.ts";
 import { malformedAnswer } from "../errors/malformedAnswer.ts";
 import { readResourcePage } from "./readResourcePage.ts";
-import { toPlatformError } from "../errors/toPlatformError.ts";
 import { readDocument } from "./readDocument.ts";
 import { requireId } from "./requireId.ts";
+import { sendWithoutContent } from "./sendWithoutContent.ts";
 import { toCustomerService } from "./toCustomerService.ts";
+import type { IChangeRequest } from "../interfaces/IChangeRequest.ts";
+import type { ICreateCustomerServiceArgs } from "../interfaces/ICreateCustomerServiceArgs.ts";
 import type { ICustomerServicesResource } from "../interfaces/ICustomerServicesResource.ts";
 import type { IPlatformApi } from "../interfaces/IPlatformApi.ts";
+import type { IUpdateCustomerServiceArgs } from "../interfaces/IUpdateCustomerServiceArgs.ts";
 import type { IVersionedCustomerService } from "../interfaces/IVersionedCustomerService.ts";
 
 /** The JSON:API type of a customer service. */
@@ -39,15 +47,6 @@ function serviceAccountOf(
  */
 export function createCustomerServicesResource(api: IPlatformApi): ICustomerServicesResource {
   const operation = "GET /organization/customer-services";
-  /** The customer service of an answer and its `etag`; an answer without `ETag` is malformed. */
-  const toVersioned = (
-    answer: { readonly data: unknown; readonly etag: string | null },
-    of: string,
-  ): IResult<IVersionedCustomerService, IApiError> => {
-    if (answer.etag === null) return err(malformedAnswer(of));
-    const customerService = toCustomerService(answer.data, of);
-    return customerService.isOk ? ok({ ...customerService.value, etag: answer.etag }) : customerService;
-  };
   return {
     ...listOperations(async (input, after, signal) => {
       const query = listQuery(input, after);
@@ -63,79 +62,114 @@ export function createCustomerServicesResource(api: IPlatformApi): ICustomerServ
         (value) => toCustomerService(value, operation),
       );
     }),
-    get: async (id, options) => {
-      const checkedId = requireId(id, "customer service");
-      if (!checkedId.isOk) return checkedId;
-      const of = "GET /organization/customer-services/{id}";
-      const answer = await readDocument(
-        () =>
-          api.GET("/api/platform/v1/organization/customer-services/{id}", {
-            params: { path: { id: checkedId.value } },
-            headers: jsonApiAccept,
-            ...signalOption(options?.signal),
-          }),
-        of,
-      );
-      return answer.isOk ? toVersioned(answer.value, of) : answer;
-    },
-    create: async (input, options) => {
-      const of = "POST /organization/customer-services";
-      const serviceAccount = serviceAccountOf(input.serviceAccountId);
-      if (!serviceAccount.isOk) return serviceAccount;
-      const answer = await readDocument(
-        () =>
-          api.POST("/api/platform/v1/organization/customer-services", {
-            body: {
-              data: {
-                type: TYPE,
-                attributes: {
-                  slug: input.slug,
-                  ...(input.name === undefined ? {} : { name: input.name }),
-                  url: input.url,
-                  certificateAuthority: input.certificateAuthority,
-                  ...(input.status === undefined ? {} : { status: input.status }),
-                },
-                ...serviceAccount.value,
-              },
-            },
-            headers: JSON_API_WRITE,
-            ...signalOption(options?.signal),
-          }),
-        of,
-      );
-      return answer.isOk ? toVersioned(answer.value, of) : answer;
-    },
-    update: async (id, { etag, serviceAccountId, ...attributes }, options) => {
-      const checkedId = requireId(id, "customer service");
-      if (!checkedId.isOk) return checkedId;
-      const of = "PATCH /organization/customer-services/{id}";
-      const serviceAccount = serviceAccountOf(serviceAccountId);
-      if (!serviceAccount.isOk) return serviceAccount;
-      const answer = await readDocument(
-        () =>
-          api.PATCH("/api/platform/v1/organization/customer-services/{id}", {
-            params: { path: { id: checkedId.value }, header: { "If-Match": etag } },
-            body: { data: { type: TYPE, id, attributes, ...serviceAccount.value } },
-            headers: JSON_API_WRITE,
-            ...signalOption(options?.signal),
-          }),
-        of,
-      );
-      return answer.isOk ? toVersioned(answer.value, of) : answer;
-    },
-    delete: async (id, { etag }, options) => {
-      const checkedId = requireId(id, "customer service");
-      if (!checkedId.isOk) return checkedId;
-      const answered = await answerOf(
-        api.DELETE("/api/platform/v1/organization/customer-services/{id}", {
-          params: { path: { id: checkedId.value }, header: { "If-Match": etag } },
-          headers: jsonApiAccept,
-          ...signalOption(options?.signal),
-        }),
-      );
-      if (!answered.isOk) return answered;
-      const { error, response } = answered.value;
-      return response.ok ? ok(undefined) : err(toPlatformError(response, error));
-    },
+    get: (id, options) => getCustomerService(api, id, options),
+    create: (input, options) => createCustomerService(api, input, options),
+    update: (id, input, options) => updateCustomerService(api, { id, input, options }),
+    delete: (id, input, options) => deleteCustomerService(api, { id, input, options }),
   };
+}
+
+/** The customer service of an answer and its `etag`; an answer without `ETag` is malformed. */
+function toVersioned(
+  answer: { readonly data: unknown; readonly etag: string | null },
+  of: string,
+): IResult<IVersionedCustomerService, IApiError> {
+  if (answer.etag === null) return err(malformedAnswer(of));
+  const customerService = toCustomerService(answer.data, of);
+  return customerService.isOk ? ok({ ...customerService.value, etag: answer.etag }) : customerService;
+}
+
+/** `GET /organization/customer-services/{id}`: one customer service, with its `etag`. */
+async function getCustomerService(
+  api: IPlatformApi,
+  id: string,
+  options: IRequestSettings | undefined,
+): Promise<IResult<IVersionedCustomerService, IApiError>> {
+  const checkedId = requireId(id, "customer service");
+  if (!checkedId.isOk) return checkedId;
+  const of = "GET /organization/customer-services/{id}";
+  const answer = await readDocument(
+    () =>
+      api.GET("/api/platform/v1/organization/customer-services/{id}", {
+        params: { path: { id: checkedId.value } },
+        headers: jsonApiAccept,
+        ...signalOption(options?.signal),
+      }),
+    of,
+  );
+  return answer.isOk ? toVersioned(answer.value, of) : answer;
+}
+
+/** `POST /organization/customer-services`: registers a customer service. */
+async function createCustomerService(
+  api: IPlatformApi,
+  input: ICreateCustomerServiceArgs,
+  options: IRequestSettings | undefined,
+): Promise<IResult<IVersionedCustomerService, IApiError>> {
+  const of = "POST /organization/customer-services";
+  const serviceAccount = serviceAccountOf(input.serviceAccountId);
+  if (!serviceAccount.isOk) return serviceAccount;
+  const answer = await readDocument(
+    () =>
+      api.POST("/api/platform/v1/organization/customer-services", {
+        body: {
+          data: {
+            type: TYPE,
+            attributes: {
+              slug: input.slug,
+              ...(input.name === undefined ? {} : { name: input.name }),
+              url: input.url,
+              certificateAuthority: input.certificateAuthority,
+              ...(input.status === undefined ? {} : { status: input.status }),
+            },
+            ...serviceAccount.value,
+          },
+        },
+        headers: JSON_API_WRITE,
+        ...signalOption(options?.signal),
+      }),
+    of,
+  );
+  return answer.isOk ? toVersioned(answer.value, of) : answer;
+}
+
+/** `PATCH /organization/customer-services/{id}` with `If-Match`: changes a customer service. */
+async function updateCustomerService(
+  api: IPlatformApi,
+  request: IChangeRequest<IUpdateCustomerServiceArgs>,
+): Promise<IResult<IVersionedCustomerService, IApiError>> {
+  const { id, options } = request;
+  const { etag, serviceAccountId, ...attributes } = request.input;
+  const checkedId = requireId(id, "customer service");
+  if (!checkedId.isOk) return checkedId;
+  const of = "PATCH /organization/customer-services/{id}";
+  const serviceAccount = serviceAccountOf(serviceAccountId);
+  if (!serviceAccount.isOk) return serviceAccount;
+  const answer = await readDocument(
+    () =>
+      api.PATCH("/api/platform/v1/organization/customer-services/{id}", {
+        params: { path: { id: checkedId.value }, header: { "If-Match": etag } },
+        body: { data: { type: TYPE, id, attributes, ...serviceAccount.value } },
+        headers: JSON_API_WRITE,
+        ...signalOption(options?.signal),
+      }),
+    of,
+  );
+  return answer.isOk ? toVersioned(answer.value, of) : answer;
+}
+
+/** `DELETE /organization/customer-services/{id}` with `If-Match`. */
+async function deleteCustomerService(
+  api: IPlatformApi,
+  request: IChangeRequest<{ readonly etag: string }>,
+): Promise<IResult<void, IApiError>> {
+  const checkedId = requireId(request.id, "customer service");
+  if (!checkedId.isOk) return checkedId;
+  return sendWithoutContent(() =>
+    api.DELETE("/api/platform/v1/organization/customer-services/{id}", {
+      params: { path: { id: checkedId.value }, header: { "If-Match": request.input.etag } },
+      headers: jsonApiAccept,
+      ...signalOption(request.options?.signal),
+    }),
+  );
 }

@@ -7,6 +7,7 @@ import { malformedAnswer } from "../errors/malformedAnswer.ts";
 import { toPlatformError } from "../errors/toPlatformError.ts";
 import type { IDeliverableEvent } from "../interfaces/IDeliverableEvent.ts";
 import type { IEventsResource } from "../interfaces/IEventsResource.ts";
+import type { IPublishedEvent } from "../interfaces/IPublishedEvent.ts";
 import type { ICreateEventsResourceArgs } from "../interfaces/ICreateEventsResourceArgs.ts";
 import type { components } from "../generated/v1.ts";
 
@@ -37,13 +38,17 @@ export function createEventsResource(input: ICreateEventsResourceArgs): IEventsR
       if (!answered.isOk) return answered;
       const { data, error, response } = answered.value;
       if (!response.ok) return err(toPlatformError(response, error));
-      const id = data?.data.id;
-      if ((response.status !== 200 && response.status !== 201) || typeof id !== "string") {
-        return err(malformedAnswer("POST /events"));
-      }
-      return ok({ status: response.status === 201 ? "created" : "alreadyAccepted", id });
+      return toPublishedEvent(response, data?.data.id);
     },
   };
+}
+
+/** The accepted event of an answer of `POST /events`: `201` or `200` with the id the platform assigned. */
+function toPublishedEvent(response: Response, id: unknown): IResult<IPublishedEvent, IApiError> {
+  if ((response.status !== 200 && response.status !== 201) || typeof id !== "string") {
+    return err(malformedAnswer("POST /events"));
+  }
+  return ok({ status: response.status === 201 ? "created" : "alreadyAccepted", id });
 }
 
 /** The `EventsCreateDocument` of an outbox event; refuses what the platform would not accept. */

@@ -25,50 +25,72 @@ const JWT_BEARER_ASSERTION = "urn:ietf:params:oauth:client-assertion-type:jwt-be
 export async function requestServiceCredential(
   input: IRequestServiceCredentialArgs,
 ): Promise<IResult<IIssuedCredential, IApiError>> {
-  const { authentication } = input;
-  const keyed =
-    "privateKey" in authentication
-      ? {
-          serviceSlug: input.serviceSlug,
-          tokenEndpoint: input.tokenEndpoint,
-          privateKey: authentication.privateKey,
-          ...(authentication.keyId === undefined ? {} : { keyId: authentication.keyId }),
-        }
-      : undefined;
-  const signed = keyed === undefined ? undefined : await signClientAssertion(keyed);
-  if (signed !== undefined && !signed.isOk) return signed;
+  const keyed = keyedOf(input);
+  const assertion = await clientAssertionOf(keyed);
+  if (!assertion.isOk) return assertion;
   const grant = await signedGrantOf(input, keyed);
   if (!grant.isOk) return grant;
-  const assertion =
-    signed === undefined
-      ? {}
-      : { client_assertion_type: JWT_BEARER_ASSERTION, client_assertion: signed.value };
-  const basic =
-    "clientSecret" in authentication
-      ? {
-          authorization: `Basic ${btoa(`${formEncode(input.serviceSlug)}:${formEncode(authentication.clientSecret)}`)}`,
-        }
-      : {};
   const answer = await answerOf(
     input.api.POST("/api/platform/v1/auth/oauth/token", {
-      body: { ...grant.value, ...assertion },
+      body: { ...grant.value, ...assertion.value },
       bodySerializer: (body) =>
         new URLSearchParams(
           Object.entries(body).filter((entry): entry is [string, string] => typeof entry[1] === "string"),
         ).toString(),
-      headers: { ...basic, "content-type": "application/x-www-form-urlencoded" },
+      headers: { ...basicAuthorizationOf(input), "content-type": "application/x-www-form-urlencoded" },
     }),
   );
   if (!answer.isOk) return answer;
   const { data, error, response } = answer.value;
   if (data === undefined) return err(toCredentialError(response, error));
+  return toIssuedCredential(data, input.tenantId);
+}
+
+/** The arguments of a client assertion with the key of `private_key_jwt`; `undefined` for a client secret. */
+function keyedOf(input: IRequestServiceCredentialArgs): ISignClientAssertionArgs | undefined {
+  const { authentication } = input;
+  if (!("privateKey" in authentication)) return undefined;
+  return {
+    serviceSlug: input.serviceSlug,
+    tokenEndpoint: input.tokenEndpoint,
+    privateKey: authentication.privateKey,
+    ...(authentication.keyId === undefined ? {} : { keyId: authentication.keyId }),
+  };
+}
+
+/** The client assertion parameters of `private_key_jwt`, signed; none for a client secret. */
+async function clientAssertionOf(
+  keyed: ISignClientAssertionArgs | undefined,
+): Promise<
+  IResult<{ readonly client_assertion_type?: string; readonly client_assertion?: string }, IApiError>
+> {
+  if (keyed === undefined) return ok({});
+  const signed = await signClientAssertion(keyed);
+  if (!signed.isOk) return signed;
+  return ok({ client_assertion_type: JWT_BEARER_ASSERTION, client_assertion: signed.value });
+}
+
+/** The `Authorization: Basic` header of `client_secret_basic`; none for a private key. */
+function basicAuthorizationOf(input: IRequestServiceCredentialArgs): { readonly authorization?: string } {
+  const { authentication } = input;
+  if (!("clientSecret" in authentication)) return {};
+  return {
+    authorization: `Basic ${btoa(`${formEncode(input.serviceSlug)}:${formEncode(authentication.clientSecret)}`)}`,
+  };
+}
+
+/** The issued JWT and its lifetime; refused when it belongs to another tenant than `tenantId`. */
+function toIssuedCredential(
+  data: { readonly access_token: string; readonly expires_in: number },
+  tenantId: string,
+): IResult<IIssuedCredential, IApiError> {
   const claims = readTokenClaims(data.access_token);
   if (!claims.isOk) return claims;
-  if (claims.value.tenantId !== input.tenantId) {
+  if (claims.value.tenantId !== tenantId) {
     return err(
       platformError(
         "unauthenticated",
-        `The platform issued a credential for another tenant than ${input.tenantId}.`,
+        `The platform issued a credential for another tenant than ${tenantId}.`,
       ),
     );
   }
