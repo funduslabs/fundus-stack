@@ -11,7 +11,7 @@ import { submitEmail } from "../services/submitEmail.ts";
 import { useSignInFlowContext } from "./useSignInFlowContext.ts";
 
 /**
- * The host's side of the `LoginScreen` (ADR 0014 §2): calls the platform's
+ * The host's side of the `LoginScreen`: calls the platform's
  * `/auth/sign-ins` API and maps its status one to one to the screen's step.
  * The sign-in's id and address are kept in `history.state`, so a reload
  * resumes with `GET /auth/sign-ins/{id}`; the authenticator's URI and the

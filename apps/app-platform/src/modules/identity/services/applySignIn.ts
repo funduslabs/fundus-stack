@@ -5,7 +5,7 @@ import { completeSignIn } from "./completeSignIn.ts";
 import { restartSignIn } from "./restartSignIn.ts";
 
 /**
- * Shows the step of the sign-in's status, one to one (ADR 0014 §2).
+ * Shows the step of the sign-in's status, one to one.
  *
  * @param flow The sign-in flow.
  * @param document The sign-in the platform answered.

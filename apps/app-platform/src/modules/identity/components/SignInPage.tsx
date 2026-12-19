@@ -4,7 +4,7 @@ import { AuthQueryProvider } from "../providers/AuthQueryProvider.tsx";
 import { SignInScreen } from "./SignInScreen.tsx";
 
 /**
- * The platform's sign-in (`/sign-in?returnTo=…`, ADR G-0012 §3.3, ADR 0014):
+ * The platform's sign-in (`/sign-in?returnTo=…`):
  * the `LoginScreen` of `@fundusstack/ui` with the email, the 6-digit code,
  * the authenticator code or its first enrolment and the recovery codes,
  * then back to the return target. It never says whether an address

@@ -7,7 +7,7 @@ import { useRevokeMyApplication } from "../hooks/useRevokeMyApplication.ts";
 import { useRegistryText } from "../hooks/useRegistryText.ts";
 
 /**
- * "My applications" (`/account/applications`, ADR G-0012 §7.4): the
+ * "My applications" (`/account/applications`): the
  * applications (OAuth clients such as MCP clients) the user allowed to act
  * as them, in which products, since when and when last used. Revoking one
  * withdraws its consents in every product and its tokens at once; the

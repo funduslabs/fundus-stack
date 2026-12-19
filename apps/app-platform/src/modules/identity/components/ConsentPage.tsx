@@ -4,7 +4,7 @@ import { AuthQueryProvider } from "../providers/AuthQueryProvider.tsx";
 import { ConsentScreen } from "./ConsentScreen.tsx";
 
 /**
- * The consent screen (`/consent?authorization=<id>`, ADR G-0012 §7.5): the
+ * The consent screen (`/consent?authorization=<id>`): the
  * application, the product it wants to act in as the user and the claims
  * it asks for, with the host it returns to, so look-alike names can be
  * told apart. Approving is remembered per user, application and product

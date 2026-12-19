@@ -5,7 +5,7 @@ import type { IRecoveryCodesLostProps } from "../interfaces/IRecoveryCodesLostPr
 
 /**
  * The enrolment completed, but its recovery codes cannot be shown again: the
- * user is told so before going on (ADR 0014 §2).
+ * user is told so before going on.
  *
  * @param props See {@link IRecoveryCodesLostProps}.
  * @returns The screen.

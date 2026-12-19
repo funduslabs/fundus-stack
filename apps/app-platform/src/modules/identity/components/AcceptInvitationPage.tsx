@@ -4,7 +4,7 @@ import { AuthQueryProvider } from "../providers/AuthQueryProvider.tsx";
 import { AcceptInvitationScreen } from "./AcceptInvitationScreen.tsx";
 
 /**
- * Accepting an invitation (`/invitations/accept#token=…`, ADR G-0012 §3.3):
+ * Accepting an invitation (`/invitations/accept#token=…`):
  * the user gives the name others see and accepts. The link proved the
  * address, so no email code follows; when the organization requires MFA,
  * the sign-in continues with the enrolment of an authenticator app. The

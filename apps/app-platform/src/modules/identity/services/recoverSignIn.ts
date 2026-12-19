@@ -7,7 +7,7 @@ import { rereadSignIn } from "./rereadSignIn.ts";
 import { restartSignIn } from "./restartSignIn.ts";
 
 /**
- * Handles a failed call by operation and error code (ADR 0014 §2): turns
+ * Handles a failed call by operation and error code: turns
  * the action off after a `429`, reads the sign-in again where it may have
  * moved on, and otherwise says what went wrong.
  *

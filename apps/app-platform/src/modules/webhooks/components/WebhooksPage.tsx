@@ -5,7 +5,7 @@ import { NotFoundPage } from "../../../components/NotFoundPage.tsx";
 import { WebhookList } from "./WebhookList.tsx";
 
 /**
- * The organisation's webhook subscriptions (ADR G-0011 §8.6): endpoint,
+ * The organisation's webhook subscriptions: endpoint,
  * event types and status, and adding one, whose signing secret is shown
  * once, also with the command menu (`?action=create`). Needs
  * `platform.manage_webhooks`; without it the page is not found.

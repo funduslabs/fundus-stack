@@ -8,8 +8,8 @@ import type { IServiceAccountAccessChange } from "../interfaces/IServiceAccountA
 import { useAccessText } from "./useAccessText.ts";
 
 /**
- * Gives a service account a role or permission directly, or takes it back
- * (ADR G-0012 §6.6); a toast says what happened, also when the platform
+ * Gives a service account a role or permission directly, or takes it back;
+ * a toast says what happened, also when the platform
  * refuses what the caller does not hold itself.
  *
  * @param serviceAccountId The service account.

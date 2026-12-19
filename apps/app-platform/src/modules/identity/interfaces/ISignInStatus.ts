@@ -1,4 +1,4 @@
-/** The status of a sign-in (`/auth/sign-ins`, ADR 0014). */
+/** The status of a sign-in (`/auth/sign-ins`). */
 export type ISignInStatus =
   | "code_sent"
   | "mfa_required"

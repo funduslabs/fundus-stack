@@ -6,8 +6,8 @@ import de from "../locales/de/host.json";
 import en from "../locales/en/host.json";
 
 /**
- * The host's i18next instance with its English and German texts (ADR G-0011
- * §10). Products get their own instance through `createPlatform`.
+ * The host's i18next instance with its English and German texts.
+ * Products get their own instance through `createPlatform`.
  *
  * @param language The language of the page.
  * @returns The host's texts in that language.

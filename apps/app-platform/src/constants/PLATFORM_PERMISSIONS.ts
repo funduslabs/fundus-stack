@@ -1,6 +1,6 @@
 /**
  * The platform's tenant-wide permissions the host's screens and navigation
- * look at (ADR G-0012 §6.6 and §7.4).
+ * look at.
  */
 export const PLATFORM_PERMISSIONS = {
   viewDirectory: "platform.view_directory",

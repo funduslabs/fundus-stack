@@ -7,7 +7,7 @@ import { retryAfterSecondsOf } from "./retryAfterSecondsOf.ts";
  * The `fetch` of the sign-in, consent and invitation screens: the host's
  * platform `fetch` (same origin, session cookie, errors as `FundusError`),
  * which also keeps the `Retry-After` of a `429`, so a screen can turn the
- * action off for that long (ADR 0014).
+ * action off for that long.
  *
  * @param language The language of the screen, for the platform's messages.
  * @param send Sends a request; the browser's `fetch` by default.
