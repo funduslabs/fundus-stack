@@ -20,31 +20,12 @@ import type { IRecordDecisionArgs } from "../interfaces/IRecordDecisionArgs.ts";
  * when the policy's number of approvals is reached.
  */
 export function recordDecision(input: IRecordDecisionArgs): IResult<IApprovalChange, IApprovalFailure> {
-  const { request, approver, tenantId, outcome } = input;
+  const { request, approver, outcome } = input;
   const now = input.now ?? new Date();
-  const notActionable = checkActionable({ request, tenantId, now });
-  if (notActionable) return notActionable;
-  const invalidPolicy = checkPolicy(request.policy);
-  if (invalidPolicy) return invalidPolicy;
-
+  const refused = checkDecision(input, now);
+  if (refused) return refused;
   const isByRequester = isSameActor(approver, request.requester);
-  if (isByRequester && request.policy.separation === "four_eyes") {
-    return failure(
-      "approver_is_requester",
-      "Four eyes: the requester cannot decide their own approval request.",
-    );
-  }
-  if (request.decisions.some((decision) => isSameActor(decision.approver, approver))) {
-    return failure("already_decided", "This principal has already decided the approval request.");
-  }
   const reason = normalizeReason(input.reason);
-  if (!reason && requiresReason({ policy: request.policy, outcome })) {
-    return failure(
-      "reason_required",
-      `A reason is required to ${outcome === "approved" ? "approve" : "reject"} this request.`,
-    );
-  }
-
   const occurredAt = now.toISOString();
   const actor = snapshotActor(approver);
   const decision: IApprovalDecision = {
@@ -56,15 +37,45 @@ export function recordDecision(input: IRecordDecisionArgs): IResult<IApprovalCha
   };
   const decisions = [...request.decisions, decision];
   const approvals = countApprovers(decisions);
-  const kind: IApprovalChangeKind =
-    outcome === "rejected"
-      ? "rejected"
-      : approvals >= request.policy.requiredApprovals
-        ? "approved"
-        : "approval_recorded";
+  const kind: IApprovalChangeKind = kindOf(outcome, approvals >= request.policy.requiredApprovals);
   const updated: IApprovalRequest =
     kind === "approval_recorded"
       ? { ...request, decisions }
       : { ...request, decisions, status: outcome, closedAt: occurredAt, closedBy: actor };
   return ok({ kind, request: updated, actor, occurredAt, decision });
+}
+
+/**
+ * The failure of a decision on a request that cannot be decided, with an
+ * invalid policy, by the requester under four eyes, by a principal that has
+ * decided before, or without a reason the policy requires.
+ */
+function checkDecision(input: IRecordDecisionArgs, now: Date): IResult<never, IApprovalFailure> | undefined {
+  const { request, approver, tenantId, outcome } = input;
+  const notActionable = checkActionable({ request, tenantId, now });
+  if (notActionable) return notActionable;
+  const invalidPolicy = checkPolicy(request.policy);
+  if (invalidPolicy) return invalidPolicy;
+  if (isSameActor(approver, request.requester) && request.policy.separation === "four_eyes") {
+    return failure(
+      "approver_is_requester",
+      "Four eyes: the requester cannot decide their own approval request.",
+    );
+  }
+  if (request.decisions.some((decision) => isSameActor(decision.approver, approver))) {
+    return failure("already_decided", "This principal has already decided the approval request.");
+  }
+  if (!normalizeReason(input.reason) && requiresReason({ policy: request.policy, outcome })) {
+    return failure(
+      "reason_required",
+      `A reason is required to ${outcome === "approved" ? "approve" : "reject"} this request.`,
+    );
+  }
+  return undefined;
+}
+
+/** The kind of change a decision makes: a rejection, the approval that closes the request, or one more. */
+function kindOf(outcome: IApprovalDecision["outcome"], isEnough: boolean): IApprovalChangeKind {
+  if (outcome === "rejected") return "rejected";
+  return isEnough ? "approved" : "approval_recorded";
 }

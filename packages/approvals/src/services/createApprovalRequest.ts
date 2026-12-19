@@ -21,17 +21,10 @@ export function createApprovalRequest(
   const { tenantId, subject, requester, policy, expiresAt } = input;
   const now = input.now ?? new Date();
   const reason = normalizeReason(input.reason);
-  if (!tenantId.trim()) return failure("invalid_request", "The tenant is missing.");
-  if (!subject.type.trim() || !subject.id.trim())
-    return failure("invalid_request", "The subject needs a type and an id.");
+  const invalidRequest = checkRequest(input, now);
+  if (invalidRequest) return invalidRequest;
+  // checkRequest has refused a blank reason; this narrows its type.
   if (!reason) return failure("invalid_request", "The reason is missing.");
-  if (!isValidDate(now)) return failure("invalid_request", "now is not a valid time.");
-  const invalidPolicy = checkPolicy(policy);
-  if (invalidPolicy) return invalidPolicy;
-  if (expiresAt !== undefined && !(expiresAt.getTime() > now.getTime())) {
-    return failure("invalid_request", "expiresAt must be a valid time in the future.");
-  }
-
   const occurredAt = now.toISOString();
   const actor = snapshotActor(requester);
   return ok({
@@ -55,4 +48,23 @@ export function createApprovalRequest(
     actor,
     occurredAt,
   });
+}
+
+/** The failure of a request with a blank tenant or subject, an invalid time or policy, or a past expiry. */
+function checkRequest(
+  input: ICreateApprovalRequestArgs,
+  now: Date,
+): IResult<never, IApprovalFailure> | undefined {
+  const { tenantId, subject, expiresAt } = input;
+  if (!tenantId.trim()) return failure("invalid_request", "The tenant is missing.");
+  if (!subject.type.trim() || !subject.id.trim())
+    return failure("invalid_request", "The subject needs a type and an id.");
+  if (!normalizeReason(input.reason)) return failure("invalid_request", "The reason is missing.");
+  if (!isValidDate(now)) return failure("invalid_request", "now is not a valid time.");
+  const invalidPolicy = checkPolicy(input.policy);
+  if (invalidPolicy) return invalidPolicy;
+  if (expiresAt !== undefined && !(expiresAt.getTime() > now.getTime())) {
+    return failure("invalid_request", "expiresAt must be a valid time in the future.");
+  }
+  return undefined;
 }
