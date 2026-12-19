@@ -11,12 +11,16 @@ import { hostShared } from "./hostShared.ts";
 import { pluginFundusHost } from "./pluginFundusHost.ts";
 
 /**
- * Rsbuild configuration of the host `app-platform` (ADR G-0016 §5). It
+ * Rsbuild configuration of the host `app-platform`. It
  * provides the shared singletons in the versions it is built with and
  * registers no remotes at build time: it registers the remotes a user may use
  * at runtime with `registerRemotes` of `@module-federation/enhanced/runtime`.
  * A dev remote that is not a module slug or URL, or a singleton that is
  * not installed, is `invalid_config`; the config file throws it.
+ *
+ * @param options - The dev server port, the dev remotes to proxy by module slug and the singletons that need not be installed.
+ * @param config - The Rsbuild configuration of the host that the preset extends; its `root` defaults to the current directory.
+ * @returns The final Rsbuild configuration, or `invalid_config` for a bad dev remote or a missing singleton.
  */
 export function defineHostConfig(
   options: IDefineHostConfigArgs = {},

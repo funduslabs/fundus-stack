@@ -10,6 +10,11 @@ import { proxyList } from "./proxyList.ts";
 /**
  * The Rsbuild plugin of the host: merges the fixed configuration last, adds the
  * proxy and guard of the dev remotes, and checks the federation before the build.
+ *
+ * @param fixed - The configuration the host fixes, merged after every other plugin.
+ * @param federation - The Module Federation options the host runs with, which the build must not change.
+ * @param remotes - The dev remotes to proxy and guard; none leaves the dev server untouched.
+ * @returns The Rsbuild plugin named `fundus:host`.
  */
 export function pluginFundusHost(
   fixed: RsbuildConfig,
