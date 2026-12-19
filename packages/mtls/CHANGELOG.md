@@ -1,5 +1,15 @@
 # @fundusstack/mtls
 
+## 0.5.1
+
+### Patch Changes
+
+- d1d5798: The request options of `createMtlsFetch` are built by smaller functions (07 Code style § 7.9 (6)). Behaviour does not change.
+- Updated dependencies [18a9249]
+- Updated dependencies [6a740dd]
+  - @fundusstack/config@0.4.2
+  - @fundusstack/core@0.10.3
+
 ## 0.5.0
 
 ### Minor Changes

@@ -1,5 +1,13 @@
 # @fundusstack/config
 
+## 0.4.2
+
+### Patch Changes
+
+- 18a9249: `loadFundusConfig` checks that the YAML document is a mapping with a type guard instead of a type assertion (07 Code style § 7.7 (5)). Behaviour does not change.
+- Updated dependencies [6a740dd]
+  - @fundusstack/core@0.10.3
+
 ## 0.4.1
 
 ### Patch Changes

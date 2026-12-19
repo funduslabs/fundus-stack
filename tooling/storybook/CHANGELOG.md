@@ -1,5 +1,13 @@
 # @fundusstack/storybook
 
+## 0.6.1
+
+### Patch Changes
+
+- 0664422: The mock API helpers read MSW frames, story parameters and mock calls without type assertions (07 Code style § 7.7 (5)). `mockApiLoader` now types `parameters.mockApi` as `IMockApiParameter`; Storybook's loader context still fits. Behaviour does not change.
+- Updated dependencies [6a740dd]
+  - @fundusstack/core@0.10.3
+
 ## 0.6.0
 
 ### Minor Changes

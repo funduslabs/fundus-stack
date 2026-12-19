@@ -1,5 +1,17 @@
 # @fundusstack/service-platform
 
+## 0.45.2
+
+### Patch Changes
+
+- 1ced75a: Local boolean variables and callback parameters start with `is`, `has`, `can` or `should` (07 Code style § 7.6 (3)). Internal names only; the API does not change.
+- Updated dependencies [18a9249]
+- Updated dependencies [6a740dd]
+- Updated dependencies [d1d5798]
+  - @fundusstack/config@0.4.2
+  - @fundusstack/core@0.10.3
+  - @fundusstack/mtls@0.5.1
+
 ## 0.45.1
 
 ### Patch Changes

@@ -1,5 +1,17 @@
 # @fundusstack/static-server
 
+## 0.1.10
+
+### Patch Changes
+
+- aa13bfa: `answerOf` is split into smaller functions, and `startStaticServer` reads its bound address without a type assertion (07 Code style § 7.7 (5), § 7.9 (6)); should the server be bound to no TCP port, it closes and returns `invalid_config` instead of failing on the address.
+- Updated dependencies [18a9249]
+- Updated dependencies [6a740dd]
+- Updated dependencies [d1d5798]
+  - @fundusstack/config@0.4.2
+  - @fundusstack/core@0.10.3
+  - @fundusstack/mtls@0.5.1
+
 ## 0.1.9
 
 ### Patch Changes

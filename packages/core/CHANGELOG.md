@@ -1,5 +1,11 @@
 # @fundusstack/core
 
+## 0.10.3
+
+### Patch Changes
+
+- 6a740dd: The logger and `describeError` read their values without type assertions (07 Code style § 7.7 (5)). Behaviour does not change.
+
 ## 0.10.2
 
 ### Patch Changes
