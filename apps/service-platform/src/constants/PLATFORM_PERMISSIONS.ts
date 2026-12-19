@@ -1,7 +1,7 @@
 import type { IPlatformPermissionDefinition } from "../interfaces/IPlatformPermissionDefinition.ts";
 
 /**
- * The platform's own permissions (ADR G-0012 §6.6), the `platform` part of
+ * The platform's own permissions, the `platform` part of
  * the permission catalogue. Each is a tenant-wide boolean right and a
  * permission of the SpiceDB `tenant` definition (`platform.manage_users` is
  * `tenant#platform_manage_users`). Built-in roles: `owner` and `admin`

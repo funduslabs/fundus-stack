@@ -11,6 +11,9 @@ import { listenRealtimeHub } from "./listenRealtimeHub.ts";
  * `fundus:events:<tenantId>`, one subscribes to `fundus:events:*` (from the
  * first listener on) and hands each event to this replica's listeners of
  * its tenant. Nothing connects before it is used.
+ *
+ * @param input - The configuration with the Valkey address and the logger of connection failures.
+ * @returns The hub to publish to and listen on.
  */
 export function createRealtimeHub(input: ICreateRealtimeHubArgs): IRealtimeHub {
   const context: IRealtimeHubContext = {

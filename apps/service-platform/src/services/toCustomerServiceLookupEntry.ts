@@ -3,6 +3,9 @@ import type { ICustomerServiceLookupEntry } from "../interfaces/ICustomerService
 
 /**
  * What `service-gateway` needs of a customer service to reach it.
+ *
+ * @param customerService - The stored customer service.
+ * @returns Its slug, address, certificate authority and status.
  */
 export function toCustomerServiceLookupEntry(customerService: ICustomerService): ICustomerServiceLookupEntry {
   return {

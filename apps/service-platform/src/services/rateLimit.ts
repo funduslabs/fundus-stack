@@ -8,12 +8,15 @@ import { enforceClientRateLimit } from "./enforceClientRateLimit.ts";
 /**
  * Route middleware: counts the request against the client address's rate
  * limit (`429` beyond it, see `enforceClientRateLimit`). Every API
- * operation uses it, after authentication (ADR G-0013 §2.4);
- * health, version and `/_openapi.json` do not. With `exemptsGateway` (the
+ * operation uses it, after authentication; health, version and
+ * `/_openapi.json` do not. With `exemptsGateway` (the
  * token endpoint) a request that `service-gateway` makes itself, with its
  * client certificate and `X-Fundus-Admission: 1`, is not counted: the token
  * exchange for the client's credential, whose request is counted at its own
  * operation.
+ *
+ * @param input - Whether the gateway's own requests are exempt.
+ * @returns The route middleware.
  */
 export function rateLimit(input: { readonly shouldExemptGateway: boolean }): Middleware {
   return async (event, next) => {

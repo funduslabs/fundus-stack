@@ -6,8 +6,8 @@ import { CONSUMERS_TARGET } from "../constants/CONSUMERS_TARGET.ts";
 import { platformAudienceOf } from "./platformAudienceOf.ts";
 
 /**
- * Defines the outbox of the platform (`platform.outbox_message`, ADR G-0011
- * §8.2), once (`usePlatformOutbox`): every event goes to the one target of the
+ * Defines the outbox of the platform (`platform.outbox_message`), once
+ * (`usePlatformOutbox`): every event goes to the one target of the
  * modules' consumers (`CONSUMERS_TARGET`), with its audience
  * (`platformAudienceOf`).
  *

@@ -6,6 +6,10 @@ import { subscribeRealtimeHub } from "./subscribeRealtimeHub.ts";
 /**
  * Adds a listener of a tenant's events once the hub's subscription is
  * active; resolves to the function that removes it again.
+ *
+ * @param context - The hub's state, with its subscriber and listeners.
+ * @param input - The tenant and the listener of its events.
+ * @returns The function that removes the listener.
  */
 export async function listenRealtimeHub(
   context: IRealtimeHubContext,

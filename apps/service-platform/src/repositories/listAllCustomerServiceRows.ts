@@ -5,6 +5,9 @@ import { registryCustomerService } from "../tables/registryCustomerService.ts";
 
 /**
  * Reads every customer service of the transaction's tenant, by slug.
+ *
+ * @param transaction - The tenant transaction the registry is read in.
+ * @returns The customer services, sorted by slug; empty when the tenant has none.
  */
 export async function listAllCustomerServiceRows(
   transaction: ITenantTransaction,

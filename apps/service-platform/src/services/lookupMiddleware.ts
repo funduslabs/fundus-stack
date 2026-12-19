@@ -111,6 +111,10 @@ async function lookupWayOutCaller(
  * middleware
  * (`src/middleware/06.lookup.ts`); every request without the header goes on
  * to the routes.
+ *
+ * @param event - The request event, with the lookup header and the gateway's JWT.
+ * @param next - Hands every request without the header on to the routes.
+ * @returns The lookup answer, the error answer, or what `next` returns.
  */
 export const lookupMiddleware: Middleware = async (event, next) => {
   const kind = event.req.headers.get(LOOKUP_HEADER);

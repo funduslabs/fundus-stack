@@ -5,6 +5,10 @@ import { accessAssignment } from "../tables/accessAssignment.ts";
 
 /**
  * The ids of the users any of these roles is assigned to directly.
+ *
+ * @param transaction - The tenant transaction the assignments are read in.
+ * @param input - The ids of the roles; none queries nothing.
+ * @returns The distinct user ids, empty when no user holds any of the roles directly.
  */
 export async function findUserIdsWithRoles(
   transaction: ITenantTransaction,

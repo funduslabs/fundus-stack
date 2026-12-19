@@ -3,6 +3,9 @@ import type { IRequestError } from "@fundusstack/server";
 /**
  * The `401` `invalid_token` of a resource that takes OAuth access tokens
  * (RFC 6750 §3.1), with `WWW-Authenticate` and `Cache-Control: no-store`.
+ *
+ * @param description - Why the token is refused, sent as the detail.
+ * @returns The request error.
  */
 export function invalidTokenError(description: string): IRequestError {
   return {

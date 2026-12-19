@@ -18,6 +18,9 @@ const SHARED_WITH_TENANT = "platform.tenant.owner_access_reset";
  * event is emitted and wherever it is distributed, so it needs no field of
  * its own. The one exception is `platform.tenant.owner_access_reset`, which
  * the tenant sees as well.
+ *
+ * @param event - The envelope of the event.
+ * @returns Whether only internal subscribers receive it.
  */
 export function isOperatorEvent(event: IEventEnvelope): boolean {
   if (event.type === SHARED_WITH_TENANT) return false;

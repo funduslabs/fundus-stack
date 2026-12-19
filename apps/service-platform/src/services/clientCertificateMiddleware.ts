@@ -23,6 +23,10 @@ const CLIENT_CERTIFICATE_PATH = "/_internal/client-certificates";
  * this path, is answered (`403`), so it exists only with
  * `platform.http.tls` (`404` without). The keys stay with the gateway. A
  * Nitro middleware, not an operation of the platform's API document.
+ *
+ * @param event - The request event of the gateway, with its peer certificate and body.
+ * @param next - Hands every request for another path on to the routes.
+ * @returns The signed certificate, the error answer, or what `next` returns.
  */
 export const clientCertificateMiddleware: Middleware = async (event, next) => {
   if (event.url.pathname !== CLIENT_CERTIFICATE_PATH) return next();

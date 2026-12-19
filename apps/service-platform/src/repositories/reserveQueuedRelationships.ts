@@ -9,6 +9,8 @@ import { outboxTransactionOf } from "../services/outboxTransactionOf.ts";
  * call it at the end of a transaction whose answer depends on its
  * relationships being written; the dispatcher takes what is left once the
  * reservation ends.
+ *
+ * @param transaction - The tenant transaction whose queued relationship changes are reserved.
  */
 export async function reserveQueuedRelationships(transaction: ITenantTransaction): Promise<void> {
   await transaction.outbox.reserveQueuedRelationships(outboxTransactionOf(transaction));

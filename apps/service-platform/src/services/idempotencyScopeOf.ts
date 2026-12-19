@@ -9,7 +9,10 @@ import type { IRequestContext } from "../interfaces/IRequestContext.ts";
  * browser (its `fundus_browser` cookie, which the host page sets before the
  * first sign-in request). A stored sign-in answer, which may carry the
  * interaction cookie, is so replayed only to the browser that sent the
- * request (ADR 0014 §6.3).
+ * request.
+ *
+ * @param context - The request context with the tenant, the principal and the client address.
+ * @returns The scope the key is stored under.
  */
 export function idempotencyScopeOf(context: IRequestContext): string {
   const tenant = context.tenant?.id ?? "base";

@@ -8,6 +8,9 @@ import { spiceDbPermissionOf } from "./spiceDbPermissionOf.ts";
  * service is `held` on its `customer_permission` object
  * (`customerPermissionObjectOf`), every other one is a permission of the
  * `tenant` (`spiceDbPermissionOf`).
+ *
+ * @param input - The tenant and the permission to check.
+ * @returns The resource and the SpiceDB permission to check on it.
  */
 export function tenantPermissionCheckOf(input: ITenantPermissionCheck): IHasResourcePermissionArgs {
   const customerPermission = customerPermissionObjectOf(input);

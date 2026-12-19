@@ -7,7 +7,7 @@ import { platformSchema } from "./platformSchema.ts";
 import { tenantIsolationPolicy } from "../repositories/tenantIsolationPolicy.ts";
 
 /**
- * The outbox (ADR G-0011 §8.2) in the shape of `outboxTableSql` of
+ * The outbox in the shape of `outboxTableSql` of
  * `@fundusstack/events-server`: every state change writes its `EventEnvelope`
  * and its SpiceDB relationship writes here, in the same transaction as the
  * change. The outbox dispatcher of any replica claims pending messages and

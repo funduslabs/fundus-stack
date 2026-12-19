@@ -14,6 +14,10 @@ import { usePlatformOutbox } from "../clients/usePlatformOutbox.ts";
  * change and its outbox messages (`emitEvent`, `enqueueRelationshipWrite`)
  * together, the events with the `traceparent` of the context's span. Services own this call; repositories get the transaction, and
  * record in it the credentials they revoke, which the gateway forgets.
+ *
+ * @param context - The span whose `traceparent` the events carry, absent outside a trace.
+ * @param input - The tenant and the work that runs in its transaction.
+ * @returns What the work returns, once the transaction is committed.
  */
 export function withTenantTransaction<TResult>(
   context: IDatabaseContext,

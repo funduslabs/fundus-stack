@@ -9,6 +9,10 @@ import { findOAuthResource } from "./findOAuthResource.ts";
  * Resource Metadata (RFC 9728 §5.1, MCP authorization); `undefined` on any
  * other path, below a resource too, since the metadata's `resource` must
  * equal the URL the client called (RFC 9728 §3.3), and without a tenant.
+ *
+ * @param context - The request context with the tenant.
+ * @param input - The path of the request.
+ * @returns The header value, or `undefined`.
  */
 export function resourceMetadataChallengeOf(
   context: IRequestContext,

@@ -6,6 +6,9 @@ import { signingKey } from "../tables/signingKey.ts";
 
 /**
  * Reads every signing key, oldest first.
+ *
+ * @param database - The pool or an open platform transaction to read with.
+ * @returns The keys by creation time, ties broken by id.
  */
 export function listSigningKeys(
   database: IPlatformDatabase | IPlatformTransaction,

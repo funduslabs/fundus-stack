@@ -9,6 +9,9 @@ import { usePlatformConfig } from "../clients/usePlatformConfig.ts";
  * between attempts, so the service comes up once PostgreSQL or SpiceDB is
  * reachable. Each failure is logged; `GET /api/platform/v1/health/ready`
  * shows that the step is not done.
+ *
+ * @param context - The work context with the logger.
+ * @param input - The step's name, the work, the step state to complete and the signal that stops it.
  */
 export async function retryStartStep(context: IWorkContext, input: IRetryStartStepArgs): Promise<void> {
   while (!input.signal.aborted) {

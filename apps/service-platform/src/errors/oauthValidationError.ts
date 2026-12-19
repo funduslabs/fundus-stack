@@ -6,6 +6,9 @@ import type { IBodyValidationErrorArgs, IRequestError } from "@fundusstack/serve
  * the token endpoint is `unsupported_grant_type` (RFC 6749 §5.2); a bad
  * registration is `invalid_redirect_uri` or `invalid_client_metadata`
  * (RFC 7591 §3.2.2). `undefined` for every other case.
+ *
+ * @param input - The operation, the body and the validation issues found in it.
+ * @returns The OAuth request error, or `undefined` to keep the default `invalid_request`.
  */
 export function oauthValidationError(input: IBodyValidationErrorArgs): IRequestError | undefined {
   const message = input.issues[0]?.message ?? "The request does not match the API document.";

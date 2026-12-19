@@ -25,6 +25,10 @@ import type { IOutboxConsumers } from "../interfaces/IOutboxConsumers.ts";
  * modules' event consumers (`consumers`) in order, in the span of the message, which
  * continues the trace of the span that published the event, relationship changes straight to
  * SpiceDB. Settings from `outbox` and `durations` of the configuration.
+ *
+ * @param context - The work context with the database, SpiceDB and the logger.
+ * @param consumers - The event consumers of the modules, by event type.
+ * @returns The dispatcher, or the error of creating it.
  */
 export function outboxDispatcherOf(
   context: IWorkContext,

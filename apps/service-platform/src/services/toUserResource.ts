@@ -4,6 +4,10 @@ import type { IUser } from "../interfaces/IUser.ts";
 
 /**
  * Turns a user into its `users` resource.
+ *
+ * @param _context - The request context, unused.
+ * @param user - The stored user whose profile, status and sign-in data the resource shows.
+ * @returns The `users` resource with its attributes and its `self` link.
  */
 export function toUserResource(_context: IRequestContext, user: IUser): IJsonApiResource {
   return {

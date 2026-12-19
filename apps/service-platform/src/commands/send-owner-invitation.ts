@@ -11,6 +11,9 @@ import type { IWorkContext } from "../interfaces/IWorkContext.ts";
  * the tenant of `platform.setup` again, with a new link to the address the
  * tenant has now. Returns what it did, or the reason when it cannot:
  * no such tenant, the owner accepted the invitation, or the mail failed.
+ *
+ * @param context - The work context the invitation is issued in.
+ * @returns The message to print, or `invalid_request` with the reason.
  */
 export default async function sendOwnerInvitation(
   context: IWorkContext,

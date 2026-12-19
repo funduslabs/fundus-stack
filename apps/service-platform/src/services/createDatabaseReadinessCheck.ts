@@ -10,6 +10,8 @@ import { useStartState } from "../clients/useStartState.ts";
 /**
  * Readiness of PostgreSQL: migrations applied and the application role
  * answers a query within the readiness timeout.
+ *
+ * @returns The readiness check `postgres:connection`.
  */
 export function createDatabaseReadinessCheck(): IReadinessCheck {
   return {

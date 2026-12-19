@@ -7,6 +7,9 @@ import { registryProductDeletion } from "../tables/registryProductDeletion.ts";
  * Forgets that a product of the transaction's tenant waits to have its data
  * deleted, its confirmation with it: when it is enabled again, or once its
  * data is deleted.
+ *
+ * @param transaction - The tenant transaction the row is deleted in.
+ * @param input - The slug of the product whose pending deletion is forgotten.
  */
 export async function deleteProductDeletion(
   transaction: ITenantTransaction,

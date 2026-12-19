@@ -8,6 +8,11 @@ import type { ISortConditions } from "../interfaces/ISortConditions.ts";
  * list request over the given sort expressions; the cursor values of
  * `timestampFields` are timestamps. A sort field without an expression is
  * left out.
+ *
+ * @param request - The list request with its sort fields and cursor.
+ * @param columns - The SQL expression of each sortable field, by field name.
+ * @param timestampFields - The fields whose cursor values are cast to `timestamptz`.
+ * @returns The condition for rows after the cursor (absent without one) and the order.
  */
 export function sortConditionsOf(
   request: IListRowsRequest,

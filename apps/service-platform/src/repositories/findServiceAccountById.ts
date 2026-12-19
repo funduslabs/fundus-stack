@@ -6,6 +6,10 @@ import { directoryServiceAccount } from "../tables/directoryServiceAccount.ts";
 
 /**
  * Finds a service account of the transaction's tenant by id.
+ *
+ * @param transaction - The tenant transaction the directory is read in.
+ * @param input - The id of the service account.
+ * @returns The service account, or `undefined` when the tenant has none with that id.
  */
 export async function findServiceAccountById(
   transaction: ITenantTransaction,

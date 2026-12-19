@@ -11,6 +11,10 @@ import { tenantCatalogPermissions } from "./tenantCatalogPermissions.ts";
  * The permission with this id in the catalogue of the request's tenant
  * (`tenantCatalogPermissions`), or `undefined`. Only the id of a customer
  * service's permission (`x-…`) reads the database.
+ *
+ * @param context - The request context with the tenant.
+ * @param input - The id of the permission and the transaction of the tenant.
+ * @returns The definition or `undefined`, or the error of reading the catalogue.
  */
 export async function findTenantPermission(
   context: IRequestContext,

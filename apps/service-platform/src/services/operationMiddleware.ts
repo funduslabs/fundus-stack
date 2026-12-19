@@ -7,13 +7,16 @@ import { requireOperatorPermission } from "./requireOperatorPermission.ts";
 import { resolveTenant } from "./resolveTenant.ts";
 
 /**
- * The route middleware every operation of the platform starts with, in the
- * order of ADR G-0013 §2.4: `describeOperation` (operationId and
+ * The route middleware every operation of the platform starts with, in this
+ * order: `describeOperation` (operationId and
  * error format, so every later error is written right), `resolveTenant`
  * (the tenant: from the JWT, or from the host, `404`), `requireAuthentication` (`401`) and
  * `rateLimit` (`429`), then, for an operation of `permission: "operator"`,
  * `requireOperatorPermission` (`403`). A creating `POST` appends `idempotency()`; every
  * route ends with `operationResponses(...)`.
+ *
+ * @param input - The operationId, error format, security, permission and tenant handling of the operation.
+ * @returns The route middleware in order.
  */
 export function operationMiddleware(input: IOperationMiddlewareArgs): Middleware[] {
   return [

@@ -6,6 +6,9 @@ import type { IRequestContext } from "../interfaces/IRequestContext.ts";
  * (also a service's of the installation) or operator, or `system` for a public operation.
  * The type `operator` marks an event as one about the work of operators
  * (`isOperatorEvent`), which reaches only internal subscribers.
+ *
+ * @param context - The request context with the principal.
+ * @returns The actor of the events.
  */
 export function principalActorOf(context: IRequestContext): IActor {
   const principal = context.principal;

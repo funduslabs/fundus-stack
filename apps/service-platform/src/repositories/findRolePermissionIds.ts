@@ -5,6 +5,10 @@ import { accessRolePermission } from "../tables/accessRolePermission.ts";
 
 /**
  * The stored permissions of roles, by role id, each sorted.
+ *
+ * @param transaction - The tenant transaction the permissions are read in.
+ * @param input - The ids of the roles; none queries nothing.
+ * @returns The permission ids per role id; a role without permissions is missing from the map.
  */
 export async function findRolePermissionIds(
   transaction: ITenantTransaction,

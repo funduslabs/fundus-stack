@@ -11,8 +11,12 @@ import { useSpiceDb } from "../clients/useSpiceDb.ts";
 /**
  * The ids of the resources of a type the request's principal may use with
  * a permission (SpiceDB `LookupResources`), for lists: the repository reads
- * only rows with these ids (ADR G-0011 §7.4.8). Empty for a principal
- * without a subject in the tenant.
+ * only rows with these ids. Empty for a principal without a subject in the
+ * tenant.
+ *
+ * @param context - The request context with the principal and the tenant.
+ * @param input - The resource type and the permission on it.
+ * @returns The ids of the permitted resources, or the error of SpiceDB.
  */
 export async function lookupPermittedIds(
   context: IRequestContext,

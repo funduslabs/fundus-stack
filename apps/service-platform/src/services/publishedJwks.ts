@@ -5,6 +5,8 @@ import { loadSigningKeySet } from "./loadSigningKeySet.ts";
 
 /**
  * The public keys the JWKS lists now.
+ *
+ * @returns The public JWKs, or the error of loading the signing keys.
  */
 export async function publishedJwks(): Promise<IResult<IPublicSigningJwk[], IRequestError>> {
   const set = await loadSigningKeySet();

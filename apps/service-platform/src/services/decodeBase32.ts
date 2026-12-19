@@ -3,6 +3,9 @@ const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
 
 /**
  * Decodes RFC 4648 base32 (padding and case ignored) into bytes.
+ *
+ * @param text - The base32 text, e.g. the secret of an authenticator app.
+ * @returns The decoded bytes.
  */
 export function decodeBase32(text: string): Buffer {
   let bits = 0;

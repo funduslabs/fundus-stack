@@ -11,6 +11,9 @@ const JWT_PATTERN = /^[\w-]+\.[\w-]+\.[\w-]+$/u;
  * it against: `none` for a JWT without `tenantId` (an operator's), the tenant
  * when it is active (with `beingDeleted`, also when it is being deleted), and
  * `undefined` for anything else. The caller verifies the JWT for that tenant.
+ *
+ * @param input - The unverified JWT and whether a tenant that is being deleted is accepted.
+ * @returns The tenant, `none`, or `undefined`.
  */
 export async function tenantOfJwt(input: {
   readonly token: string;

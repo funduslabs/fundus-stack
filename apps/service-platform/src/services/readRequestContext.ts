@@ -9,6 +9,9 @@ import { readPlatformRequestState } from "./readPlatformRequestState.ts";
  * services and repositories take as their first argument: the request fields of `@fundusstack/server` (trace
  * context, logger, client address) and what the route middleware added
  * (tenant, principal).
+ *
+ * @param event - The request event of the route.
+ * @returns The request context, or the error of reading the request fields.
  */
 export function readRequestContext(event: H3Event): IResult<IRequestContext, IRequestError> {
   const { tenant, principal } = readPlatformRequestState(event);

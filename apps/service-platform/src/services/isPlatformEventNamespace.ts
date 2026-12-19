@@ -4,9 +4,12 @@ import { PLATFORM_EVENT_NAMESPACES } from "../constants/PLATFORM_EVENT_NAMESPACE
 const OPERATOR_NAMESPACE_PREFIX = "operator_";
 
 /**
- * Whether a namespace is reserved for platform events (ADR G-0014 as
- * amended): one of `PLATFORM_EVENT_NAMESPACES`, `operator`, or a namespace of
- * the operators' events (`operator_…`).
+ * Whether a namespace is reserved for platform events: one of
+ * `PLATFORM_EVENT_NAMESPACES`, `operator`, or a namespace of the operators'
+ * events (`operator_…`).
+ *
+ * @param namespace - The namespace of an event type.
+ * @returns Whether no product may use it.
  */
 export function isPlatformEventNamespace(namespace: string): boolean {
   return (

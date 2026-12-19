@@ -11,6 +11,10 @@ import { tenantPermissionCheckOf } from "./tenantPermissionCheckOf.ts";
  * (`notes.use` is `tenant#notes_use`, true only while the product is
  * enabled), and those of the tenant's customer services
  * (`tenantPermissionCheckOf`).
+ *
+ * @param context - The request context with the principal and the tenant.
+ * @param input - The id of the permission, `<slug>.<name>`.
+ * @returns Whether it is held, or the error of SpiceDB.
  */
 export async function holdsPermission(
   context: IRequestContext,

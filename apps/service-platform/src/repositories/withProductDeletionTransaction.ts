@@ -8,6 +8,9 @@ import { useDatabase } from "../clients/useDatabase.ts";
  * `app.product_deletion` (`SET LOCAL`), which the row-level security of
  * `registry_product_deletion` admits to the rows of every tenant, for
  * reading only. Changes happen in the tenant's own transaction.
+ *
+ * @param work - What runs in the marked transaction.
+ * @returns What the work returns, once the transaction is committed.
  */
 export function withProductDeletionTransaction<TResult>(
   work: (database: IPlatformTransaction) => Promise<TResult>,

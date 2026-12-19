@@ -57,6 +57,9 @@ const SUBJECT_KEYS = [
  * `memberId`, `subjectId`, `teamId`; the acting user for its own sessions,
  * sign-ins and authenticator apps). Events of another resource and events
  * about the work of operators (`isOperatorEvent`) have none.
+ *
+ * @param event - The envelope of the platform event.
+ * @returns The audience, or `undefined` when the event has none.
  */
 export function platformAudienceOf(event: IEventEnvelope): readonly IEventAudience[] | undefined {
   // Events about the work of operators reach no stream.

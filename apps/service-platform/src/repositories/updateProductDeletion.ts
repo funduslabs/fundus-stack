@@ -4,7 +4,12 @@ import type { IProductDeletionChanges } from "../interfaces/IProductDeletionChan
 import type { IProductSlug } from "../interfaces/IProductSlug.ts";
 import { registryProductDeletion } from "../tables/registryProductDeletion.ts";
 
-/** Changes the record of a product of the transaction's tenant that waits to have its data deleted. */
+/**
+ * Changes the record of a product of the transaction's tenant that waits to have its data deleted.
+ *
+ * @param transaction - The tenant transaction the record is updated in.
+ * @param input - The slug of the product and the changes to write.
+ */
 export async function updateProductDeletion(
   transaction: ITenantTransaction,
   input: IProductSlug & { readonly changes: IProductDeletionChanges },

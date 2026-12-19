@@ -7,6 +7,9 @@ import { useDatabase } from "../clients/useDatabase.ts";
 
 /**
  * Finds a tenant by id (operators; `tenancy_tenant` has no row-level security).
+ *
+ * @param input - The id of the tenant.
+ * @returns The tenant, or `undefined` when there is none with that id.
  */
 export async function findTenantById(input: ITenantId): Promise<ITenant | undefined> {
   const [tenant] = await useDatabase()

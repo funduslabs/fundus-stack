@@ -9,6 +9,8 @@ import { readRequestContext } from "./readRequestContext.ts";
  * installation in SpiceDB, otherwise `403` (policy 09 § 9.8 (6), (7)). Not
  * the kind of credential decides, so a session of an address that no longer
  * has the relationship is refused. Comes after `rateLimit`.
+ *
+ * @returns The route middleware.
  */
 export function requireOperatorPermission(): Middleware {
   return async (event, next) => {

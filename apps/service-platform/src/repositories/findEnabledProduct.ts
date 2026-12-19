@@ -6,6 +6,10 @@ import { registryEnabledProduct } from "../tables/registryEnabledProduct.ts";
 
 /**
  * Finds the row that enables a product for the transaction's tenant.
+ *
+ * @param transaction - The tenant transaction the registry is read in.
+ * @param input - The slug of the product.
+ * @returns The row, or `undefined` when the product is not enabled for the tenant.
  */
 export async function findEnabledProduct(
   transaction: ITenantTransaction,

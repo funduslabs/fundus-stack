@@ -5,6 +5,10 @@ import { directoryUser } from "../tables/directoryUser.ts";
 
 /**
  * The ids among the given ones that are active users of the transaction's tenant.
+ *
+ * @param transaction - The tenant transaction the directory is read in.
+ * @param input - The user ids to check; none queries nothing.
+ * @returns The ids of the active users among them, in no particular order.
  */
 export async function listActiveUserIds(transaction: ITenantTransaction, input: IUserIds): Promise<string[]> {
   if (input.userIds.length === 0) return [];

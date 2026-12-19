@@ -5,6 +5,9 @@ import type { IComputeTotpArgs } from "../interfaces/IComputeTotpArgs.ts";
 /**
  * Computes the 6-digit TOTP code (RFC 6238, HMAC-SHA-1) of a base32
  * secret for one time step counter.
+ *
+ * @param input - The base32 secret and the time step counter.
+ * @returns The code, six digits with leading zeros.
  */
 export function computeTotp(input: IComputeTotpArgs): string {
   const counter = Buffer.alloc(8);

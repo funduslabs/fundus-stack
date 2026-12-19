@@ -8,6 +8,8 @@ import type { ITenantTransaction } from "../interfaces/ITenantTransaction.ts";
  * reads the rows of `registry_enabled_product` and queues the matching
  * SpiceDB changes in the outbox, so the queue follows the rows: a disable
  * is never overtaken by a replica that read the row before it.
+ *
+ * @param transaction - The tenant transaction that holds the advisory lock until it ends.
  */
 export async function lockTenantProducts(transaction: ITenantTransaction): Promise<void> {
   await transaction.database.execute(

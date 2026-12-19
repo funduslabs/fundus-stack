@@ -7,6 +7,9 @@ import type { ISignInRealm } from "../interfaces/ISignInRealm.ts";
 /**
  * The realm of the request's principal: the tenant of the host for a
  * user or service account, the operator partition for an operator.
+ *
+ * @param context - The request context with the principal and the tenant.
+ * @returns The realm, or `internal` without a principal or without the tenant it needs.
  */
 export function realmOfPrincipal(context: IRequestContext): IResult<ISignInRealm, IRequestError> {
   const { principal, tenant } = context;

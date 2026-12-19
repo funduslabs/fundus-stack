@@ -3,7 +3,7 @@ import type { ISecurityScheme } from "./ISecurityScheme.ts";
 
 /**
  * What a route states next to its `defineRouteMeta` (maintained twice by
- * decision, ADR G-0013 §1.4) for {@link operationMiddleware}.
+ * decision) for {@link operationMiddleware}.
  */
 export interface IOperationMiddlewareArgs {
   /** The `operationId` of `defineRouteMeta`. */

@@ -12,6 +12,9 @@ import { tenantOfAddress } from "./tenantOfAddress.ts";
  * public operation and one of the authorisation server from `Host`
  * (`tenantOfAddress`), and adds it to the request context. With
  * `beingDeleted`, a tenant being deleted is served too.
+ *
+ * @param options - The operation's security alternatives and whether a tenant being deleted is served.
+ * @returns The route middleware.
  */
 export function resolveTenant(options: {
   readonly security: readonly (readonly ISecurityScheme[])[];

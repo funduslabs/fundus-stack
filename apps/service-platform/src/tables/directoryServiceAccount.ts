@@ -6,7 +6,7 @@ import { directoryUser } from "./directoryUser.ts";
 
 /**
  * The service accounts of a tenant: non-human principals with an owner, a
- * status and an optional expiry (ADR G-0012 §8). They sign in with
+ * status and an optional expiry. They sign in with
  * client secrets or public keys and get access tokens, which the identity
  * module keeps.
  */

@@ -1,5 +1,5 @@
 /**
- * One permission of the catalogue (ADR G-0012 §6.6): a platform permission
+ * One permission of the catalogue: a platform permission
  * or one of a product (`<slug>.use` and those its manifest declares).
  */
 export interface IPermissionDefinition {

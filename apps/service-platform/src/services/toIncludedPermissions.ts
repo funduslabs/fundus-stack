@@ -11,6 +11,10 @@ import { toPermissionResource } from "./toPermissionResource.ts";
  * The `permissions` resources of permission ids of the tenant's catalogue,
  * once each, for `included`. Only ids of customer services' permissions
  * read the catalogue from the database.
+ *
+ * @param context - The request context with the tenant.
+ * @param input - The permission ids, duplicates allowed, and the transaction of the tenant.
+ * @returns The resources, or the error of reading the catalogue.
  */
 export async function toIncludedPermissions(
   context: IRequestContext,

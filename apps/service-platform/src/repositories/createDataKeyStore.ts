@@ -7,6 +7,9 @@ import { dataKey } from "../tables/dataKey.ts";
 /**
  * The data keys in the table `data_key`. Every call runs in a transaction
  * of its owner, so row-level security admits only that owner's keys.
+ *
+ * @param context - The span the tenant transactions of the store run in.
+ * @returns The store that lists, inserts, replaces and removes an owner's wrapped keys.
  */
 export function createDataKeyStore(context: IDatabaseContext): IDataKeyStore {
   return {

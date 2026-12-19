@@ -10,6 +10,10 @@ import { signingKeyBindingOf } from "./signingKeyBindingOf.ts";
  * Generates a new RS256 key pair and prepares it for storage: the public
  * part as the JWK the JWKS lists, the private part encrypted with the data
  * key of the installation (`keyRing`), bound to the key's row.
+ *
+ * @param keyRing - The data keys of the installation that encrypt the private part.
+ * @param createdAt - When the key is created, stored with it.
+ * @returns The new key ready for its row, or the error of the encryption.
  */
 export async function createSigningKey(
   keyRing: IKeyRing,

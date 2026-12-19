@@ -8,6 +8,10 @@ import { findBuiltInRole } from "../repositories/findBuiltInRole.ts";
 /**
  * The id of the tenant's built-in `owner` role. Every organization has one
  * from its creation.
+ *
+ * @param _context - The work context, unused.
+ * @param input - The transaction of the tenant.
+ * @returns The id of the role, or `internal` when the organization has none.
  */
 export async function ownerRoleIdOf(
   _context: IWorkContext,

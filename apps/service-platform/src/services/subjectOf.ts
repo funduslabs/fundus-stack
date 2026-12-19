@@ -6,6 +6,9 @@ import type { IRequestContext } from "../interfaces/IRequestContext.ts";
  * user or service account (a service of the installation is a service
  * account whose id is its slug), or `undefined` when it has none there (no
  * principal, or an operator, who holds no rights in any tenant).
+ *
+ * @param context - The request context with the principal and the tenant.
+ * @returns The subject reference, or `undefined`.
  */
 export function subjectOf(context: IRequestContext): ISubjectReference | undefined {
   const principal = context.principal;

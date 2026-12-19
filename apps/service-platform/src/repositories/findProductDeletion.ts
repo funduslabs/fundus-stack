@@ -7,6 +7,10 @@ import { registryProductDeletion } from "../tables/registryProductDeletion.ts";
 /**
  * Finds the record of a disabled product of the transaction's tenant whose
  * data waits to be deleted.
+ *
+ * @param transaction - The tenant transaction the registry is read in.
+ * @param input - The slug of the product.
+ * @returns The record, or `undefined` when no deletion of the product is pending.
  */
 export async function findProductDeletion(
   transaction: ITenantTransaction,

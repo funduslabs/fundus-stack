@@ -16,6 +16,10 @@ import { isProductEnabled } from "./isProductEnabled.ts";
  * exists, is switched on, and its service is a service of the installation
  * that the tenant enabled: the route of a service the tenant cannot use
  * does not exist either. It checks no permission.
+ *
+ * @param context - The request context with the tenant.
+ * @param input - The service and the target of the route.
+ * @returns The route or `undefined`, or `not_found` without a tenant.
  */
 export async function lookupGatewayRoute(
   context: IRequestContext,

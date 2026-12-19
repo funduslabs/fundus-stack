@@ -14,6 +14,9 @@ import { useSpiceDb } from "../clients/useSpiceDb.ts";
  * The schema lets only an `operator` be a `member` of the installation, so
  * no user and no service account holds it; the code compares no kind of
  * principal (policy 09 § 9.8 (3)).
+ *
+ * @param context - The request context with the principal.
+ * @returns Whether the principal is an operator, or the error of SpiceDB.
  */
 export async function hasOperatorPermission(
   context: IRequestContext,

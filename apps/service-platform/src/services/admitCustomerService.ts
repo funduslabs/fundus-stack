@@ -12,6 +12,10 @@ import type { IRequestContext } from "../interfaces/IRequestContext.ts";
  * (`tenantId`) whose client
  * certificate the gateway presents, and the authority of the service's
  * server certificate (`certificateAuthority`), the only one it trusts.
+ *
+ * @param caller - The request context of the admission, with the tenant and the URL.
+ * @param input - The slug of the customer service and the path below it with the query.
+ * @returns The admission answer, or `not_found` for a service the tenant has not registered as active.
  */
 export async function admitCustomerService(
   caller: IRequestContext,

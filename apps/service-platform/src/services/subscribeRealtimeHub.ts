@@ -6,6 +6,8 @@ import { REALTIME_CHANNEL_PREFIX } from "../constants/REALTIME_CHANNEL_PREFIX.ts
  * Subscribes the hub to the events of every tenant, once: later calls get
  * the same subscription. A failed subscription is tried again by the next
  * call; this one gets the rejection.
+ *
+ * @param context - The hub's state, with its subscriber and its subscriptions.
  */
 export function subscribeRealtimeHub(context: IRealtimeHubContext): Promise<void> {
   const pattern = `${REALTIME_CHANNEL_PREFIX}*`;

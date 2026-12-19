@@ -13,6 +13,10 @@ import { useProductRegistry } from "../clients/useProductRegistry.ts";
  * The permission catalogue of the request's tenant: the installation's
  * (`catalogPermissions`), then the permissions of the tenant's own customer
  * services (`customerPermissionsOf`), which no other tenant sees.
+ *
+ * @param context - The request context with the tenant.
+ * @param input - The tenant's transaction, if the caller already has one.
+ * @returns The permission definitions, or `not_found` without a tenant.
  */
 export async function tenantCatalogPermissions(
   context: IRequestContext,

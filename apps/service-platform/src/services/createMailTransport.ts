@@ -5,6 +5,9 @@ import type { Transporter } from "nodemailer";
 /**
  * Creates the SMTP transport of `platform.mail.smtp`. It connects per mail,
  * so a mail server that is down only fails the mails, not the start.
+ *
+ * @param config - The configuration of the platform, with its SMTP server.
+ * @returns The nodemailer transport.
  */
 export function createMailTransport(config: IPlatformConfig): Transporter {
   const { smtp } = config.mail;

@@ -14,6 +14,10 @@ import { useSpiceDb } from "../clients/useSpiceDb.ts";
  * services' included) a subject holds in the request's tenant, as SpiceDB
  * evaluates it: given directly, through roles (`member` included) and
  * through teams (`effectivePermissions`).
+ *
+ * @param context - The request context with the tenant.
+ * @param input - The subject whose permissions are evaluated.
+ * @returns The ids of the held permissions, or the error of the tenant, the catalogue or SpiceDB.
  */
 export async function effectivePermissionIdsOf(
   context: IRequestContext,

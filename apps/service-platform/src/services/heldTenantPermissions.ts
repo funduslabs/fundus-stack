@@ -14,6 +14,10 @@ import { useSpiceDb } from "../clients/useSpiceDb.ts";
  * Which of several tenant-wide rights the request's principal holds, in
  * one SpiceDB bulk check. A principal without a subject in the tenant
  * holds none.
+ *
+ * @param context - The request context with the principal and the tenant.
+ * @param input - The tenant-wide permissions to check.
+ * @returns The permissions held, or the error of SpiceDB.
  */
 export async function heldTenantPermissions(
   context: IRequestContext,

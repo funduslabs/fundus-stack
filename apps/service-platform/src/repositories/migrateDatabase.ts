@@ -14,6 +14,8 @@ import { readRoleName } from "./readRoleName.ts";
  * takes the migration advisory lock (replicas that start together wait for
  * each other), applies the Drizzle migrations not applied yet (forward
  * only) and grants the application role its rights on the tables.
+ *
+ * @param config - The platform configuration, whose `database` gives the owner URL and the application role.
  */
 export async function migrateDatabase(config: IPlatformConfig): Promise<void> {
   const owner = postgres(config.database.ownerUrl, { max: 1, onnotice: () => {} });

@@ -6,6 +6,10 @@ import type { IRequestContext } from "../interfaces/IRequestContext.ts";
  * Turns a permission of the catalogue into its `permissions` resource.
  * Platform permissions have no product; product permissions link theirs.
  * `isPeopleOnly` tells whether only users may hold it.
+ *
+ * @param _context - The request context, unused.
+ * @param permission - The definition of the permission.
+ * @returns The JSON:API resource.
  */
 export function toPermissionResource(
   _context: IRequestContext,

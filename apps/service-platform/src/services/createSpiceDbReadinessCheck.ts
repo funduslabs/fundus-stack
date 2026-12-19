@@ -9,6 +9,8 @@ import { useStartState } from "../clients/useStartState.ts";
 /**
  * Readiness of SpiceDB: the base schema was written and SpiceDB serves it
  * within the readiness timeout.
+ *
+ * @returns The readiness check `spicedb:connection`.
  */
 export function createSpiceDbReadinessCheck(): IReadinessCheck {
   return {

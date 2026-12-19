@@ -6,6 +6,10 @@ import { accessAssignment } from "../tables/accessAssignment.ts";
 
 /**
  * The direct assignments of one kind of a subject, by target id.
+ *
+ * @param transaction - The tenant transaction the assignments are read in.
+ * @param input - The subject and the kind of assignment (role or permission).
+ * @returns The assignments, sorted by target id.
  */
 export async function listSubjectAssignmentRows(
   transaction: ITenantTransaction,

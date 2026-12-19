@@ -4,6 +4,9 @@ const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
 /**
  * Encodes bytes as RFC 4648 base32 without padding, the form of TOTP
  * secrets in `otpauth://` URIs.
+ *
+ * @param bytes - The bytes to encode, e.g. a new TOTP secret.
+ * @returns The base32 text in upper case.
  */
 export function encodeBase32(bytes: Uint8Array): string {
   let bits = 0;

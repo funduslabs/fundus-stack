@@ -13,6 +13,9 @@ import { useSpiceDb } from "../clients/useSpiceDb.ts";
  * `tenant#enabled_<namespace>@product:<slug>`, the one the product's
  * tenant-wide permissions are intersected with. Full consistency, so a
  * product that was just disabled is denied at once.
+ *
+ * @param input - The tenant and the namespaces to check.
+ * @returns The namespaces of the enabled products, or the error of SpiceDB.
  */
 export async function enabledNamespacesOf(
   input: IEnabledNamespacesOfArgs,

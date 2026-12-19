@@ -5,6 +5,9 @@ import type { IEventEnvelope } from "@fundusstack/core";
  * `platform.tenant.updated` that changed `host` (`platform.setup.address`).
  * The issuer of the tenant is derived from the address, so the consumers that
  * end its sessions and tokens react to it.
+ *
+ * @param event - The envelope of the event.
+ * @returns Whether the event changed the tenant's `host`.
  */
 export function isTenantAddressChangedEvent(event: IEventEnvelope): boolean {
   if (event.type !== "platform.tenant.updated") return false;

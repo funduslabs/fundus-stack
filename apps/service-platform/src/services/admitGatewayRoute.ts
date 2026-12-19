@@ -16,6 +16,10 @@ import type { IRequestContext } from "../interfaces/IRequestContext.ts";
  * (`certificateAuthority`) when the route names one, a public authority
  * otherwise, and `route: true`, so the gateway marks what it answers
  * itself.
+ *
+ * @param caller - The request context of the admission, with the tenant and the URL.
+ * @param input - The service and target the JWT is for, and the path below the route with the query.
+ * @returns The admission answer, or `not_found` for a route that does not exist or is switched off.
  */
 export async function admitGatewayRoute(
   caller: IRequestContext,

@@ -12,6 +12,9 @@ import type { IPlatformConfig } from "../interfaces/IPlatformConfig.ts";
  * still probe the health checks; `peerCertificateMiddleware` refuses every
  * other request of such a client. Fails when the files cannot be read: a
  * platform configured for TLS never serves plain HTTP.
+ *
+ * @param config - The configuration of the platform, with its log level and `http.tls` files.
+ * @returns The server options or `undefined`, or `invalid_config` when the TLS files cannot be read.
  */
 export function serverTlsOptionsOf(
   config: IPlatformConfig,

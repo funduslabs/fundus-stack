@@ -6,6 +6,10 @@ import { directoryUser } from "../tables/directoryUser.ts";
 
 /**
  * Finds a user of the transaction's tenant by id.
+ *
+ * @param transaction - The tenant transaction the directory is read in.
+ * @param input - The id of the user.
+ * @returns The user, or `undefined` when the tenant has none with that id.
  */
 export async function findUserById(
   transaction: ITenantTransaction,

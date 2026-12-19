@@ -8,6 +8,9 @@ import { useDatabase } from "../clients/useDatabase.ts";
  * `app.outbox_dispatcher` (`SET LOCAL`), which the outbox's row-level
  * security admits to the messages of every tenant. Only the outbox
  * repositories use it.
+ *
+ * @param work - What runs in the marked transaction.
+ * @returns What the work returns, once the transaction is committed.
  */
 export function withOutboxDispatcherTransaction<TResult>(
   work: (database: IPlatformTransaction) => Promise<TResult>,

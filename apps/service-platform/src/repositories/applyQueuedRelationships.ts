@@ -14,6 +14,10 @@ import { outboxDispatcherOf } from "../services/outboxDispatcherOf.ts";
  * outbox for the dispatcher and is logged, because the caller's next
  * request may be refused until the dispatcher has applied it. Never fails;
  * tells whether everything was applied.
+ *
+ * @param context - The logger and span of the caller's work; failures are logged to it.
+ * @param input - The tenant and the ids of the outbox messages the caller queued.
+ * @returns Whether every queued relationship change was applied.
  */
 export async function applyQueuedRelationships(
   context: IWorkContext,

@@ -7,6 +7,10 @@ import { directoryServiceAccount } from "../tables/directoryServiceAccount.ts";
 /**
  * Finds a service account of the transaction's tenant and locks it until
  * the transaction ends, so a change compares and writes the same version.
+ *
+ * @param transaction - The tenant transaction that holds the row lock.
+ * @param input - The id of the service account.
+ * @returns The locked service account, or `undefined` when the tenant has none with that id.
  */
 export async function lockServiceAccount(
   transaction: ITenantTransaction,
