@@ -3,11 +3,18 @@ import { FundusError } from "@fundusstack/core";
 import { z } from "zod";
 import { azureClouds } from "./azureClouds.ts";
 import { createClientAssertion } from "./createClientAssertion.ts";
+import type { AzureKeyVaultAuthConfig } from "./interfaces/AzureKeyVaultAuthConfig.ts";
 import type { AzureKeyVaultConfig } from "./interfaces/AzureKeyVaultConfig.ts";
 import type { ClientCertificate } from "./interfaces/ClientCertificate.ts";
 import type { EntraToken } from "./interfaces/EntraToken.ts";
 import type { HttpResponse } from "./interfaces/HttpResponse.ts";
 import { sendHttpRequest } from "./sendHttpRequest.ts";
+
+/** How the provider logs in. */
+type AuthMethod = AzureKeyVaultAuthConfig["method"];
+
+/** The auth configurations that log in at Entra ID's token endpoint. */
+type ClientCredentialsAuth = Exclude<AzureKeyVaultAuthConfig, { method: "managedIdentity" }>;
 
 /** Share of a token's lifetime after which the provider gets a new one. */
 const RENEW_AT_SHARE = 0.8;
@@ -54,81 +61,106 @@ export async function requestEntraToken(
   config: AzureKeyVaultConfig,
   certificate: ClientCertificate | undefined,
 ): Promise<EntraToken> {
-  const { auth } = config;
-  const { audience } = azureClouds[config.cloud];
   const startedAt = Date.now();
-  let response: HttpResponse;
-  if (auth.method === "managedIdentity") {
-    const query = new URLSearchParams({
-      "api-version": auth.identityHeader === undefined ? "2018-02-01" : "2019-08-01",
-      resource: audience,
-      ...(auth.clientId === undefined ? {} : { client_id: auth.clientId }),
-    });
-    response = await sendHttpRequest({
-      url: `${auth.endpoint}?${query.toString()}`,
-      method: "GET",
-      headers:
-        auth.identityHeader === undefined
-          ? { Metadata: "true" }
-          : { "X-IDENTITY-HEADER": auth.identityHeader },
-      timeout: config.timeout,
-      service: "The managed identity endpoint",
-    });
-  } else {
-    const tokenEndpoint = `${config.authorityHost}/${auth.entraTenantId}/oauth2/v2.0/token`;
-    const credential =
-      auth.method === "clientSecret"
-        ? { client_secret: auth.clientSecret }
-        : {
-            client_assertion_type: JWT_BEARER,
-            client_assertion:
-              auth.method === "workloadIdentity"
-                ? await readFederatedToken(auth.tokenFile)
-                : createClientAssertion({
-                    certificate: certificate as ClientCertificate,
-                    clientId: auth.clientId,
-                    tokenEndpoint,
-                  }),
-          };
-    response = await sendHttpRequest({
-      url: tokenEndpoint,
-      method: "POST",
-      form: {
-        grant_type: "client_credentials",
-        client_id: auth.clientId,
-        scope: `${audience}/.default`,
-        ...credential,
-      },
-      timeout: config.timeout,
-      service: "Entra ID",
-    });
+  const response =
+    config.auth.method === "managedIdentity"
+      ? await requestManagedIdentityToken(config, config.auth)
+      : await requestClientCredentialsToken(config, config.auth, certificate);
+  return entraTokenOf(response, config.auth.method, startedAt);
+}
+
+/** Asks a managed identity endpoint for a token, the App Service way when an identity header is set. */
+function requestManagedIdentityToken(
+  config: AzureKeyVaultConfig,
+  auth: Extract<AzureKeyVaultAuthConfig, { method: "managedIdentity" }>,
+): Promise<HttpResponse> {
+  const query = new URLSearchParams({
+    "api-version": auth.identityHeader === undefined ? "2018-02-01" : "2019-08-01",
+    resource: azureClouds[config.cloud].audience,
+    ...(auth.clientId === undefined ? {} : { client_id: auth.clientId }),
+  });
+  return sendHttpRequest({
+    url: `${auth.endpoint}?${query.toString()}`,
+    method: "GET",
+    headers:
+      auth.identityHeader === undefined ? { Metadata: "true" } : { "X-IDENTITY-HEADER": auth.identityHeader },
+    timeout: config.timeout,
+    service: "The managed identity endpoint",
+  });
+}
+
+/** Asks Entra ID's token endpoint for a token with client credentials. */
+async function requestClientCredentialsToken(
+  config: AzureKeyVaultConfig,
+  auth: ClientCredentialsAuth,
+  certificate: ClientCertificate | undefined,
+): Promise<HttpResponse> {
+  const tokenEndpoint = `${config.authorityHost}/${auth.entraTenantId}/oauth2/v2.0/token`;
+  return sendHttpRequest({
+    url: tokenEndpoint,
+    method: "POST",
+    form: {
+      grant_type: "client_credentials",
+      client_id: auth.clientId,
+      scope: `${azureClouds[config.cloud].audience}/.default`,
+      ...(await credentialOf(auth, certificate, tokenEndpoint)),
+    },
+    timeout: config.timeout,
+    service: "Entra ID",
+  });
+}
+
+/** The form fields that prove the client: its secret, or a federated token or signed assertion. */
+async function credentialOf(
+  auth: ClientCredentialsAuth,
+  certificate: ClientCertificate | undefined,
+  tokenEndpoint: string,
+): Promise<Record<string, string>> {
+  if (auth.method === "clientSecret") return { client_secret: auth.clientSecret };
+  if (auth.method === "workloadIdentity") {
+    return { client_assertion_type: JWT_BEARER, client_assertion: await readFederatedToken(auth.tokenFile) };
   }
+  if (certificate === undefined) {
+    throw new FundusError("invalid_config", "The Azure client certificate is missing.");
+  }
+  return {
+    client_assertion_type: JWT_BEARER,
+    client_assertion: createClientAssertion({ certificate, clientId: auth.clientId, tokenEndpoint }),
+  };
+}
+
+/** The token of a login response; a refused or unusable answer throws. */
+function entraTokenOf(response: HttpResponse, method: AuthMethod, startedAt: number): EntraToken {
   if (response.status >= 500 || response.status === 429) {
     throw new FundusError("secret_provider_unavailable", "Entra ID could not answer the login.", {
       status: 503,
-      details: { method: auth.method, entraStatus: response.status },
+      details: { method, entraStatus: response.status },
     });
   }
   const parsed = response.status === 200 ? tokenResponseSchema.safeParse(response.body) : undefined;
   const endsAt = parsed?.success === true ? endOf(parsed.data, startedAt) : undefined;
   if (parsed?.success !== true || endsAt === undefined || endsAt <= Date.now()) {
-    const error = tokenErrorSchema.safeParse(response.body ?? {});
-    throw new FundusError("secret_provider_auth_failed", `Entra ID refused the ${auth.method} login.`, {
-      status: 502,
-      details: {
-        method: auth.method,
-        entraStatus: response.status,
-        ...(error.success && error.data.error !== undefined ? { entraError: error.data.error } : {}),
-        ...(error.success && error.data.error_codes !== undefined
-          ? { entraErrorCodes: error.data.error_codes }
-          : {}),
-      },
-    });
+    throw loginRefused(response, method);
   }
   return {
     token: parsed.data.access_token,
     renewAt: startedAt + (endsAt - startedAt) * RENEW_AT_SHARE,
   };
+}
+
+/** `secret_provider_auth_failed` with only the OAuth error name and Entra's error codes. */
+function loginRefused(response: HttpResponse, method: AuthMethod): FundusError {
+  const error = tokenErrorSchema.safeParse(response.body ?? {});
+  const { error: entraError, error_codes: entraErrorCodes } = error.success ? error.data : {};
+  return new FundusError("secret_provider_auth_failed", `Entra ID refused the ${method} login.`, {
+    status: 502,
+    details: {
+      method,
+      entraStatus: response.status,
+      ...(entraError === undefined ? {} : { entraError }),
+      ...(entraErrorCodes === undefined ? {} : { entraErrorCodes }),
+    },
+  });
 }
 
 /**

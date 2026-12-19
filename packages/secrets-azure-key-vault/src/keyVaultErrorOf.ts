@@ -46,10 +46,10 @@ export function keyVaultErrorOf(status: number, body: unknown, subject: string):
 
 /** `error.innererror.code` of a Key Vault error body, if any. */
 function innerErrorCodeOf(body: unknown): unknown {
-  if (typeof body !== "object" || body === null) return undefined;
-  const { error } = body as { error?: unknown };
-  if (typeof error !== "object" || error === null) return undefined;
-  const { innererror } = error as { innererror?: unknown };
-  if (typeof innererror !== "object" || innererror === null) return undefined;
-  return (innererror as { code?: unknown }).code;
+  return fieldOf(fieldOf(fieldOf(body, "error"), "innererror"), "code");
+}
+
+/** A field of an object; `undefined` for anything that is not an object. */
+function fieldOf(value: unknown, key: string): unknown {
+  return typeof value === "object" && value !== null ? Reflect.get(value, key) : undefined;
 }
