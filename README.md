@@ -69,10 +69,9 @@ restricted access: to install them, be a member of the npm organisation
 | [`testing`](./packages/testing)                                 | The black-box test setup of a service, the fake platform and the contract tests             |
 | [`tsconfig`](./packages/tsconfig)                               | The shared TypeScript configurations                                                        |
 
-Development packages in [`tooling/`](./tooling): [`build`](./tooling/build) (the Rsbuild and
-Module Federation preset of the host, private) and [`storybook`](./tooling/storybook) (still
-published for modules that have not moved to the `/testing`, `/storybook`, `/vitest` and
-`/playwright` entries of `@fundusstack/module-sdk`).
+Development packages in [`tooling/`](./tooling), private and used only here: [`build`](./tooling/build)
+(the Rsbuild and Module Federation preset of the host). Modules take their test and Storybook setup from
+the `/testing`, `/storybook`, `/vitest` and `/playwright` entries of `@fundusstack/module-sdk`.
 
 ## Development
 
