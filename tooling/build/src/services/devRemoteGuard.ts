@@ -4,6 +4,9 @@ import type { IServerSetup } from "../interfaces/IServerSetup.ts";
 /** Segments and encodings the platform refuses in a path (ADR G-0016 §6.1). */
 const NON_NORMALIZED_PATH = /(^|\/)\.{1,2}(\/|$)|\/\/|\\|%2f|%5c|%2e/i;
 
+/** Request headers that carry credentials; a module asset request never forwards them. */
+const CREDENTIAL_HEADERS = ["cookie", "authorization", "proxy-authorization"] as const;
+
 /**
  * Checks module asset requests before any built-in middleware (the proxy
  * among them) sees them, like the platform does: only `GET` and `HEAD` of
@@ -25,9 +28,7 @@ export function devRemoteGuard(remotes: readonly IDevRemote[]): IServerSetup {
         response.writeHead(400).end();
         return;
       }
-      delete request.headers.cookie;
-      delete request.headers.authorization;
-      delete request.headers["proxy-authorization"];
+      for (const header of CREDENTIAL_HEADERS) Reflect.deleteProperty(request.headers, header);
       next();
     });
   };

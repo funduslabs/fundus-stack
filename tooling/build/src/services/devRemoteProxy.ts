@@ -11,7 +11,7 @@ export function devRemoteProxy({ prefix, target }: IDevRemote): ProxyOptions {
     followRedirects: false,
     on: {
       proxyRes: (proxyResponse) => {
-        delete proxyResponse.headers["set-cookie"];
+        Reflect.deleteProperty(proxyResponse.headers, "set-cookie");
       },
     },
   };

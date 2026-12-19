@@ -16,14 +16,18 @@ export function installedVersion(
   let directory = root;
   for (;;) {
     const manifest = join(directory, "node_modules", packageName, "package.json");
-    if (existsSync(manifest)) {
-      const { version } = JSON.parse(readFileSync(manifest, "utf8")) as { version?: unknown };
-      if (typeof version !== "string")
-        return err({ code: "invalid_config", detail: `${manifest} has no version.` });
-      return ok(version);
-    }
+    if (existsSync(manifest)) return versionIn(manifest);
     const parent = dirname(directory);
     if (parent === directory) return ok(undefined);
     directory = parent;
   }
+}
+
+/** The version a package manifest names; `invalid_config` when it names none. */
+function versionIn(manifest: string): IResult<string, IError<"invalid_config">> {
+  const parsed: unknown = JSON.parse(readFileSync(manifest, "utf8"));
+  const version = typeof parsed === "object" && parsed !== null ? Reflect.get(parsed, "version") : undefined;
+  if (typeof version !== "string")
+    return err({ code: "invalid_config", detail: `${manifest} has no version.` });
+  return ok(version);
 }

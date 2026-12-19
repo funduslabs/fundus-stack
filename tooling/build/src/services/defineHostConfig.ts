@@ -24,15 +24,8 @@ export function defineHostConfig(
 ): IResult<RsbuildConfig, IError<"invalid_config">> {
   const { port = 3000, devRemotes = {}, optionalSingletons = [] } = options;
   const root = config.root ?? process.cwd();
-  const remotes: IDevRemote[] = [];
-  for (const [slug, target] of Object.entries(devRemotes)) {
-    const checked = checkModuleSlug(slug);
-    if (!checked.isOk) return checked;
-    const url = URL.parse(target);
-    if (url === null)
-      return err({ code: "invalid_config", detail: `The dev remote of ${slug} is not a URL.` });
-    remotes.push({ prefix: `/_modules/${slug}/`, target: url.origin });
-  }
+  const remotes = devRemotesOf(devRemotes);
+  if (!remotes.isOk) return remotes;
   const shared = hostShared(root, optionalSingletons);
   if (!shared.isOk) return shared;
   const fixed = {
@@ -59,7 +52,23 @@ export function defineHostConfig(
       pluginReact(),
       ...(config.plugins ?? []),
       pluginModuleFederation(structuredClone(federation)),
-      pluginFundusHost(fixed, federation, remotes),
+      pluginFundusHost(fixed, federation, remotes.value),
     ],
   });
+}
+
+/** The proxied prefix and origin of each dev remote; a slug that is not a module slug or a target that is not a URL is `invalid_config`. */
+function devRemotesOf(
+  devRemotes: Readonly<Record<string, string>>,
+): IResult<IDevRemote[], IError<"invalid_config">> {
+  const remotes: IDevRemote[] = [];
+  for (const [slug, target] of Object.entries(devRemotes)) {
+    const checked = checkModuleSlug(slug);
+    if (!checked.isOk) return checked;
+    const url = URL.parse(target);
+    if (url === null)
+      return err({ code: "invalid_config", detail: `The dev remote of ${slug} is not a URL.` });
+    remotes.push({ prefix: `/_modules/${slug}/`, target: url.origin });
+  }
+  return ok(remotes);
 }
