@@ -1,5 +1,12 @@
 # @fundusstack/service-platform
 
+## 0.48.2
+
+### Patch Changes
+
+- 06c9e5e: Drop the JSDoc comments of the implementation signatures of `useEvent`, `usePlugin` and `executeStatement`; these
+  functions are documented on their overload signatures. No change to the code.
+
 ## 0.48.1
 
 ### Patch Changes
