@@ -3,8 +3,10 @@
  * containers (policy 06 § 6.3 (6) and (9)), one per `ROLE`, on `PORT`:
  *
  * - `customer`: HTTPS that asks for a client certificate of `TLS_CA`;
- *   `/status/<code>` answers that status with a cookie, `/events` two
- *   server-sent events, anything else `200` with the path.
+ *   `[/<slug>]/.well-known/fundus-manifest` answers the JSON of the file
+ *   `MANIFEST` with `{slug}` replaced by `<slug>`, or `404` while there is
+ *   no such file, `/status/<code>` answers that status with a cookie,
+ *   `/events` two server-sent events, anything else `200` with the path.
  * - `target`: HTTP, or HTTPS that asks for a client certificate of `TLS_CA`
  *   when `TLS_CERT` is set; `/redirect` answers `307` to loopback,
  *   `/echo-stream` sends the body back as it arrives, anything else `200`
@@ -14,11 +16,12 @@
  *
  * It appends what it received as JSON lines to `RECORDS`, which the test
  * reads from the container: `{"client":<common name>}` for every TLS
- * handshake and `{"request":{…}}` for every request. It writes a record
+ * handshake, `{"manifest":{…}}` for every request of the manifest and
+ * `{"request":{…}}` for every other request. It writes a record
  * before it answers, so a test that has the answer also finds the record;
  * the container's log would arrive later.
  */
-import { appendFileSync, readFileSync } from "node:fs";
+import { appendFileSync, existsSync, readFileSync } from "node:fs";
 import { createServer as createHttpServer } from "node:http";
 import { createServer as createHttpsServer } from "node:https";
 import { createServer as createTcpServer } from "node:net";
@@ -44,12 +47,29 @@ async function bodyOf(request) {
   return Buffer.concat(chunks).toString("utf8");
 }
 
+/** The path of a manifest, below an optional first segment that names the slug. */
+const MANIFEST_PATH = /^(?:\/([a-z0-9-]+))?\/\.well-known\/fundus-manifest$/u;
+
+/** Answers the manifest of the file `MANIFEST`, or `404` while there is none. */
+function answerManifest(response, slug) {
+  const file = process.env.MANIFEST ?? "";
+  if (!existsSync(file)) {
+    response.writeHead(404, { "content-type": "application/json" }).end("{}");
+    return;
+  }
+  const text = readFileSync(file, "utf8");
+  response
+    .writeHead(200, { "content-type": "application/json" })
+    .end(slug === undefined ? text : text.replaceAll("{slug}", slug));
+}
+
 /** The answers of a customer service. */
 async function answerAsCustomer(request, response) {
   const body = await bodyOf(request);
   const path = request.url ?? "";
+  const manifest = MANIFEST_PATH.exec(path);
   record({
-    request: {
+    [manifest === null ? "request" : "manifest"]: {
       clientName: clientNameOf(request.socket),
       method: request.method ?? "",
       path,
@@ -59,7 +79,9 @@ async function answerAsCustomer(request, response) {
     },
   });
   const status = /^\/status\/(\d{3})$/u.exec(path)?.[1];
-  if (status !== undefined) {
+  if (manifest !== null) {
+    answerManifest(response, manifest[1]);
+  } else if (status !== undefined) {
     response.writeHead(Number(status), {
       "content-type": "application/json",
       "set-cookie": "target=1; Path=/",

@@ -2786,6 +2786,15 @@ export interface components {
       certificateAuthority?: string;
       /** @enum {string} */
       status?: "active" | "disabled";
+      /**
+       * @description What the platform's last reading of the manifest at `<url>/.well-known/fundus-manifest` gave: `pending` until the first, `valid`, `invalid` or `unreachable`. While it is `invalid` or `unreachable`, the last valid manifest stays in use; a service that never had a valid one stays off.
+       * @enum {string}
+       */
+      readonly manifestState?: "pending" | "valid" | "invalid" | "unreachable";
+      /** @description Why the last reading was `invalid` or `unreachable`; `null` otherwise. */
+      readonly manifestReason?: string | null;
+      /** @description When a valid manifest was last fetched; `null` until one was. */
+      readonly manifestFetchedAt?: components["schemas"]["Timestamp"] | null;
       readonly createdAt?: components["schemas"]["Timestamp"];
       readonly updatedAt?: components["schemas"]["Timestamp"];
     };

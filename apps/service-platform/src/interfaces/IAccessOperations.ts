@@ -7,6 +7,7 @@ import type { IDeleteProductAccessArgs } from "./IDeleteProductAccessArgs.ts";
 import type { IDeleteTenantRelationshipsArgs } from "./IDeleteTenantRelationshipsArgs.ts";
 import type { IChangeAssignments } from "./IChangeAssignments.ts";
 import type { IDeleteCustomerServiceAccessArgs } from "./IDeleteCustomerServiceAccessArgs.ts";
+import type { IChangeCustomerServicePermissionsArgs } from "./IChangeCustomerServicePermissionsArgs.ts";
 import type { ICheckInvitationRolesArgs } from "./ICheckInvitationRolesArgs.ts";
 import type { IGiveInvitedRolesArgs } from "./IGiveInvitedRolesArgs.ts";
 import type { IRemoveSubjectAssignmentsArgs } from "./IRemoveSubjectAssignmentsArgs.ts";
@@ -66,6 +67,8 @@ export interface IAccessOperations {
     context: IRequestContext,
     input: IDeleteCustomerServiceAccessArgs,
   ) => Promise<void>;
+  /** Links the permissions a new manifest of a customer service declares to its tenant and drops those it no longer declares. */
+  readonly changeCustomerServicePermissions: (input: IChangeCustomerServicePermissionsArgs) => Promise<void>;
   /** Takes people-only permissions from the service accounts and teams they were given to before. */
   readonly dropNonPersonAssignments: (input: ITransaction) => Promise<void>;
 }

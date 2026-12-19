@@ -1,4 +1,4 @@
-import { check, jsonb, primaryKey, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
+import { check, jsonb, pgPolicy, primaryKey, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 import type { IFundusManifest } from "@fundusstack/manifest";
 import { platformSchema } from "./platformSchema.ts";
@@ -10,7 +10,9 @@ import { uuidColumn } from "./uuidColumn.ts";
  * customer runs itself, registered with a slug that starts with `x-`, the
  * URL of its server, the certificate authority that issued the server
  * certificate and a name for the administration. The slug is unique in the tenant and the same slug may exist
- * in two tenants; row-level security keeps every tenant to its own rows.
+ * in two tenants; row-level security keeps every tenant to its own rows. The
+ * manifest worker of any replica claims the services whose manifest is due
+ * under the `manifest_worker` policy.
  */
 export const registryCustomerService = platformSchema
   .table(
@@ -39,6 +41,21 @@ export const registryCustomerService = platformSchema
        * catalogue. `null` until one was fetched.
        */
       manifest: jsonb("manifest").$type<IFundusManifest>(),
+      /**
+       * What the last reading of the manifest gave: `pending` until the first, `valid`, `invalid` (the last
+       * valid manifest stays in use) or `unreachable` (likewise).
+       */
+      manifestState: text("manifest_state", { enum: ["pending", "valid", "invalid", "unreachable"] })
+        .notNull()
+        .default("pending"),
+      /** Why the last reading was `invalid` or `unreachable`; `null` otherwise. */
+      manifestReason: text("manifest_reason"),
+      /** When a valid manifest was last fetched; `null` until one was. */
+      manifestFetchedAt: timestamp("manifest_fetched_at", { withTimezone: true }),
+      /** When the manifest was last read, whatever the outcome; `null` makes it due at once. */
+      manifestCheckedAt: timestamp("manifest_checked_at", { withTimezone: true }),
+      /** Until when a replica's manifest worker holds the service; `null` when none does. */
+      manifestLockedUntil: timestamp("manifest_locked_until", { withTimezone: true }),
       /** When the service was registered. */
       createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
       /** When it last changed. */
@@ -50,6 +67,12 @@ export const registryCustomerService = platformSchema
       uniqueIndex("registry_customer_service_service_account").on(table.tenantId, table.serviceAccountId),
       check("registry_customer_service_slug_form", sql`${table.slug} ~ '^x-[a-z0-9][a-z0-9-]{0,60}$'`),
       tenantIsolationPolicy(),
+      pgPolicy("manifest_worker", {
+        as: "permissive",
+        for: "all",
+        using: sql`current_setting('app.manifest_worker', true) = 'on'`,
+        withCheck: sql`current_setting('app.manifest_worker', true) = 'on'`,
+      }),
     ],
   )
   .enableRLS();

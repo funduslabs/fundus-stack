@@ -10,4 +10,6 @@ export interface ICustomerServiceChanges {
   readonly serviceAccountId?: string | null;
   /** `active` or `disabled`. */
   readonly status?: "active" | "disabled";
+  /** `null` makes the manifest due at once, after a new URL or authority. */
+  readonly manifestCheckedAt?: null;
 }

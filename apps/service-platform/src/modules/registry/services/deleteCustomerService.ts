@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import { checkIfMatch, computeEtag, type IRequestError } from "@fundusstack/server";
+import { checkIfMatch, type IRequestError } from "@fundusstack/server";
 import { notFoundError } from "../../../errors/notFoundError.ts";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
@@ -8,7 +8,7 @@ import { emitEvent } from "../../../repositories/emitEvent.ts";
 import { reserveQueuedRelationships } from "../../../repositories/reserveQueuedRelationships.ts";
 import { principalActorOf } from "../../../services/principalActorOf.ts";
 import type { IDeleteCustomerServiceArgs } from "../interfaces/IDeleteCustomerServiceArgs.ts";
-import { toCustomerServiceResource } from "./toCustomerServiceResource.ts";
+import { customerServiceEtagOf } from "./customerServiceEtagOf.ts";
 import { deleteCustomerServiceRow } from "../repositories/deleteCustomerServiceRow.ts";
 import { lockCustomerService } from "../repositories/lockCustomerService.ts";
 import { queuePublisherChange } from "./queuePublisherChange.ts";
@@ -37,7 +37,7 @@ export async function deleteCustomerService(
     work: async (transaction) => {
       const current = await lockCustomerService(transaction, input);
       if (current === undefined) return err(notFoundError("The customer service"));
-      const currentEtag = computeEtag(toCustomerServiceResource(current));
+      const currentEtag = customerServiceEtagOf(current);
       const fresh = checkIfMatch({ ifMatch: input.ifMatch, currentEtag });
       if (!fresh.isOk) return fresh;
       await deleteCustomerServiceRow(transaction, input);

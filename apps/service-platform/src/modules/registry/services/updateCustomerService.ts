@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import { checkDocumentId, checkIfMatch, computeEtag, type IRequestError } from "@fundusstack/server";
+import { checkDocumentId, checkIfMatch, type IRequestError } from "@fundusstack/server";
 import { notFoundError } from "../../../errors/notFoundError.ts";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
@@ -10,7 +10,7 @@ import { reserveQueuedRelationships } from "../../../repositories/reserveQueuedR
 import { principalActorOf } from "../../../services/principalActorOf.ts";
 import type { ICustomerService } from "../../../interfaces/ICustomerService.ts";
 import type { IUpdateCustomerServiceArgs } from "../interfaces/IUpdateCustomerServiceArgs.ts";
-import { toCustomerServiceResource } from "./toCustomerServiceResource.ts";
+import { customerServiceEtagOf } from "./customerServiceEtagOf.ts";
 import { lockCustomerService } from "../repositories/lockCustomerService.ts";
 import { lockCustomerServiceAccounts } from "../repositories/lockCustomerServiceAccounts.ts";
 import { updateCustomerServiceRow } from "../repositories/updateCustomerServiceRow.ts";
@@ -29,7 +29,8 @@ import { permittedTenantIdOf } from "./permittedTenantIdOf.ts";
  * missing service is `404`, a URL or certificate authority that cannot be
  * used `422`, a stale `If-Match` `412`. The service account is checked as
  * at registration (`assertCustomerServiceAccount`); the one before loses the
- * right to deliver events.
+ * right to deliver events. A new URL or certificate authority makes the
+ * manifest due at once.
  *
  * @param context - The request context.
  * @param input - The service, the update document and `If-Match`.
@@ -69,7 +70,7 @@ async function changeCustomerService(
   if (serviceAccountId !== undefined) await lockCustomerServiceAccounts(transaction);
   const current = await lockCustomerService(transaction, input);
   if (current === undefined) return err(notFoundError("The customer service"));
-  const currentEtag = computeEtag(toCustomerServiceResource(current));
+  const currentEtag = customerServiceEtagOf(current);
   const fresh = checkIfMatch({ ifMatch: input.ifMatch, currentEtag });
   if (!fresh.isOk) return fresh;
   const plan = customerServiceChangesOf(current, data);
@@ -79,7 +80,9 @@ async function changeCustomerService(
     plan.changed.includes("serviceAccount") ? serviceAccountId : undefined,
   );
   if (!claimed.isOk) return claimed;
-  const changes = plan.changes;
+  const isMoved = plan.changed.includes("url") || plan.changed.includes("certificateAuthority");
+  // A new address or authority makes the manifest due at once.
+  const changes = isMoved ? { ...plan.changes, manifestCheckedAt: null } : plan.changes;
   const updated = await updateCustomerServiceRow(transaction, { customerServiceId: current.id, changes });
   if (!updated.isOk) return updated;
   await queuePublisherChange(transaction, {

@@ -7,7 +7,7 @@ export interface CustomerServer {
   /** The authority of its server certificate, as PEM. */
   readonly authority: string;
   /**
-   * What it received last: the common name of the client certificate, the
+   * What it received last, apart from requests of its manifest: the common name of the client certificate, the
    * method, the path, the bearer token, every header and the body.
    */
   readonly lastRequest: () => Promise<
@@ -21,8 +21,12 @@ export interface CustomerServer {
       }
     | undefined
   >;
-  /** How many requests it received. */
+  /** How many requests it received, those of its manifest not counted. */
   readonly requests: () => Promise<number>;
+  /** What it received last for its manifest, like `lastRequest`. */
+  readonly lastManifestRequest: CustomerServer["lastRequest"];
+  /** Answers this JSON as its manifest (`{slug}` stands for the first segment of the path), or `404` with `undefined`. */
+  readonly serveManifest: (content: string | undefined) => Promise<void>;
   /**
    * The common name of the client certificate of each handshake it
    * completed, whether or not a request followed. Clients without a

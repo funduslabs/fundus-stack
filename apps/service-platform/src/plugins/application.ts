@@ -19,6 +19,7 @@ import { INSTALLATION_KEY_OWNER } from "@fundusstack/secrets";
 import { applySetup } from "../modules/tenancy/services/applySetup.ts";
 import { isTenantChangeable } from "../modules/tenancy/services/isTenantChangeable.ts";
 import { startDataDeletionWorker } from "../modules/tenancy/services/startDataDeletionWorker.ts";
+import { startCustomerManifestWorker } from "../modules/registry/services/startCustomerManifestWorker.ts";
 import { startTenantDeletionWorker } from "../modules/tenancy/services/startTenantDeletionWorker.ts";
 import { listTenantIds } from "../repositories/listTenantIds.ts";
 import { startSessionPurgeWorker } from "../modules/identity/services/startSessionPurgeWorker.ts";
@@ -120,7 +121,7 @@ const HTTP_OPERATIONS: IHttpOperations = {
  * stops the start, and starts the Prometheus endpoint. Starts migrations, the outbox
  * dispatcher, the webhook delivery workers (tenant subscriptions and products), the purge of expired sessions,
  * sign-ins and notifications, the final deletion of tenants and of products' data with the operators' reminders, the product registry, the SpiceDB schema, the tenant of `platform.setup` and the
- * enabled products in the background with the modules' outbox consumers, puts the
+ * enabled products and the manifests of the customer services in the background with the modules' outbox consumers, puts the
  * modules' HTTP operations on every request event and stops
  * the background work on shutdown, then closes the connections of the
  * clients (`closeClients`) and flushes traces and metrics last.
@@ -176,6 +177,7 @@ function startModules(serviceContext: IWorkContext): IRunningApplication {
       (context) =>
         startTenantDeletionWorker(context, { tables: TENANT_DATA_TABLES, access: ACCESS_OPERATIONS }),
       (context) => startDataDeletionWorker(context, { access: ACCESS_OPERATIONS }),
+      (context) => startCustomerManifestWorker(context, { access: ACCESS_OPERATIONS }),
     ],
   });
 }

@@ -17,7 +17,8 @@ type Received = NonNullable<ReturnType<CustomerServer["lastRequest"]>>;
  * refuses every client without a certificate of the tenant's authority
  * (`trusted`), as a customer's server does. It records the clients whose
  * handshake it completed, also those that never send a request, so probes
- * of ports without a certificate of the tenant do not count.
+ * of ports without a certificate of the tenant do not count. It answers
+ * `404` for its manifest until the scenario gives it one (`serveManifest`).
  *
  * @param input - The authority of the tenant's client certificates, its
  *   name on the run's network, and, for a server the gateway must not
@@ -52,16 +53,18 @@ export async function startCustomerServer(input: {
     ...(input.inNetworkOf === undefined ? {} : { inNetworkOf: input.inNetworkOf }),
     tls: { certificate: issued.value.certificate, key: key.value, authority: input.trusted },
   });
-  const received = async (): Promise<Received[]> =>
+  const received = async (kind: "request" | "manifest"): Promise<Received[]> =>
     (await server.records()).flatMap((record) =>
-      record["request"] === undefined ? [] : [record["request"] as Received],
+      record[kind] === undefined ? [] : [record[kind] as Received],
     );
   return {
     url: `https://${server.host}:${server.port}`,
     port: server.port,
     authority: authority.certificate,
-    lastRequest: async () => (await received()).at(-1),
-    requests: async () => (await received()).length,
+    lastRequest: async () => (await received("request")).at(-1),
+    requests: async () => (await received("request")).length,
+    lastManifestRequest: async () => (await received("manifest")).at(-1),
+    serveManifest: server.serveManifest,
     clients: async () =>
       (await server.records()).flatMap((record) =>
         typeof record["client"] === "string" ? [record["client"]] : [],

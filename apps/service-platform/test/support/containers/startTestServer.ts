@@ -16,6 +16,9 @@ const TLS_DIRECTORY = "/app/tls";
 /** The file the server appends its records to. */
 const RECORDS = "/app/records.jsonl";
 
+/** The file a customer server answers as its manifest while it exists. */
+const MANIFEST = "/app/manifest.json";
+
 /**
  * Starts one server of `test/containers/testServer.mjs` (a customer's,
  * the target of the way out, a key set, or a port that closes every
@@ -58,6 +61,7 @@ export async function startTestServer(input: {
       ROLE: input.role,
       PORT: String(PORT),
       RECORDS,
+      MANIFEST,
       ...(input.tls === undefined
         ? {}
         : {
@@ -77,5 +81,12 @@ export async function startTestServer(input: {
       .filter((line) => line.startsWith('{"'))
       .map((line) => JSON.parse(line) as Readonly<Record<string, unknown>>);
   };
-  return { host, port: PORT, records, container };
+  const serveManifest = async (content: string | undefined): Promise<void> => {
+    if (content === undefined) {
+      await container.exec(["rm", "-f", MANIFEST]);
+      return;
+    }
+    await container.copyContentToContainer([{ content, target: MANIFEST, mode: 0o644 }]);
+  };
+  return { host, port: PORT, records, serveManifest, container };
 }

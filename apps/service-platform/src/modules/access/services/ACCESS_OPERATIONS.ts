@@ -7,6 +7,7 @@ import { deleteProductAccess } from "./deleteProductAccess.ts";
 import { deleteTenantRelationships } from "./deleteTenantRelationships.ts";
 import { dropNonPersonAssignments } from "./dropNonPersonAssignments.ts";
 import { giveAssignments } from "./giveAssignments.ts";
+import { changeCustomerServicePermissions } from "./changeCustomerServicePermissions.ts";
 import { giveInvitedRoles } from "./giveInvitedRoles.ts";
 import { removeSubjectAssignments } from "./removeSubjectAssignments.ts";
 import { takeAssignments } from "./takeAssignments.ts";
@@ -25,5 +26,6 @@ export const ACCESS_OPERATIONS: IAccessOperations = {
   deleteTenantRelationships,
   deleteProductAccess,
   deleteCustomerServiceAccess,
+  changeCustomerServicePermissions,
   dropNonPersonAssignments,
 } as const;

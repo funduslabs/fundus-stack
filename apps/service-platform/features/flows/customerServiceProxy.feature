@@ -2,8 +2,8 @@
 Feature: The gateway reaches the customer services of a tenant over mutual TLS
   A call to `/api/x-<name>/…` goes to the customer service of that slug that
   the tenant of the host registered, and to no other: a slug of another
-  tenant, an unknown one and a disabled service answer `404`, like a product
-  that does not exist. The gateway presents a client certificate of the
+  tenant, an unknown one, a disabled service and one whose manifest the
+  platform never read answer `404`, like a product that does not exist. The gateway presents a client certificate of the
   tenant's own authority, which the platform created with the tenant and
   signs for the gateway alone, trusts only the authority the registration
   names for the server, and sends a JWT whose `aud` is the slug. A server
@@ -21,14 +21,17 @@ Feature: The gateway reaches the customer services of a tenant over mutual TLS
     Given an organization "acme" with the owner "alice"
     And an organization "globex" with the owner "gary"
     And a customer server that trusts only the client certificates of "acme"
+    And the customer server serves a manifest of "x-orders" that declares the permissions ""
     And the request body is:
       """
       { "data": { "type": "customer-services", "attributes": { "slug": "x-orders", "url": "{customerServerUrl}", "certificateAuthority": "{customerServerAuthority}" } } }
       """
     And "alice" sends POST "/api/platform/v1/organization/customer-services" to tenant "acme"
+    And I remember the response value "/data/id" as "orders"
     And the platform and its gateway connect over mutual TLS
 
   Scenario: A call reaches the customer service of the tenant with its client certificate
+    Given "alice" waits until the manifest of the customer service "{orders}" in "acme" is "valid"
     When "alice" sends GET "/api/x-orders/v1/orders?limit=5" to tenant "acme"
     Then the response status is 200
     And the response header "via" is "1.1 fundus-gateway"
@@ -42,7 +45,7 @@ Feature: The gateway reaches the customer services of a tenant over mutual TLS
     And the service "notes" holds a JWT for "gateway" of "acme"
     When the service calls GET "{customerServerUrl}/.well-known/fundus-manifest" through the way out for the customer service "x-orders"
     Then the response status is 200
-    And the customer server received "/.well-known/fundus-manifest" with the client certificate of "acme" and no credential
+    And the customer server was asked for its manifest with the client certificate of "acme" and no credential
     When the service calls GET "{customerServerUrl}/.well-known/fundus-manifest" through the way out
     Then the response status is 502
     And the response is the error "bad_gateway"
@@ -62,16 +65,25 @@ Feature: The gateway reaches the customer services of a tenant over mutual TLS
     And the customer server received 0 requests
 
   Scenario: A server that trusts only the authority of acme refuses the calls of globex
+    The platform reads the manifest with the client certificate of globex,
+    which the server refuses, so the service of globex stays off.
+
     Given the request body is:
       """
       { "data": { "type": "customer-services", "attributes": { "slug": "x-orders", "url": "{customerServerUrl}", "certificateAuthority": "{customerServerAuthority}" } } }
       """
     And "gary" sends POST "/api/platform/v1/organization/customer-services" to tenant "globex"
+    And I remember the response value "/data/id" as "globexOrders"
+    When "gary" waits until the manifest of the customer service "{globexOrders}" in "globex" is "unreachable"
+    Then the customer server received 0 requests
     When "gary" sends GET "/api/x-orders/v1/orders" to tenant "globex"
-    Then the response status is 502
-    And the response is the error "bad_gateway"
+    Then the response status is 404
+    And the response is the error "not_found"
 
   Scenario: A customer service in a network of the installation answers 502, and the gateway opens no connection
+    Each service has a valid manifest from its first address, which stays in
+    use when it moves to the address of the table.
+
     Given a customer server on every address of this machine, loopback included, that trusts "acme"
     When "alice" registers and calls each of these customer services of tenant "acme":
       | slug      | url                            |

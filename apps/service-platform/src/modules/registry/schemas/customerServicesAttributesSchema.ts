@@ -12,6 +12,24 @@ export const customerServicesAttributesSchema = z.object({
   certificateAuthority: z.string().min(1).max(65536).optional(),
   status: z.enum(["active", "disabled"]).optional(),
   /**
+   * What the platform's last reading of the manifest at `<url>/.well-known/fundus-manifest` gave: `pending` until the first, `valid`, `invalid` or `unreachable`. While it is `invalid` or `unreachable`, the last valid manifest stays in use; a service that never had a valid one stays off.
+   *
+   * Read-only: set by the server, ignored in requests.
+   */
+  manifestState: z.enum(["pending", "valid", "invalid", "unreachable"]).optional(),
+  /**
+   * Why the last reading was `invalid` or `unreachable`; `null` otherwise.
+   *
+   * Read-only: set by the server, ignored in requests.
+   */
+  manifestReason: z.string().nullable().optional(),
+  /**
+   * When a valid manifest was last fetched; `null` until one was.
+   *
+   * Read-only: set by the server, ignored in requests.
+   */
+  manifestFetchedAt: timestampSchema.nullable().optional(),
+  /**
    * Read-only: set by the server, ignored in requests.
    */
   createdAt: timestampSchema.optional(),
