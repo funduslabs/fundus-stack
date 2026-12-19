@@ -1,7 +1,7 @@
-/** What `signTenantClientCertificate` signs. */
-export interface ISignTenantClientCertificateArgs {
-  /** The tenant whose authority signs. */
-  readonly tenantId: string;
-  /** The PKCS #10 certificate request of the gateway, as PEM. */
-  readonly request: string;
-}
+import type { z } from "zod";
+import type { signTenantClientCertificateRequestSchema } from "../schemas/signTenantClientCertificateRequestSchema.ts";
+
+/** What `signTenantClientCertificate` signs (`signTenantClientCertificateRequestSchema`). */
+export interface ISignTenantClientCertificateArgs extends Readonly<
+  z.infer<typeof signTenantClientCertificateRequestSchema>
+> {}
