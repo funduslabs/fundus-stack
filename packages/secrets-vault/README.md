@@ -1,22 +1,27 @@
 # @fundusstack/secrets-vault
 
-The HashiCorp Vault provider of
-[`@fundusstack/secrets`](../secrets/README.md): resolves `vault://`
-references at runtime over Vault's HTTP API, so security teams keep secrets
-in their own Vault and nothing is copied into a deployable's configuration.
+Reads `vault://` references (`ISecretReference` of
+[`@fundusstack/secrets`](../secrets/README.md)) at runtime over Vault's HTTP
+API, with dynamic secrets and leases.
 
-| Export                      | Purpose                                                                                   |
-| --------------------------- | ----------------------------------------------------------------------------------------- |
-| `vaultConfigSchema`         | zod schema of one Vault in `fundus.config.yaml`; parses to a `VaultConfig`                |
-| `createVaultSecretProvider` | The `ISecretProvider` of `vault://` plus `readDynamicSecret`, `renewLease`, `revokeLease` |
-| `VaultSecretProvider`       | Its type                                                                                  |
-| `VaultConfig`               | Address, namespace, auth, tenants, mounts, `cacheTtl`, `timeout`                          |
-| `VaultAuthConfig`           | `token`, `approle` (`roleId`, `secretId`) or `kubernetes` (`role`, `jwtFile`)             |
-| `VaultMountConfig`          | `kind: kv \| dynamic`, optional `pathPrefix` with `{tenantId}`                            |
-| `DynamicSecret`             | Every field of a dynamic secret and its `VaultLease` (`id`, `renewable`, `expiresAt`)     |
-| `DynamicSecretPath`         | `{ mount, path }` of a dynamic secret, e.g. `database`, `creds/readonly`                  |
-| `RenewLeaseInput`           | `{ leaseId, increment? }`, increment in milliseconds                                      |
-| `RevokeLeaseInput`          | `{ leaseId }`                                                                             |
+**Deprecated.** Open-source services no longer read a customer's vault
+themselves: they resolve references through the secret provider contract
+(`createSecretProviderClient` of `@fundusstack/secrets`). This package is
+frozen and is removed once its last user has moved to that contract.
+
+| Export                      | Purpose                                                                               |
+| --------------------------- | ------------------------------------------------------------------------------------- |
+| `vaultConfigSchema`         | zod schema of one Vault in `fundus.config.yaml`; parses to a `VaultConfig`            |
+| `createVaultSecretProvider` | `resolve` of `vault://` plus `readDynamicSecret`, `renewLease`, `revokeLease`         |
+| `VaultSecretProvider`       | Its type                                                                              |
+| `VaultResolvedSecret`       | What `resolve` returns: `value`, `version`, `expiresAt`, `lease`                      |
+| `VaultConfig`               | Address, namespace, auth, tenants, mounts, `cacheTtl`, `timeout`                      |
+| `VaultAuthConfig`           | `token`, `approle` (`roleId`, `secretId`) or `kubernetes` (`role`, `jwtFile`)         |
+| `VaultMountConfig`          | `kind: kv \| dynamic`, optional `pathPrefix` with `{tenantId}`                        |
+| `DynamicSecret`             | Every field of a dynamic secret and its `VaultLease` (`id`, `renewable`, `expiresAt`) |
+| `DynamicSecretPath`         | `{ mount, path }` of a dynamic secret, e.g. `database`, `creds/readonly`              |
+| `RenewLeaseInput`           | `{ leaseId, increment? }`, increment in milliseconds                                  |
+| `RevokeLeaseInput`          | `{ leaseId }`                                                                         |
 
 ## Configuration
 
@@ -42,7 +47,7 @@ gateway:
 const schema = z.object({ vault: vaultConfigSchema });
 const config = loadFundusConfig({ schema, section: "gateway" });
 const vault = createVaultSecretProvider(config.vault);
-const resolver = createSecretResolver([vault]);
+const { value } = await vault.resolve(reference, { tenantId });
 ```
 
 - **Auth.** `token` uses the token as it is (renew it outside, or prefer

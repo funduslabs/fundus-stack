@@ -1,4 +1,5 @@
-import type { IAzureKeyVaultSecretReference, ISecretResolveContext } from "@fundusstack/secrets";
+import type { ISecretResolveContext } from "@fundusstack/secrets";
+import type { AzureKeyVaultSecretReference } from "./AzureKeyVaultSecretReference.ts";
 import type { AzureVaultConfig } from "./AzureVaultConfig.ts";
 
 /**
@@ -6,7 +7,7 @@ import type { AzureVaultConfig } from "./AzureVaultConfig.ts";
  */
 export interface ReadSecretInput {
   /** The reference. */
-  readonly reference: IAzureKeyVaultSecretReference;
+  readonly reference: AzureKeyVaultSecretReference;
   /** The configured vault the reference points to. */
   readonly vault: AzureVaultConfig;
   /** The caller's tenant and abort signal. */

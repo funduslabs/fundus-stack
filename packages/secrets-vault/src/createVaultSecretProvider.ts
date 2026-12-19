@@ -13,7 +13,7 @@ import { resolveVaultSecret } from "./resolveVaultSecret.ts";
 import { revokeVaultLease } from "./revokeVaultLease.ts";
 
 /**
- * The `SecretProvider` for `vault://` references against one Vault, over
+ * The provider for `vault://` references against one Vault, over
  * its HTTP API. KV v2 mounts give the current or a pinned version, kept in
  * memory for `cacheTtl`; dynamic mounts issue a new secret with a lease on
  * every call, which the caller renews and revokes. Tenants, mounts and
@@ -22,8 +22,7 @@ import { revokeVaultLease } from "./revokeVaultLease.ts";
  *
  * ```ts
  * const vault = createVaultSecretProvider(config.vault);
- * const resolver = createSecretResolver([vault]);
- * const { value } = await resolver.resolve("vault://secret/fundus/ten_a/github#token", { tenantId: "ten_a" });
+ * const { value } = await vault.resolve(parsedReference, { tenantId: "ten_a" });
  * ```
  *
  * @param config - The Vault address, auth, mounts, tenants, cache lifetime and lease limit.

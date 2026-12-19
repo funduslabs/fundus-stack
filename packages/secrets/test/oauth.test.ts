@@ -6,18 +6,18 @@ import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import {
   createKeyRing as createKeyRingResult,
   createOAuthConnectionClient as createOAuthConnectionClientResult,
-  createSecretResolver as createSecretResolverResult,
   type IOAuthClientCredentials,
   type IOAuthConnectionClientConfig,
   type IOAuthGrant,
   type IOAuthTarget,
   type IOAuthWayOut,
-  type ISecretProvider,
+  type ISecretResolver,
+  parseSecretReference,
 } from "@fundusstack/secrets";
 import type { StubOAuthCode } from "./interfaces/StubOAuthCode.ts";
 import type { StubOAuthOptions } from "./interfaces/StubOAuthOptions.ts";
 import type { StubOAuthRequest } from "./interfaces/StubOAuthRequest.ts";
-import { unwrapped, valueOf } from "./support/unwrapped.ts";
+import { unwrapped } from "./support/unwrapped.ts";
 
 /** `createKeyRing` of the package, giving its value and throwing its error. */
 const createKeyRing = unwrapped(createKeyRingResult);
@@ -1079,15 +1079,14 @@ describe("tokens", () => {
 
 describe("pre-registered clients", () => {
   /** A resolver that records what it resolves. */
-  function recordingResolver(resolved: string[]) {
-    const provider: ISecretProvider<"vault"> = {
-      scheme: "vault",
-      resolve: (reference, { tenantId }) => {
-        resolved.push(`${tenantId}:${reference.path}`);
-        return Promise.resolve({ value: "pre-registered-secret" });
+  function recordingResolver(resolved: string[]): ISecretResolver {
+    return {
+      resolve: (input, { tenantId }) => {
+        const reference = typeof input === "string" ? parseSecretReference(input) : input;
+        resolved.push(`${tenantId}:${reference?.path ?? ""}`);
+        return Promise.resolve(ok({ value: "pre-registered-secret" }));
       },
     };
-    return valueOf(createSecretResolverResult([provider]));
   }
 
   it("resolves the client secret reference for the tenant", async () => {

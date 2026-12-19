@@ -1,16 +1,21 @@
 # @fundusstack/secrets-azure-key-vault
 
-The Azure Key Vault provider of
-[`@fundusstack/secrets`](../secrets/README.md): resolves `azkv://`
-references at runtime over Key Vault's REST API, so organisations on Azure
-keep secrets in their own vault and nothing is copied into a deployable's
-configuration.
+Reads `azkv://` references at runtime over Key Vault's REST API.
+
+**Deprecated.** Open-source services no longer read a customer's vault
+themselves: they resolve references through the secret provider contract
+(`createSecretProviderClient` of [`@fundusstack/secrets`](../secrets/README.md)).
+This package is frozen and is removed once its last user has moved to that
+contract.
+
 Only secrets are read; Key Vault keys and certificates are out of scope.
 
 | Export                              | Purpose                                                                                 |
 | ----------------------------------- | --------------------------------------------------------------------------------------- |
 | `azureKeyVaultConfigSchema`         | zod schema of the provider in `fundus.config.yaml`; parses to an `AzureKeyVaultConfig`  |
-| `createAzureKeyVaultSecretProvider` | The `ISecretProvider` of `azkv://`                                                      |
+| `createAzureKeyVaultSecretProvider` | The provider of `azkv://` references                                                    |
+| `AzureKeyVaultSecretProvider`       | Its type: `resolve` of a parsed or textual reference to `value`, `version`, `expiresAt` |
+| `AzureKeyVaultSecretReference`      | A parsed `azkv://<vault>/<secret>[/<version>]`                                          |
 | `AzureKeyVaultConfig`               | Cloud, authority host, auth, vaults, `cacheTtl`, `timeout`                              |
 | `AzureKeyVaultAuthConfig`           | `workloadIdentity`, `managedIdentity`, `clientSecret` or `clientCertificate`            |
 | `AzureVaultConfig`                  | One allowed vault: `url`, `tenants`, optional `secretPrefix` with `{tenantId}--`        |
@@ -38,7 +43,7 @@ gateway:
 const schema = z.object({ azureKeyVault: azureKeyVaultConfigSchema });
 const config = loadFundusConfig({ schema, section: "gateway" });
 const azureKeyVault = createAzureKeyVaultSecretProvider(config.azureKeyVault);
-const resolver = createSecretResolver([vaultProvider, azureKeyVault]);
+const { value } = await azureKeyVault.resolve("azkv://example-kv/fundus-ten-a--github", { tenantId });
 ```
 
 ### Auth

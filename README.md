@@ -60,8 +60,8 @@ restricted access: to install them, be a member of the npm organisation
 | [`module-sdk`](./packages/module-sdk)                           | The contract between the host and the module of a product                                   |
 | [`ui`](./packages/ui)                                           | The design system: components, layouts, the sign-in screen (Storybook: `pnpm storybook`)    |
 | [`secrets`](./packages/secrets)                                 | Envelope encryption of stored secrets, secret references, log redaction                     |
-| [`secrets-vault`](./packages/secrets-vault)                     | HashiCorp Vault provider for `secrets`                                                      |
-| [`secrets-azure-key-vault`](./packages/secrets-azure-key-vault) | Azure Key Vault provider for `secrets`                                                      |
+| [`secrets-vault`](./packages/secrets-vault)                     | Deprecated: HashiCorp Vault provider, removed once its last user is gone                    |
+| [`secrets-azure-key-vault`](./packages/secrets-azure-key-vault) | Deprecated: Azure Key Vault provider, removed once its last user is gone                    |
 | [`approvals`](./packages/approvals)                             | Approval requests with four-eyes decisions                                                  |
 | [`mtls`](./packages/mtls)                                       | Mutual TLS: certificate authorities and certificates, servers and clients with rotation     |
 | [`static-server`](./packages/static-server)                     | Static files of a build over mutual TLS with renewed files: the images of hosts and modules |

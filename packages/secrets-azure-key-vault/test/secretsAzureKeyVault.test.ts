@@ -3,7 +3,6 @@ import { constants, createHash, verify, X509Certificate } from "node:crypto";
 import { mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { createSecretResolver } from "@fundusstack/secrets";
 import { http, HttpResponse } from "msw";
 import { setupServer } from "msw/node";
 import { afterAll, afterEach, beforeAll, describe, expect, it, onTestFinished, vi } from "vitest";
@@ -258,14 +257,10 @@ describe("createAzureKeyVaultSecretProvider against a fake Entra ID and Key Vaul
     const azure = fakeAzure(
       entraAnd(() => secretAnswer("fundus-ten-a--github", "gh-value", VERSION_1, { exp: 4_000_000_000 })),
     );
-    const resolver = createSecretResolver([createAzureKeyVaultSecretProvider(configFor(azure.address))]);
-    if (!resolver.isOk) throw new Error(resolver.error.detail);
+    const provider = createAzureKeyVaultSecretProvider(configFor(azure.address));
     await expect(
-      resolver.value.resolve("azkv://example-kv/fundus-ten-a--github", { tenantId: "ten_a" }),
-    ).resolves.toEqual({
-      isOk: true,
-      value: { value: "gh-value", version: VERSION_1, expiresAt: new Date(4_000_000_000_000) },
-    });
+      provider.resolve("azkv://example-kv/fundus-ten-a--github", { tenantId: "ten_a" }),
+    ).resolves.toEqual({ value: "gh-value", version: VERSION_1, expiresAt: new Date(4_000_000_000_000) });
     const [login, read] = azure.received;
     expect(login).toMatchObject({
       method: "POST",

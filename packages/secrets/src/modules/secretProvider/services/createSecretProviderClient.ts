@@ -55,9 +55,8 @@ export function createSecretProviderClient(
 function referenceTextOf(
   input: ISecretReference | string,
 ): IResult<string, IError<"invalid_secret_reference">> {
-  const text =
-    typeof input === "string" ? input : input.scheme === "vault" ? formatSecretReference(input) : "";
-  if (parseSecretReference(text)?.scheme !== "vault") {
+  const text = typeof input === "string" ? input : formatSecretReference(input);
+  if (parseSecretReference(text) === undefined) {
     return err({ code: "invalid_secret_reference", detail: "The secret reference is malformed." });
   }
   return ok(text);

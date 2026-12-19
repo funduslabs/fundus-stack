@@ -186,7 +186,7 @@ describe("startFakeSecretProvider", () => {
       });
       provider.removeSecret({ tenantId: "ten_a", reference: "vault://kv/jira#token" });
       expect((await resolve(provider.address, "ten_a", "vault://kv/jira#token")).status).toBe(404);
-      expect((await resolve(provider.address, "ten_a", "azkv://kv/jira")).status).toBe(400);
+      expect((await resolve(provider.address, "ten_a", "other://kv/jira")).status).toBe(400);
       expect(provider.resolutions).toHaveLength(4);
     } finally {
       await provider.stop();

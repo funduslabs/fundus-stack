@@ -3,7 +3,6 @@ import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import {
   createKeyRing as createKeyRingResult,
-  createSecretResolver as createSecretResolverResult,
   decryptSecret as decryptSecretResult,
   encryptSecret as encryptSecretResult,
   formatSecretReference,
@@ -13,17 +12,12 @@ import {
   parseSecretReference,
   reEncryptSecret as reEncryptSecretResult,
   redactSecrets,
-  type ISecretProvider,
-  type ISecretReference,
   secretReferenceSchema,
 } from "@fundusstack/secrets";
 import { unwrapped } from "./support/unwrapped.ts";
 
 /** `createKeyRing` of the package, giving its value and throwing its error. */
 const createKeyRing = unwrapped(createKeyRingResult);
-
-/** `createSecretResolver` of the package, giving its value and throwing its error. */
-const createSecretResolver = unwrapped(createSecretResolverResult);
 
 /** `decryptSecret` of the package, giving its value and throwing its error. */
 const decryptSecret = unwrapped(decryptSecretResult);
@@ -206,7 +200,7 @@ describe("rotation", () => {
 });
 
 describe("secret references", () => {
-  it("parses Vault references", () => {
+  it("parses references", () => {
     expect(parseSecretReference("vault://secret/mcp/github#token")).toEqual({
       scheme: "vault",
       mount: "secret",
@@ -226,20 +220,6 @@ describe("secret references", () => {
     });
   });
 
-  it("parses Azure Key Vault references with and without a version", () => {
-    expect(parseSecretReference("azkv://fundus-kv/github-token")).toEqual({
-      scheme: "azkv",
-      vault: "fundus-kv",
-      secret: "github-token",
-    });
-    expect(parseSecretReference("azkv://fundus-kv/github-token/0123456789ABCDEF0123456789abcdef")).toEqual({
-      scheme: "azkv",
-      vault: "fundus-kv",
-      secret: "github-token",
-      version: "0123456789abcdef0123456789abcdef",
-    });
-  });
-
   it("rejects anything else", () => {
     for (const text of [
       "",
@@ -254,11 +234,7 @@ describe("secret references", () => {
       "vault://secret/mcp/github?version=0#token",
       "vault://secret/mcp/github?version=01#token",
       "vault://secret/mcp/github#token?version=1",
-      "azkv://kv/secret",
-      "azkv://fundus--kv/secret",
-      "azkv://fundus-kv/github_token",
-      "azkv://fundus-kv/github-token/v1",
-      "azkv://fundus-kv/github-token/0123456789abcdef0123456789abcdef/x",
+      "other://fundus-kv/github-token",
       "${env:TOKEN}",
     ]) {
       expect(parseSecretReference(text)).toBeUndefined();
@@ -266,12 +242,7 @@ describe("secret references", () => {
   });
 
   it("formats references back to the same text", () => {
-    for (const text of [
-      "vault://secret/mcp/github#token",
-      "vault://secret/mcp/github?version=12#token",
-      "azkv://fundus-kv/github-token",
-      "azkv://fundus-kv/github-token/0123456789abcdef0123456789abcdef",
-    ]) {
+    for (const text of ["vault://secret/mcp/github#token", "vault://secret/mcp/github?version=12#token"]) {
       const reference = parseSecretReference(text);
       expect(reference && formatSecretReference(reference)).toBe(text);
     }
@@ -280,66 +251,6 @@ describe("secret references", () => {
   it("validates references in schemas", () => {
     expect(secretReferenceSchema.parse("vault://kv/app#key")).toMatchObject({ scheme: "vault" });
     expect(secretReferenceSchema.safeParse("plain-secret").error?.issues[0]?.message).toMatch(/vault:\/\//);
-  });
-});
-
-describe("createSecretResolver", () => {
-  const vault: ISecretProvider<"vault"> = {
-    scheme: "vault",
-    resolve: (reference, context) =>
-      Promise.resolve({ value: `${context.tenantId}:${reference.path}:${reference.field}`, version: "3" }),
-  };
-
-  it("resolves text and parsed references with the provider of their scheme", async () => {
-    const resolver = createSecretResolver([vault]);
-    await expect(resolver.resolve("vault://kv/app#key", { tenantId: "ten_a" })).resolves.toEqual({
-      value: "ten_a:app:key",
-      version: "3",
-    });
-    const reference = parseSecretReference("vault://kv/other#key");
-    if (reference === undefined) throw new Error("unreachable");
-    await expect(resolver.resolve(reference, { tenantId: "ten_b" })).resolves.toMatchObject({
-      value: "ten_b:other:key",
-    });
-  });
-
-  it("refuses malformed references and schemes without a provider", async () => {
-    const resolver = createSecretResolver([vault]);
-    await expect(resolver.resolve("nope", { tenantId: "ten_a" })).rejects.toMatchObject({
-      code: "invalid_secret_reference",
-    });
-    await expect(resolver.resolve("azkv://fundus-kv/token", { tenantId: "ten_a" })).rejects.toMatchObject({
-      code: "secret_provider_missing",
-    });
-  });
-
-  it("applies the grammar to parsed references too, before a provider sees them", async () => {
-    let calls = 0;
-    const counting: ISecretProvider<"vault"> = {
-      scheme: "vault",
-      resolve: () => {
-        calls += 1;
-        return Promise.resolve({ value: "v" });
-      },
-    };
-    const resolver = createSecretResolver([counting]);
-    for (const reference of [
-      { scheme: "vault", mount: "kv", path: "", field: "key" },
-      { scheme: "vault", mount: "kv", path: "../other", field: "key" },
-      { scheme: "vault", mount: "kv", path: "app", field: "key?x=1" },
-      { scheme: "vault", mount: "kv", path: "app", field: "key", version: 0 },
-      { scheme: "vault", mount: "kv", path: "app", field: "key", version: 1.5 },
-      { scheme: "other", mount: "kv" },
-    ]) {
-      await expect(
-        resolver.resolve(reference as unknown as ISecretReference, { tenantId: "ten_a" }),
-      ).rejects.toMatchObject({ code: "invalid_secret_reference" });
-    }
-    expect(calls).toBe(0);
-  });
-
-  it("refuses two providers for one scheme", () => {
-    expect(() => createSecretResolver([vault, vault])).toThrow(/Two secret providers/);
   });
 });
 

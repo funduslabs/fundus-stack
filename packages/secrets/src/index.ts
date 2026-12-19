@@ -1,5 +1,4 @@
 export { createKeyRing } from "./services/createKeyRing.ts";
-export { createSecretResolver } from "./services/createSecretResolver.ts";
 export { decryptSecret } from "./services/decryptSecret.ts";
 export { encryptSecret } from "./services/encryptSecret.ts";
 export { formatSecretReference } from "./services/formatSecretReference.ts";
@@ -21,9 +20,7 @@ export type { ITransitKeyManagementConfig } from "./modules/keyManagement/interf
 export type { IUnwrapDataKeyArgs } from "./modules/keyManagement/interfaces/IUnwrapDataKeyArgs.ts";
 export type { IWrapDataKeyArgs } from "./modules/keyManagement/interfaces/IWrapDataKeyArgs.ts";
 export { keyManagementSchema } from "./modules/keyManagement/schemas/keyManagementSchema.ts";
-export type { IAnySecretProvider } from "./interfaces/IAnySecretProvider.ts";
 export type { IAssociatedData } from "./interfaces/IAssociatedData.ts";
-export type { IAzureKeyVaultSecretReference } from "./interfaces/IAzureKeyVaultSecretReference.ts";
 export type { IDecryptSecret } from "./interfaces/IDecryptSecret.ts";
 export type { IEncryptSecretArgs } from "./interfaces/IEncryptSecretArgs.ts";
 export type { IKeyRing } from "./interfaces/IKeyRing.ts";
@@ -31,10 +28,7 @@ export type { IKeyRingConfig } from "./interfaces/IKeyRingConfig.ts";
 export type { INeedsReEncryptionArgs } from "./interfaces/INeedsReEncryptionArgs.ts";
 export type { IRedactSecretsArgs } from "./interfaces/IRedactSecretsArgs.ts";
 export type { IResolvedSecret } from "./interfaces/IResolvedSecret.ts";
-export type { ISecretProvider } from "./interfaces/ISecretProvider.ts";
 export type { ISecretReference } from "./interfaces/ISecretReference.ts";
-export type { ISecretScheme } from "./interfaces/ISecretScheme.ts";
-export type { IVaultSecretReference } from "./interfaces/IVaultSecretReference.ts";
 export type { ISecretResolveContext } from "./interfaces/ISecretResolveContext.ts";
 export type { ISecretResolver } from "./interfaces/ISecretResolver.ts";
 export { keyRingSchema } from "./schemas/keyRingSchema.ts";
