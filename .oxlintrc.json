@@ -145,33 +145,18 @@
       }
     },
     {
-      "files": ["packages/mtls/src/**"],
-      "rules": {
-        "typescript/consistent-type-assertions": [
-          "error",
-          {
-            "assertionStyle": "never"
-          }
-        ]
-      }
-    },
-    {
       "files": [
         "apps/service-gateway/src/**",
         "apps/service-platform/src/**",
         "packages/approvals/src/**",
         "packages/authz/src/**",
-        "packages/config/src/**",
-        "packages/core/src/**",
         "packages/events-server/src/**",
         "packages/module-sdk/src/**",
-        "packages/mtls/src/**",
         "packages/platform-sdk/src/**",
         "packages/secrets-azure-key-vault/src/**",
         "packages/secrets-vault/src/**",
         "packages/server/src/**",
-        "tooling/build/src/**",
-        "tooling/storybook/src/**"
+        "tooling/build/src/**"
       ],
       "rules": {
         "max-params": [
@@ -187,14 +172,10 @@
         "apps/service-gateway/src/**",
         "packages/api-client/src/**",
         "packages/approvals/src/**",
-        "packages/config/src/**",
-        "packages/core/src/**",
-        "packages/mtls/src/**",
         "packages/platform-sdk/src/**",
         "packages/secrets-azure-key-vault/src/**",
         "packages/secrets-vault/src/**",
-        "packages/server/src/**",
-        "tooling/storybook/src/**"
+        "packages/server/src/**"
       ],
       "rules": {
         "max-depth": [
@@ -206,13 +187,7 @@
       }
     },
     {
-      "files": [
-        "packages/api-client/src/**",
-        "packages/config/src/**",
-        "packages/core/src/**",
-        "packages/mtls/src/**",
-        "tooling/storybook/src/**"
-      ],
+      "files": ["packages/api-client/src/**"],
       "rules": {
         "max-lines-per-function": [
           "error",
@@ -223,12 +198,7 @@
       }
     },
     {
-      "files": [
-        "packages/config/src/**",
-        "packages/core/src/**",
-        "packages/secrets-vault/src/**",
-        "tooling/storybook/src/**"
-      ],
+      "files": ["packages/secrets-vault/src/**"],
       "rules": {
         "complexity": [
           "error",
@@ -243,17 +213,60 @@
         "packages/api-client/src/**",
         "packages/approvals/src/**",
         "packages/authz/src/**",
-        "packages/config/src/**",
-        "packages/core/src/**",
         "packages/events-server/src/**",
-        "packages/mtls/src/**",
         "packages/platform-sdk/src/**",
         "packages/pseudonymization/src/**",
         "packages/secrets-azure-key-vault/src/**",
-        "packages/secrets-vault/src/**",
+        "packages/secrets-vault/src/**"
+      ],
+      "rules": {
+        "no-param-reassign": [
+          "error",
+          {
+            "props": true
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "packages/config/src/**",
+        "packages/core/src/**",
+        "packages/mtls/src/**",
+        "packages/static-server/src/**",
         "tooling/storybook/src/**"
       ],
       "rules": {
+        "typescript/consistent-type-assertions": [
+          "error",
+          {
+            "assertionStyle": "never"
+          }
+        ],
+        "max-params": [
+          "error",
+          {
+            "max": 3
+          }
+        ],
+        "max-depth": [
+          "error",
+          {
+            "max": 2
+          }
+        ],
+        "max-lines-per-function": [
+          "error",
+          {
+            "max": 40
+          }
+        ],
+        "complexity": [
+          "error",
+          {
+            "max": 10
+          }
+        ],
         "no-param-reassign": [
           "error",
           {
