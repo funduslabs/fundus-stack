@@ -149,7 +149,6 @@
         "apps/service-gateway/src/**",
         "apps/service-platform/src/**",
         "packages/api-client/src/**",
-        "packages/events-server/src/**",
         "packages/module-sdk/src/**",
         "packages/platform-sdk/src/**",
         "packages/secrets-azure-key-vault/src/**",
@@ -209,7 +208,6 @@
     {
       "files": [
         "packages/api-client/src/**",
-        "packages/events-server/src/**",
         "packages/platform-sdk/src/**",
         "packages/pseudonymization/src/**",
         "packages/secrets-azure-key-vault/src/**",
@@ -230,6 +228,7 @@
         "packages/authz/src/**",
         "packages/config/src/**",
         "packages/core/src/**",
+        "packages/events-server/src/**",
         "packages/mtls/src/**",
         "packages/static-server/src/**",
         "tooling/storybook/src/**"
