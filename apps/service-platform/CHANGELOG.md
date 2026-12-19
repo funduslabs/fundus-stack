@@ -1,5 +1,12 @@
 # @fundusstack/service-platform
 
+## 0.52.2
+
+### Patch Changes
+
+- Updated dependencies [e1dd700]
+  - @fundusstack/secrets@0.11.0
+
 ## 0.52.1
 
 ### Patch Changes
