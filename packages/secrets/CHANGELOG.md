@@ -1,5 +1,11 @@
 # @fundusstack/secrets
 
+## 0.10.2
+
+### Patch Changes
+
+- d34aff8: Split the long and complex functions of the OAuth client, the secret provider client, transit key management and the secret helpers, and replace the type assertions with zod schemas, type guards and `Reflect.get`. No change to behaviour or the public API.
+
 ## 0.10.1
 
 ### Patch Changes
