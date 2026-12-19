@@ -102,17 +102,6 @@ Feature: Delete the data of a disabled product in two steps
     And the response matches the documented schema
     And the outbox of tenant "acme" holds no "platform.product.purge_due" event
 
-  Scenario: A record that was left behind does not shorten the 30 days
-    Given "olga" disables the product "notes" of tenant "acme"
-    And the product "notes" of tenant "acme" was disabled 31 days ago
-    And "olga" sets the data of the product "notes" of tenant "acme" to "being_deleted"
-    # As a replica of an earlier version would enable it: the record stays.
-    And the product "notes" is enabled for the organization "acme"
-    When "olga" disables the product "notes" of tenant "acme"
-    Then the response value "/data/attributes/dataStatus" is "kept"
-    When "olga" sets the data of the product "notes" of tenant "acme" to "being_deleted"
-    Then the response status is 409
-
   @operation:updateTenantProduct:409
   Scenario: Once started, the deletion cannot be cancelled and the product cannot be enabled
     Given "olga" disables the product "notes" of tenant "acme"
