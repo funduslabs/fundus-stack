@@ -1,6 +1,7 @@
 import { expect, openStory, test } from "@fundusstack/module-sdk/playwright";
 import type { Page, Request } from "playwright/test";
 import { expectSettledAccessible } from "./support/expectSettledAccessible.ts";
+import { toasts } from "./support/toasts.ts";
 
 const ORGANIZATION = "/api/platform/v1/organization";
 const CLAUDE_DESKTOP = "01900000-0011-7636-8c61-756465000000";
@@ -217,7 +218,7 @@ test.describe("applications", () => {
       change: { id: CLAUDE_DESKTOP, attributes: { lastUsedAt: "2026-12-02T08:00:00Z" } },
     });
     await dialog.getByRole("button", { name: "Block" }).click();
-    await expect(page.getByText("Claude Desktop is blocked.")).toBeVisible();
+    await expect(toasts(page).getByText("Claude Desktop is blocked.")).toBeVisible();
     await expect(row(page, "Claude Desktop").getByText("Blocked", { exact: true })).toBeVisible();
 
     await page.getByRole("button", { name: "Unblock Claude Desktop" }).click();
