@@ -1,5 +1,12 @@
 # @fundusstack/manifest
 
+## 0.10.2
+
+### Patch Changes
+
+- Updated dependencies [1d11e96]
+  - @fundusstack/core@0.11.0
+
 ## 0.10.1
 
 ### Patch Changes

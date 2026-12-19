@@ -1,5 +1,11 @@
 # @fundusstack/core
 
+## 0.11.0
+
+### Minor Changes
+
+- 1d11e96: Add the error codes `identity_provider_required` and `break_glass_user_required` (both `409`): a change that would leave a tenant that enforces single sign-on without an active identity provider or an active break-glass user.
+
 ## 0.10.4
 
 ### Patch Changes
