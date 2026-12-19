@@ -1,12 +1,10 @@
 import { attempt, err, type IResult, ok } from "@fundusstack/core";
 import { readBearerToken, type IRequestError } from "@fundusstack/server";
-import { z } from "zod";
+import type { IWayOutCaller } from "../interfaces/IWayOutCaller.ts";
+import { wayOutCallerSchema } from "../schemas/wayOutCallerSchema.ts";
 import { wayOutError } from "../errors/wayOutError.ts";
 import { useGatewayConfig } from "../../../clients/useGatewayConfig.ts";
 import { useInternalTransport } from "../../../clients/useInternalTransport.ts";
-
-/** What `service-platform` says about the JWT of a call. */
-const callerSchema = z.object({ tenantId: z.uuid() });
 
 /**
  * Who calls the way out: only a service of the installation, with a JWT for
@@ -20,7 +18,7 @@ const callerSchema = z.object({ tenantId: z.uuid() });
  */
 export async function authenticateWayOutCall(input: {
   readonly request: Request;
-}): Promise<IResult<{ readonly tenantId: string }, IRequestError>> {
+}): Promise<IResult<IWayOutCaller, IRequestError>> {
   const refused = wayOutError({ code: "unauthenticated", detail: "A JWT of a service is required." });
   const token = readBearerToken(input.request, "proxy-authorization");
   if (token === undefined) return err(refused);
@@ -36,7 +34,7 @@ export async function authenticateWayOutCall(input: {
       redirect: "manual",
     });
     const body: unknown = answer.status === 200 ? await answer.json() : await answer.body?.cancel();
-    return { status: answer.status, caller: callerSchema.safeParse(body) };
+    return { status: answer.status, caller: wayOutCallerSchema.safeParse(body) };
   });
   if (asked.isOk && asked.value.status === 401) return err(refused);
   if (asked.isOk && asked.value.caller.success) return ok(asked.value.caller.data);

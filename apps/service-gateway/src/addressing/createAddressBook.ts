@@ -1,6 +1,6 @@
 import { FundusError } from "@fundusstack/core";
 import type { IRequestFields } from "@fundusstack/server";
-import { z } from "zod";
+import { addressSchema } from "./schemas/addressSchema.ts";
 import type { IGatewayConfig } from "../config/interfaces/IGatewayConfig.ts";
 import { forwardRequest } from "../forwarding/forwardRequest.ts";
 import type { IInternalTransport } from "../transport/interfaces/IInternalTransport.ts";
@@ -10,12 +10,6 @@ import type { IAddressBookEntry } from "./interfaces/IAddressBookEntry.ts";
 
 /** How many hosts the cache holds at most; it starts over when it is full, so made-up hosts cannot fill memory. */
 const MAX_ENTRIES = 10_000;
-
-/** The answer of the platform's lookup `address`. */
-const addressSchema = z.discriminatedUnion("address", [
-  z.object({ address: z.literal("operator") }),
-  z.object({ address: z.literal("tenant"), tenantId: z.string().min(1), isSuspended: z.boolean() }),
-]);
 
 /**
  * The addresses of the installation (note "Tenancy", Addressing): the
