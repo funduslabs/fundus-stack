@@ -11,13 +11,12 @@ import type { ICreateInvitationArgs } from "../interfaces/ICreateInvitationArgs.
 import type { IInvitation } from "../../../interfaces/IInvitation.ts";
 import type { IInvitedUser } from "../../../interfaces/IInvitedUser.ts";
 import { findOpenInvitationByEmail } from "../repositories/findOpenInvitationByEmail.ts";
-import { findTeamIds } from "../repositories/findTeamIds.ts";
 import { findUserByEmail } from "../../../repositories/findUserByEmail.ts";
 import { alreadyMemberError } from "./alreadyMemberError.ts";
 import { inviteUser } from "./inviteUser.ts";
 import { mailInvitation } from "./mailInvitation.ts";
 import { requirePermissionHeld } from "./requirePermissionHeld.ts";
-import { unknownTeamError } from "./unknownTeamError.ts";
+import { assertTeamsExist } from "./assertTeamsExist.ts";
 
 /**
  * Invites an address to the organization with the roles it is given and
@@ -63,22 +62,12 @@ async function storeInvitation(
   const { attributes, relationships } = input.document.data;
   const email = attributes.email.toLowerCase();
   const teams = (relationships?.teams?.data ?? []).map((team) => team.id);
-  if ((await findUserByEmail(transaction, { email })) !== undefined) return err(alreadyMemberError());
-  if ((await findOpenInvitationByEmail(transaction, { email })) !== undefined) {
-    return err({
-      code: "already_invited",
-      detail: "The address has a pending invitation; resend it instead.",
-      source: { pointer: "/data/attributes/email" },
-    });
-  }
-  const roles = await input.access.checkInvitationRoles(context, {
-    transaction,
-    entries: relationships?.roles?.data ?? [],
-  });
+  const free = await assertAddressFree(transaction, email);
+  if (!free.isOk) return free;
+  const roles = await checkRoles(context, transaction, input);
   if (!roles.isOk) return roles;
-  const existing = new Set(await findTeamIds(transaction, { teamIds: teams }));
-  const unknown = teams.findIndex((id) => !existing.has(id));
-  if (unknown !== -1) return err(unknownTeamError(unknown));
+  const known = await assertTeamsExist(transaction, teams);
+  if (!known.isOk) return known;
   const invitedBy = context.principal?.id ?? null;
   const invited = await inviteUser({ transaction, email, roles: roles.value, teams, invitedBy });
   if (!invited.isOk) return invited;
@@ -88,4 +77,39 @@ async function storeInvitation(
     data: { invitationId: invited.value.invitation.id },
   });
   return invited;
+}
+
+/** Refuses an address of a user (`409` `already_member`) or of a pending invitation (`409` `already_invited`). */
+async function assertAddressFree(
+  transaction: ITenantTransaction,
+  email: string,
+): Promise<IResult<void, IRequestError>> {
+  if ((await findUserByEmail(transaction, { email })) !== undefined) return err(alreadyMemberError());
+  if ((await findOpenInvitationByEmail(transaction, { email })) !== undefined) {
+    return err({
+      code: "already_invited",
+      detail: "The address has a pending invitation; resend it instead.",
+      source: { pointer: "/data/attributes/email" },
+    });
+  }
+  return ok(undefined);
+}
+
+/**
+ * Checks the roles of `relationships.roles` the invitation gives.
+ *
+ * @param context - The context of the request.
+ * @param transaction - The open transaction of the tenant.
+ * @param input - The validated document and the writes of access.
+ * @returns The roles, or why they cannot be given.
+ */
+function checkRoles(
+  context: IRequestContext,
+  transaction: ITenantTransaction,
+  input: ICreateInvitationArgs,
+): Promise<IResult<readonly string[], IRequestError>> {
+  return input.access.checkInvitationRoles(context, {
+    transaction,
+    entries: input.document.data.relationships?.roles?.data ?? [],
+  });
 }

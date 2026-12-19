@@ -10,6 +10,7 @@ import { principalActorOf } from "../../../services/principalActorOf.ts";
 import { toRoleResource } from "../../../services/toRoleResource.ts";
 import { ownerRoleIdOf } from "../../../services/ownerRoleIdOf.ts";
 import type { IRemoveRoleArgs } from "../interfaces/IRemoveRoleArgs.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
 import { deleteRoleRow } from "../repositories/deleteRoleRow.ts";
 import { deleteTargetAssignmentRows } from "../repositories/deleteTargetAssignmentRows.ts";
 import { assertConferredHeld } from "./assertConferredHeld.ts";
@@ -53,7 +54,24 @@ export async function removeRole(
     await dropAssignment(context, { transaction, assignment, ownerRoleId: ownerRoleId.value, actor });
   }
   await deleteRoleRow(transaction, { roleId: role.id });
-  const resource = { type: "role", id: role.id };
+  await enqueueRoleRelationshipDeletes(transaction, role.id);
+  await reserveQueuedRelationships(transaction);
+  await emitEvent(transaction, { type: "platform.role.deleted", actor, data: { roleId: role.id } });
+  return ok(undefined);
+}
+
+/**
+ * Queues the deletion of a role's relationships: its link to the tenant,
+ * its own relationships and those of the customer permissions it holds.
+ *
+ * @param transaction - The open transaction of the tenant.
+ * @param roleId - The role.
+ */
+async function enqueueRoleRelationshipDeletes(
+  transaction: ITenantTransaction,
+  roleId: string,
+): Promise<void> {
+  const resource = { type: "role", id: roleId };
   await enqueueRelationshipWrite(transaction, {
     updates: [
       {
@@ -66,11 +84,8 @@ export async function removeRole(
       },
     ],
   });
-  await enqueueRelationshipDelete(transaction, { filter: { resourceType: "role", resourceId: role.id } });
+  await enqueueRelationshipDelete(transaction, { filter: { resourceType: "role", resourceId: roleId } });
   await enqueueRelationshipDelete(transaction, {
     filter: { resourceType: "customer_permission", relation: "role", subject: resource },
   });
-  await reserveQueuedRelationships(transaction);
-  await emitEvent(transaction, { type: "platform.role.deleted", actor, data: { roleId: role.id } });
-  return ok(undefined);
 }

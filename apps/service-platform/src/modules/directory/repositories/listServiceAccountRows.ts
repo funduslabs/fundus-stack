@@ -1,11 +1,13 @@
-import { and, asc, desc, eq, gt, ilike, inArray, isNull, lte, or, sql, type SQL } from "drizzle-orm";
-import { keysetCondition } from "../../../repositories/keysetCondition.ts";
+import { and, eq, gt, ilike, inArray, isNull, lte, or, sql, type SQL } from "drizzle-orm";
+import { sortConditionsOf } from "../../../repositories/sortConditionsOf.ts";
 import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
 import type { IServiceAccount } from "../../../interfaces/IServiceAccount.ts";
 import type { IServiceAccountListQuery } from "../interfaces/IServiceAccountListQuery.ts";
-import type { IServiceAccountSortField } from "../interfaces/IServiceAccountSortField.ts";
 import { directoryServiceAccount } from "../../../tables/directoryServiceAccount.ts";
 import { serviceAccountSortColumns } from "./serviceAccountSortColumns.ts";
+
+/** Sort fields whose cursor values are timestamps. */
+const TIMESTAMP_FIELDS: readonly string[] = ["createdAt"] as const;
 
 /**
  * Reads the visible service accounts of the transaction's tenant that
@@ -17,22 +19,7 @@ export async function listServiceAccountRows(
   input: IServiceAccountListQuery,
 ): Promise<IServiceAccount[]> {
   if (input.visibleIds.length === 0) return [];
-  const columns = input.sort.map(
-    (field) => serviceAccountSortColumns()[field.field as IServiceAccountSortField],
-  );
-  const after =
-    input.cursor === undefined
-      ? undefined
-      : keysetCondition(
-          input.sort.map((field, index) => ({
-            column: columns[index] as SQL,
-            direction: field.direction,
-            value:
-              field.field === "createdAt"
-                ? sql`${input.cursor?.[index]}::timestamptz`
-                : input.cursor?.[index],
-          })),
-        );
+  const { after, orderBy } = sortConditionsOf(input, serviceAccountSortColumns(), TIMESTAMP_FIELDS);
   return transaction.database
     .select()
     .from(directoryServiceAccount)
@@ -46,11 +33,7 @@ export async function listServiceAccountRows(
         after,
       ),
     )
-    .orderBy(
-      ...input.sort.map((field, index) =>
-        (field.direction === "ascending" ? asc : desc)(columns[index] as SQL),
-      ),
-    )
+    .orderBy(...orderBy)
     .limit(input.limit);
 }
 

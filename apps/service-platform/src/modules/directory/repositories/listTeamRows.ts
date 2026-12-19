@@ -1,11 +1,13 @@
-import { and, asc, desc, eq, ilike, inArray, isNull, or, sql, type SQL } from "drizzle-orm";
-import { keysetCondition } from "../../../repositories/keysetCondition.ts";
+import { and, eq, ilike, inArray, isNull, or, type SQL } from "drizzle-orm";
+import { sortConditionsOf } from "../../../repositories/sortConditionsOf.ts";
 import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
 import type { ITeam } from "../interfaces/ITeam.ts";
 import type { ITeamListQuery } from "../interfaces/ITeamListQuery.ts";
-import type { ITeamSortField } from "../interfaces/ITeamSortField.ts";
 import { directoryTeam } from "../tables/directoryTeam.ts";
 import { teamSortColumns } from "./teamSortColumns.ts";
+
+/** Sort fields whose cursor values are timestamps. */
+const TIMESTAMP_FIELDS: readonly string[] = ["createdAt"] as const;
 
 /**
  * Reads the visible teams of the transaction's tenant that match the
@@ -13,20 +15,7 @@ import { teamSortColumns } from "./teamSortColumns.ts";
  */
 export async function listTeamRows(transaction: ITenantTransaction, input: ITeamListQuery): Promise<ITeam[]> {
   if (input.visibleIds.length === 0) return [];
-  const columns = input.sort.map((field) => teamSortColumns()[field.field as ITeamSortField]);
-  const after =
-    input.cursor === undefined
-      ? undefined
-      : keysetCondition(
-          input.sort.map((field, index) => ({
-            column: columns[index] as SQL,
-            direction: field.direction,
-            value:
-              field.field === "createdAt"
-                ? sql`${input.cursor?.[index]}::timestamptz`
-                : input.cursor?.[index],
-          })),
-        );
+  const { after, orderBy } = sortConditionsOf(input, teamSortColumns(), TIMESTAMP_FIELDS);
   return transaction.database
     .select()
     .from(directoryTeam)
@@ -38,11 +27,7 @@ export async function listTeamRows(transaction: ITenantTransaction, input: ITeam
         after,
       ),
     )
-    .orderBy(
-      ...input.sort.map((field, index) =>
-        (field.direction === "ascending" ? asc : desc)(columns[index] as SQL),
-      ),
-    )
+    .orderBy(...orderBy)
     .limit(input.limit);
 }
 

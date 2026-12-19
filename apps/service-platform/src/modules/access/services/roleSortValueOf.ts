@@ -5,10 +5,10 @@ import type { IRoleSortField } from "../interfaces/IRoleSortField.ts";
  * The cursor value of a role for a sort field.
  */
 export function roleSortValueOf(role: IRoleRow, field: string): string {
-  const values: Readonly<Record<IRoleSortField, string>> = {
+  const values: Readonly<Record<string, string>> = {
     name: role.name,
     createdAt: role.createdAt.toISOString(),
     id: role.id,
-  };
-  return values[field as IRoleSortField];
+  } satisfies Record<IRoleSortField, string>;
+  return values[field] ?? role.id;
 }

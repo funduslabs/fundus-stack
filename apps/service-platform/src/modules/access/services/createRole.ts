@@ -38,15 +38,9 @@ export async function createRole(
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
   const tenantId = tenant.value.id;
-  const permitted = await assertTenantPermission(context, { permission: "platform.manage_access" });
-  if (!permitted.isOk) return permitted;
-  const { attributes, relationships } = input.document.data;
-  const permissionIds = await catalogPermissionIdsOf(context, {
-    entries: relationships?.permissions?.data ?? [],
-  });
+  const permissionIds = await heldPermissionIdsOf(context, input);
   if (!permissionIds.isOk) return permissionIds;
-  const held = await assertConferredHeld(context, { permissionIds: permissionIds.value, isOwner: false });
-  if (!held.isOk) return held;
+  const { attributes } = input.document.data;
   const role = await runTenantTransaction(context, {
     tenantId,
     work: async (transaction): Promise<IResult<IRole, IRequestError>> => {
@@ -74,4 +68,26 @@ export async function createRole(
   if (!role.isOk) return role;
   await applyQueuedRelationships(context, { tenantId });
   return role;
+}
+
+/**
+ * Checks `platform.manage_access`, and that the permissions of the new
+ * role exist and the caller holds them.
+ *
+ * @param context - The request.
+ * @param input - The request document.
+ * @returns The ids of the role's permissions, or the refusal.
+ */
+async function heldPermissionIdsOf(
+  context: IRequestContext,
+  input: ICreateRoleArgs,
+): Promise<IResult<readonly string[], IRequestError>> {
+  const permitted = await assertTenantPermission(context, { permission: "platform.manage_access" });
+  if (!permitted.isOk) return permitted;
+  const permissionIds = await catalogPermissionIdsOf(context, {
+    entries: input.document.data.relationships?.permissions?.data ?? [],
+  });
+  if (!permissionIds.isOk) return permissionIds;
+  const held = await assertConferredHeld(context, { permissionIds: permissionIds.value, isOwner: false });
+  return held.isOk ? permissionIds : held;
 }

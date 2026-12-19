@@ -16,13 +16,14 @@ import { useSpiceDb } from "../clients/useSpiceDb.ts";
  * holds none.
  *
  * @param context - The request context with the principal and the tenant.
+ * @typeParam TPermission - The type of the permissions.
  * @param input - The tenant-wide permissions to check.
  * @returns The permissions held, or the error of SpiceDB.
  */
-export async function heldTenantPermissions(
+export async function heldTenantPermissions<TPermission extends string = ITenantPermission>(
   context: IRequestContext,
-  input: IHeldTenantPermissionsArgs,
-): Promise<IResult<Set<ITenantPermission>, IRequestError>> {
+  input: IHeldTenantPermissionsArgs<TPermission>,
+): Promise<IResult<Set<TPermission>, IRequestError>> {
   const subject = subjectOf(context);
   const tenant = context.tenant;
   if (subject === undefined || tenant === undefined || input.permissions.length === 0) return ok(new Set());

@@ -2,7 +2,7 @@ import { ok } from "@fundusstack/core";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
 import type { IEventConsumer } from "../../../interfaces/IEventConsumer.ts";
 import { endAuthorizations } from "./endAuthorizations.ts";
-import { eventDataStringOf } from "./eventDataStringOf.ts";
+import { eventDataStringOf } from "../../../services/eventDataStringOf.ts";
 
 /** The events whose user loses its authorisations, and the reason. */
 const REMOVALS: Readonly<Record<string, string>> = {

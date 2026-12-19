@@ -1,5 +1,5 @@
 import type { IRelationshipUpdate } from "@fundusstack/authz";
-import { err, type IResult } from "@fundusstack/core";
+import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
 import { permissionNotHeldError } from "../../../errors/permissionNotHeldError.ts";
@@ -49,17 +49,8 @@ export async function writeProductRelationships(
   const asked = askedUpdatesOf(input);
   const own = assertOwnNamespace({ namespaces: namespaces.value, types: namespaceTypesOf(asked) });
   if (!own.isOk) return own;
-  const customerTenant = asked.find(
-    ({ relationship }) =>
-      relationship.relation === "tenant" && customerResourceTypeOf(relationship.resource.type) !== undefined,
-  );
-  if (customerTenant !== undefined) {
-    return err(
-      invalidRequestError(
-        `The platform links ${customerTenant.relationship.resource.type} to the organization itself.`,
-      ),
-    );
-  }
+  const notLinked = assertNoCustomerTenantLink(asked);
+  if (!notLinked.isOk) return notLinked;
   const updates: IRelationshipUpdate[] = asked.map(({ operation, relationship }) => ({
     operation,
     relationship: {
@@ -69,13 +60,8 @@ export async function writeProductRelationships(
     },
   }));
   const tenantLinks = updates.filter((update) => update.relationship.relation === "tenant");
-  if (
-    tenantLinks.some(
-      ({ relationship }) => relationship.subject.type !== "tenant" || relationship.subject.id !== tenantId,
-    )
-  ) {
+  if (tenantLinks.some(({ relationship }) => !namesTenant(relationship.subject, tenantId)))
     return err(permissionNotHeldError("A tenant relation must name the organization of the token."));
-  }
   const joining = new Set(
     tenantLinks
       .filter((update) => update.operation !== "delete")
@@ -102,4 +88,35 @@ function namespaceTypesOf(asked: readonly IRelationshipUpdate[]): string[] {
     relationship.resource.type,
     ...(customerResourceTypeOf(relationship.subject.type) === undefined ? [] : [relationship.subject.type]),
   ]);
+}
+
+/**
+ * Refuses a `tenant` relation of a resource of a customer service, which
+ * the platform links to the organization itself (`400`).
+ *
+ * @param asked - The updates of the request document.
+ * @returns Nothing, or the refusal.
+ */
+function assertNoCustomerTenantLink(asked: readonly IRelationshipUpdate[]): IResult<void, IRequestError> {
+  const customerTenant = asked.find(
+    ({ relationship }) =>
+      relationship.relation === "tenant" && customerResourceTypeOf(relationship.resource.type) !== undefined,
+  );
+  if (customerTenant === undefined) return ok(undefined);
+  return err(
+    invalidRequestError(
+      `The platform links ${customerTenant.relationship.resource.type} to the organization itself.`,
+    ),
+  );
+}
+
+/**
+ * Whether a subject is the tenant of the token.
+ *
+ * @param subject - The subject of a `tenant` relation.
+ * @param tenantId - The tenant of the token.
+ * @returns Whether it names that tenant.
+ */
+function namesTenant(subject: IRelationshipUpdate["relationship"]["subject"], tenantId: string): boolean {
+  return subject.type === "tenant" && subject.id === tenantId;
 }

@@ -1,4 +1,4 @@
-import { checkBulkPermissions } from "@fundusstack/authz";
+import { checkBulkPermissions, type IConsistency, type ISubjectReference } from "@fundusstack/authz";
 import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
@@ -34,12 +34,7 @@ export async function answerChecks(
   context: IRequestContext,
   input: IAnswerChecksArgs,
 ): Promise<IResult<boolean[], IRequestError>> {
-  const internal = assertNoSchemaInternal(
-    input.checks.map((item) => ({
-      type: toObjectReference(item.resource).type,
-      permission: item.permission,
-    })),
-  );
+  const internal = assertNoInternalChecks(input);
   if (!internal.isOk) return internal;
   const consistency = consistencyOf(input.consistency);
   const tenant = requestTenantOf(context);
@@ -48,13 +43,9 @@ export async function answerChecks(
   const subjects = input.checks.map((item) =>
     item.subject === undefined ? undefined : toInternalObject({ tenantId, object: item.subject }),
   );
-  const found = await subjectsInTenant(context, {
-    subjects: subjects.flatMap((subject) => subject ?? []),
-    consistency,
-  });
+  const found = await membershipOf(context, subjects, consistency);
   if (!found.isOk) return found;
-  let asked = 0;
-  const inTenant = subjects.map((subject) => subject !== undefined && found.value[asked++] === true);
+  const inTenant = found.value;
   const resources = input.checks.map((item) =>
     toInternalObject({ tenantId, object: toObjectReference(item.resource) }),
   );
@@ -75,4 +66,42 @@ export async function answerChecks(
         isMember && result.value.allowed[answered++] === true && enabled.value[index] === true,
     ),
   );
+}
+
+/**
+ * Refuses checks of relations internal to the schema (`400`).
+ *
+ * @param input - The checks.
+ * @returns Nothing, or the refusal.
+ */
+function assertNoInternalChecks(input: IAnswerChecksArgs): IResult<void, IRequestError> {
+  return assertNoSchemaInternal(
+    input.checks.map((item) => ({
+      type: toObjectReference(item.resource).type,
+      permission: item.permission,
+    })),
+  );
+}
+
+/**
+ * Whether the subject of each check belongs to the request's tenant; a
+ * check without a subject has none that does.
+ *
+ * @param context - The request.
+ * @param subjects - The subject of each check, if it names one.
+ * @param consistency - Freshness of the reads.
+ * @returns Whether each check's subject is in the tenant, in order, or why SpiceDB failed.
+ */
+async function membershipOf(
+  context: IRequestContext,
+  subjects: readonly (ISubjectReference | undefined)[],
+  consistency: IConsistency,
+): Promise<IResult<boolean[], IRequestError>> {
+  const found = await subjectsInTenant(context, {
+    subjects: subjects.flatMap((subject) => subject ?? []),
+    consistency,
+  });
+  if (!found.isOk) return found;
+  let asked = 0;
+  return ok(subjects.map((subject) => subject !== undefined && found.value[asked++] === true));
 }

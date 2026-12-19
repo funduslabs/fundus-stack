@@ -1,11 +1,13 @@
-import { and, asc, desc, eq, gt, inArray, lte, or, sql, type SQL } from "drizzle-orm";
-import { keysetCondition } from "../../../repositories/keysetCondition.ts";
+import { and, eq, gt, inArray, lte, or, sql, type SQL } from "drizzle-orm";
+import { sortConditionsOf } from "../../../repositories/sortConditionsOf.ts";
 import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
 import type { IInvitation } from "../../../interfaces/IInvitation.ts";
 import type { IInvitationListQuery } from "../interfaces/IInvitationListQuery.ts";
-import type { IInvitationSortField } from "../interfaces/IInvitationSortField.ts";
 import { directoryInvitation } from "../../../tables/directoryInvitation.ts";
 import { invitationSortColumns } from "./invitationSortColumns.ts";
+
+/** Sort fields whose cursor values are timestamps. */
+const TIMESTAMP_FIELDS: readonly string[] = ["createdAt", "expiresAt"] as const;
 
 /**
  * Reads the invitations of the transaction's tenant that match the
@@ -15,17 +17,7 @@ export async function listInvitationRows(
   transaction: ITenantTransaction,
   input: IInvitationListQuery,
 ): Promise<IInvitation[]> {
-  const columns = input.sort.map((field) => invitationSortColumns()[field.field as IInvitationSortField]);
-  const after =
-    input.cursor === undefined
-      ? undefined
-      : keysetCondition(
-          input.sort.map((field, index) => ({
-            column: columns[index] as SQL,
-            direction: field.direction,
-            value: field.field === "id" ? input.cursor?.[index] : sql`${input.cursor?.[index]}::timestamptz`,
-          })),
-        );
+  const { after, orderBy } = sortConditionsOf(input, invitationSortColumns(), TIMESTAMP_FIELDS);
   return transaction.database
     .select()
     .from(directoryInvitation)
@@ -37,11 +29,7 @@ export async function listInvitationRows(
         after,
       ),
     )
-    .orderBy(
-      ...input.sort.map((field, index) =>
-        (field.direction === "ascending" ? asc : desc)(columns[index] as SQL),
-      ),
-    )
+    .orderBy(...orderBy)
     .limit(input.limit);
 }
 
