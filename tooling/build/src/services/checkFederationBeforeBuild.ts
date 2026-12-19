@@ -16,6 +16,9 @@ const FEDERATION_PLUGIN = /ModuleFederation|Container|Shar(e|ed)/;
  * exactly one federation plugin, the one the preset configured, with the
  * options the preset fixed: no plugin may replace it, add another container
  * or sharing plugin, or change its options (`registerOptionsTransformer`).
+ *
+ * @param api - The Rsbuild plugin API of the host, used to hook into the build before the compiler is created.
+ * @param expected - The federation options the preset fixed, including the container `name`, that the final config must still have.
  */
 export function checkFederationBeforeBuild(
   api: RsbuildPluginAPI,

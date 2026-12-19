@@ -8,6 +8,10 @@ import { err, type IError, type IResult, ok } from "@fundusstack/core";
  * by walking up `node_modules` like Node's resolver. `undefined` when the
  * project does not have it installed; `invalid_config` when its manifest has
  * no version.
+ *
+ * @param root - The directory of the project, where the walk up `node_modules` starts.
+ * @param packageName - The npm name of the package, e.g. `react`.
+ * @returns The installed version, `undefined` when the package is not installed, or `invalid_config` when its manifest names no version.
  */
 export function installedVersion(
   root: string,

@@ -6,7 +6,12 @@ const SLUG_PATTERN = /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/;
 /** Reserved for the platform as slug, namespace and event prefix. */
 const PLATFORM_SLUG = "platform";
 
-/** A module slug, checked: kebab-case and not the platform's; `invalid_config` otherwise. */
+/**
+ * A module slug, checked: kebab-case and not the platform's; `invalid_config` otherwise.
+ *
+ * @param slug - The slug to check, e.g. `mcp-gateway`.
+ * @returns The slug unchanged, or `invalid_config` when it is not kebab-case or is the reserved `platform`.
+ */
 export function checkModuleSlug(slug: string): IResult<string, IError<"invalid_config">> {
   if (!SLUG_PATTERN.test(slug)) {
     return err({

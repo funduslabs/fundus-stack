@@ -11,6 +11,10 @@ import type { ISharedSingletonPackage } from "@fundusstack/module-sdk/build";
  * `^` the versions it was built against. Every singleton must be installed,
  * except those listed in `optional`, so no module fails later for a singleton
  * the host forgot to provide; `invalid_config` otherwise.
+ *
+ * @param root - The directory of the host project, where the installed versions are looked up.
+ * @param optional - The singleton packages that need not be installed; they are left out of the result.
+ * @returns The shared entries by request name, or `invalid_config` when a required singleton is not installed or a version is unreadable.
  */
 export function hostShared(
   root: string,
