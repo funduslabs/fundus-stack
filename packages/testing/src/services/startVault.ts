@@ -23,7 +23,7 @@ export async function startVault(input: ContainerImageInput = {}): Promise<Start
   const container = await onNetwork(
     new GenericContainer(input.image ?? containerImages.vault),
     input.network,
-    NETWORK_NAME,
+    input.name ?? NETWORK_NAME,
   )
     .withEnvironment({
       VAULT_DEV_ROOT_TOKEN_ID: ROOT_TOKEN,
@@ -38,7 +38,9 @@ export async function startVault(input: ContainerImageInput = {}): Promise<Start
     endpoint: {
       url: `http://${container.getHost()}:${container.getMappedPort(VAULT_PORT)}`,
       rootToken: ROOT_TOKEN,
-      ...(input.network === undefined ? {} : { networkUrl: `http://${NETWORK_NAME}:${VAULT_PORT}` }),
+      ...(input.network === undefined
+        ? {}
+        : { networkUrl: `http://${input.name ?? NETWORK_NAME}:${VAULT_PORT}` }),
     },
   };
 }

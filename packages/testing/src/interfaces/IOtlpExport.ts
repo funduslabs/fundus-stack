@@ -13,10 +13,12 @@ interface IDataPoints {
 export interface IOtlpExport {
   /** Spans grouped by resource and instrumentation scope. */
   readonly resourceSpans?: readonly {
+    readonly resource?: { readonly attributes?: readonly IOtlpAttribute[] };
     readonly scopeSpans?: readonly { readonly spans?: readonly IExportedSpan[] }[];
   }[];
   /** Metrics grouped by resource and instrumentation scope. */
   readonly resourceMetrics?: readonly {
+    readonly resource?: { readonly attributes?: readonly IOtlpAttribute[] };
     readonly scopeMetrics?: readonly {
       readonly metrics?: readonly {
         readonly name: string;

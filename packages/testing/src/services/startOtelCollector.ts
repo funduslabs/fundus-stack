@@ -1,10 +1,10 @@
 import { GenericContainer, Wait } from "testcontainers";
 import { containerImages } from "../constants/containerImages.ts";
-import type { ContainerImageInput } from "../interfaces/ContainerImageInput.ts";
 import type { IExportedMetricPoint } from "../interfaces/IExportedMetricPoint.ts";
 import type { IExportedSpan } from "../interfaces/IExportedSpan.ts";
 import type { IOtelCollector } from "../interfaces/IOtelCollector.ts";
-import type { IOtlpExport } from "../interfaces/IOtlpExport.ts";
+import type { IOtelCollectorArgs } from "../interfaces/IOtelCollectorArgs.ts";
+import { otlpRecordsOf } from "./otlpRecordsOf.ts";
 import { onNetwork } from "./onNetwork.ts";
 
 /** Port of the OTLP/HTTP receiver inside the container. */
@@ -16,86 +16,88 @@ const HEALTH_PORT = 13133;
 /** Name of the collector on the run's network. */
 const NETWORK_NAME = "otel-collector";
 
+/** The resource attribute each receiver adds to what it receives. */
+const RECEIVER_ATTRIBUTE = "fundus.test.receiver";
+
 /** Where the collector image reads its configuration. */
 const CONFIG_PATH = "/etc/otelcol-contrib/config.yaml";
 
 /**
- * The collector's configuration: the OTLP/HTTP receiver, and the file
- * exporter writing every export as one line of OTLP/JSON to stdout, which
- * the test reads from the container's log. Its own log goes to stderr; its
- * health check tells when it runs (the image has no shell to probe ports).
+ * The collector's configuration: one OTLP/HTTP receiver per worker, whose
+ * exports a processor marks with the receiver, and the file exporter
+ * writing every export as one line of OTLP/JSON to stdout, which the test
+ * reads from the container's log. Its own log goes to stderr; its health
+ * check tells when it runs (the image has no shell to probe ports).
  */
-function configOf(): string {
-  return `extensions:
-  health_check:
-    endpoint: 0.0.0.0:${HEALTH_PORT}
-receivers:
-  otlp:
-    protocols:
-      http:
-        endpoint: 0.0.0.0:${OTLP_HTTP_PORT}
-exporters:
-  file:
-    path: /dev/stdout
-service:
-  extensions: [health_check]
-  telemetry:
-    logs:
-      level: warn
-  pipelines:
-    traces:
-      receivers: [otlp]
-      exporters: [file]
-    metrics:
-      receivers: [otlp]
-      exporters: [file]
-`;
+function configOf(receivers: number): string {
+  const numbers = Array.from({ length: receivers }, (_value, index) => index);
+  const receiverLines = numbers.map(
+    (n) => `  otlp/r${n}:\n    protocols:\n      http:\n        endpoint: 0.0.0.0:${OTLP_HTTP_PORT + n}\n`,
+  );
+  const processorLines = numbers.map(
+    (n) =>
+      `  resource/r${n}:\n    attributes:\n      - key: ${RECEIVER_ATTRIBUTE}\n        value: "${n}"\n        action: upsert\n`,
+  );
+  const pipelineLines = numbers.flatMap((n) =>
+    ["traces", "metrics"].map(
+      (signal) =>
+        `    ${signal}/r${n}:\n      receivers: [otlp/r${n}]\n      processors: [resource/r${n}]\n      exporters: [file]\n`,
+    ),
+  );
+  return [
+    `extensions:\n  health_check:\n    endpoint: 0.0.0.0:${HEALTH_PORT}\n`,
+    `receivers:\n${receiverLines.join("")}`,
+    `processors:\n${processorLines.join("")}`,
+    "exporters:\n  file:\n    path: /dev/stdout\n",
+    "service:\n  extensions: [health_check]\n  telemetry:\n    logs:\n      level: warn\n",
+    `  pipelines:\n${pipelineLines.join("")}`,
+  ].join("");
 }
 
 /**
- * Starts the OpenTelemetry Collector (policy 06 § 6.3 (9)) with an
- * OTLP/HTTP receiver, and keeps the spans and metric data points the
- * service exports, read from the collector's file exporter on stdout.
+ * Starts the OpenTelemetry Collector (policy 06 § 6.3 (9)) with one or more
+ * OTLP/HTTP receivers, and keeps the spans and metric data points the
+ * services export, read from the collector's file exporter on stdout. A
+ * worker of a run that shares it reads its own receiver's with
+ * `followOtelCollector`.
  */
-export async function startOtelCollector(input: ContainerImageInput = {}): Promise<IOtelCollector> {
+export async function startOtelCollector(input: IOtelCollectorArgs = {}): Promise<IOtelCollector> {
+  const receivers = input.receivers ?? 1;
+  const name = input.name ?? NETWORK_NAME;
   let spans: IExportedSpan[] = [];
   let metricPoints: IExportedMetricPoint[] = [];
   let pending = "";
-  const receive = (line: string): void => {
-    if (!line.startsWith('{"resource')) return;
-    const exported = JSON.parse(line) as IOtlpExport;
-    for (const resource of exported.resourceSpans ?? [])
-      for (const scope of resource.scopeSpans ?? []) spans.push(...(scope.spans ?? []));
-    for (const resource of exported.resourceMetrics ?? [])
-      for (const scope of resource.scopeMetrics ?? [])
-        for (const metric of scope.metrics ?? [])
-          for (const point of [
-            ...(metric.histogram?.dataPoints ?? []),
-            ...(metric.sum?.dataPoints ?? []),
-            ...(metric.gauge?.dataPoints ?? []),
-          ])
-            metricPoints.push({ name: metric.name, attributes: point.attributes ?? [] });
-  };
   const container = await onNetwork(
     new GenericContainer(input.image ?? containerImages.otelCollector),
     input.network,
-    NETWORK_NAME,
+    name,
   )
-    .withCopyContentToContainer([{ content: configOf(), target: CONFIG_PATH, mode: 0o644 }])
-    .withExposedPorts(OTLP_HTTP_PORT, HEALTH_PORT)
+    .withCopyContentToContainer([{ content: configOf(receivers), target: CONFIG_PATH, mode: 0o644 }])
+    .withExposedPorts(
+      ...Array.from({ length: receivers }, (_value, index) => OTLP_HTTP_PORT + index),
+      HEALTH_PORT,
+    )
     .withLogConsumer((stream) => {
       stream.on("data", (chunk: Buffer | string) => {
         const lines = `${pending}${chunk.toString()}`.split("\n");
         pending = lines.pop() ?? "";
-        for (const line of lines) receive(line.trim());
+        for (const line of lines) {
+          const records = otlpRecordsOf(line.trim());
+          spans.push(...records.spans);
+          metricPoints.push(...records.metricPoints);
+        }
       });
     })
     .withWaitStrategy(Wait.forHttp("/", HEALTH_PORT).forStatusCode(200))
     .start();
+  const networkUrlOf = (receiver: number): string | undefined =>
+    input.network === undefined ? undefined : `http://${name}:${OTLP_HTTP_PORT + receiver}`;
+  const networkUrl = networkUrlOf(0);
   return {
     container,
     url: `http://${container.getHost()}:${container.getMappedPort(OTLP_HTTP_PORT)}`,
-    ...(input.network === undefined ? {} : { networkUrl: `http://${NETWORK_NAME}:${OTLP_HTTP_PORT}` }),
+    ...(networkUrl === undefined ? {} : { networkUrl }),
+    networkUrlOf,
     spans: () => spans,
     metricPoints: () => metricPoints,
     clear: () => {

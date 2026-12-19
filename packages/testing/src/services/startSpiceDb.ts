@@ -24,7 +24,7 @@ export async function startSpiceDb(
   const container = await onNetwork(
     new GenericContainer(input.image ?? containerImages.spiceDb),
     input.network,
-    NETWORK_NAME,
+    input.name ?? NETWORK_NAME,
   )
     .withCommand([
       "serve",
@@ -44,7 +44,9 @@ export async function startSpiceDb(
     endpoint: {
       url: `http://${container.getHost()}:${container.getMappedPort(HTTP_PORT)}`,
       presharedKey: PRESHARED_KEY,
-      ...(input.network === undefined ? {} : { networkUrl: `http://${NETWORK_NAME}:${HTTP_PORT}` }),
+      ...(input.network === undefined
+        ? {}
+        : { networkUrl: `http://${input.name ?? NETWORK_NAME}:${HTTP_PORT}` }),
     },
   };
 }

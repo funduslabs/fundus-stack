@@ -26,9 +26,14 @@ export async function startPostgres(input: PostgresInput): Promise<StartedContai
   const container = await onNetwork(
     new GenericContainer(input.image ?? containerImages.postgres),
     input.network,
-    NETWORK_NAME,
+    input.name ?? NETWORK_NAME,
   )
     .withEnvironment({ POSTGRES_USER: SUPERUSER.user, POSTGRES_PASSWORD: SUPERUSER.password })
+    .withCommand(
+      input.maxConnections === undefined
+        ? ["postgres"]
+        : ["postgres", "-c", `max_connections=${input.maxConnections}`],
+    )
     .withExposedPorts(POSTGRES_PORT)
     .withTmpFs({ "/var/lib/postgresql": "rw" })
     // The published port can open later than the log line, e.g. behind a VM's port forwarding.
@@ -53,7 +58,9 @@ export async function startPostgres(input: PostgresInput): Promise<StartedContai
     port,
     superuser: SUPERUSER,
     ...created,
-    ...(input.network === undefined ? {} : { network: { host: NETWORK_NAME, port: POSTGRES_PORT } }),
+    ...(input.network === undefined
+      ? {}
+      : { network: { host: input.name ?? NETWORK_NAME, port: POSTGRES_PORT } }),
   };
   return { container, endpoint: { ...endpoint, url: postgresUrl({ endpoint, role: SUPERUSER }) } };
 }

@@ -11,4 +11,6 @@ export interface ContainerImageInput {
    * one by its name; the endpoint then also names that address (`network…`).
    */
   readonly network?: StartedNetwork;
+  /** Its name on the network; the starter's own (`postgres`, `spicedb`, …) when absent. */
+  readonly name?: string;
 }
