@@ -1,5 +1,13 @@
 # @fundusstack/service-platform
 
+## 0.44.3
+
+### Patch Changes
+
+- Bundles the new versions of `@fundusstack/events-server`.
+- Updated dependencies [8ad05b7]
+  - @fundusstack/events-server@0.10.7
+
 ## 0.44.2
 
 ### Patch Changes
