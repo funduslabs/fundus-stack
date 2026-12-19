@@ -1,5 +1,21 @@
 # @fundusstack/testing
 
+## 0.29.0
+
+### Minor Changes
+
+- 2a42c03: The contract steps no longer read the outbox, so the service tests touch no data store. The `outbox` option of
+  `defineContractSteps` is gone, with the `IContractOutbox` type and the hooks that read after every step which
+  events the outbox received. `checkContractCoverage` checks only the two-tenant probes now: its result has no
+  `operationsWithEvents` and `operationsWithoutEvents` any more. That a scenario shows each declared event is checked
+  from the feature files by `findScenarioTagProblems`, which wants a scenario tagged `@event:<type>`. Remove the
+  `outbox` option from the contract options of a service.
+
+### Patch Changes
+
+- 4f8f595: Document every parameter and return value of the exported functions and every property of the interfaces in
+  JSDoc, and drop citations of old decisions from the comments and from the message of the schema fragment step.
+
 ## 0.28.0
 
 ### Minor Changes
