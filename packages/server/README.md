@@ -256,9 +256,11 @@ The Prometheus endpoint has no authentication and serves the metrics of
 every tenant of the installation. It is on by default on port 9464 of every
 address, so Prometheus can scrape every replica: never publish that port with
 the API, and limit who reaches it (a network policy) to Prometheus. Nothing is registered with the global OpenTelemetry API, so several
-services or tests in one process stay apart. A port that is taken is
-logged; the service keeps running without the endpoint
-(`telemetry.prometheusUrl` resolves to `undefined`).
+services or tests in one process stay apart. A port the endpoint cannot
+listen on (one that is taken) is logged at `error` and ends the process with
+exit code 1, as a taken service port does: a service without its metrics does
+not start. `telemetry.prometheusUrl` resolves to the endpoint's URL once it
+listens.
 
 ## Health and version
 

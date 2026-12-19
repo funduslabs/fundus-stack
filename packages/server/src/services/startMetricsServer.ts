@@ -9,8 +9,9 @@ const METRICS_PATH = "/metrics";
  * Starts the Prometheus endpoint: `GET /metrics` on a port of its own, so
  * it is never reachable through the service's routes or the platform.
  * Everything else is `404`. The endpoint has no authentication; it is
- * meant for a loopback or private scrape network. A port that is taken is
- * logged as an error; the service keeps running without the endpoint.
+ * meant for a loopback or private scrape network. A port it cannot listen
+ * on ends the process with exit code 1, as a taken service port does:
+ * every service must expose its metrics (policy § 10.2 (1)).
  */
 export function startMetricsServer(input: IStartMetricsServerArgs): IMetricsServer {
   const server = createServer((request, response) => {
@@ -24,10 +25,11 @@ export function startMetricsServer(input: IStartMetricsServerArgs): IMetricsServ
     response.end();
   });
   server.unref();
-  const url = new Promise<string | undefined>((resolve) => {
+  const url = new Promise<string>((resolve) => {
     server.on("error", (error) => {
-      input.logger.error("prometheus endpoint failed", { error });
-      resolve(undefined);
+      input.logger.error("prometheus endpoint cannot listen", { error });
+      // Ends the process once the entry is written; stdout is asynchronous on pipes.
+      process.stdout.write("", () => process.exit(1));
     });
     server.listen(input.config.port, input.config.host, () => {
       const { port } = server.address() as AddressInfo;

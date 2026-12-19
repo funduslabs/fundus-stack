@@ -7,13 +7,12 @@ import { otlpSignalUrl } from "./otlpSignalUrl.ts";
 const MAX_EXPORT_TIMEOUT_MS = 30_000;
 
 /**
- * Creates the meter provider of the service with a reader for each
- * configured way out: pushed over OTLP every `exportInterval`, and pulled
- * by Prometheus from its endpoint.
+ * Creates the meter provider of the service with a reader for each way
+ * out: pulled by Prometheus from its endpoint, and, when configured,
+ * pushed over OTLP every `exportInterval`.
  */
 export function createMeterProvider(input: ICreateMeterProviderArgs): MeterProvider {
-  const readers: IMetricReader[] = [];
-  if (input.prometheus !== undefined) readers.push(input.prometheus);
+  const readers: IMetricReader[] = [input.prometheus];
   if (input.otlp !== undefined) {
     readers.push(
       new PeriodicExportingMetricReader({

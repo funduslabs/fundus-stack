@@ -10,6 +10,6 @@ export interface IStartMetricsServerArgs {
   readonly exporter: PrometheusExporter;
   /** Port and address to listen on. */
   readonly config: IPrometheusConfig;
-  /** ILogger for a server that cannot listen. */
+  /** The service logger, for a server that cannot listen. */
   readonly logger: ILogger;
 }
