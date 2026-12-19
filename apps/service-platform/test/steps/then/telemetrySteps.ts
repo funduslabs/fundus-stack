@@ -28,6 +28,11 @@ Then(
   },
 );
 
+Then("the Prometheus endpoint shows no {string}", async function (this: PlatformWorld, text: string) {
+  const response = await fetch(this.environment.metricsUrl);
+  ok(!(await response.text()).includes(text), `The Prometheus endpoint shows "${text}".`);
+});
+
 Then(
   "the OTLP collector receives the span {string} of the response's trace with the parent {string}",
   async function (this: PlatformWorld, name: string, parent: string) {
@@ -86,8 +91,8 @@ Then(
 );
 
 Then(
-  "the OTLP collector receives the metric {string} of the operation {string}",
-  async function (this: PlatformWorld, name: string, operationId: string) {
+  "the OTLP collector receives the metric {string} of the route {string}",
+  async function (this: PlatformWorld, name: string, route: string) {
     await waitUntil(
       () =>
         this.environment.otlpCollector
@@ -96,11 +101,10 @@ Then(
             (point) =>
               point.name === name &&
               point.attributes.some(
-                (attribute) =>
-                  attribute.key === "fundus.operation_id" && attribute.value["stringValue"] === operationId,
+                (attribute) => attribute.key === "http.route" && attribute.value["stringValue"] === route,
               ),
           ),
-      { timeoutMs: 5_000, description: `${name} of ${operationId}` },
+      { timeoutMs: 5_000, description: `${name} of ${route}` },
     );
   },
 );

@@ -207,19 +207,22 @@ runs every request in a server span:
   `traceresponse` and `formatTraceparent` for outgoing calls all name it;
 - it is named after the `operationId` of `describeOperation` (the method
   when no route matched) and carries `http.request.method`, `url.scheme`,
-  `http.response.status_code`, `fundus.operation_id` and, for statuses of
-  500 and above, `error.type` and an error status;
+  `http.response.status_code`, `http.route` and, for statuses of
+  500 and above, `error.type` and an error status. `http.route` is the
+  path template of the operation as the OpenAPI document writes it
+  (`/api/<slug>/v1/users/{id}`, from h3's matched route `/users/:id`), set
+  only for a route with `describeOperation`;
 - it has no `url.path` or query: paths carry caller-controlled values (ids,
   product paths behind the proxy) that must not leave the process;
 - it ends when the route has returned its response; the time a streamed
   body (an event stream, a proxied download) takes is not part of it.
 
 Every request is recorded in the histogram `http.server.request.duration`
-(seconds) with method, status, `fundus.operation_id` and `error.type`. On
+(seconds) with method, status, `http.route` and `error.type`. On
 the Prometheus endpoint it is `http_server_request_duration_{count,sum,bucket}`
 with the labels `http_request_method`, `http_response_status_code`,
-`fundus_operation_id` and `error_type`: request count, duration and server
-errors per operation. Unknown methods are counted as `_OTHER`.
+`http_route` and `error_type`: request count, duration and server
+errors per route. Unknown methods are counted as `_OTHER`.
 
 Work outside a request runs in a span of its own with `runInSpan`
 (policy § 10.7 (4)): a round of a background job, the handling of an event

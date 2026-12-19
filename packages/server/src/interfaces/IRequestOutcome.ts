@@ -13,4 +13,6 @@ export interface IRequestOutcome {
   readonly status: number;
   /** The `operationId` of the route, when one matched. */
   readonly operationId: string | undefined;
+  /** The path template of the route (`/users/{id}`), when a documented one matched. */
+  readonly route: string | undefined;
 }
