@@ -36,10 +36,11 @@ export async function postDeletionConfirmation(input: IFakeRequest): Promise<IRe
   const deletion = authenticated.value.deletions.get(eventType);
   if (deletion === undefined) return err({ code: "conflict", detail: "No such deletion runs." });
   const isFirst = deletion.confirmedAt === null;
-  deletion.confirmedAt ??= new Date().toISOString();
+  const confirmed = isFirst ? { ...deletion, confirmedAt: new Date().toISOString() } : deletion;
+  authenticated.value.deletions.set(eventType, confirmed);
   sendJson(input.response, {
     status: isFirst ? 201 : 200,
-    body: { data: deletionConfirmationResource(input.state.manifest.slug, eventType, deletion) },
+    body: { data: deletionConfirmationResource(input.state.manifest.slug, eventType, confirmed) },
   });
   return ok(undefined);
 }

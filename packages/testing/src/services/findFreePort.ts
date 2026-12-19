@@ -18,9 +18,7 @@ import { portClaimsDirectory } from "./portClaimsDirectory.ts";
 export async function findFreePort(): Promise<number> {
   mkdirSync(portClaimsDirectory(), { recursive: true });
   for (let tried = 0; tried <= LAST_PORT - FIRST_PORT; tried += 1) {
-    const ports = useClaimedPorts();
-    const port = ports.next;
-    ports.next = port === LAST_PORT ? FIRST_PORT : port + 1;
+    const port = useClaimedPorts().nextPort();
     // A claimed port on which something else listens stays claimed, so it is not tried again.
     if (claim(port) && (await isBindable(port))) return port;
   }

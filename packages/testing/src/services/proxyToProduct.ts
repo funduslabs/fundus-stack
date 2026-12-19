@@ -70,7 +70,8 @@ export async function proxyToProduct(input: IProxyRequest): Promise<IResult<void
   if (!allowed.value.isAllowed) {
     return err({ code: "permission_missing", detail: `Calling this needs the permission ${permission}.` });
   }
-  if (state.productUrl === undefined) {
+  const productUrl = state.productUrl();
+  if (productUrl === undefined) {
     return err({ code: "product_unavailable", detail: `${state.manifest.slug} has no URL yet.` });
   }
   const jwt = await mintProductJwt(state, {
@@ -79,7 +80,7 @@ export async function proxyToProduct(input: IProxyRequest): Promise<IResult<void
   });
   if (!jwt.isOk) return jwt;
   if (input.response.destroyed || input.request.destroyed) return ok(undefined);
-  const target = new URL(`${state.productUrl.replace(/\/+$/u, "")}${input.path}${input.url.search}`);
+  const target = new URL(`${productUrl.replace(/\/+$/u, "")}${input.path}${input.url.search}`);
   const headers: Record<string, string | string[]> = {};
   for (const [name, value] of Object.entries(input.request.headers)) {
     if (value !== undefined && !DROPPED_REQUEST_HEADERS.includes(name)) headers[name] = value;

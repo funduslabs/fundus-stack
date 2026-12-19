@@ -3,5 +3,5 @@ export interface IFakeDeletion {
   /** Id of the `deletion-confirmations` resource. */
   readonly id: string;
   /** When the product confirmed; `null` while the platform waits. */
-  confirmedAt: string | null;
+  readonly confirmedAt: string | null;
 }

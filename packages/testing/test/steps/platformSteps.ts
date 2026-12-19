@@ -265,7 +265,7 @@ async function sendTokenRequest(world: IFakePlatformWorld, form: Record<string, 
     body: new URLSearchParams(form).toString(),
   };
   const response = await sendHttpRequest({ port: world.fakePlatform.port, ...request });
-  world.exchanges.push({ request, response });
+  world.recordExchange({ request, response });
 }
 
 /** The access token of the last response, which must be a token response. */

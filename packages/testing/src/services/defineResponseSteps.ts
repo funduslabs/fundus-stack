@@ -14,6 +14,7 @@ import type { IExchangeWorld } from "../interfaces/IExchangeWorld.ts";
 import { listedIdsOf } from "./listedIdsOf.ts";
 import { readJsonPointer } from "./readJsonPointer.ts";
 import { requireLastExchange } from "./requireLastExchange.ts";
+import { takeBackgroundRequest } from "./takeBackgroundRequest.ts";
 
 /**
  * Registers the generic `Then` steps on the last response of a scenario:
@@ -88,9 +89,7 @@ export function defineResponseSteps(): void {
     "the request I started answers {int}",
     { timeout: 30_000 },
     async function (this: IExchangeWorld, status: number) {
-      const started = this.backgroundRequests.shift();
-      ok(started, "No request was started.");
-      const exchange = await started;
+      const exchange = await takeBackgroundRequest(this);
       strictEqual(exchange.response.status, status, formatExchange(exchange));
     },
   );

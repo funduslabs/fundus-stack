@@ -43,6 +43,6 @@ export async function sendContractRequest(
     response,
     ...(operation === undefined ? {} : { operation }),
   };
-  world.exchanges.push(exchange);
+  world.recordExchange(exchange);
   return ok(exchange);
 }

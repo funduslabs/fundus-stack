@@ -2,6 +2,7 @@ import { ok, strictEqual } from "node:assert/strict";
 import { Then, When } from "@cucumber/cucumber";
 import type { IExchangeWorld } from "../interfaces/IExchangeWorld.ts";
 import { contractStateOf } from "./contractStateOf.ts";
+import { writeContractState } from "./writeContractState.ts";
 import type { IContractSteps } from "../interfaces/IContractSteps.ts";
 import { requireOption } from "./requireOption.ts";
 import type { IPostWebhookDeliveryArgs } from "../interfaces/IPostWebhookDeliveryArgs.ts";
@@ -38,7 +39,7 @@ export function defineWebhookSteps(options: IContractSteps): void {
         signature,
       });
       if (!exchange.isOk) throw new Error(exchange.error.detail);
-      contractStateOf(this).sweep = [exchange.value];
+      writeContractState(this, { sweep: [exchange.value] });
     },
   );
 
@@ -59,7 +60,7 @@ export function defineWebhookSteps(options: IContractSteps): void {
     if (!first.isOk) throw new Error(first.error.detail);
     const retry = await postWebhookDelivery({ ...delivery, timestamp: now });
     if (!retry.isOk) throw new Error(retry.error.detail);
-    contractStateOf(this).sweep = [first.value, retry.value];
+    writeContractState(this, { sweep: [first.value, retry.value] });
   });
 
   Then("the service accepted every delivery", function (this: IExchangeWorld) {

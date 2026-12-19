@@ -16,5 +16,5 @@ export async function callPlatform(world: IFakePlatformWorld, input: PlatformCal
     ...(body === undefined ? {} : { body }),
   };
   const response = await sendHttpRequest({ port: world.fakePlatform.port, ...request });
-  world.exchanges.push({ request, response });
+  world.recordExchange({ request, response });
 }

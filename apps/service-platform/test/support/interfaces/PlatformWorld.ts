@@ -49,6 +49,8 @@ export interface PlatformWorld extends IWorld {
   pendingRequest: PendingRequest;
   /** Every exchange of the scenario, oldest first. */
   exchanges: IHttpExchange[];
+  /** Adds an exchange to `exchanges`, for the steps of `@fundusstack/testing`. */
+  recordExchange: (exchange: IHttpExchange) => void;
   /** The mail the last mail step found. */
   lastMail?: IMailMessage;
   /** The stub platform behind a gateway of the scenario's own, closed after it. */

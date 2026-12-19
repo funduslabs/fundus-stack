@@ -10,10 +10,5 @@ export function serializeWrite<TValue>(
   state: IFakePlatformState,
   work: () => Promise<TValue>,
 ): Promise<TValue> {
-  const result = state.writeQueue.tail.then(work);
-  state.writeQueue.tail = result.then(
-    () => undefined,
-    () => undefined,
-  );
-  return result;
+  return state.writeQueue.enqueue(work);
 }

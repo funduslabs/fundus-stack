@@ -13,6 +13,7 @@ import type { IStartFakePlatformArgs } from "../interfaces/IStartFakePlatformArg
 import type { IFakePlatformState } from "../interfaces/IFakePlatformState.ts";
 import type { IFakePrincipal } from "../interfaces/IFakePrincipal.ts";
 import { createFakeSigner } from "./createFakeSigner.ts";
+import { createWriteQueue } from "./createWriteQueue.ts";
 import { deletionEventOf } from "./deletionEventOf.ts";
 import { fakePlatformSchemaOf } from "./fakePlatformSchemaOf.ts";
 import { fakeTenantRelationships } from "./fakeTenantRelationships.ts";
@@ -50,23 +51,8 @@ export async function startFakePlatform(input: IStartFakePlatformArgs): Promise<
   const ownSpiceDb = input.spiceDb === undefined ? await startSpiceDb() : undefined;
   const spiceDb = input.spiceDb ?? ownSpiceDb?.endpoint;
   if (spiceDb === undefined) throw new Error("No SpiceDB.");
-  const state: IFakePlatformState = {
-    spiceDb,
-    manifest,
-    namespace,
-    clientSecret: input.clientSecret,
-    issuer: "",
-    productUrl: input.productUrl,
-    signer: await createFakeSigner(() => state.issuer),
-    tenants: new Map(),
-    principals: new Map(),
-    tokens: new Map(),
-    idempotentWrites: new Map(),
-    writeQueue: { tail: Promise.resolve() },
-    events: [],
-  };
-  valueOf(await writeSchema(state, fakePlatformSchemaOf(manifest, namespace)));
   const productPrincipals = productPrincipalsOf(manifest.slug);
+  // Requests reach the server only after `state` exists: this function returns its URL once `state` is written.
   const server = createServer((request, response) => {
     void routeFakeRequest({
       state,
@@ -78,7 +64,24 @@ export async function startFakePlatform(input: IStartFakePlatformArgs): Promise<
   await new Promise<void>((resolve) => server.listen(input.port ?? 0, "127.0.0.1", resolve));
   const { port } = server.address() as AddressInfo;
   const url = `http://127.0.0.1:${port}`;
-  state.issuer = `${url}/`;
+  const issuer = `${url}/`;
+  let productUrl = input.productUrl;
+  const state: IFakePlatformState = {
+    spiceDb,
+    manifest,
+    namespace,
+    clientSecret: input.clientSecret,
+    issuer,
+    productUrl: () => productUrl,
+    signer: await createFakeSigner(() => issuer),
+    tenants: new Map(),
+    principals: new Map(),
+    tokens: new Map(),
+    idempotentWrites: new Map(),
+    writeQueue: createWriteQueue(),
+    events: new Map(),
+  };
+  valueOf(await writeSchema(state, fakePlatformSchemaOf(manifest, namespace)));
 
   /** Writes relationships with `touch`; a failure fails the test. */
   const touch = async (relationships: readonly IRelationship[]): Promise<void> => {
@@ -92,7 +95,7 @@ export async function startFakePlatform(input: IStartFakePlatformArgs): Promise<
   const setProductEnabled = async (tenantId: string, isEnabled: boolean): Promise<void> => {
     const tenant = state.tenants.get(tenantId);
     if (tenant === undefined) throw new Error(`No organization ${tenantId}.`);
-    tenant.isEnabled = isEnabled;
+    state.tenants.set(tenantId, { ...tenant, isEnabled });
     valueOf(await writeProductEnabled(state, { tenantId, slug: manifest.slug, namespace, isEnabled }));
   };
 
@@ -105,8 +108,8 @@ export async function startFakePlatform(input: IStartFakePlatformArgs): Promise<
     productSlug: manifest.slug,
     namespace,
     spiceDb,
-    setProductUrl: (productUrl) => {
-      state.productUrl = productUrl;
+    setProductUrl: (url) => {
+      productUrl = url;
     },
     addOrganization: async (isEnabled = false) => {
       const tenantId = createUuidV7();
@@ -163,9 +166,9 @@ export async function startFakePlatform(input: IStartFakePlatformArgs): Promise<
       await touch(relationships);
     },
     productPathOf: (path) =>
-      `${state.productUrl === undefined ? "" : new URL(state.productUrl).pathname.replace(/\/+$/u, "")}${path}`,
+      `${productUrl === undefined ? "" : new URL(productUrl).pathname.replace(/\/+$/u, "")}${path}`,
     mintProductJwt: async (jwt) => valueOf(await mintProductJwt(state, jwt)),
-    receivedEvents: () => [...state.events],
+    receivedEvents: () => [...state.events.values()],
     reset: async () => {
       valueOf(await deleteFakeRelationships(state));
       await touch(productPrincipals);
@@ -173,7 +176,7 @@ export async function startFakePlatform(input: IStartFakePlatformArgs): Promise<
       state.principals.clear();
       state.tokens.clear();
       state.idempotentWrites.clear();
-      state.events.length = 0;
+      state.events.clear();
     },
     stop: async () => {
       server.closeAllConnections();

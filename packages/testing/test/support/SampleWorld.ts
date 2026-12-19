@@ -24,6 +24,11 @@ export class SampleWorld extends World implements IFakePlatformWorld {
   /** The principals of the scenario by name. */
   readonly principals: Map<string, IFakePrincipal> = new Map<string, IFakePrincipal>();
 
+  /** Adds an exchange to `exchanges`. */
+  recordExchange(exchange: IHttpExchange): void {
+    this.exchanges.push(exchange);
+  }
+
   /** The fake platform of the run. */
   get fakePlatform(): IFakePlatform {
     return testEnvironment.requireFakePlatform();

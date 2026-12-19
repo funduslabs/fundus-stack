@@ -21,7 +21,7 @@ export interface IFakePlatform {
   /** Port on 127.0.0.1. */
   readonly port: number;
   /** The issuer of every token, `<url>/`. */
-  issuer: string;
+  readonly issuer: string;
   /** The product slug, the manifest's `id`. */
   readonly productSlug: string;
   /** The product's namespace in permissions, events and SpiceDB (`mcp_gateway`). */
@@ -59,7 +59,7 @@ export interface IFakePlatform {
   /** Mints a product JWT as the proxy does (ADR G-0012 §4), e.g. to call the product directly. */
   readonly mintProductJwt: (input: IMintProductJwtArgs) => Promise<string>;
   /** The events the product delivered with `POST /events`, oldest first. */
-  readonly receivedEvents: () => IReceivedPlatformEvent[];
+  readonly receivedEvents: () => readonly IReceivedPlatformEvent[];
   /** Forgets organisations, principals, tokens and events and deletes every relationship. */
   readonly reset: () => Promise<void>;
   /** Stops the server and, if it started it, the SpiceDB container. */

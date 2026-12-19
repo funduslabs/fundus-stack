@@ -11,7 +11,7 @@ export interface IStartFakePlatformArgs {
    * `slug`, its permissions, SpiceDB fragment, event types and
    * route rules are what the fake platform enforces.
    */
-  manifest: IFundusManifestSource;
+  readonly manifest: IFundusManifestSource;
   /** The product's client secret for the client credentials grant. */
   readonly clientSecret: string;
   /**
@@ -19,7 +19,7 @@ export interface IStartFakePlatformArgs {
    * path prefix); set later with `setProductUrl` when the product starts
    * after the fake platform.
    */
-  productUrl?: string;
+  readonly productUrl?: string;
   /**
    * A running SpiceDB of its own to use, e.g. one container for several
    * runs; without it the fake platform starts its own container and stops

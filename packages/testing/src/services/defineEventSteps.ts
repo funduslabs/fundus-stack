@@ -4,6 +4,7 @@ import { readApiOperations } from "./readApiOperations.ts";
 import type { IExchangeWorld } from "../interfaces/IExchangeWorld.ts";
 import { appendContractRecord } from "./appendContractRecord.ts";
 import { contractStateOf } from "./contractStateOf.ts";
+import { writeContractState } from "./writeContractState.ts";
 import { outboxEventChecksOf } from "./outboxEventChecksOf.ts";
 import { readOutboxEventTypes } from "./readOutboxEventTypes.ts";
 import type { IContractSteps } from "../interfaces/IContractSteps.ts";
@@ -38,9 +39,7 @@ export function defineEventSteps(options: IContractSteps): void {
   if (outbox === undefined) return;
 
   BeforeStep(function (this: IExchangeWorld) {
-    const state = contractStateOf(this);
-    state.stepStartedAt = Date.now();
-    state.stepExchangeCount = this.exchanges.length;
+    writeContractState(this, { stepStartedAt: Date.now(), stepExchangeCount: this.exchanges.length });
   });
 
   AfterStep(async function (this: IExchangeWorld & Pick<IWorld, "log">) {

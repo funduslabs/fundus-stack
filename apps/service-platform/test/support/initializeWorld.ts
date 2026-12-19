@@ -42,6 +42,9 @@ export function initializeWorld(
   world.backgroundRequests = [];
   world.pendingRequest = { headers: {} };
   world.exchanges = [];
+  world.recordExchange = (exchange) => {
+    world.exchanges.push(exchange);
+  };
   world.startsReplicas = tags.includes(REPLICA_TAG);
   world.runsAlone = tags.includes(EXCLUSIVE_TAG);
   world.replicas = [];

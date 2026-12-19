@@ -1,6 +1,7 @@
 import { err, type IError, type IResult, ok } from "@fundusstack/core";
 import type { IExchangeWorld } from "../interfaces/IExchangeWorld.ts";
 import { contractStateOf } from "./contractStateOf.ts";
+import { writeContractState } from "./writeContractState.ts";
 import type { IContractSteps } from "../interfaces/IContractSteps.ts";
 import { sendContractRequest } from "./sendContractRequest.ts";
 
@@ -13,11 +14,12 @@ export async function readServedManifest(
   world: IExchangeWorld,
   options: IContractSteps,
 ): Promise<IResult<unknown, IError<"bad_gateway" | "invalid_config" | "not_found">>> {
-  const state = contractStateOf(world);
-  if (state.manifest !== undefined) return ok(state.manifest);
+  const { manifest } = contractStateOf(world);
+  if (manifest !== undefined) return ok(manifest);
   if (options.manifest !== undefined) {
-    state.manifest = await options.manifest(world);
-    return ok(state.manifest);
+    const own = await options.manifest(world);
+    writeContractState(world, { manifest: own });
+    return ok(own);
   }
   const sent = await sendContractRequest({
     world,
@@ -37,6 +39,6 @@ export async function readServedManifest(
   if (response.json === undefined) {
     return err({ code: "bad_gateway", detail: "GET /.well-known/fundus-manifest did not answer JSON." });
   }
-  state.manifest = response.json;
-  return ok(state.manifest);
+  writeContractState(world, { manifest: response.json });
+  return ok(response.json);
 }
