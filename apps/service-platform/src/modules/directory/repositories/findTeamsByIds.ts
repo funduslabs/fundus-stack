@@ -6,6 +6,10 @@ import { directoryTeam } from "../tables/directoryTeam.ts";
 
 /**
  * The teams of the transaction's tenant with these ids, by id.
+ *
+ * @param transaction - The transaction whose tenant is searched.
+ * @param input - The ids of the teams to load.
+ * @returns The teams that exist, sorted by id.
  */
 export async function findTeamsByIds(transaction: ITenantTransaction, input: ITeamIds): Promise<ITeam[]> {
   if (input.teamIds.length === 0) return [];

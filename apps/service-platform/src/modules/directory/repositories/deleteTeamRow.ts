@@ -5,6 +5,9 @@ import { directoryTeam } from "../tables/directoryTeam.ts";
 
 /**
  * Deletes a team; its member rows go with it (`on delete cascade`).
+ *
+ * @param transaction - The transaction whose tenant owns the team.
+ * @param input - The id of the team to delete.
  */
 export async function deleteTeamRow(transaction: ITenantTransaction, input: ITeamId): Promise<void> {
   await transaction.database

@@ -7,6 +7,10 @@ import { directoryInvitation } from "../../../tables/directoryInvitation.ts";
 /**
  * Finds an invitation of the transaction's tenant and locks it until the
  * transaction ends.
+ *
+ * @param transaction - The transaction that holds the lock.
+ * @param input - The id of the invitation.
+ * @returns The locked invitation, or `undefined` when the tenant has none with that id.
  */
 export async function lockInvitation(
   transaction: ITenantTransaction,

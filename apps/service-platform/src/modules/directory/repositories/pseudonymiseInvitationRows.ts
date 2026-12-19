@@ -7,6 +7,9 @@ import { directoryInvitation } from "../../../tables/directoryInvitation.ts";
 /**
  * Replaces the address of every invitation of a deleted user: the one it
  * accepted, and earlier ones to its address. One still pending is revoked.
+ *
+ * @param transaction - The transaction of the user's tenant.
+ * @param input - The id of the user and the address it had until now.
  */
 export async function pseudonymiseInvitationRows(
   transaction: ITenantTransaction,

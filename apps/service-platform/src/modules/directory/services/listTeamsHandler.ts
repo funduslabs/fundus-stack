@@ -13,6 +13,10 @@ import type { IListTeamsRequest } from "../interfaces/IListTeamsRequest.ts";
 
 /**
  * `GET /organization/teams`: a page of the teams the principal may see.
+ *
+ * @param context - The request, with the caller, its tenant and the URL the page links build on.
+ * @param input - The filter, sort, page and `fields` parameters.
+ * @returns The `200` answer with the page, or why the query was refused.
  */
 export async function listTeamsHandler(
   context: IRequestContext,

@@ -6,6 +6,9 @@ import { joinTeams } from "./joinTeams.ts";
  * Adds a user who accepted an invitation to the invitation's teams that
  * still exist (`team#member`) and emits `platform.team.member_added` for each, with
  * the user as actor.
+ *
+ * @param context - The request that accepted the invitation.
+ * @param input - The transaction to write in, the new user and the accepted invitation.
  */
 export async function joinInvitedTeams(
   context: IRequestContext,

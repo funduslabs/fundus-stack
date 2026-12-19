@@ -10,6 +10,10 @@ import { directoryUser } from "../../../tables/directoryUser.ts";
 /**
  * Changes a user of the transaction's tenant, sets `updatedAt` and returns
  * it as stored.
+ *
+ * @param transaction - The transaction of the user's tenant.
+ * @param input - The id of the user and the columns to change.
+ * @returns The updated user, or an internal error when it does not exist.
  */
 export async function updateUserRow(
   transaction: ITenantTransaction,

@@ -7,6 +7,10 @@ import type { IUpdateTeamRequest } from "../interfaces/IUpdateTeamRequest.ts";
 
 /**
  * `PATCH /organization/teams/{id}`: changes or moves a team.
+ *
+ * @param context - The request, with the caller and its tenant.
+ * @param input - The id of the team, the change document and its expected version (`If-Match`).
+ * @returns The `200` answer with the changed team, or why it was not changed.
  */
 export async function updateTeamHandler(
   context: IRequestContext,

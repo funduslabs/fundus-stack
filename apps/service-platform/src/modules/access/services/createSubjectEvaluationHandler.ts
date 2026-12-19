@@ -7,6 +7,10 @@ import { evaluateSubjectPermissions } from "./evaluateSubjectPermissions.ts";
 /**
  * `POST /authz/subject-evaluations`: answers a batch of permission checks
  * about any subject. The evaluation is one resource, which is not stored.
+ *
+ * @param context - The request, whose tenant and caller the checks run for.
+ * @param input - The validated request: the checks and the `Fundus-Consistency` header.
+ * @returns The `200` answer with one result per check, or why the checks were refused.
  */
 export async function createSubjectEvaluationHandler(
   context: IRequestContext,

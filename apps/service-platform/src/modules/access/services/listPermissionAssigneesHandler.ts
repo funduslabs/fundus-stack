@@ -8,6 +8,10 @@ import type { IListPermissionAssigneesRequest } from "../interfaces/IListPermiss
 /**
  * `GET /organization/permissions/{id}/relationships/assignees`: who was
  * given the permission directly (linkage).
+ *
+ * @param context - The request, whose tenant is read and whose URL the page links use.
+ * @param input - The validated request: the permission id, the cursor and the page size.
+ * @returns The `200` answer with a page of assignees, or why it could not be read.
  */
 export async function listPermissionAssigneesHandler(
   context: IRequestContext,

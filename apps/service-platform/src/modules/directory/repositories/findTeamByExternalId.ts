@@ -6,6 +6,10 @@ import { directoryTeam } from "../tables/directoryTeam.ts";
 
 /**
  * Finds the team of the transaction's tenant with an external id.
+ *
+ * @param transaction - The transaction whose tenant is searched.
+ * @param input - The id the team has in an outside system, such as a SCIM client.
+ * @returns The team, or `undefined` when none has that external id.
  */
 export async function findTeamByExternalId(
   transaction: ITenantTransaction,

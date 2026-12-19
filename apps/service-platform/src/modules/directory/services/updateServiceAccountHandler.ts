@@ -7,6 +7,10 @@ import type { IUpdateServiceAccountRequest } from "../interfaces/IUpdateServiceA
 
 /**
  * `PATCH /organization/service-accounts/{id}`: changes, suspends or reactivates a service account.
+ *
+ * @param context - The request, with the caller and its tenant.
+ * @param input - The id of the service account, the change document and its expected version (`If-Match`).
+ * @returns The `200` answer with the changed service account, or why it was not changed.
  */
 export async function updateServiceAccountHandler(
   context: IRequestContext,

@@ -13,6 +13,10 @@ import type { IListRelationshipsRequest } from "../interfaces/IListRelationships
 
 /**
  * `GET /authz/relationships`: a page of the relationships of the organization.
+ *
+ * @param context - The request, whose tenant is read and whose URL the page links use.
+ * @param input - The validated request: filters, cursor, page size, fieldsets and `Fundus-Consistency`.
+ * @returns The `200` answer with the page, or why it could not be read.
  */
 export async function listRelationshipsHandler(
   context: IRequestContext,

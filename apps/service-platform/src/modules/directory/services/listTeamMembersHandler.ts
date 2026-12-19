@@ -8,6 +8,10 @@ import type { IListTeamMembersRequest } from "../interfaces/IListTeamMembersRequ
 /**
  * `GET /organization/teams/{id}/relationships/members`: a page of the
  * team's members as resource identifiers (linkage).
+ *
+ * @param context - The request, with the caller, its tenant and the URL the page links build on.
+ * @param input - The id of the team and the sort and page parameters.
+ * @returns The `200` answer with the page, or why it cannot be read.
  */
 export async function listTeamMembersHandler(
   context: IRequestContext,

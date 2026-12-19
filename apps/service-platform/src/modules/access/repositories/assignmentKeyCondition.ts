@@ -7,6 +7,10 @@ import { accessAssignment } from "../../../tables/accessAssignment.ts";
  * The condition that selects one assignment of the transaction's tenant.
  * `and` of these conditions is never empty; the `false` fallback only
  * satisfies its type.
+ *
+ * @param transaction - The transaction whose tenant the condition is limited to.
+ * @param input - The kind, target and subject that identify the assignment.
+ * @returns The condition for a `where` clause.
  */
 export function assignmentKeyCondition(transaction: ITenantTransaction, input: IAssignmentKey): SQL {
   return (

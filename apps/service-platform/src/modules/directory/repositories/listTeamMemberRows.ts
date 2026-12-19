@@ -13,6 +13,10 @@ function memberKey(): SQL {
 /**
  * Reads the members of a team in the order of their kind and id, starting
  * after the cursor (keyset pagination).
+ *
+ * @param transaction - The transaction whose tenant owns the team.
+ * @param input - The id of the team, the sort direction, cursor and page size.
+ * @returns At most `limit` membership rows.
  */
 export async function listTeamMemberRows(
   transaction: ITenantTransaction,

@@ -8,6 +8,11 @@ const CHANGEABLE = ["name", "description", "externalId", "managedBy"] as const;
 /**
  * The changes of a team update: the attributes and the parent that differ
  * from the stored team.
+ *
+ * @param team - The team as stored.
+ * @param attributes - The attributes of the `PATCH` document.
+ * @param parentId - The new parent's id, `null` for a top-level team, or `undefined` to keep it.
+ * @returns The changed attributes; empty when nothing differs.
  */
 export function teamChangesOf(
   team: ITeam,

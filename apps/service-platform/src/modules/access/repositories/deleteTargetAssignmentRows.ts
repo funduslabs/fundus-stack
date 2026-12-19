@@ -6,6 +6,10 @@ import { accessAssignment } from "../../../tables/accessAssignment.ts";
 
 /**
  * Deletes every assignment of one role or permission and returns them.
+ *
+ * @param transaction - The transaction of the tenant whose assignments are deleted.
+ * @param input - Whether a role or a permission is meant, and its id.
+ * @returns The deleted assignments, empty when nobody held it.
  */
 export async function deleteTargetAssignmentRows(
   transaction: ITenantTransaction,

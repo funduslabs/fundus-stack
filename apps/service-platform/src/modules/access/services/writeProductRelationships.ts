@@ -17,7 +17,7 @@ import { writeTenantRelationships } from "./writeTenantRelationships.ts";
 
 /**
  * Applies a batch of relationship updates atomically and returns the
- * ZedToken of the write (ADR G-0012 §6.3, §6.5). It needs
+ * ZedToken of the write. It needs
  * `platform.write_relationships` (`403` `permission_missing`), and writes
  * only resources of the namespaces the caller may write
  * (`writableNamespacesOf`), and only in the token's tenant: a `tenant`

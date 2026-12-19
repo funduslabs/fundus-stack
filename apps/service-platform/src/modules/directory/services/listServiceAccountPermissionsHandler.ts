@@ -7,6 +7,10 @@ import type { IListServiceAccountPermissionsRequest } from "../interfaces/IListS
 
 /**
  * `GET /organization/service-accounts/{id}/relationships/permissions`: the permissions of a service account (linkage, direct assignments only), paged.
+ *
+ * @param context - The request, with the caller, its tenant and the URL the page links build on.
+ * @param input - The id of the service account and the page parameters.
+ * @returns The `200` answer with the page, or why it cannot be read.
  */
 export async function listServiceAccountPermissionsHandler(
   context: IRequestContext,

@@ -1,6 +1,6 @@
 /**
  * What a change of access confers or touches, which the caller must hold
- * itself (ADR G-0012 §6.6).
+ * itself, so that nobody can give more than they have.
  */
 export interface IConferredPermissions {
   /** Permission ids. */

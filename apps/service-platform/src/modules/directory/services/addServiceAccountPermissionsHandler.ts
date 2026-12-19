@@ -6,6 +6,10 @@ import type { IAddServiceAccountPermissionsRequest } from "../interfaces/IAddSer
 
 /**
  * `POST /organization/service-accounts/{id}/relationships/permissions`: gives permissions to a service account, additively.
+ *
+ * @param context - The request, with the caller and its tenant.
+ * @param input - The id of the service account, the permissions to give and the caller's access.
+ * @returns The `204` answer, or why the permissions were not given.
  */
 export async function addServiceAccountPermissionsHandler(
   context: IRequestContext,

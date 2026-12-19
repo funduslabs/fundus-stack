@@ -14,6 +14,10 @@ import { listSubjectResourceIds } from "./listSubjectResourceIds.ts";
  * `GET /authz/subject-resources`: a page of the resources the subject of
  * `filter[subject]` has a permission on. SpiceDB alone identifies them, so
  * their id is its object id (policy 08 § 8.7 (1)).
+ *
+ * @param context - The request, whose tenant is searched and whose URL the page links use.
+ * @param input - The validated request: subject, type, permission, cursor, fieldsets and `Fundus-Consistency`.
+ * @returns The `200` answer with the page, or why it could not be read.
  */
 export async function listSubjectResourcesHandler(
   context: IRequestContext,

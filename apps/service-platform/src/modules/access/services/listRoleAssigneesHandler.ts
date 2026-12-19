@@ -8,6 +8,10 @@ import type { IListRoleAssigneesRequest } from "../interfaces/IListRoleAssignees
 /**
  * `GET /organization/roles/{id}/relationships/assignees`: who holds the
  * role directly (linkage).
+ *
+ * @param context - The request, whose tenant holds the role and whose URL the page links use.
+ * @param input - The validated request: the role id, the cursor and the page size.
+ * @returns The `200` answer with a page of assignees, or why it could not be read.
  */
 export async function listRoleAssigneesHandler(
   context: IRequestContext,

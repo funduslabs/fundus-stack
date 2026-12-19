@@ -14,6 +14,10 @@ const TIMESTAMP_FIELDS: readonly string[] = ["createdAt"] as const;
 /**
  * Reads the roles of the transaction's tenant that match the filters, in
  * the sort order, starting after the cursor (keyset pagination).
+ *
+ * @param transaction - The transaction of the tenant to read.
+ * @param input - The filters, the sort order, the cursor and the page size.
+ * @returns At most one page of roles.
  */
 export async function listRoleRows(
   transaction: ITenantTransaction,

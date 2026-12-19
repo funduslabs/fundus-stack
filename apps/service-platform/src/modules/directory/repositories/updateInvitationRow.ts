@@ -9,6 +9,10 @@ import { directoryInvitation } from "../../../tables/directoryInvitation.ts";
 
 /**
  * Changes an invitation and returns it as stored.
+ *
+ * @param transaction - The transaction of the invitation's tenant.
+ * @param input - The id of the invitation and the columns to change.
+ * @returns The updated invitation, or an internal error when it does not exist.
  */
 export async function updateInvitationRow(
   transaction: ITenantTransaction,

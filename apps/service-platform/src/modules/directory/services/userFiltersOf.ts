@@ -4,6 +4,10 @@ import type { IUserFilters } from "../interfaces/IUserFilters.ts";
  * The filters of a user list from the parsed `filter[…]` parameters and
  * the ids the principal may see (narrowed by `filter[role]` to the users
  * holding one of the roles directly).
+ *
+ * @param filters - The values of each `filter[…]` parameter, by name.
+ * @param visibleIds - The ids of the users the principal may see.
+ * @returns The filters, with the addresses in lower case.
  */
 export function userFiltersOf(
   filters: Readonly<Record<string, readonly string[]>>,

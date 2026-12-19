@@ -7,6 +7,10 @@ import type { ICreateRoleRequest } from "../interfaces/ICreateRoleRequest.ts";
 
 /**
  * `POST /organization/roles`: creates a custom role.
+ *
+ * @param context - The request, whose tenant gets the role and whose caller is its actor.
+ * @param input - The validated request, whose body names the role and its permissions.
+ * @returns The `201` answer with the new role, or why it was not created.
  */
 export async function createRoleHandler(
   context: IRequestContext,

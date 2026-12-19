@@ -5,6 +5,9 @@ import { toServiceAccountMembershipUpdate } from "./toServiceAccountMembershipUp
 /**
  * The SpiceDB relationships of a new service account: its tenant, itself
  * (it may always see itself) and, when active, its tenant membership.
+ *
+ * @param serviceAccount - The service account just inserted.
+ * @returns The relationships to write.
  */
 export function toNewServiceAccountRelationships(serviceAccount: IServiceAccount): IRelationshipUpdate[] {
   const resource = { type: "service_account", id: serviceAccount.id };

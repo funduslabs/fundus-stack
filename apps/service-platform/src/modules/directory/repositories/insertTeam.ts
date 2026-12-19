@@ -6,6 +6,10 @@ import { directoryTeam } from "../tables/directoryTeam.ts";
 /**
  * Inserts a team into the transaction's tenant; `undefined` when another
  * team has its `externalId`.
+ *
+ * @param transaction - The transaction of the tenant that gets the team.
+ * @param input - The columns of the new team, without the tenant.
+ * @returns The inserted team, or `undefined` on an `externalId` conflict.
  */
 export async function insertTeam(
   transaction: ITenantTransaction,

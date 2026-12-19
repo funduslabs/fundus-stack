@@ -14,6 +14,8 @@ const START_ACTOR = { type: "system" } as const;
  * people-only, with `platform.permission.unassigned` events. Their
  * relationships are gone already: the registry deletes them before it
  * writes a schema whose relations no longer accept such subjects.
+ *
+ * @param input - The transaction of the tenant whose assignments are deleted and whose events are written.
  */
 export async function dropNonPersonAssignments(input: ITransaction): Promise<void> {
   const assignments = await deleteNonPersonAssignmentRows(input.transaction, {

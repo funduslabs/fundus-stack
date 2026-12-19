@@ -6,6 +6,10 @@ import type { IDeleteTeamRolesRequest } from "../interfaces/IDeleteTeamRolesRequ
 
 /**
  * `DELETE /organization/teams/{id}/relationships/roles`: takes roles from a team.
+ *
+ * @param context - The request, with the caller and its tenant.
+ * @param input - The id of the team, the roles to take and the caller's access.
+ * @returns The `204` answer, or why the roles were not taken.
  */
 export async function deleteTeamRolesHandler(
   context: IRequestContext,

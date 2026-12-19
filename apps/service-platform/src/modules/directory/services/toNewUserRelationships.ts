@@ -5,6 +5,9 @@ import type { IUser } from "../../../interfaces/IUser.ts";
  * The SpiceDB relationships of a new user: its tenant, itself (a user may
  * always see itself) and membership of the tenant. Its roles follow as
  * assignments (access module).
+ *
+ * @param user - The user just inserted.
+ * @returns The three relationships to write.
  */
 export function toNewUserRelationships(user: IUser): IRelationshipUpdate[] {
   const userObject = { type: "user", id: user.id };

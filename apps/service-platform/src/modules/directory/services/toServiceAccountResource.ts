@@ -6,6 +6,10 @@ import { serviceAccountStatusOf } from "../../../services/serviceAccountStatusOf
 /**
  * Turns a service account into its `service-accounts` resource, with the
  * linkage of its owner and links to its roles and permissions.
+ *
+ * @param _context - The request; not used.
+ * @param serviceAccount - The service account as stored; an expired one is shown as `suspended`.
+ * @returns The resource.
  */
 export function toServiceAccountResource(
   _context: IRequestContext,

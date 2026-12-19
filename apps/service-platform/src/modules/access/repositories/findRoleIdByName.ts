@@ -5,6 +5,10 @@ import { accessRole } from "../../../tables/accessRole.ts";
 
 /**
  * The id of the role of the transaction's tenant with this name.
+ *
+ * @param transaction - The transaction of the tenant to look in.
+ * @param input - The exact name to match.
+ * @returns The id, or `undefined` when no role has that name.
  */
 export async function findRoleIdByName(
   transaction: ITenantTransaction,

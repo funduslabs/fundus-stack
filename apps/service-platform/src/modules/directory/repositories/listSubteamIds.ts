@@ -5,6 +5,10 @@ import { directoryTeam } from "../tables/directoryTeam.ts";
 
 /**
  * Lists the ids of the direct subteams of a team.
+ *
+ * @param transaction - The transaction whose tenant owns the team.
+ * @param input - The id of the parent team.
+ * @returns The ids of the teams whose parent it is; empty when it has none.
  */
 export async function listSubteamIds(transaction: ITenantTransaction, input: ITeamId): Promise<string[]> {
   const rows = await transaction.database

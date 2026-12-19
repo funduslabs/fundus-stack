@@ -6,6 +6,10 @@ import type { IDeleteServiceAccountRequest } from "../interfaces/IDeleteServiceA
 
 /**
  * `DELETE /organization/service-accounts/{id}`: deletes a service account; its tokens stop working.
+ *
+ * @param context - The request, with the caller and its tenant.
+ * @param input - The id of the service account, its expected version (`If-Match`) and the caller's access.
+ * @returns The `204` answer, or why the service account was not deleted.
  */
 export async function deleteServiceAccountHandler(
   context: IRequestContext,

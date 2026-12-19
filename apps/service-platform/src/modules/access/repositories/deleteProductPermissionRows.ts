@@ -7,6 +7,9 @@ import { accessRolePermission } from "../../../tables/accessRolePermission.ts";
 /**
  * Takes every permission of a product out of the roles of the transaction's
  * tenant and from every subject it was given to directly.
+ *
+ * @param transaction - The transaction of the tenant whose rows are deleted.
+ * @param input - The product whose name prefixes the permission ids.
  */
 export async function deleteProductPermissionRows(
   transaction: ITenantTransaction,

@@ -14,6 +14,10 @@ import type { IGetInvitationRequest } from "../interfaces/IGetInvitationRequest.
 /**
  * `GET /organization/invitations/{id}`: one invitation. `include` is
  * checked and accepted; included users follow later.
+ *
+ * @param context - The request, with the caller and its tenant.
+ * @param input - The id of the invitation and the `include` and `fields` parameters.
+ * @returns The `200` answer with the invitation, or why it cannot be read.
  */
 export async function getInvitationHandler(
   context: IRequestContext,

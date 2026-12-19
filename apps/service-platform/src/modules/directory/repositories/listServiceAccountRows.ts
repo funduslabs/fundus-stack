@@ -13,6 +13,10 @@ const TIMESTAMP_FIELDS: readonly string[] = ["createdAt"] as const;
  * Reads the visible service accounts of the transaction's tenant that
  * match the filters, in the sort order, starting after the cursor (keyset
  * pagination).
+ *
+ * @param transaction - The transaction whose tenant is read.
+ * @param input - The ids the caller may see, the filters, sort order, cursor, page size and current time.
+ * @returns At most `limit` service accounts; empty when the caller sees none.
  */
 export async function listServiceAccountRows(
   transaction: ITenantTransaction,

@@ -7,6 +7,10 @@ import type { IUpdateUserRequest } from "../interfaces/IUpdateUserRequest.ts";
 
 /**
  * `PATCH /organization/users/{id}`: changes, deactivates or reactivates a user.
+ *
+ * @param context - The request, with the caller and its tenant.
+ * @param input - The id of the user, the change document and its expected version (`If-Match`).
+ * @returns The `200` answer with the changed user, or why it was not changed.
  */
 export async function updateUserHandler(
   context: IRequestContext,

@@ -8,6 +8,10 @@ import { assignmentKeyCondition } from "./assignmentKeyCondition.ts";
 /**
  * Stores an assignment, or changes `shouldIncludeSubteams` of an existing one.
  * `undefined` when the subject already held it with the same options.
+ *
+ * @param transaction - The transaction of the tenant that holds the assignment and the row lock.
+ * @param input - The kind, target and subject of the assignment and its `shouldIncludeSubteams`.
+ * @returns The stored assignment with the one it replaced, or `undefined` when nothing changed.
  */
 export async function upsertAssignment(
   transaction: ITenantTransaction,

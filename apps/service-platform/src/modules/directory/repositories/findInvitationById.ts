@@ -6,6 +6,10 @@ import { directoryInvitation } from "../../../tables/directoryInvitation.ts";
 
 /**
  * Finds an invitation of the transaction's tenant by id.
+ *
+ * @param transaction - The transaction whose tenant is searched.
+ * @param input - The id of the invitation.
+ * @returns The invitation, or `undefined` when the tenant has none with that id.
  */
 export async function findInvitationById(
   transaction: ITenantTransaction,

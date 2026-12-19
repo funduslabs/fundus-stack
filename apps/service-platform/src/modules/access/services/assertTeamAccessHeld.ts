@@ -10,8 +10,8 @@ import { loadRoles } from "../../../services/loadRoles.ts";
 
 /**
  * Refuses with `403` `permission_not_held` unless the caller holds
- * everything a new member of the team gets (ADR G-0012 §6.6, no
- * escalation): the roles and permissions given to the team, and those
+ * everything a new member of the team gets, so that adding a member
+ * escalates nothing: the roles and permissions given to the team, and those
  * given to the teams above it with `shouldIncludeSubteams`. Only owners add
  * members to a team that confers the `owner` role.
  *

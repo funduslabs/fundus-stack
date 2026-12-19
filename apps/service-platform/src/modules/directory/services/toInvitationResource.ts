@@ -6,6 +6,10 @@ import { invitationStatusOf } from "./invitationStatusOf.ts";
 /**
  * Turns an invitation into its `invitations` resource. The token is never
  * part of it.
+ *
+ * @param _context - The request; not used.
+ * @param invitation - The invitation as stored.
+ * @returns The resource, with the shown status and links to the inviter, user, roles and teams.
  */
 export function toInvitationResource(_context: IRequestContext, invitation: IInvitation): IJsonApiResource {
   return {

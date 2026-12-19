@@ -6,6 +6,10 @@ import { directoryTeamMember } from "../tables/directoryTeamMember.ts";
 
 /**
  * Removes members from a team and returns those that were members.
+ *
+ * @param transaction - The transaction of the team's tenant.
+ * @param input - The id of the team and the users and service accounts to remove.
+ * @returns The deleted membership rows; members that were not in the team are left out.
  */
 export async function deleteTeamMembers(
   transaction: ITenantTransaction,

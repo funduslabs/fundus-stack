@@ -8,6 +8,9 @@ import { assignmentEventData } from "./assignmentEventData.ts";
 /**
  * Deletes the SpiceDB relationship of a deleted assignment through the
  * outbox and emits `platform.role.unassigned` or `platform.permission.unassigned`.
+ *
+ * @param _context - The request context, unused.
+ * @param input - The transaction, the deleted assignment, the id of the `owner` role and the actor of the event.
  */
 export async function dropAssignment(_context: IRequestContext, input: IDropAssignmentArgs): Promise<void> {
   const { assignment } = input;

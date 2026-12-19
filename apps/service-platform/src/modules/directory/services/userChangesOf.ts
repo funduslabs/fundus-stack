@@ -8,6 +8,10 @@ const CHANGEABLE = ["displayName", "locale", "status", "isBreakGlass", "external
 /**
  * What a `PATCH` document changes in a user: only the attributes whose
  * value differs.
+ *
+ * @param user - The user as stored.
+ * @param attributes - The attributes of the `PATCH` document.
+ * @returns The changed attributes; empty when nothing differs.
  */
 export function userChangesOf(user: IUser, attributes: IUserAttributes): IUserChanges {
   const changes: Record<string, unknown> = {};

@@ -7,6 +7,11 @@ import type { IDeleteUserRequest } from "../interfaces/IDeleteUserRequest.ts";
 
 /**
  * `DELETE /organization/users/{id}`: deletes (pseudonymises) a user.
+ *
+ * @param context - The request, with the caller and its tenant.
+ * @param input - The id of the user, its expected version (`If-Match`) and the caller's access.
+ * @param eraseSignInData - Erases the user's sign-in data, which another module keeps, in the deletion's transaction.
+ * @returns The `204` answer, or why the user was not deleted.
  */
 export async function deleteUserHandler(
   context: IRequestContext,

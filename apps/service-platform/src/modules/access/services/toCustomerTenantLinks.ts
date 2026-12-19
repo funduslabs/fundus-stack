@@ -5,6 +5,9 @@ import type { IToCustomerTenantLinksArgs } from "../interfaces/IToCustomerTenant
  * The `tenant` links of the `customer_resource` objects that a batch adds
  * relationships to, as resource or subject, once each: the platform writes
  * them itself, since the id of the object already names the tenant.
+ *
+ * @param input - The updates of the batch and the tenant the links point to.
+ * @returns One `touch` per `customer_resource` object, empty when the batch adds none.
  */
 export function toCustomerTenantLinks(input: IToCustomerTenantLinksArgs): IRelationshipUpdate[] {
   const ids = new Set(

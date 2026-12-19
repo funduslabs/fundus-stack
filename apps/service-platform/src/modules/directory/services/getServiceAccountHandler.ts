@@ -16,6 +16,10 @@ import type { IGetServiceAccountRequest } from "../interfaces/IGetServiceAccount
 /**
  * `GET /organization/service-accounts/{id}`: one service account, with its
  * owner, teams, roles, permissions and effective permissions as `include` asks.
+ *
+ * @param context - The request, with the caller and its tenant.
+ * @param input - The id of the service account and the `include` and `fields` parameters.
+ * @returns The `200` answer with the service account, or why it cannot be read.
  */
 export async function getServiceAccountHandler(
   context: IRequestContext,

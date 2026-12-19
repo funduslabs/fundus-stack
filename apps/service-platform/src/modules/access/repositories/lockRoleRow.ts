@@ -7,6 +7,10 @@ import { accessRole } from "../../../tables/accessRole.ts";
 /**
  * Finds a role of the transaction's tenant and locks it until the
  * transaction ends.
+ *
+ * @param transaction - The transaction of the tenant that holds the role and the lock.
+ * @param input - The id of the role to lock.
+ * @returns The locked row, or `undefined` when the tenant has no such role.
  */
 export async function lockRoleRow(
   transaction: ITenantTransaction,

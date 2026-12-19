@@ -9,6 +9,9 @@ import { insertTeamMembers } from "../repositories/insertTeamMembers.ts";
 /**
  * Adds a new user to the teams that still exist (`team#member`) and emits
  * `platform.team.member_added` for each.
+ *
+ * @param _context - The request; not used.
+ * @param input - The transaction to write in, the id of the user, the ids of the teams and the events' actor.
  */
 export async function joinTeams(_context: IRequestContext, input: IJoinTeamsArgs): Promise<void> {
   const { transaction, userId } = input;

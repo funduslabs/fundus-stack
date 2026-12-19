@@ -13,6 +13,9 @@ const PEOPLE_ONLY_TYPES = ["user"] as const;
  * the wildcards `user:*` and `service_account:*` (only `user:*` for a
  * people-only permission), and for a permission of a
  * customer service `customer_permission:<object>#role` with the role.
+ *
+ * @param input - The tenant and role, the permissions, which of them are people-only and the operation to apply.
+ * @returns One update per relationship, empty when there are no permissions.
  */
 export function toRolePermissionUpdates(input: IToRolePermissionUpdatesArgs): IRelationshipUpdate[] {
   const role = { type: "role", id: input.roleId };

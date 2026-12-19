@@ -5,6 +5,10 @@ import type { ITeam } from "../interfaces/ITeam.ts";
 /**
  * Turns a team into its `teams` resource, with the linkage of its parent
  * and links to its members.
+ *
+ * @param _context - The request; not used.
+ * @param team - The team as stored.
+ * @returns The resource.
  */
 export function toTeamResource(_context: IRequestContext, team: ITeam): IJsonApiResource {
   const self = `/api/platform/v1/organization/teams/${team.id}`;

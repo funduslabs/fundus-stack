@@ -8,6 +8,10 @@ import { toRolePermissionUpdates } from "./toRolePermissionUpdates.ts";
  * `member` the assignee `user:*`; `peopleOnlyIds` names the permissions it
  * grants only to users. The built-in `owner` is the relation
  * `tenant#owner` and has none.
+ *
+ * @param role - The new role, with its tenant, built-in kind and permissions.
+ * @param peopleOnlyIds - The ids of the permissions that may be granted to users only.
+ * @returns The `touch` updates, empty for the built-in `owner`.
  */
 export function toNewRoleUpdates(role: IRole, peopleOnlyIds: readonly string[]): IRelationshipUpdate[] {
   if (role.builtIn === "owner") return [];

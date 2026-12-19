@@ -7,6 +7,10 @@ import type { IUpdateRoleRequest } from "../interfaces/IUpdateRoleRequest.ts";
 
 /**
  * `PATCH /organization/roles/{id}`: renames a role or replaces its permissions.
+ *
+ * @param context - The request, whose tenant holds the role and whose caller is the actor.
+ * @param input - The validated request: the role id, the changes and the `If-Match` version.
+ * @returns The `200` answer with the changed role, or why it was not changed.
  */
 export async function updateRoleHandler(
   context: IRequestContext,

@@ -6,6 +6,10 @@ import type { IDeleteServiceAccountPermissionsRequest } from "../interfaces/IDel
 
 /**
  * `DELETE /organization/service-accounts/{id}/relationships/permissions`: takes permissions from a service account.
+ *
+ * @param context - The request, with the caller and its tenant.
+ * @param input - The id of the service account, the permissions to take and the caller's access.
+ * @returns The `204` answer, or why the permissions were not taken.
  */
 export async function deleteServiceAccountPermissionsHandler(
   context: IRequestContext,

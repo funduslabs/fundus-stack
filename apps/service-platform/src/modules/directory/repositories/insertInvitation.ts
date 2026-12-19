@@ -8,6 +8,10 @@ import { directoryInvitation } from "../../../tables/directoryInvitation.ts";
 
 /**
  * Inserts a pending invitation into the transaction's tenant.
+ *
+ * @param transaction - The transaction of the inviting tenant.
+ * @param input - The columns of the new invitation, without the tenant.
+ * @returns The inserted invitation, or an internal error when no row came back.
  */
 export async function insertInvitation(
   transaction: ITenantTransaction,

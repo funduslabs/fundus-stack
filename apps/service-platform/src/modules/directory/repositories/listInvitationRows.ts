@@ -12,6 +12,10 @@ const TIMESTAMP_FIELDS: readonly string[] = ["createdAt", "expiresAt"] as const;
 /**
  * Reads the invitations of the transaction's tenant that match the
  * filters, in the sort order, starting after the cursor (keyset pagination).
+ *
+ * @param transaction - The transaction whose tenant is read.
+ * @param input - The filters, sort order, cursor and page size.
+ * @returns At most `limit` invitations.
  */
 export async function listInvitationRows(
   transaction: ITenantTransaction,
