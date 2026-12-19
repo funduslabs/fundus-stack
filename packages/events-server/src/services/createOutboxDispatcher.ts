@@ -1,20 +1,18 @@
 import { attempt, err, type IError, type IResult, ok } from "@fundusstack/core";
-import { formatTraceparent, runInSpan } from "@fundusstack/server";
-import { exponentialBackoff } from "./exponentialBackoff.ts";
+import { formatTraceparent } from "@fundusstack/server";
 import { startPollingWorker } from "./startPollingWorker.ts";
 import { applyQueuedTenantRelationships } from "./applyQueuedTenantRelationships.ts";
-import { deliverOutboxMessage } from "./deliverOutboxMessage.ts";
-import { dispatchOutboxMessage } from "./dispatchOutboxMessage.ts";
+import { dispatchClaimedMessage } from "./dispatchClaimedMessage.ts";
+import type { IApplyQueuedRelationshipsArgs } from "../interfaces/IApplyQueuedRelationshipsArgs.ts";
 import type { IOutboxDispatcher } from "../interfaces/IOutboxDispatcher.ts";
+import type { IOutboxDispatcherContext } from "../interfaces/IOutboxDispatcherContext.ts";
 import type { ICreateOutboxDispatcherArgs } from "../interfaces/ICreateOutboxDispatcherArgs.ts";
 import type { IOutboxMessage } from "../interfaces/IOutboxMessage.ts";
+import type { IQueuedRelationshipsOutcome } from "../interfaces/IQueuedRelationshipsOutcome.ts";
 import { OUTBOX_DISPATCHER_DEFAULTS } from "../constants/OUTBOX_DISPATCHER_DEFAULTS.ts";
 import { PURGE_INTERVAL_MS } from "../constants/PURGE_INTERVAL_MS.ts";
 import { purgeProcessedMessages } from "./purgeProcessedMessages.ts";
 import { claimMessagesStatement } from "./claimMessagesStatement.ts";
-import { markFailedStatement } from "./markFailedStatement.ts";
-import { markProcessedStatement } from "./markProcessedStatement.ts";
-import { renewClaimStatement } from "./renewClaimStatement.ts";
 
 /**
  * Creates the dispatcher of an outbox (ADR G-0011 §8.3). Every replica runs
@@ -31,133 +29,25 @@ import { renewClaimStatement } from "./renewClaimStatement.ts";
 export function createOutboxDispatcher<TUpdate, TFilter>(
   input: ICreateOutboxDispatcherArgs<TUpdate, TFilter>,
 ): IResult<IOutboxDispatcher, IError<"invalid_config">> {
-  const { outbox, execute, targets, logger } = input;
-  const settings = {
-    batchSize: input.batchSize ?? OUTBOX_DISPATCHER_DEFAULTS.batchSize,
-    maxAttempts: input.maxAttempts ?? OUTBOX_DISPATCHER_DEFAULTS.maxAttempts,
-    leaseMs: input.leaseMs ?? OUTBOX_DISPATCHER_DEFAULTS.leaseMs,
-    retryMs: input.retryMs ?? OUTBOX_DISPATCHER_DEFAULTS.retryMs,
-    pollMs: input.pollMs ?? OUTBOX_DISPATCHER_DEFAULTS.pollMs,
-    retentionMs: input.retentionMs ?? OUTBOX_DISPATCHER_DEFAULTS.retentionMs,
-  };
+  const { outbox, targets, logger } = input;
   const missing = outbox.eventTargets.filter((name) => !Object.hasOwn(targets.events, name));
   if (missing.length > 0)
     return err({ code: "invalid_config", detail: `No event target for ${missing.join(", ")}.` });
-  const table = outbox.table;
-  /**
-   * Delivers one message by its kind, in a span of its own: an event's
-   * continues the event's `traceparent` and links to it, any other is a
-   * child of the round that claimed it.
-   */
-  const process = (
-    message: IOutboxMessage<TUpdate, TFilter>,
-    roundTraceparent: string | undefined,
-  ): Promise<IResult<void, unknown>> => {
-    const { payload } = message;
-    const span = {
-      name: `outbox.${payload.kind}`,
-      kind: "consumer" as const,
-      traceparent: payload.kind === "event" ? payload.event.traceparent : roundTraceparent,
-      attributes: {
-        "fundus.outbox.message_id": message.id,
-        ...(payload.kind === "event" ? { "fundus.event.type": payload.event.type } : {}),
-      },
-    };
-    return runInSpan(input.telemetry, span, (trace) => deliverOutboxMessage(input, message, trace));
-  };
-
-  /** Whether the claim is still this replica's; extends its lease (`renewClaimStatement`). */
-  const holdsClaim = async (message: IOutboxMessage<TUpdate, TFilter>): Promise<boolean> => {
-    const renewed = await attempt(() => execute(renewClaimStatement(table, message, settings.leaseMs)));
-    if (renewed.isOk) return renewed.value.length > 0;
-    logger.warn("outbox claim not renewed", { messageId: message.id, error: renewed.error });
-    return false;
-  };
-
-  /**
-   * Delivers one claimed message and records the outcome, unless its lease
-   * ran out meanwhile (then another replica owns it). Never throws; tells
-   * whether it was delivered.
-   */
-  const dispatch = async (
-    message: IOutboxMessage<TUpdate, TFilter>,
-    roundTraceparent?: string,
-  ): Promise<boolean> => {
-    if (!(await holdsClaim(message))) return false;
-    let isDelivered = false;
-    await dispatchOutboxMessage(
-      {
-        process: async (claimed) => {
-          const processed = await process(claimed, roundTraceparent);
-          isDelivered = processed.isOk;
-          return processed;
-        },
-        markProcessed: async (claimed) => {
-          await execute(markProcessedStatement(table, claimed));
-        },
-        markFailed: async ({ message: claimed, error }) => {
-          await execute(
-            markFailedStatement(table, {
-              tenantId: claimed.tenantId,
-              id: claimed.id,
-              attempts: claimed.attempts,
-              isDead: claimed.attempts >= settings.maxAttempts,
-              delayMs: exponentialBackoff({ baseMs: settings.retryMs, attempts: claimed.attempts }),
-              error,
-            }),
-          );
-        },
-        // The kind, target and event type say which consumer failed; all are names in code.
-        logger: logger.child(failureFieldsOf(message)),
-        maxAttempts: settings.maxAttempts,
-      },
-      message,
-    );
-    return isDelivered;
-  };
-
-  /** Claims one batch and delivers it; messages without a trace of their own continue the round's. */
-  const dispatchBatch = async (roundTraceparent?: string): Promise<number> => {
-    const messages = await execute<IOutboxMessage<TUpdate, TFilter>>(
-      claimMessagesStatement(table, { leaseMs: settings.leaseMs, limit: settings.batchSize }),
-    );
-    for (const message of messages) await dispatch(message, roundTraceparent);
-    return messages.length;
-  };
-
-  const purgeProcessed = (): Promise<number> => purgeProcessedMessages(execute, table, settings.retentionMs);
-
-  let lastPurge = 0;
-  /** Purges at most once per `PURGE_INTERVAL_MS`; a failure is logged. */
-  const purgeNowAndThen = async (): Promise<void> => {
-    if (Date.now() - lastPurge < PURGE_INTERVAL_MS) return;
-    lastPurge = Date.now();
-    const purged = await attempt(purgeProcessed);
-    if (!purged.isOk) logger.warn("outbox purge failed", { error: purged.error });
-  };
-
+  const context = { input, table: outbox.table, settings: settingsOf(input) };
+  const purgeProcessed = (): Promise<number> =>
+    purgeProcessedMessages(input.execute, context.table, context.settings.retentionMs);
+  const purgeNowAndThen = throttledPurgeOf(context, purgeProcessed);
   return ok({
-    dispatchBatch: () => dispatchBatch(),
+    dispatchBatch: () => dispatchBatch(context),
     purgeProcessed,
-    applyQueuedRelationships: async ({ tenantId, messageIds = [] }) => {
-      const applied = await attempt(() =>
-        applyQueuedTenantRelationships(
-          { execute, table, leaseMs: settings.leaseMs, dispatch },
-          tenantId,
-          messageIds,
-        ),
-      );
-      if (applied.isOk) return applied.value;
-      logger.warn("queued relationships not applied", { tenantId, error: applied.error });
-      return { isApplied: false };
-    },
+    applyQueuedRelationships: (args) => applyQueuedRelationships(context, args),
     start: () =>
       startPollingWorker({
         runRound: async (trace) => {
           await purgeNowAndThen();
-          return (await dispatchBatch(formatTraceparent(trace))) === 0 ? "idle" : "more";
+          return (await dispatchBatch(context, formatTraceparent(trace))) === 0 ? "idle" : "more";
         },
-        intervalMs: settings.pollMs,
+        intervalMs: context.settings.pollMs,
         logger,
         name: "outbox",
         ...(input.telemetry === undefined ? {} : { telemetry: input.telemetry }),
@@ -165,15 +55,63 @@ export function createOutboxDispatcher<TUpdate, TFilter>(
   });
 }
 
-/** What a log entry of a failed message says about it: its kind and, of an event, the target and the type. */
-function failureFieldsOf<TUpdate, TFilter>(
-  message: IOutboxMessage<TUpdate, TFilter>,
-): Record<string, string> {
-  const { payload } = message;
-  if (payload.kind !== "event") return { kind: payload.kind };
+/** The settings of the arguments, each with its default. */
+function settingsOf<TUpdate, TFilter>(
+  input: ICreateOutboxDispatcherArgs<TUpdate, TFilter>,
+): IOutboxDispatcherContext<TUpdate, TFilter>["settings"] {
   return {
-    kind: payload.kind,
-    eventType: payload.event.type,
-    ...(payload.target === undefined ? {} : { eventTarget: payload.target }),
+    batchSize: input.batchSize ?? OUTBOX_DISPATCHER_DEFAULTS.batchSize,
+    maxAttempts: input.maxAttempts ?? OUTBOX_DISPATCHER_DEFAULTS.maxAttempts,
+    leaseMs: input.leaseMs ?? OUTBOX_DISPATCHER_DEFAULTS.leaseMs,
+    retryMs: input.retryMs ?? OUTBOX_DISPATCHER_DEFAULTS.retryMs,
+    pollMs: input.pollMs ?? OUTBOX_DISPATCHER_DEFAULTS.pollMs,
+    retentionMs: input.retentionMs ?? OUTBOX_DISPATCHER_DEFAULTS.retentionMs,
+  };
+}
+
+/** Claims one batch and delivers it; messages without a trace of their own continue the round's. */
+async function dispatchBatch<TUpdate, TFilter>(
+  context: IOutboxDispatcherContext<TUpdate, TFilter>,
+  roundTraceparent?: string,
+): Promise<number> {
+  const { input, table, settings } = context;
+  const messages = await input.execute<IOutboxMessage<TUpdate, TFilter>>(
+    claimMessagesStatement(table, { leaseMs: settings.leaseMs, limit: settings.batchSize }),
+  );
+  for (const message of messages) await dispatchClaimedMessage(context, message, roundTraceparent);
+  return messages.length;
+}
+
+/** Applies a tenant's queued relationship changes; a failure is logged and not applied. */
+async function applyQueuedRelationships<TUpdate, TFilter>(
+  context: IOutboxDispatcherContext<TUpdate, TFilter>,
+  { tenantId, messageIds = [] }: IApplyQueuedRelationshipsArgs,
+): Promise<IQueuedRelationshipsOutcome> {
+  const { input, table, settings } = context;
+  const dispatch = (message: IOutboxMessage<TUpdate, TFilter>): Promise<boolean> =>
+    dispatchClaimedMessage(context, message);
+  const applied = await attempt(() =>
+    applyQueuedTenantRelationships(
+      { execute: input.execute, table, leaseMs: settings.leaseMs, dispatch },
+      tenantId,
+      messageIds,
+    ),
+  );
+  if (applied.isOk) return applied.value;
+  input.logger.warn("queued relationships not applied", { tenantId, error: applied.error });
+  return { isApplied: false };
+}
+
+/** Purges at most once per `PURGE_INTERVAL_MS`; a failure is logged. */
+function throttledPurgeOf<TUpdate, TFilter>(
+  context: IOutboxDispatcherContext<TUpdate, TFilter>,
+  purgeProcessed: () => Promise<number>,
+): () => Promise<void> {
+  let lastPurge = 0;
+  return async () => {
+    if (Date.now() - lastPurge < PURGE_INTERVAL_MS) return;
+    lastPurge = Date.now();
+    const purged = await attempt(purgeProcessed);
+    if (!purged.isOk) context.input.logger.warn("outbox purge failed", { error: purged.error });
   };
 }

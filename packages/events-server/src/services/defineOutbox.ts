@@ -1,5 +1,6 @@
 import { createUuidV7, err, type IEventEnvelope, type IError, type IResult, ok } from "@fundusstack/core";
 import type { IRelationshipDeletion, IRelationshipUpdate } from "@fundusstack/platform-sdk";
+import type { IEmitEventArgs } from "../interfaces/IEmitEventArgs.ts";
 import type { IOutbox } from "../interfaces/IOutbox.ts";
 import type { IDefineOutboxArgs } from "../interfaces/IDefineOutboxArgs.ts";
 import type { IOutboxPayload } from "../interfaces/IOutboxPayload.ts";
@@ -29,97 +30,114 @@ const DEFAULT_RESERVATION_MS = 60_000;
 export function defineOutbox<TUpdate = IRelationshipUpdate, TFilter = IRelationshipDeletion>(
   input: IDefineOutboxArgs,
 ): IResult<IOutbox<TUpdate, TFilter>, IError<"invalid_config">> {
-  const checked = checkedTableName(input.table);
+  const checked = checkedTable(input);
   if (!checked.isOk) return checked;
   const table = checked.value;
-  if (input.eventTargets.length === 0) {
-    return err({ code: "invalid_config", detail: "An outbox needs at least one event target." });
-  }
-  if (new Set(input.eventTargets).size !== input.eventTargets.length) {
-    return err({
-      code: "invalid_config",
-      detail: "The event targets of an outbox must have distinct names.",
-    });
-  }
-
-  /** Writes one message in the caller's transaction; returns its id. */
-  const insert = async (
-    transaction: IOutboxTransaction,
-    payload: IOutboxPayload<TUpdate, TFilter>,
-  ): Promise<string> => {
-    const id = createUuidV7();
-    await transaction.execute(insertMessageStatement(table, { tenantId: transaction.tenantId, id, payload }));
-    return id;
-  };
-
-  /** Writes a relationship message after taking the tenant's relationship lock (`lockTenantRelationshipsStatement`). */
-  const insertRelationship = async (
-    transaction: IOutboxTransaction,
-    payload: IOutboxPayload<TUpdate, TFilter>,
-  ): Promise<string> => {
-    await transaction.execute(lockTenantRelationshipsStatement(table, transaction.tenantId));
-    return insert(transaction, payload);
-  };
-
-  /** Queues an event once per event target. */
-  const queueEvent = async (
-    transaction: IOutboxTransaction,
-    event: IEventEnvelope,
-  ): Promise<IResult<void, IError<"invalid_request">>> => {
-    if (event.tenantId !== transaction.tenantId) {
-      return err({
-        code: "invalid_request",
-        detail: `The event ${event.id} belongs to another tenant than the transaction.`,
-      });
-    }
-    for (const target of input.eventTargets) {
-      await insert(transaction, { kind: "event", target, event });
-    }
-    return ok(undefined);
-  };
-
+  const queue = { table, eventTargets: input.eventTargets };
+  const reservationMs = input.reservationMs ?? DEFAULT_RESERVATION_MS;
   return ok({
     table,
     eventTargets: [...input.eventTargets],
     emitEvent: async (transaction, event) => {
-      const created = {
-        id: createUuidV7(),
-        type: event.type,
-        tenantId: transaction.tenantId,
-        occurredAt: new Date().toISOString(),
-        actor: event.actor,
-        data: event.data,
-        ...(transaction.traceparent === undefined ? {} : { traceparent: transaction.traceparent }),
-      };
-      const audience = input.audienceOf?.(created);
-      const emitted = audience === undefined ? created : { ...created, audience };
+      const emitted = createdEvent(input, transaction, event);
       // The event takes the tenant of the transaction, so queueing it cannot fail.
-      await queueEvent(transaction, emitted);
+      await queueEvent(queue, transaction, emitted);
       return emitted;
     },
-    enqueueEvent: queueEvent,
+    enqueueEvent: (transaction, event) => queueEvent(queue, transaction, event),
     enqueueRelationshipWrite: async (transaction, write) => {
       if (write.updates.length === 0) return undefined;
-      return insertRelationship(transaction, {
+      return insertRelationship<TUpdate, TFilter>(table, transaction, {
         kind: "relationshipWrite",
         updates: write.updates,
         ...(write.resource === undefined ? {} : { resource: write.resource }),
       });
     },
     enqueueRelationshipDelete: async (transaction, deletion) =>
-      insertRelationship(transaction, {
+      insertRelationship<TUpdate, TFilter>(table, transaction, {
         kind: "relationshipDelete",
         filter: deletion.filter,
         ...(deletion.resource === undefined ? {} : { resource: deletion.resource }),
       }),
     reserveQueuedRelationships: async (transaction) => {
       await transaction.execute(
-        reserveTenantRelationshipsStatement(
-          table,
-          transaction.tenantId,
-          input.reservationMs ?? DEFAULT_RESERVATION_MS,
-        ),
+        reserveTenantRelationshipsStatement(table, transaction.tenantId, reservationMs),
       );
     },
   });
+}
+
+/** The quoted table name; `invalid_config` for a name that is no plain `<schema>.<table>`, no event target or two targets with the same name. */
+function checkedTable(input: IDefineOutboxArgs): IResult<string, IError<"invalid_config">> {
+  const checked = checkedTableName(input.table);
+  if (!checked.isOk) return checked;
+  const { eventTargets } = input;
+  if (eventTargets.length === 0) {
+    return err({ code: "invalid_config", detail: "An outbox needs at least one event target." });
+  }
+  if (new Set(eventTargets).size !== eventTargets.length) {
+    return err({
+      code: "invalid_config",
+      detail: "The event targets of an outbox must have distinct names.",
+    });
+  }
+  return checked;
+}
+
+/** The event `emitEvent` creates in the transaction's tenant, with the audience the outbox gives it. */
+function createdEvent<TType extends string, TData>(
+  input: IDefineOutboxArgs,
+  transaction: IOutboxTransaction,
+  event: IEmitEventArgs<TType, TData>,
+): IEventEnvelope<TType, TData> {
+  const created = {
+    id: createUuidV7(),
+    type: event.type,
+    tenantId: transaction.tenantId,
+    occurredAt: new Date().toISOString(),
+    actor: event.actor,
+    data: event.data,
+    ...(transaction.traceparent === undefined ? {} : { traceparent: transaction.traceparent }),
+  };
+  const audience = input.audienceOf?.(created);
+  return audience === undefined ? created : { ...created, audience };
+}
+
+/** Writes one message in the caller's transaction; returns its id. */
+async function insert<TUpdate, TFilter>(
+  table: string,
+  transaction: IOutboxTransaction,
+  payload: IOutboxPayload<TUpdate, TFilter>,
+): Promise<string> {
+  const id = createUuidV7();
+  await transaction.execute(insertMessageStatement(table, { tenantId: transaction.tenantId, id, payload }));
+  return id;
+}
+
+/** Writes a relationship message after taking the tenant's relationship lock (`lockTenantRelationshipsStatement`). */
+async function insertRelationship<TUpdate, TFilter>(
+  table: string,
+  transaction: IOutboxTransaction,
+  payload: IOutboxPayload<TUpdate, TFilter>,
+): Promise<string> {
+  await transaction.execute(lockTenantRelationshipsStatement(table, transaction.tenantId));
+  return insert(table, transaction, payload);
+}
+
+/** Queues an event once per event target. */
+async function queueEvent(
+  queue: Pick<IOutbox<unknown, unknown>, "table" | "eventTargets">,
+  transaction: IOutboxTransaction,
+  event: IEventEnvelope,
+): Promise<IResult<void, IError<"invalid_request">>> {
+  if (event.tenantId !== transaction.tenantId) {
+    return err({
+      code: "invalid_request",
+      detail: `The event ${event.id} belongs to another tenant than the transaction.`,
+    });
+  }
+  for (const target of queue.eventTargets) {
+    await insert(queue.table, transaction, { kind: "event", target, event });
+  }
+  return ok(undefined);
 }
