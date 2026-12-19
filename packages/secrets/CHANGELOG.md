@@ -1,5 +1,13 @@
 # @fundusstack/secrets
 
+## 0.10.1
+
+### Patch Changes
+
+- 7ae255d: Types of validated data come from their schema (07 Code style § 7.7 (2)): `ITokenResponse`, `IFileKeyManagementConfig`, `ITransitKeyManagementConfig` and `IKeyRingConfig` are `z.infer` of their schemas. The types keep their shape.
+- Updated dependencies [5632db4]
+  - @fundusstack/core@0.10.2
+
 ## 0.10.0
 
 ### Minor Changes
