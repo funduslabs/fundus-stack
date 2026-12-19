@@ -2,14 +2,14 @@ import { err, type IError, type IResult, ok } from "@fundusstack/core";
 import { assertGrantOf } from "./assertGrantOf.ts";
 import { checkOAuthUrl } from "./checkOAuthUrl.ts";
 import { clientAuthenticationOf } from "./clientAuthenticationOf.ts";
-import { grantAssociatedDataOf } from "./grantAssociatedDataOf.ts";
+import { decryptGrantToken } from "./decryptGrantToken.ts";
+import type { IClientAuthentication } from "../interfaces/IClientAuthentication.ts";
 import type { IGrantCall } from "../interfaces/IGrantCall.ts";
 import type { IOAuthClientAuthMethod } from "../interfaces/IOAuthClientAuthMethod.ts";
 import type { IOAuthContext } from "../interfaces/IOAuthContext.ts";
 import type { IRevokeGrantResult } from "../interfaces/IRevokeGrantResult.ts";
 import { sendOAuthRequest } from "./sendOAuthRequest.ts";
 import { tokenErrorOf } from "../errors/tokenErrorOf.ts";
-import { decryptWithKeyRings } from "./decryptWithKeyRings.ts";
 
 /**
  * Asks the target to revoke the grant (RFC 7009): the refresh token, or
@@ -25,38 +25,12 @@ export async function revokeGrant(
 ): Promise<IResult<IRevokeGrantResult, IError>> {
   const checked = assertGrantOf(input);
   if (!checked.isOk) return checked;
-  const { grant, target, client, owner } = input;
+  const { grant, target } = input;
   if (target.revocationEndpoint === undefined) return ok({ isRevoked: false });
   const use = grant.refreshToken === undefined ? "oauth_access_token" : "oauth_refresh_token";
-  const associatedData = grantAssociatedDataOf({
-    ...grant,
-    owner,
-    associatedData: input.associatedData,
-    use,
-  });
-  if (!associatedData.isOk) return associatedData;
-  const token = decryptWithKeyRings(context, {
-    ciphertext: grant.refreshToken ?? grant.accessToken,
-    associatedData: associatedData.value,
-  });
+  const token = decryptGrantToken(context, input, use);
   if (!token.isOk) return token;
-  const isPublic = client.tokenEndpointAuthMethod === "none";
-  const accepted = target.revocationEndpointAuthMethods ?? (isPublic ? ["none"] : ["client_secret_basic"]);
-  const method = [client.tokenEndpointAuthMethod, ...SECRET_METHODS].find(
-    (candidate) => accepted.includes(candidate) && (candidate === "none") === isPublic,
-  );
-  if (method === undefined) {
-    return err({
-      code: "oauth_target_unsupported",
-      detail: "The revocation endpoint accepts no method this client has.",
-      cause: { issuer: target.issuer },
-    });
-  }
-  const authentication = await clientAuthenticationOf(context, {
-    ...input,
-    tenantId: owner.tenantId,
-    method,
-  });
+  const authentication = await revocationAuthenticationOf(context, input);
   if (!authentication.isOk) return authentication;
   const url = checkOAuthUrl(context, target.revocationEndpoint, "revocation endpoint");
   if (!url.isOk) return url;
@@ -75,6 +49,37 @@ export async function revokeGrant(
   if (!response.isOk) return response;
   if (response.value.status !== 200) return err(tokenErrorOf(response.value, target.issuer));
   return ok({ isRevoked: true });
+}
+
+/** The headers and parameters that authenticate the client at the revocation endpoint. */
+async function revocationAuthenticationOf(
+  context: IOAuthContext,
+  input: IGrantCall,
+): Promise<IResult<IClientAuthentication, IError>> {
+  const method = revocationMethodOf(input);
+  if (!method.isOk) return method;
+  return clientAuthenticationOf(context, { ...input, tenantId: input.owner.tenantId, method: method.value });
+}
+
+/**
+ * The client's authentication method at the revocation endpoint: its own method if
+ * the endpoint accepts it, else another one that sends the client secret.
+ */
+function revocationMethodOf({
+  target,
+  client,
+}: IGrantCall): IResult<IOAuthClientAuthMethod, IError<"oauth_target_unsupported">> {
+  const isPublic = client.tokenEndpointAuthMethod === "none";
+  const accepted = target.revocationEndpointAuthMethods ?? (isPublic ? ["none"] : ["client_secret_basic"]);
+  const method = [client.tokenEndpointAuthMethod, ...SECRET_METHODS].find(
+    (candidate) => accepted.includes(candidate) && (candidate === "none") === isPublic,
+  );
+  if (method !== undefined) return ok(method);
+  return err({
+    code: "oauth_target_unsupported",
+    detail: "The revocation endpoint accepts no method this client has.",
+    cause: { issuer: target.issuer },
+  });
 }
 
 /** Methods that send the client secret, tried when the client's own is not accepted. */

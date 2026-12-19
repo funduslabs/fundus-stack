@@ -1,4 +1,5 @@
 import { err, type IError, type IResult, ok } from "@fundusstack/core";
+import type { z } from "zod";
 import { encryptSecret } from "../../../services/encryptSecret.ts";
 import { checkOAuthUrl } from "./checkOAuthUrl.ts";
 import { clientSecretAssociatedDataOf } from "./clientSecretAssociatedDataOf.ts";
@@ -6,6 +7,7 @@ import type { IOAuthClientAuthMethod } from "../interfaces/IOAuthClientAuthMetho
 import type { IOAuthClientCredentials } from "../interfaces/IOAuthClientCredentials.ts";
 import type { IOAuthContext } from "../interfaces/IOAuthContext.ts";
 import type { IRegisterClientArgs } from "../interfaces/IRegisterClientArgs.ts";
+import type { IUsableRegistration } from "../interfaces/IUsableRegistration.ts";
 import { registrationResponseSchema } from "../schemas/registrationResponseSchema.ts";
 import { sendOAuthRequest } from "./sendOAuthRequest.ts";
 import { tokenErrorOf } from "../errors/tokenErrorOf.ts";
@@ -41,53 +43,94 @@ export async function registerClient(
   }
   const url = checkOAuthUrl(context, target.registrationEndpoint, "registration endpoint");
   if (!url.isOk) return url;
-  const scopes = input.scopes ?? target.scopes;
   const response = await sendOAuthRequest(context, {
     url: url.value,
     method: "POST",
-    json: {
-      client_name: input.clientName,
-      redirect_uris: input.redirectUris,
-      grant_types: ["authorization_code", "refresh_token"],
-      response_types: ["code"],
-      token_endpoint_auth_method: requested,
-      ...(scopes === undefined || scopes.length === 0 ? {} : { scope: scopes.join(" ") }),
-    },
+    json: registrationRequestOf(input, requested),
     signal: input.signal,
   });
   if (!response.isOk) return response;
   if (response.value.status !== 201 && response.value.status !== 200) {
     return err(tokenErrorOf(response.value, target.issuer));
   }
-  const parsed = registrationResponseSchema.safeParse(response.value.body);
-  if (!parsed.success) return malformed(target.issuer);
-  const registration = parsed.data;
-  const method = (registration.token_endpoint_auth_method ?? requested) as IOAuthClientAuthMethod;
-  const isUsable =
-    AUTH_METHODS.includes(method) &&
-    target.tokenEndpointAuthMethods.includes(method) &&
-    (method !== "none") === (registration.client_secret !== undefined) &&
-    registration.redirect_uris !== undefined &&
-    input.redirectUris.every((uri) => registration.redirect_uris?.includes(uri)) &&
-    (registration.grant_types === undefined ||
-      (registration.grant_types.includes("authorization_code") &&
-        registration.grant_types.includes("refresh_token"))) &&
-    (registration.response_types ?? ["code"]).includes("code");
-  if (!isUsable) return malformed(target.issuer);
-  const { client_id: clientId, client_secret: secret, client_secret_expires_at: expiresAt } = registration;
+  const registration = usableRegistrationOf(input, requested, response.value.body);
+  if (registration === undefined) return malformed(target.issuer);
+  return credentialsOf(context, input, registration);
+}
+
+/** The client metadata sent to the registration endpoint. */
+function registrationRequestOf(input: IRegisterClientArgs, method: IOAuthClientAuthMethod): unknown {
+  const scopes = input.scopes ?? input.target.scopes;
+  return {
+    client_name: input.clientName,
+    redirect_uris: input.redirectUris,
+    grant_types: ["authorization_code", "refresh_token"],
+    response_types: ["code"],
+    token_endpoint_auth_method: method,
+    ...(scopes === undefined || scopes.length === 0 ? {} : { scope: scopes.join(" ") }),
+  };
+}
+
+/** The registration of the answer, or `undefined` when it is malformed or unusable. */
+function usableRegistrationOf(
+  input: IRegisterClientArgs,
+  requested: IOAuthClientAuthMethod,
+  body: unknown,
+): IUsableRegistration | undefined {
+  const parsed = registrationResponseSchema.safeParse(body);
+  if (!parsed.success || !keepsRequest(input, parsed.data)) return undefined;
+  const { client_id: clientId, client_secret: secret, client_secret_expires_at: expiresAt } = parsed.data;
+  const named = parsed.data.token_endpoint_auth_method ?? requested;
+  const method = AUTH_METHODS.find(
+    (known) => known === named && input.target.tokenEndpointAuthMethods.includes(known),
+  );
+  if (method === undefined || (method !== "none") !== (secret !== undefined)) return undefined;
+  return {
+    clientId,
+    method,
+    ...(secret === undefined ? {} : { clientSecret: secret }),
+    ...(expiresAt === undefined ? {} : { clientSecretExpiresAt: expiresAt }),
+  };
+}
+
+/**
+ * Whether the registration echoes the redirect URIs, keeps the code and
+ * refresh grants (when it lists grants) and the code response type.
+ */
+function keepsRequest(
+  input: IRegisterClientArgs,
+  registration: z.infer<typeof registrationResponseSchema>,
+): boolean {
+  const { redirect_uris: redirectUris, grant_types: grants, response_types: responseTypes } = registration;
+  return (
+    redirectUris !== undefined &&
+    input.redirectUris.every((uri) => redirectUris.includes(uri)) &&
+    (grants === undefined || (grants.includes("authorization_code") && grants.includes("refresh_token"))) &&
+    (responseTypes ?? ["code"]).includes("code")
+  );
+}
+
+/** The credentials of a usable registration, its client secret encrypted. */
+function credentialsOf(
+  context: IOAuthContext,
+  input: IRegisterClientArgs,
+  registration: IUsableRegistration,
+): IResult<IOAuthClientCredentials, IError> {
+  const { issuer } = input.target;
+  const { clientId, clientSecret: secret, clientSecretExpiresAt: expiresAt } = registration;
   const ciphertext =
     secret === undefined
       ? undefined
       : encryptSecret({
           keyRing: context.keyRing,
           plaintext: secret,
-          associatedData: clientSecretAssociatedDataOf(input.tenantId, target.issuer, clientId),
+          associatedData: clientSecretAssociatedDataOf(input.tenantId, issuer, clientId),
         });
   if (ciphertext !== undefined && !ciphertext.isOk) return ciphertext;
   return ok({
-    issuer: target.issuer,
+    issuer,
     clientId,
-    tokenEndpointAuthMethod: method,
+    tokenEndpointAuthMethod: registration.method,
     ...(ciphertext === undefined ? {} : { clientSecret: { ciphertext: ciphertext.value } }),
     ...(expiresAt === undefined || expiresAt === 0
       ? {}

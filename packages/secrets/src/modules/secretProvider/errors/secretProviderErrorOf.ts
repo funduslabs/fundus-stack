@@ -1,4 +1,8 @@
 import { attempt, type IError } from "@fundusstack/core";
+import { z } from "zod";
+
+const errorDocumentSchema = z.object({ errors: z.array(z.unknown()) });
+const errorSchema = z.object({ code: z.unknown() });
 
 /**
  * The error of a refused request. Only the status and the error code
@@ -24,6 +28,8 @@ export async function secretProviderErrorOf(response: Response): Promise<IError>
 /** Whether the JSON:API error document of an answer holds this code. */
 async function hasCode(response: Response, code: string): Promise<boolean> {
   const read = await attempt((): Promise<unknown> => response.json());
-  const errors = (read.isOk ? (read.value as { errors?: unknown } | null | undefined) : undefined)?.errors;
-  return Array.isArray(errors) && errors.some((error: { code?: unknown } | null) => error?.code === code);
+  const document = errorDocumentSchema.safeParse(read.isOk ? read.value : undefined);
+  return (
+    document.success && document.data.errors.some((error) => errorSchema.safeParse(error).data?.code === code)
+  );
 }

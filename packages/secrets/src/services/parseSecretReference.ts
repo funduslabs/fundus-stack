@@ -23,13 +23,20 @@ const AZURE_KEY_VAULT_PATTERN =
  */
 export function parseSecretReference(text: string): ISecretReference | undefined {
   const vault = vaultPattern().exec(text);
-  if (vault !== null) {
-    const [, mount = "", path = "", version, field = ""] = vault;
-    if ([mount, ...path.split("/")].some((segment) => segment === "." || segment === "..")) return undefined;
-    return version === undefined
-      ? { scheme: "vault", mount, path, field }
-      : { scheme: "vault", mount, path, field, version: Number(version) };
-  }
+  return vault === null ? azureKeyVaultReferenceOf(text) : vaultReferenceOf(vault);
+}
+
+/** The Vault reference of a match of `vaultPattern`. */
+function vaultReferenceOf(match: RegExpExecArray): ISecretReference | undefined {
+  const [, mount = "", path = "", version, field = ""] = match;
+  if ([mount, ...path.split("/")].some((segment) => segment === "." || segment === "..")) return undefined;
+  return version === undefined
+    ? { scheme: "vault", mount, path, field }
+    : { scheme: "vault", mount, path, field, version: Number(version) };
+}
+
+/** The Azure Key Vault reference of the text, if it is one. */
+function azureKeyVaultReferenceOf(text: string): ISecretReference | undefined {
   const azure = AZURE_KEY_VAULT_PATTERN.exec(text);
   if (azure === null) return undefined;
   const [, vaultName = "", secret = "", version] = azure;

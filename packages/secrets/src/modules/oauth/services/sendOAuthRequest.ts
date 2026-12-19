@@ -3,6 +3,7 @@ import { fetchFromTarget } from "./fetchFromTarget.ts";
 import type { IOAuthContext } from "../interfaces/IOAuthContext.ts";
 import type { ISendOAuthRequestArgs } from "../interfaces/ISendOAuthRequestArgs.ts";
 import type { IOAuthResponse } from "../interfaces/IOAuthResponse.ts";
+import type { IRequestContent } from "../interfaces/IRequestContent.ts";
 import { safeUrlOf } from "./safeUrlOf.ts";
 
 /** Largest response body read, decoded: 1 MiB. */
@@ -20,21 +21,17 @@ export async function sendOAuthRequest(
   context: IOAuthContext,
   input: ISendOAuthRequestArgs,
 ): Promise<IResult<IOAuthResponse, IError>> {
-  const headers: Record<string, string> = { Accept: "application/json", ...input.headers };
-  let body: string | undefined;
-  if (input.form !== undefined) {
-    headers["Content-Type"] = "application/x-www-form-urlencoded";
-    body = input.form.toString();
-  } else if (input.json !== undefined) {
-    headers["Content-Type"] = "application/json";
-    body = JSON.stringify(input.json);
-  }
+  const content = contentOf(input);
   const timeout = AbortSignal.timeout(context.timeout);
   const answered = await attempt(async () => {
     const response = await fetchFromTarget(context, input.url, {
       method: input.method,
-      headers,
-      ...(body === undefined ? {} : { body }),
+      headers: {
+        Accept: "application/json",
+        ...input.headers,
+        ...(content === undefined ? {} : { "Content-Type": content.type }),
+      },
+      ...(content === undefined ? {} : { body: content.body }),
       redirect: "error",
       signal: input.signal === undefined ? timeout : AbortSignal.any([input.signal, timeout]),
     });
@@ -46,6 +43,27 @@ export async function sendOAuthRequest(
     const { status, text } = answer.value;
     return ok({ status, body: text.value === "" ? undefined : parseJson(text.value) });
   }
+  return failureOf(input, answer, timeout);
+}
+
+/** The form or JSON body of a request, if it has one. */
+function contentOf(input: ISendOAuthRequestArgs): IRequestContent | undefined {
+  if (input.form !== undefined) {
+    return { type: "application/x-www-form-urlencoded", body: input.form.toString() };
+  }
+  if (input.json !== undefined) return { type: "application/json", body: JSON.stringify(input.json) };
+  return undefined;
+}
+
+/**
+ * The error of a request without a readable answer: the caller's abort, a
+ * refused address of the way out, or `oauth_target_unavailable`.
+ */
+function failureOf(
+  input: ISendOAuthRequestArgs,
+  answer: IResult<unknown, IError> | undefined,
+  timeout: AbortSignal,
+): IResult<never, IError> {
   if (input.signal?.aborted === true) {
     return err({
       code: "client_closed_request",

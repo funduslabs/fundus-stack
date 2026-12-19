@@ -1,16 +1,18 @@
 import { attempt, err, type IError, type IResult, ok } from "@fundusstack/core";
+import { z } from "zod";
 import { formatSecretReference } from "../../../services/formatSecretReference.ts";
 import type { IResolvedSecret } from "../../../interfaces/IResolvedSecret.ts";
 import type { ISecretReference } from "../../../interfaces/ISecretReference.ts";
-import type { ISecretResolveContext } from "../../../interfaces/ISecretResolveContext.ts";
 import type { ISecretResolver } from "../../../interfaces/ISecretResolver.ts";
 import { parseSecretReference } from "../../../services/parseSecretReference.ts";
 import type { ISecretProviderClientConfig } from "../interfaces/ISecretProviderClientConfig.ts";
+import type { ISecretProviderRequest } from "../interfaces/ISecretProviderRequest.ts";
 import { secretProviderAddressOf } from "./secretProviderAddressOf.ts";
 import { secretProviderErrorOf } from "../errors/secretProviderErrorOf.ts";
 
 const TIMEOUT_MS = 10_000;
 const MEDIA_TYPE = "application/vnd.api+json";
+const answerSchema = z.object({ meta: z.object({ secret: z.string().min(1) }) });
 
 /**
  * The client of the secret provider contract
@@ -38,7 +40,7 @@ export function createSecretProviderClient(
         return err({ code: "secret_provider_missing", detail: "No secret provider is configured." });
       const reference = referenceTextOf(input);
       if (!reference.isOk) return reference;
-      const response = await requestOf(url, reference.value, config, context);
+      const response = await requestOf({ url, reference: reference.value, config, context });
       if (!response.isOk) return response;
       if (response.value.status !== 200) return err(await secretProviderErrorOf(response.value));
       return secretOf(response.value);
@@ -59,12 +61,12 @@ function referenceTextOf(
 }
 
 /** Sends the request; a failed connection or a timeout is `secret_provider_unavailable`. */
-async function requestOf(
-  url: string,
-  reference: string,
-  config: ISecretProviderClientConfig,
-  context: ISecretResolveContext,
-): Promise<IResult<Response, IError<"secret_provider_unavailable">>> {
+async function requestOf({
+  url,
+  reference,
+  config,
+  context,
+}: ISecretProviderRequest): Promise<IResult<Response, IError<"secret_provider_unavailable">>> {
   const timeout = AbortSignal.timeout(config.timeout ?? TIMEOUT_MS);
   const response = await attempt(async () => {
     const token = await config.token(context);
@@ -91,13 +93,12 @@ async function secretOf(
   response: Response,
 ): Promise<IResult<IResolvedSecret, IError<"secret_provider_rejected">>> {
   const body = await attempt((): Promise<unknown> => response.json());
-  const secret = (body.isOk ? (body.value as { meta?: { secret?: unknown } } | null | undefined) : undefined)
-    ?.meta?.secret;
-  if (typeof secret !== "string" || secret === "") {
+  const answer = answerSchema.safeParse(body.isOk ? body.value : undefined);
+  if (!answer.success) {
     return err({
       code: "secret_provider_rejected",
       detail: "The secret provider answered without a secret.",
     });
   }
-  return ok({ value: secret });
+  return ok({ value: answer.data.meta.secret });
 }
