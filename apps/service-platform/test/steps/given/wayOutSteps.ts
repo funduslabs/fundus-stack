@@ -5,11 +5,10 @@
  */
 import { Given } from "@cucumber/cucumber";
 import { createCertificateAuthority, issueCertificate, revealPrivateKey } from "@fundusstack/mtls";
-import { findFreePort, useDatabase, waitUntil } from "@fundusstack/testing";
+import { findFreePort } from "@fundusstack/testing";
 import { ok } from "node:assert/strict";
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { superuserUrl } from "../../support/database/superuserUrl.ts";
 import { sendScenarioRequest } from "../../support/http/sendScenarioRequest.ts";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";
 import { productSecretOf } from "../../support/registry/productSecretOf.ts";
@@ -20,6 +19,7 @@ import { waitForReadiness } from "../../support/service/waitForReadiness.ts";
 import { testWayOut } from "../../support/wayOut/testWayOut.ts";
 import { startTargetServer } from "../../support/containers/startTargetServer.ts";
 import { hostOf } from "../../support/service/hostOf.ts";
+import { authorityThroughApi } from "../../support/trust/authorityThroughApi.ts";
 
 Given(
   "the service {string} holds a JWT for {string} of {string}",
@@ -62,16 +62,7 @@ Given("a server of a customer at a private address", async function (this: Platf
 Given(
   "a server of a customer at a private address over HTTPS that asks for a client certificate of {string}",
   async function (this: PlatformWorld, tenant: string) {
-    const tenantId = requireTenant(this, tenant).id;
-    const trusted = await waitUntil(
-      () =>
-        useDatabase(superuserUrl(this), async (sql) => {
-          const rows = await sql<{ certificate: string }[]>`
-            select certificate from platform.trust_tenant_authority where tenant_id = ${tenantId}`;
-          return rows[0]?.certificate;
-        }),
-      { timeoutMs: 15_000, description: `the authority of tenant ${tenantId}` },
-    );
+    const trusted = await authorityThroughApi(this, tenant);
     const name = `target-${this.scenarioId}`;
     const validForMs = 86_400_000;
     const authority = await createCertificateAuthority({ commonName: "Public", validForMs });

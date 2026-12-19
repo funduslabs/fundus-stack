@@ -94,9 +94,9 @@ Feature: Start against empty infrastructure
     When the row that enables the product "notes" for the organization "acme" is deleted
     And 1 replicas of the service start on that database at the same time
     Then every replica becomes ready
-    And SpiceDB has no relationship "tenant:{acme.id}#enabled_notes@product:notes"
+    And the organization "acme" lists no relationship "tenant:{acme.id}#enabled_notes@product:notes"
     And SpiceDB has no relationship "tenant:{acme.id}#member@service_account:notes"
-    And SpiceDB has the relationship "tenant:{acme.id}#enabled_wiki@product:wiki"
+    And the organization "acme" lists the relationship "tenant:{acme.id}#enabled_wiki@product:wiki"
     And SpiceDB has the relationship "tenant:{acme.id}#member@service_account:wiki"
 
   @replica
@@ -106,6 +106,6 @@ Feature: Start against empty infrastructure
     When a replica starts while an operator disables the product "notes" of the organization "acme"
     Then every replica becomes ready
     And the tenant "acme" has 0 enabled products
-    And SpiceDB has no relationship "tenant:{acme.id}#enabled_notes@product:notes"
+    And the organization "acme" lists no relationship "tenant:{acme.id}#enabled_notes@product:notes"
     And SpiceDB has no relationship "tenant:{acme.id}#member@service_account:notes"
 

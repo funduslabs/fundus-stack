@@ -22,7 +22,7 @@ Feature: Give roles to a user
     Then the response status is 204
     And the webhook receiver receives a delivery of "platform.role.assigned" whose "/data/subjectId" is "{bob.id}"
     And the delivery value "/data/roleId" is "{adminRole}"
-    And SpiceDB has the relationship "role:{adminRole}#assignee@user:{bob.id}"
+    And the organization "acme" lists the relationship "role:{adminRole}#assignee@user:{bob.id}"
     When "bob" sends GET "/api/platform/v1/organization/roles" to tenant "acme"
     Then the response lists 3 resources
 
@@ -34,7 +34,7 @@ Feature: Give roles to a user
       """
     When "alice" sends POST "/api/platform/v1/organization/users/{bob.id}/relationships/roles" to tenant "acme"
     Then the response status is 204
-    And SpiceDB has the relationship "tenant:{acme.id}#owner@user:{bob.id}"
+    And the organization "acme" lists the relationship "tenant:{acme.id}#owner@user:{bob.id}"
 
   @operation:addUserRoles:204 @operation:addUserRoles:403
   Scenario: Only owners give the owner role
@@ -110,7 +110,7 @@ Feature: Give roles to a user
     When "alice" sends POST "/api/platform/v1/organization/users/{bob.id}/relationships/roles" to tenant "acme"
     Then the response status is 404
     And the response matches the documented schema
-    And SpiceDB has no relationship "role:{adminRole}#assignee@user:{bob.id}"
+    And the organization "acme" lists no relationship "role:{adminRole}#assignee@user:{bob.id}"
 
   @operation:addUserRoles:204 @operation:addUserRoles:401
   Scenario: Without a session nothing is given

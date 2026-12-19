@@ -22,7 +22,7 @@ Feature: Delegations end with their user or their service
     Then the response status is 200
     And the webhook receiver receives a delivery of "platform.delegation.revoked" whose "/data/delegationId" is "{bob.delegation}"
     And the delivery value "/data/reason" is "user_deactivated"
-    And SpiceDB has no relationship "delegation:{bob.delegation}#delegator@user:{bob.id}"
+    And the organization "acme" lists no relationship "delegation:{bob.delegation}#delegator@user:{bob.id}"
 
   @event:platform.delegation.revoked
   Scenario: A deleted user's delegations end
@@ -43,4 +43,4 @@ Feature: Delegations end with their user or their service
     Then the response status is 200
     And the webhook receiver receives a delivery of "platform.delegation.revoked" whose "/data/delegationId" is "{bob.delegation}"
     And the delivery value "/data/reason" is "product_disabled"
-    And SpiceDB has no relationship "delegation:{bob.delegation}#delegate@service_account:wiki"
+    And the organization "acme" lists no relationship "delegation:{bob.delegation}#delegate@service_account:wiki"

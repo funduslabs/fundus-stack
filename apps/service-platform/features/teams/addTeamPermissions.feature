@@ -20,7 +20,7 @@ Feature: Give permissions to a team
     When "alice" sends POST "/api/platform/v1/organization/teams/{platform.id}/relationships/permissions" to tenant "acme"
     Then the response status is 204
     And the webhook receiver receives a delivery of "platform.permission.assigned" whose "/data/subjectId" is "{platform.id}"
-    And SpiceDB has the relationship "tenant:{acme.id}#assigned_platform_manage_teams@team:{platform.id}#all_members"
+    And the organization "acme" lists the relationship "tenant:{acme.id}#assigned_platform_manage_teams@team:{platform.id}#all_members"
     Given the request body is:
       """
       { "data": { "type": "teams", "attributes": { "name": "Bob's team" } } }
@@ -37,7 +37,7 @@ Feature: Give permissions to a team
       """
     When "alice" sends POST "/api/platform/v1/organization/teams/{platform.id}/relationships/permissions" to tenant "acme"
     Then the response status is 204
-    And SpiceDB has the relationship "tenant:{acme.id}#assigned_notes_use@team:{platform.id}#member"
+    And the organization "acme" lists the relationship "tenant:{acme.id}#assigned_notes_use@team:{platform.id}#member"
     When "bob" sends GET "/api/platform/v1/organization/products?filter[isUsable]=true" to tenant "acme"
     Then the response lists the resource "notes"
 
@@ -52,7 +52,7 @@ Feature: Give permissions to a team
     Then the response status is 403
     And the response is the error "permission_not_held"
     And the response matches the documented schema
-    And SpiceDB has no relationship "tenant:{acme.id}#assigned_notes_use@team:{platform.id}#member"
+    And the organization "acme" lists no relationship "tenant:{acme.id}#assigned_notes_use@team:{platform.id}#member"
 
   @operation:addTeamPermissions:422
   Scenario: Only permissions of the catalogue can be given

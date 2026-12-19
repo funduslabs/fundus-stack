@@ -26,8 +26,8 @@ Feature: Delete relationships by filter
     When "notes" sends DELETE "/api/platform/v1/authz/relationships?filter[resourceType]=notes/notebook&filter[resourceId]=nbk_{scenario}" to tenant "acme"
     Then the response status is 204
     And the response has the header "Fundus-ZedToken"
-    And SpiceDB has no relationship "notes/notebook:nbk_{scenario}#owner@user:{alice.id}"
-    And SpiceDB has no relationship "notes/notebook:nbk_{scenario}#tenant@tenant:{acme.id}"
+    And the organization "acme" lists no relationship "notes/notebook:nbk_{scenario}#owner@user:{alice.id}"
+    And the organization "acme" lists no relationship "notes/notebook:nbk_{scenario}#tenant@tenant:{acme.id}"
 
   @operation:deleteRelationships:204
   Scenario: Relationships of another organization stay
@@ -43,8 +43,8 @@ Feature: Delete relationships by filter
     And the product "notes" holds a credential for "acme"
     When "notes" sends DELETE "/api/platform/v1/authz/relationships?filter[resourceType]=notes/notebook&filter[relation]=tenant" to tenant "acme"
     Then the response status is 204
-    And SpiceDB has no relationship "notes/notebook:nbk_{scenario}#tenant@tenant:{acme.id}"
-    And SpiceDB has the relationship "notes/notebook:01900000-001e-7670-8000-0000{scenario}#tenant@tenant:{globex.id}"
+    And the organization "acme" lists no relationship "notes/notebook:nbk_{scenario}#tenant@tenant:{acme.id}"
+    And the organization "globex" lists the relationship "notes/notebook:01900000-001e-7670-8000-0000{scenario}#tenant@tenant:{globex.id}"
 
   @operation:deleteRelationships:204
   Scenario: Nothing to delete still answers with a ZedToken
@@ -57,7 +57,7 @@ Feature: Delete relationships by filter
     Given the product "notes" is not enabled any more for the organization "acme"
     When "notes" sends DELETE "/api/platform/v1/authz/relationships?filter[resourceType]=notes/notebook&filter[resourceId]=nbk_{scenario}" to tenant "acme"
     Then the response status is 204
-    And SpiceDB has no relationship "notes/notebook:nbk_{scenario}#owner@user:{alice.id}"
+    And the organization "acme" lists no relationship "notes/notebook:nbk_{scenario}#owner@user:{alice.id}"
 
   @operation:deleteRelationships:403
   Scenario: A service deletes nothing of another service
@@ -66,14 +66,14 @@ Feature: Delete relationships by filter
     When "wiki" sends DELETE "/api/platform/v1/authz/relationships?filter[resourceType]=notes/notebook" to tenant "acme"
     Then the response status is 403
     And the response is the error "permission_not_held"
-    And SpiceDB has the relationship "notes/notebook:nbk_{scenario}#owner@user:{alice.id}"
+    And the organization "acme" lists the relationship "notes/notebook:nbk_{scenario}#owner@user:{alice.id}"
 
   @operation:deleteRelationships:403
   Scenario: A service deletes nothing outside its namespace
     When "notes" sends DELETE "/api/platform/v1/authz/relationships?filter[resourceType]=team&filter[resourceId]={platform.id}" to tenant "acme"
     Then the response status is 403
     And the response is the error "permission_not_held"
-    And SpiceDB has the relationship "team:{platform.id}#tenant@tenant:{acme.id}"
+    And the organization "acme" lists the relationship "team:{platform.id}#tenant@tenant:{acme.id}"
 
   @operation:deleteRelationships:403
   Scenario: A user never deletes raw relationships
@@ -82,7 +82,7 @@ Feature: Delete relationships by filter
     And the response content type is "application/vnd.api+json"
     And the response is the error "permission_missing"
     And the response matches the documented schema
-    And SpiceDB has the relationship "team:{platform.id}#tenant@tenant:{acme.id}"
+    And the organization "acme" lists the relationship "team:{platform.id}#tenant@tenant:{acme.id}"
 
   @operation:deleteRelationships:400
   Scenario: The resource type is required

@@ -20,7 +20,7 @@ Feature: Add users or service accounts to a team
     Then the response status is 204
     And the webhook receiver receives a delivery of "platform.team.member_added"
     And the delivery value "/data/memberId" is "{bob.id}"
-    And SpiceDB has the relationship "team:{platform.id}#member@user:{bob.id}"
+    And the organization "acme" lists the relationship "team:{platform.id}#member@user:{bob.id}"
 
   @operation:addTeamMembers:204
   Scenario: Adding a member twice changes nothing
@@ -69,7 +69,7 @@ Feature: Add users or service accounts to a team
     And the response value "/errors/0/title" matches "^{unknownTitle}$"
     And the response value "/errors/0/detail" matches "^{unknownDetail}$"
     And the response matches the documented schema
-    And SpiceDB has no relationship "team:{platform.id}#member@user:{carl.id}"
+    And the organization "acme" lists no relationship "team:{platform.id}#member@user:{carl.id}"
 
   @operation:addTeamMembers:403
   Scenario: Nobody adds members to a team that confers more than they hold
@@ -84,7 +84,7 @@ Feature: Add users or service accounts to a team
     Then the response status is 403
     And the response is the error "permission_not_held"
     And the response matches the documented schema
-    And SpiceDB has no relationship "team:{platform.id}#member@user:{bob.id}"
+    And the organization "acme" lists no relationship "team:{platform.id}#member@user:{bob.id}"
 
   @operation:addTeamMembers:204 @operation:addTeamMembers:403
   Scenario: What a parent team gives with its subteams counts too

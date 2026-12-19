@@ -19,7 +19,7 @@ Feature: Give permissions to a service account
     When "alice" sends POST "/api/platform/v1/organization/service-accounts/{robot.id}/relationships/permissions" to tenant "acme"
     Then the response status is 204
     And the webhook receiver receives a delivery of "platform.permission.assigned" whose "/data/subjectId" is "{robot.id}"
-    And SpiceDB has the relationship "tenant:{acme.id}#assigned_platform_view_directory@service_account:{robot.id}"
+    And the organization "acme" lists the relationship "tenant:{acme.id}#assigned_platform_view_directory@service_account:{robot.id}"
     When "robot" sends GET "/api/platform/v1/organization/users" to tenant "acme"
     Then the response lists 3 resources
 

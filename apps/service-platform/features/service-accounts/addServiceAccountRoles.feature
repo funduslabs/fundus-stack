@@ -23,7 +23,7 @@ Feature: Give roles to a service account
     Then the response status is 204
     And the webhook receiver receives a delivery of "platform.role.assigned" whose "/data/subjectId" is "{robot.id}"
     And the delivery value "/data/subjectType" is "service_account"
-    And SpiceDB has the relationship "role:{adminRole}#assignee@service_account:{robot.id}"
+    And the organization "acme" lists the relationship "role:{adminRole}#assignee@service_account:{robot.id}"
     When "robot" sends GET "/api/platform/v1/organization/roles" to tenant "acme"
     Then the response status is 200
     And the response lists 3 resources

@@ -46,8 +46,8 @@ Feature: Delete the data of a disabled product in two steps
     And the outbox of tenant "acme" is worked off
     When 1 second passes
     Then the data of the product "notes" of tenant "acme" is not deleted
-    And SpiceDB has the relationship "tenant:{acme.id}#assigned_notes_use@user:{bob.id}"
-    And SpiceDB has the relationship "notes/notebook:{ledger}#reader@service_account:notes"
+    And the organization "acme" lists the relationship "tenant:{acme.id}#assigned_notes_use@user:{bob.id}"
+    And the organization "acme" lists the relationship "notes/notebook:{ledger}#reader@service_account:notes"
     Given the product "notes" holds a credential for "acme"
     When "notes" sends GET "/api/platform/v1/deletion-confirmations/platform.product.purge_due" to tenant "acme"
     Then the response status is 200
@@ -63,15 +63,15 @@ Feature: Delete the data of a disabled product in two steps
     And the response value "/data/attributes/service" is "notes"
     And the response value "/data/attributes/eventType" is "platform.product.purge_due"
     When the data of the product "notes" of tenant "acme" is deleted
-    Then SpiceDB has no relationship "tenant:{acme.id}#assigned_notes_use@user:{bob.id}"
+    Then the organization "acme" lists no relationship "tenant:{acme.id}#assigned_notes_use@user:{bob.id}"
     And SpiceDB has no relationship "role:{editor.id}#notes_edit@user:*"
-    And SpiceDB has no relationship "notes/notebook:{ledger}#reader@service_account:notes"
-    And SpiceDB has no relationship "notes/notebook:{ledger}#tenant@tenant:{acme.id}"
+    And the organization "acme" lists no relationship "notes/notebook:{ledger}#reader@service_account:notes"
+    And the organization "acme" lists no relationship "notes/notebook:{ledger}#tenant@tenant:{acme.id}"
     And SpiceDB has the relationship "role:{editor.id}#platform_view_directory@user:*"
-    And SpiceDB has the relationship "tenant:{acme.id}#assigned_platform_view_directory@user:{bob.id}"
-    And SpiceDB has the relationship "tenant:{globex.id}#assigned_notes_use@user:{dora.id}"
-    And SpiceDB has the relationship "notes/notebook:{diary}#reader@service_account:notes"
-    And SpiceDB has the relationship "notes/notebook:{diary}#tenant@tenant:{globex.id}"
+    And the organization "acme" lists the relationship "tenant:{acme.id}#assigned_platform_view_directory@user:{bob.id}"
+    And the organization "globex" lists the relationship "tenant:{globex.id}#assigned_notes_use@user:{dora.id}"
+    And the organization "globex" lists the relationship "notes/notebook:{diary}#reader@service_account:notes"
+    And the organization "globex" lists the relationship "notes/notebook:{diary}#tenant@tenant:{globex.id}"
     When "alice" sends GET "/api/platform/v1/organization/roles/{editor.id}" to tenant "acme"
     Then the response status is 200
     And the response value "/data/relationships/permissions/data/0/id" is "platform.view_directory"
@@ -82,7 +82,7 @@ Feature: Delete the data of a disabled product in two steps
     Then the response status is 404
     When "olga" enables the product "notes" of tenant "acme"
     Then the response status is 200
-    And SpiceDB has no relationship "tenant:{acme.id}#assigned_notes_use@user:{bob.id}"
+    And the organization "acme" lists no relationship "tenant:{acme.id}#assigned_notes_use@user:{bob.id}"
 
   Scenario: Enabling the product again cancels, and disabling it again starts the 30 days anew
     Given "alice" gave the permission "notes.use" to "bob" in "acme"
@@ -91,7 +91,7 @@ Feature: Delete the data of a disabled product in two steps
     When "olga" enables the product "notes" of tenant "acme"
     Then the response status is 200
     And the response has no value "/data/attributes/dataStatus"
-    And SpiceDB has the relationship "tenant:{acme.id}#assigned_notes_use@user:{bob.id}"
+    And the organization "acme" lists the relationship "tenant:{acme.id}#assigned_notes_use@user:{bob.id}"
     When "olga" disables the product "notes" of tenant "acme"
     Then the response value "/data/attributes/dataStatus" is "kept"
     Given the product "notes" of tenant "acme" was disabled 29 days ago

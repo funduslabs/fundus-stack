@@ -3,14 +3,14 @@
  * locked-out owner or operator: the events of the operator partition, the
  * open invitations of an address and what a command printed.
  */
-import { interpolate, useDatabase } from "@fundusstack/testing";
+import { interpolate, readJsonPointer, useDatabase } from "@fundusstack/testing";
 import { equal, ok } from "node:assert/strict";
 import { Then } from "@cucumber/cucumber";
 import { superuserUrl } from "../../support/database/superuserUrl.ts";
+import { readAsOwner } from "../../support/http/readAsOwner.ts";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";
 import { mailAddressOf } from "../../support/mailAddressOf.ts";
 import { operatorPartition } from "../../support/operatorPartition.ts";
-import { requireTenant } from "../../support/requireTenant.ts";
 
 Then(
   "the outbox of the operators holds {int} {string} event(s) about {string} by the system",
@@ -32,16 +32,13 @@ Then(
 Then(
   "the tenant {string} has {int} open invitation(s) of {string}",
   async function (this: PlatformWorld, tenant: string, count: number, alias: string) {
-    const tenantId = requireTenant(this, tenant).id;
-    const email = mailAddressOf(alias, this.scenarioId);
-    const [row] = await useDatabase(
-      superuserUrl(this),
-      (sql) =>
-        sql<
-          { count: number }[]
-        >`select count(*)::int as count from platform.directory_invitation where tenant_id = ${tenantId} and email = ${email} and status = 'pending' and expires_at > now()`,
-    );
-    equal(row?.count, count);
+    const email = encodeURIComponent(mailAddressOf(alias, this.scenarioId));
+    const document = await readAsOwner(this, {
+      tenant,
+      path: `/api/platform/v1/organization/invitations?filter[status]=pending&filter[email]=${email}`,
+    });
+    const invitations = readJsonPointer(document, "/data");
+    equal(Array.isArray(invitations) ? invitations.length : undefined, count);
   },
 );
 
