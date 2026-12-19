@@ -2,7 +2,6 @@ import type { IApiCallRecorder } from "./IApiCallRecorder.ts";
 import type { IExchangeWorld } from "./IExchangeWorld.ts";
 import type { IContractDatabase } from "./IContractDatabase.ts";
 import type { IContractDeletion } from "./IContractDeletion.ts";
-import type { IContractModules } from "./IContractModules.ts";
 import type { IContractOutbox } from "./IContractOutbox.ts";
 import type { IContractService } from "./IContractService.ts";
 import type { IContractWebhookEndpoint } from "./IContractWebhookEndpoint.ts";
@@ -50,6 +49,4 @@ export interface IContractSteps {
   readonly deletion?: (world: IExchangeWorld) => IContractDeletion;
   /** The folder of the service's message catalogs (`en.json` and `de.json`, or `en/` and `de/`). */
   readonly messageCatalogs?: string;
-  /** The service's internal modules, for the module boundary feature. */
-  readonly modules?: IContractModules;
 }

@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 import { workerCount } from "./test/support/workerCount.ts";
 
 /** The contract features of `@fundusstack/testing` that apply to the platform. */
-const CONTRACT_FEATURES = ["authentication", "dataIsolation", "events", "moduleBoundaries", "system"];
+const CONTRACT_FEATURES = ["authentication", "dataIsolation", "events", "system"];
 
 /** The features of `FEATURES`; they replace the whole suite, a path given to `cucumber-js` would only add to it. */
 const selected = (process.env.FEATURES ?? "")

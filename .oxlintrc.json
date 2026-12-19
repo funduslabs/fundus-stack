@@ -391,6 +391,12 @@
       }
     },
     {
+      "files": ["apps/service-*/src/modules/**/*.ts"],
+      "rules": {
+        "fundus/no-foreign-table": "error"
+      }
+    },
+    {
       "files": ["apps/app-platform/test/**"],
       "rules": {
         "max-lines": "off",

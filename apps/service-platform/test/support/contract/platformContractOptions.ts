@@ -1,7 +1,5 @@
 import type { IApiOperation, IContractSteps, IExchangeWorld } from "@fundusstack/testing";
-import { join } from "node:path";
 import { recordApiCall } from "../recordApiCall.ts";
-import { appDirectory } from "../appDirectory.ts";
 import { coverageDirectory } from "../coverageDirectory.ts";
 import { applicationUrl } from "../database/applicationUrl.ts";
 import { superuserUrl } from "../database/superuserUrl.ts";
@@ -24,8 +22,7 @@ const platformWorldOf = (world: IExchangeWorld): PlatformWorld => world as Platf
  * The options of the contract test suite of `@fundusstack/testing` for the
  * platform: operations served on a tenant host are called on the host of
  * a tenant the contract features create, all others on the operator address; the
- * schema `platform` with its global tables, the outbox and the internal
- * modules in `src/modules`.
+ * schema `platform` with its global tables and the outbox.
  */
 export const platformContractOptions: IContractSteps = {
   coverageDirectory,
@@ -65,5 +62,4 @@ export const platformContractOptions: IContractSteps = {
     ],
   }),
   outbox: (world) => ({ url: superuserUrl(platformWorldOf(world)), table: "platform.outbox_message" }),
-  modules: { directory: join(appDirectory, "src", "modules") },
 };
