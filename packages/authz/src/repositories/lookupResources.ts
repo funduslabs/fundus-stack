@@ -9,7 +9,7 @@ import { toApiSubject } from "../services/toApiSubject.ts";
 
 /**
  * Lists the ids of the resources of a type a subject has a permission on,
- * for lists with few visible resources (ADR G-0011 §7.4.8). Conditional
+ * for lists with few visible resources. Conditional
  * answers are left out.
  *
  * @param context - The connection to SpiceDB.

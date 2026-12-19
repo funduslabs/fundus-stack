@@ -31,8 +31,8 @@ const STATEMENT_END_PATTERN = /[a-z0-9_)*]$/iu;
 const UNREADABLE = "its SpiceDB schema cannot be read";
 
 /**
- * Why a product's SpiceDB schema fragment breaks the rules of ADR G-0011
- * §7.2 and §7.4.6, or `undefined` when it follows them: it holds only
+ * Why a product's SpiceDB schema fragment breaks the rules for fragments,
+ * or `undefined` when it follows them: it holds only
  * definitions and caveats, each named `<namespace>/…`; every definition has
  * `relation tenant: tenant`; and every permission ends with
  * `& tenant->member` with no `+` or `-` outside parentheses before it, so
@@ -41,6 +41,9 @@ const UNREADABLE = "its SpiceDB schema cannot be read";
  * return (SpiceDB ends a `//` comment there), string literals, nested
  * braces and anything else it does not read make the fragment unreadable;
  * `;` between blocks is allowed. An empty fragment follows the rules.
+ *
+ * @param input - The fragment text and the namespace of the product it belongs to.
+ * @returns The reason the fragment breaks the rules, or `undefined` when it follows them.
  */
 export function schemaFragmentProblemOf(input: ISchemaFragment): string | undefined {
   const text = input.fragment.replaceAll("\r\n", "\n");

@@ -12,7 +12,7 @@ import { toApiConsistency } from "../services/toApiConsistency.ts";
 
 /**
  * Asks SpiceDB many permission questions at once, e.g. for a
- * tenant-filtered page of rows (ADR G-0011 §7.4.8). Fails when any single
+ * tenant-filtered page of rows. Fails when any single
  * check fails, as a `SpiceDbError` with status `400` for an invalid check.
  *
  * @param context - The connection to SpiceDB.
