@@ -3,7 +3,12 @@ import type { IApiError } from "../interfaces/IApiError.ts";
 import type { ISortedListSelection } from "../interfaces/ISortedListSelection.ts";
 import { filterQuery } from "./filterQuery.ts";
 
-/** The query of one page of a list: `filter[…]`, `sort`, `page[size]` and `page[after]`. */
+/** The query of one page of a list: `filter[…]`, `sort`, `page[size]` and `page[after]`.
+ *
+ * @param input - The filter, sort and page size of the list; absent for an unfiltered list.
+ * @param after - The cursor of the page to fetch; absent for the first page.
+ * @returns The query parameters, or the `IApiError` of a filter that cannot be written.
+ */
 export function listQuery(
   input: ISortedListSelection<object> | undefined,
   after: string | undefined,
