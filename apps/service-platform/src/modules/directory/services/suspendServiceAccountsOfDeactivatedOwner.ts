@@ -2,6 +2,7 @@ import { ok } from "@fundusstack/core";
 import type { IEventConsumer } from "../../../interfaces/IEventConsumer.ts";
 import { suspendServiceAccountsOfOwner } from "./suspendServiceAccountsOfOwner.ts";
 import { findTenantById } from "../../../repositories/findTenantById.ts";
+import { eventDataStringOf } from "../../../services/eventDataStringOf.ts";
 
 /**
  * Outbox consumer of `platform.user.deactivated` and `platform.user.deleted`: applies the organization's
@@ -13,8 +14,8 @@ import { findTenantById } from "../../../repositories/findTenantById.ts";
 export const suspendServiceAccountsOfDeactivatedOwner: IEventConsumer = async (context, event) => {
   if (event.type !== "platform.user.deactivated" && event.type !== "platform.user.deleted")
     return ok(undefined);
-  const { userId } = event.data as { readonly userId?: unknown };
-  if (typeof userId !== "string") return ok(undefined);
+  const userId = eventDataStringOf(event, "userId");
+  if (userId === undefined) return ok(undefined);
   const tenant = await findTenantById({ tenantId: event.tenantId });
   if (tenant?.settings.serviceAccounts.onOwnerDeactivated !== "suspend") return ok(undefined);
   return suspendServiceAccountsOfOwner(context, {

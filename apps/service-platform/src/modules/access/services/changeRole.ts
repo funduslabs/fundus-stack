@@ -4,6 +4,8 @@ import { notFoundError } from "../../../errors/notFoundError.ts";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { toRoleResource } from "../../../services/toRoleResource.ts";
 import type { IRoleUpdate } from "../interfaces/IRoleUpdate.ts";
+import type { IRoleChanges } from "../interfaces/IRoleChanges.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
 import type { IChangeRoleArgs } from "../interfaces/IChangeRoleArgs.ts";
 import { findRoleIdByName } from "../repositories/findRoleIdByName.ts";
 import { assertConferredHeld } from "./assertConferredHeld.ts";
@@ -39,16 +41,13 @@ export async function changeRole(
   if (!changes.isOk) return changes;
   const allowed = assertRoleChangeAllowed(current, update.document, changes.value);
   if (!allowed.isOk) return allowed;
-  const { name, description, added, removed } = changes.value;
+  const { name, added, removed } = changes.value;
   const held = await assertConferredHeld(context, { permissionIds: [...added, ...removed], isOwner: false });
   if (!held.isOk) return held;
-  const changed = [
-    ...(name === undefined ? [] : ["name"]),
-    ...(description === undefined ? [] : ["description"]),
-    ...(added.length + removed.length === 0 ? [] : ["permissions"]),
-  ];
+  const changed = changedFieldsOf(changes.value);
   if (changed.length === 0) return ok({ role: current, hasChanged: false });
-  if (name !== undefined && (await findRoleIdByName(transaction, { name }))) return err(roleNameTakenError());
+  const free = await assertNameFree(transaction, name);
+  if (!free.isOk) return free;
   const written = await writeRoleChanges(context, {
     transaction,
     role: current,
@@ -56,4 +55,33 @@ export async function changeRole(
     changed,
   });
   return written.isOk ? ok({ role: written.value, hasChanged: true }) : written;
+}
+
+/**
+ * The fields a change touches, as `platform.role.updated` names them.
+ *
+ * @param changes - What the update changes.
+ * @returns `name`, `description` and `permissions`, each when it changes.
+ */
+function changedFieldsOf(changes: IRoleChanges): string[] {
+  return [
+    ...(changes.name === undefined ? [] : ["name"]),
+    ...(changes.description === undefined ? [] : ["description"]),
+    ...(changes.added.length + changes.removed.length === 0 ? [] : ["permissions"]),
+  ];
+}
+
+/**
+ * Refuses a new name another role of the tenant has (`409` `role_name_taken`).
+ *
+ * @param transaction - The open transaction of the tenant.
+ * @param name - The new name, if the change has one.
+ * @returns Nothing, or the refusal.
+ */
+async function assertNameFree(
+  transaction: ITenantTransaction,
+  name: string | undefined,
+): Promise<IResult<void, IRequestError>> {
+  if (name !== undefined && (await findRoleIdByName(transaction, { name }))) return err(roleNameTakenError());
+  return ok(undefined);
 }

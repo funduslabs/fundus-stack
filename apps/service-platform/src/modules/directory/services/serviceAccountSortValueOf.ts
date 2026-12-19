@@ -5,10 +5,10 @@ import type { IServiceAccountSortField } from "../interfaces/IServiceAccountSort
  * The cursor value of a service account for a sort field.
  */
 export function serviceAccountSortValueOf(serviceAccount: IServiceAccount, field: string): string {
-  const values: Readonly<Record<IServiceAccountSortField, string>> = {
+  const values: Readonly<Record<string, string>> = {
     name: serviceAccount.name,
     createdAt: serviceAccount.createdAt.toISOString(),
     id: serviceAccount.id,
-  };
-  return values[field as IServiceAccountSortField];
+  } satisfies Record<IServiceAccountSortField, string>;
+  return values[field] ?? serviceAccount.id;
 }

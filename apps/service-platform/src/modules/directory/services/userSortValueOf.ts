@@ -6,12 +6,12 @@ import type { IUserSortField } from "../interfaces/IUserSortField.ts";
  * never signed in.
  */
 export function userSortValueOf(user: IUser, field: string): string {
-  const values: Readonly<Record<IUserSortField, string>> = {
+  const values: Readonly<Record<string, string>> = {
     displayName: user.displayName,
     email: user.email,
     createdAt: user.createdAt.toISOString(),
     lastSignInAt: user.lastSignInAt?.toISOString() ?? "-infinity",
     id: user.id,
-  };
-  return values[field as IUserSortField];
+  } satisfies Record<IUserSortField, string>;
+  return values[field] ?? user.id;
 }

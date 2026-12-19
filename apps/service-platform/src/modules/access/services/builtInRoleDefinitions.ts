@@ -1,4 +1,5 @@
 import { PLATFORM_PERMISSIONS } from "../../../constants/PLATFORM_PERMISSIONS.ts";
+import type { IPlatformPermissionDefinition } from "../../../interfaces/IPlatformPermissionDefinition.ts";
 import type { IBuiltInRoleDefinition } from "../interfaces/IBuiltInRoleDefinition.ts";
 
 /**
@@ -16,17 +17,27 @@ export function builtInRoleDefinitions(): readonly IBuiltInRoleDefinition[] {
       builtIn: "admin",
       name: "Admin",
       description: "Administers the organization.",
-      permissionIds: PLATFORM_PERMISSIONS.filter((permission) =>
-        (permission.roles as readonly string[]).includes("admin"),
-      ).map((permission) => permission.id),
+      permissionIds: permissionIdsOf("admin"),
     },
     {
       builtIn: "member",
       name: "Member",
       description: "Held by every active user.",
-      permissionIds: PLATFORM_PERMISSIONS.filter((permission) =>
-        (permission.roles as readonly string[]).includes("member"),
-      ).map((permission) => permission.id),
+      permissionIds: permissionIdsOf("member"),
     },
   ];
+}
+
+/**
+ * The ids of the platform permissions a built-in role holds in a new
+ * organization.
+ *
+ * @param role - The built-in role, `admin` or `member`.
+ * @returns The ids, in catalogue order.
+ */
+function permissionIdsOf(role: IPlatformPermissionDefinition["roles"][number]): string[] {
+  const permissions: readonly IPlatformPermissionDefinition[] = PLATFORM_PERMISSIONS;
+  return permissions
+    .filter((permission) => permission.roles.includes(role))
+    .map((permission) => permission.id);
 }

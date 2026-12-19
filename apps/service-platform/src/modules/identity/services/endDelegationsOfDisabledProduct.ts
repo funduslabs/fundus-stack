@@ -4,7 +4,7 @@ import type { IEventConsumer } from "../../../interfaces/IEventConsumer.ts";
 import { deleteDelegationRows } from "../repositories/deleteDelegationRows.ts";
 import { endDelegation } from "./endDelegation.ts";
 import { eventCutoffOf } from "../../../repositories/eventCutoffOf.ts";
-import { eventDataStringOf } from "./eventDataStringOf.ts";
+import { eventDataStringOf } from "../../../services/eventDataStringOf.ts";
 
 /**
  * Outbox consumer of `platform.product.disabled`: ends every delegation to

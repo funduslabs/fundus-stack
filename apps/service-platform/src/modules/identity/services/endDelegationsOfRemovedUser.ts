@@ -4,7 +4,7 @@ import type { IEventConsumer } from "../../../interfaces/IEventConsumer.ts";
 import { deleteDelegationRows } from "../repositories/deleteDelegationRows.ts";
 import { endDelegation } from "./endDelegation.ts";
 import { eventCutoffOf } from "../../../repositories/eventCutoffOf.ts";
-import { eventDataStringOf } from "./eventDataStringOf.ts";
+import { eventDataStringOf } from "../../../services/eventDataStringOf.ts";
 
 /** The events whose user's delegations end, and the `reason` of their `platform.delegation.revoked`. */
 const REASONS: Readonly<Record<string, string>> = {

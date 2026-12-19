@@ -1,11 +1,11 @@
-import { and, asc, desc, eq, ilike, inArray, isNull, or, sql, type SQL } from "drizzle-orm";
-import { keysetCondition } from "../../../repositories/keysetCondition.ts";
+import { and, eq, ilike, inArray, isNull, or, type SQL } from "drizzle-orm";
+import { sortConditionsOf } from "../../../repositories/sortConditionsOf.ts";
 import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
 import type { IUser } from "../../../interfaces/IUser.ts";
 import type { IUserListQuery } from "../interfaces/IUserListQuery.ts";
-import type { IUserSortField } from "../interfaces/IUserSortField.ts";
 import { directoryUser } from "../../../tables/directoryUser.ts";
 import { userSortColumns } from "./userSortColumns.ts";
+import { isUserStatus } from "./isUserStatus.ts";
 
 /** Sort fields whose cursor values are timestamps. */
 const TIMESTAMP_FIELDS: readonly string[] = ["createdAt", "lastSignInAt"] as const;
@@ -16,19 +16,7 @@ const TIMESTAMP_FIELDS: readonly string[] = ["createdAt", "lastSignInAt"] as con
  */
 export async function listUserRows(transaction: ITenantTransaction, input: IUserListQuery): Promise<IUser[]> {
   if (input.visibleIds.length === 0) return [];
-  const columns = input.sort.map((field) => userSortColumns()[field.field as IUserSortField]);
-  const after =
-    input.cursor === undefined
-      ? undefined
-      : keysetCondition(
-          input.sort.map((field, index) => ({
-            column: columns[index] as SQL,
-            direction: field.direction,
-            value: TIMESTAMP_FIELDS.includes(field.field)
-              ? sql`${input.cursor?.[index]}::timestamptz`
-              : input.cursor?.[index],
-          })),
-        );
+  const { after, orderBy } = sortConditionsOf(input, userSortColumns(), TIMESTAMP_FIELDS);
   return transaction.database
     .select()
     .from(directoryUser)
@@ -40,11 +28,7 @@ export async function listUserRows(transaction: ITenantTransaction, input: IUser
         after,
       ),
     )
-    .orderBy(
-      ...input.sort.map((field, index) =>
-        (field.direction === "ascending" ? asc : desc)(columns[index] as SQL),
-      ),
-    )
+    .orderBy(...orderBy)
     .limit(input.limit);
 }
 
@@ -54,7 +38,7 @@ function filterConditions(input: IUserListQuery): (SQL | undefined)[] {
   return [
     input.ids.length > 0 ? inArray(directoryUser.id, [...input.ids]) : undefined,
     input.statuses.length > 0
-      ? inArray(directoryUser.status, input.statuses as IUser["status"][])
+      ? inArray(directoryUser.status, input.statuses.filter(isUserStatus))
       : undefined,
     input.emails.length > 0 ? inArray(directoryUser.email, [...input.emails]) : undefined,
     input.externalIds.length > 0 ? inArray(directoryUser.externalId, [...input.externalIds]) : undefined,

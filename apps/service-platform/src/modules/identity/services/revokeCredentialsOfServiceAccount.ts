@@ -4,7 +4,7 @@ import type { IEventConsumer } from "../../../interfaces/IEventConsumer.ts";
 import { lockOpenCredentialsOfServiceAccount } from "../repositories/lockOpenCredentialsOfServiceAccount.ts";
 import { endServiceAccountCredentials } from "./endServiceAccountCredentials.ts";
 import { eventCutoffOf } from "../../../repositories/eventCutoffOf.ts";
-import { eventDataStringOf } from "./eventDataStringOf.ts";
+import { eventDataStringOf } from "../../../services/eventDataStringOf.ts";
 
 /** The events that end the credentials of a service account, and why. */
 const REASONS: Readonly<Record<string, string>> = {

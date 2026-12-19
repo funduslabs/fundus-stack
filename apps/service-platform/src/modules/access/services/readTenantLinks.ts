@@ -40,10 +40,10 @@ export async function readTenantLinks(
       tenants.value.filter((link) => link.subject.id !== tenantId).map((link) => link.resource.id),
     );
     for (const id of ofOthers) foreign.add(`${type}:${id}`);
-    for (const link of tenants.value.filter((candidate) => candidate.subject.id === tenantId)) {
-      links.push(link);
-      if (!ofOthers.has(link.resource.id)) owned.add(`${type}:${link.resource.id}`);
-    }
+    const ofTenant = tenants.value.filter((candidate) => candidate.subject.id === tenantId);
+    links.push(...ofTenant);
+    for (const link of ofTenant.filter((candidate) => !ofOthers.has(candidate.resource.id)))
+      owned.add(`${type}:${link.resource.id}`);
   }
   return ok({ links, owned, foreign });
 }
