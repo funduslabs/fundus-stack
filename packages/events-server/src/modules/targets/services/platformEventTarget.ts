@@ -1,4 +1,4 @@
-import { ok } from "@fundusstack/core";
+import { err, type IEventEnvelope, ok } from "@fundusstack/core";
 import { formatTraceparent } from "@fundusstack/server";
 import type { IDeliverableEvent } from "@fundusstack/platform-sdk";
 import type { IEventTarget } from "../../../interfaces/IEventTarget.ts";
@@ -12,17 +12,23 @@ import { platformClientOf } from "./platformClientOf.ts";
  * retry creates no second event (`200`). The request carries the
  * `traceparent` of the span that handles the message, the body the event's
  * own, so the platform continues the trace of the span that published it. A `409` (same key, other content)
- * and an event the platform never accepts (`data` not an object, actor type
- * `service`, refused by the SDK) fail until the message is `dead`.
+ * and an event the platform never accepts (`data` not an object, refused
+ * here; actor type `service`, refused by the SDK) fail until the message is `dead`.
  */
 export function platformEventTarget(input: IPlatformTarget): IEventTarget {
   return async ({ event, messageId, trace }) => {
+    if (!isDeliverable(event)) return err(new Error(`The data of event ${event.id} is not an object.`));
     const published = await platformClientOf(input, event.tenantId, formatTraceparent(trace)).events.publish(
-      event as IDeliverableEvent,
+      event,
       {
         idempotencyKey: messageId,
       },
     );
     return published.isOk ? ok(undefined) : published;
   };
+}
+
+/** Whether the platform can take the event at all: its `data` is an object. */
+function isDeliverable(event: IEventEnvelope): event is IDeliverableEvent {
+  return typeof event.data === "object" && event.data !== null && !Array.isArray(event.data);
 }

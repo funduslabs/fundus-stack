@@ -41,7 +41,7 @@ export async function deliverOutboxMessage<TUpdate, TFilter>(
     return target.value({ messageId: message.id, attempts: message.attempts, event: payload.event, trace });
   }
   if (payload.kind !== "relationshipWrite" && payload.kind !== "relationshipDelete") {
-    return err(new Error(`Unknown outbox message kind ${String((payload as { kind?: unknown }).kind)}.`));
+    return err(new Error(`Unknown outbox message kind ${String(Reflect.get(payload, "kind"))}.`));
   }
   if (targets.relationships === undefined) return err(new Error("The outbox has no relationship target."));
   const resource = payload.resource === undefined ? {} : { resource: payload.resource };
