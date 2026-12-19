@@ -348,7 +348,19 @@ No unit tests: Cucumber features drive the service's image, built from its
 ```bash
 pnpm exec playwright install chromium   # once: the browser of the sign-in features
 pnpm test:features     # builds the images first; needs Docker (Testcontainers)
+pnpm test:database     # the database tests, the same way
 ```
+
+**Database tests** (policy 06 § 6.6) are the only tests that read or write
+PostgreSQL directly. They live in `test/database/` and run with
+`pnpm test:database` (`scripts/runFeatures.ts cucumber.database.mjs`): the
+images and the shared infrastructure as for the features, the steps of the
+features plus those of `test/database/steps/`. They check only what no
+public interface shows: data isolation (`dataIsolation.feature` and the
+contract feature `dataIsolation`, registered by `defineDatabaseContractSteps`),
+the erasure of a user (`eraseUser.feature`) and data written before a
+migration (`permissionIdsWithSlugs.feature`, set up by `earlierDatabaseSteps.ts`).
+The service tests in `features/` must not touch a data store.
 
 Every scenario of a feature named after an operation is tagged with the
 statuses of that operation it shows (`@operation:<operationId>:<status>`),
@@ -479,8 +491,8 @@ the details, `coverage/lines/` the line coverage report.
 
 **Contract tests**: `cucumber.mjs` adds the contract
 features of `@fundusstack/testing` that apply to the platform
-(`authentication`, `dataIsolation`, `events`,
-`system`; the manifest, webhook-receiving and localization features are
+(`authentication`, `events`,
+`system`; `dataIsolation` is a database test in `cucumber.database.mjs`; the manifest, webhook-receiving and localization features are
 for products), and `test/steps/contractSteps.ts` registers their steps
 with `test/support/contract/platformContractOptions.ts`: tenant operations
 are called on the host of a tenant the features create, the global tables

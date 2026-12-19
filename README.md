@@ -81,7 +81,7 @@ Requires Node.js 24 (see `.nvmrc`), pnpm 10, [mise](https://mise.jdx.dev) and Do
 ```bash
 mise install      # the command-line tools of mise.toml
 pnpm install
-pnpm check        # check:push, the Cucumber features and the module tests
+pnpm check        # check:push, the Cucumber features, the database tests and the module tests
 pnpm check:push   # every check that needs no service tests (pre-push hook)
 ```
 

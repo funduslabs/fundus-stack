@@ -1,6 +1,4 @@
 import { defineAuthenticationSteps } from "./defineAuthenticationSteps.ts";
-import { defineDatabaseSteps } from "./defineDatabaseSteps.ts";
-import { defineDeletionSteps } from "./defineDeletionSteps.ts";
 import { defineEventSteps } from "./defineEventSteps.ts";
 import { defineIsolationSteps } from "./defineIsolationSteps.ts";
 import { defineLocalizationSteps } from "./defineLocalizationSteps.ts";
@@ -17,15 +15,15 @@ import type { IContractSteps } from "../interfaces/IContractSteps.ts";
  * that check its outbox events. Run `checkContractCoverage` after
  * Cucumber. Call it once from a step file of the service; the world must
  * extend `ExchangeWorld`, and `defineResponseSteps` covers the responses.
+ * The features that read the database directly, `dataIsolation` and
+ * `deletion`, are database tests: `defineDatabaseContractSteps` registers them.
  */
 export function defineContractSteps(options: IContractSteps): void {
   defineSystemSteps(options);
   defineManifestSteps(options);
   defineAuthenticationSteps(options);
-  defineDatabaseSteps(options);
   defineIsolationSteps(options);
   defineEventSteps(options);
   defineWebhookSteps(options);
-  defineDeletionSteps(options);
   defineLocalizationSteps(options);
 }
