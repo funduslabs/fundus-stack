@@ -20,6 +20,7 @@ import {
   type ICreateOutboxDispatcherArgs,
   type IOutboxExecute,
   type IOutboxTransaction,
+  type IRelationshipTarget,
   outboxTableSql as outboxTableSqlResult,
   platformEventTarget,
   platformRelationshipTarget,
@@ -459,7 +460,7 @@ describe("createOutboxDispatcher", () => {
     expect(await dispatcher.applyQueuedRelationships({ tenantId: TENANT_A })).toEqual({ isApplied: true });
   });
 
-  it("leaves reserved relationship changes to the caller that applies them after the commit", async () => {
+  it("leaves reserved relationship changes to the caller and their event until the caller applied them", async () => {
     const outbox = defineOutbox<string, string>({
       table: TABLE,
       eventTargets: ["platform"],
@@ -472,16 +473,98 @@ describe("createOutboxDispatcher", () => {
       return id;
     });
 
-    expect(await dispatcher.dispatchBatch()).toBe(1);
+    // The event's consumers must see the reserved grant applied, so the event waits for it.
+    expect(await dispatcher.dispatchBatch()).toBe(0);
     expect((await storedMessages()).map((message) => [message.payload.kind, message.status])).toEqual([
       ["relationshipWrite", "pending"],
-      ["event", "processed"],
+      ["event", "pending"],
     ]);
     expect(
       await dispatcher.applyQueuedRelationships({ tenantId: TENANT_A, messageIds: [grant ?? ""] }),
     ).toEqual({ isApplied: true });
+    expect(await dispatcher.dispatchBatch()).toBe(1);
     expect((await storedMessages()).map((message) => [message.status, message.attempts])).toEqual([
       ["processed", 1],
+      ["processed", 1],
+    ]);
+  });
+
+  it("delivers an event while an older relationship change of its tenant is in backoff", async () => {
+    const outbox = defineOutbox<string, string>({ table: TABLE, eventTargets: ["platform"] });
+    const delivered: string[] = [];
+    const failing = dispatcherOf<string, string>({
+      outbox,
+      retryMs: 60_000,
+      targets: {
+        events: {
+          platform: async ({ event }) => {
+            delivered.push(event.type);
+            return ok(undefined);
+          },
+        },
+        relationships: refusingRelationships(),
+      },
+    });
+    await inTenantTransaction(TENANT_A, async (transaction) => {
+      await outbox.enqueueRelationshipWrite(transaction, { updates: ["grant"] });
+      await outbox.emitEvent(transaction, { type: "product.thing.created", actor: ACTOR, data: {} });
+    });
+
+    expect(await failing.dispatchBatch()).toBe(2);
+    expect(delivered).toEqual(["product.thing.created"]);
+    expect((await storedMessages()).map((message) => [message.payload.kind, message.status])).toEqual([
+      ["relationshipWrite", "pending"],
+      ["event", "processed"],
+    ]);
+  });
+
+  it("delivers an event once an older relationship change of its tenant is dead", async () => {
+    const outbox = defineOutbox<string, string>({ table: TABLE, eventTargets: ["platform"] });
+    const delivered: string[] = [];
+    const failing = dispatcherOf<string, string>({
+      outbox,
+      maxAttempts: 1,
+      targets: {
+        events: {
+          platform: async ({ event }) => {
+            delivered.push(event.type);
+            return ok(undefined);
+          },
+        },
+        relationships: refusingRelationships(),
+      },
+    });
+    await inTenantTransaction(TENANT_A, async (transaction) => {
+      await outbox.enqueueRelationshipWrite(transaction, { updates: ["grant"] });
+      await outbox.emitEvent(transaction, { type: "product.thing.created", actor: ACTOR, data: {} });
+    });
+
+    expect(await failing.dispatchBatch()).toBe(2);
+    expect(delivered).toEqual(["product.thing.created"]);
+    expect((await storedMessages()).map((message) => [message.payload.kind, message.status])).toEqual([
+      ["relationshipWrite", "dead"],
+      ["event", "processed"],
+    ]);
+  });
+
+  it("holds an event back behind a relationship change of a replica that died only until its lease ends", async () => {
+    const outbox = defineOutbox<string, string>({ table: TABLE, eventTargets: ["platform"] });
+    const dispatcher = dispatcherOf<string, string>({ outbox, targets: relationshipTargets(false) });
+    await inTenantTransaction(TENANT_A, async (transaction) => {
+      await outbox.enqueueRelationshipWrite(transaction, { updates: ["grant"] });
+      await outbox.emitEvent(transaction, { type: "product.thing.created", actor: ACTOR, data: {} });
+    });
+    // A replica claimed the change with a lease of 300 ms and died without an outcome.
+    await sql.unsafe(
+      `update ${TABLE} set attempts = 1, locked_until = now() + interval '300 milliseconds'
+       where payload->>'kind' = 'relationshipWrite'`,
+    );
+
+    expect(await dispatcher.dispatchBatch()).toBe(0);
+    await sleep(350);
+    expect(await dispatcher.dispatchBatch()).toBe(2);
+    expect((await storedMessages()).map((message) => [message.status, message.attempts])).toEqual([
+      ["processed", 2],
       ["processed", 1],
     ]);
   });
@@ -964,6 +1047,12 @@ function relationshipTargets(fail: boolean): ICreateOutboxDispatcherArgs<string,
   const apply = async (): Promise<IResult<void, Error>> =>
     fail ? { isOk: false, error: new Error("refused") } : ok(undefined);
   return { events: { platform: async () => ok(undefined) }, relationships: { write: apply, delete: apply } };
+}
+
+/** A relationship target whose writes and deletes are all refused. */
+function refusingRelationships(): IRelationshipTarget<string, string> {
+  const refuse = async (): Promise<IResult<void, Error>> => ({ isOk: false, error: new Error("refused") });
+  return { write: refuse, delete: refuse };
 }
 
 /** A promise with its `resolve`. */
