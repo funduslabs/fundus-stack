@@ -1,6 +1,6 @@
 {
   "name": "@fundusstack/build",
-  "version": "0.2.26",
+  "version": "0.2.27",
   "private": true,
   "description": "Rsbuild and Module Federation preset of the Fundus host app-platform. Modules are built with @fundusstack/module-sdk/build.",
   "license": "Apache-2.0",
