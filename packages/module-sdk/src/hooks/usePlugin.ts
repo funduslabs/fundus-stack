@@ -26,12 +26,6 @@ function subscribeToNothing(): () => void {
  * @returns A list for `isMultiple: true`, empty without a plugin; otherwise one plugin or `undefined`.
  */
 export function usePlugin<TPoint extends IExtensionPoint>(extensionPoint: TPoint): IUsePluginResult<TPoint>;
-/**
- * The enabled plugins of an extension point, in their sorted order.
- *
- * @param extensionPoint - The extension point.
- * @returns A list for `isMultiple: true`, otherwise the first plugin or `undefined`.
- */
 export function usePlugin(extensionPoint: IExtensionPoint): unknown {
   const source = useContext(PluginSourceContext);
   const plugins = useSyncExternalStore(
