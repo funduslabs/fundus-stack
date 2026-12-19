@@ -12,6 +12,8 @@ const SAFE_METHODS: readonly string[] = ["GET", "HEAD", "OPTIONS"] as const;
  * changes state declares its events (`x-fundus-events`, an empty list for
  * one that changes no tenant state). That a scenario shows each declared
  * event is checked from the feature files (`findScenarioTagProblems`).
+ *
+ * @param options - The service's settings; `coverageDirectory` holds the OpenAPI document of the run.
  */
 export function defineEventSteps(options: IContractSteps): void {
   Then("every operation that changes state declares the events it writes", function (this: IExchangeWorld) {

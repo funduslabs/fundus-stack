@@ -7,6 +7,9 @@ import { authenticateCaller } from "./authenticateCaller.ts";
 /**
  * `GET /api/platform/v1/authz/resources`: the resources the caller itself may
  * use (`answerAuthorizedResources`).
+ *
+ * @param input - The caller's request with its query, the response to write and the fake platform's state.
+ * @returns Nothing once the answer is written, or the error to answer, e.g. `401` for an unknown caller.
  */
 export async function getAuthorizedResources(input: IFakeRequest): Promise<IResult<void, IFakeError>> {
   const caller = await authenticateCaller(input);

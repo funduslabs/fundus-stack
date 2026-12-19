@@ -10,6 +10,10 @@ const isPathResourceWithCredentials = (operation: IApiOperation): boolean =>
 /**
  * Which tenant resource operations no two-tenant probe called, and which
  * were probed.
+ *
+ * @param input - Which operations address a tenant's resource; by default those with a path parameter and credentials.
+ * @param records - The operations of the service and the probes the contract steps recorded.
+ * @returns The probed and the unprobed tenant resource operations.
  */
 export function computeContractCoverage(
   input: Pick<ICheckContractCoverageArgs, "isTenantResourceOperation">,

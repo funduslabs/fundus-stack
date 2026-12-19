@@ -9,6 +9,10 @@ import { sendContractRequest } from "./sendContractRequest.ts";
  * The manifest the product serves, read once per scenario: from the
  * `manifest` option, or else from `GET /.well-known/fundus-manifest`, which must
  * answer `200` with JSON (`bad_gateway` otherwise).
+ *
+ * @param world - The scenario's world, which caches the manifest once read.
+ * @param options - The contract options: the `manifest` override and how to reach the service.
+ * @returns The manifest, or `bad_gateway`, `invalid_config` or `not_found` when it cannot be read.
  */
 export async function readServedManifest(
   world: IExchangeWorld,

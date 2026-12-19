@@ -12,6 +12,9 @@ const STALE_SECONDS = 600;
 /**
  * Posts a Standard Webhooks delivery to the service's webhook endpoint,
  * signed as the input says; fails without the `webhookEndpoint` option.
+ *
+ * @param input - The scenario's world, the contract steps' options, the delivery's id, body and timestamp, and how to sign it.
+ * @returns The recorded exchange, or `invalid_config` or `not_found` when the request cannot be sent.
  */
 export async function postWebhookDelivery(
   input: IPostWebhookDeliveryArgs,

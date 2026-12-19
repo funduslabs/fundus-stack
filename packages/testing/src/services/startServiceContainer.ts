@@ -24,6 +24,9 @@ const LOG_FLUSH_MS = 2000;
  * in, and its port and further ports published on the same port of the
  * host, and waits until its liveness path answers `200`. Fails with the
  * exit code and the log when it exits early or does not become live.
+ *
+ * @param args - The image, network, name, domain, environment, files, ports, liveness path and run folder for the log.
+ * @returns The running service with its host, port, log file, container and `stop`.
  */
 export async function startServiceContainer(args: IStartServiceContainerArgs): Promise<IServiceContainer> {
   const name = args.name ?? "service";

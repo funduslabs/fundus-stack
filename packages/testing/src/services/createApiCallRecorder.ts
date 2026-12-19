@@ -9,12 +9,15 @@ import type { IOperationPattern } from "../interfaces/IOperationPattern.ts";
 import { readApiOperations } from "./readApiOperations.ts";
 
 /**
- * Creates the recorder the step layer calls for every response (ADR
- * G-0013 §3.4): it finds the operation of the service's OpenAPI document
+ * Creates the recorder the step layer calls for every response: it finds
+ * the operation of the service's OpenAPI document
  * the request addressed (same method, path matching the template; none for
  * system endpoints and unknown routes) and appends the operation and status
  * to this process's file in `api/`. The document is the one the run saved
  * with `saveOpenApiDocument`, read at the first call.
+ *
+ * @param input - The coverage folder that holds the saved document and receives the calls.
+ * @returns The recorder.
  */
 export function createApiCallRecorder(input: IApiCoverageSettings): IApiCallRecorder {
   const directory = apiCallsDirectoryOf(input.coverageDirectory);

@@ -7,6 +7,9 @@ import type { IProbeLivenessArgs } from "../interfaces/IProbeLivenessArgs.ts";
  * while it is still starting; `unavailable` when the process has exited.
  * A service that serves HTTPS is probed over HTTPS without checking its
  * certificate.
+ *
+ * @param input - The service's process, its port and liveness path, and whether it serves HTTPS.
+ * @returns `true` once live, `undefined` while starting, or `unavailable` when the process has exited.
  */
 export async function probeLiveness(
   input: IProbeLivenessArgs,

@@ -8,7 +8,7 @@ import type { IIsolationProbe } from "../interfaces/IIsolationProbe.ts";
 import { readContractRecords } from "./readContractRecords.ts";
 
 /**
- * The run-level part of the contract tests (ADR G-0011 §12), run after
+ * The run-level part of the contract tests, run after
  * Cucumber like the API coverage gate: every operation that addresses a
  * tenant's resource by path was probed from another tenant (the
  * two-tenant steps). Writes `contract-coverage.json` to the coverage

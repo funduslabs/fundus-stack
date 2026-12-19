@@ -9,9 +9,11 @@ import { readServedManifest } from "./readServedManifest.ts";
 /**
  * Registers the steps of the manifest and schema fragment features: the
  * served manifest validates, names the platform versions it needs, and its
- * SpiceDB fragment keeps every resource in its tenant (ADR G-0011 §7.4.6,
- * checked with `schemaFragmentProblemOf` of `@fundusstack/authz`, the check
- * the platform runs before it composes the schema).
+ * SpiceDB fragment keeps every resource in its tenant (checked with
+ * `schemaFragmentProblemOf` of `@fundusstack/authz`, the check the platform
+ * runs before it composes the schema).
+ *
+ * @param options - The running service and, optionally, how to read its manifest.
  */
 export function defineManifestSteps(options: IContractSteps): void {
   Then("the manifest the service serves is valid", async function (this: IExchangeWorld) {

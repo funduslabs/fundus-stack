@@ -9,6 +9,7 @@ import { scenarioTagsOf } from "./scenarioTagsOf.ts";
  * status, event, webhook or tool, and a pending tag that a scenario carries
  * by now are each a problem.
  *
+ * @param args - The OpenAPI documents, the feature files with their paths and texts, and the tags still pending.
  * @returns The problems, one line each; none when the tags match.
  */
 export function findScenarioTagProblems(args: IFindScenarioTagProblemsArgs): string[] {

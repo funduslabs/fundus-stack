@@ -18,13 +18,16 @@ const TYPE_PATTERN = /^[a-z0-9_/]+$/u;
 const BATCH_SIZE = 1000;
 
 /**
- * `DELETE /api/platform/v1/authz/relationships` (ADR G-0012 §6.1, §6.3):
+ * `DELETE /api/platform/v1/authz/relationships`:
  * the product, with its own JWT, deletes every relationship of its namespace that matches
  * the filters and whose resource belongs to its token's tenant;
  * `filter[resourceType]` is required, in batches of 1000. Deleting a
  * `tenant` link while other relationships of the resource remain is `409`.
  * `204` with the `Fundus-ZedToken` of the last batch (an empty write when
  * nothing matched).
+ *
+ * @param input - The product's request with its filters, the response to write and the fake platform's state.
+ * @returns Nothing once the `204` is written, or the error to answer (`401`, `403`, `400`, `409`, SpiceDB failure).
  */
 export async function deleteRelationships(input: IFakeRequest): Promise<IResult<void, IFakeError>> {
   const caller = await authenticateCaller(input);

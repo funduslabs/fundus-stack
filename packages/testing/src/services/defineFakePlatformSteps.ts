@@ -25,6 +25,8 @@ import { requirePrincipal } from "./requirePrincipal.ts";
  * and on SpiceDB. Call it once from a step file of the product; the world
  * must extend `FakePlatformWorld`, and `defineResponseSteps` covers the
  * responses.
+ *
+ * @param input - How calls are recorded for the API coverage gate and how long event assertions wait.
  */
 export function defineFakePlatformSteps(input: IFakePlatformSteps = {}): void {
   const eventTimeoutMs = input.eventTimeoutMs ?? DEFAULT_EVENT_TIMEOUT_MS;

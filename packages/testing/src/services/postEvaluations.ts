@@ -7,6 +7,9 @@ import { authenticateCaller } from "./authenticateCaller.ts";
 /**
  * `POST /api/platform/v1/authz/evaluations`: checks about the caller itself
  * (`answerEvaluations`).
+ *
+ * @param input - The caller's request with its checks, the response to write and the fake platform's state.
+ * @returns Nothing once the answer is written, or the error to answer, e.g. `401` for an unknown caller.
  */
 export async function postEvaluations(input: IFakeRequest): Promise<IResult<void, IFakeError>> {
   const caller = await authenticateCaller(input);

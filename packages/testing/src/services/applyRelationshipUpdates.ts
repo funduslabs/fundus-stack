@@ -10,7 +10,13 @@ import { objectsInTenant } from "./objectsInTenant.ts";
 import { spiceDbFailure } from "./spiceDbFailure.ts";
 import { relationshipNotHeld } from "../errors/relationshipNotHeld.ts";
 
-/** Checks that the resources and subjects of a batch belong to the tenant and writes it; the ZedToken. */
+/**
+ * Checks that the resources and subjects of a batch belong to the tenant and writes it; the ZedToken.
+ *
+ * @param input - The request and the shared state with SpiceDB.
+ * @param batch - The caller, the updates, and the resources the batch links to the tenant itself.
+ * @returns The ZedToken of the write, or `permission_not_held`, `conflict` or a SpiceDB failure.
+ */
 export async function applyRelationshipUpdates(
   input: IFakeRequest,
   batch: {

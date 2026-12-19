@@ -21,6 +21,9 @@ const SUPERUSER = { user: "postgres", password: "postgres" } as const;
  * its owner and application roles (`createServiceDatabase`). More
  * databases, e.g. one per product next to the platform, are created with
  * `createServiceDatabase` on the endpoint's `url`.
+ *
+ * @param input - The name of the service's database, its connection limit, the image, network and network name.
+ * @returns The started container with the address, database and the superuser, owner and application roles.
  */
 export async function startPostgres(
   input: IStartPostgresArgs,

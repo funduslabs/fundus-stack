@@ -10,6 +10,9 @@ import { subjectOfCaller } from "./subjectOfCaller.ts";
  * permission on its token's tenant, as on the platform: the product's own JWT
  * has the permissions of services, a user's JWT only what the user holds,
  * whoever exchanged it.
+ *
+ * @param input - The shared state, the caller and the permission on the tenant it needs.
+ * @returns Nothing when SpiceDB grants it, otherwise `permission_missing` or a SpiceDB failure.
  */
 export async function checkCallerPermission(
   input: ICheckCallerPermissionArgs,

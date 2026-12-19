@@ -5,7 +5,11 @@ import type { IFakeError } from "../interfaces/IFakeError.ts";
  * Reads the query of an authorisation API operation as the platform does
  * (`readValidatedQuery`): a parameter the operation does not declare is a
  * `400` `invalid_request` with `source.parameter`, and a repeated parameter
- * counts with its last value. Returns the URL with one value per parameter.
+ * counts with its last value.
+ *
+ * @param url - The request URL with its query.
+ * @param declared - The query parameters the operation declares.
+ * @returns A copy of the URL with one value per parameter, or `invalid_request` for an undeclared one.
  */
 export function readAuthzQuery(url: URL, declared: readonly string[]): IResult<URL, IFakeError> {
   const undeclared = [...url.searchParams.keys()].find((name) => !declared.includes(name));

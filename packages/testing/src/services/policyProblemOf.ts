@@ -21,6 +21,9 @@ const isBound = (expression: string | null): boolean =>
  * worker's own switch (a setting compared with a literal, as the outbox
  * dispatcher's policy is). A policy without `WITH CHECK` checks writes
  * with `USING`.
+ *
+ * @param policy - The row-level security policy of a table, with its command and expressions.
+ * @returns The problem as one sentence naming table and policy, or `undefined`.
  */
 export function policyProblemOf(policy: ITablePolicy): string | undefined {
   const canRead = ["ALL", "SELECT", "UPDATE", "DELETE"].includes(policy.command);

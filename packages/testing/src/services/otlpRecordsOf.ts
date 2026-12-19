@@ -10,6 +10,10 @@ const RECEIVER_ATTRIBUTE = "fundus.test.receiver";
  * The spans and metric points of one line of the collector's file
  * exporter, of every receiver, or of one when `receiver` is given; nothing
  * for a line that is no export.
+ *
+ * @param line - One line of the collector's log, trimmed.
+ * @param receiver - The port of the receiver whose records to keep; all receivers without it.
+ * @returns The spans and metric points of the line, empty arrays when it holds none.
  */
 export function otlpRecordsOf(
   line: string,

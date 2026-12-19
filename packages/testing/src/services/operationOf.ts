@@ -8,6 +8,9 @@ import type { IContractRequest } from "../interfaces/IContractRequest.ts";
  * The operation of the service's saved OpenAPI document a request
  * addresses (same method, path matching the template), if any; fails
  * like `readApiOperations`.
+ *
+ * @param input - The request a step sends, with its method, path and the steps' coverage folder.
+ * @returns The operation, `undefined` when none matches, or the error of `readApiOperations`.
  */
 export function operationOf(
   input: IContractRequest,

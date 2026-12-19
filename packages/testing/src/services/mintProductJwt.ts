@@ -13,6 +13,10 @@ const PRODUCT_JWT_SECONDS = 60;
  * the service account itself), `jti`, `iat` and `exp` 60 seconds later;
  * header `typ: at+jwt`. `not_found` for a principal the fake platform does
  * not know.
+ *
+ * @param state - The fake platform's state, with its principals, issuer, manifest and signer.
+ * @param input - The principal the request is made for and the application it used, if any.
+ * @returns The signed JWT, or `not_found` for an unknown principal.
  */
 export async function mintProductJwt(
   state: IFakePlatformState,

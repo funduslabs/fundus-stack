@@ -7,6 +7,9 @@ import { writeContractState } from "./writeContractState.ts";
 /**
  * The oldest request started in the background that no step has checked
  * yet, now marked as checked. Fails the step when there is none.
+ *
+ * @param world - The scenario's world, which holds the requests started in the background.
+ * @returns The exchange of that request, once its response has arrived.
  */
 export function takeBackgroundRequest(world: IExchangeWorld): Promise<IHttpExchange> {
   const checked = contractStateOf(world).checkedBackgroundRequestCount ?? 0;

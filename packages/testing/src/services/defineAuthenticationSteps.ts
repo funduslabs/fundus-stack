@@ -10,6 +10,8 @@ import { sweepCredentialOperations } from "./sweepCredentialOperations.ts";
  * Registers the steps of the authentication feature: every operation that
  * requires credentials is called without them, with a malformed bearer
  * token and with a JWT signed by an unknown key, and must answer `401`.
+ *
+ * @param options - The running service, its coverage folder with the OpenAPI document and the call recorder.
  */
 export function defineAuthenticationSteps(options: IContractSteps): void {
   When(

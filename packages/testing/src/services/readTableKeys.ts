@@ -7,6 +7,11 @@ import type { ITableKey } from "../interfaces/ITableKey.ts";
  * their key columns in order: an expression is `(expression)`, `INCLUDE`
  * columns are left out, and a referenced table of another schema is
  * schema-qualified.
+ *
+ * @param url - The connection URL of the PostgreSQL database to inspect.
+ * @param schema - The schema whose tables are read.
+ * @param kind - `unique` for primary keys and unique constraints and indexes, `foreign` for foreign keys.
+ * @returns One entry per key with its table, name and columns.
  */
 export function readTableKeys(url: string, schema: string, kind: "unique" | "foreign"): Promise<ITableKey[]> {
   return useDatabase(url, (sql) =>

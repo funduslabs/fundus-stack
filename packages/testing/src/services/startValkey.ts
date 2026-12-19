@@ -14,6 +14,9 @@ const NETWORK_NAME = "valkey";
 /**
  * Starts Valkey without persistence. It is ready once it logs so and its
  * mapped port accepts connections, which can come later than the log line.
+ *
+ * @param input - The image, network and network name; the defaults when absent.
+ * @returns The started container with Valkey's address.
  */
 export async function startValkey(input: IContainerImage = {}): Promise<IStartedContainer<IValkeyEndpoint>> {
   const container = await onNetwork(

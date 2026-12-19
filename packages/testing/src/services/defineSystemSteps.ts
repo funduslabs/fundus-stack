@@ -18,7 +18,9 @@ const TRACE_CONTEXT_PATTERN = /^00-([0-9a-f]{32})-([0-9a-f]{16})-([0-9a-f]{2})$/
  * `operationId` on the service's own host, with or without a W3C trace
  * context, whose responses the generic response steps check. With them the
  * system feature checks health, version and trace context wherever the
- * service serves them (ADR G-0011 §12, policy 08 § 8.2 (3)).
+ * service serves them (policy 08 § 8.2 (3)).
+ *
+ * @param options - The running service, its preparation and the recorder of calls for the API coverage gate.
  */
 export function defineSystemSteps(options: IContractSteps): void {
   Given("the service is ready for the contract tests", async function (this: IExchangeWorld) {

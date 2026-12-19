@@ -10,6 +10,9 @@ const IDLE_SECONDS = "600";
  * Runs a command in a new container of a service's image on the run's
  * network, as an operator runs a server command next to an installation,
  * and removes the container afterwards.
+ *
+ * @param args - The image, network, environment, files and command to run.
+ * @returns The command's exit code and what it wrote to stdout and stderr.
  */
 export async function runServiceCommand(args: IRunServiceCommandArgs): Promise<IServiceCommandResult> {
   const container = await new GenericContainer(args.image)

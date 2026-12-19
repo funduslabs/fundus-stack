@@ -3,8 +3,7 @@ import type { IPostgresRole } from "./IPostgresRole.ts";
 /**
  * How to reach the PostgreSQL container of the test run, and its roles: the
  * superuser (only for steps that set up or inspect the database), the owner
- * role the service migrates with and the application role it serves with
- * (ADR G-0011 §7.4.3).
+ * role the service migrates with and the application role it serves with.
  */
 export interface IPostgresEndpoint {
   /** Host the mapped port listens on. */

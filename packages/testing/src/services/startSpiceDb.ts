@@ -17,6 +17,9 @@ const PRESHARED_KEY = "fundus-test-key";
 /**
  * Starts SpiceDB with the in-memory datastore and the HTTP API enabled. The
  * service writes its schema at start.
+ *
+ * @param input - The image, network and network name; the defaults when absent.
+ * @returns The started container with SpiceDB's addresses and preshared key.
  */
 export async function startSpiceDb(
   input: IContainerImage = {},

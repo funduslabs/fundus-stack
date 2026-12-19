@@ -14,6 +14,9 @@ import { spiceDbFailure } from "./spiceDbFailure.ts";
  * `filter[resourceType|resourceId|relation|subject]` of a request and
  * whose resource belongs to the tenant. Without `filter[resourceType]`
  * every definition of the product's fragment is read.
+ *
+ * @param input - The fake platform's state, the request's query, the tenant and the read consistency.
+ * @returns The matching relationships, or the error the fake platform answers when a filter is invalid or SpiceDB fails.
  */
 export async function readTenantRelationships(
   input: IReadTenantRelationshipsArgs,

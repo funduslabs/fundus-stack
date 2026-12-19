@@ -6,6 +6,8 @@ import type { IAppendContractRecordArgs } from "../interfaces/IAppendContractRec
 /**
  * Appends one record to this process's file of its kind (`probes` or
  * `events`), so parallel Cucumber workers do not write the same file.
+ *
+ * @param input - The coverage folder, the kind of record and the record to write as one JSON line.
  */
 export function appendContractRecord(input: IAppendContractRecordArgs): void {
   const directory = contractDirectoryOf(input.coverageDirectory);

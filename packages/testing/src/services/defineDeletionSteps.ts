@@ -40,6 +40,8 @@ function tenantOf(world: IExchangeWorld, organization: string): string {
  * Registers the steps of the deletion feature: the service deletes all it
  * holds of a tenant when the platform asks for it, confirms it, and deletes
  * nothing when the platform does not ask for it.
+ *
+ * @param options - The service's settings; `deletion`, `database` and `webhookEndpoint` drive the feature.
  */
 export function defineDeletionSteps(options: IContractSteps): void {
   const deletionOf = (world: IExchangeWorld) => {

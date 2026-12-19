@@ -14,6 +14,9 @@ import { requirePrincipal } from "./requirePrincipal.ts";
  * a JSON:API body when given; records the exchange, and the call for the
  * API coverage gate when the product answered it (not a refusal of the
  * fake platform).
+ *
+ * @param world - The scenario's world with its principals, named values and the exchange it records.
+ * @param input - The principal, product, method, path and body of the call, and an optional acting application.
  */
 export async function callProduct(world: IFakePlatformWorld, input: ICallProductArgs): Promise<void> {
   requireProduct(world, input.product);

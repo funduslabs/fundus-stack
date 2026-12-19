@@ -16,6 +16,9 @@ const WILDCARD_PATTERN = /^([a-z0-9_/]+):\*$/u;
  * when it is not one. For steps that write or read SpiceDB directly, the
  * subject may be a wildcard (`user:*`), as the platform writes for its own
  * relations; a product's API calls cannot send one.
+ *
+ * @param text - The relationship as a step writes it.
+ * @returns The relationship, or `invalid_request` when the text is not one.
  */
 export function parseRelationship(text: string): IResult<IRelationship, IFakeError> {
   const match = RELATIONSHIP_PATTERN.exec(text);

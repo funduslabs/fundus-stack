@@ -1,12 +1,12 @@
 /**
  * @file Public API of `@fundusstack/testing`: the black-box test setup of a
- * code-first Fundus service (ADR G-0013 §3): containers, the service's image
+ * code-first Fundus service: containers, the service's image
  * and the service process, the service's PostgreSQL database and roles and queries as a
  * tenant, HTTP exchanges with an explicit `Host`, Mailpit, the generic
  * Cucumber steps on responses, the API coverage gate, and the fake
  * platform a product's features run against, with its steps, a fake secret
  * provider, and the
- * contract test suite every service runs (ADR G-0011 §12).
+ * contract test suite every service runs.
  */
 export { checkApiCoverage } from "./services/checkApiCoverage.ts";
 export { createApiCallRecorder } from "./services/createApiCallRecorder.ts";

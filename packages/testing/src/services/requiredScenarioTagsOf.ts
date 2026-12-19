@@ -49,6 +49,9 @@ function namesOf(value: unknown): string[] {
  * `@webhook:<operationId>` for every operation whose `x-fundus-protocol` is
  * the documentation of a third party's webhook, and `@mcp:<tool>` for every
  * tool of `x-fundus-mcp-tools`.
+ *
+ * @param documents - The parsed OpenAPI documents of the service; a value that is no object adds no tag.
+ * @returns The tags at least one scenario must carry.
  */
 export function requiredScenarioTagsOf(documents: readonly unknown[]): Set<string> {
   const tags = new Set<string>();

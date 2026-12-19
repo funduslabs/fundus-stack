@@ -10,6 +10,9 @@ const PARAMETER = /^\{(\w+)\}$/;
  * template is the full path), with `{name}` as one segment and a trailing
  * `{…Path}` (a Nitro `[...name]` route) as the rest of the path. Sorted so
  * that literal segments win over parameters.
+ *
+ * @param operations - The operations of the OpenAPI document.
+ * @returns One pattern per operation, literal segments first.
  */
 export function compileOperationPatterns(operations: readonly IApiOperation[]): readonly IOperationPattern[] {
   return operations

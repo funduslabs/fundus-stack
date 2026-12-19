@@ -10,6 +10,10 @@ import { spiceDbFailure } from "./spiceDbFailure.ts";
  * belong to no tenant, and to the next one that claims the resource. A
  * resource's other relationships go first or in the same batch. Stricter
  * than the platform today, which allows it.
+ *
+ * @param state - The SpiceDB the remaining relationships are read from.
+ * @param deleted - The relationships the batch deletes.
+ * @returns Nothing when no resource is left without its tenant, otherwise `conflict`.
  */
 export async function checkTenantLinksDroppedLast(
   state: ISpiceDbContext,

@@ -8,14 +8,16 @@ import { defineWebhookSteps } from "./defineWebhookSteps.ts";
 import type { IContractSteps } from "../interfaces/IContractSteps.ts";
 
 /**
- * Registers the steps of the contract test suite (ADR G-0011 §12, ADR
- * G-0013 §3.8): the steps of the features in the package's `contract/`
+ * Registers the steps of the contract test suite: the steps of the
+ * features in the package's `contract/`
  * folder, which a service adds to its Cucumber paths, and the two-tenant
  * steps its own features use. Run `checkContractCoverage` after
  * Cucumber. Call it once from a step file of the service; the world must
  * extend `ExchangeWorld`, and `defineResponseSteps` covers the responses.
  * The features that read the database directly, `dataIsolation` and
  * `deletion`, are database tests: `defineDatabaseContractSteps` registers them.
+ *
+ * @param options - The running service, its coverage folder and what the optional features need.
  */
 export function defineContractSteps(options: IContractSteps): void {
   defineSystemSteps(options);

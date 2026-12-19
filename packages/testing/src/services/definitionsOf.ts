@@ -11,6 +11,9 @@ const NESTED_REFERENCE = /"\$ref":"#\/\$defs\/([^"~]+(?:~1[^"]+)+)"/g;
  * reference into a shared schema (`EventEnvelope/properties/actor`), which
  * `z.fromJSONSchema` cannot follow by itself. `invalid_config` for such a
  * reference that points nowhere.
+ *
+ * @param document - The OpenAPI document whose shared schemas are converted.
+ * @returns The definitions by name, or `invalid_config` for a reference that points nowhere.
  */
 export function definitionsOf(
   document: IOpenApiDocument,

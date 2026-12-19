@@ -18,6 +18,9 @@ const ROOT_TOKEN = "fundus-test-root";
  * Starts HashiCorp Vault in dev mode: in memory, unsealed, plain HTTP, a
  * KV v2 engine at `secret/` and a fixed root token. The test enables
  * further auth methods and engines over the HTTP API.
+ *
+ * @param input - The image, network and network name; the defaults when absent.
+ * @returns The started container with Vault's address and root token.
  */
 export async function startVault(input: IContainerImage = {}): Promise<IStartedContainer<IVaultEndpoint>> {
   const container = await onNetwork(

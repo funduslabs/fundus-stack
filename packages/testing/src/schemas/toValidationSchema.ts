@@ -9,6 +9,9 @@ const COMPONENT_SCHEMAS = "#/components/schemas/";
  * reads `#/$defs/<name>~1properties~1actor`, a definition of its own
  * (`definitionsOf` adds it). `oneOf` is checked as `anyOf`, like the
  * service's own zod schemas (`z.union`), so overlapping members pass.
+ *
+ * @param value - The schema, or any part of it, as read from the document.
+ * @returns The copy with rewritten references and `anyOf` for `oneOf`.
  */
 export function toValidationSchema(value: unknown): unknown {
   if (Array.isArray(value)) return value.map(toValidationSchema);

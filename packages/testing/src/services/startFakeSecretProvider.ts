@@ -15,6 +15,9 @@ import type { IFakeSecretResolution } from "../interfaces/IFakeSecretResolution.
  * });
  * // configure the service with provider.address
  * ```
+ *
+ * @param input - The secrets it starts with, by tenant and reference; none when absent.
+ * @returns The running provider with its address, the resolutions it served, and ways to change secrets and stop it.
  */
 export async function startFakeSecretProvider(
   input: IStartFakeSecretProviderArgs = {},

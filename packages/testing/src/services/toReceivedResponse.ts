@@ -7,6 +7,9 @@ const JSON_CONTENT_TYPE = /^application\/([\w.-]+\+)?json\b/i;
 /**
  * Turns a `node:http` response into what the steps assert on: status,
  * headers, cookies, text and, for JSON content types, the parsed body.
+ *
+ * @param input - The incoming response and its body, read in full as text.
+ * @returns The response as the steps see it.
  */
 export function toReceivedResponse(input: IToReceivedResponseArgs): IReceivedResponse {
   const { incoming, body } = input;

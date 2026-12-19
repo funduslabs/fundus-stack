@@ -14,6 +14,9 @@ const BEARER_PATTERN = /^Bearer\s+(\S+)$/iu;
  * the fake platform knows in that tenant). The tenant must still exist, so a
  * token from before `reset` no longer works. Anything else is `401`, the JWT
  * the product received (`aud: <slug>`) too: a service never sends it on.
+ *
+ * @param input - The request, whose `Authorization` header is checked, and the shared state.
+ * @returns The caller with its tenant and subject, or `unauthenticated`.
  */
 export async function authenticateCaller(input: IFakeRequest): Promise<IResult<IFakeCaller, IFakeError>> {
   const { state } = input;

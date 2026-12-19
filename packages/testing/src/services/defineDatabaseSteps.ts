@@ -13,12 +13,14 @@ import type { IContractSteps } from "../interfaces/IContractSteps.ts";
 import { requireOption } from "./requireOption.ts";
 
 /**
- * Registers the steps of the data isolation feature (ADR G-0011 §7.4.3,
- * §7.4.4), inspected on the catalogs and as the application role: the
+ * Registers the steps of the data isolation feature, inspected on the
+ * catalogs and as the application role: the
  * role cannot get around row-level security, every table but the declared
  * global ones has `tenant_id`, forces row-level security, keys on
  * `tenant_id` first and references other tenant tables with it, and a
  * transaction sees no row of another tenant.
+ *
+ * @param options - The service's settings; `database` names the schema and roles to inspect.
  */
 export function defineDatabaseSteps(options: IContractSteps): void {
   /** The `database` option, for the steps to call for their scenario. */

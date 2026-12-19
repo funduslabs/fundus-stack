@@ -6,6 +6,10 @@ import { useBuiltSchemas } from "../clients/useBuiltSchemas.ts";
  * The zod schema of a documented response body for the media type the
  * response declared (parameters such as `charset` ignored), or else of its
  * first one; `undefined` when the response documents no body.
+ *
+ * @param response - The documented response of the operation, with its schemas by media type.
+ * @param contentType - The `Content-Type` header the service sent, if any.
+ * @returns The zod schema, built once per JSON schema and cached, or `undefined`.
  */
 export function documentedSchemaOf(
   response: IApiResponse,

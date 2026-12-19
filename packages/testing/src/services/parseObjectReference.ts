@@ -3,13 +3,17 @@ import { err, type IResult, ok } from "@fundusstack/core";
 import type { IErrorSource } from "../interfaces/IErrorSource.ts";
 import type { IFakeError } from "../interfaces/IFakeError.ts";
 
-/** `<type>:<id>` (ADR G-0012 §6, `ObjectRef`); like the platform, no wildcard id (`user:*`). */
+/** `<type>:<id>` (`ObjectRef`); like the platform, no wildcard id (`user:*`). */
 const OBJECT_PATTERN = /^([a-z0-9_/]+):([A-Za-z0-9_|=+-]+)$/u;
 
 /**
  * Reads `<type>:<id>` into an object reference; `400` `invalid_request`
  * when it is not one, with the `source` of the value, as the platform
  * answers a value that does not match its API document.
+ *
+ * @param text - The value to read, as it came in the request; anything but a string fails.
+ * @param source - Where the value sits in the request, for the error's `source`.
+ * @returns The object reference, or `invalid_request` with that `source`.
  */
 export function parseObjectReference(
   text: unknown,

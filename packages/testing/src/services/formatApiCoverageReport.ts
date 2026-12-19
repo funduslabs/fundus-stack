@@ -5,6 +5,9 @@ import type { IApiCoverage } from "../interfaces/IApiCoverage.ts";
 /**
  * The text report of the gate: totals, the operations that fail it,
  * statuses received that the document does not list, and the verdict.
+ *
+ * @param coverage - The API coverage of a run, with its totals and operations.
+ * @returns The report, lines joined by newlines.
  */
 export function formatApiCoverageReport(coverage: IApiCoverage): string {
   const { operations, documentedStatuses, hitStatuses } = coverage;

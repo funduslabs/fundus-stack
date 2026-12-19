@@ -32,8 +32,8 @@ const DROPPED_REQUEST_HEADERS: readonly string[] = [
 ] as const;
 
 /**
- * The proxy for `/api/<slug>/…` (ADR G-0011 §6.6, ADR G-0012 §4): a path
- * not in normalized form as sent (`400`, ADR G-0016 §6.1.7), the
+ * The proxy for `/api/<slug>/…`: a path
+ * not in normalized form as sent (`400`), the
  * caller's proxy token (`401` without a known one), the organisation's
  * product enabled for the organisation (`404`, the answer for a product
  * that does not exist) and `<slug>.use` (`403` `permission_missing`; any
@@ -43,6 +43,9 @@ const DROPPED_REQUEST_HEADERS: readonly string[] = [
  * and forwarding headers, and the answer comes back as it is. A client that goes away
  * cancels the request to the product, or prevents it when it left during
  * the checks.
+ *
+ * @param input - The client's request, the path below the slug, the response to write and the fake platform's state.
+ * @returns Nothing once the product's answer is passed on, or the error to answer (`400`, `401`, `403`, `404`, `502`).
  */
 export async function proxyToProduct(input: IProxyRequest): Promise<IResult<void, IFakeError>> {
   const { state } = input;

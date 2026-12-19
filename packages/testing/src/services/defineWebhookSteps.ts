@@ -16,11 +16,13 @@ const SIGNATURES: Readonly<Record<string, IPostWebhookDeliveryArgs["signature"]>
 } as const;
 
 /**
- * Registers the steps of the webhook feature (ADR G-0011 §8.3): the
+ * Registers the steps of the webhook feature: the
  * service's endpoint for Standard Webhooks refuses deliveries that are
  * unsigned, signed with another secret or too old without processing
  * them, and a delivery it receives again with the same `webhook-id`
  * (signed anew) is accepted and not processed twice.
+ *
+ * @param options - The service's settings; `webhookEndpoint` names the endpoint and how to see what it processed.
  */
 export function defineWebhookSteps(options: IContractSteps): void {
   When(

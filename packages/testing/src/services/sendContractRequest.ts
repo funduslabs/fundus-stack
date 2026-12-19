@@ -9,6 +9,9 @@ import { operationOf } from "./operationOf.ts";
  * API coverage gate when the service passed a recorder, and adds the
  * exchange, with the operation it addressed, to the scenario's exchanges.
  * Fails when the saved OpenAPI document cannot be read (`operationOf`).
+ *
+ * @param input - The scenario's world, the contract options, and the request's method, host, path, headers and body.
+ * @returns The recorded exchange, or `invalid_config` or `not_found` when the operation cannot be found.
  */
 export async function sendContractRequest(
   input: IContractRequest,

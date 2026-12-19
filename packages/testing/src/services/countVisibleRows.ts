@@ -3,6 +3,11 @@ import type { Sql, TransactionSql } from "postgres";
 /**
  * How many rows of each given table the connection's role sees, by table;
  * tables it may not read are left out (it sees none of them).
+ *
+ * @param sql - The connection or transaction, as the role whose view is counted.
+ * @param schema - The PostgreSQL schema of the tables.
+ * @param tables - The names of the tables to count.
+ * @returns The number of visible rows per readable table.
  */
 export async function countVisibleRows(
   sql: Sql | TransactionSql,

@@ -9,6 +9,8 @@ import { openApiDocumentPathOf } from "./openApiDocumentPathOf.ts";
  * OpenAPI document (`openapi.json`), the V8 coverage of the service
  * process (`v8/`) and the contract records (`contract/`) of earlier runs,
  * so the gates and the line coverage count only this run.
+ *
+ * @param coverageDirectory - The coverage folder the service's tests write into.
  */
 export function resetCoverage(coverageDirectory: string): void {
   rmSync(apiCallsDirectoryOf(coverageDirectory), { recursive: true, force: true });

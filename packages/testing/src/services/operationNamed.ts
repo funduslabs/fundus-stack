@@ -6,6 +6,10 @@ import { readApiOperations } from "./readApiOperations.ts";
  * The operation of the service's saved OpenAPI document with the
  * `operationId`; `not_found` when the document has none, and fails like
  * `readApiOperations`.
+ *
+ * @param coverageDirectory - The folder where the test run saved the service's OpenAPI document.
+ * @param operationId - The `operationId` to look up.
+ * @returns The operation, `not_found`, or `invalid_config` when the document cannot be read.
  */
 export function operationNamed(
   coverageDirectory: string,

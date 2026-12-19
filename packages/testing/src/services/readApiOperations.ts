@@ -9,6 +9,9 @@ import { openApiDocumentPathOf } from "./openApiDocumentPathOf.ts";
  * The operations of the OpenAPI document the run saved from the service
  * (`saveOpenApiDocument`). `not_found` when the run saved none,
  * `invalid_config` for a document `apiOperationsOf` refuses.
+ *
+ * @param coverageDirectory - The folder where the test run saved the service's OpenAPI document.
+ * @returns The operations, `not_found` or `invalid_config`.
  */
 export function readApiOperations(
   coverageDirectory: string,

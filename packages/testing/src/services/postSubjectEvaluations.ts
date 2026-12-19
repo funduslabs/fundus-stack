@@ -8,6 +8,9 @@ import { authenticateCaller } from "./authenticateCaller.ts";
 /**
  * `POST /api/platform/v1/authz/subject-evaluations`: checks about any subject
  * (`answerEvaluations`), with `platform.check_access` (`403`).
+ *
+ * @param input - The caller's request with its checks, the response to write and the fake platform's state.
+ * @returns Nothing once the answer is written, or the error to answer (`401`, `403`, `400`).
  */
 export async function postSubjectEvaluations(input: IFakeRequest): Promise<IResult<void, IFakeError>> {
   const caller = await authenticateCaller(input);

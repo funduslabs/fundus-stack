@@ -60,6 +60,9 @@ function configOf(receivers: number): string {
  * services export, read from the collector's file exporter on stdout. A
  * worker of a run that shares it reads its own receiver's with
  * `followOtelCollector`.
+ *
+ * @param input - The number of receivers (one when absent), the image, network and network name.
+ * @returns The running collector with its receivers' addresses and the exported spans and metric points.
  */
 export async function startOtelCollector(input: IStartOtelCollectorArgs = {}): Promise<IOtelCollector> {
   const receivers = input.receivers ?? 1;

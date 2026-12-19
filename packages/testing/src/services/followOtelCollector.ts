@@ -10,6 +10,7 @@ import { otlpRecordsOf } from "./otlpRecordsOf.ts";
  * collector's log, also in another process than the one that started it:
  * each worker of a run that shares the collector reads its own.
  *
+ * @param args - The id of the collector's container and the port of the receiver whose records to keep.
  * @returns The records, and a function that stops reading.
  */
 export async function followOtelCollector(args: {

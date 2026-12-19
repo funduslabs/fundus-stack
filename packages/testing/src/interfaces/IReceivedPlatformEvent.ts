@@ -1,6 +1,6 @@
 /**
  * An event a product delivered to the fake platform with `POST /events`,
- * with `tenantId` taken from its credential (ADR G-0012 §5.3).
+ * with `tenantId` taken from its credential.
  */
 export interface IReceivedPlatformEvent {
   /** The event id the fake platform assigned. */

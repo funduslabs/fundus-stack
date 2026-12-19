@@ -3,6 +3,7 @@ import type { IOtlpAttribute } from "./IOtlpAttribute.ts";
 
 /** Data points of one metric, as far as the collector's output is read. */
 interface IDataPoints {
+  /** The data points, each with its attributes; absent when the metric has none. */
   readonly dataPoints?: readonly { readonly attributes?: readonly IOtlpAttribute[] }[];
 }
 

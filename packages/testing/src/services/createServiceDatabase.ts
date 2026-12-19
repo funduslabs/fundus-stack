@@ -7,7 +7,7 @@ const DATABASE_NAME_PATTERN = /^[a-z][a-z0-9_]{0,50}$/u;
 
 /**
  * Creates a service's database and the two roles an operator creates for
- * it (ADR G-0011 §7.4.3): the owner `<database>_owner`, which may create
+ * it: the owner `<database>_owner`, which may create
  * schemas in the database and migrates, and the application role
  * `<database>_app`, a plain login role without `BYPASSRLS` that the
  * service serves with. Each role's password is its name. The name is
@@ -15,6 +15,9 @@ const DATABASE_NAME_PATTERN = /^[a-z][a-z0-9_]{0,50}$/u;
  * because it exists, the database and the roles it created are dropped. The service
  * creates its schema, runs its migrations and grants the application role
  * its rights itself.
+ *
+ * @param input - The superuser URL of the PostgreSQL and the name of the database.
+ * @returns The database and its two roles; throws for an invalid name or a failed creation.
  */
 export async function createServiceDatabase(input: ICreateServiceDatabaseArgs): Promise<IServiceDatabase> {
   const { database } = input;

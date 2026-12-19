@@ -5,6 +5,9 @@ import type { ICheckOwnNamespaceArgs } from "../interfaces/ICheckOwnNamespaceArg
 /**
  * `403` `permission_not_held` unless every resource type is a definition
  * of the product's namespace (`<namespace>/…`).
+ *
+ * @param input - The product's namespace and the resource types a request names.
+ * @returns Nothing when all are the product's, otherwise `permission_not_held` naming the first foreign one.
  */
 export function checkOwnNamespace(input: ICheckOwnNamespaceArgs): IResult<void, IFakeError> {
   const foreign = input.types.find((type) => !type.startsWith(`${input.namespace}/`));

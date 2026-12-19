@@ -5,6 +5,7 @@ import { getContainerRuntimeClient } from "testcontainers";
  * Follows the stdout of a running container from now on, also one another
  * process started, and hands every complete line to `onLine`.
  *
+ * @param args - The id of the container to follow and the callback that receives each line.
  * @returns A function that stops following.
  */
 export async function followContainerLines(args: {

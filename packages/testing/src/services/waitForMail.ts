@@ -10,6 +10,9 @@ const DEFAULT_TIMEOUT_MS = 10_000;
 /**
  * Waits until Mailpit has a mail to the address with the subject and
  * returns the newest such mail.
+ *
+ * @param input - The Mailpit instance, recipient address, subject and how long to wait in milliseconds.
+ * @returns The mail with its recipients and bodies.
  */
 export async function waitForMail(input: IWaitForMailArgs): Promise<IMailMessage> {
   const summary = await waitUntil(
