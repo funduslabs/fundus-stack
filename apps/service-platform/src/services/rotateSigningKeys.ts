@@ -27,15 +27,12 @@ export async function rotateSigningKeys(now: number): Promise<IResult<ISigningKe
   return runTransaction(useDatabase(), async (transaction) => {
     await transaction.execute(sql`select pg_advisory_xact_lock(${SIGNING_KEY_LOCK_KEY})`);
     const rows = await listSigningKeys(transaction);
-    const set =
-      rows.length === 0
-        ? undefined
-        : signingKeySetOf({
-            rows,
-            now,
-            rotationMs: usePlatformConfig().durations.signingKeyRotation,
-            jwksMaxAgeMs: usePlatformConfig().durations.jwksMaxAge,
-          });
+    const set = signingKeySetOf({
+      rows,
+      now,
+      rotationMs: usePlatformConfig().durations.signingKeyRotation,
+      jwksMaxAgeMs: usePlatformConfig().durations.jwksMaxAge,
+    });
     if (set !== undefined && !set.isRotationDue) return ok(rows);
     const created = await createSigningKey(keyRing, new Date(now));
     if (!created.isOk) return created;

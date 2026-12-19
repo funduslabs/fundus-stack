@@ -39,6 +39,15 @@ const OWN_RESOURCES: readonly string[] = [
   "authorized_application",
 ] as const;
 
+/** Keys of an event's data that name a user or a service account. */
+const PRINCIPAL_KEYS: readonly string[] = ["userId", "serviceAccountId", "ownerId", "principalId"] as const;
+
+/** Keys of an event's data that name a member or subject and its type, which may be a team. */
+const SUBJECT_KEYS = [
+  ["memberType", "memberId"],
+  ["subjectType", "subjectId"],
+] as const;
+
 /**
  * The audience of a platform event of a tenant: whoever
  * administers what it is about (`permission` on the tenant: users and
@@ -56,27 +65,33 @@ export function platformAudienceOf(event: IEventEnvelope): readonly IEventAudien
   const data = isRecord(event.data) ? event.data : {};
   const permission = ADMIN_PERMISSION_OF_RESOURCE[resource];
   if (permission === undefined) return undefined;
-  const audience: IEventAudience[] = [
-    { kind: "permission", resource: `tenant:${event.tenantId}`, permission: spiceDbPermissionOf(permission) },
-  ];
-  const principals = new Set<string>();
-  for (const key of ["userId", "serviceAccountId", "ownerId", "principalId"]) {
-    const id = data[key];
-    if (typeof id === "string") principals.add(id);
-  }
-  for (const [typeKey, idKey] of [
-    ["memberType", "memberId"],
-    ["subjectType", "subjectId"],
-  ] as const) {
-    const id = data[idKey];
-    if (typeof id !== "string") continue;
-    if (data[typeKey] === "team") audience.push({ kind: "team", id });
-    else principals.add(id);
-  }
+  const principals = new Set(principalIdsOf(data));
   if (OWN_RESOURCES.includes(resource) && event.actor.type === "user") principals.add(event.actor.id);
-  if (typeof data["teamId"] === "string") audience.push({ kind: "team", id: data["teamId"] });
-  for (const id of principals) audience.push({ kind: "user", id });
-  return audience;
+  const teamId = data["teamId"];
+  return [
+    { kind: "permission", resource: `tenant:${event.tenantId}`, permission: spiceDbPermissionOf(permission) },
+    ...subjectIdsOf(data, "team").map((id) => ({ kind: "team" as const, id })),
+    ...(typeof teamId === "string" ? [{ kind: "team" as const, id: teamId }] : []),
+    ...[...principals].map((id) => ({ kind: "user" as const, id })),
+  ];
+}
+
+/** The users and service accounts an event's data names, in the order of `PRINCIPAL_KEYS` and `SUBJECT_KEYS`. */
+function principalIdsOf(data: Readonly<Record<string, unknown>>): readonly string[] {
+  const named = PRINCIPAL_KEYS.map((key) => data[key]).filter((id) => typeof id === "string");
+  return [...named, ...subjectIdsOf(data, "principal")];
+}
+
+/** The ids of the members and subjects an event's data names that are teams, or that are not. */
+function subjectIdsOf(
+  data: Readonly<Record<string, unknown>>,
+  kind: "team" | "principal",
+): readonly string[] {
+  return SUBJECT_KEYS.flatMap(([typeKey, idKey]) => {
+    const id = data[idKey];
+    const isTeam = data[typeKey] === "team";
+    return typeof id === "string" && isTeam === (kind === "team") ? [id] : [];
+  });
 }
 
 /** Whether a value is a plain object. */

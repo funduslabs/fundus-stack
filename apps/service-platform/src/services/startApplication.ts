@@ -1,9 +1,9 @@
 import { setTimeout as sleep } from "node:timers/promises";
-import { attempt } from "@fundusstack/core";
+import { attempt, type IResult } from "@fundusstack/core";
+import type { IRequestError } from "@fundusstack/server";
 import { assertApplicationRole } from "../repositories/assertApplicationRole.ts";
 import { migrateDatabase } from "../repositories/migrateDatabase.ts";
 import type { IWorkContext } from "../interfaces/IWorkContext.ts";
-import type { IPollingWorker } from "@fundusstack/events-server";
 import { startOutboxDispatcher } from "./startOutboxDispatcher.ts";
 import type { IBackgroundWorker } from "../interfaces/IBackgroundWorker.ts";
 import type { IRunningApplication } from "../interfaces/IRunningApplication.ts";
@@ -29,8 +29,6 @@ import { useStartState } from "../clients/useStartState.ts";
 export function startApplication(context: IWorkContext, input: IStartApplicationArgs): IRunningApplication {
   const controller = new AbortController();
   const { signal } = controller;
-  let dispatcher: IPollingWorker | undefined;
-  let workers: IBackgroundWorker[] = [];
   const database = retryStartStep(context, {
     name: "database migrations",
     step: useStartState().database,
@@ -39,13 +37,7 @@ export function startApplication(context: IWorkContext, input: IStartApplication
       await migrateDatabase(usePlatformConfig());
       return assertApplicationRole();
     },
-  }).then(() => {
-    if (signal.aborted) return;
-    const started = startOutboxDispatcher(context, input.outboxConsumers);
-    if (started.isOk) dispatcher = started.value;
-    else context.logger.error("outbox dispatcher not started", { error: started.error });
-    workers = input.workers.map((start) => start(context));
-  });
+  }).then(() => startWorkers(context, { input, signal }));
   const rewrap = database.then(() =>
     retryStartStep(context, {
       name: "data key rewrap",
@@ -60,25 +52,46 @@ export function startApplication(context: IWorkContext, input: IStartApplication
         name: "SpiceDB schema and products",
         step: useStartState().spiceDbSchema,
         signal,
-        run: async () => {
-          const refreshed = await input.refreshProducts(context);
-          if (!refreshed.isOk) return refreshed;
-          const setup = await input.applySetup(context);
-          if (!setup.isOk) return setup;
-          const synced = await input.syncEnabledProducts(context);
-          if (!synced.isOk) return synced;
-          return input.syncOperators(context);
-        },
+        run: () => applyProducts(context, input),
       }),
     )
     .then(() => refreshPeriodically(context, { input, signal }));
   return {
     stop: async () => {
       controller.abort();
-      await Promise.all([database, rewrap, products]);
-      await Promise.all([dispatcher?.stop(), ...workers.map((worker) => worker.stop())]);
+      const [workers] = await Promise.all([database, rewrap, products]);
+      await Promise.all(workers.map((worker) => worker.stop()));
     },
   };
+}
+
+/**
+ * Starts the outbox dispatcher and the modules' workers once the database
+ * is ready, unless the service is stopping; returns what was started.
+ */
+function startWorkers(
+  context: IWorkContext,
+  options: { readonly input: IStartApplicationArgs; readonly signal: AbortSignal },
+): readonly IBackgroundWorker[] {
+  if (options.signal.aborted) return [];
+  const started = startOutboxDispatcher(context, options.input.outboxConsumers);
+  if (!started.isOk) context.logger.error("outbox dispatcher not started", { error: started.error });
+  const workers = options.input.workers.map((start) => start(context));
+  return started.isOk ? [started.value, ...workers] : workers;
+}
+
+/** Reads the products' manifests, applies `platform.setup` and brings the enabled products and the operators together with SpiceDB. */
+async function applyProducts(
+  context: IWorkContext,
+  input: IStartApplicationArgs,
+): Promise<IResult<void, IRequestError>> {
+  const refreshed = await input.refreshProducts(context);
+  if (!refreshed.isOk) return refreshed;
+  const setup = await input.applySetup(context);
+  if (!setup.isOk) return setup;
+  const synced = await input.syncEnabledProducts(context);
+  if (!synced.isOk) return synced;
+  return input.syncOperators(context);
 }
 
 /** Reads the manifests again every `durations.manifestRefresh` until the service stops. */

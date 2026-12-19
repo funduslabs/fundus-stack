@@ -74,26 +74,33 @@ async function authenticateBearer(
   const token = readBearerToken(context.request);
   const tenant = context.tenant;
   if (token === undefined) return undefined;
-  if (tenant === undefined) {
-    const isOperatorJwt =
-      JWT_PATTERN.test(token) && schemes.has("productJwt") && context.httpOperations.servesOperators(context);
-    return isOperatorJwt ? context.httpOperations.authenticateOperatorJwt(context, { token }) : undefined;
+  if (tenant === undefined) return authenticateOperatorBearer(context, schemes, token);
+  const scheme = tenantBearerSchemeOf(token);
+  if (scheme === undefined || !schemes.has(scheme)) return undefined;
+  if (scheme === "productJwt")
+    return context.httpOperations.authenticateProductJwt(context, { tenant, token });
+  if (scheme === "oauthAccessToken") {
+    return context.httpOperations.authenticateOAuthAccessToken(context, { tenant, token });
   }
-  if (JWT_PATTERN.test(token)) {
-    return schemes.has("productJwt")
-      ? context.httpOperations.authenticateProductJwt(context, { tenant, token })
-      : undefined;
-  }
-  if (token.startsWith(OAUTH_ACCESS_TOKEN_PREFIX)) {
-    return schemes.has("oauthAccessToken")
-      ? context.httpOperations.authenticateOAuthAccessToken(context, { tenant, token })
-      : undefined;
-  }
-  if (token.startsWith(SERVICE_ACCOUNT_TOKEN_PREFIX)) {
-    return schemes.has("bearerToken")
-      ? context.httpOperations.authenticateServiceAccountToken(context, { tenant, token, audience })
-      : undefined;
-  }
+  return context.httpOperations.authenticateServiceAccountToken(context, { tenant, token, audience });
+}
+
+/** The operator of a JWT the gateway got for it, on the operator address. */
+async function authenticateOperatorBearer(
+  context: IOperationsContext,
+  schemes: ReadonlySet<string>,
+  token: string,
+): Promise<IPrincipal | undefined> {
+  const isOperatorJwt =
+    JWT_PATTERN.test(token) && schemes.has("productJwt") && context.httpOperations.servesOperators(context);
+  return isOperatorJwt ? context.httpOperations.authenticateOperatorJwt(context, { token }) : undefined;
+}
+
+/** The security scheme of a bearer token on a tenant host, by its form; `undefined` for a token of none. */
+function tenantBearerSchemeOf(token: string): "productJwt" | "oauthAccessToken" | "bearerToken" | undefined {
+  if (JWT_PATTERN.test(token)) return "productJwt";
+  if (token.startsWith(OAUTH_ACCESS_TOKEN_PREFIX)) return "oauthAccessToken";
+  if (token.startsWith(SERVICE_ACCOUNT_TOKEN_PREFIX)) return "bearerToken";
   return undefined;
 }
 

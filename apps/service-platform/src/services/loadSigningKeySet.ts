@@ -23,6 +23,21 @@ export async function loadSigningKeySet(
   reload: "cached" | "reload" = "cached",
 ): Promise<IResult<ISigningKeySet, IRequestError>> {
   const now = Date.now();
+  const set = signingKeySetAt(await currentSigningKeys(reload, now), now);
+  if (set !== undefined && !set.isRotationDue) return ok(set);
+  const rows = await rotateSigningKeys(now);
+  if (!rows.isOk) return rows;
+  useSigningKeyCache().write({ rows: rows.value, loadedAt: now });
+  const rotated = signingKeySetAt(rows.value, now);
+  if (rotated === undefined) return err(internalError("No signing key could be created."));
+  return ok(rotated);
+}
+
+/** The stored keys: the ones this replica read while they are fresh and `reload` allows it, else read again and kept. */
+async function currentSigningKeys(
+  reload: "cached" | "reload",
+  now: number,
+): Promise<readonly ISigningKeyRow[]> {
   const cache = useSigningKeyCache();
   const lifetime = Math.min(usePlatformConfig().durations.jwksMaxAge / 2, LONGEST_CACHE_MS);
   const cached = cache.read();
@@ -31,21 +46,15 @@ export async function loadSigningKeySet(
       ? cached.rows
       : await listSigningKeys(useDatabase());
   if (current !== cached?.rows) cache.write({ rows: current, loadedAt: now });
-  const decide = (rows: readonly ISigningKeyRow[]): ISigningKeySet | undefined =>
-    rows.length === 0
-      ? undefined
-      : signingKeySetOf({
-          rows,
-          now,
-          rotationMs: usePlatformConfig().durations.signingKeyRotation,
-          jwksMaxAgeMs: usePlatformConfig().durations.jwksMaxAge,
-        });
-  const set = decide(current);
-  if (set !== undefined && !set.isRotationDue) return ok(set);
-  const rows = await rotateSigningKeys(now);
-  if (!rows.isOk) return rows;
-  cache.write({ rows: rows.value, loadedAt: now });
-  const rotated = decide(rows.value);
-  if (rotated === undefined) return err(internalError("No signing key could be created."));
-  return ok(rotated);
+  return current;
+}
+
+/** The signing key set of the rows at `now` with the configured durations, `undefined` without rows. */
+function signingKeySetAt(rows: readonly ISigningKeyRow[], now: number): ISigningKeySet | undefined {
+  return signingKeySetOf({
+    rows,
+    now,
+    rotationMs: usePlatformConfig().durations.signingKeyRotation,
+    jwksMaxAgeMs: usePlatformConfig().durations.jwksMaxAge,
+  });
 }

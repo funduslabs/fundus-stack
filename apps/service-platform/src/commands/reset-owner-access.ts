@@ -49,21 +49,30 @@ export default async function resetOwnerAccess(
         "authenticator apps with their recovery codes and ended every session. They sign in with an email code.",
     );
   }
+  return mailOwnerInvitation(email.data, tenant, reset.token);
+}
+
+/** Sends the invitation of a new owner of the tenant by mail and says what the command did. */
+async function mailOwnerInvitation(
+  email: string,
+  tenant: ITenant,
+  token: string,
+): Promise<IResult<string, IRequestError>> {
   const sent = await attempt(() =>
     sendInvitationMail({
-      to: email.data.toLowerCase(),
+      to: email.toLowerCase(),
       organizationName: tenant.name,
       host: tenant.host,
-      token: reset.token,
+      token,
     }),
   );
   if (!sent.isOk) {
     const reason = sent.error instanceof Error ? sent.error.message : String(sent.error);
     return refused(
-      `Invited ${email.data} as a new owner of ${tenant.name}, but the mail failed: ${reason}. Run the command again.`,
+      `Invited ${email} as a new owner of ${tenant.name}, but the mail failed: ${reason}. Run the command again.`,
     );
   }
-  return ok(`Invited ${email.data} as a new owner of ${tenant.name}: the invitation is on its way by mail.`);
+  return ok(`Invited ${email} as a new owner of ${tenant.name}: the invitation is on its way by mail.`);
 }
 
 /** The tenant with the slug, or the tenant of `platform.setup` without one. */

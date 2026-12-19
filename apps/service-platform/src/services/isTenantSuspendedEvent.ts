@@ -11,6 +11,10 @@ const SHUT_STATES: readonly unknown[] = ["suspended", "deletion_due", "being_del
  */
 export function isTenantSuspendedEvent(event: IEventEnvelope): boolean {
   if (event.type !== "platform.tenant.updated") return false;
-  const data = event.data as { readonly changed?: unknown; readonly status?: unknown } | null;
-  return Array.isArray(data?.changed) && data.changed.includes("status") && SHUT_STATES.includes(data.status);
+  const { data } = event;
+  if (typeof data !== "object" || data === null) return false;
+  const changed: unknown = Reflect.get(data, "changed");
+  return (
+    Array.isArray(changed) && changed.includes("status") && SHUT_STATES.includes(Reflect.get(data, "status"))
+  );
 }

@@ -1,9 +1,6 @@
-import { scrypt, timingSafeEqual } from "node:crypto";
-import { promisify } from "node:util";
-import { CODE_HASH_LENGTH } from "../constants/CODE_HASH_LENGTH.ts";
+import { timingSafeEqual } from "node:crypto";
 import type { IVerifyCodeArgs } from "../interfaces/IVerifyCodeArgs.ts";
-
-/** `scrypt` as a promise. */
+import { scryptCode } from "./scryptCode.ts";
 
 /**
  * Checks a code against a hash made by `hashCode`, in constant time. A
@@ -12,11 +9,7 @@ import type { IVerifyCodeArgs } from "../interfaces/IVerifyCodeArgs.ts";
  */
 export async function verifyCode(input: IVerifyCodeArgs): Promise<boolean> {
   const [salt = "", expected = ""] = (input.hash ?? ".").split(".");
-  const actual = (await promisify(scrypt)(
-    input.code,
-    Buffer.from(salt, "base64url"),
-    CODE_HASH_LENGTH,
-  )) as Buffer;
+  const actual = await scryptCode(input.code, Buffer.from(salt, "base64url"));
   const expectedBytes = Buffer.from(expected, "base64url");
   return expectedBytes.length === actual.length && timingSafeEqual(expectedBytes, actual);
 }

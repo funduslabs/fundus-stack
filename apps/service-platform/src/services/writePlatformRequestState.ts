@@ -1,4 +1,5 @@
 import type { H3Event } from "nitro";
+import type { H3EventContext } from "nitro/h3";
 import type { IPlatformRequestState } from "../interfaces/IPlatformRequestState.ts";
 import { PLATFORM_REQUEST_STATE_KEY } from "../constants/PLATFORM_REQUEST_STATE_KEY.ts";
 import { readPlatformRequestState } from "./readPlatformRequestState.ts";
@@ -11,5 +12,6 @@ import { readPlatformRequestState } from "./readPlatformRequestState.ts";
  * @param changes - The members to set.
  */
 export function writePlatformRequestState(event: H3Event, changes: IPlatformRequestState): void {
-  event.context[PLATFORM_REQUEST_STATE_KEY] = { ...readPlatformRequestState(event), ...changes };
+  const state: IPlatformRequestState = { ...readPlatformRequestState(event), ...changes };
+  Object.assign(event.context, { [PLATFORM_REQUEST_STATE_KEY]: state } satisfies H3EventContext);
 }

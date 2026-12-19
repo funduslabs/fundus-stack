@@ -34,21 +34,8 @@ export const clientCertificateMiddleware: Middleware = async (event, next) => {
 async function signForGateway(event: H3Event): Promise<IResult<Response, IRequestError>> {
   const context = readOperationsContext(event);
   if (!context.isOk) return context;
-  if (usePlatformConfig().http.tls === undefined) {
-    return err({ code: "not_found", detail: "Client certificates need platform.http.tls." });
-  }
-  const isGateway =
-    peerCommonNameOf(event.req.runtime?.node?.req.socket) === GATEWAY_NAME &&
-    event.req.headers.get("x-fundus-admission") === "1";
-  if (!isGateway)
-    return err({ code: "forbidden", detail: "Only service-gateway asks for client certificates." });
-  if (event.req.method !== "POST") {
-    return err({
-      code: "method_not_allowed",
-      detail: `${event.req.method} is not allowed here.`,
-      headers: { allow: "POST" },
-    });
-  }
+  const refusal = refusalOf(event);
+  if (refusal !== undefined) return err(refusal);
   const json = await attempt<unknown>(() => event.req.json());
   const body = signTenantClientCertificateRequestSchema.safeParse(json.isOk ? json.value : undefined);
   if (!body.success) {
@@ -61,4 +48,27 @@ async function signForGateway(event: H3Event): Promise<IResult<Response, IReques
     body.data,
   );
   return certificate.isOk ? ok(Response.json({ certificate: certificate.value })) : certificate;
+}
+
+/**
+ * Why the request may not ask for a client certificate: no mutual TLS, a
+ * peer that is not the gateway, or another method than `POST`.
+ * `undefined` when it may.
+ */
+function refusalOf(event: H3Event): IRequestError | undefined {
+  if (usePlatformConfig().http.tls === undefined) {
+    return { code: "not_found", detail: "Client certificates need platform.http.tls." };
+  }
+  const isGateway =
+    peerCommonNameOf(event.req.runtime?.node?.req.socket) === GATEWAY_NAME &&
+    event.req.headers.get("x-fundus-admission") === "1";
+  if (!isGateway) return { code: "forbidden", detail: "Only service-gateway asks for client certificates." };
+  if (event.req.method !== "POST") {
+    return {
+      code: "method_not_allowed",
+      detail: `${event.req.method} is not allowed here.`,
+      headers: { allow: "POST" },
+    };
+  }
+  return undefined;
 }

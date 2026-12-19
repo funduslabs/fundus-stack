@@ -4,7 +4,7 @@ import type { ISigningKeyRow } from "./ISigningKeyRow.ts";
  * What `signingKeySetOf` decides on.
  */
 export interface ISigningKeySetOfArgs {
-  /** Every stored key, oldest first; at least one. */
+  /** Every stored key, oldest first. */
   readonly rows: readonly ISigningKeyRow[];
   /** The moment, in milliseconds since the epoch. */
   readonly now: number;

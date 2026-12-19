@@ -23,7 +23,10 @@ export async function tenantOfJwt(input: {
   if (tenantId === undefined) return "none";
   if (typeof tenantId !== "string" || !isUuid(tenantId)) return undefined;
   const tenant = await findTenantById({ tenantId });
-  const isServed =
-    tenant?.status === "active" || (input.isBeingDeleted && tenant?.status === "being_deleted");
-  return isServed ? tenant : undefined;
+  return tenant !== undefined && isServed(tenant, input.isBeingDeleted) ? tenant : undefined;
+}
+
+/** Whether a tenant is served: when it is active, and with `isBeingDeleted` also when it is being deleted. */
+function isServed(tenant: ITenant, isBeingDeleted: boolean): boolean {
+  return tenant.status === "active" || (isBeingDeleted && tenant.status === "being_deleted");
 }

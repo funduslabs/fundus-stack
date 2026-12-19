@@ -68,3 +68,10 @@ export interface IHttpOperations {
     input: ISignTenantClientCertificateArgs,
   ) => Promise<IResult<string, IRequestError>>;
 }
+
+declare module "nitro/h3" {
+  interface H3EventContext {
+    /** What the HTTP layer runs of the modules, put on every request by the Nitro plugin (`HTTP_OPERATIONS_KEY`). */
+    fundusHttpOperations?: IHttpOperations;
+  }
+}

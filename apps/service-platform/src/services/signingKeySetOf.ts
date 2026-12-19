@@ -12,9 +12,10 @@ const LONGEST_JWT_LIFETIME_MS = 300_000;
  * at once), signs until the next one takes over, and stays published
  * twice `jwksMaxAge` plus the longest JWT lifetime after that, so every
  * cached JWKS and every issued JWT still verify. The next key is due
- * twice `jwksMaxAge` before the signing key's rotation time.
+ * twice `jwksMaxAge` before the signing key's rotation time. `undefined`
+ * while no key is stored.
  */
-export function signingKeySetOf(input: ISigningKeySetOfArgs): ISigningKeySet {
+export function signingKeySetOf(input: ISigningKeySetOfArgs): ISigningKeySet | undefined {
   const overlap = 2 * input.jwksMaxAgeMs;
   const rows = input.rows;
   const signsFrom = (index: number): number =>
@@ -23,7 +24,8 @@ export function signingKeySetOf(input: ISigningKeySetOfArgs): ISigningKeySet {
   rows.forEach((_row, index) => {
     if (signsFrom(index) <= input.now) signingIndex = index;
   });
-  const signing = rows[signingIndex] as ISigningKeyRow;
+  const signing = rows[signingIndex];
+  if (signing === undefined) return undefined;
   const newest = rows.length - 1;
   const published: ISigningKeyRow[] = [];
   const retired: ISigningKeyRow[] = [];

@@ -3,7 +3,7 @@ import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.
 import type { ISubscriptionListQuery } from "../interfaces/ISubscriptionListQuery.ts";
 import type { IWebhookSubscription } from "../interfaces/IWebhookSubscription.ts";
 import { webhooksSubscription } from "../tables/webhooksSubscription.ts";
-import { sortConditionsOf } from "./sortConditionsOf.ts";
+import { sortConditionsOf } from "../../../repositories/sortConditionsOf.ts";
 import { subscriptionSortColumns } from "./subscriptionSortColumns.ts";
 
 /**
@@ -14,7 +14,7 @@ export async function listWebhookSubscriptionRows(
   transaction: ITenantTransaction,
   input: ISubscriptionListQuery,
 ): Promise<IWebhookSubscription[]> {
-  const { after, orderBy } = sortConditionsOf(input, subscriptionSortColumns());
+  const { after, orderBy } = sortConditionsOf(input, subscriptionSortColumns(), ["createdAt"]);
   return transaction.database
     .select()
     .from(webhooksSubscription)
