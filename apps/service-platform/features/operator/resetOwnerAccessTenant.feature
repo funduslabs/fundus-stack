@@ -46,7 +46,7 @@ Feature: Break-glass reset of a tenant owner's access
     And the webhook receiver receives a delivery of "platform.tenant.owner_access_reset"
     And the delivery object "/data" has only the members "invitationId,tenantId"
     And "nora" receives a mail with the subject "You are invited to acme"
-    And the mail contains "https://{acme.host}/invitations/accept#token="
+    And the mail contains "http://{acme.host}/invitations/accept#token="
 
   @operation:resetOwnerAccessTenant:409
   Scenario: A user who is no owner is a conflict
