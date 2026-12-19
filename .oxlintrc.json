@@ -262,6 +262,7 @@
       "files": [
         "apps/app-platform/src/**",
         "apps/service-gateway/src/**",
+        "apps/service-platform/src/**",
         "packages/api-client/src/**",
         "packages/approvals/src/**",
         "packages/authz/src/**",
@@ -291,6 +292,7 @@
         "**/*.stories.tsx",
         "**/*.test.ts",
         "**/*.test.tsx",
+        "apps/service-platform/src/modules/**",
         "packages/platform-sdk/src/generated/**"
       ],
       "rules": {
