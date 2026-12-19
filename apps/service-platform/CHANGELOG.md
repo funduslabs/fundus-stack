@@ -1,5 +1,12 @@
 # @fundusstack/service-platform
 
+## 0.47.11
+
+### Patch Changes
+
+- 641dae7: Document every parameter and return value of the exported functions and every property of the interfaces of the
+  directory and access modules in JSDoc, and drop citations of old decisions from the comments. No change to the code.
+
 ## 0.47.10
 
 ### Patch Changes
