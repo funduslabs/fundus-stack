@@ -150,8 +150,7 @@
         "apps/service-platform/src/**",
         "packages/api-client/src/**",
         "packages/module-sdk/src/**",
-        "packages/platform-sdk/src/**",
-        "packages/server/src/**"
+        "packages/platform-sdk/src/**"
       ],
       "rules": {
         "max-params": [
@@ -163,12 +162,7 @@
       }
     },
     {
-      "files": [
-        "apps/service-gateway/src/**",
-        "packages/api-client/src/**",
-        "packages/platform-sdk/src/**",
-        "packages/server/src/**"
-      ],
+      "files": ["apps/service-gateway/src/**", "packages/api-client/src/**", "packages/platform-sdk/src/**"],
       "rules": {
         "max-depth": [
           "error",
@@ -222,6 +216,7 @@
         "packages/pseudonymization/src/**",
         "packages/secrets-azure-key-vault/src/**",
         "packages/secrets-vault/src/**",
+        "packages/server/src/**",
         "packages/static-server/src/**",
         "tooling/build/src/**",
         "tooling/storybook/src/**"
