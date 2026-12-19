@@ -1,7 +1,7 @@
 import { type IResult, ok } from "@fundusstack/core";
 import { createResourceResult, type IOperationResult, type IRequestError } from "@fundusstack/server";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { UpdateCustomerModuleRequest } from "../interfaces/UpdateCustomerModuleRequest.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IUpdateCustomerModuleRequest } from "../interfaces/IUpdateCustomerModuleRequest.ts";
 import { toCustomerModuleResource } from "./toCustomerModuleResource.ts";
 import { updateCustomerModule } from "./updateCustomerModule.ts";
 
@@ -10,8 +10,8 @@ import { updateCustomerModule } from "./updateCustomerModule.ts";
  * description, the URL or the status of a customer module.
  */
 export async function updateCustomerModuleHandler(
-  context: RequestContext,
-  input: UpdateCustomerModuleRequest,
+  context: IRequestContext,
+  input: IUpdateCustomerModuleRequest,
 ): Promise<IResult<IOperationResult, IRequestError>> {
   const customerModule = await updateCustomerModule(context, {
     customerModuleId: input.path.id,

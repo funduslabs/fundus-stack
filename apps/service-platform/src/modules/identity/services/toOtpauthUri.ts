@@ -1,11 +1,11 @@
-import type { OtpauthUriInput } from "../interfaces/OtpauthUriInput.ts";
+import type { IToOtpauthUriArgs } from "../interfaces/IToOtpauthUriArgs.ts";
 import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 
 /**
  * The `otpauth://totp/…` URI of an authenticator app being enrolled, with
  * the issuer `platform.mfa.issuer`; shown once in `meta.secret`.
  */
-export function toOtpauthUri(input: OtpauthUriInput): string {
+export function toOtpauthUri(input: IToOtpauthUriArgs): string {
   const issuer = usePlatformConfig().mfa.issuer;
   const label = encodeURIComponent(`${issuer}:${input.email}`);
   const parameters = new URLSearchParams({

@@ -1,19 +1,19 @@
 import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { and, eq } from "drizzle-orm";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
 import { internalError } from "../../../services/internalError.ts";
-import type { AuthorizationStatusInput } from "../interfaces/AuthorizationStatusInput.ts";
-import type { PendingAuthorization } from "../interfaces/PendingAuthorization.ts";
+import type { IAuthorizationStatusInput } from "../interfaces/IAuthorizationStatusInput.ts";
+import type { IPendingAuthorization } from "../interfaces/IPendingAuthorization.ts";
 import { oauthAuthorization } from "../tables/oauthAuthorization.ts";
 
 /**
  * Records the decision on a pending authorization.
  */
 export async function setAuthorizationStatus(
-  transaction: TenantTransaction,
-  input: AuthorizationStatusInput,
-): Promise<IResult<PendingAuthorization, IRequestError>> {
+  transaction: ITenantTransaction,
+  input: IAuthorizationStatusInput,
+): Promise<IResult<IPendingAuthorization, IRequestError>> {
   const [authorization] = await transaction.database
     .update(oauthAuthorization)
     .set({ status: input.status })

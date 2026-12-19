@@ -1,6 +1,6 @@
 import { createUuidV7 } from "@fundusstack/core";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { ProductSlugInput } from "../../../interfaces/ProductSlugInput.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { IProductSlug } from "../../../interfaces/IProductSlug.ts";
 import { registryProductDeletion } from "../../../tables/registryProductDeletion.ts";
 
 /**
@@ -12,8 +12,8 @@ import { registryProductDeletion } from "../../../tables/registryProductDeletion
  * disabling.
  */
 export async function insertProductDeletion(
-  transaction: TenantTransaction,
-  input: ProductSlugInput,
+  transaction: ITenantTransaction,
+  input: IProductSlug,
 ): Promise<void> {
   const fresh = {
     id: createUuidV7(),

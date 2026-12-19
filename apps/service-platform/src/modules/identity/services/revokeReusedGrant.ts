@@ -1,4 +1,4 @@
-import type { ReusedGrantInput } from "../interfaces/ReusedGrantInput.ts";
+import type { IRevokeReusedGrantArgs } from "../interfaces/IRevokeReusedGrantArgs.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
 import { revokeGrantRows } from "../repositories/revokeGrantRows.ts";
 import { revokeTokensOfGrants } from "../repositories/revokeTokensOfGrants.ts";
@@ -8,7 +8,7 @@ import { revokeTokensOfGrants } from "../repositories/revokeTokensOfGrants.ts";
  * with every token issued from it, and emits `platform.token.revoked` with
  * `reason: reuse_detected` (RFC 9700 §4.14).
  */
-export async function revokeReusedGrant(input: ReusedGrantInput): Promise<void> {
+export async function revokeReusedGrant(input: IRevokeReusedGrantArgs): Promise<void> {
   const { transaction, grant } = input;
   const at = new Date();
   const revoked = await revokeGrantRows(transaction, { grantId: grant.id, reason: "reuse_detected", at });

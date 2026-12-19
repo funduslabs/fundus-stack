@@ -1,10 +1,10 @@
 import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import { findUserById } from "../../../repositories/findUserById.ts";
-import type { NotificationReader } from "../interfaces/NotificationReader.ts";
+import type { INotificationReader } from "../interfaces/INotificationReader.ts";
 
 /**
  * The signed-in user, taken from the session alone and never from the path,
@@ -12,9 +12,9 @@ import type { NotificationReader } from "../interfaces/NotificationReader.ts";
  * organization's default. `403` `forbidden` for any other principal.
  */
 export async function notificationReaderOf(
-  context: RequestContext,
-  transaction: TenantTransaction,
-): Promise<IResult<NotificationReader, IRequestError>> {
+  context: IRequestContext,
+  transaction: ITenantTransaction,
+): Promise<IResult<INotificationReader, IRequestError>> {
   const userId = context.principal?.type === "user" ? context.principal.id : undefined;
   if (userId === undefined) return err({ code: "forbidden", detail: "Only a user has notifications." });
   const user = await findUserById(transaction, { userId });

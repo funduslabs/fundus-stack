@@ -2,9 +2,9 @@ import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { notFoundError } from "../../../errors/notFoundError.ts";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { CustomerService } from "../../../interfaces/CustomerService.ts";
-import type { CustomerServiceIdInput } from "../interfaces/CustomerServiceIdInput.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { ICustomerService } from "../../../interfaces/ICustomerService.ts";
+import type { ICustomerServiceId } from "../interfaces/ICustomerServiceId.ts";
 import { findCustomerService } from "../repositories/findCustomerService.ts";
 import { permittedTenantIdOf } from "./permittedTenantIdOf.ts";
 
@@ -18,9 +18,9 @@ import { permittedTenantIdOf } from "./permittedTenantIdOf.ts";
  * @returns The service, or why it is not answered.
  */
 export async function readCustomerService(
-  context: RequestContext,
-  input: CustomerServiceIdInput,
-): Promise<IResult<CustomerService, IRequestError>> {
+  context: IRequestContext,
+  input: ICustomerServiceId,
+): Promise<IResult<ICustomerService, IRequestError>> {
   const tenantId = await permittedTenantIdOf(context, { permission: "platform.manage_services" });
   if (!tenantId.isOk) return tenantId;
   const customerService = await withTenantTransaction(context, {

@@ -4,11 +4,11 @@ import type { IRequestError } from "@fundusstack/server";
 import { encryptSecret } from "../../../services/encryptSecret.ts";
 import { createTotpSecret } from "../../../services/createTotpSecret.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { EnrollMfaInput } from "../interfaces/EnrollMfaInput.ts";
-import type { RealmTransactionStep } from "../interfaces/RealmTransactionStep.ts";
-import type { SignIn } from "../interfaces/SignIn.ts";
-import type { SignInOutcome } from "../interfaces/SignInOutcome.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IEnrollMfaSignInArgs } from "../interfaces/IEnrollMfaSignInArgs.ts";
+import type { IRealmTransactionStep } from "../interfaces/IRealmTransactionStep.ts";
+import type { ISignIn } from "../interfaces/ISignIn.ts";
+import type { ISignInOutcome } from "../interfaces/ISignInOutcome.ts";
 import { toOtpauthUri } from "./toOtpauthUri.ts";
 import { deleteMfaFactor } from "../repositories/deleteMfaFactor.ts";
 import { insertMfaFactor } from "../repositories/insertMfaFactor.ts";
@@ -35,9 +35,9 @@ import { runRealmTransaction } from "../../../services/runRealmTransaction.ts";
  * @returns The outcome with the `otpauth://` URI, or why it was refused.
  */
 export async function enrollMfaSignIn(
-  context: RequestContext,
-  input: EnrollMfaInput,
-): Promise<IResult<SignInOutcome, IRequestError>> {
+  context: IRequestContext,
+  input: IEnrollMfaSignInArgs,
+): Promise<IResult<ISignInOutcome, IRequestError>> {
   const realm = signInRealmOfHost(context);
   if (!realm.isOk) return realm;
   const ring = await mfaKeyRingOf(realm.value);
@@ -62,7 +62,7 @@ export async function enrollMfaSignIn(
 }
 
 /** Deletes the app an earlier enrolment of the sign-in left pending. */
-async function dropPendingFactor(step: RealmTransactionStep, signIn: SignIn): Promise<void> {
+async function dropPendingFactor(step: IRealmTransactionStep, signIn: ISignIn): Promise<void> {
   if (signIn.pendingFactorId === null) return;
   await deleteMfaFactor(step.transaction, { factorId: signIn.pendingFactorId });
   await emitEvent(step.transaction, {
@@ -74,9 +74,9 @@ async function dropPendingFactor(step: RealmTransactionStep, signIn: SignIn): Pr
 
 /** Stores a new pending app with its encrypted secret and links it to the sign-in. */
 async function addPendingFactor(
-  step: RealmTransactionStep & { readonly keyRing: IKeyRing },
-  input: { readonly signIn: SignIn; readonly name: string; readonly secret: string },
-): Promise<IResult<SignIn, IRequestError>> {
+  step: IRealmTransactionStep & { readonly keyRing: IKeyRing },
+  input: { readonly signIn: ISignIn; readonly name: string; readonly secret: string },
+): Promise<IResult<ISignIn, IRequestError>> {
   const subjectId = input.signIn.subjectId ?? "";
   const id = createUuidV7();
   const secret = encryptSecret({

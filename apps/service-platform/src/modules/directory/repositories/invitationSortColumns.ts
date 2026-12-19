@@ -1,5 +1,5 @@
 import { sql, type SQL } from "drizzle-orm";
-import type { InvitationSortField } from "../interfaces/InvitationSortField.ts";
+import type { IInvitationSortField } from "../interfaces/IInvitationSortField.ts";
 import { directoryInvitation } from "../../../tables/directoryInvitation.ts";
 
 /**
@@ -8,7 +8,7 @@ import { directoryInvitation } from "../../../tables/directoryInvitation.ts";
  *
  * @returns The expressions by field.
  */
-export function invitationSortColumns(): Readonly<Record<InvitationSortField, SQL>> {
+export function invitationSortColumns(): Readonly<Record<IInvitationSortField, SQL>> {
   return {
     createdAt: sql`date_trunc('milliseconds', ${directoryInvitation.createdAt})`,
     expiresAt: sql`date_trunc('milliseconds', ${directoryInvitation.expiresAt})`,

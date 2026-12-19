@@ -8,8 +8,8 @@ import {
 } from "@fundusstack/server";
 import { toWebhookSubscriptionResource } from "./toWebhookSubscriptionResource.ts";
 import { listWebhookSubscriptions } from "./listWebhookSubscriptions.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { ListWebhookSubscriptionsRequest } from "../interfaces/ListWebhookSubscriptionsRequest.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IListWebhookSubscriptionsRequest } from "../interfaces/IListWebhookSubscriptionsRequest.ts";
 
 /**
  * `GET /webhook-subscriptions`: a page of the organization's subscriptions.
@@ -19,8 +19,8 @@ import type { ListWebhookSubscriptionsRequest } from "../interfaces/ListWebhookS
  * @returns The `200`, or why it was refused.
  */
 export async function listWebhookSubscriptionsHandler(
-  context: RequestContext,
-  input: ListWebhookSubscriptionsRequest,
+  context: IRequestContext,
+  input: IListWebhookSubscriptionsRequest,
 ): Promise<IResult<IOperationResult, IRequestError>> {
   const listed = await listWebhookSubscriptions(context, input.query);
   if (!listed.isOk) return listed;

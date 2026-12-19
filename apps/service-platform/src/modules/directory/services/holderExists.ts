@@ -1,5 +1,5 @@
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { HolderInTransactionInput } from "../interfaces/HolderInTransactionInput.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IHolderInTransaction } from "../interfaces/IHolderInTransaction.ts";
 import { lockServiceAccount } from "../../../repositories/lockServiceAccount.ts";
 import { lockTeam } from "../repositories/lockTeam.ts";
 import { lockUser } from "../repositories/lockUser.ts";
@@ -9,10 +9,7 @@ import { lockUser } from "../repositories/lockUser.ts";
  * locked until the transaction ends, so its assignments change one at a time. A deleted
  * (pseudonymised) user counts as missing.
  */
-export async function holderExists(
-  _context: RequestContext,
-  input: HolderInTransactionInput,
-): Promise<boolean> {
+export async function holderExists(_context: IRequestContext, input: IHolderInTransaction): Promise<boolean> {
   const { transaction, holder } = input;
   if (holder.type === "user") {
     const user = await lockUser(transaction, { userId: holder.id });

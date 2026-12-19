@@ -1,6 +1,6 @@
-import type { WebhookSubscriptionsUpdateDocument } from "../interfaces/WebhookSubscriptionsUpdateDocument.ts";
-import type { SubscriptionUpdatePlan } from "../interfaces/SubscriptionUpdatePlan.ts";
-import type { WebhookSubscription } from "../interfaces/WebhookSubscription.ts";
+import type { IWebhookSubscriptionsUpdateDocument } from "../interfaces/IWebhookSubscriptionsUpdateDocument.ts";
+import type { ISubscriptionUpdatePlan } from "../interfaces/ISubscriptionUpdatePlan.ts";
+import type { IWebhookSubscription } from "../interfaces/IWebhookSubscription.ts";
 
 /**
  * The columns an update document changes, and the names of the changed
@@ -9,9 +9,9 @@ import type { WebhookSubscription } from "../interfaces/WebhookSubscription.ts";
  * the failure count.
  */
 export function subscriptionChangesOf(
-  current: WebhookSubscription,
-  attributes: WebhookSubscriptionsUpdateDocument["data"]["attributes"],
-): SubscriptionUpdatePlan {
+  current: IWebhookSubscription,
+  attributes: IWebhookSubscriptionsUpdateDocument["data"]["attributes"],
+): ISubscriptionUpdatePlan {
   const changed: string[] = [];
   const changes: Record<string, unknown> = {};
   if (attributes.url !== undefined && attributes.url !== current.url) {

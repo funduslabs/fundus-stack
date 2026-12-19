@@ -1,6 +1,6 @@
 import { createPlatformJwtVerifier, type IPlatformJwtClaims } from "@fundusstack/server";
 import type { IVerifyServiceJwtArgs } from "../interfaces/IVerifyServiceJwtArgs.ts";
-import type { SigningContext } from "../interfaces/SigningContext.ts";
+import type { ISigningContext } from "../interfaces/ISigningContext.ts";
 import { loadSigningKeySet } from "./loadSigningKeySet.ts";
 
 /**
@@ -13,7 +13,7 @@ import { loadSigningKeySet } from "./loadSigningKeySet.ts";
  * @returns The claims, or `undefined` when the token is refused.
  */
 export async function verifyServiceJwt(
-  context: SigningContext,
+  context: ISigningContext,
   args: IVerifyServiceJwtArgs,
 ): Promise<IPlatformJwtClaims | undefined> {
   let reload: "cached" | "reload" = "cached";

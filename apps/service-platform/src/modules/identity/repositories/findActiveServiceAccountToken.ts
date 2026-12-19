@@ -1,7 +1,7 @@
 import { and, eq, gt, isNull } from "drizzle-orm";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { ServiceAccountToken } from "../interfaces/ServiceAccountToken.ts";
-import type { ServiceAccountTokenLookup } from "../interfaces/ServiceAccountTokenLookup.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { IServiceAccountToken } from "../interfaces/IServiceAccountToken.ts";
+import type { IServiceAccountTokenLookup } from "../interfaces/IServiceAccountTokenLookup.ts";
 import { identityServiceAccountCredential } from "../tables/identityServiceAccountCredential.ts";
 import { identityServiceAccountToken } from "../tables/identityServiceAccountToken.ts";
 
@@ -11,9 +11,9 @@ import { identityServiceAccountToken } from "../tables/identityServiceAccountTok
  * issued for was.
  */
 export async function findActiveServiceAccountToken(
-  transaction: TenantTransaction,
-  input: ServiceAccountTokenLookup,
-): Promise<ServiceAccountToken | undefined> {
+  transaction: ITenantTransaction,
+  input: IServiceAccountTokenLookup,
+): Promise<IServiceAccountToken | undefined> {
   const [row] = await transaction.database
     .select({ token: identityServiceAccountToken })
     .from(identityServiceAccountToken)

@@ -1,10 +1,10 @@
 import type { IResult } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { principalActorOf } from "../../../services/principalActorOf.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
-import type { UserIdInput } from "../interfaces/UserIdInput.ts";
+import type { IUserId } from "../interfaces/IUserId.ts";
 import { readPermittedUser } from "../../../services/readPermittedUser.ts";
 import { revokeOpenSessions } from "./revokeOpenSessions.ts";
 import { sessionIdOf } from "./sessionIdOf.ts";
@@ -20,8 +20,8 @@ import { sessionIdOf } from "./sessionIdOf.ts";
  * @returns Nothing, or why the sessions were not revoked.
  */
 export async function deleteUserSessions(
-  context: RequestContext,
-  input: UserIdInput,
+  context: IRequestContext,
+  input: IUserId,
 ): Promise<IResult<void, IRequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;

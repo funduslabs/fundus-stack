@@ -4,7 +4,7 @@ import { sendInvitationMail } from "../modules/directory/services/sendInvitation
 import { directoryOperations } from "../modules/directory/services/directoryOperations.ts";
 import { findSetupTenant } from "../modules/tenancy/repositories/findSetupTenant.ts";
 import { reissueOwnerInvitationOfTenant } from "../modules/tenancy/services/reissueOwnerInvitationOfTenant.ts";
-import type { WorkContext } from "../interfaces/WorkContext.ts";
+import type { IWorkContext } from "../interfaces/IWorkContext.ts";
 
 /**
  * The command `send-owner-invitation`: sends the invitation of the owner of
@@ -13,7 +13,7 @@ import type { WorkContext } from "../interfaces/WorkContext.ts";
  * no such tenant, the owner accepted the invitation, or the mail failed.
  */
 export default async function sendOwnerInvitation(
-  context: WorkContext,
+  context: IWorkContext,
 ): Promise<IResult<string, IRequestError>> {
   const tenant = await findSetupTenant();
   if (tenant === undefined) {

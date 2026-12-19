@@ -1,12 +1,12 @@
 import { err, type IResult, ok } from "@fundusstack/core";
 import type { IKeyRing } from "@fundusstack/secrets";
 import type { IRequestError } from "@fundusstack/server";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { RealmTransactionStep } from "../interfaces/RealmTransactionStep.ts";
-import type { SignInOutcome } from "../interfaces/SignInOutcome.ts";
-import type { SignInStep } from "../interfaces/SignInStep.ts";
-import type { VerificationResult } from "../interfaces/VerificationResult.ts";
-import type { VerifyMfaInput } from "../interfaces/VerifyMfaInput.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IRealmTransactionStep } from "../interfaces/IRealmTransactionStep.ts";
+import type { ISignInOutcome } from "../interfaces/ISignInOutcome.ts";
+import type { ISignInStep } from "../interfaces/ISignInStep.ts";
+import type { IVerificationResult } from "../interfaces/IVerificationResult.ts";
+import type { IVerifyMfaSignInArgs } from "../interfaces/IVerifyMfaSignInArgs.ts";
 import { activatePendingFactor } from "./activatePendingFactor.ts";
 import { assertSignInStatus } from "./assertSignInStatus.ts";
 import { checkMfaCode } from "./checkMfaCode.ts";
@@ -31,9 +31,9 @@ import { runRealmTransaction } from "../../../services/runRealmTransaction.ts";
  * @returns The outcome, or why the code was refused.
  */
 export async function verifyMfaSignIn(
-  context: RequestContext,
-  input: VerifyMfaInput,
-): Promise<IResult<SignInOutcome, IRequestError>> {
+  context: IRequestContext,
+  input: IVerifyMfaSignInArgs,
+): Promise<IResult<ISignInOutcome, IRequestError>> {
   const realm = signInRealmOfHost(context);
   if (!realm.isOk) return realm;
   const ring = await mfaKeyRingOf(realm.value);
@@ -48,10 +48,10 @@ export async function verifyMfaSignIn(
 
 /** Loads the sign-in and checks the code of the step it is in. */
 async function verifyInTransaction(
-  context: RequestContext,
-  realmStep: RealmTransactionStep & { readonly keyRing: IKeyRing },
-  input: VerifyMfaInput,
-): Promise<IResult<VerificationResult, IRequestError>> {
+  context: IRequestContext,
+  realmStep: IRealmTransactionStep & { readonly keyRing: IKeyRing },
+  input: IVerifyMfaSignInArgs,
+): Promise<IResult<IVerificationResult, IRequestError>> {
   const signIn = await loadSignIn(realmStep.transaction, input);
   if (!signIn.isOk) return signIn;
   const status = assertSignInStatus(signIn.value, ["mfa_required", "mfa_enrollment_required"]);
@@ -66,10 +66,10 @@ async function verifyInTransaction(
 
 /** Completes a sign-in with the first code of the app being enrolled. */
 async function verifyEnrollment(
-  context: RequestContext,
-  step: SignInStep & { readonly keyRing: IKeyRing },
-  input: VerifyMfaInput,
-): Promise<IResult<VerificationResult, IRequestError>> {
+  context: IRequestContext,
+  step: ISignInStep & { readonly keyRing: IKeyRing },
+  input: IVerifyMfaSignInArgs,
+): Promise<IResult<IVerificationResult, IRequestError>> {
   const recoveryCodes = await activatePendingFactor(context, { ...step, ...input });
   if (!recoveryCodes.isOk) return recoveryCodes;
   if (recoveryCodes.value === undefined)
@@ -81,10 +81,10 @@ async function verifyEnrollment(
 
 /** Completes a sign-in with a code of an active app or a recovery code. */
 async function verifyActiveFactor(
-  context: RequestContext,
-  step: SignInStep & { readonly keyRing: IKeyRing },
-  input: VerifyMfaInput,
-): Promise<IResult<VerificationResult, IRequestError>> {
+  context: IRequestContext,
+  step: ISignInStep & { readonly keyRing: IKeyRing },
+  input: IVerifyMfaSignInArgs,
+): Promise<IResult<IVerificationResult, IRequestError>> {
   const subjectId = step.signIn.subjectId ?? "";
   const accepted = await checkMfaCode(context, { ...step, ...input, subjectId });
   if (!accepted.isOk) return accepted;

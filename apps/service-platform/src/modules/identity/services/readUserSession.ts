@@ -3,10 +3,10 @@ import type { IRequestError } from "@fundusstack/server";
 import { readPermittedUser } from "../../../services/readPermittedUser.ts";
 import { notFoundError } from "../../../errors/notFoundError.ts";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
-import type { Session } from "../interfaces/Session.ts";
-import type { UserSessionInput } from "../interfaces/UserSessionInput.ts";
+import type { ISession } from "../interfaces/ISession.ts";
+import type { IReadUserSessionArgs } from "../interfaces/IReadUserSessionArgs.ts";
 import { findSession } from "../repositories/findSession.ts";
 
 /**
@@ -20,9 +20,9 @@ import { findSession } from "../repositories/findSession.ts";
  * @returns The session, or why it cannot be read.
  */
 export async function readUserSession(
-  context: RequestContext,
-  input: UserSessionInput,
-): Promise<IResult<Session, IRequestError>> {
+  context: IRequestContext,
+  input: IReadUserSessionArgs,
+): Promise<IResult<ISession, IRequestError>> {
   const user = await readPermittedUser(context, { userId: input.userId, permission: "view_credentials" });
   if (!user.isOk) return user;
   const tenant = requestTenantOf(context);

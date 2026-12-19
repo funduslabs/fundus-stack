@@ -1,7 +1,7 @@
 import { createResourceDocument } from "@fundusstack/server";
 import type { IOperationResult } from "@fundusstack/server";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { SignInResultInput } from "../interfaces/SignInResultInput.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IToSignInResultArgs } from "../interfaces/IToSignInResultArgs.ts";
 import { toInteractionCookie } from "./toInteractionCookie.ts";
 import { toSessionCookie } from "./toSessionCookie.ts";
 import { toSignInResource } from "./toSignInResource.ts";
@@ -12,7 +12,7 @@ import { toSignInResource } from "./toSignInResource.ts";
  * interaction cookie of a new sign-in and the session cookie of a
  * completed one. Never cached (`Cache-Control: no-store`, ADR 0014 §6.3).
  */
-export function toSignInResult(context: RequestContext, input: SignInResultInput): IOperationResult {
+export function toSignInResult(context: IRequestContext, input: IToSignInResultArgs): IOperationResult {
   const { outcome } = input;
   const meta = {
     ...(outcome.otpauthUri === undefined ? {} : { secret: outcome.otpauthUri }),

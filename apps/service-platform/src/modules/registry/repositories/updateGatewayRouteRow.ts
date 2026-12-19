@@ -2,9 +2,9 @@ import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { and, eq } from "drizzle-orm";
 import { internalError } from "../../../services/internalError.ts";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { GatewayRoute } from "../../../interfaces/GatewayRoute.ts";
-import type { GatewayRouteChanges } from "../interfaces/GatewayRouteChanges.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { IGatewayRoute } from "../../../interfaces/IGatewayRoute.ts";
+import type { IGatewayRouteChanges } from "../interfaces/IGatewayRouteChanges.ts";
 import { registryGatewayRoute } from "../../../tables/registryGatewayRoute.ts";
 
 /**
@@ -13,9 +13,9 @@ import { registryGatewayRoute } from "../../../tables/registryGatewayRoute.ts";
  * gone is `500` `internal`, as the caller locked it before.
  */
 export async function updateGatewayRouteRow(
-  transaction: TenantTransaction,
-  input: { readonly gatewayRouteId: string; readonly changes: GatewayRouteChanges },
-): Promise<IResult<GatewayRoute, IRequestError>> {
+  transaction: ITenantTransaction,
+  input: { readonly gatewayRouteId: string; readonly changes: IGatewayRouteChanges },
+): Promise<IResult<IGatewayRoute, IRequestError>> {
   const [gatewayRoute] = await transaction.database
     .update(registryGatewayRoute)
     .set({ ...input.changes, updatedAt: new Date() })

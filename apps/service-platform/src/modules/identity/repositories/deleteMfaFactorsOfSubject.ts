@@ -1,6 +1,6 @@
 import { and, eq } from "drizzle-orm";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { SubjectIdInput } from "../interfaces/SubjectIdInput.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { ISubjectId } from "../interfaces/ISubjectId.ts";
 import { identityMfaFactor } from "../tables/identityMfaFactor.ts";
 
 /**
@@ -9,8 +9,8 @@ import { identityMfaFactor } from "../tables/identityMfaFactor.ts";
  * the ids of the deleted apps.
  */
 export async function deleteMfaFactorsOfSubject(
-  transaction: TenantTransaction,
-  input: SubjectIdInput,
+  transaction: ITenantTransaction,
+  input: ISubjectId,
 ): Promise<string[]> {
   const deleted = await transaction.database
     .delete(identityMfaFactor)

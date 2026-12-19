@@ -1,7 +1,7 @@
 import { startPollingWorker } from "@fundusstack/events-server";
 import { withSessionPurgeTransaction } from "../../../repositories/withSessionPurgeTransaction.ts";
-import type { WorkContext } from "../../../interfaces/WorkContext.ts";
-import type { BackgroundWorker } from "../../../interfaces/BackgroundWorker.ts";
+import type { IWorkContext } from "../../../interfaces/IWorkContext.ts";
+import type { IBackgroundWorker } from "../../../interfaces/IBackgroundWorker.ts";
 import { deleteExpiredSessions } from "../repositories/deleteExpiredSessions.ts";
 import { deleteExpiredSignIns } from "../repositories/deleteExpiredSignIns.ts";
 import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
@@ -13,7 +13,7 @@ import { useTelemetry } from "../../../clients/useTelemetry.ts";
  * `durations.sessionRetention`, then waits `durations.sessionPurge`. Every
  * replica runs one; deleting the same row twice does no harm.
  */
-export function startSessionPurgeWorker(context: WorkContext): BackgroundWorker {
+export function startSessionPurgeWorker(context: IWorkContext): IBackgroundWorker {
   return startPollingWorker({
     runRound: async () => {
       await purgeExpired();

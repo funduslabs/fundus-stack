@@ -1,6 +1,6 @@
 import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { findRegisteredProduct } from "../../../services/findRegisteredProduct.ts";
 import { lookupCustomerServices } from "../../../services/lookupCustomerServices.ts";
 import { isProductEnabled } from "../../../services/isProductEnabled.ts";
@@ -20,7 +20,7 @@ import { oauthError } from "../../../errors/oauthError.ts";
  * @returns Nothing, `invalid_target`, or why the lookup failed.
  */
 export async function assertGatewayReceiver(
-  context: RequestContext,
+  context: IRequestContext,
   input: { readonly tenantId: string; readonly audience: string },
 ): Promise<IResult<void, IRequestError>> {
   if (input.audience === "platform") return ok(undefined);

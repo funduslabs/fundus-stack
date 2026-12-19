@@ -1,5 +1,5 @@
 import type { IJsonApiResource } from "@fundusstack/server";
-import type { RegisteredProduct } from "../../../interfaces/RegisteredProduct.ts";
+import type { IRegisteredProduct } from "../../../interfaces/IRegisteredProduct.ts";
 
 /**
  * Turns an installed product into its `products` resource: what its
@@ -9,7 +9,7 @@ import type { RegisteredProduct } from "../../../interfaces/RegisteredProduct.ts
  * host loads comes from the module configuration (`GET /modules`).
  */
 export function toProductResource(
-  product: RegisteredProduct,
+  product: IRegisteredProduct,
   enabled: boolean,
   administrator: boolean,
 ): IJsonApiResource {

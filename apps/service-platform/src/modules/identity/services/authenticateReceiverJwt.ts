@@ -1,10 +1,10 @@
 import { isUuid } from "@fundusstack/core";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { verifyServiceJwt } from "../../../services/verifyServiceJwt.ts";
 import { tenantIssuerOf } from "../../../services/tenantIssuerOf.ts";
-import type { Tenant } from "../../../interfaces/Tenant.ts";
-import type { Principal } from "../../../interfaces/Principal.ts";
+import type { ITenant } from "../../../interfaces/ITenant.ts";
+import type { IPrincipal } from "../../../interfaces/IPrincipal.ts";
 import { activePrincipalOf } from "./activePrincipalOf.ts";
 
 /**
@@ -17,9 +17,9 @@ import { activePrincipalOf } from "./activePrincipalOf.ts";
  * itself verifies it again.
  */
 export async function authenticateReceiverJwt(
-  context: RequestContext,
-  input: { readonly tenant: Tenant; readonly token: string; readonly receiver: string },
-): Promise<Principal | undefined> {
+  context: IRequestContext,
+  input: { readonly tenant: ITenant; readonly token: string; readonly receiver: string },
+): Promise<IPrincipal | undefined> {
   const claims = await verifyServiceJwt(context, {
     token: input.token,
     audience: input.receiver,

@@ -2,8 +2,8 @@ import { type IResult, ok } from "@fundusstack/core";
 import { createResourceResult, type IOperationResult, type IRequestError } from "@fundusstack/server";
 import { toOrganizationResource } from "./toOrganizationResource.ts";
 import { updateOrganization } from "./updateOrganization.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { UpdateOrganizationRequest } from "../interfaces/UpdateOrganizationRequest.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IUpdateOrganizationRequest } from "../interfaces/IUpdateOrganizationRequest.ts";
 
 /**
  * `PATCH /organization`: changes name, locale or settings of the organization.
@@ -13,8 +13,8 @@ import type { UpdateOrganizationRequest } from "../interfaces/UpdateOrganization
  * @returns The response, or why the change is refused.
  */
 export async function updateOrganizationHandler(
-  context: RequestContext,
-  input: UpdateOrganizationRequest,
+  context: IRequestContext,
+  input: IUpdateOrganizationRequest,
 ): Promise<IResult<IOperationResult, IRequestError>> {
   const tenant = await updateOrganization(context, {
     document: input.body,

@@ -2,11 +2,11 @@ import { type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { createEmailCode } from "../../../services/createEmailCode.ts";
 import { hashCode } from "../../../services/hashCode.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { SignIn } from "../interfaces/SignIn.ts";
-import type { SignInOutcome } from "../interfaces/SignInOutcome.ts";
-import type { SignInRequestInput } from "../interfaces/SignInRequestInput.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { ISignIn } from "../interfaces/ISignIn.ts";
+import type { ISignInOutcome } from "../interfaces/ISignInOutcome.ts";
+import type { ISignInRequest } from "../interfaces/ISignInRequest.ts";
 import { updateSignIn } from "../repositories/updateSignIn.ts";
 import { assertResendAvailable } from "./assertResendAvailable.ts";
 import { assertSignInStatus } from "./assertSignInStatus.ts";
@@ -26,9 +26,9 @@ import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
  * @returns The sign-in, or why no code was sent.
  */
 export async function resendCodeSignIn(
-  context: RequestContext,
-  input: SignInRequestInput,
-): Promise<IResult<SignInOutcome, IRequestError>> {
+  context: IRequestContext,
+  input: ISignInRequest,
+): Promise<IResult<ISignInOutcome, IRequestError>> {
   const realm = signInRealmOfHost(context);
   if (!realm.isOk) return realm;
   const code = createEmailCode();
@@ -44,9 +44,9 @@ export async function resendCodeSignIn(
 
 /** Replaces the code hash of the sign-in when a resend is available. */
 async function renewCode(
-  transaction: TenantTransaction,
-  input: SignInRequestInput & { readonly codeHash: string },
-): Promise<IResult<SignIn, IRequestError>> {
+  transaction: ITenantTransaction,
+  input: ISignInRequest & { readonly codeHash: string },
+): Promise<IResult<ISignIn, IRequestError>> {
   const { durations } = usePlatformConfig();
   const current = await loadSignIn(transaction, input);
   if (!current.isOk) return current;

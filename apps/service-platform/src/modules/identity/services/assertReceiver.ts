@@ -1,9 +1,9 @@
 import { err, type IResult, ok } from "@fundusstack/core";
 import { type IRequestError, WAY_OUT_AUDIENCE } from "@fundusstack/server";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { findRegisteredProduct } from "../../../services/findRegisteredProduct.ts";
 import { isProductEnabled } from "../../../services/isProductEnabled.ts";
-import type { ReceiverInput } from "../interfaces/ReceiverInput.ts";
+import type { IAssertReceiverArgs } from "../interfaces/IAssertReceiverArgs.ts";
 import { oauthError } from "../../../errors/oauthError.ts";
 
 /**
@@ -21,8 +21,8 @@ import { oauthError } from "../../../errors/oauthError.ts";
  * @returns Nothing, or `invalid_target`.
  */
 export async function assertReceiver(
-  context: RequestContext,
-  input: ReceiverInput,
+  context: IRequestContext,
+  input: IAssertReceiverArgs,
 ): Promise<IResult<void, IRequestError>> {
   const { service, tenantId, audience } = input;
   // The platform and the way out of the gateway belong to the installation: no tenant enables them.

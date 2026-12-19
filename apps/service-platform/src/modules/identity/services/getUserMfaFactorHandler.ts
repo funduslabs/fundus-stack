@@ -8,8 +8,8 @@ import {
 import { toMfaFactorResource } from "./toMfaFactorResource.ts";
 import { readUserMfaFactor } from "./readUserMfaFactor.ts";
 import { ownUserIdOf } from "./ownUserIdOf.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { GetUserMfaFactorRequest } from "../interfaces/GetUserMfaFactorRequest.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IGetUserMfaFactorRequest } from "../interfaces/IGetUserMfaFactorRequest.ts";
 
 /**
  * `GET /auth/mfa-factors/{id}`: one of the caller's authenticator apps, with its `ETag`.
@@ -19,8 +19,8 @@ import type { GetUserMfaFactorRequest } from "../interfaces/GetUserMfaFactorRequ
  * @returns The answer, or why the app cannot be read.
  */
 export async function getUserMfaFactorHandler(
-  context: RequestContext,
-  input: GetUserMfaFactorRequest,
+  context: IRequestContext,
+  input: IGetUserMfaFactorRequest,
 ): Promise<IResult<IOperationResult, IRequestError>> {
   const userId = ownUserIdOf(context);
   if (!userId.isOk) return userId;

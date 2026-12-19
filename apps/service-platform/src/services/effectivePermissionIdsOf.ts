@@ -2,10 +2,10 @@ import { checkBulkPermissions } from "@fundusstack/authz";
 import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { tenantPermissionCheckOf } from "./tenantPermissionCheckOf.ts";
-import type { RequestContext } from "../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../interfaces/IRequestContext.ts";
 import { requestTenantOf } from "./requestTenantOf.ts";
 import { spiceDbFailure } from "./spiceDbFailure.ts";
-import type { EffectivePermissionsInput } from "../interfaces/EffectivePermissionsInput.ts";
+import type { IEffectivePermissionIdsOfArgs } from "../interfaces/IEffectivePermissionIdsOfArgs.ts";
 import { tenantCatalogPermissions } from "./tenantCatalogPermissions.ts";
 import { useSpiceDb } from "../clients/useSpiceDb.ts";
 
@@ -16,8 +16,8 @@ import { useSpiceDb } from "../clients/useSpiceDb.ts";
  * through teams (`effectivePermissions`).
  */
 export async function effectivePermissionIdsOf(
-  context: RequestContext,
-  input: EffectivePermissionsInput,
+  context: IRequestContext,
+  input: IEffectivePermissionIdsOfArgs,
 ): Promise<IResult<string[], IRequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;

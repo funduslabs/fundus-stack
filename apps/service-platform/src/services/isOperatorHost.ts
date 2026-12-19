@@ -1,4 +1,4 @@
-import type { PlatformConfig } from "../interfaces/PlatformConfig.ts";
+import type { IPlatformConfig } from "../interfaces/IPlatformConfig.ts";
 
 /**
  * Whether the host of a request is the operator address: the domain of its
@@ -6,6 +6,6 @@ import type { PlatformConfig } from "../interfaces/PlatformConfig.ts";
  * belongs to no tenant, and nothing answers there while no operators or no
  * operator address are configured.
  */
-export function isOperatorHost(config: PlatformConfig, host: string): boolean {
+export function isOperatorHost(config: IPlatformConfig, host: string): boolean {
   return config.operators.length > 0 && config.operatorAddress === host.toLowerCase();
 }

@@ -2,8 +2,8 @@ import { type IResult, ok } from "@fundusstack/core";
 import { createResourceResult, type IOperationResult, type IRequestError } from "@fundusstack/server";
 import { toTenantResource } from "./toTenantResource.ts";
 import { createTenant } from "./createTenant.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { CreateTenantRequest } from "../interfaces/CreateTenantRequest.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { ICreateTenantRequest } from "../interfaces/ICreateTenantRequest.ts";
 
 /**
  * `POST /tenants`: creates a tenant and invites its owner (operators).
@@ -13,8 +13,8 @@ import type { CreateTenantRequest } from "../interfaces/CreateTenantRequest.ts";
  * @returns The response, or why the tenant could not be created.
  */
 export async function createTenantHandler(
-  context: RequestContext,
-  input: CreateTenantRequest,
+  context: IRequestContext,
+  input: ICreateTenantRequest,
 ): Promise<IResult<IOperationResult, IRequestError>> {
   const tenant = await createTenant(context, {
     ...input.body.data.attributes,

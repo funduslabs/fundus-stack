@@ -1,16 +1,16 @@
 import { and, eq } from "drizzle-orm";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { FactorIdInput } from "../interfaces/FactorIdInput.ts";
-import type { MfaFactor } from "../interfaces/MfaFactor.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { IFactorId } from "../interfaces/IFactorId.ts";
+import type { IMfaFactor } from "../interfaces/IMfaFactor.ts";
 import { identityMfaFactor } from "../tables/identityMfaFactor.ts";
 
 /**
  * Finds an authenticator app by id.
  */
 export async function findMfaFactor(
-  transaction: TenantTransaction,
-  input: FactorIdInput,
-): Promise<MfaFactor | undefined> {
+  transaction: ITenantTransaction,
+  input: IFactorId,
+): Promise<IMfaFactor | undefined> {
   const [factor] = await transaction.database
     .select()
     .from(identityMfaFactor)

@@ -1,11 +1,11 @@
 import type { IRelationshipUpdate } from "@fundusstack/authz";
-import type { RegisteredProduct } from "../../../interfaces/RegisteredProduct.ts";
+import type { IRegisteredProduct } from "../../../interfaces/IRegisteredProduct.ts";
 
 /**
  * The relationships that say which namespace each service writes:
  * `product_namespace:<namespace>#writer@service_account:<slug>`.
  */
-export function toNamespaceWriterUpdates(products: readonly RegisteredProduct[]): IRelationshipUpdate[] {
+export function toNamespaceWriterUpdates(products: readonly IRegisteredProduct[]): IRelationshipUpdate[] {
   return products.map((product) => ({
     operation: "touch" as const,
     relationship: {

@@ -1,11 +1,11 @@
-import type { UserPrincipal } from "../../../interfaces/UserPrincipal.ts";
-import type { GrantPrincipalInput } from "../interfaces/GrantPrincipalInput.ts";
+import type { IUserPrincipal } from "../../../interfaces/IUserPrincipal.ts";
+import type { IToGrantPrincipalArgs } from "../interfaces/IToGrantPrincipalArgs.ts";
 
 /**
  * The user behind an OAuth token as a principal with the token as its
  * credential, so SpiceDB checks and the proxy see the user and the grant.
  */
-export function toGrantPrincipal(input: GrantPrincipalInput): UserPrincipal {
+export function toGrantPrincipal(input: IToGrantPrincipalArgs): IUserPrincipal {
   const { grant } = input;
   return {
     type: "user",

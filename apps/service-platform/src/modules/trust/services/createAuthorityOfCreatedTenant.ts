@@ -1,5 +1,5 @@
 import { ok } from "@fundusstack/core";
-import type { EventConsumer } from "../../../interfaces/EventConsumer.ts";
+import type { IEventConsumer } from "../../../interfaces/IEventConsumer.ts";
 import { ensureTenantAuthority } from "./ensureTenantAuthority.ts";
 
 /**
@@ -8,7 +8,7 @@ import { ensureTenantAuthority } from "./ensureTenantAuthority.ts";
  * the first customer service is registered. A tenant created before this
  * gets its authority at the first use.
  */
-export const createAuthorityOfCreatedTenant: EventConsumer = async (context, event) => {
+export const createAuthorityOfCreatedTenant: IEventConsumer = async (context, event) => {
   if (event.type !== "platform.tenant.created" || event.tenantId === undefined) return ok(undefined);
   const authority = await ensureTenantAuthority(context, event.tenantId);
   return authority.isOk ? ok(undefined) : authority;

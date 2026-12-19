@@ -1,19 +1,19 @@
 import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { and, eq } from "drizzle-orm";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
 import { internalError } from "../../../services/internalError.ts";
-import type { MfaFactor } from "../interfaces/MfaFactor.ts";
-import type { UpdateMfaFactorInput } from "../interfaces/UpdateMfaFactorInput.ts";
+import type { IMfaFactor } from "../interfaces/IMfaFactor.ts";
+import type { IUpdateMfaFactorArgs } from "../interfaces/IUpdateMfaFactorArgs.ts";
 import { identityMfaFactor } from "../tables/identityMfaFactor.ts";
 
 /**
  * Changes an authenticator app and returns it as stored.
  */
 export async function updateMfaFactor(
-  transaction: TenantTransaction,
-  input: UpdateMfaFactorInput,
-): Promise<IResult<MfaFactor, IRequestError>> {
+  transaction: ITenantTransaction,
+  input: IUpdateMfaFactorArgs,
+): Promise<IResult<IMfaFactor, IRequestError>> {
   const [factor] = await transaction.database
     .update(identityMfaFactor)
     .set(input.changes)

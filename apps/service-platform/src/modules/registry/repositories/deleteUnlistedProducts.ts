@@ -1,5 +1,5 @@
 import { notInArray } from "drizzle-orm";
-import type { RegistryTransaction } from "../interfaces/RegistryTransaction.ts";
+import type { IRegistryTransaction } from "../interfaces/IRegistryTransaction.ts";
 import { registryProduct } from "../tables/registryProduct.ts";
 
 /**
@@ -7,7 +7,7 @@ import { registryProduct } from "../tables/registryProduct.ts";
  * `fundus.config.yaml`; the products enabled for tenants stay.
  */
 export async function deleteUnlistedProducts(
-  transaction: RegistryTransaction,
+  transaction: IRegistryTransaction,
   slugs: readonly string[],
 ): Promise<void> {
   await transaction.database

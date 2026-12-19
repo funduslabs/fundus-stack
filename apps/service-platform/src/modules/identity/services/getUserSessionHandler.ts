@@ -7,8 +7,8 @@ import {
 } from "@fundusstack/server";
 import { toUserSessionResource } from "./toUserSessionResource.ts";
 import { readUserSession } from "./readUserSession.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { GetUserSessionRequest } from "../interfaces/GetUserSessionRequest.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IGetUserSessionRequest } from "../interfaces/IGetUserSessionRequest.ts";
 
 /**
  * `GET /organization/users/{userId}/sessions/{id}`: one session of a user that has not ended, with its `ETag`.
@@ -18,8 +18,8 @@ import type { GetUserSessionRequest } from "../interfaces/GetUserSessionRequest.
  * @returns The answer, or why the session cannot be read.
  */
 export async function getUserSessionHandler(
-  context: RequestContext,
-  input: GetUserSessionRequest,
+  context: IRequestContext,
+  input: IGetUserSessionRequest,
 ): Promise<IResult<IOperationResult, IRequestError>> {
   const found = await readUserSession(context, { userId: input.path.userId, sessionId: input.path.id });
   if (!found.isOk) return found;

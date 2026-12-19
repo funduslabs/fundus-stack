@@ -2,13 +2,13 @@ import { err, type IResult, ok } from "@fundusstack/core";
 import { checkDocumentId, checkIfMatch, computeEtag, type IRequestError } from "@fundusstack/server";
 import { notFoundError } from "../../../errors/notFoundError.ts";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
 import { principalActorOf } from "../../../services/principalActorOf.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
-import type { GatewayRoute } from "../../../interfaces/GatewayRoute.ts";
-import type { UpdateGatewayRouteInput } from "../interfaces/UpdateGatewayRouteInput.ts";
+import type { IGatewayRoute } from "../../../interfaces/IGatewayRoute.ts";
+import type { IUpdateGatewayRouteArgs } from "../interfaces/IUpdateGatewayRouteArgs.ts";
 import { toGatewayRouteResource } from "./toGatewayRouteResource.ts";
 import { findGatewayRoute } from "../repositories/findGatewayRoute.ts";
 import { updateGatewayRouteRow } from "../repositories/updateGatewayRouteRow.ts";
@@ -30,9 +30,9 @@ import { routingServiceOf } from "./routingServiceOf.ts";
  * @returns The route as stored, or why the change was refused.
  */
 export async function updateGatewayRoute(
-  context: RequestContext,
-  input: UpdateGatewayRouteInput,
-): Promise<IResult<GatewayRoute, IRequestError>> {
+  context: IRequestContext,
+  input: IUpdateGatewayRouteArgs,
+): Promise<IResult<IGatewayRoute, IRequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
   const { data } = input.document;
@@ -54,10 +54,10 @@ export async function updateGatewayRoute(
 
 /** The change in the transaction of the tenant. */
 async function changeGatewayRoute(
-  context: RequestContext,
-  transaction: TenantTransaction,
-  input: UpdateGatewayRouteInput & { readonly service: string },
-): Promise<IResult<GatewayRoute, IRequestError>> {
+  context: IRequestContext,
+  transaction: ITenantTransaction,
+  input: IUpdateGatewayRouteArgs & { readonly service: string },
+): Promise<IResult<IGatewayRoute, IRequestError>> {
   const { service, gatewayRouteId } = input;
   const current = await findGatewayRoute(transaction, { service, gatewayRouteId, isLocked: true });
   if (current === undefined) return err(notFoundError("The gateway route"));

@@ -2,7 +2,7 @@ import { err, type IResult, ok } from "@fundusstack/core";
 import { createWayOutFetch } from "@fundusstack/server";
 import { signWayOutJwt } from "../../../services/signWayOutJwt.ts";
 import { findTenantById } from "../../../repositories/findTenantById.ts";
-import type { WayOutPostInput } from "../interfaces/WayOutPostInput.ts";
+import type { IPostThroughWayOutArgs } from "../interfaces/IPostThroughWayOutArgs.ts";
 import { useInternalFetch } from "../../../clients/useInternalFetch.ts";
 import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 
@@ -14,7 +14,7 @@ import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
  * @param input - The way out, the tenant and the request.
  * @returns The status of the endpoint's answer, or why there is none.
  */
-export async function postThroughWayOut(input: WayOutPostInput): Promise<IResult<number, Error>> {
+export async function postThroughWayOut(input: IPostThroughWayOutArgs): Promise<IResult<number, Error>> {
   const tenant = await findTenantById({ tenantId: input.tenantId });
   if (tenant === undefined) return err(new Error("The tenant does not exist."));
   const jwt = await signWayOutJwt(tenant);

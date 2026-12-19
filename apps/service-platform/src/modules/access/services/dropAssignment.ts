@@ -1,7 +1,7 @@
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
 import { enqueueRelationshipWrite } from "../../../repositories/enqueueRelationshipWrite.ts";
-import type { DropAssignmentInput } from "../interfaces/DropAssignmentInput.ts";
+import type { IDropAssignmentArgs } from "../interfaces/IDropAssignmentArgs.ts";
 import { toAssignmentRelationship } from "./toAssignmentRelationship.ts";
 import { assignmentEventData } from "./assignmentEventData.ts";
 
@@ -9,7 +9,7 @@ import { assignmentEventData } from "./assignmentEventData.ts";
  * Deletes the SpiceDB relationship of a deleted assignment through the
  * outbox and emits `platform.role.unassigned` or `platform.permission.unassigned`.
  */
-export async function dropAssignment(_context: RequestContext, input: DropAssignmentInput): Promise<void> {
+export async function dropAssignment(_context: IRequestContext, input: IDropAssignmentArgs): Promise<void> {
   const { assignment } = input;
   await enqueueRelationshipWrite(input.transaction, {
     updates: [

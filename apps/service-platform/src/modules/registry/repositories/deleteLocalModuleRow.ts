@@ -1,14 +1,14 @@
 import { and, eq } from "drizzle-orm";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { LocalModuleIdInput } from "../interfaces/LocalModuleIdInput.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { ILocalModuleId } from "../interfaces/ILocalModuleId.ts";
 import { registryLocalModule } from "../tables/registryLocalModule.ts";
 
 /**
  * Deletes a local module of one user of the transaction's tenant.
  */
 export async function deleteLocalModuleRow(
-  transaction: TenantTransaction,
-  input: LocalModuleIdInput,
+  transaction: ITenantTransaction,
+  input: ILocalModuleId,
 ): Promise<void> {
   await transaction.database
     .delete(registryLocalModule)

@@ -1,8 +1,8 @@
 import type { IResult } from "@fundusstack/core";
 import type { IListPage, IRequestError } from "@fundusstack/server";
 import { subjectOf } from "../../../services/subjectOf.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { AuthorizedResourcesInput } from "../interfaces/AuthorizedResourcesInput.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IListAuthorizedResourceIdsArgs } from "../interfaces/IListAuthorizedResourceIdsArgs.ts";
 import { pageAuthorizedResourceIds } from "./pageAuthorizedResourceIds.ts";
 
 /**
@@ -14,8 +14,8 @@ import { pageAuthorizedResourceIds } from "./pageAuthorizedResourceIds.ts";
  * @returns The page of ids, or why it could not be read.
  */
 export function listAuthorizedResourceIds(
-  context: RequestContext,
-  input: AuthorizedResourcesInput,
+  context: IRequestContext,
+  input: IListAuthorizedResourceIdsArgs,
 ): Promise<IResult<IListPage<string>, IRequestError>> {
   return pageAuthorizedResourceIds(context, { ...input, subject: subjectOf(context) });
 }

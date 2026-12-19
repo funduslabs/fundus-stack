@@ -2,8 +2,8 @@ import { createUuidV7, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { createOpaqueToken } from "../../../services/createOpaqueToken.ts";
 import { hashToken } from "../../../services/hashToken.ts";
-import type { InvitedUser } from "../../../interfaces/InvitedUser.ts";
-import type { InviteUserInput } from "../../../interfaces/InviteUserInput.ts";
+import type { IInvitedUser } from "../../../interfaces/IInvitedUser.ts";
+import type { IInviteUserArgs } from "../../../interfaces/IInviteUserArgs.ts";
 import { insertInvitation } from "../repositories/insertInvitation.ts";
 import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 
@@ -15,7 +15,7 @@ import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
  * @param input - The caller's transaction, the address, roles, teams and inviter.
  * @returns The invitation with the token of its link, or the `500` of a failed insert.
  */
-export async function inviteUser(input: InviteUserInput): Promise<IResult<InvitedUser, IRequestError>> {
+export async function inviteUser(input: IInviteUserArgs): Promise<IResult<IInvitedUser, IRequestError>> {
   const token = createOpaqueToken();
   const invitation = await insertInvitation(input.transaction, {
     id: createUuidV7(),

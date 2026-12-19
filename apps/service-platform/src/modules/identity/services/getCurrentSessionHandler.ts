@@ -8,8 +8,8 @@ import {
 } from "@fundusstack/server";
 import { toSessionResource } from "./toSessionResource.ts";
 import { readCurrentSession } from "./readCurrentSession.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { GetCurrentSessionRequest } from "../interfaces/GetCurrentSessionRequest.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IGetCurrentSessionRequest } from "../interfaces/IGetCurrentSessionRequest.ts";
 
 /**
  * `GET /auth/sessions/current`: the session of the request.
@@ -19,8 +19,8 @@ import type { GetCurrentSessionRequest } from "../interfaces/GetCurrentSessionRe
  * @returns The answer, or why the session cannot be read.
  */
 export async function getCurrentSessionHandler(
-  context: RequestContext,
-  input: GetCurrentSessionRequest,
+  context: IRequestContext,
+  input: IGetCurrentSessionRequest,
 ): Promise<IResult<IOperationResult, IRequestError>> {
   const session = await readCurrentSession(context);
   if (!session.isOk) return session;

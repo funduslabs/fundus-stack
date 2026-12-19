@@ -1,7 +1,7 @@
 import { ok } from "@fundusstack/core";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
 import { isTenantSuspendedEvent } from "../../../services/isTenantSuspendedEvent.ts";
-import type { EventConsumer } from "../../../interfaces/EventConsumer.ts";
+import type { IEventConsumer } from "../../../interfaces/IEventConsumer.ts";
 import { endAuthorizations } from "./endAuthorizations.ts";
 
 /**
@@ -10,7 +10,7 @@ import { endAuthorizations } from "./endAuthorizations.ts";
  * `platform.authorized_application.revoked` per user and application. After
  * the reactivation the users consent again.
  */
-export const endAuthorizationsOfSuspendedTenant: EventConsumer = async (context, event) => {
+export const endAuthorizationsOfSuspendedTenant: IEventConsumer = async (context, event) => {
   if (!isTenantSuspendedEvent(event)) return ok(undefined);
   await withTenantTransaction(context, {
     tenantId: event.tenantId,

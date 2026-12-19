@@ -3,12 +3,12 @@ import type { IRequestError } from "@fundusstack/server";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
 import { notFoundError } from "../../../errors/notFoundError.ts";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
 import { applyQueuedRelationships } from "../../../repositories/applyQueuedRelationships.ts";
 import { reserveQueuedRelationships } from "../../../repositories/reserveQueuedRelationships.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
-import type { ChangeHolderAssignmentsInput } from "../interfaces/ChangeHolderAssignmentsInput.ts";
+import type { IChangeHolderAssignmentsArgs } from "../interfaces/IChangeHolderAssignmentsArgs.ts";
 import { assertOwnerRemains } from "./assertOwnerRemains.ts";
 import { holderDescription } from "./holderDescription.ts";
 import { holderExists } from "./holderExists.ts";
@@ -25,8 +25,8 @@ import { holderExists } from "./holderExists.ts";
  * @returns Nothing, or why the change is refused.
  */
 export async function changeHolderAssignments(
-  context: RequestContext,
-  input: ChangeHolderAssignmentsInput,
+  context: IRequestContext,
+  input: IChangeHolderAssignmentsArgs,
 ): Promise<IResult<void, IRequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
@@ -51,9 +51,9 @@ export async function changeHolderAssignments(
 
 /** Gives or takes the entries; taking checks afterwards that an active owner remains. */
 async function applyChange(
-  context: RequestContext,
-  transaction: TenantTransaction,
-  input: ChangeHolderAssignmentsInput,
+  context: IRequestContext,
+  transaction: ITenantTransaction,
+  input: IChangeHolderAssignmentsArgs,
 ): Promise<IResult<void, IRequestError>> {
   const change = {
     transaction,

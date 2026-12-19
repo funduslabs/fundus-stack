@@ -3,11 +3,11 @@ import { checkIfMatch, computeEtag, type IRequestError } from "@fundusstack/serv
 import { notFoundError } from "../../../errors/notFoundError.ts";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
 import { readPermittedUser } from "../../../services/readPermittedUser.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { IfMatchCondition } from "../../../interfaces/IfMatchCondition.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IIfMatchCondition } from "../../../interfaces/IIfMatchCondition.ts";
 import { principalActorOf } from "../../../services/principalActorOf.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
-import type { UserApplicationInput } from "../interfaces/UserApplicationInput.ts";
+import type { IReadUserApplicationArgs } from "../interfaces/IReadUserApplicationArgs.ts";
 import { endAuthorizations } from "./endAuthorizations.ts";
 import { toAuthorizedApplicationResource } from "./toAuthorizedApplicationResource.ts";
 import { readUserApplication } from "./readUserApplication.ts";
@@ -26,8 +26,8 @@ import { readUserApplication } from "./readUserApplication.ts";
  * @returns Nothing, or why the authorisation was not revoked.
  */
 export async function deleteUserApplication(
-  context: RequestContext,
-  input: UserApplicationInput & IfMatchCondition,
+  context: IRequestContext,
+  input: IReadUserApplicationArgs & IIfMatchCondition,
 ): Promise<IResult<void, IRequestError>> {
   const user = await readPermittedUser(context, { userId: input.userId, permission: "manage_credentials" });
   if (!user.isOk) return user;
@@ -53,8 +53,8 @@ export async function deleteUserApplication(
  * @returns Nothing, or the `404` or `412` of the check.
  */
 async function checkUserApplicationIfMatch(
-  context: RequestContext,
-  input: UserApplicationInput & IfMatchCondition,
+  context: IRequestContext,
+  input: IReadUserApplicationArgs & IIfMatchCondition,
 ): Promise<IResult<void, IRequestError>> {
   if (input.ifMatch === undefined) return ok(undefined);
   const authorized = await readUserApplication(context, input);

@@ -3,11 +3,11 @@ import type { IKeyRing } from "@fundusstack/secrets";
 import type { IRequestError } from "@fundusstack/server";
 import { encryptSecret } from "../../../services/encryptSecret.ts";
 import { createTotpSecret } from "../../../services/createTotpSecret.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
-import type { CreatedMfaFactor } from "../interfaces/CreatedMfaFactor.ts";
-import type { CreateUserMfaFactorInput } from "../interfaces/CreateUserMfaFactorInput.ts";
-import type { RealmTransactionStep } from "../interfaces/RealmTransactionStep.ts";
+import type { ICreatedMfaFactor } from "../interfaces/ICreatedMfaFactor.ts";
+import type { ICreateUserMfaFactorArgs } from "../interfaces/ICreateUserMfaFactorArgs.ts";
+import type { IRealmTransactionStep } from "../interfaces/IRealmTransactionStep.ts";
 import { toOtpauthUri } from "./toOtpauthUri.ts";
 import { countActiveMfaFactors } from "../repositories/countActiveMfaFactors.ts";
 import { findPendingMfaFactor } from "../repositories/findPendingMfaFactor.ts";
@@ -30,9 +30,9 @@ import { runRealmTransaction } from "../../../services/runRealmTransaction.ts";
  * @returns The pending app and its URI, or why it was refused.
  */
 export async function createUserMfaFactor(
-  context: RequestContext,
-  input: CreateUserMfaFactorInput,
-): Promise<IResult<CreatedMfaFactor, IRequestError>> {
+  context: IRequestContext,
+  input: ICreateUserMfaFactorArgs,
+): Promise<IResult<ICreatedMfaFactor, IRequestError>> {
   if (input.name.trim() === "") {
     return err({
       code: "validation_failed",
@@ -53,10 +53,10 @@ export async function createUserMfaFactor(
 
 /** Checks that the caller may add an app and stores it as pending. */
 async function addFactor(
-  context: RequestContext,
-  step: RealmTransactionStep & { readonly keyRing: IKeyRing },
-  input: CreateUserMfaFactorInput,
-): Promise<IResult<CreatedMfaFactor, IRequestError>> {
+  context: IRequestContext,
+  step: IRealmTransactionStep & { readonly keyRing: IKeyRing },
+  input: ICreateUserMfaFactorArgs,
+): Promise<IResult<ICreatedMfaFactor, IRequestError>> {
   const { transaction, realm } = step;
   const subjectId = input.userId;
   if ((await countActiveMfaFactors(transaction, { subjectId })) > 0) {

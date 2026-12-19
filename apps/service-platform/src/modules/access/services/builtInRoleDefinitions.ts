@@ -1,5 +1,5 @@
 import { platformPermissions } from "../../../constants/platformPermissions.ts";
-import type { BuiltInRoleDefinition } from "../interfaces/BuiltInRoleDefinition.ts";
+import type { IBuiltInRoleDefinition } from "../interfaces/IBuiltInRoleDefinition.ts";
 
 /**
  * Name, description and initial permissions of the built-in roles of a new
@@ -9,7 +9,7 @@ import type { BuiltInRoleDefinition } from "../interfaces/BuiltInRoleDefinition.
  *
  * @returns The definitions, `owner`, `admin` and `member`.
  */
-export function builtInRoleDefinitions(): readonly BuiltInRoleDefinition[] {
+export function builtInRoleDefinitions(): readonly IBuiltInRoleDefinition[] {
   return [
     { builtIn: "owner", name: "Owner", description: "Holds every permission.", permissionIds: [] },
     {

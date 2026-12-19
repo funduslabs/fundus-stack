@@ -2,12 +2,12 @@ import { err, type IResult, ok } from "@fundusstack/core";
 import { checkIfMatch, computeEtag, type IRequestError } from "@fundusstack/server";
 import { notFoundError } from "../../../errors/notFoundError.ts";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { applyQueuedRelationships } from "../../../repositories/applyQueuedRelationships.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
 import { reserveQueuedRelationships } from "../../../repositories/reserveQueuedRelationships.ts";
 import { principalActorOf } from "../../../services/principalActorOf.ts";
-import type { DeleteCustomerServiceInput } from "../interfaces/DeleteCustomerServiceInput.ts";
+import type { IDeleteCustomerServiceArgs } from "../interfaces/IDeleteCustomerServiceArgs.ts";
 import { toCustomerServiceResource } from "./toCustomerServiceResource.ts";
 import { deleteCustomerServiceRow } from "../repositories/deleteCustomerServiceRow.ts";
 import { lockCustomerService } from "../repositories/lockCustomerService.ts";
@@ -27,8 +27,8 @@ import { permittedTenantIdOf } from "./permittedTenantIdOf.ts";
  * @returns Nothing, or why the deletion was refused.
  */
 export async function deleteCustomerService(
-  context: RequestContext,
-  input: DeleteCustomerServiceInput,
+  context: IRequestContext,
+  input: IDeleteCustomerServiceArgs,
 ): Promise<IResult<void, IRequestError>> {
   const tenantId = await permittedTenantIdOf(context, { permission: "platform.manage_services" });
   if (!tenantId.isOk) return tenantId;

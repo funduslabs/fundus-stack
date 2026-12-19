@@ -4,10 +4,10 @@ import { createEmailCode } from "../../../services/createEmailCode.ts";
 import { createOpaqueToken } from "../../../services/createOpaqueToken.ts";
 import { hashCode } from "../../../services/hashCode.ts";
 import { hashToken } from "../../../services/hashToken.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { enforceRateLimit } from "../../../services/enforceRateLimit.ts";
-import type { SignInOutcome } from "../interfaces/SignInOutcome.ts";
-import type { StartSignInInput } from "../interfaces/StartSignInInput.ts";
+import type { ISignInOutcome } from "../interfaces/ISignInOutcome.ts";
+import type { IStartSignInArgs } from "../interfaces/IStartSignInArgs.ts";
 import { insertSignIn } from "../repositories/insertSignIn.ts";
 import { findSignInSubject } from "./findSignInSubject.ts";
 import { partitionOf } from "../../../services/partitionOf.ts";
@@ -27,9 +27,9 @@ import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
  * @returns The new sign-in, or why it was refused.
  */
 export async function startSignIn(
-  context: RequestContext,
-  input: StartSignInInput,
-): Promise<IResult<SignInOutcome, IRequestError>> {
+  context: IRequestContext,
+  input: IStartSignInArgs,
+): Promise<IResult<ISignInOutcome, IRequestError>> {
   const config = usePlatformConfig();
   const realm = signInRealmFor(context, input.principalType);
   if (!realm.isOk) return realm;

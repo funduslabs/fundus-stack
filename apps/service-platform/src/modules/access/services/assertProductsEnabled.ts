@@ -1,7 +1,7 @@
 import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { findCatalogPermission } from "../../../services/findCatalogPermission.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import { isProductEnabled } from "../../../services/isProductEnabled.ts";
 
@@ -15,7 +15,7 @@ import { isProductEnabled } from "../../../services/isProductEnabled.ts";
  * @returns Nothing, or the refusal.
  */
 export async function assertProductsEnabled(
-  context: RequestContext,
+  context: IRequestContext,
   permissionIds: readonly string[],
 ): Promise<IResult<void, IRequestError>> {
   const tenant = requestTenantOf(context);

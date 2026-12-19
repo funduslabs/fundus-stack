@@ -1,14 +1,14 @@
 import { and, eq, inArray } from "drizzle-orm";
-import type { TenantTransaction } from "../interfaces/TenantTransaction.ts";
-import type { RoleIdsInput } from "../interfaces/RoleIdsInput.ts";
+import type { ITenantTransaction } from "../interfaces/ITenantTransaction.ts";
+import type { IRoleIds } from "../interfaces/IRoleIds.ts";
 import { accessAssignment } from "../tables/accessAssignment.ts";
 
 /**
  * The ids of the users any of these roles is assigned to directly.
  */
 export async function findUserIdsWithRoles(
-  transaction: TenantTransaction,
-  input: RoleIdsInput,
+  transaction: ITenantTransaction,
+  input: IRoleIds,
 ): Promise<string[]> {
   if (input.roleIds.length === 0) return [];
   const rows = await transaction.database

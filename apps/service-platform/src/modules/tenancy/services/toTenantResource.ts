@@ -1,12 +1,12 @@
 import type { IJsonApiResource } from "@fundusstack/server";
-import type { Tenant } from "../../../interfaces/Tenant.ts";
+import type { ITenant } from "../../../interfaces/ITenant.ts";
 import { deletionPeriodMs } from "../../../constants/deletionPeriodMs.ts";
 
 /**
  * Turns a tenant into its `tenants` resource, the operator's view of an
  * organization.
  */
-export function toTenantResource(tenant: Tenant): IJsonApiResource {
+export function toTenantResource(tenant: ITenant): IJsonApiResource {
   return {
     type: "tenants",
     id: tenant.id,

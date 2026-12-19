@@ -1,7 +1,7 @@
 import { setTimeout as sleep } from "node:timers/promises";
 import { attempt } from "@fundusstack/core";
-import type { WorkContext } from "../interfaces/WorkContext.ts";
-import type { RetryStepInput } from "../interfaces/RetryStepInput.ts";
+import type { IWorkContext } from "../interfaces/IWorkContext.ts";
+import type { IRetryStartStepArgs } from "../interfaces/IRetryStartStepArgs.ts";
 import { usePlatformConfig } from "../clients/usePlatformConfig.ts";
 
 /**
@@ -10,7 +10,7 @@ import { usePlatformConfig } from "../clients/usePlatformConfig.ts";
  * reachable. Each failure is logged; `GET /api/platform/v1/health/ready`
  * shows that the step is not done.
  */
-export async function retryStartStep(context: WorkContext, input: RetryStepInput): Promise<void> {
+export async function retryStartStep(context: IWorkContext, input: IRetryStartStepArgs): Promise<void> {
   while (!input.signal.aborted) {
     const ran = await attempt(() => input.run());
     const error = ran.isOk ? (ran.value.isOk ? undefined : ran.value.error) : ran.error;

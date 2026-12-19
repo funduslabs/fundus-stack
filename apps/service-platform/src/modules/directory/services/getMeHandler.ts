@@ -11,16 +11,16 @@ import { singleUserIncludes } from "./singleUserIncludes.ts";
 import { userIncludesOf } from "./userIncludesOf.ts";
 import { toUserResource } from "../../../services/toUserResource.ts";
 import { readMe } from "./readMe.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { GetMeRequest } from "../interfaces/GetMeRequest.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IGetMeRequest } from "../interfaces/IGetMeRequest.ts";
 
 /**
  * `GET /auth/me`: the calling user, with its teams, roles, permissions and
  * effective permissions as `include` asks.
  */
 export async function getMeHandler(
-  context: RequestContext,
-  input: GetMeRequest,
+  context: IRequestContext,
+  input: IGetMeRequest,
 ): Promise<IResult<IOperationResult, IRequestError>> {
   const user = await readMe(context);
   if (!user.isOk) return user;

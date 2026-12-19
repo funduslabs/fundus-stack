@@ -1,11 +1,11 @@
 import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
-import type { PermissionDefinition } from "../../../interfaces/PermissionDefinition.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IPermissionDefinition } from "../../../interfaces/IPermissionDefinition.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { tenantCatalogPermissions } from "../../../services/tenantCatalogPermissions.ts";
-import type { AssignmentTarget } from "../interfaces/AssignmentTarget.ts";
-import type { ConferringTargets } from "../interfaces/ConferringTargets.ts";
-import type { ResolveTargetsInput } from "../interfaces/ResolveTargetsInput.ts";
+import type { IAssignmentTarget } from "../interfaces/IAssignmentTarget.ts";
+import type { IConferringTargets } from "../interfaces/IConferringTargets.ts";
+import type { IResolveTargets } from "../interfaces/IResolveTargets.ts";
 import { assertProductsEnabled } from "./assertProductsEnabled.ts";
 import { peopleOnlyPermissionError } from "./peopleOnlyPermissionError.ts";
 import { validationError } from "./validationError.ts";
@@ -23,10 +23,10 @@ import { validationError } from "./validationError.ts";
  * @returns The known permissions with what they confer, or the refusal of the first entry.
  */
 export async function resolvePermissionTargets(
-  context: RequestContext,
-  input: ResolveTargetsInput,
-  entries: readonly AssignmentTarget[],
-): Promise<IResult<ConferringTargets, IRequestError>> {
+  context: IRequestContext,
+  input: IResolveTargets,
+  entries: readonly IAssignmentTarget[],
+): Promise<IResult<IConferringTargets, IRequestError>> {
   const catalogue = await tenantCatalogPermissions(context, { transaction: input.transaction });
   if (!catalogue.isOk) return catalogue;
   const known = new Map(catalogue.value.map((permission) => [permission.id, permission]));
@@ -45,9 +45,9 @@ export async function resolvePermissionTargets(
 
 /** Why an entry naming a permission (`undefined` when unknown) cannot be given, or `undefined`. */
 function refusalOf(
-  input: ResolveTargetsInput,
-  entry: AssignmentTarget,
-  permission: PermissionDefinition | undefined,
+  input: IResolveTargets,
+  entry: IAssignmentTarget,
+  permission: IPermissionDefinition | undefined,
 ): IRequestError | undefined {
   if (input.unknown !== "refuse") return undefined;
   if (permission === undefined) return validationError("The permission does not exist.", entry.pointer);

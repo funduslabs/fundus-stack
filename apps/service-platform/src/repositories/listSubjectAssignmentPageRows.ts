@@ -1,8 +1,8 @@
 import { and, asc, desc, eq, sql, type SQL } from "drizzle-orm";
 import { keysetCondition } from "./keysetCondition.ts";
-import type { TenantTransaction } from "../interfaces/TenantTransaction.ts";
-import type { Assignment } from "../interfaces/Assignment.ts";
-import type { SubjectAssignmentListQuery } from "../interfaces/SubjectAssignmentListQuery.ts";
+import type { ITenantTransaction } from "../interfaces/ITenantTransaction.ts";
+import type { IAssignment } from "../interfaces/IAssignment.ts";
+import type { ISubjectAssignmentListQuery } from "../interfaces/ISubjectAssignmentListQuery.ts";
 import { accessAssignment } from "../tables/accessAssignment.ts";
 
 /** The order of the roles or permissions of a subject: by id, the cursor value. */
@@ -16,9 +16,9 @@ function targetKey(): SQL {
  * pagination); all of them without a limit.
  */
 export async function listSubjectAssignmentPageRows(
-  transaction: TenantTransaction,
-  input: SubjectAssignmentListQuery,
-): Promise<Assignment[]> {
+  transaction: ITenantTransaction,
+  input: ISubjectAssignmentListQuery,
+): Promise<IAssignment[]> {
   const after =
     input.cursor === undefined
       ? undefined

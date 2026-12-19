@@ -2,8 +2,8 @@ import { type IResult, ok } from "@fundusstack/core";
 import { createResourceResult, type IOperationResult, type IRequestError } from "@fundusstack/server";
 import { toApplicationResource } from "./toApplicationResource.ts";
 import { updateApplication } from "./updateApplication.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { UpdateApplicationRequest } from "../interfaces/UpdateApplicationRequest.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IUpdateApplicationRequest } from "../interfaces/IUpdateApplicationRequest.ts";
 
 /**
  * `PATCH /organization/applications/{id}`: blocks or unblocks an application.
@@ -13,8 +13,8 @@ import type { UpdateApplicationRequest } from "../interfaces/UpdateApplicationRe
  * @returns The answer, or why the application was not changed.
  */
 export async function updateApplicationHandler(
-  context: RequestContext,
-  input: UpdateApplicationRequest,
+  context: IRequestContext,
+  input: IUpdateApplicationRequest,
 ): Promise<IResult<IOperationResult, IRequestError>> {
   const application = await updateApplication(context, {
     applicationId: input.path.id,

@@ -1,16 +1,16 @@
 import { and, eq } from "drizzle-orm";
-import type { TenantTransaction } from "../interfaces/TenantTransaction.ts";
-import type { ServiceAccount } from "../interfaces/ServiceAccount.ts";
-import type { ServiceAccountIdInput } from "../interfaces/ServiceAccountIdInput.ts";
+import type { ITenantTransaction } from "../interfaces/ITenantTransaction.ts";
+import type { IServiceAccount } from "../interfaces/IServiceAccount.ts";
+import type { IServiceAccountId } from "../interfaces/IServiceAccountId.ts";
 import { directoryServiceAccount } from "../tables/directoryServiceAccount.ts";
 
 /**
  * Finds a service account of the transaction's tenant by id.
  */
 export async function findServiceAccountById(
-  transaction: TenantTransaction,
-  input: ServiceAccountIdInput,
-): Promise<ServiceAccount | undefined> {
+  transaction: ITenantTransaction,
+  input: IServiceAccountId,
+): Promise<IServiceAccount | undefined> {
   const [serviceAccount] = await transaction.database
     .select()
     .from(directoryServiceAccount)

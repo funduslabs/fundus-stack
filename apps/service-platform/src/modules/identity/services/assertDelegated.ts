@@ -4,8 +4,8 @@ import { checkBulkPermissions } from "@fundusstack/authz";
 import { authorizationConsistency } from "../../../constants/authorizationConsistency.ts";
 import { spiceDbFailure } from "../../../services/spiceDbFailure.ts";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { DelegatedCallInput } from "../interfaces/DelegatedCallInput.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IAssertDelegatedArgs } from "../interfaces/IAssertDelegatedArgs.ts";
 import { findDelegation } from "../repositories/findDelegation.ts";
 import { oauthError } from "../../../errors/oauthError.ts";
 import { useSpiceDb } from "../../../clients/useSpiceDb.ts";
@@ -25,8 +25,8 @@ import { useSpiceDb } from "../../../clients/useSpiceDb.ts";
  * @returns Nothing, `invalid_grant`, or `internal` when SpiceDB fails.
  */
 export async function assertDelegated(
-  context: RequestContext,
-  input: DelegatedCallInput,
+  context: IRequestContext,
+  input: IAssertDelegatedArgs,
 ): Promise<IResult<void, IRequestError>> {
   const delegation = await withTenantTransaction(context, {
     tenantId: input.tenantId,

@@ -1,8 +1,8 @@
 import { attempt, type IEventEnvelope } from "@fundusstack/core";
 import { createValkeyConnection } from "./createValkeyConnection.ts";
-import type { RealtimeHub } from "../interfaces/RealtimeHub.ts";
-import type { RealtimeHubInput } from "../interfaces/RealtimeHubInput.ts";
-import type { RealtimeListener } from "../interfaces/RealtimeListener.ts";
+import type { IRealtimeHub } from "../interfaces/IRealtimeHub.ts";
+import type { ICreateRealtimeHubArgs } from "../interfaces/ICreateRealtimeHubArgs.ts";
+import type { IRealtimeListener } from "../interfaces/IRealtimeListener.ts";
 import { realtimeChannelPrefix } from "../constants/realtimeChannelPrefix.ts";
 
 /**
@@ -11,10 +11,10 @@ import { realtimeChannelPrefix } from "../constants/realtimeChannelPrefix.ts";
  * first listener on) and hands each event to this replica's listeners of
  * its tenant. Nothing connects before it is used.
  */
-export function createRealtimeHub(input: RealtimeHubInput): RealtimeHub {
+export function createRealtimeHub(input: ICreateRealtimeHubArgs): IRealtimeHub {
   const publisher = createValkeyConnection(input.config);
   const subscriber = createValkeyConnection(input.config);
-  const listeners = new Map<string, Set<RealtimeListener>>();
+  const listeners = new Map<string, Set<IRealtimeListener>>();
   let subscription: Promise<void> | undefined;
   const logError = (error: Error): void => {
     input.logger.warn("valkey connection failed", { error });
@@ -43,7 +43,7 @@ export function createRealtimeHub(input: RealtimeHubInput): RealtimeHub {
     },
     listen: async ({ tenantId, listener }) => {
       await subscribe();
-      const tenantListeners = listeners.get(tenantId) ?? new Set<RealtimeListener>();
+      const tenantListeners = listeners.get(tenantId) ?? new Set<IRealtimeListener>();
       tenantListeners.add(listener);
       listeners.set(tenantId, tenantListeners);
       return () => {

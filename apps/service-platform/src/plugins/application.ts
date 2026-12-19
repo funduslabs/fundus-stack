@@ -6,7 +6,7 @@ import { useTelemetry } from "../clients/useTelemetry.ts";
 import { useServerApplication } from "../clients/useServerApplication.ts";
 import { useInternalFetch } from "../clients/useInternalFetch.ts";
 import { useLogger } from "../clients/useLogger.ts";
-import type { WorkContext } from "../interfaces/WorkContext.ts";
+import type { IWorkContext } from "../interfaces/IWorkContext.ts";
 import { closeClients } from "../services/closeClients.ts";
 import { refreshProducts } from "../modules/registry/services/refreshProducts.ts";
 import { registryOperations } from "../modules/registry/services/registryOperations.ts";
@@ -45,8 +45,8 @@ import { scheduleWebhookDeliveries } from "../modules/webhooks/services/schedule
 import { createNotifications } from "../modules/notifications/services/createNotifications.ts";
 import { removeNotificationsOfDeletedUser } from "../modules/notifications/services/removeNotificationsOfDeletedUser.ts";
 import { createAuthorityOfCreatedTenant } from "../modules/trust/services/createAuthorityOfCreatedTenant.ts";
-import type { OutboxConsumers } from "../interfaces/OutboxConsumers.ts";
-import type { HttpOperations } from "../interfaces/HttpOperations.ts";
+import type { IOutboxConsumers } from "../interfaces/IOutboxConsumers.ts";
+import type { IHttpOperations } from "../interfaces/IHttpOperations.ts";
 import { authenticateOAuthAccessToken } from "../modules/identity/services/authenticateOAuthAccessToken.ts";
 import { authenticateOperatorJwt } from "../modules/identity/services/authenticateOperatorJwt.ts";
 import { authenticateProductJwt } from "../modules/identity/services/authenticateProductJwt.ts";
@@ -70,7 +70,7 @@ import { useDataKeys } from "../clients/useDataKeys.ts";
  * In-app notifications come last: a failure to create them holds back none
  * of these.
  */
-const outboxConsumers: OutboxConsumers = {
+const outboxConsumers: IOutboxConsumers = {
   events: [
     completeSetupOfCreatedTenant,
     createAuthorityOfCreatedTenant,
@@ -99,7 +99,7 @@ const outboxConsumers: OutboxConsumers = {
  * (`readHttpOperations`): it combines modules so that the services of the
  * HTTP layer need not import them.
  */
-const httpOperations: HttpOperations = {
+const httpOperations: IHttpOperations = {
   authenticateSession,
   authenticateOAuthAccessToken,
   authenticateServiceAccountToken,
@@ -128,7 +128,7 @@ export default definePlugin((nitroApp) => {
   useServerApplication();
   useDataKeys();
   useInternalFetch();
-  const context: WorkContext = { logger: useLogger() };
+  const context: IWorkContext = { logger: useLogger() };
   const running = startApplication(context, {
     outboxConsumers,
     refreshProducts,

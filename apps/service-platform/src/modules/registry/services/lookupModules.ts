@@ -2,9 +2,9 @@ import { type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { hasTenantPermission } from "../../../services/hasTenantPermission.ts";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
-import type { ModuleLookupAnswer } from "../../../interfaces/ModuleLookupAnswer.ts";
+import type { IModuleLookupAnswer } from "../../../interfaces/IModuleLookupAnswer.ts";
 import { listEnabledLocalModuleRows } from "../repositories/listEnabledLocalModuleRows.ts";
 import { modulesOfTenant } from "./modulesOfTenant.ts";
 
@@ -20,8 +20,8 @@ import { modulesOfTenant } from "./modulesOfTenant.ts";
  * @returns The answer, or why it could not be read.
  */
 export async function lookupModules(
-  context: RequestContext,
-): Promise<IResult<ModuleLookupAnswer, IRequestError>> {
+  context: IRequestContext,
+): Promise<IResult<IModuleLookupAnswer, IRequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
   const tenantId = tenant.value.id;

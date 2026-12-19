@@ -3,8 +3,8 @@ import { readCookie, type IOperationResult, type IRequestError } from "@fundusst
 import { interactionCookieName } from "./interactionCookieName.ts";
 import { toSignInResult } from "./toSignInResult.ts";
 import { verifyEmailCodeSignIn } from "./verifyEmailCodeSignIn.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { VerifyEmailCodeSignInRequest } from "../interfaces/VerifyEmailCodeSignInRequest.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IVerifyEmailCodeSignInRequest } from "../interfaces/IVerifyEmailCodeSignInRequest.ts";
 
 /**
  * `POST /auth/sign-ins/{id}/verify-email-code`: verifies the emailed code;
@@ -15,8 +15,8 @@ import type { VerifyEmailCodeSignInRequest } from "../interfaces/VerifyEmailCode
  * @returns The answer, or why the step was refused.
  */
 export async function verifyEmailCodeSignInHandler(
-  context: RequestContext,
-  input: VerifyEmailCodeSignInRequest,
+  context: IRequestContext,
+  input: IVerifyEmailCodeSignInRequest,
 ): Promise<IResult<IOperationResult, IRequestError>> {
   const outcome = await verifyEmailCodeSignIn(context, {
     signInId: input.path.id,

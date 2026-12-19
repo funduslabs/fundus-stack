@@ -1,8 +1,8 @@
 import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
-import type { GatewayRouteAudience } from "../interfaces/GatewayRouteAudience.ts";
+import type { IGatewayRouteAudience } from "../interfaces/IGatewayRouteAudience.ts";
 import { lookupGatewayRoute } from "./lookupGatewayRoute.ts";
-import type { RequestContext } from "../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../interfaces/IRequestContext.ts";
 
 /**
  * The admission of a call through a gateway route
@@ -18,8 +18,8 @@ import type { RequestContext } from "../interfaces/RequestContext.ts";
  * itself.
  */
 export async function admitGatewayRoute(
-  caller: RequestContext,
-  input: { readonly route: GatewayRouteAudience; readonly path: string },
+  caller: IRequestContext,
+  input: { readonly route: IGatewayRouteAudience; readonly path: string },
 ): Promise<IResult<Response, IRequestError>> {
   const route = await lookupGatewayRoute(caller, input.route);
   if (!route.isOk) return route;

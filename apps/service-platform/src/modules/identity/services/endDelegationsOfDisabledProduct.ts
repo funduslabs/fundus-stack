@@ -1,6 +1,6 @@
 import { ok } from "@fundusstack/core";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
-import type { EventConsumer } from "../../../interfaces/EventConsumer.ts";
+import type { IEventConsumer } from "../../../interfaces/IEventConsumer.ts";
 import { deleteDelegationRows } from "../repositories/deleteDelegationRows.ts";
 import { endDelegation } from "./endDelegation.ts";
 import { eventCutoffOf } from "../../../repositories/eventCutoffOf.ts";
@@ -15,7 +15,7 @@ import { eventCutoffOf } from "../../../repositories/eventCutoffOf.ts";
  * internal subscribers, and the organization must see that its users'
  * delegations ended.
  */
-export const endDelegationsOfDisabledProduct: EventConsumer = async (context, event) => {
+export const endDelegationsOfDisabledProduct: IEventConsumer = async (context, event) => {
   if (event.type !== "platform.product.disabled") return ok(undefined);
   const { productId } = event.data as { readonly productId?: unknown };
   if (typeof productId !== "string") return ok(undefined);

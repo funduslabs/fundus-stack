@@ -3,8 +3,8 @@ import { checkIfMatch, computeEtag, type IRequestError } from "@fundusstack/serv
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
 import { notFoundError } from "../../../errors/notFoundError.ts";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
 import { applyQueuedRelationships } from "../../../repositories/applyQueuedRelationships.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
 import { enqueueRelationshipDelete } from "../../../repositories/enqueueRelationshipDelete.ts";
@@ -12,8 +12,8 @@ import { enqueueRelationshipWrite } from "../../../repositories/enqueueRelations
 import { reserveQueuedRelationships } from "../../../repositories/reserveQueuedRelationships.ts";
 import { principalActorOf } from "../../../services/principalActorOf.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
-import type { DeleteUserInput } from "../interfaces/DeleteUserInput.ts";
-import type { User } from "../../../interfaces/User.ts";
+import type { IDeleteUserArgs } from "../interfaces/IDeleteUserArgs.ts";
+import type { IUser } from "../../../interfaces/IUser.ts";
 import { toUserResource } from "../../../services/toUserResource.ts";
 import { lockUser } from "../repositories/lockUser.ts";
 import { pseudonymiseInvitationRows } from "../repositories/pseudonymiseInvitationRows.ts";
@@ -38,8 +38,8 @@ import { removeMemberships } from "./removeMemberships.ts";
  * @returns Nothing, or why the user was not deleted.
  */
 export async function deleteUser(
-  context: RequestContext,
-  input: DeleteUserInput,
+  context: IRequestContext,
+  input: IDeleteUserArgs,
 ): Promise<IResult<void, IRequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
@@ -71,9 +71,9 @@ export async function deleteUser(
 
 /** Removes the user's access and memberships, pseudonymises it and emits `platform.user.deleted`. */
 async function eraseUser(
-  context: RequestContext,
-  transaction: TenantTransaction,
-  erasure: { readonly user: User; readonly input: DeleteUserInput },
+  context: IRequestContext,
+  transaction: ITenantTransaction,
+  erasure: { readonly user: IUser; readonly input: IDeleteUserArgs },
 ): Promise<IResult<void, IRequestError>> {
   const { user, input } = erasure;
   const subject = { type: "user" as const, id: user.id };

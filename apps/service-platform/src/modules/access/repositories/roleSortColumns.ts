@@ -1,5 +1,5 @@
 import { sql, type SQL } from "drizzle-orm";
-import type { RoleSortField } from "../interfaces/RoleSortField.ts";
+import type { IRoleSortField } from "../interfaces/IRoleSortField.ts";
 import { accessRole } from "../../../tables/accessRole.ts";
 
 /**
@@ -8,7 +8,7 @@ import { accessRole } from "../../../tables/accessRole.ts";
  *
  * @returns The expressions by field.
  */
-export function roleSortColumns(): Readonly<Record<RoleSortField, SQL>> {
+export function roleSortColumns(): Readonly<Record<IRoleSortField, SQL>> {
   return {
     name: sql`${accessRole.name}`,
     createdAt: sql`date_trunc('milliseconds', ${accessRole.createdAt})`,

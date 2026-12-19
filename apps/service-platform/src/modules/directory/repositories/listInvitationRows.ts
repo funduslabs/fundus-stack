@@ -1,9 +1,9 @@
 import { and, asc, desc, eq, gt, inArray, lte, or, sql, type SQL } from "drizzle-orm";
 import { keysetCondition } from "../../../repositories/keysetCondition.ts";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { Invitation } from "../../../interfaces/Invitation.ts";
-import type { InvitationListQuery } from "../interfaces/InvitationListQuery.ts";
-import type { InvitationSortField } from "../interfaces/InvitationSortField.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { IInvitation } from "../../../interfaces/IInvitation.ts";
+import type { IInvitationListQuery } from "../interfaces/IInvitationListQuery.ts";
+import type { IInvitationSortField } from "../interfaces/IInvitationSortField.ts";
 import { directoryInvitation } from "../../../tables/directoryInvitation.ts";
 import { invitationSortColumns } from "./invitationSortColumns.ts";
 
@@ -12,10 +12,10 @@ import { invitationSortColumns } from "./invitationSortColumns.ts";
  * filters, in the sort order, starting after the cursor (keyset pagination).
  */
 export async function listInvitationRows(
-  transaction: TenantTransaction,
-  input: InvitationListQuery,
-): Promise<Invitation[]> {
-  const columns = input.sort.map((field) => invitationSortColumns()[field.field as InvitationSortField]);
+  transaction: ITenantTransaction,
+  input: IInvitationListQuery,
+): Promise<IInvitation[]> {
+  const columns = input.sort.map((field) => invitationSortColumns()[field.field as IInvitationSortField]);
   const after =
     input.cursor === undefined
       ? undefined

@@ -2,8 +2,8 @@ import type { IResult } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
 import { subjectOf } from "../../../services/subjectOf.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { EvaluateSubjectsInput } from "../interfaces/EvaluateSubjectsInput.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IEvaluateSubjectPermissionsArgs } from "../interfaces/IEvaluateSubjectPermissionsArgs.ts";
 import { toSubjectReference } from "./toSubjectReference.ts";
 import { answerChecks } from "./answerChecks.ts";
 
@@ -18,8 +18,8 @@ import { answerChecks } from "./answerChecks.ts";
  * @returns Whether each check is allowed, in order, or why it could not be answered.
  */
 export async function evaluateSubjectPermissions(
-  context: RequestContext,
-  input: EvaluateSubjectsInput,
+  context: IRequestContext,
+  input: IEvaluateSubjectPermissionsArgs,
 ): Promise<IResult<boolean[], IRequestError>> {
   const permitted = await assertTenantPermission(context, { permission: "platform.check_access" });
   if (!permitted.isOk) return permitted;

@@ -1,8 +1,8 @@
 import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
-import type { RolesUpdateDocument } from "../interfaces/RolesUpdateDocument.ts";
-import type { Role } from "../../../interfaces/Role.ts";
-import type { RoleChanges } from "../interfaces/RoleChanges.ts";
+import type { IRolesUpdateDocument } from "../interfaces/IRolesUpdateDocument.ts";
+import type { IRole } from "../../../interfaces/IRole.ts";
+import type { IRoleChanges } from "../interfaces/IRoleChanges.ts";
 import { builtInRoleError } from "./builtInRoleError.ts";
 
 /**
@@ -15,9 +15,9 @@ import { builtInRoleError } from "./builtInRoleError.ts";
  * @returns Nothing, or the refusal.
  */
 export function assertRoleChangeAllowed(
-  role: Role,
-  document: RolesUpdateDocument,
-  changes: RoleChanges,
+  role: IRole,
+  document: IRolesUpdateDocument,
+  changes: IRoleChanges,
 ): IResult<void, IRequestError> {
   const { attributes, relationships } = document.data;
   if (role.builtIn === "owner" && (attributes !== undefined || relationships !== undefined)) {

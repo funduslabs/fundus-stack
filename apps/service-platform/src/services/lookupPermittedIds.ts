@@ -1,9 +1,9 @@
 import { lookupResources } from "@fundusstack/authz";
 import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
-import type { RequestContext } from "../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../interfaces/IRequestContext.ts";
 import { authorizationConsistency } from "../constants/authorizationConsistency.ts";
-import type { PermittedResourcesInput } from "../interfaces/PermittedResourcesInput.ts";
+import type { ILookupPermittedIdsArgs } from "../interfaces/ILookupPermittedIdsArgs.ts";
 import { subjectOf } from "./subjectOf.ts";
 import { spiceDbFailure } from "./spiceDbFailure.ts";
 import { useSpiceDb } from "../clients/useSpiceDb.ts";
@@ -15,8 +15,8 @@ import { useSpiceDb } from "../clients/useSpiceDb.ts";
  * without a subject in the tenant.
  */
 export async function lookupPermittedIds(
-  context: RequestContext,
-  input: PermittedResourcesInput,
+  context: IRequestContext,
+  input: ILookupPermittedIdsArgs,
 ): Promise<IResult<string[], IRequestError>> {
   const subject = subjectOf(context);
   if (subject === undefined) return ok([]);

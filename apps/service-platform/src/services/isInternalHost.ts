@@ -1,10 +1,10 @@
-import type { PlatformConfig } from "../interfaces/PlatformConfig.ts";
+import type { IPlatformConfig } from "../interfaces/IPlatformConfig.ts";
 
 /**
  * Whether the host of a request is the platform's address inside the
  * installation (`internalAddress`), where the other services call it. It
  * belongs to no tenant: there the tenant comes from the verified JWT.
  */
-export function isInternalHost(config: PlatformConfig, host: string): boolean {
+export function isInternalHost(config: IPlatformConfig, host: string): boolean {
   return config.internalAddress !== undefined && config.internalAddress === host.toLowerCase();
 }

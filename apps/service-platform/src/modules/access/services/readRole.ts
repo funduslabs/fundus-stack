@@ -3,10 +3,10 @@ import type { IRequestError } from "@fundusstack/server";
 import { notFoundError } from "../../../errors/notFoundError.ts";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
-import type { Role } from "../../../interfaces/Role.ts";
-import type { RoleIdInput } from "../interfaces/RoleIdInput.ts";
+import type { IRole } from "../../../interfaces/IRole.ts";
+import type { IRoleId } from "../interfaces/IRoleId.ts";
 import { findRoleRows } from "../../../repositories/findRoleRows.ts";
 import { loadRoles } from "../../../services/loadRoles.ts";
 
@@ -19,9 +19,9 @@ import { loadRoles } from "../../../services/loadRoles.ts";
  * @returns The role, or why it cannot be read.
  */
 export async function readRole(
-  context: RequestContext,
-  input: RoleIdInput,
-): Promise<IResult<Role, IRequestError>> {
+  context: IRequestContext,
+  input: IRoleId,
+): Promise<IResult<IRole, IRequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
   const permitted = await assertTenantPermission(context, { permission: "platform.view_access" });

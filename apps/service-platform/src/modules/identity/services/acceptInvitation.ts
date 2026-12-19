@@ -2,12 +2,12 @@ import { createUuidV7, err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { createOpaqueToken } from "../../../services/createOpaqueToken.ts";
 import { hashToken } from "../../../services/hashToken.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { applyQueuedRelationships } from "../../../repositories/applyQueuedRelationships.ts";
-import type { AcceptInvitationInput } from "../interfaces/AcceptInvitationInput.ts";
-import type { InvitedSignInInput } from "../interfaces/InvitedSignInInput.ts";
-import type { SignInOutcome } from "../interfaces/SignInOutcome.ts";
-import type { SignInRealm } from "../../../interfaces/SignInRealm.ts";
+import type { IAcceptInvitationArgs } from "../interfaces/IAcceptInvitationArgs.ts";
+import type { ISignInInvitedUserArgs } from "../interfaces/ISignInInvitedUserArgs.ts";
+import type { ISignInOutcome } from "../interfaces/ISignInOutcome.ts";
+import type { ISignInRealm } from "../../../interfaces/ISignInRealm.ts";
 import { insertSignIn } from "../repositories/insertSignIn.ts";
 import { completeSignIn } from "./completeSignIn.ts";
 import { decideMfaStep } from "./decideMfaStep.ts";
@@ -34,16 +34,16 @@ const invalidToken: IRequestError = {
  * @returns The sign-in of the new user, or why the invitation was refused.
  */
 export async function acceptInvitation(
-  context: RequestContext,
-  input: AcceptInvitationInput,
-): Promise<IResult<SignInOutcome, IRequestError>> {
+  context: IRequestContext,
+  input: IAcceptInvitationArgs,
+): Promise<IResult<ISignInOutcome, IRequestError>> {
   const tenant = context.tenant;
   if (tenant === undefined) return err(invalidToken);
-  const realm: SignInRealm = { kind: "user", tenant };
+  const realm: ISignInRealm = { kind: "user", tenant };
   const interactionSecret = createOpaqueToken();
   const outcome = await runRealmTransaction(context, {
     realm,
-    work: async (transaction): Promise<IResult<SignInOutcome | undefined, IRequestError>> => {
+    work: async (transaction): Promise<IResult<ISignInOutcome | undefined, IRequestError>> => {
       const user = await input.acceptInvitationToken(context, {
         transaction,
         token: input.token,
@@ -62,9 +62,9 @@ export async function acceptInvitation(
 
 /** Creates the sign-in of a user who just accepted an invitation, completed unless MFA is required. */
 async function signInInvitedUser(
-  context: RequestContext,
-  input: InvitedSignInInput,
-): Promise<IResult<SignInOutcome, IRequestError>> {
+  context: IRequestContext,
+  input: ISignInInvitedUserArgs,
+): Promise<IResult<ISignInOutcome, IRequestError>> {
   const { transaction, realm, user } = input;
   const mfaStep = await decideMfaStep(context, { transaction, realm, subjectId: user.id });
   const signIn = await insertSignIn(transaction, {

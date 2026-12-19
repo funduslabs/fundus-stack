@@ -1,7 +1,7 @@
 import { eq, sql } from "drizzle-orm";
 import { platformSchema } from "../../../tables/platformSchema.ts";
-import type { TenantDataTable } from "../../../interfaces/TenantDataTable.ts";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
+import type { ITenantDataTable } from "../../../interfaces/ITenantDataTable.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
 import { tenancyDeletionMarker } from "../tables/tenancyDeletionMarker.ts";
 import { tenancyTenant } from "../../../tables/tenancyTenant.ts";
 
@@ -11,8 +11,8 @@ import { tenancyTenant } from "../../../tables/tenancyTenant.ts";
  * security admits only the rows of this tenant besides the filter.
  */
 export async function deleteTenantRows(
-  transaction: TenantTransaction,
-  tables: readonly TenantDataTable[],
+  transaction: ITenantTransaction,
+  tables: readonly ITenantDataTable[],
 ): Promise<void> {
   for (const { table } of tables) {
     await transaction.database.execute(

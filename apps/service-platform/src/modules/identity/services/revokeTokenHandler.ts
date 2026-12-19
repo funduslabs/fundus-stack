@@ -1,8 +1,8 @@
 import { type IResult, ok } from "@fundusstack/core";
 import type { IOperationResult, IRequestError } from "@fundusstack/server";
 import { revokeOAuthToken } from "./revokeOAuthToken.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { RevokeTokenRequest } from "../interfaces/RevokeTokenRequest.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IRevokeTokenRequest } from "../interfaces/IRevokeTokenRequest.ts";
 
 /**
  * `POST /auth/oauth/revoke`: revokes an access or refresh token of the client.
@@ -12,8 +12,8 @@ import type { RevokeTokenRequest } from "../interfaces/RevokeTokenRequest.ts";
  * @returns The answer, or the OAuth error.
  */
 export async function revokeTokenHandler(
-  context: RequestContext,
-  input: RevokeTokenRequest,
+  context: IRequestContext,
+  input: IRevokeTokenRequest,
 ): Promise<IResult<IOperationResult, IRequestError>> {
   const revoked = await revokeOAuthToken(context, { body: input.body });
   if (!revoked.isOk) return revoked;

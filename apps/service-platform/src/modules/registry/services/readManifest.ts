@@ -1,7 +1,7 @@
 import { attempt, attemptSync, err, type IResult, ok } from "@fundusstack/core";
 import { MANIFEST_MAX_BYTES, validateManifest } from "@fundusstack/manifest";
-import type { ProductConfig } from "../../../interfaces/ProductConfig.ts";
-import type { ManifestReading } from "../interfaces/ManifestReading.ts";
+import type { IProductConfig } from "../../../interfaces/IProductConfig.ts";
+import type { IManifestReading } from "../interfaces/IManifestReading.ts";
 import { manifestUrlOf } from "./manifestUrlOf.ts";
 import { manifestMismatchOf } from "./manifestMismatchOf.ts";
 import { readLimitedText } from "./readLimitedText.ts";
@@ -23,7 +23,7 @@ const LISTED_PROBLEMS = 5;
  * malformed, invalid or does not fit (`manifestMismatchOf`); otherwise `available` with the manifest.
  * Never throws.
  */
-export async function readManifest(product: ProductConfig): Promise<ManifestReading> {
+export async function readManifest(product: IProductConfig): Promise<IManifestReading> {
   const fetched = await attempt(() => fetchManifestText(product));
   if (!fetched.isOk) {
     const error = fetched.error;
@@ -56,8 +56,8 @@ export async function readManifest(product: ProductConfig): Promise<ManifestRead
  * manifest. A failed fetch rejects; `readManifest` turns that into a reading.
  */
 async function fetchManifestText(
-  product: ProductConfig,
-): Promise<IResult<string | undefined, ManifestReading>> {
+  product: IProductConfig,
+): Promise<IResult<string | undefined, IManifestReading>> {
   const response = await request(manifestUrlOf(product));
   if (!response.ok) {
     await response.body?.cancel();

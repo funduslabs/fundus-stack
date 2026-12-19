@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { StartStep } from "../interfaces/StartStep.ts";
+import type { IStartStep } from "../interfaces/IStartStep.ts";
 
 /**
  * Whether a start step has completed, for a readiness check: `err` while it
@@ -10,7 +10,10 @@ import type { StartStep } from "../interfaces/StartStep.ts";
  * @param description - What the step does, for the reason.
  * @returns `ok`, or why the step is not done.
  */
-export function stepDoneOf(step: StartStep, description: string): IResult<void, { readonly detail: string }> {
+export function stepDoneOf(
+  step: IStartStep,
+  description: string,
+): IResult<void, { readonly detail: string }> {
   if (step.done) return ok(undefined);
   return err({ detail: `${description} not done yet` });
 }

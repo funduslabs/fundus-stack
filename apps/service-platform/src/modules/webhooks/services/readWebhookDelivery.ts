@@ -2,11 +2,11 @@ import { err, type IResult, ok } from "@fundusstack/core";
 import { parseInclude, type IRequestError } from "@fundusstack/server";
 import { notFoundError } from "../../../errors/notFoundError.ts";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
-import type { DeliveryResult } from "../interfaces/DeliveryResult.ts";
-import type { ReadDeliveryInput } from "../interfaces/ReadDeliveryInput.ts";
+import type { IDeliveryResult } from "../interfaces/IDeliveryResult.ts";
+import type { IReadWebhookDeliveryArgs } from "../interfaces/IReadWebhookDeliveryArgs.ts";
 import { findWebhookDelivery } from "../repositories/findWebhookDelivery.ts";
 import { deliveryIncludes } from "./deliveryIncludes.ts";
 import { deliveryRetentionStartOf } from "./deliveryRetentionStartOf.ts";
@@ -22,9 +22,9 @@ import { includedSubscriptionsOf } from "./includedSubscriptionsOf.ts";
  * @returns The delivery and its included subscription, or why it was refused.
  */
 export async function readWebhookDelivery(
-  context: RequestContext,
-  input: ReadDeliveryInput,
-): Promise<IResult<DeliveryResult, IRequestError>> {
+  context: IRequestContext,
+  input: IReadWebhookDeliveryArgs,
+): Promise<IResult<IDeliveryResult, IRequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
   const include = parseInclude({ value: input.include, allowed: deliveryIncludes });

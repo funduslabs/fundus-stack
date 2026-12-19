@@ -1,14 +1,14 @@
 import { and, eq } from "drizzle-orm";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { RecoveryCodeIdInput } from "../interfaces/RecoveryCodeIdInput.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { IMarkRecoveryCodeUsedArgs } from "../interfaces/IMarkRecoveryCodeUsedArgs.ts";
 import { identityRecoveryCode } from "../tables/identityRecoveryCode.ts";
 
 /**
  * Spends a recovery code.
  */
 export async function markRecoveryCodeUsed(
-  transaction: TenantTransaction,
-  input: RecoveryCodeIdInput,
+  transaction: ITenantTransaction,
+  input: IMarkRecoveryCodeUsedArgs,
 ): Promise<void> {
   await transaction.database
     .update(identityRecoveryCode)

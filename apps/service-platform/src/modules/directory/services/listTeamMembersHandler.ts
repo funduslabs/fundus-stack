@@ -2,16 +2,16 @@ import { type IResult, ok } from "@fundusstack/core";
 import { createCollectionDocument, type IOperationResult, type IRequestError } from "@fundusstack/server";
 import { toTeamMemberIdentifier } from "./toTeamMemberIdentifier.ts";
 import { listTeamMembers } from "./listTeamMembers.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { ListTeamMembersRequest } from "../interfaces/ListTeamMembersRequest.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IListTeamMembersRequest } from "../interfaces/IListTeamMembersRequest.ts";
 
 /**
  * `GET /organization/teams/{id}/relationships/members`: a page of the
  * team's members as resource identifiers (linkage).
  */
 export async function listTeamMembersHandler(
-  context: RequestContext,
-  input: ListTeamMembersRequest,
+  context: IRequestContext,
+  input: IListTeamMembersRequest,
 ): Promise<IResult<IOperationResult, IRequestError>> {
   const page = await listTeamMembers(context, { teamId: input.path.id, query: input.query });
   if (!page.isOk) return page;

@@ -1,10 +1,10 @@
 import { type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { principalActorOf } from "../../../services/principalActorOf.ts";
-import type { Assignment } from "../../../interfaces/Assignment.ts";
-import type { ChangeAssignmentsInput } from "../../../interfaces/ChangeAssignmentsInput.ts";
-import type { TakenAssignments } from "../../../interfaces/TakenAssignments.ts";
+import type { IAssignment } from "../../../interfaces/IAssignment.ts";
+import type { IChangeAssignments } from "../../../interfaces/IChangeAssignments.ts";
+import type { ITakenAssignments } from "../../../interfaces/ITakenAssignments.ts";
 import { deleteAssignment } from "../repositories/deleteAssignment.ts";
 import { assertConferredHeld } from "./assertConferredHeld.ts";
 import { dropAssignment } from "./dropAssignment.ts";
@@ -22,15 +22,15 @@ import { resolveAssignmentTargets } from "./resolveAssignmentTargets.ts";
  * @returns What was taken, or the refusal; the caller rolls its transaction back on it.
  */
 export async function takeAssignments(
-  context: RequestContext,
-  input: ChangeAssignmentsInput,
-): Promise<IResult<TakenAssignments, IRequestError>> {
+  context: IRequestContext,
+  input: IChangeAssignments,
+): Promise<IResult<ITakenAssignments, IRequestError>> {
   const resolved = await resolveAssignmentTargets(context, { ...input, unknown: "ignore" });
   if (!resolved.isOk) return resolved;
   const held = await assertConferredHeld(context, resolved.value.conferred);
   if (!held.isOk) return held;
   const { targets, ownerRoleId } = resolved.value;
-  const removed: Assignment[] = [];
+  const removed: IAssignment[] = [];
   for (const target of targets) {
     const assignment = await deleteAssignment(input.transaction, {
       kind: input.kind,

@@ -1,9 +1,9 @@
 import { and, asc, desc, eq, ilike, inArray, isNull, or, sql, type SQL } from "drizzle-orm";
 import { keysetCondition } from "../../../repositories/keysetCondition.ts";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { Team } from "../interfaces/Team.ts";
-import type { TeamListQuery } from "../interfaces/TeamListQuery.ts";
-import type { TeamSortField } from "../interfaces/TeamSortField.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { ITeam } from "../interfaces/ITeam.ts";
+import type { ITeamListQuery } from "../interfaces/ITeamListQuery.ts";
+import type { ITeamSortField } from "../interfaces/ITeamSortField.ts";
 import { directoryTeam } from "../tables/directoryTeam.ts";
 import { teamSortColumns } from "./teamSortColumns.ts";
 
@@ -11,9 +11,9 @@ import { teamSortColumns } from "./teamSortColumns.ts";
  * Reads the visible teams of the transaction's tenant that match the
  * filters, in the sort order, starting after the cursor (keyset pagination).
  */
-export async function listTeamRows(transaction: TenantTransaction, input: TeamListQuery): Promise<Team[]> {
+export async function listTeamRows(transaction: ITenantTransaction, input: ITeamListQuery): Promise<ITeam[]> {
   if (input.visibleIds.length === 0) return [];
-  const columns = input.sort.map((field) => teamSortColumns()[field.field as TeamSortField]);
+  const columns = input.sort.map((field) => teamSortColumns()[field.field as ITeamSortField]);
   const after =
     input.cursor === undefined
       ? undefined
@@ -47,7 +47,7 @@ export async function listTeamRows(transaction: TenantTransaction, input: TeamLi
 }
 
 /** The conditions of the `filter[…]` parameters. */
-function filterConditions(input: TeamListQuery): (SQL | undefined)[] {
+function filterConditions(input: ITeamListQuery): (SQL | undefined)[] {
   const pattern = input.search === undefined ? undefined : `%${input.search.replace(/[\\%_]/gu, "\\$&")}%`;
   return [
     input.ids.length > 0 ? inArray(directoryTeam.id, [...input.ids]) : undefined,

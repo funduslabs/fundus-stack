@@ -1,13 +1,13 @@
 import type { IOutboxStatement } from "@fundusstack/events-server";
 import { type SQL, sql } from "drizzle-orm";
-import type { PlatformTransaction } from "../interfaces/PlatformTransaction.ts";
+import type { IPlatformTransaction } from "../interfaces/IPlatformTransaction.ts";
 
 /**
  * Runs a statement of the outbox (`$1`, `$2`, … placeholders) in an open
  * Drizzle transaction and returns its rows.
  */
 export async function executeStatement<TRow>(
-  database: PlatformTransaction,
+  database: IPlatformTransaction,
   statement: IOutboxStatement,
 ): Promise<readonly TRow[]> {
   const chunks: SQL[] = statement.text

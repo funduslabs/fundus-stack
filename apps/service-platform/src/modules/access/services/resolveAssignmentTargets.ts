@@ -1,9 +1,9 @@
 import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { AssignmentTarget } from "../interfaces/AssignmentTarget.ts";
-import type { ResolvedTargets } from "../interfaces/ResolvedTargets.ts";
-import type { ResolveTargetsInput } from "../interfaces/ResolveTargetsInput.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IAssignmentTarget } from "../interfaces/IAssignmentTarget.ts";
+import type { IResolvedTargets } from "../interfaces/IResolvedTargets.ts";
+import type { IResolveTargets } from "../interfaces/IResolveTargets.ts";
 import { ownerRoleIdOf } from "../../../services/ownerRoleIdOf.ts";
 import { resolvePermissionTargets } from "./resolvePermissionTargets.ts";
 import { resolveRoleTargets } from "./resolveRoleTargets.ts";
@@ -24,10 +24,10 @@ import { validationError } from "./validationError.ts";
  * @returns The targets with what they confer and the `owner` role, or the refusal of the first entry.
  */
 export async function resolveAssignmentTargets(
-  context: RequestContext,
-  input: ResolveTargetsInput,
-): Promise<IResult<ResolvedTargets, IRequestError>> {
-  const entries = input.entries.map((entry, index): AssignmentTarget => ({
+  context: IRequestContext,
+  input: IResolveTargets,
+): Promise<IResult<IResolvedTargets, IRequestError>> {
+  const entries = input.entries.map((entry, index): IAssignmentTarget => ({
     id: entry.id,
     includeSubteams: entry.meta?.includeSubteams ?? false,
     pointer: `${input.pointer}/${index}`,

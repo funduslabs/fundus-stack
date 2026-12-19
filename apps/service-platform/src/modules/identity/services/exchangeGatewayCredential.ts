@@ -1,17 +1,17 @@
 import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { GATEWAY_NAME } from "../../../constants/GATEWAY_NAME.ts";
 import { operatorIssuerOf } from "../../../services/operatorIssuerOf.ts";
 import { SERVICE_JWT_SECONDS } from "../../../constants/SERVICE_JWT_SECONDS.ts";
 import { signServiceJwt } from "../../../services/signServiceJwt.ts";
 import { tenantIssuerOf } from "../../../services/tenantIssuerOf.ts";
-import type { Tenant } from "../../../interfaces/Tenant.ts";
+import type { ITenant } from "../../../interfaces/ITenant.ts";
 import { gatewayRouteAudienceOf } from "../../../services/gatewayRouteAudienceOf.ts";
-import type { ExchangeGatewayCredentialInput } from "../interfaces/ExchangeGatewayCredentialInput.ts";
-import type { Principal } from "../../../interfaces/Principal.ts";
-import type { ServiceToken } from "../interfaces/ServiceToken.ts";
-import type { TokenExchangeRequest } from "../interfaces/TokenExchangeRequest.ts";
+import type { IExchangeGatewayCredentialArgs } from "../interfaces/IExchangeGatewayCredentialArgs.ts";
+import type { IPrincipal } from "../../../interfaces/IPrincipal.ts";
+import type { IServiceToken } from "../interfaces/IServiceToken.ts";
+import type { ITokenExchangeRequest } from "../interfaces/ITokenExchangeRequest.ts";
 import { authenticateServiceAccountToken } from "./authenticateServiceAccountToken.ts";
 import { assertGatewayReceiver } from "./assertGatewayReceiver.ts";
 import { authenticateSession } from "./authenticateSession.ts";
@@ -52,9 +52,9 @@ const SESSION_CLIENT_ID = "platform";
  * @returns The JWT, or why it is refused.
  */
 export async function exchangeGatewayCredential(
-  context: RequestContext,
-  input: ExchangeGatewayCredentialInput,
-): Promise<IResult<ServiceToken, IRequestError>> {
+  context: IRequestContext,
+  input: IExchangeGatewayCredentialArgs,
+): Promise<IResult<IServiceToken, IRequestError>> {
   const { body } = input;
   const presented = readClientAuthentication(context, body);
   if (!presented.isOk) return presented;
@@ -90,9 +90,9 @@ export async function exchangeGatewayCredential(
  * credential, `invalid_grant`; for another receiver `invalid_target`.
  */
 async function exchangeOperatorSession(
-  context: RequestContext,
-  body: TokenExchangeRequest,
-): Promise<IResult<ServiceToken, IRequestError>> {
+  context: IRequestContext,
+  body: ITokenExchangeRequest,
+): Promise<IResult<IServiceToken, IRequestError>> {
   const issuer = operatorIssuerOf();
   if (
     !servesOperators(context) ||
@@ -121,7 +121,7 @@ async function exchangeOperatorSession(
 }
 
 /** The answer of the token endpoint with a JWT. */
-function serviceTokenOf(token: string): ServiceToken {
+function serviceTokenOf(token: string): IServiceToken {
   return {
     access_token: token,
     issued_token_type: "urn:ietf:params:oauth:token-type:access_token",
@@ -136,13 +136,13 @@ function serviceTokenOf(token: string): ServiceToken {
  * the tenant of the host.
  */
 async function principalOf(
-  context: RequestContext,
+  context: IRequestContext,
   input: {
-    readonly tenant: Tenant;
-    readonly body: TokenExchangeRequest;
-    readonly authenticateOAuthAccessToken: ExchangeGatewayCredentialInput["authenticateOAuthAccessToken"];
+    readonly tenant: ITenant;
+    readonly body: ITokenExchangeRequest;
+    readonly authenticateOAuthAccessToken: IExchangeGatewayCredentialArgs["authenticateOAuthAccessToken"];
   },
-): Promise<IResult<Principal | undefined, IRequestError>> {
+): Promise<IResult<IPrincipal | undefined, IRequestError>> {
   const { tenant, body } = input;
   const token = body.subject_token;
   // The routes of a service are reached with a credential for that service.
@@ -164,7 +164,7 @@ async function principalOf(
 }
 
 /** The `client_id` of the JWT: the platform for a browser session, the application of an OAuth grant, else the caller. */
-function clientIdOf(principal: Exclude<Principal, { type: "operator" }>): string {
+function clientIdOf(principal: Exclude<IPrincipal, { type: "operator" }>): string {
   const { credential } = principal;
   if (credential.type === "session") return SESSION_CLIENT_ID;
   return credential.type === "oauthAccessToken" ? credential.applicationId : principal.id;

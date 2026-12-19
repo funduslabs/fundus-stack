@@ -8,8 +8,8 @@ import {
 } from "@fundusstack/server";
 import { toTenantResource } from "./toTenantResource.ts";
 import { listTenants } from "./listTenants.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { ListTenantsRequest } from "../interfaces/ListTenantsRequest.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IListTenantsRequest } from "../interfaces/IListTenantsRequest.ts";
 
 /**
  * `GET /tenants`: a page of tenants (operators).
@@ -19,8 +19,8 @@ import type { ListTenantsRequest } from "../interfaces/ListTenantsRequest.ts";
  * @returns The response, or why the query is invalid.
  */
 export async function listTenantsHandler(
-  context: RequestContext,
-  input: ListTenantsRequest,
+  context: IRequestContext,
+  input: IListTenantsRequest,
 ): Promise<IResult<IOperationResult, IRequestError>> {
   const listed = await listTenants(context, input.query);
   if (!listed.isOk) return listed;

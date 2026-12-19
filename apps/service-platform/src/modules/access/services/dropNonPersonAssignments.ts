@@ -1,6 +1,6 @@
 import { peopleOnlyPermissionIds } from "../../../services/peopleOnlyPermissionIds.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
-import type { TransactionInput } from "../../../interfaces/TransactionInput.ts";
+import type { ITransaction } from "../../../interfaces/ITransaction.ts";
 import { deleteNonPersonAssignmentRows } from "../repositories/deleteNonPersonAssignmentRows.ts";
 import { assignmentEventData } from "./assignmentEventData.ts";
 import { useProductRegistry } from "../../../clients/useProductRegistry.ts";
@@ -15,7 +15,7 @@ const START_ACTOR = { type: "system" } as const;
  * relationships are gone already: the registry deletes them before it
  * writes a schema whose relations no longer accept such subjects.
  */
-export async function dropNonPersonAssignments(input: TransactionInput): Promise<void> {
+export async function dropNonPersonAssignments(input: ITransaction): Promise<void> {
   const assignments = await deleteNonPersonAssignmentRows(input.transaction, {
     permissionIds: peopleOnlyPermissionIds(useProductRegistry()),
   });

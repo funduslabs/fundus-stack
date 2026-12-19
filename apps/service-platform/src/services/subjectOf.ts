@@ -1,5 +1,5 @@
 import type { ISubjectReference } from "@fundusstack/authz";
-import type { RequestContext } from "../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../interfaces/IRequestContext.ts";
 
 /**
  * The SpiceDB subject of the request's principal inside its tenant: its
@@ -7,7 +7,7 @@ import type { RequestContext } from "../interfaces/RequestContext.ts";
  * account whose id is its slug), or `undefined` when it has none there (no
  * principal, or an operator, who holds no rights in any tenant).
  */
-export function subjectOf(context: RequestContext): ISubjectReference | undefined {
+export function subjectOf(context: IRequestContext): ISubjectReference | undefined {
   const principal = context.principal;
   if (principal === undefined || principal.type === "operator") return undefined;
   if (principal.tenantId !== context.tenant?.id) return undefined;

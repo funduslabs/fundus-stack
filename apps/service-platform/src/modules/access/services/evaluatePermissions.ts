@@ -1,8 +1,8 @@
 import type { IResult } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { subjectOf } from "../../../services/subjectOf.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { EvaluateInput } from "../interfaces/EvaluateInput.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IEvaluatePermissionsArgs } from "../interfaces/IEvaluatePermissionsArgs.ts";
 import { answerChecks } from "./answerChecks.ts";
 
 /**
@@ -14,8 +14,8 @@ import { answerChecks } from "./answerChecks.ts";
  * @returns Whether each check is allowed, in order, or why it could not be answered.
  */
 export async function evaluatePermissions(
-  context: RequestContext,
-  input: EvaluateInput,
+  context: IRequestContext,
+  input: IEvaluatePermissionsArgs,
 ): Promise<IResult<boolean[], IRequestError>> {
   const subject = subjectOf(context);
   return answerChecks(context, {

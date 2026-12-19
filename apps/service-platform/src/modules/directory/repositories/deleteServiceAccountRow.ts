@@ -1,14 +1,14 @@
 import { and, eq } from "drizzle-orm";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { ServiceAccountIdInput } from "../../../interfaces/ServiceAccountIdInput.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { IServiceAccountId } from "../../../interfaces/IServiceAccountId.ts";
 import { directoryServiceAccount } from "../../../tables/directoryServiceAccount.ts";
 
 /**
  * Deletes a service account of the transaction's tenant.
  */
 export async function deleteServiceAccountRow(
-  transaction: TenantTransaction,
-  input: ServiceAccountIdInput,
+  transaction: ITenantTransaction,
+  input: IServiceAccountId,
 ): Promise<void> {
   await transaction.database
     .delete(directoryServiceAccount)

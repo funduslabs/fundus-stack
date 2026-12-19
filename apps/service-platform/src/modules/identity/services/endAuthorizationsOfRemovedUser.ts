@@ -1,6 +1,6 @@
 import { ok } from "@fundusstack/core";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
-import type { EventConsumer } from "../../../interfaces/EventConsumer.ts";
+import type { IEventConsumer } from "../../../interfaces/IEventConsumer.ts";
 import { endAuthorizations } from "./endAuthorizations.ts";
 
 /** The events whose user loses its authorisations, and the reason. */
@@ -15,7 +15,7 @@ const REMOVALS: Readonly<Record<string, string>> = {
  * `platform.authorized_application.revoked` per application. Authentication
  * refuses their tokens already; this makes the end permanent and visible.
  */
-export const endAuthorizationsOfRemovedUser: EventConsumer = async (context, event) => {
+export const endAuthorizationsOfRemovedUser: IEventConsumer = async (context, event) => {
   const reason = REMOVALS[event.type];
   const userId = (event.data as Readonly<Record<string, unknown>>)["userId"];
   if (reason === undefined || typeof userId !== "string") return ok(undefined);

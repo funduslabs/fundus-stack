@@ -1,10 +1,10 @@
-import type { CustomerService } from "../interfaces/CustomerService.ts";
-import type { CustomerServiceLookupEntry } from "../interfaces/CustomerServiceLookupEntry.ts";
+import type { ICustomerService } from "../interfaces/ICustomerService.ts";
+import type { ICustomerServiceLookupEntry } from "../interfaces/ICustomerServiceLookupEntry.ts";
 
 /**
  * What `service-gateway` needs of a customer service to reach it.
  */
-export function toCustomerServiceLookupEntry(customerService: CustomerService): CustomerServiceLookupEntry {
+export function toCustomerServiceLookupEntry(customerService: ICustomerService): ICustomerServiceLookupEntry {
   return {
     slug: customerService.slug,
     url: customerService.url,

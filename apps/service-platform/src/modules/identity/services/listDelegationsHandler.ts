@@ -6,8 +6,8 @@ import {
   type IOperationResult,
   type IRequestError,
 } from "@fundusstack/server";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { ListDelegationsRequest } from "../interfaces/ListDelegationsRequest.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IListDelegationsRequest } from "../interfaces/IListDelegationsRequest.ts";
 import { toDelegationResource } from "./toDelegationResource.ts";
 import { listDelegations } from "./listDelegations.ts";
 import { ownUserIdOf } from "./ownUserIdOf.ts";
@@ -20,8 +20,8 @@ import { ownUserIdOf } from "./ownUserIdOf.ts";
  * @returns The answer, or why the page cannot be listed.
  */
 export async function listDelegationsHandler(
-  context: RequestContext,
-  input: ListDelegationsRequest,
+  context: IRequestContext,
+  input: IListDelegationsRequest,
 ): Promise<IResult<IOperationResult, IRequestError>> {
   const userId = ownUserIdOf(context);
   if (!userId.isOk) return userId;

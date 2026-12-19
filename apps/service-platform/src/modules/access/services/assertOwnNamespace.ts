@@ -1,7 +1,7 @@
 import { type IResult, err, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { permissionNotHeldError } from "../../../errors/permissionNotHeldError.ts";
-import type { NamespaceTypesInput } from "../interfaces/NamespaceTypesInput.ts";
+import type { IAssertOwnNamespaceArgs } from "../interfaces/IAssertOwnNamespaceArgs.ts";
 
 /**
  * Refuses with `403` `permission_not_held` unless every resource type is a
@@ -11,7 +11,7 @@ import type { NamespaceTypesInput } from "../interfaces/NamespaceTypesInput.ts";
  * @param input - The namespaces of the caller and the resource types.
  * @returns Nothing, or the refusal.
  */
-export function assertOwnNamespace(input: NamespaceTypesInput): IResult<void, IRequestError> {
+export function assertOwnNamespace(input: IAssertOwnNamespaceArgs): IResult<void, IRequestError> {
   const foreign = input.types.find(
     (type) => !input.namespaces.some((namespace) => type.startsWith(`${namespace}/`)),
   );

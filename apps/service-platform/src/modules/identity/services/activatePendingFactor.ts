@@ -1,7 +1,7 @@
 import { type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { ActivateFactorInput } from "../interfaces/ActivateFactorInput.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IActivatePendingFactorArgs } from "../interfaces/IActivatePendingFactorArgs.ts";
 import { findMfaFactor } from "../repositories/findMfaFactor.ts";
 import { activateMfaFactor } from "./activateMfaFactor.ts";
 
@@ -11,8 +11,8 @@ import { activateMfaFactor } from "./activateMfaFactor.ts";
  * once), or `undefined` for a wrong or missing code.
  */
 export async function activatePendingFactor(
-  context: RequestContext,
-  input: ActivateFactorInput,
+  context: IRequestContext,
+  input: IActivatePendingFactorArgs,
 ): Promise<IResult<readonly string[] | undefined, IRequestError>> {
   const { transaction, realm, signIn } = input;
   const factor =

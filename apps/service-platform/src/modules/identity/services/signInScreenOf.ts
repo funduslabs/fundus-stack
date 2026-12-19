@@ -1,5 +1,5 @@
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { AuthorizationRequest } from "../interfaces/AuthorizationRequest.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IAuthorizationRequest } from "../interfaces/IAuthorizationRequest.ts";
 import { screenUrlOf } from "./screenUrlOf.ts";
 import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 
@@ -19,8 +19,8 @@ import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
  * @returns The URL of the sign-in screen.
  */
 export function signInScreenOf(
-  context: RequestContext,
-  request: AuthorizationRequest,
+  context: IRequestContext,
+  request: IAuthorizationRequest,
   issuer: string,
 ): string {
   const again = new URL(context.url);

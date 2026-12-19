@@ -1,6 +1,6 @@
 import { and, eq, inArray } from "drizzle-orm";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { ServiceAccountIdsInput } from "../interfaces/ServiceAccountIdsInput.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { IFindServiceAccountIdsArgs } from "../interfaces/IFindServiceAccountIdsArgs.ts";
 import { directoryServiceAccount } from "../../../tables/directoryServiceAccount.ts";
 
 /**
@@ -8,8 +8,8 @@ import { directoryServiceAccount } from "../../../tables/directoryServiceAccount
  * transaction's tenant, in any status.
  */
 export async function findServiceAccountIds(
-  transaction: TenantTransaction,
-  input: ServiceAccountIdsInput,
+  transaction: ITenantTransaction,
+  input: IFindServiceAccountIdsArgs,
 ): Promise<string[]> {
   if (input.serviceAccountIds.length === 0) return [];
   const rows = await transaction.database

@@ -1,7 +1,7 @@
 import { type IResult, ok } from "@fundusstack/core";
 import { createResourceDocument, type IOperationResult, type IRequestError } from "@fundusstack/server";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { DeletionEventType } from "../interfaces/DeletionEventType.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IDeletionEventType } from "../interfaces/IDeletionEventType.ts";
 import { toDeletionConfirmationResource } from "./toDeletionConfirmationResource.ts";
 import { confirmDeletion } from "./confirmDeletion.ts";
 
@@ -17,8 +17,8 @@ import { confirmDeletion } from "./confirmDeletion.ts";
  * @returns The response, or why the confirmation is refused.
  */
 export async function createDeletionConfirmationHandler(
-  context: RequestContext,
-  eventType: DeletionEventType,
+  context: IRequestContext,
+  eventType: IDeletionEventType,
 ): Promise<IResult<IOperationResult, IRequestError>> {
   const result = await confirmDeletion(context, eventType);
   if (!result.isOk) return result;

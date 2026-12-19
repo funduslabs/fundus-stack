@@ -2,7 +2,7 @@ import { deleteRelationships, readSchema, spiceDbPermissionNameOf } from "@fundu
 import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { peopleOnlyPermissionIds } from "../../../services/peopleOnlyPermissionIds.ts";
-import type { RegisteredProduct } from "../../../interfaces/RegisteredProduct.ts";
+import type { IRegisteredProduct } from "../../../interfaces/IRegisteredProduct.ts";
 import { spiceDbFailure } from "../../../services/spiceDbFailure.ts";
 import { useSpiceDb } from "../../../clients/useSpiceDb.ts";
 
@@ -14,7 +14,7 @@ const NON_PERSON_SUBJECTS = [
 ] as const;
 
 /** One subject a people-only relation no longer accepts. */
-type NonPersonSubject = (typeof NON_PERSON_SUBJECTS)[number];
+type INonPersonSubject = (typeof NON_PERSON_SUBJECTS)[number];
 
 /**
  * Deletes, before a schema is written in which a permission of the
@@ -31,7 +31,7 @@ type NonPersonSubject = (typeof NON_PERSON_SUBJECTS)[number];
  * @returns Nothing, or a `500` with SpiceDB's error as the cause.
  */
 export async function deleteNonPersonGrants(
-  products: readonly RegisteredProduct[],
+  products: readonly IRegisteredProduct[],
 ): Promise<IResult<void, IRequestError>> {
   const known = products.filter((product) => product.manifest !== undefined);
   const peopleOnly = peopleOnlyPermissionIds({ products: known });
@@ -59,7 +59,7 @@ export async function deleteNonPersonGrants(
 }
 
 /** Whether the stored schema still lets the subject fill the relation. */
-function acceptsSubject(stored: string, relation: string, subject: NonPersonSubject): boolean {
+function acceptsSubject(stored: string, relation: string, subject: INonPersonSubject): boolean {
   const types = stored.match(new RegExp(`relation ${relation}: ([^\\n]*)`, "u"))?.[1] ?? "";
   const subjectType = "relation" in subject ? `${subject.type}#${subject.relation}` : subject.type;
   return types.split(" | ").some((type) => type === subjectType || type === `${subjectType}:*`);

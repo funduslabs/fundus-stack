@@ -1,13 +1,13 @@
 import type { IEventAudience, IEventEnvelope } from "@fundusstack/core";
 import { spiceDbPermissionOf } from "./spiceDbPermissionOf.ts";
-import type { TenantPermission } from "../interfaces/TenantPermission.ts";
+import type { ITenantPermission } from "../interfaces/ITenantPermission.ts";
 import { isOperatorEvent } from "./isOperatorEvent.ts";
 
 /**
  * The tenant-wide right whose holders administer what the events of a
  * resource are about.
  */
-const ADMIN_PERMISSION_OF_RESOURCE: Readonly<Record<string, TenantPermission>> = {
+const ADMIN_PERMISSION_OF_RESOURCE: Readonly<Record<string, ITenantPermission>> = {
   user: "platform.manage_users",
   invitation: "platform.manage_users",
   session: "platform.manage_users",

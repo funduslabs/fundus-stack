@@ -2,8 +2,8 @@ import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { hasTenantPermission } from "../../../services/hasTenantPermission.ts";
 import { permissionNotHeldError } from "../../../errors/permissionNotHeldError.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { PermissionHeldInput } from "../interfaces/PermissionHeldInput.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IRequirePermissionHeldArgs } from "../interfaces/IRequirePermissionHeldArgs.ts";
 
 /**
  * Refuses a part of a request that needs a tenant permission the caller
@@ -15,8 +15,8 @@ import type { PermissionHeldInput } from "../interfaces/PermissionHeldInput.ts";
  * @returns Nothing, or why the request is refused.
  */
 export async function requirePermissionHeld(
-  context: RequestContext,
-  input: PermissionHeldInput,
+  context: IRequestContext,
+  input: IRequirePermissionHeldArgs,
 ): Promise<IResult<void, IRequestError>> {
   const held = await hasTenantPermission(context, { permission: input.permission });
   if (!held.isOk) return held;

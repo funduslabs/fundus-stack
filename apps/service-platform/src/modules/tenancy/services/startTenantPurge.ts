@@ -1,6 +1,6 @@
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
-import type { StartTenantPurgeInput } from "../interfaces/StartTenantPurgeInput.ts";
+import type { IStartTenantPurgeArgs } from "../interfaces/IStartTenantPurgeArgs.ts";
 import { insertDeletionConfirmations } from "../repositories/insertDeletionConfirmations.ts";
 import { useProductRegistry } from "../../../clients/useProductRegistry.ts";
 
@@ -11,8 +11,8 @@ import { useProductRegistry } from "../../../clients/useProductRegistry.ts";
  * data and to confirm it.
  */
 export async function startTenantPurge(
-  transaction: TenantTransaction,
-  input: StartTenantPurgeInput,
+  transaction: ITenantTransaction,
+  input: IStartTenantPurgeArgs,
 ): Promise<void> {
   await insertDeletionConfirmations(
     transaction,

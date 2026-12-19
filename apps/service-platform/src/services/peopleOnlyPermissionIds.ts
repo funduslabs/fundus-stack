@@ -1,4 +1,4 @@
-import type { ProductRegistry } from "../interfaces/ProductRegistry.ts";
+import type { IProductRegistry } from "../interfaces/IProductRegistry.ts";
 import { catalogPermissions } from "./catalogPermissions.ts";
 
 /**
@@ -8,7 +8,7 @@ import { catalogPermissions } from "./catalogPermissions.ts";
  * @param registry - The products: `useProductRegistry()`, or those a new schema is composed of.
  * @returns The ids of the permissions.
  */
-export function peopleOnlyPermissionIds(registry: ProductRegistry): string[] {
+export function peopleOnlyPermissionIds(registry: IProductRegistry): string[] {
   return catalogPermissions(registry)
     .filter((permission) => permission.isPeopleOnly === true)
     .map((permission) => permission.id);

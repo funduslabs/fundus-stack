@@ -1,14 +1,14 @@
 import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
-import type { Tenant } from "../interfaces/Tenant.ts";
-import type { RequestContext } from "../interfaces/RequestContext.ts";
+import type { ITenant } from "../interfaces/ITenant.ts";
+import type { IRequestContext } from "../interfaces/IRequestContext.ts";
 
 /**
  * The tenant of the request: of its JWT, or of its host for a public
  * operation or one of the authorisation server (`resolveTenant`). An
  * operator has none; the answer is then `404`.
  */
-export function requestTenantOf(context: RequestContext): IResult<Tenant, IRequestError> {
+export function requestTenantOf(context: IRequestContext): IResult<ITenant, IRequestError> {
   const tenant = context.tenant;
   if (tenant === undefined) return err({ code: "not_found", detail: "This host has no organization." });
   return ok(tenant);

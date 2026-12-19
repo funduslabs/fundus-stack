@@ -1,7 +1,7 @@
 import { and, eq } from "drizzle-orm";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { RoleIdInput } from "../interfaces/RoleIdInput.ts";
-import type { RoleRow } from "../../../interfaces/RoleRow.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { IRoleId } from "../interfaces/IRoleId.ts";
+import type { IRoleRow } from "../../../interfaces/IRoleRow.ts";
 import { accessRole } from "../../../tables/accessRole.ts";
 
 /**
@@ -9,9 +9,9 @@ import { accessRole } from "../../../tables/accessRole.ts";
  * transaction ends.
  */
 export async function lockRoleRow(
-  transaction: TenantTransaction,
-  input: RoleIdInput,
-): Promise<RoleRow | undefined> {
+  transaction: ITenantTransaction,
+  input: IRoleId,
+): Promise<IRoleRow | undefined> {
   const [row] = await transaction.database
     .select()
     .from(accessRole)

@@ -1,6 +1,6 @@
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { Delegation } from "../interfaces/Delegation.ts";
-import type { NewDelegation } from "../interfaces/NewDelegation.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { IDelegation } from "../interfaces/IDelegation.ts";
+import type { INewDelegation } from "../interfaces/INewDelegation.ts";
 import { identityDelegation } from "../tables/identityDelegation.ts";
 
 /**
@@ -9,9 +9,9 @@ import { identityDelegation } from "../tables/identityDelegation.ts";
  * @returns The delegation, or `undefined` when the user has one for the service already.
  */
 export async function insertDelegation(
-  transaction: TenantTransaction,
-  input: NewDelegation,
-): Promise<Delegation | undefined> {
+  transaction: ITenantTransaction,
+  input: INewDelegation,
+): Promise<IDelegation | undefined> {
   const [delegation] = await transaction.database
     .insert(identityDelegation)
     .values({ ...input, tenantId: transaction.tenantId })

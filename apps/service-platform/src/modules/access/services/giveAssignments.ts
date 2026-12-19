@@ -1,8 +1,8 @@
 import { type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { principalActorOf } from "../../../services/principalActorOf.ts";
-import type { ChangeAssignmentsInput } from "../../../interfaces/ChangeAssignmentsInput.ts";
+import type { IChangeAssignments } from "../../../interfaces/IChangeAssignments.ts";
 import { assertConferredHeld } from "./assertConferredHeld.ts";
 import { resolveAssignmentTargets } from "./resolveAssignmentTargets.ts";
 import { storeAssignment } from "./storeAssignment.ts";
@@ -19,8 +19,8 @@ import { storeAssignment } from "./storeAssignment.ts";
  * @returns Nothing, or the refusal; the caller rolls its transaction back on it.
  */
 export async function giveAssignments(
-  context: RequestContext,
-  input: ChangeAssignmentsInput,
+  context: IRequestContext,
+  input: IChangeAssignments,
 ): Promise<IResult<void, IRequestError>> {
   const resolved = await resolveAssignmentTargets(context, { ...input, unknown: "refuse" });
   if (!resolved.isOk) return resolved;

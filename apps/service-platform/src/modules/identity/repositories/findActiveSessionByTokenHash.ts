@@ -1,16 +1,16 @@
 import { and, eq, gt, isNull } from "drizzle-orm";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { Session } from "../interfaces/Session.ts";
-import type { SessionTokenHashInput } from "../interfaces/SessionTokenHashInput.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { ISession } from "../interfaces/ISession.ts";
+import type { IFindActiveSessionByTokenHashArgs } from "../interfaces/IFindActiveSessionByTokenHashArgs.ts";
 import { identitySession } from "../tables/identitySession.ts";
 
 /**
  * Finds the session of a cookie token, unless it was revoked or expired.
  */
 export async function findActiveSessionByTokenHash(
-  transaction: TenantTransaction,
-  input: SessionTokenHashInput,
-): Promise<Session | undefined> {
+  transaction: ITenantTransaction,
+  input: IFindActiveSessionByTokenHashArgs,
+): Promise<ISession | undefined> {
   const [session] = await transaction.database
     .select()
     .from(identitySession)

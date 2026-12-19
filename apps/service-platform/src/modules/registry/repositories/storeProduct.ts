@@ -1,11 +1,11 @@
-import type { StoredProduct } from "../interfaces/StoredProduct.ts";
-import type { RegistryTransaction } from "../interfaces/RegistryTransaction.ts";
+import type { IStoredProduct } from "../interfaces/IStoredProduct.ts";
+import type { IRegistryTransaction } from "../interfaces/IRegistryTransaction.ts";
 import { registryProduct } from "../tables/registryProduct.ts";
 
 /**
  * Stores the outcome of reading a product's manifest, replacing the earlier one.
  */
-export async function storeProduct(transaction: RegistryTransaction, input: StoredProduct): Promise<void> {
+export async function storeProduct(transaction: IRegistryTransaction, input: IStoredProduct): Promise<void> {
   await transaction.database
     .insert(registryProduct)
     .values(input)

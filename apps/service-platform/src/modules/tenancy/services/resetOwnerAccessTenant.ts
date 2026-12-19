@@ -1,10 +1,10 @@
 import { attempt, type IResult } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { principalActorOf } from "../../../services/principalActorOf.ts";
 import { readTenant } from "../services/readTenant.ts";
-import type { Tenant } from "../../../interfaces/Tenant.ts";
-import type { OwnerAccessResetInput } from "../interfaces/OwnerAccessResetInput.ts";
+import type { ITenant } from "../../../interfaces/ITenant.ts";
+import type { IResetOwnerAccessTenantArgs } from "../interfaces/IResetOwnerAccessTenantArgs.ts";
 import { resetOwnerAccessOfTenant } from "./resetOwnerAccessOfTenant.ts";
 
 /**
@@ -19,9 +19,9 @@ import { resetOwnerAccessOfTenant } from "./resetOwnerAccessOfTenant.ts";
  * @returns The tenant, or why the reset is refused.
  */
 export async function resetOwnerAccessTenant(
-  context: RequestContext,
-  input: OwnerAccessResetInput,
-): Promise<IResult<Tenant, IRequestError>> {
+  context: IRequestContext,
+  input: IResetOwnerAccessTenantArgs,
+): Promise<IResult<ITenant, IRequestError>> {
   const tenant = await readTenant(context, input);
   if (!tenant.isOk) return tenant;
   const { id, name, host } = tenant.value;

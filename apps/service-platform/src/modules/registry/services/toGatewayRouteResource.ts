@@ -1,10 +1,10 @@
 import type { IJsonApiResource } from "@fundusstack/server";
-import type { GatewayRoute } from "../../../interfaces/GatewayRoute.ts";
+import type { IGatewayRoute } from "../../../interfaces/IGatewayRoute.ts";
 
 /**
  * Turns a gateway route into its `gateway-routes` resource.
  */
-export function toGatewayRouteResource(gatewayRoute: GatewayRoute): IJsonApiResource {
+export function toGatewayRouteResource(gatewayRoute: IGatewayRoute): IJsonApiResource {
   return {
     type: "gateway-routes",
     id: gatewayRoute.id,

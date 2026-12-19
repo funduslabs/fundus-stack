@@ -1,8 +1,8 @@
 import { type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { holdsPermission } from "../../../services/holdsPermission.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { ProductView } from "../interfaces/ProductView.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IProductView } from "../interfaces/IProductView.ts";
 
 /**
  * Whether the caller may use a product: it is enabled for the organization,
@@ -13,8 +13,8 @@ import type { ProductView } from "../interfaces/ProductView.ts";
  * @returns Whether the caller may use it, or why that could not be checked.
  */
 export async function isProductUsable(
-  context: RequestContext,
-  view: ProductView,
+  context: IRequestContext,
+  view: IProductView,
 ): Promise<IResult<boolean, IRequestError>> {
   if (!view.enabled || view.product.manifest === undefined) return ok(false);
   return holdsPermission(context, { permissionId: `${view.product.slug}.use` });

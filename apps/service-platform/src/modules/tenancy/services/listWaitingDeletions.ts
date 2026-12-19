@@ -1,25 +1,25 @@
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
 import { deletionPeriodMs } from "../../../constants/deletionPeriodMs.ts";
-import type { WorkContext } from "../../../interfaces/WorkContext.ts";
+import type { IWorkContext } from "../../../interfaces/IWorkContext.ts";
 import { listAllProductDeletions } from "../../../repositories/listAllProductDeletions.ts";
-import type { TenantProductDeletion } from "../../../interfaces/TenantProductDeletion.ts";
+import type { ITenantProductDeletion } from "../../../interfaces/ITenantProductDeletion.ts";
 import { findTenantById } from "../../../repositories/findTenantById.ts";
 import { listTenantsAwaitingDeletion } from "../repositories/listTenantsAwaitingDeletion.ts";
-import type { TenantAwaitingDeletion } from "../interfaces/TenantAwaitingDeletion.ts";
+import type { ITenantAwaitingDeletion } from "../interfaces/ITenantAwaitingDeletion.ts";
 import { unconfirmedServicesOf } from "../services/unconfirmedServicesOf.ts";
-import type { DeletionReminderItem } from "../interfaces/DeletionReminderItem.ts";
-import type { WaitingDeletions } from "../interfaces/WaitingDeletions.ts";
+import type { IDeletionReminderItem } from "../interfaces/IDeletionReminderItem.ts";
+import type { IWaitingDeletions } from "../interfaces/IWaitingDeletions.ts";
 
 /**
  * Every tenant marked for deletion or being deleted, and every disabled
  * product whose data waits to be deleted in a tenant that is neither (the
  * tenant's line covers those).
  */
-export async function listWaitingDeletions(context: WorkContext): Promise<WaitingDeletions> {
+export async function listWaitingDeletions(context: IWorkContext): Promise<IWaitingDeletions> {
   const tenants = await listTenantsAwaitingDeletion();
-  const items: DeletionReminderItem[] = [];
+  const items: IDeletionReminderItem[] = [];
   for (const tenant of tenants) items.push(await tenantItemOf(context, tenant));
-  const products: TenantProductDeletion[] = [];
+  const products: ITenantProductDeletion[] = [];
   for (const deletion of await listAllProductDeletions()) {
     if (tenants.some((tenant) => tenant.id === deletion.tenantId)) continue;
     const tenant = await findTenantById({ tenantId: deletion.tenantId });
@@ -35,9 +35,9 @@ export async function listWaitingDeletions(context: WorkContext): Promise<Waitin
 
 /** The line of a tenant: since when it is marked, or which services its deletion waits for. */
 async function tenantItemOf(
-  context: WorkContext,
-  tenant: TenantAwaitingDeletion,
-): Promise<DeletionReminderItem> {
+  context: IWorkContext,
+  tenant: ITenantAwaitingDeletion,
+): Promise<IDeletionReminderItem> {
   const markedAt = tenant.markedForDeletionAt ?? new Date();
   const state =
     tenant.status === "being_deleted"
@@ -55,7 +55,7 @@ async function tenantItemOf(
 }
 
 /** What the line of a product says. */
-function productStateOf(deletion: TenantProductDeletion): string {
+function productStateOf(deletion: ITenantProductDeletion): string {
   if (deletion.purgeDueAt === null) {
     return `disabled on ${dayOf(deletion.disabledAt)}; ${allowedFrom(deletion.disabledAt)}`;
   }

@@ -1,5 +1,5 @@
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { StoredTenantAuthority } from "../interfaces/StoredTenantAuthority.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { IStoredTenantAuthority } from "../interfaces/IStoredTenantAuthority.ts";
 import { trustTenantAuthority } from "../tables/trustTenantAuthority.ts";
 
 /**
@@ -8,8 +8,8 @@ import { trustTenantAuthority } from "../tables/trustTenantAuthority.ts";
  * read it.
  */
 export async function insertTenantAuthority(
-  transaction: TenantTransaction,
-  authority: StoredTenantAuthority,
+  transaction: ITenantTransaction,
+  authority: IStoredTenantAuthority,
 ): Promise<void> {
   await transaction.database.insert(trustTenantAuthority).values(authority).onConflictDoNothing();
 }

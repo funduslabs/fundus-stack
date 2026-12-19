@@ -1,6 +1,6 @@
 import { and, eq, gt, isNull } from "drizzle-orm";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { OpenAccessTokenInput } from "../interfaces/OpenAccessTokenInput.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { IIsAccessTokenOpenArgs } from "../interfaces/IIsAccessTokenOpenArgs.ts";
 import { oauthApplication } from "../tables/oauthApplication.ts";
 import { oauthGrant } from "../tables/oauthGrant.ts";
 import { oauthToken } from "../tables/oauthToken.ts";
@@ -12,8 +12,8 @@ import { oauthToken } from "../tables/oauthToken.ts";
  * authenticates with.
  */
 export async function isAccessTokenOpen(
-  transaction: TenantTransaction,
-  input: OpenAccessTokenInput,
+  transaction: ITenantTransaction,
+  input: IIsAccessTokenOpenArgs,
 ): Promise<boolean> {
   const [row] = await transaction.database
     .select({ id: oauthToken.id })

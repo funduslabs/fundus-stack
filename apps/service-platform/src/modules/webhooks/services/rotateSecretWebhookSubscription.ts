@@ -2,13 +2,13 @@ import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { notFoundError } from "../../../errors/notFoundError.ts";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
 import { principalActorOf } from "../../../services/principalActorOf.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
-import type { RotatedWebhookSecret } from "../interfaces/RotatedWebhookSecret.ts";
-import type { SubscriptionIdInput } from "../interfaces/SubscriptionIdInput.ts";
+import type { IRotatedWebhookSecret } from "../interfaces/IRotatedWebhookSecret.ts";
+import type { ISubscriptionId } from "../interfaces/ISubscriptionId.ts";
 import { lockWebhookSubscription } from "../repositories/lockWebhookSubscription.ts";
 import { updateWebhookSubscriptionRow } from "../repositories/updateWebhookSubscriptionRow.ts";
 import { createEncryptedSecret } from "./createEncryptedSecret.ts";
@@ -26,9 +26,9 @@ import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
  * @returns The subscription and its new plain secret, or why the rotation was refused.
  */
 export async function rotateSecretWebhookSubscription(
-  context: RequestContext,
-  input: SubscriptionIdInput,
-): Promise<IResult<RotatedWebhookSecret, IRequestError>> {
+  context: IRequestContext,
+  input: ISubscriptionId,
+): Promise<IResult<IRotatedWebhookSecret, IRequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
   const tenantId = tenant.value.id;

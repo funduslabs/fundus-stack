@@ -1,15 +1,15 @@
-import type { GatewayRoute } from "../../../interfaces/GatewayRoute.ts";
-import type { GatewayRouteUpdatePlan } from "../interfaces/GatewayRouteUpdatePlan.ts";
-import type { GatewayRoutesUpdateDocument } from "../interfaces/GatewayRoutesUpdateDocument.ts";
+import type { IGatewayRoute } from "../../../interfaces/IGatewayRoute.ts";
+import type { IGatewayRouteUpdatePlan } from "../interfaces/IGatewayRouteUpdatePlan.ts";
+import type { IGatewayRoutesUpdateDocument } from "../interfaces/IGatewayRoutesUpdateDocument.ts";
 
 /**
  * The columns an update document changes, and the names of the changed
  * attributes; values equal to the stored ones change nothing.
  */
 export function gatewayRouteChangesOf(
-  current: GatewayRoute,
-  data: GatewayRoutesUpdateDocument["data"],
-): GatewayRouteUpdatePlan {
+  current: IGatewayRoute,
+  data: IGatewayRoutesUpdateDocument["data"],
+): IGatewayRouteUpdatePlan {
   const attributes = data.attributes ?? {};
   const changed: string[] = [];
   const changes: Record<string, unknown> = {};

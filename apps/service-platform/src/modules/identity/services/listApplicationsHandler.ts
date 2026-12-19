@@ -8,8 +8,8 @@ import {
 } from "@fundusstack/server";
 import { toApplicationResource } from "./toApplicationResource.ts";
 import { listApplications } from "./listApplications.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { ListApplicationsRequest } from "../interfaces/ListApplicationsRequest.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IListApplicationsRequest } from "../interfaces/IListApplicationsRequest.ts";
 
 /**
  * `GET /organization/applications`: a page of the organization's applications.
@@ -19,8 +19,8 @@ import type { ListApplicationsRequest } from "../interfaces/ListApplicationsRequ
  * @returns The answer, or why the page cannot be listed.
  */
 export async function listApplicationsHandler(
-  context: RequestContext,
-  input: ListApplicationsRequest,
+  context: IRequestContext,
+  input: IListApplicationsRequest,
 ): Promise<IResult<IOperationResult, IRequestError>> {
   const listed = await listApplications(context, input.query);
   if (!listed.isOk) return listed;

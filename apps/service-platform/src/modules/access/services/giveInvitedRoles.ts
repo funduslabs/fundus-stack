@@ -1,7 +1,7 @@
 import { type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { InvitedRolesInput } from "../../../interfaces/InvitedRolesInput.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IGiveInvitedRolesArgs } from "../../../interfaces/IGiveInvitedRolesArgs.ts";
 import { findRoleRows } from "../../../repositories/findRoleRows.ts";
 import { ownerRoleIdOf } from "../../../services/ownerRoleIdOf.ts";
 import { storeAssignment } from "./storeAssignment.ts";
@@ -16,8 +16,8 @@ import { storeAssignment } from "./storeAssignment.ts";
  * @returns Nothing, or why the tenant's `owner` role could not be read; the caller rolls its transaction back on it.
  */
 export async function giveInvitedRoles(
-  context: RequestContext,
-  input: InvitedRolesInput,
+  context: IRequestContext,
+  input: IGiveInvitedRolesArgs,
 ): Promise<IResult<void, IRequestError>> {
   const roles = await findRoleRows(input.transaction, { roleIds: input.roleIds });
   if (roles.length === 0) return ok(undefined);

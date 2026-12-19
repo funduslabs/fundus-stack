@@ -3,15 +3,15 @@ import type { IRequestError } from "@fundusstack/server";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
 import { peopleOnlyPermissionIds } from "../../../services/peopleOnlyPermissionIds.ts";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { applyQueuedRelationships } from "../../../repositories/applyQueuedRelationships.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
 import { enqueueRelationshipWrite } from "../../../repositories/enqueueRelationshipWrite.ts";
 import { reserveQueuedRelationships } from "../../../repositories/reserveQueuedRelationships.ts";
 import { principalActorOf } from "../../../services/principalActorOf.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
-import type { CreateRoleInput } from "../interfaces/CreateRoleInput.ts";
-import type { Role } from "../../../interfaces/Role.ts";
+import type { ICreateRoleArgs } from "../interfaces/ICreateRoleArgs.ts";
+import type { IRole } from "../../../interfaces/IRole.ts";
 import { toNewRoleUpdates } from "./toNewRoleUpdates.ts";
 import { toRole } from "../../../services/toRole.ts";
 import { insertRole } from "../repositories/insertRole.ts";
@@ -32,9 +32,9 @@ import { useProductRegistry } from "../../../clients/useProductRegistry.ts";
  * @returns The new role, or why it was not created.
  */
 export async function createRole(
-  context: RequestContext,
-  input: CreateRoleInput,
-): Promise<IResult<Role, IRequestError>> {
+  context: IRequestContext,
+  input: ICreateRoleArgs,
+): Promise<IResult<IRole, IRequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
   const tenantId = tenant.value.id;
@@ -49,7 +49,7 @@ export async function createRole(
   if (!held.isOk) return held;
   const role = await runTenantTransaction(context, {
     tenantId,
-    work: async (transaction): Promise<IResult<Role, IRequestError>> => {
+    work: async (transaction): Promise<IResult<IRole, IRequestError>> => {
       const row = await insertRole(transaction, {
         id: createUuidV7(),
         name: attributes.name,

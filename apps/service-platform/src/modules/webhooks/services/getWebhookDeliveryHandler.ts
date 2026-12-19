@@ -7,8 +7,8 @@ import {
 } from "@fundusstack/server";
 import { toWebhookDeliveryResource } from "./toWebhookDeliveryResource.ts";
 import { readWebhookDelivery } from "./readWebhookDelivery.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { GetWebhookDeliveryRequest } from "../interfaces/GetWebhookDeliveryRequest.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IGetWebhookDeliveryRequest } from "../interfaces/IGetWebhookDeliveryRequest.ts";
 
 /**
  * `GET /webhook-deliveries/{id}`: one delivery, with its subscription when
@@ -19,8 +19,8 @@ import type { GetWebhookDeliveryRequest } from "../interfaces/GetWebhookDelivery
  * @returns The `200`, or why it was refused.
  */
 export async function getWebhookDeliveryHandler(
-  context: RequestContext,
-  input: GetWebhookDeliveryRequest,
+  context: IRequestContext,
+  input: IGetWebhookDeliveryRequest,
 ): Promise<IResult<IOperationResult, IRequestError>> {
   const read = await readWebhookDelivery(context, {
     deliveryId: input.path.id,

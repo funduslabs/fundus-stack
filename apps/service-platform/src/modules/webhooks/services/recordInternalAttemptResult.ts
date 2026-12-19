@@ -1,6 +1,6 @@
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
-import type { WorkContext } from "../../../interfaces/WorkContext.ts";
-import type { InternalAttemptResultInput } from "../interfaces/InternalAttemptResultInput.ts";
+import type { IWorkContext } from "../../../interfaces/IWorkContext.ts";
+import type { IRecordInternalAttemptResultArgs } from "../interfaces/IRecordInternalAttemptResultArgs.ts";
 import { recordDeliveryAttempt } from "../repositories/recordDeliveryAttempt.ts";
 import { retryDelayOf } from "./retryDelayOf.ts";
 import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
@@ -12,8 +12,8 @@ import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
  * the operator. A replica whose claim was taken over records and logs nothing.
  */
 export async function recordInternalAttemptResult(
-  context: WorkContext,
-  input: InternalAttemptResultInput,
+  context: IWorkContext,
+  input: IRecordInternalAttemptResultArgs,
 ): Promise<void> {
   const { delivery, claimToken, outcome } = input;
   const attempts = delivery.attempts + 1;

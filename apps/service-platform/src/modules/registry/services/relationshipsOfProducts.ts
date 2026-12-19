@@ -1,7 +1,7 @@
 import { isSpiceDbInvalidArgument, readRelationships } from "@fundusstack/authz";
 import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
-import type { RegisteredProduct } from "../../../interfaces/RegisteredProduct.ts";
+import type { IRegisteredProduct } from "../../../interfaces/IRegisteredProduct.ts";
 import { spiceDbFailure } from "../../../services/spiceDbFailure.ts";
 import { useSpiceDb } from "../../../clients/useSpiceDb.ts";
 
@@ -17,7 +17,7 @@ import { useSpiceDb } from "../../../clients/useSpiceDb.ts";
  * @returns The map, or a `500` with SpiceDB's error as the cause.
  */
 export async function relationshipsOfProducts(
-  products: readonly RegisteredProduct[],
+  products: readonly IRegisteredProduct[],
 ): Promise<IResult<Map<string, Set<string>>, IRequestError>> {
   const found = new Map<string, Set<string>>();
   const filters = products.flatMap((product) => [

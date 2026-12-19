@@ -1,7 +1,7 @@
 import { isIP } from "node:net";
 import { isForbiddenAddress } from "@fundusstack/events-server";
 import { tenantUrlHostProblemOf } from "../../../services/tenantUrlHostProblemOf.ts";
-import type { ClientKeysProblemInput } from "../interfaces/ClientKeysProblemInput.ts";
+import type { IClientKeysProblemOfArgs } from "../interfaces/IClientKeysProblemOfArgs.ts";
 
 /**
  * Why the keys of a `private_key_jwt` registration cannot be registered:
@@ -13,7 +13,7 @@ import type { ClientKeysProblemInput } from "../interfaces/ClientKeysProblemInpu
  * @param input - The registration and the rules for key URLs.
  * @returns The problem, or `undefined` when the keys can be registered.
  */
-export function clientKeysProblemOf(input: ClientKeysProblemInput): string | undefined {
+export function clientKeysProblemOf(input: IClientKeysProblemOfArgs): string | undefined {
   const { jwks, jwks_uri: uri } = input.request;
   if ((jwks === undefined) === (uri === undefined))
     return "private_key_jwt needs exactly one of jwks and jwks_uri.";

@@ -1,12 +1,12 @@
 import { createUuidV7, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
 import { principalActorOf } from "../../../services/principalActorOf.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
-import type { CreatedWebhookSubscription } from "../interfaces/CreatedWebhookSubscription.ts";
-import type { CreateWebhookSubscriptionInput } from "../interfaces/CreateWebhookSubscriptionInput.ts";
+import type { ICreatedWebhookSubscription } from "../interfaces/ICreatedWebhookSubscription.ts";
+import type { ICreateWebhookSubscriptionInput } from "../interfaces/ICreateWebhookSubscriptionInput.ts";
 import { insertWebhookSubscription } from "../repositories/insertWebhookSubscription.ts";
 import { assertSubscriptionAttributes } from "./assertSubscriptionAttributes.ts";
 import { createEncryptedSecret } from "./createEncryptedSecret.ts";
@@ -22,9 +22,9 @@ import { createEncryptedSecret } from "./createEncryptedSecret.ts";
  * @returns The subscription and its plain secret, or why it was refused.
  */
 export async function createWebhookSubscription(
-  context: RequestContext,
-  input: CreateWebhookSubscriptionInput,
-): Promise<IResult<CreatedWebhookSubscription, IRequestError>> {
+  context: IRequestContext,
+  input: ICreateWebhookSubscriptionInput,
+): Promise<IResult<ICreatedWebhookSubscription, IRequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
   const tenantId = tenant.value.id;

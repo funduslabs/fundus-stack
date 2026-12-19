@@ -2,7 +2,7 @@ import type { ISubjectReference } from "@fundusstack/authz";
 import { type IResult, err, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { permissionNotHeldError } from "../../../errors/permissionNotHeldError.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { subjectsInTenant } from "./subjectsInTenant.ts";
 
 /**
@@ -16,7 +16,7 @@ import { subjectsInTenant } from "./subjectsInTenant.ts";
  * @returns Nothing, or the refusal, or why SpiceDB failed.
  */
 export async function assertTenantObjects(
-  context: RequestContext,
+  context: IRequestContext,
   objects: readonly ISubjectReference[],
 ): Promise<IResult<void, IRequestError>> {
   const named = objects.filter((object) => object.id !== "*");

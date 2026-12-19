@@ -1,6 +1,6 @@
 import { and, eq, isNull, lte } from "drizzle-orm";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { RevokeGrantsCreatedUntilInput } from "../interfaces/RevokeGrantsCreatedUntilInput.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { IRevokeGrantsCreatedUntilArgs } from "../interfaces/IRevokeGrantsCreatedUntilArgs.ts";
 import { oauthGrant } from "../tables/oauthGrant.ts";
 
 /**
@@ -8,8 +8,8 @@ import { oauthGrant } from "../tables/oauthGrant.ts";
  * a moment; returns the ids of those it revoked.
  */
 export async function revokeGrantsCreatedUntil(
-  transaction: TenantTransaction,
-  input: RevokeGrantsCreatedUntilInput,
+  transaction: ITenantTransaction,
+  input: IRevokeGrantsCreatedUntilArgs,
 ): Promise<string[]> {
   const rows = await transaction.database
     .update(oauthGrant)

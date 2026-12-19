@@ -2,8 +2,8 @@ import { type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { createOpaqueToken } from "../../../services/createOpaqueToken.ts";
 import { hashToken } from "../../../services/hashToken.ts";
-import type { InvitedUser } from "../../../interfaces/InvitedUser.ts";
-import type { ReissueOpenInvitationInput } from "../../../interfaces/ReissueOpenInvitationInput.ts";
+import type { IInvitedUser } from "../../../interfaces/IInvitedUser.ts";
+import type { IReissueOpenInvitationArgs } from "../../../interfaces/IReissueOpenInvitationArgs.ts";
 import { findOpenInvitationByEmail } from "../repositories/findOpenInvitationByEmail.ts";
 import { updateInvitationRow } from "../repositories/updateInvitationRow.ts";
 import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
@@ -20,8 +20,8 @@ import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
  * @returns The invitation with the token of its new link, `undefined` when there is none, or the `500` of a failed update.
  */
 export async function reissueOpenInvitation(
-  input: ReissueOpenInvitationInput,
-): Promise<IResult<InvitedUser | undefined, IRequestError>> {
+  input: IReissueOpenInvitationArgs,
+): Promise<IResult<IInvitedUser | undefined, IRequestError>> {
   const invitation = await findOpenInvitationByEmail(input.transaction, { email: input.email });
   if (invitation === undefined || !invitation.roles.includes(input.roleId)) return ok(undefined);
   const token = createOpaqueToken();

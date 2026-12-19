@@ -6,15 +6,15 @@ import {
   type IRequestError,
 } from "@fundusstack/server";
 import { type IResult, ok } from "@fundusstack/core";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { ListNotificationsRequest } from "../interfaces/ListNotificationsRequest.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IListNotificationsRequest } from "../interfaces/IListNotificationsRequest.ts";
 import { toNotificationResource } from "./toNotificationResource.ts";
 import { listNotifications } from "./listNotifications.ts";
 
 /** `GET /auth/notifications`: a page of the caller's own notifications. */
 export async function listNotificationsHandler(
-  context: RequestContext,
-  input: ListNotificationsRequest,
+  context: IRequestContext,
+  input: IListNotificationsRequest,
 ): Promise<IResult<IOperationResult, IRequestError>> {
   const listed = await listNotifications(context, input.query);
   if (!listed.isOk) return listed;

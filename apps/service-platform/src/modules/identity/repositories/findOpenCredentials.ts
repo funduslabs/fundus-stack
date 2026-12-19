@@ -1,16 +1,16 @@
 import { and, eq, isNull } from "drizzle-orm";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { ServiceAccountCredential } from "../interfaces/ServiceAccountCredential.ts";
-import type { ServiceAccountOfCredentialInput } from "../interfaces/ServiceAccountOfCredentialInput.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { IServiceAccountCredential } from "../interfaces/IServiceAccountCredential.ts";
+import type { IFindOpenCredentialsArgs } from "../interfaces/IFindOpenCredentialsArgs.ts";
 import { identityServiceAccountCredential } from "../tables/identityServiceAccountCredential.ts";
 
 /**
  * Finds the credentials of a service account that are not revoked.
  */
 export function findOpenCredentials(
-  transaction: TenantTransaction,
-  input: ServiceAccountOfCredentialInput,
-): Promise<ServiceAccountCredential[]> {
+  transaction: ITenantTransaction,
+  input: IFindOpenCredentialsArgs,
+): Promise<IServiceAccountCredential[]> {
   return transaction.database
     .select()
     .from(identityServiceAccountCredential)

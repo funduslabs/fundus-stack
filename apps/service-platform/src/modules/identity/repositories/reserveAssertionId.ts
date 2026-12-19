@@ -1,4 +1,4 @@
-import type { ReserveAssertionIdInput } from "../interfaces/ReserveAssertionIdInput.ts";
+import type { IReserveAssertionIdArgs } from "../interfaces/IReserveAssertionIdArgs.ts";
 import { useValkey } from "../../../clients/useValkey.ts";
 
 /**
@@ -8,7 +8,7 @@ import { useValkey } from "../../../clients/useValkey.ts";
  * @param input - The record and how long it is kept.
  * @returns `false` when the record exists already: the assertion was used.
  */
-export async function reserveAssertionId(input: ReserveAssertionIdInput): Promise<boolean> {
+export async function reserveAssertionId(input: IReserveAssertionIdArgs): Promise<boolean> {
   const stored = await useValkey().set(
     `platform:client-assertion:${input.key}`,
     "1",

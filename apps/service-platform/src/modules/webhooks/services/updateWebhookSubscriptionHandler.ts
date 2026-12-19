@@ -2,8 +2,8 @@ import { type IResult, ok } from "@fundusstack/core";
 import { createResourceResult, type IOperationResult, type IRequestError } from "@fundusstack/server";
 import { toWebhookSubscriptionResource } from "./toWebhookSubscriptionResource.ts";
 import { updateWebhookSubscription } from "./updateWebhookSubscription.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { UpdateWebhookSubscriptionRequest } from "../interfaces/UpdateWebhookSubscriptionRequest.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IUpdateWebhookSubscriptionRequest } from "../interfaces/IUpdateWebhookSubscriptionRequest.ts";
 
 /**
  * `PATCH /webhook-subscriptions/{id}`: changes, disables or enables a
@@ -14,8 +14,8 @@ import type { UpdateWebhookSubscriptionRequest } from "../interfaces/UpdateWebho
  * @returns The `200`, or why it was refused.
  */
 export async function updateWebhookSubscriptionHandler(
-  context: RequestContext,
-  input: UpdateWebhookSubscriptionRequest,
+  context: IRequestContext,
+  input: IUpdateWebhookSubscriptionRequest,
 ): Promise<IResult<IOperationResult, IRequestError>> {
   const subscription = await updateWebhookSubscription(context, {
     subscriptionId: input.path.id,

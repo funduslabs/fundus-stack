@@ -1,10 +1,10 @@
 import type { IJsonApiResource } from "@fundusstack/server";
-import type { ReceivedEvent } from "../interfaces/ReceivedEvent.ts";
+import type { IReceivedEvent } from "../interfaces/IReceivedEvent.ts";
 
 /**
  * Turns a delivered event into its `events` resource.
  */
-export function toEventResource(event: ReceivedEvent): IJsonApiResource {
+export function toEventResource(event: IReceivedEvent): IJsonApiResource {
   return {
     type: "events",
     id: event.id,

@@ -3,11 +3,11 @@ import type { IListPage, IRequestError } from "@fundusstack/server";
 import { notFoundError } from "../../../errors/notFoundError.ts";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import { readSubjectAssignmentPage } from "../../../services/readSubjectAssignmentPage.ts";
-import type { Assignment } from "../../../interfaces/Assignment.ts";
-import type { HolderAssignmentsInput } from "../interfaces/HolderAssignmentsInput.ts";
+import type { IAssignment } from "../../../interfaces/IAssignment.ts";
+import type { IReadHolderAssignmentsArgs } from "../interfaces/IReadHolderAssignmentsArgs.ts";
 import { holderDescription } from "./holderDescription.ts";
 import { holderFound } from "./holderFound.ts";
 
@@ -21,9 +21,9 @@ import { holderFound } from "./holderFound.ts";
  * @returns The page, or why it cannot be read.
  */
 export async function readHolderAssignments(
-  context: RequestContext,
-  input: HolderAssignmentsInput,
-): Promise<IResult<IListPage<Assignment>, IRequestError>> {
+  context: IRequestContext,
+  input: IReadHolderAssignmentsArgs,
+): Promise<IResult<IListPage<IAssignment>, IRequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
   const { holder } = input;

@@ -1,10 +1,10 @@
 import type { IResult } from "@fundusstack/core";
 import { type IListPage, readListPage, type IRequestError } from "@fundusstack/server";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
-import type { GatewayRoute } from "../../../interfaces/GatewayRoute.ts";
-import type { ListGatewayRoutesQuery } from "../interfaces/ListGatewayRoutesQuery.ts";
+import type { IGatewayRoute } from "../../../interfaces/IGatewayRoute.ts";
+import type { IListGatewayRoutesQuery } from "../interfaces/IListGatewayRoutesQuery.ts";
 import { gatewayRouteSortValueOf } from "./gatewayRouteSortValueOf.ts";
 import { listGatewayRouteRows } from "../repositories/listGatewayRouteRows.ts";
 import { routingServiceOf } from "./routingServiceOf.ts";
@@ -20,9 +20,9 @@ import { routingServiceOf } from "./routingServiceOf.ts";
  * @returns The page, or why the list was refused.
  */
 export async function listGatewayRoutes(
-  context: RequestContext,
-  query: ListGatewayRoutesQuery,
-): Promise<IResult<IListPage<GatewayRoute>, IRequestError>> {
+  context: IRequestContext,
+  query: IListGatewayRoutesQuery,
+): Promise<IResult<IListPage<IGatewayRoute>, IRequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
   const service = routingServiceOf(context);

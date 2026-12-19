@@ -1,7 +1,7 @@
 import { type IResult, ok } from "@fundusstack/core";
 import { createResourceResult, type IOperationResult, type IRequestError } from "@fundusstack/server";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { UpdateGatewayRouteRequest } from "../interfaces/UpdateGatewayRouteRequest.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IUpdateGatewayRouteRequest } from "../interfaces/IUpdateGatewayRouteRequest.ts";
 import { toGatewayRouteResource } from "./toGatewayRouteResource.ts";
 import { updateGatewayRoute } from "./updateGatewayRoute.ts";
 
@@ -10,8 +10,8 @@ import { updateGatewayRoute } from "./updateGatewayRoute.ts";
  * authority of a gateway route, or switches it on or off.
  */
 export async function updateGatewayRouteHandler(
-  context: RequestContext,
-  input: UpdateGatewayRouteRequest,
+  context: IRequestContext,
+  input: IUpdateGatewayRouteRequest,
 ): Promise<IResult<IOperationResult, IRequestError>> {
   const gatewayRoute = await updateGatewayRoute(context, {
     gatewayRouteId: input.path.id,

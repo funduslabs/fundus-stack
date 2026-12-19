@@ -2,14 +2,14 @@ import { err, type IResult, ok } from "@fundusstack/core";
 import { checkDocumentId, checkIfMatch, computeEtag, type IRequestError } from "@fundusstack/server";
 import { notFoundError } from "../../../errors/notFoundError.ts";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
 import { applyQueuedRelationships } from "../../../repositories/applyQueuedRelationships.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
 import { reserveQueuedRelationships } from "../../../repositories/reserveQueuedRelationships.ts";
 import { principalActorOf } from "../../../services/principalActorOf.ts";
-import type { CustomerService } from "../../../interfaces/CustomerService.ts";
-import type { UpdateCustomerServiceInput } from "../interfaces/UpdateCustomerServiceInput.ts";
+import type { ICustomerService } from "../../../interfaces/ICustomerService.ts";
+import type { IUpdateCustomerServiceArgs } from "../interfaces/IUpdateCustomerServiceArgs.ts";
 import { toCustomerServiceResource } from "./toCustomerServiceResource.ts";
 import { lockCustomerService } from "../repositories/lockCustomerService.ts";
 import { lockCustomerServiceAccounts } from "../repositories/lockCustomerServiceAccounts.ts";
@@ -36,9 +36,9 @@ import { permittedTenantIdOf } from "./permittedTenantIdOf.ts";
  * @returns The service as stored, or why the change was refused.
  */
 export async function updateCustomerService(
-  context: RequestContext,
-  input: UpdateCustomerServiceInput,
-): Promise<IResult<CustomerService, IRequestError>> {
+  context: IRequestContext,
+  input: IUpdateCustomerServiceArgs,
+): Promise<IResult<ICustomerService, IRequestError>> {
   const { data } = input.document;
   const serviceAccountId = data.relationships?.serviceAccount?.data?.id;
   const document = checkDocumentId({ documentId: data.id, resourceId: input.customerServiceId });
@@ -62,10 +62,10 @@ export async function updateCustomerService(
 
 /** The change in the transaction of the tenant. */
 async function changeCustomerService(
-  context: RequestContext,
-  transaction: TenantTransaction,
-  input: UpdateCustomerServiceInput,
-): Promise<IResult<CustomerService, IRequestError>> {
+  context: IRequestContext,
+  transaction: ITenantTransaction,
+  input: IUpdateCustomerServiceArgs,
+): Promise<IResult<ICustomerService, IRequestError>> {
   const { data } = input.document;
   const serviceAccountId = data.relationships?.serviceAccount?.data?.id;
   if (serviceAccountId !== undefined) await lockCustomerServiceAccounts(transaction);

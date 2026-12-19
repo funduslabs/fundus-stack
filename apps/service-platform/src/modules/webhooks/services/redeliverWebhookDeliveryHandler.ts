@@ -2,8 +2,8 @@ import { type IResult, ok } from "@fundusstack/core";
 import { createResourceResult, type IOperationResult, type IRequestError } from "@fundusstack/server";
 import { toWebhookDeliveryResource } from "./toWebhookDeliveryResource.ts";
 import { redeliverWebhookDelivery } from "./redeliverWebhookDelivery.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { RedeliverWebhookDeliveryRequest } from "../interfaces/RedeliverWebhookDeliveryRequest.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IRedeliverWebhookDeliveryRequest } from "../interfaces/IRedeliverWebhookDeliveryRequest.ts";
 
 /**
  * `POST /webhook-deliveries/{id}/redeliver`: delivers the event again as a
@@ -14,8 +14,8 @@ import type { RedeliverWebhookDeliveryRequest } from "../interfaces/RedeliverWeb
  * @returns The `201`, or why it was refused.
  */
 export async function redeliverWebhookDeliveryHandler(
-  context: RequestContext,
-  input: RedeliverWebhookDeliveryRequest,
+  context: IRequestContext,
+  input: IRedeliverWebhookDeliveryRequest,
 ): Promise<IResult<IOperationResult, IRequestError>> {
   const delivery = await redeliverWebhookDelivery(context, { deliveryId: input.path.id });
   if (!delivery.isOk) return delivery;

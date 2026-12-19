@@ -1,13 +1,13 @@
-import type { ServiceAccountFilters } from "../interfaces/ServiceAccountFilters.ts";
+import type { IServiceAccountFilters } from "../interfaces/IServiceAccountFilters.ts";
 
 /**
  * The filters of a service account list from the parsed `filter[…]`
  * parameters and the ids the principal may see.
  */
 export function serviceAccountFiltersOf(
-  filters: Readonly<Record<string, string[]>>,
+  filters: Readonly<Record<string, readonly string[]>>,
   visibleIds: readonly string[],
-): ServiceAccountFilters {
+): IServiceAccountFilters {
   return {
     visibleIds,
     statuses: filters["status"] ?? [],

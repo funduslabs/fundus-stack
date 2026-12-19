@@ -7,8 +7,8 @@ import {
 } from "@fundusstack/server";
 import { toAuthorizationResource } from "./toAuthorizationResource.ts";
 import { readAuthorization } from "./readAuthorization.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { GetAuthorizationRequest } from "../interfaces/GetAuthorizationRequest.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IGetAuthorizationRequest } from "../interfaces/IGetAuthorizationRequest.ts";
 
 /**
  * `GET /auth/authorizations/{id}`: the pending authorization the consent
@@ -19,8 +19,8 @@ import type { GetAuthorizationRequest } from "../interfaces/GetAuthorizationRequ
  * @returns The answer, or why it failed.
  */
 export async function getAuthorizationHandler(
-  context: RequestContext,
-  input: GetAuthorizationRequest,
+  context: IRequestContext,
+  input: IGetAuthorizationRequest,
 ): Promise<IResult<IOperationResult, IRequestError>> {
   const view = await readAuthorization(context, { authorizationId: input.path.id });
   if (!view.isOk) return view;

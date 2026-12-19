@@ -9,8 +9,8 @@ import {
 import { toMfaFactorResource } from "./toMfaFactorResource.ts";
 import { listUserMfaFactors } from "./listUserMfaFactors.ts";
 import { ownUserIdOf } from "./ownUserIdOf.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { ListMfaFactorsRequest } from "../interfaces/ListMfaFactorsRequest.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IListMfaFactorsRequest } from "../interfaces/IListMfaFactorsRequest.ts";
 
 /**
  * `GET /auth/mfa-factors`: a page of the caller's own authenticator apps.
@@ -20,8 +20,8 @@ import type { ListMfaFactorsRequest } from "../interfaces/ListMfaFactorsRequest.
  * @returns The answer, or why the page cannot be read.
  */
 export async function listMfaFactorsHandler(
-  context: RequestContext,
-  input: ListMfaFactorsRequest,
+  context: IRequestContext,
+  input: IListMfaFactorsRequest,
 ): Promise<IResult<IOperationResult, IRequestError>> {
   const userId = ownUserIdOf(context);
   if (!userId.isOk) return userId;

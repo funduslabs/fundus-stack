@@ -2,8 +2,8 @@ import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { hasTenantPermission } from "../../../services/hasTenantPermission.ts";
 import { permissionNotHeldError } from "../../../errors/permissionNotHeldError.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { InvitationRolesInput } from "../../../interfaces/InvitationRolesInput.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { ICheckInvitationRolesArgs } from "../../../interfaces/ICheckInvitationRolesArgs.ts";
 import { assertConferredHeld } from "./assertConferredHeld.ts";
 import { resolveAssignmentTargets } from "./resolveAssignmentTargets.ts";
 
@@ -18,8 +18,8 @@ import { resolveAssignmentTargets } from "./resolveAssignmentTargets.ts";
  * @returns The role ids, or the refusal.
  */
 export async function checkInvitationRoles(
-  context: RequestContext,
-  input: InvitationRolesInput,
+  context: IRequestContext,
+  input: ICheckInvitationRolesArgs,
 ): Promise<IResult<string[], IRequestError>> {
   if (input.entries.length === 0) return ok([]);
   const managesAccess = await hasTenantPermission(context, { permission: "platform.manage_access" });

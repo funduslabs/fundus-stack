@@ -11,8 +11,8 @@ import { toIncludedPermissions } from "../../../services/toIncludedPermissions.t
 import { toRoleResource } from "../../../services/toRoleResource.ts";
 import { readRole } from "./readRole.ts";
 import { roleIncludes } from "./roleIncludes.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { GetRoleRequest } from "../interfaces/GetRoleRequest.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IGetRoleRequest } from "../interfaces/IGetRoleRequest.ts";
 
 /**
  * `GET /organization/roles/{id}`: one role, with its permissions when
@@ -23,8 +23,8 @@ import type { GetRoleRequest } from "../interfaces/GetRoleRequest.ts";
  * @returns The response, or why the role cannot be read.
  */
 export async function getRoleHandler(
-  context: RequestContext,
-  input: GetRoleRequest,
+  context: IRequestContext,
+  input: IGetRoleRequest,
 ): Promise<IResult<IOperationResult, IRequestError>> {
   const include = parseInclude({ value: input.query.include, allowed: roleIncludes });
   if (!include.isOk) return include;

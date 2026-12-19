@@ -1,6 +1,6 @@
 import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
-import type { RequestContext } from "../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../interfaces/IRequestContext.ts";
 import { hasOperatorPermission } from "./hasOperatorPermission.ts";
 import { permissionMissingError } from "../errors/permissionMissingError.ts";
 
@@ -10,7 +10,7 @@ import { permissionMissingError } from "../errors/permissionMissingError.ts";
  * `x-fundus-permission` is `operator` (policy 09 § 9.8 (6)).
  */
 export async function assertOperatorPermission(
-  context: RequestContext,
+  context: IRequestContext,
 ): Promise<IResult<void, IRequestError>> {
   const held = await hasOperatorPermission(context);
   if (!held.isOk) return held;

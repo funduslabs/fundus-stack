@@ -2,7 +2,7 @@ import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { eventTypePattern } from "../../../constants/eventTypePattern.ts";
 import { tenantUrlHostProblemOf } from "../../../services/tenantUrlHostProblemOf.ts";
-import type { WebhookTargetInput } from "../interfaces/WebhookTargetInput.ts";
+import type { IWebhookTarget } from "../interfaces/IWebhookTarget.ts";
 import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 
 /**
@@ -15,7 +15,7 @@ import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
  * @param input - The URL and the event types, as far as they are given.
  * @returns Nothing, or the `422`.
  */
-export function assertWebhookTarget(input: WebhookTargetInput): IResult<void, IRequestError> {
+export function assertWebhookTarget(input: IWebhookTarget): IResult<void, IRequestError> {
   if (input.url !== undefined) {
     const url = checkUrl(input.url);
     if (!url.isOk) return url;

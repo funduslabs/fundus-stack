@@ -1,12 +1,12 @@
 import type { IRelationshipUpdate } from "@fundusstack/authz";
-import type { User } from "../../../interfaces/User.ts";
+import type { IUser } from "../../../interfaces/IUser.ts";
 
 /**
  * The change of a user's tenant membership for its status: an active user
  * is a member (every permission needs it), a deactivated one is not.
  * Ownership stays, so a reactivated owner is an owner again.
  */
-export function toMembershipUpdate(user: User): IRelationshipUpdate {
+export function toMembershipUpdate(user: IUser): IRelationshipUpdate {
   return {
     operation: user.status === "active" ? "touch" : "delete",
     relationship: {

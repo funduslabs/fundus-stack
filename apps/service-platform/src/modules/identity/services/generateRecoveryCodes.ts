@@ -1,9 +1,9 @@
 import { createRecoveryCode } from "../../../services/createRecoveryCode.ts";
 import { hashToken } from "../../../services/hashToken.ts";
 import { normalizeRecoveryCode } from "../../../services/normalizeRecoveryCode.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
-import type { GenerateRecoveryCodesInput } from "../interfaces/GenerateRecoveryCodesInput.ts";
+import type { IGenerateRecoveryCodesArgs } from "../interfaces/IGenerateRecoveryCodesArgs.ts";
 import { deleteRecoveryCodes } from "../repositories/deleteRecoveryCodes.ts";
 import { insertRecoveryCodes } from "../repositories/insertRecoveryCodes.ts";
 import { eventTypeOf } from "./eventTypeOf.ts";
@@ -15,8 +15,8 @@ import { recoveryCodeCount } from "./recoveryCodeCount.ts";
  * which are shown once.
  */
 export async function generateRecoveryCodes(
-  _context: RequestContext,
-  input: GenerateRecoveryCodesInput,
+  _context: IRequestContext,
+  input: IGenerateRecoveryCodesArgs,
 ): Promise<string[]> {
   const { transaction, realm, factor } = input;
   const recoveryCodes = Array.from({ length: recoveryCodeCount }, () => createRecoveryCode());

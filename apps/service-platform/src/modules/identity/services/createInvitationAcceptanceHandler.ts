@@ -2,8 +2,8 @@ import { type IResult, ok } from "@fundusstack/core";
 import type { IOperationResult, IRequestError } from "@fundusstack/server";
 import { toSignInResult } from "./toSignInResult.ts";
 import { acceptInvitation } from "./acceptInvitation.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { CreateInvitationAcceptanceRequest } from "../interfaces/CreateInvitationAcceptanceRequest.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { ICreateInvitationAcceptanceRequest } from "../interfaces/ICreateInvitationAcceptanceRequest.ts";
 
 /**
  * `POST /auth/invitation-acceptances`: accepts an invitation and signs the new user in.
@@ -13,8 +13,8 @@ import type { CreateInvitationAcceptanceRequest } from "../interfaces/CreateInvi
  * @returns The answer, or why the step was refused.
  */
 export async function createInvitationAcceptanceHandler(
-  context: RequestContext,
-  input: CreateInvitationAcceptanceRequest,
+  context: IRequestContext,
+  input: ICreateInvitationAcceptanceRequest,
 ): Promise<IResult<IOperationResult, IRequestError>> {
   const outcome = await acceptInvitation(context, {
     token: input.body.data.attributes.token,

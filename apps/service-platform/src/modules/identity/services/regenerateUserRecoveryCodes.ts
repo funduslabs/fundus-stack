@@ -1,10 +1,10 @@
 import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { notFoundError } from "../../../errors/notFoundError.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { internalError } from "../../../services/internalError.ts";
-import type { RegeneratedRecoveryCodes } from "../interfaces/RegeneratedRecoveryCodes.ts";
-import type { UserFactorInput } from "../interfaces/UserFactorInput.ts";
+import type { IRegeneratedRecoveryCodes } from "../interfaces/IRegeneratedRecoveryCodes.ts";
+import type { IUserFactor } from "../interfaces/IUserFactor.ts";
 import { lockMfaFactor } from "../repositories/lockMfaFactor.ts";
 import { readRecoveryCodeSet } from "../repositories/readRecoveryCodeSet.ts";
 import { assertRecentAuthentication } from "./assertRecentAuthentication.ts";
@@ -23,9 +23,9 @@ import { runRealmTransaction } from "../../../services/runRealmTransaction.ts";
  * @returns The new codes, or why they were not generated.
  */
 export async function regenerateUserRecoveryCodes(
-  context: RequestContext,
-  input: UserFactorInput,
-): Promise<IResult<RegeneratedRecoveryCodes, IRequestError>> {
+  context: IRequestContext,
+  input: IUserFactor,
+): Promise<IResult<IRegeneratedRecoveryCodes, IRequestError>> {
   const realm = userRealmOf(context);
   if (!realm.isOk) return realm;
   return runRealmTransaction(context, {

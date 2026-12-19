@@ -2,8 +2,8 @@ import { readRelationships, writeRelationships } from "@fundusstack/authz";
 import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { permissionNotHeldError } from "../../../errors/permissionNotHeldError.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { TenantRelationshipWriteInput } from "../interfaces/TenantRelationshipWriteInput.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IWriteTenantRelationshipsArgs } from "../interfaces/IWriteTenantRelationshipsArgs.ts";
 import { toCustomerTenantLinks } from "./toCustomerTenantLinks.ts";
 import { toObjectReference } from "./toObjectReference.ts";
 import { assertTenantObjects } from "./assertTenantObjects.ts";
@@ -24,8 +24,8 @@ import { useSpiceDb } from "../../../clients/useSpiceDb.ts";
  * @returns The ZedToken of the write, or why nothing was written.
  */
 export async function writeTenantRelationships(
-  context: RequestContext,
-  input: TenantRelationshipWriteInput,
+  context: IRequestContext,
+  input: IWriteTenantRelationshipsArgs,
 ): Promise<IResult<string, IRequestError>> {
   const { updates, joining, tenantId } = input;
   for (const key of joining) {

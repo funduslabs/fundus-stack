@@ -1,10 +1,10 @@
-import type { ClientKeysCache } from "../interfaces/ClientKeysCache.ts";
+import type { IClientKeysCache } from "../interfaces/IClientKeysCache.ts";
 
 /**
  * An empty cache of client keys, filled at the first assertion.
  *
  * @returns The cache.
  */
-export function createClientKeysCache(): ClientKeysCache {
+export function createClientKeysCache(): IClientKeysCache {
   return new Map();
 }

@@ -1,9 +1,9 @@
 import { checkBulkPermissions } from "@fundusstack/authz";
 import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
-import type { SubjectsInput } from "../interfaces/SubjectsInput.ts";
+import type { ISubjectsInTenantArgs } from "../interfaces/ISubjectsInTenantArgs.ts";
 import { spiceDbQuestionError } from "./spiceDbQuestionError.ts";
 import { useSpiceDb } from "../../../clients/useSpiceDb.ts";
 
@@ -21,8 +21,8 @@ const BATCH_SIZE = 100;
  * @returns Whether each subject belongs to the tenant, in order, or why SpiceDB failed (`spiceDbQuestionError`).
  */
 export async function subjectsInTenant(
-  context: RequestContext,
-  input: SubjectsInput,
+  context: IRequestContext,
+  input: ISubjectsInTenantArgs,
 ): Promise<IResult<boolean[], IRequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;

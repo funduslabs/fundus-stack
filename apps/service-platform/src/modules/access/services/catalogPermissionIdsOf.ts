@@ -1,8 +1,8 @@
 import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { tenantCatalogPermissions } from "../../../services/tenantCatalogPermissions.ts";
-import type { CatalogueEntriesInput } from "../interfaces/CatalogueEntriesInput.ts";
+import type { ICatalogPermissionIdsOfArgs } from "../interfaces/ICatalogPermissionIdsOfArgs.ts";
 import { validationError } from "./validationError.ts";
 
 /**
@@ -15,8 +15,8 @@ import { validationError } from "./validationError.ts";
  * @returns The sorted ids, or the `422` of the first unknown entry.
  */
 export async function catalogPermissionIdsOf(
-  context: RequestContext,
-  input: CatalogueEntriesInput,
+  context: IRequestContext,
+  input: ICatalogPermissionIdsOfArgs,
 ): Promise<IResult<string[], IRequestError>> {
   const catalogue = await tenantCatalogPermissions(context, input);
   if (!catalogue.isOk) return catalogue;

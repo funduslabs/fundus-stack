@@ -1,5 +1,5 @@
-import type { AuthorizedApplication } from "../interfaces/AuthorizedApplication.ts";
-import type { ConsentRow } from "../interfaces/ConsentRow.ts";
+import type { IAuthorizedApplication } from "../interfaces/IAuthorizedApplication.ts";
+import type { IConsentRow } from "../interfaces/IConsentRow.ts";
 
 /**
  * Groups a user's consents by application: one authorisation per
@@ -8,9 +8,9 @@ import type { ConsentRow } from "../interfaces/ConsentRow.ts";
  */
 export function toAuthorizedApplications(
   userId: string,
-  rows: readonly ConsentRow[],
-): AuthorizedApplication[] {
-  const byApplication = new Map<string, ConsentRow[]>();
+  rows: readonly IConsentRow[],
+): IAuthorizedApplication[] {
+  const byApplication = new Map<string, IConsentRow[]>();
   for (const row of rows) {
     byApplication.set(row.application.id, [...(byApplication.get(row.application.id) ?? []), row]);
   }
@@ -22,7 +22,7 @@ export function toAuthorizedApplications(
     const signIn = consents.find((consent) => consent.product === null);
     return {
       userId,
-      application: (group[0] as ConsentRow).application,
+      application: (group[0] as IConsentRow).application,
       ...(signIn === undefined ? {} : { signIn }),
       access: consents.filter((consent) => consent.product !== null),
       authorizedAt: new Date(Math.min(...consents.map((consent) => consent.authorizedAt.getTime()))),

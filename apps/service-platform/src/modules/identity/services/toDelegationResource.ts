@@ -1,10 +1,10 @@
 import type { IJsonApiResource } from "@fundusstack/server";
-import type { Delegation } from "../interfaces/Delegation.ts";
+import type { IDelegation } from "../interfaces/IDelegation.ts";
 
 /**
  * Turns a delegation into its `delegations` resource.
  */
-export function toDelegationResource(delegation: Delegation): IJsonApiResource {
+export function toDelegationResource(delegation: IDelegation): IJsonApiResource {
   return {
     type: "delegations",
     id: delegation.id,

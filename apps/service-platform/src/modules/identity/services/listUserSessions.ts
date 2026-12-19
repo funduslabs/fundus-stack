@@ -2,10 +2,10 @@ import type { IResult } from "@fundusstack/core";
 import { readListPage, type IListPage, type IRequestError } from "@fundusstack/server";
 import { readPermittedUser } from "../../../services/readPermittedUser.ts";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
-import type { ListUserSessionsInput } from "../interfaces/ListUserSessionsInput.ts";
-import type { Session } from "../interfaces/Session.ts";
+import type { IListUserSessionsArgs } from "../interfaces/IListUserSessionsArgs.ts";
+import type { ISession } from "../interfaces/ISession.ts";
 import { sessionSortValueOf } from "./sessionSortValueOf.ts";
 import { listActiveSessionRows } from "../repositories/listActiveSessionRows.ts";
 
@@ -19,9 +19,9 @@ import { listActiveSessionRows } from "../repositories/listActiveSessionRows.ts"
  * @returns The page, or why it cannot be listed.
  */
 export async function listUserSessions(
-  context: RequestContext,
-  input: ListUserSessionsInput,
-): Promise<IResult<IListPage<Session>, IRequestError>> {
+  context: IRequestContext,
+  input: IListUserSessionsArgs,
+): Promise<IResult<IListPage<ISession>, IRequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
   const user = await readPermittedUser(context, { userId: input.userId, permission: "view_credentials" });

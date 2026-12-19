@@ -1,12 +1,12 @@
 import { createHmac } from "node:crypto";
 import { decodeBase32 } from "./decodeBase32.ts";
-import type { TotpInput } from "../interfaces/TotpInput.ts";
+import type { IComputeTotpArgs } from "../interfaces/IComputeTotpArgs.ts";
 
 /**
  * Computes the 6-digit TOTP code (RFC 6238, HMAC-SHA-1) of a base32
  * secret for one time step counter.
  */
-export function computeTotp(input: TotpInput): string {
+export function computeTotp(input: IComputeTotpArgs): string {
   const counter = Buffer.alloc(8);
   counter.writeBigUInt64BE(BigInt(input.counter));
   const digest = createHmac("sha1", decodeBase32(input.secret)).update(counter).digest();

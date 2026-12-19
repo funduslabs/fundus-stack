@@ -1,10 +1,10 @@
 import { attempt, err, type IResult } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { principalActorOf } from "../../../services/principalActorOf.ts";
 import { readTenant } from "../services/readTenant.ts";
-import type { Tenant } from "../../../interfaces/Tenant.ts";
-import type { ResendOwnerInvitationInput } from "../interfaces/ResendOwnerInvitationInput.ts";
+import type { ITenant } from "../../../interfaces/ITenant.ts";
+import type { IResendOwnerInvitationTenantArgs } from "../interfaces/IResendOwnerInvitationTenantArgs.ts";
 import { reissueOwnerInvitationOfTenant } from "./reissueOwnerInvitationOfTenant.ts";
 
 /**
@@ -21,9 +21,9 @@ import { reissueOwnerInvitationOfTenant } from "./reissueOwnerInvitationOfTenant
  * @returns The tenant, or why the invitation could not be sent again.
  */
 export async function resendOwnerInvitationTenant(
-  context: RequestContext,
-  input: ResendOwnerInvitationInput,
-): Promise<IResult<Tenant, IRequestError>> {
+  context: IRequestContext,
+  input: IResendOwnerInvitationTenantArgs,
+): Promise<IResult<ITenant, IRequestError>> {
   const tenant = await readTenant(context, input);
   if (!tenant.isOk) return tenant;
   const { id, name, host } = tenant.value;

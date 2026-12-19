@@ -2,8 +2,8 @@ import { type IResult, ok } from "@fundusstack/core";
 import type { IOperationResult, IRequestError } from "@fundusstack/server";
 import { toSignInResult } from "./toSignInResult.ts";
 import { startSignIn } from "./startSignIn.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { CreateSignInRequest } from "../interfaces/CreateSignInRequest.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { ICreateSignInRequest } from "../interfaces/ICreateSignInRequest.ts";
 
 /**
  * `POST /auth/sign-ins`: starts a sign-in and sets the interaction cookie.
@@ -13,8 +13,8 @@ import type { CreateSignInRequest } from "../interfaces/CreateSignInRequest.ts";
  * @returns The answer, or why the step was refused.
  */
 export async function createSignInHandler(
-  context: RequestContext,
-  input: CreateSignInRequest,
+  context: IRequestContext,
+  input: ICreateSignInRequest,
 ): Promise<IResult<IOperationResult, IRequestError>> {
   const { email, principalType } = input.body.data.attributes;
   const outcome = await startSignIn(context, { email, principalType: principalType ?? "user" });

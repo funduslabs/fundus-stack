@@ -1,11 +1,11 @@
 import { type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { withTenantTransaction } from "../repositories/withTenantTransaction.ts";
-import type { RequestContext } from "../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../interfaces/IRequestContext.ts";
 import { findRegisteredProduct } from "./findRegisteredProduct.ts";
 import { requestTenantOf } from "./requestTenantOf.ts";
-import type { GatewayRoute } from "../interfaces/GatewayRoute.ts";
-import type { GatewayRouteAudience } from "../interfaces/GatewayRouteAudience.ts";
+import type { IGatewayRoute } from "../interfaces/IGatewayRoute.ts";
+import type { IGatewayRouteAudience } from "../interfaces/IGatewayRouteAudience.ts";
 import { findGatewayRouteOfTarget } from "../repositories/findGatewayRouteOfTarget.ts";
 import { isProductEnabled } from "./isProductEnabled.ts";
 
@@ -18,9 +18,9 @@ import { isProductEnabled } from "./isProductEnabled.ts";
  * does not exist either. It checks no permission.
  */
 export async function lookupGatewayRoute(
-  context: RequestContext,
-  input: GatewayRouteAudience,
-): Promise<IResult<GatewayRoute | undefined, IRequestError>> {
+  context: IRequestContext,
+  input: IGatewayRouteAudience,
+): Promise<IResult<IGatewayRoute | undefined, IRequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
   const tenantId = tenant.value.id;

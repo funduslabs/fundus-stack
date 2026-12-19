@@ -1,16 +1,16 @@
 import { createUuidV7, type IResult, ok } from "@fundusstack/core";
 import { createResourceDocument, type IOperationResult, type IRequestError } from "@fundusstack/server";
 import { evaluatePermissions } from "./evaluatePermissions.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { CreateEvaluationRequest } from "../interfaces/CreateEvaluationRequest.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { ICreateEvaluationRequest } from "../interfaces/ICreateEvaluationRequest.ts";
 
 /**
  * `POST /authz/evaluations`: answers a batch of permission checks. The
  * evaluation is one resource, which is not stored.
  */
 export async function createEvaluationHandler(
-  context: RequestContext,
-  input: CreateEvaluationRequest,
+  context: IRequestContext,
+  input: ICreateEvaluationRequest,
 ): Promise<IResult<IOperationResult, IRequestError>> {
   const consistency = input.headers["fundus-consistency"];
   const allowed = await evaluatePermissions(context, {

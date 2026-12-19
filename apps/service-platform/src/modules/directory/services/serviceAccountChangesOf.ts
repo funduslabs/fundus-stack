@@ -1,9 +1,9 @@
-import type { ServiceAccount } from "../../../interfaces/ServiceAccount.ts";
-import type { ServiceAccountChanges } from "../interfaces/ServiceAccountChanges.ts";
-import type { UpdateServiceAccountInput } from "../interfaces/UpdateServiceAccountInput.ts";
+import type { IServiceAccount } from "../../../interfaces/IServiceAccount.ts";
+import type { IServiceAccountChanges } from "../interfaces/IServiceAccountChanges.ts";
+import type { IUpdateServiceAccountArgs } from "../interfaces/IUpdateServiceAccountArgs.ts";
 
 /** The attributes of `PATCH /organization/service-accounts/{id}`. */
-type ServiceAccountAttributes = UpdateServiceAccountInput["document"]["data"]["attributes"];
+type IServiceAccountAttributes = IUpdateServiceAccountArgs["document"]["data"]["attributes"];
 
 /** Attributes compared as they are. */
 const CHANGEABLE = ["name", "description", "status"] as const;
@@ -13,9 +13,9 @@ const CHANGEABLE = ["name", "description", "status"] as const;
  * attributes whose value differs; `expiresAt` is compared as a time.
  */
 export function serviceAccountChangesOf(
-  serviceAccount: ServiceAccount,
-  attributes: ServiceAccountAttributes,
-): ServiceAccountChanges {
+  serviceAccount: IServiceAccount,
+  attributes: IServiceAccountAttributes,
+): IServiceAccountChanges {
   const changes: Record<string, unknown> = {};
   for (const name of CHANGEABLE) {
     const value = attributes[name];

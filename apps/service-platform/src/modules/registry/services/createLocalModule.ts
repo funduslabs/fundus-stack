@@ -1,9 +1,9 @@
 import { createUuidV7, err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { CreateLocalModuleInput } from "../interfaces/CreateLocalModuleInput.ts";
-import type { LocalModule } from "../interfaces/LocalModule.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { ICreateLocalModuleInput } from "../interfaces/ICreateLocalModuleInput.ts";
+import type { ILocalModule } from "../interfaces/ILocalModule.ts";
 import { insertLocalModule } from "../repositories/insertLocalModule.ts";
 import { assertLocalModuleUrl } from "./assertLocalModuleUrl.ts";
 import { localModuleOwnerOf } from "./localModuleOwnerOf.ts";
@@ -21,9 +21,9 @@ import { localModuleSlugTakenError } from "./localModuleSlugTakenError.ts";
  * @returns The module as stored, or why it was refused.
  */
 export async function createLocalModule(
-  context: RequestContext,
-  input: CreateLocalModuleInput,
-): Promise<IResult<LocalModule, IRequestError>> {
+  context: IRequestContext,
+  input: ICreateLocalModuleInput,
+): Promise<IResult<ILocalModule, IRequestError>> {
   const owner = await localModuleOwnerOf(context);
   if (!owner.isOk) return owner;
   const url = assertLocalModuleUrl(input.url);

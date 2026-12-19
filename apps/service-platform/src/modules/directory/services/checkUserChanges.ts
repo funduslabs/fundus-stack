@@ -1,6 +1,6 @@
 import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
-import type { CheckUserChangesInput } from "../interfaces/CheckUserChangesInput.ts";
+import type { ICheckUserChangesArgs } from "../interfaces/ICheckUserChangesArgs.ts";
 import { findUserByExternalId } from "../repositories/findUserByExternalId.ts";
 import { externalIdTakenError } from "./externalIdTakenError.ts";
 import { isLastActiveOwner } from "./isLastActiveOwner.ts";
@@ -16,7 +16,7 @@ import { managedExternallyError } from "./managedExternallyError.ts";
  * @param input - The transaction, the locked user and its changes.
  * @returns Nothing, or why the changes are refused.
  */
-export async function checkUserChanges(input: CheckUserChangesInput): Promise<IResult<void, IRequestError>> {
+export async function checkUserChanges(input: ICheckUserChangesArgs): Promise<IResult<void, IRequestError>> {
   const { transaction, user, changes } = input;
   const locked = lockedFieldOf(user, changes);
   if (locked !== undefined) return err(managedExternallyError("user", locked));

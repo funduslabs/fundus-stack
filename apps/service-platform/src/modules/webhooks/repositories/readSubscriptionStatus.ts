@@ -1,7 +1,7 @@
 import { and, eq } from "drizzle-orm";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { SubscriptionIdInput } from "../interfaces/SubscriptionIdInput.ts";
-import type { WebhookSubscription } from "../interfaces/WebhookSubscription.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { ISubscriptionId } from "../interfaces/ISubscriptionId.ts";
+import type { IWebhookSubscription } from "../interfaces/IWebhookSubscription.ts";
 import { webhooksSubscription } from "../tables/webhooksSubscription.ts";
 
 /**
@@ -10,9 +10,9 @@ import { webhooksSubscription } from "../tables/webhooksSubscription.ts";
  * progress) is waited for, so the status is the committed one.
  */
 export async function readSubscriptionStatus(
-  transaction: TenantTransaction,
-  input: SubscriptionIdInput,
-): Promise<WebhookSubscription["status"] | undefined> {
+  transaction: ITenantTransaction,
+  input: ISubscriptionId,
+): Promise<IWebhookSubscription["status"] | undefined> {
   const [row] = await transaction.database
     .select({ status: webhooksSubscription.status })
     .from(webhooksSubscription)

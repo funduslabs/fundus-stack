@@ -2,11 +2,11 @@ import { err, type IResult, ok } from "@fundusstack/core";
 import { checkIfMatch, computeEtag, type IRequestError } from "@fundusstack/server";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
 import { notFoundError } from "../../../errors/notFoundError.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { enqueueRelationshipWrite } from "../../../repositories/enqueueRelationshipWrite.ts";
 import { reserveQueuedRelationships } from "../../../repositories/reserveQueuedRelationships.ts";
-import type { ApplyUserUpdateInput } from "../interfaces/ApplyUserUpdateInput.ts";
-import type { UserUpdate } from "../interfaces/UserUpdate.ts";
+import type { IApplyUserUpdateArgs } from "../interfaces/IApplyUserUpdateArgs.ts";
+import type { IUserUpdate } from "../interfaces/IUserUpdate.ts";
 import { toMembershipUpdate } from "./toMembershipUpdate.ts";
 import { toUserResource } from "../../../services/toUserResource.ts";
 import { lockUser } from "../repositories/lockUser.ts";
@@ -27,9 +27,9 @@ import { userChangesOf } from "./userChangesOf.ts";
  * @returns The user as stored and whether its status changed, or why the change is refused.
  */
 export async function applyUserUpdate(
-  context: RequestContext,
-  input: ApplyUserUpdateInput,
-): Promise<IResult<UserUpdate, IRequestError>> {
+  context: IRequestContext,
+  input: IApplyUserUpdateArgs,
+): Promise<IResult<IUserUpdate, IRequestError>> {
   const { transaction } = input;
   const permitted = await assertTenantPermission(context, { permission: "platform.manage_users" });
   if (!permitted.isOk) return permitted;

@@ -1,11 +1,11 @@
 import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { notFoundError } from "../../../errors/notFoundError.ts";
-import type { PermissionDefinition } from "../../../interfaces/PermissionDefinition.ts";
+import type { IPermissionDefinition } from "../../../interfaces/IPermissionDefinition.ts";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { findTenantPermission } from "../../../services/findTenantPermission.ts";
-import type { PermissionIdInput } from "../interfaces/PermissionIdInput.ts";
+import type { IReadPermissionArgs } from "../interfaces/IReadPermissionArgs.ts";
 
 /**
  * Reads one permission of the organization's catalogue. Needs
@@ -17,9 +17,9 @@ import type { PermissionIdInput } from "../interfaces/PermissionIdInput.ts";
  * @returns The permission, or why it cannot be read.
  */
 export async function readPermission(
-  context: RequestContext,
-  input: PermissionIdInput,
-): Promise<IResult<PermissionDefinition, IRequestError>> {
+  context: IRequestContext,
+  input: IReadPermissionArgs,
+): Promise<IResult<IPermissionDefinition, IRequestError>> {
   const permitted = await assertTenantPermission(context, { permission: "platform.view_directory" });
   if (!permitted.isOk) return permitted;
   const permission = await findTenantPermission(context, { permissionId: input.permissionId });

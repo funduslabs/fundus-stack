@@ -1,11 +1,11 @@
 import { type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { verifyCode } from "../../../services/verifyCode.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { RealmTransactionStep } from "../interfaces/RealmTransactionStep.ts";
-import type { SignInOutcome } from "../interfaces/SignInOutcome.ts";
-import type { VerificationResult } from "../interfaces/VerificationResult.ts";
-import type { VerifyEmailCodeInput } from "../interfaces/VerifyEmailCodeInput.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IRealmTransactionStep } from "../interfaces/IRealmTransactionStep.ts";
+import type { ISignInOutcome } from "../interfaces/ISignInOutcome.ts";
+import type { IVerificationResult } from "../interfaces/IVerificationResult.ts";
+import type { IVerifyEmailCodeSignInArgs } from "../interfaces/IVerifyEmailCodeSignInArgs.ts";
 import { updateSignIn } from "../repositories/updateSignIn.ts";
 import { assertSignInStatus } from "./assertSignInStatus.ts";
 import { completeSignIn } from "./completeSignIn.ts";
@@ -30,9 +30,9 @@ const CODE_POINTER = "/data/attributes/code";
  * @returns The outcome, or why the code was refused.
  */
 export async function verifyEmailCodeSignIn(
-  context: RequestContext,
-  input: VerifyEmailCodeInput,
-): Promise<IResult<SignInOutcome, IRequestError>> {
+  context: IRequestContext,
+  input: IVerifyEmailCodeSignInArgs,
+): Promise<IResult<ISignInOutcome, IRequestError>> {
   const realm = signInRealmOfHost(context);
   if (!realm.isOk) return realm;
   const result = await runRealmTransaction(context, {
@@ -44,10 +44,10 @@ export async function verifyEmailCodeSignIn(
 
 /** Checks the code inside the transaction of the realm. */
 async function verifyInTransaction(
-  context: RequestContext,
-  realmStep: RealmTransactionStep,
-  input: VerifyEmailCodeInput,
-): Promise<IResult<VerificationResult, IRequestError>> {
+  context: IRequestContext,
+  realmStep: IRealmTransactionStep,
+  input: IVerifyEmailCodeSignInArgs,
+): Promise<IResult<IVerificationResult, IRequestError>> {
   const { transaction, realm } = realmStep;
   const signIn = await loadSignIn(transaction, input);
   if (!signIn.isOk) return signIn;

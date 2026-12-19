@@ -8,17 +8,17 @@ import {
 } from "@fundusstack/server";
 import { toProductResource } from "./toProductResource.ts";
 import { listProducts } from "./listProducts.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { hasTenantPermission } from "../../../services/hasTenantPermission.ts";
-import type { ListProductsRequest } from "../interfaces/ListProductsRequest.ts";
+import type { IListProductsRequest } from "../interfaces/IListProductsRequest.ts";
 
 /**
  * `GET /organization/products`: a page of the products the caller may see,
  * each with whether it is enabled.
  */
 export async function listProductsHandler(
-  context: RequestContext,
-  input: ListProductsRequest,
+  context: IRequestContext,
+  input: IListProductsRequest,
 ): Promise<IResult<IOperationResult, IRequestError>> {
   const listed = await listProducts(context, input.query);
   if (!listed.isOk) return listed;

@@ -4,14 +4,14 @@ import { assertTenantPermission } from "../../../services/assertTenantPermission
 import { permissionMissingError } from "../../../errors/permissionMissingError.ts";
 import { subjectOf } from "../../../services/subjectOf.ts";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { enqueueEvent } from "../../../repositories/enqueueEvent.ts";
 import { serviceOfEventType } from "../../../services/serviceOfEventType.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import { producingServiceOf } from "../../../services/producingServiceOf.ts";
-import type { EventIntake } from "../interfaces/EventIntake.ts";
-import type { PublishEventInput } from "../interfaces/PublishEventInput.ts";
-import type { ReceivedEventPayload } from "../interfaces/ReceivedEventPayload.ts";
+import type { IEventIntake } from "../interfaces/IEventIntake.ts";
+import type { IPublishEventArgs } from "../interfaces/IPublishEventArgs.ts";
+import type { IReceivedEventPayload } from "../interfaces/IReceivedEventPayload.ts";
 import { contentHashOf } from "./contentHashOf.ts";
 import { toEventEnvelope } from "./toEventEnvelope.ts";
 import { findReceivedEvent } from "../repositories/findReceivedEvent.ts";
@@ -31,9 +31,9 @@ import { insertReceivedEvent } from "../repositories/insertReceivedEvent.ts";
  * processed; with other content it is `409` `conflict`.
  */
 export async function publishEvent(
-  context: RequestContext,
-  input: PublishEventInput,
-): Promise<IResult<Exclude<EventIntake, { kind: "conflict" }>, IRequestError>> {
+  context: IRequestContext,
+  input: IPublishEventArgs,
+): Promise<IResult<Exclude<IEventIntake, { kind: "conflict" }>, IRequestError>> {
   const permitted = await assertTenantPermission(context, { permission: "platform.publish_events" });
   if (!permitted.isOk) return permitted;
   const tenant = requestTenantOf(context);
@@ -52,7 +52,7 @@ export async function publishEvent(
       source: { pointer: "/data/attributes/type" },
     });
   }
-  const payload: ReceivedEventPayload = {
+  const payload: IReceivedEventPayload = {
     type: attributes.type,
     actor: attributes.actor,
     occurredAt: attributes.occurredAt,
@@ -63,7 +63,7 @@ export async function publishEvent(
   const key = { producer, idempotencyKey: input.idempotencyKey };
   const intake = await runTenantTransaction(context, {
     tenantId: tenant.value.id,
-    work: async (transaction): Promise<IResult<EventIntake, IRequestError>> => {
+    work: async (transaction): Promise<IResult<IEventIntake, IRequestError>> => {
       const inserted = await insertReceivedEvent(transaction, {
         ...key,
         id: createUuidV7(),

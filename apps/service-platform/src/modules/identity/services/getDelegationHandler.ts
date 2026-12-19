@@ -8,8 +8,8 @@ import {
 import { toDelegationResource } from "./toDelegationResource.ts";
 import { readDelegation } from "./readDelegation.ts";
 import { ownUserIdOf } from "./ownUserIdOf.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { GetDelegationRequest } from "../interfaces/GetDelegationRequest.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IGetDelegationRequest } from "../interfaces/IGetDelegationRequest.ts";
 
 /**
  * `GET /auth/delegations/{id}`: one of the caller's delegations, with its `ETag`.
@@ -19,8 +19,8 @@ import type { GetDelegationRequest } from "../interfaces/GetDelegationRequest.ts
  * @returns The answer, or why the delegation cannot be read.
  */
 export async function getDelegationHandler(
-  context: RequestContext,
-  input: GetDelegationRequest,
+  context: IRequestContext,
+  input: IGetDelegationRequest,
 ): Promise<IResult<IOperationResult, IRequestError>> {
   const userId = ownUserIdOf(context);
   if (!userId.isOk) return userId;

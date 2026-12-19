@@ -10,8 +10,8 @@ import {
 import { interactionCookieName } from "./interactionCookieName.ts";
 import { toSignInResource } from "./toSignInResource.ts";
 import { readSignIn } from "./readSignIn.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { GetSignInRequest } from "../interfaces/GetSignInRequest.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IGetSignInRequest } from "../interfaces/IGetSignInRequest.ts";
 
 /**
  * `GET /auth/sign-ins/{id}`: the state of a sign-in, for the browser that started it.
@@ -21,8 +21,8 @@ import type { GetSignInRequest } from "../interfaces/GetSignInRequest.ts";
  * @returns The answer, or `404`.
  */
 export async function getSignInHandler(
-  context: RequestContext,
-  input: GetSignInRequest,
+  context: IRequestContext,
+  input: IGetSignInRequest,
 ): Promise<IResult<IOperationResult, IRequestError>> {
   const outcome = await readSignIn(context, {
     signInId: input.path.id,

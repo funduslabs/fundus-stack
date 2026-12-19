@@ -8,15 +8,15 @@ import {
 import { type IResult, ok } from "@fundusstack/core";
 import { toRelationshipResource } from "./toRelationshipResource.ts";
 import { listTenantRelationships } from "./listTenantRelationships.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { ListRelationshipsRequest } from "../interfaces/ListRelationshipsRequest.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IListRelationshipsRequest } from "../interfaces/IListRelationshipsRequest.ts";
 
 /**
  * `GET /authz/relationships`: a page of the relationships of the organization.
  */
 export async function listRelationshipsHandler(
-  context: RequestContext,
-  input: ListRelationshipsRequest,
+  context: IRequestContext,
+  input: IListRelationshipsRequest,
 ): Promise<IResult<IOperationResult, IRequestError>> {
   const consistency = input.headers["fundus-consistency"];
   const listed = await listTenantRelationships(context, {

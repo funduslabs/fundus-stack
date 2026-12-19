@@ -1,9 +1,9 @@
 import { type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { withTenantTransaction } from "../repositories/withTenantTransaction.ts";
-import type { RequestContext } from "../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../interfaces/IRequestContext.ts";
 import { requestTenantOf } from "./requestTenantOf.ts";
-import type { CustomerServiceLookupEntry } from "../interfaces/CustomerServiceLookupEntry.ts";
+import type { ICustomerServiceLookupEntry } from "../interfaces/ICustomerServiceLookupEntry.ts";
 import { toCustomerServiceLookupEntry } from "./toCustomerServiceLookupEntry.ts";
 import { listAllCustomerServiceRows } from "../repositories/listAllCustomerServiceRows.ts";
 
@@ -14,8 +14,8 @@ import { listAllCustomerServiceRows } from "../repositories/listAllCustomerServi
  * caller (the lookup middleware) has authenticated the request.
  */
 export async function lookupCustomerServices(
-  context: RequestContext,
-): Promise<IResult<readonly CustomerServiceLookupEntry[], IRequestError>> {
+  context: IRequestContext,
+): Promise<IResult<readonly ICustomerServiceLookupEntry[], IRequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
   const rows = await withTenantTransaction(context, {

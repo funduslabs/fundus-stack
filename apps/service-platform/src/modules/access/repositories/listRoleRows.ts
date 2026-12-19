@@ -1,9 +1,9 @@
 import { and, asc, desc, eq, exists, ilike, inArray, isNull, or, sql, type SQL } from "drizzle-orm";
 import { keysetCondition } from "../../../repositories/keysetCondition.ts";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { RoleListQuery } from "../interfaces/RoleListQuery.ts";
-import type { RoleRow } from "../../../interfaces/RoleRow.ts";
-import type { RoleSortField } from "../interfaces/RoleSortField.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { IRoleListQuery } from "../interfaces/IRoleListQuery.ts";
+import type { IRoleRow } from "../../../interfaces/IRoleRow.ts";
+import type { IRoleSortField } from "../interfaces/IRoleSortField.ts";
 import { accessRole } from "../../../tables/accessRole.ts";
 import { accessRolePermission } from "../../../tables/accessRolePermission.ts";
 import { roleSortColumns } from "./roleSortColumns.ts";
@@ -12,8 +12,11 @@ import { roleSortColumns } from "./roleSortColumns.ts";
  * Reads the roles of the transaction's tenant that match the filters, in
  * the sort order, starting after the cursor (keyset pagination).
  */
-export async function listRoleRows(transaction: TenantTransaction, input: RoleListQuery): Promise<RoleRow[]> {
-  const columns = input.sort.map((field) => roleSortColumns()[field.field as RoleSortField]);
+export async function listRoleRows(
+  transaction: ITenantTransaction,
+  input: IRoleListQuery,
+): Promise<IRoleRow[]> {
+  const columns = input.sort.map((field) => roleSortColumns()[field.field as IRoleSortField]);
   const after =
     input.cursor === undefined
       ? undefined
@@ -40,7 +43,7 @@ export async function listRoleRows(transaction: TenantTransaction, input: RoleLi
 }
 
 /** The conditions of the `filter[…]` parameters. */
-function filterConditions(transaction: TenantTransaction, input: RoleListQuery): (SQL | undefined)[] {
+function filterConditions(transaction: ITenantTransaction, input: IRoleListQuery): (SQL | undefined)[] {
   const pattern = input.search === undefined ? undefined : `%${input.search.replace(/[\\%_]/gu, "\\$&")}%`;
   const builtIn = input.builtIn.filter((value) => value !== "none") as ("owner" | "admin" | "member")[];
   return [

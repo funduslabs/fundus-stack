@@ -1,7 +1,7 @@
 import { type IResult, ok } from "@fundusstack/core";
 import type { IOperationResult, IRequestError } from "@fundusstack/server";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { DeleteServiceAccountCredentialRequest } from "../interfaces/DeleteServiceAccountCredentialRequest.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IDeleteServiceAccountCredentialRequest } from "../interfaces/IDeleteServiceAccountCredentialRequest.ts";
 import { deleteServiceAccountCredential } from "./deleteServiceAccountCredential.ts";
 
 /**
@@ -13,8 +13,8 @@ import { deleteServiceAccountCredential } from "./deleteServiceAccountCredential
  * @returns The answer, or why the credential was not revoked.
  */
 export async function deleteServiceAccountCredentialHandler(
-  context: RequestContext,
-  input: DeleteServiceAccountCredentialRequest,
+  context: IRequestContext,
+  input: IDeleteServiceAccountCredentialRequest,
 ): Promise<IResult<IOperationResult, IRequestError>> {
   const revoked = await deleteServiceAccountCredential(context, {
     serviceAccountId: input.path.serviceAccountId,

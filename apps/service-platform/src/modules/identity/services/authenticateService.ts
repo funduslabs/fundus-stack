@@ -1,10 +1,10 @@
 import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { createClientKeysResolver } from "../../../services/createClientKeysResolver.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { findRegisteredProduct } from "../../../services/findRegisteredProduct.ts";
-import type { RegisteredProduct } from "../../../interfaces/RegisteredProduct.ts";
-import type { ServiceAuthenticationInput } from "../interfaces/ServiceAuthenticationInput.ts";
+import type { IRegisteredProduct } from "../../../interfaces/IRegisteredProduct.ts";
+import type { IAuthenticateServiceArgs } from "../interfaces/IAuthenticateServiceArgs.ts";
 import { invalidClientError } from "./invalidClientError.ts";
 import { readClientAuthentication } from "./readClientAuthentication.ts";
 import { secretMatches } from "./secretMatches.ts";
@@ -27,9 +27,9 @@ const INSTALLATION = "installation";
  * @returns The service, or `invalid_client`.
  */
 export async function authenticateService(
-  context: RequestContext,
-  input: ServiceAuthenticationInput,
-): Promise<IResult<RegisteredProduct, IRequestError>> {
+  context: IRequestContext,
+  input: IAuthenticateServiceArgs,
+): Promise<IResult<IRegisteredProduct, IRequestError>> {
   const read = readClientAuthentication(context, input.body);
   if (!read.isOk) return read;
   const presented = read.value;

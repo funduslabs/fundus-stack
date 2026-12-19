@@ -1,6 +1,6 @@
 import { attempt } from "@fundusstack/core";
-import type { WorkContext } from "../../../interfaces/WorkContext.ts";
-import type { OwnerInvitationMailInput } from "../interfaces/OwnerInvitationMailInput.ts";
+import type { IWorkContext } from "../../../interfaces/IWorkContext.ts";
+import type { IMailOwnerInvitationArgs } from "../interfaces/IMailOwnerInvitationArgs.ts";
 
 /**
  * Mails the owner invitation; a failure is logged, the invitation can be
@@ -10,8 +10,8 @@ import type { OwnerInvitationMailInput } from "../interfaces/OwnerInvitationMail
  * @param input - The tenant, the owner and the token of the invitation.
  */
 export async function mailOwnerInvitation(
-  context: WorkContext,
-  input: OwnerInvitationMailInput,
+  context: IWorkContext,
+  input: IMailOwnerInvitationArgs,
 ): Promise<void> {
   const sent = await attempt(() =>
     input.directory.sendInvitationMail({

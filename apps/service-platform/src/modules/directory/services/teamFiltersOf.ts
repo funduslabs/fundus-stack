@@ -1,13 +1,13 @@
-import type { TeamFilters } from "../interfaces/TeamFilters.ts";
+import type { ITeamFilters } from "../interfaces/ITeamFilters.ts";
 
 /**
  * The filters of a team list from the parsed `filter[…]` parameters and
  * the ids the principal may see.
  */
 export function teamFiltersOf(
-  filters: Readonly<Record<string, string[]>>,
+  filters: Readonly<Record<string, readonly string[]>>,
   visibleIds: readonly string[],
-): TeamFilters {
+): ITeamFilters {
   return {
     visibleIds,
     ids: filters["id"] ?? [],

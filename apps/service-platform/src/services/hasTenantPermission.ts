@@ -1,8 +1,8 @@
 import { type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
-import type { RequestContext } from "../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../interfaces/IRequestContext.ts";
 import { hasResourcePermission } from "./hasResourcePermission.ts";
-import type { TenantPermissionInput } from "../interfaces/TenantPermissionInput.ts";
+import type { ITenantPermissionInput } from "../interfaces/ITenantPermissionInput.ts";
 import { spiceDbPermissionOf } from "./spiceDbPermissionOf.ts";
 
 /**
@@ -10,8 +10,8 @@ import { spiceDbPermissionOf } from "./spiceDbPermissionOf.ts";
  * request's tenant. Without a tenant it holds none.
  */
 export async function hasTenantPermission(
-  context: RequestContext,
-  input: TenantPermissionInput,
+  context: IRequestContext,
+  input: ITenantPermissionInput,
 ): Promise<IResult<boolean, IRequestError>> {
   const tenant = context.tenant;
   if (tenant === undefined) return ok(false);

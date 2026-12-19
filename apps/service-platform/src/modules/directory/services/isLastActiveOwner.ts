@@ -1,7 +1,7 @@
 import { lookupSubjects } from "@fundusstack/authz";
 import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
-import type { UserInTransactionInput } from "../interfaces/UserInTransactionInput.ts";
+import type { IIsLastActiveOwnerArgs } from "../interfaces/IIsLastActiveOwnerArgs.ts";
 import { listActiveUserIds } from "../../../repositories/listActiveUserIds.ts";
 import { spiceDbFailure } from "../../../services/spiceDbFailure.ts";
 import { useSpiceDb } from "../../../clients/useSpiceDb.ts";
@@ -15,7 +15,7 @@ import { useSpiceDb } from "../../../clients/useSpiceDb.ts";
  * @returns Whether the user is the last active owner, or the `500` of a failed SpiceDB call.
  */
 export async function isLastActiveOwner(
-  input: UserInTransactionInput,
+  input: IIsLastActiveOwnerArgs,
 ): Promise<IResult<boolean, IRequestError>> {
   const { user } = input;
   if (user.status !== "active") return ok(false);

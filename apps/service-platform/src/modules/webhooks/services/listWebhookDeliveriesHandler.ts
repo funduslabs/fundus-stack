@@ -8,8 +8,8 @@ import {
 } from "@fundusstack/server";
 import { toWebhookDeliveryResource } from "./toWebhookDeliveryResource.ts";
 import { listWebhookDeliveries } from "./listWebhookDeliveries.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { ListWebhookDeliveriesRequest } from "../interfaces/ListWebhookDeliveriesRequest.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IListWebhookDeliveriesRequest } from "../interfaces/IListWebhookDeliveriesRequest.ts";
 
 /**
  * `GET /webhook-deliveries`: a page of the delivery log.
@@ -19,8 +19,8 @@ import type { ListWebhookDeliveriesRequest } from "../interfaces/ListWebhookDeli
  * @returns The `200`, or why it was refused.
  */
 export async function listWebhookDeliveriesHandler(
-  context: RequestContext,
-  input: ListWebhookDeliveriesRequest,
+  context: IRequestContext,
+  input: IListWebhookDeliveriesRequest,
 ): Promise<IResult<IOperationResult, IRequestError>> {
   const listed = await listWebhookDeliveries(context, input.query);
   if (!listed.isOk) return listed;

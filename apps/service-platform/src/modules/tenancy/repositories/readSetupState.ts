@@ -1,5 +1,5 @@
 import { desc } from "drizzle-orm";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
 import { tenancyDeletionMarker } from "../tables/tenancyDeletionMarker.ts";
 import { tenancyTenant } from "../../../tables/tenancyTenant.ts";
 
@@ -10,7 +10,7 @@ import { tenancyTenant } from "../../../tables/tenancyTenant.ts";
  * tenant after one was deleted (`deleted`).
  */
 export async function readSetupState(
-  transaction: TenantTransaction,
+  transaction: ITenantTransaction,
 ): Promise<"free" | "created" | "occupied" | "deleted"> {
   const [first] = await transaction.database
     .select({ fromSetup: tenancyTenant.fromSetup })

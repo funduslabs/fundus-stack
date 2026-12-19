@@ -1,10 +1,10 @@
 import type { IResult } from "@fundusstack/core";
 import { readListPage, type IListPage, type IRequestError } from "@fundusstack/server";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
-import type { Delegation } from "../interfaces/Delegation.ts";
-import type { ListDelegationsInput } from "../interfaces/ListDelegationsInput.ts";
+import type { IDelegation } from "../interfaces/IDelegation.ts";
+import type { IListDelegationsArgs } from "../interfaces/IListDelegationsArgs.ts";
 import { delegationSortValueOf } from "./delegationSortValueOf.ts";
 import { listDelegationRows } from "../repositories/listDelegationRows.ts";
 
@@ -16,9 +16,9 @@ import { listDelegationRows } from "../repositories/listDelegationRows.ts";
  * @returns The page, or why it cannot be listed.
  */
 export async function listDelegations(
-  context: RequestContext,
-  input: ListDelegationsInput,
-): Promise<IResult<IListPage<Delegation>, IRequestError>> {
+  context: IRequestContext,
+  input: IListDelegationsArgs,
+): Promise<IResult<IListPage<IDelegation>, IRequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
   return runTenantTransaction(context, {

@@ -1,10 +1,10 @@
 import type { IResult } from "@fundusstack/core";
 import { type IListPage, readListPage, type IRequestError } from "@fundusstack/server";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
-import type { ListUserMfaFactorsInput } from "../interfaces/ListUserMfaFactorsInput.ts";
-import type { MfaFactor } from "../interfaces/MfaFactor.ts";
+import type { IListUserMfaFactorsArgs } from "../interfaces/IListUserMfaFactorsArgs.ts";
+import type { IMfaFactor } from "../interfaces/IMfaFactor.ts";
 import { mfaFactorSortValueOf } from "./mfaFactorSortValueOf.ts";
 import { listMfaFactorRows } from "../repositories/listMfaFactorRows.ts";
 
@@ -18,9 +18,9 @@ import { listMfaFactorRows } from "../repositories/listMfaFactorRows.ts";
  * @returns The page, or why the query was refused.
  */
 export async function listUserMfaFactors(
-  context: RequestContext,
-  input: ListUserMfaFactorsInput,
-): Promise<IResult<IListPage<MfaFactor>, IRequestError>> {
+  context: IRequestContext,
+  input: IListUserMfaFactorsArgs,
+): Promise<IResult<IListPage<IMfaFactor>, IRequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
   return runTenantTransaction(context, {

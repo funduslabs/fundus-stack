@@ -1,14 +1,14 @@
 import { and, eq } from "drizzle-orm";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { CustomerServiceIdInput } from "../interfaces/CustomerServiceIdInput.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { ICustomerServiceId } from "../interfaces/ICustomerServiceId.ts";
 import { registryCustomerService } from "../../../tables/registryCustomerService.ts";
 
 /**
  * Deletes a customer service of the transaction's tenant.
  */
 export async function deleteCustomerServiceRow(
-  transaction: TenantTransaction,
-  input: CustomerServiceIdInput,
+  transaction: ITenantTransaction,
+  input: ICustomerServiceId,
 ): Promise<void> {
   await transaction.database
     .delete(registryCustomerService)

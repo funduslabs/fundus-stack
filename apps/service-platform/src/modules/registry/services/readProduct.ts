@@ -2,9 +2,9 @@ import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { notFoundError } from "../../../errors/notFoundError.ts";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { ProductSlugInput } from "../../../interfaces/ProductSlugInput.ts";
-import type { ProductView } from "../interfaces/ProductView.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IProductSlug } from "../../../interfaces/IProductSlug.ts";
+import type { IProductView } from "../interfaces/IProductView.ts";
 import { productViewsOf } from "./productViewsOf.ts";
 import { usableProductsOf } from "./usableProductsOf.ts";
 
@@ -19,9 +19,9 @@ import { usableProductsOf } from "./usableProductsOf.ts";
  * @returns The product, or why it is not answered.
  */
 export async function readProduct(
-  context: RequestContext,
-  input: ProductSlugInput,
-): Promise<IResult<ProductView, IRequestError>> {
+  context: IRequestContext,
+  input: IProductSlug,
+): Promise<IResult<IProductView, IRequestError>> {
   const permitted = await assertTenantPermission(context, { permission: "platform.view_directory" });
   if (!permitted.isOk) return permitted;
   const views = await productViewsOf(context);

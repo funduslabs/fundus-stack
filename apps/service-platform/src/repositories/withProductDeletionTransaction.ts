@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import type { PlatformTransaction } from "../interfaces/PlatformTransaction.ts";
+import type { IPlatformTransaction } from "../interfaces/IPlatformTransaction.ts";
 import { productDeletionSetting } from "../constants/productDeletionSetting.ts";
 import { useDatabase } from "../clients/useDatabase.ts";
 
@@ -10,7 +10,7 @@ import { useDatabase } from "../clients/useDatabase.ts";
  * reading only. Changes happen in the tenant's own transaction.
  */
 export function withProductDeletionTransaction<TResult>(
-  work: (database: PlatformTransaction) => Promise<TResult>,
+  work: (database: IPlatformTransaction) => Promise<TResult>,
 ): Promise<TResult> {
   return useDatabase().transaction(async (database) => {
     await database.execute(sql`select set_config(${productDeletionSetting}, 'on', true)`);

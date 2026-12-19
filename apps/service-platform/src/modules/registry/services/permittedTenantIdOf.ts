@@ -1,7 +1,7 @@
 import { type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { TenantPermissionInput } from "../../../interfaces/TenantPermissionInput.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { ITenantPermissionInput } from "../../../interfaces/ITenantPermissionInput.ts";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 
@@ -15,8 +15,8 @@ import { requestTenantOf } from "../../../services/requestTenantOf.ts";
  * @returns The id of the tenant, or why the request is refused.
  */
 export async function permittedTenantIdOf(
-  context: RequestContext,
-  input: TenantPermissionInput,
+  context: IRequestContext,
+  input: ITenantPermissionInput,
 ): Promise<IResult<string, IRequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;

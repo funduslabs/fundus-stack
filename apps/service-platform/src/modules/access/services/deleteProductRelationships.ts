@@ -7,10 +7,10 @@ import {
 import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
-import type { DeleteRelationshipsQuery } from "../interfaces/DeleteRelationshipsQuery.ts";
-import type { ProductRelationshipFilterInput } from "../interfaces/ProductRelationshipFilterInput.ts";
+import type { IDeleteRelationshipsQuery } from "../interfaces/IDeleteRelationshipsQuery.ts";
+import type { IDeleteProductRelationshipsArgs } from "../interfaces/IDeleteProductRelationshipsArgs.ts";
 import { customerResourcePrefixOf } from "./customerResourcePrefixOf.ts";
 import { customerResourceTypeOf } from "./customerResourceTypeOf.ts";
 import { toInternalObject } from "./toInternalObject.ts";
@@ -41,8 +41,8 @@ const BATCH_SIZE = 1000;
  * @returns The ZedToken of the write, or why nothing was deleted.
  */
 export async function deleteProductRelationships(
-  context: RequestContext,
-  input: ProductRelationshipFilterInput,
+  context: IRequestContext,
+  input: IDeleteProductRelationshipsArgs,
 ): Promise<IResult<string, IRequestError>> {
   const permitted = await assertTenantPermission(context, { permission: "platform.write_relationships" });
   if (!permitted.isOk) return permitted;
@@ -69,7 +69,7 @@ export async function deleteProductRelationships(
 }
 
 /** The SpiceDB filter of the query in the tenant. */
-function readFilterOf(query: DeleteRelationshipsQuery, tenantId: string): IReadRelationshipsFilter {
+function readFilterOf(query: IDeleteRelationshipsQuery, tenantId: string): IReadRelationshipsFilter {
   const subject =
     query["filter[subject]"] === undefined
       ? undefined

@@ -1,8 +1,8 @@
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
 import { enqueueRelationshipWrite } from "../../../repositories/enqueueRelationshipWrite.ts";
 import { principalActorOf } from "../../../services/principalActorOf.ts";
-import type { MemberInTransactionInput } from "../interfaces/MemberInTransactionInput.ts";
+import type { IRemoveMembershipsArgs } from "../interfaces/IRemoveMembershipsArgs.ts";
 import { toTeamMembershipUpdate } from "./toTeamMembershipUpdate.ts";
 import { deleteMemberships } from "../repositories/deleteMemberships.ts";
 
@@ -12,8 +12,8 @@ import { deleteMemberships } from "../repositories/deleteMemberships.ts";
  * per team.
  */
 export async function removeMemberships(
-  context: RequestContext,
-  input: MemberInTransactionInput,
+  context: IRequestContext,
+  input: IRemoveMembershipsArgs,
 ): Promise<void> {
   const { transaction } = input;
   const removed = await deleteMemberships(transaction, input);

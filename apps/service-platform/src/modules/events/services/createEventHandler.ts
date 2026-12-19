@@ -2,16 +2,16 @@ import { type IResult, ok } from "@fundusstack/core";
 import { createResourceDocument, type IOperationResult, type IRequestError } from "@fundusstack/server";
 import { toEventResource } from "./toEventResource.ts";
 import { publishEvent } from "./publishEvent.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { CreateEventRequest } from "../interfaces/CreateEventRequest.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { ICreateEventRequest } from "../interfaces/ICreateEventRequest.ts";
 
 /**
  * `POST /events`: a service delivers an event; `201` the first time, `200`
  * for a retry of the same event.
  */
 export async function createEventHandler(
-  context: RequestContext,
-  input: CreateEventRequest,
+  context: IRequestContext,
+  input: ICreateEventRequest,
 ): Promise<IResult<IOperationResult, IRequestError>> {
   const intake = await publishEvent(context, {
     document: input.body,

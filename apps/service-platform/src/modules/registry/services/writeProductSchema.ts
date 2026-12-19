@@ -1,10 +1,10 @@
 import { isSpiceDbInvalidArgument, writeRelationships, writeSchema } from "@fundusstack/authz";
 import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
-import type { WorkContext } from "../../../interfaces/WorkContext.ts";
-import type { ProductManifest } from "../../../interfaces/ProductManifest.ts";
-import type { RegisteredProduct } from "../../../interfaces/RegisteredProduct.ts";
-import type { ProductSchemaInput } from "../interfaces/ProductSchemaInput.ts";
+import type { IWorkContext } from "../../../interfaces/IWorkContext.ts";
+import type { IProductManifest } from "../../../interfaces/IProductManifest.ts";
+import type { IRegisteredProduct } from "../../../interfaces/IRegisteredProduct.ts";
+import type { IWriteProductSchemaArgs } from "../interfaces/IWriteProductSchemaArgs.ts";
 import { toNamespaceWriterUpdates } from "./toNamespaceWriterUpdates.ts";
 import { toProductPrincipalUpdates } from "./toProductPrincipalUpdates.ts";
 import { deleteNonPersonGrants } from "./deleteNonPersonGrants.ts";
@@ -29,9 +29,9 @@ import { useSpiceDb } from "../../../clients/useSpiceDb.ts";
  * @returns The products as written, or a `500` with SpiceDB's error as the cause.
  */
 export async function writeProductSchema(
-  context: WorkContext,
-  input: ProductSchemaInput,
-): Promise<IResult<readonly RegisteredProduct[], IRequestError>> {
+  context: IWorkContext,
+  input: IWriteProductSchemaArgs,
+): Promise<IResult<readonly IRegisteredProduct[], IRequestError>> {
   let products = input.products;
   const changed = products.filter(
     (product) => JSON.stringify(product.manifest) !== JSON.stringify(input.stored.get(product.slug)),
@@ -48,7 +48,7 @@ export async function writeProductSchema(
 }
 
 /** Writes schema, principals and namespace writers unless the schema is the one written last. */
-async function writeChanged(products: readonly RegisteredProduct[]): Promise<IResult<void, IRequestError>> {
+async function writeChanged(products: readonly IRegisteredProduct[]): Promise<IResult<void, IRequestError>> {
   const schema = schemaOf(products);
   if (schema === useProductRegistry().schema) return ok(undefined);
   const retired = await deleteRetiredRelationships();
@@ -65,7 +65,7 @@ async function writeChanged(products: readonly RegisteredProduct[]): Promise<IRe
 }
 
 /** The product as `incompatible` with its stored manifest, or none when none was ever stored. */
-function fallBack(product: RegisteredProduct, stored: ProductManifest | undefined): RegisteredProduct {
+function fallBack(product: IRegisteredProduct, stored: IProductManifest | undefined): IRegisteredProduct {
   const { manifest: _manifest, ...rest } = product;
   return {
     ...rest,

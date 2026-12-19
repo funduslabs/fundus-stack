@@ -1,5 +1,5 @@
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { FormerUserInput } from "../interfaces/FormerUserInput.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { IFormerUser } from "../interfaces/IFormerUser.ts";
 import { deleteMfaFactorsOfSubject } from "../repositories/deleteMfaFactorsOfSubject.ts";
 import { deleteSignInRows } from "../repositories/deleteSignInRows.ts";
 import { pseudonymiseSessionRows } from "../repositories/pseudonymiseSessionRows.ts";
@@ -10,8 +10,8 @@ import { pseudonymiseSessionRows } from "../repositories/pseudonymiseSessionRows
  * and sign-ins are deleted; sessions are pseudonymised.
  */
 export async function eraseUserIdentityData(
-  transaction: TenantTransaction,
-  input: FormerUserInput,
+  transaction: ITenantTransaction,
+  input: IFormerUser,
 ): Promise<void> {
   await deleteMfaFactorsOfSubject(transaction, { subjectId: input.userId });
   await deleteSignInRows(transaction, input);

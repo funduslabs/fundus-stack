@@ -1,14 +1,14 @@
 import { err, type IResult, ok } from "@fundusstack/core";
 import { checkIfMatch, computeEtag, type IRequestError } from "@fundusstack/server";
 import { notFoundError } from "../../../errors/notFoundError.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { IfMatchCondition } from "../../../interfaces/IfMatchCondition.ts";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { Tenant } from "../../../interfaces/Tenant.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IIfMatchCondition } from "../../../interfaces/IIfMatchCondition.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { ITenant } from "../../../interfaces/ITenant.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import { findUserById } from "../../../repositories/findUserById.ts";
-import type { UserFactorInput } from "../interfaces/UserFactorInput.ts";
+import type { IUserFactor } from "../interfaces/IUserFactor.ts";
 import { countActiveMfaFactors } from "../repositories/countActiveMfaFactors.ts";
 import { deleteMfaFactor } from "../repositories/deleteMfaFactor.ts";
 import { lockMfaFactor } from "../repositories/lockMfaFactor.ts";
@@ -29,8 +29,8 @@ import { runTenantTransaction } from "../../../repositories/runTenantTransaction
  * @returns Nothing, or why the app was not removed.
  */
 export async function deleteUserMfaFactor(
-  context: RequestContext,
-  input: UserFactorInput & IfMatchCondition,
+  context: IRequestContext,
+  input: IUserFactor & IIfMatchCondition,
 ): Promise<IResult<void, IRequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
@@ -66,9 +66,9 @@ export async function deleteUserMfaFactor(
 
 /** Refuses removing an active app without a recent session, or the last one while MFA is required. */
 async function assertActiveFactorRemovable(
-  context: RequestContext,
-  transaction: TenantTransaction,
-  input: { readonly tenant: Tenant; readonly userId: string },
+  context: IRequestContext,
+  transaction: ITenantTransaction,
+  input: { readonly tenant: ITenant; readonly userId: string },
 ): Promise<IResult<void, IRequestError>> {
   const recent = assertRecentAuthentication(context);
   if (!recent.isOk) return recent;

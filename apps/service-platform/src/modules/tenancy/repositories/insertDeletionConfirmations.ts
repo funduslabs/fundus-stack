@@ -1,5 +1,5 @@
 import { createUuidV7 } from "@fundusstack/core";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
 import { tenancyDeletionConfirmation } from "../tables/tenancyDeletionConfirmation.ts";
 
 /**
@@ -7,7 +7,7 @@ import { tenancyDeletionConfirmation } from "../tables/tenancyDeletionConfirmati
  * services; a service recorded already stays as it is.
  */
 export async function insertDeletionConfirmations(
-  transaction: TenantTransaction,
+  transaction: ITenantTransaction,
   services: readonly string[],
 ): Promise<void> {
   if (services.length === 0) return;

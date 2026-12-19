@@ -1,5 +1,5 @@
 import { lt } from "drizzle-orm";
-import type { PlatformTransaction } from "../../../interfaces/PlatformTransaction.ts";
+import type { IPlatformTransaction } from "../../../interfaces/IPlatformTransaction.ts";
 import { notificationsNotification } from "../tables/notificationsNotification.ts";
 
 /**
@@ -7,7 +7,7 @@ import { notificationsNotification } from "../tables/notificationsNotification.t
  * transaction of the notification purge worker.
  */
 export async function deleteExpiredNotifications(
-  database: PlatformTransaction,
+  database: IPlatformTransaction,
   input: { readonly createdBefore: Date },
 ): Promise<void> {
   await database

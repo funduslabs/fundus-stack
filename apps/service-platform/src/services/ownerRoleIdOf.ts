@@ -1,8 +1,8 @@
 import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { internalError } from "./internalError.ts";
-import type { WorkContext } from "../interfaces/WorkContext.ts";
-import type { TransactionInput } from "../interfaces/TransactionInput.ts";
+import type { IWorkContext } from "../interfaces/IWorkContext.ts";
+import type { ITransaction } from "../interfaces/ITransaction.ts";
 import { findBuiltInRole } from "../repositories/findBuiltInRole.ts";
 
 /**
@@ -10,8 +10,8 @@ import { findBuiltInRole } from "../repositories/findBuiltInRole.ts";
  * from its creation.
  */
 export async function ownerRoleIdOf(
-  _context: WorkContext,
-  input: TransactionInput,
+  _context: IWorkContext,
+  input: ITransaction,
 ): Promise<IResult<string, IRequestError>> {
   const owner = await findBuiltInRole(input.transaction, { builtIn: "owner" });
   if (owner === undefined) return err(internalError("The organization has no owner role."));

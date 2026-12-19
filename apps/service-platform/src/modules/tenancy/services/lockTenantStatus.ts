@@ -1,5 +1,5 @@
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { Tenant } from "../../../interfaces/Tenant.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { ITenant } from "../../../interfaces/ITenant.ts";
 import { lockTenant } from "../repositories/lockTenant.ts";
 
 /**
@@ -7,7 +7,7 @@ import { lockTenant } from "../repositories/lockTenant.ts";
  * status; `undefined` when it does not exist.
  */
 export async function lockTenantStatus(
-  transaction: TenantTransaction,
-): Promise<Tenant["status"] | undefined> {
+  transaction: ITenantTransaction,
+): Promise<ITenant["status"] | undefined> {
   return (await lockTenant(transaction))?.status;
 }

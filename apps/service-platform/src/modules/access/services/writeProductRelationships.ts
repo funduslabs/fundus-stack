@@ -3,9 +3,9 @@ import { err, type IResult } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
 import { permissionNotHeldError } from "../../../errors/permissionNotHeldError.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
-import type { ProductRelationshipsInput } from "../interfaces/ProductRelationshipsInput.ts";
+import type { IWriteProductRelationshipsArgs } from "../interfaces/IWriteProductRelationshipsArgs.ts";
 import { customerResourceTypeOf } from "./customerResourceTypeOf.ts";
 import { toInternalObject } from "./toInternalObject.ts";
 import { toObjectReference } from "./toObjectReference.ts";
@@ -36,8 +36,8 @@ import { writeTenantRelationships } from "./writeTenantRelationships.ts";
  * @returns The ZedToken of the write, or why nothing was written.
  */
 export async function writeProductRelationships(
-  context: RequestContext,
-  input: ProductRelationshipsInput,
+  context: IRequestContext,
+  input: IWriteProductRelationshipsArgs,
 ): Promise<IResult<string, IRequestError>> {
   const permitted = await assertTenantPermission(context, { permission: "platform.write_relationships" });
   if (!permitted.isOk) return permitted;
@@ -85,7 +85,7 @@ export async function writeProductRelationships(
 }
 
 /** The updates of the request document, with the objects as the authorisation API names them. */
-function askedUpdatesOf(input: ProductRelationshipsInput): IRelationshipUpdate[] {
+function askedUpdatesOf(input: IWriteProductRelationshipsArgs): IRelationshipUpdate[] {
   return input.batch.updates.map((update) => ({
     operation: update.operation,
     relationship: {

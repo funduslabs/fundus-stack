@@ -1,8 +1,8 @@
 import { type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { principalActorOf } from "../../../services/principalActorOf.ts";
-import type { SubjectInTransactionInput } from "../../../interfaces/SubjectInTransactionInput.ts";
+import type { IRemoveSubjectAssignmentsArgs } from "../../../interfaces/IRemoveSubjectAssignmentsArgs.ts";
 import { deleteSubjectAssignmentRows } from "../repositories/deleteSubjectAssignmentRows.ts";
 import { dropAssignment } from "./dropAssignment.ts";
 import { ownerRoleIdOf } from "../../../services/ownerRoleIdOf.ts";
@@ -16,8 +16,8 @@ import { ownerRoleIdOf } from "../../../services/ownerRoleIdOf.ts";
  * @returns Nothing, or why the tenant's `owner` role could not be read; the caller rolls its transaction back on it.
  */
 export async function removeSubjectAssignments(
-  context: RequestContext,
-  input: SubjectInTransactionInput,
+  context: IRequestContext,
+  input: IRemoveSubjectAssignmentsArgs,
 ): Promise<IResult<void, IRequestError>> {
   const assignments = await deleteSubjectAssignmentRows(input.transaction, input.subject);
   if (assignments.length === 0) return ok(undefined);

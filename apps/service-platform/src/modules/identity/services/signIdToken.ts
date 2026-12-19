@@ -1,10 +1,10 @@
 import { type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import { signPlatformJwt } from "../../../services/signPlatformJwt.ts";
 import { tenantIssuerOf } from "../../../services/tenantIssuerOf.ts";
-import type { IdTokenInput } from "../interfaces/IdTokenInput.ts";
+import type { ISignIdTokenArgs } from "../interfaces/ISignIdTokenArgs.ts";
 import { userinfoClaimsOf } from "./userinfoClaimsOf.ts";
 
 /** Lifetime of an ID token (`IdTokenClaims`). */
@@ -21,8 +21,8 @@ const ID_TOKEN_SECONDS = 300;
  * @returns The ID token, or why it could not be signed.
  */
 export async function signIdToken(
-  context: RequestContext,
-  input: IdTokenInput,
+  context: IRequestContext,
+  input: ISignIdTokenArgs,
 ): Promise<IResult<string, IRequestError>> {
   const { grant, user } = input;
   const tenant = requestTenantOf(context);

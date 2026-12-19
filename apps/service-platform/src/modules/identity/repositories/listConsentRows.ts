@@ -1,7 +1,7 @@
 import { and, eq } from "drizzle-orm";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { ConsentRow } from "../interfaces/ConsentRow.ts";
-import type { ConsentSubjectInput } from "../interfaces/ConsentSubjectInput.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { IConsentRow } from "../interfaces/IConsentRow.ts";
+import type { IConsentSubject } from "../interfaces/IConsentSubject.ts";
 import { oauthApplication } from "../tables/oauthApplication.ts";
 import { oauthConsent } from "../tables/oauthConsent.ts";
 
@@ -10,9 +10,9 @@ import { oauthConsent } from "../tables/oauthConsent.ts";
  * its application.
  */
 export async function listConsentRows(
-  transaction: TenantTransaction,
-  input: ConsentSubjectInput,
-): Promise<ConsentRow[]> {
+  transaction: ITenantTransaction,
+  input: IConsentSubject,
+): Promise<IConsentRow[]> {
   return transaction.database
     .select({ consent: oauthConsent, application: oauthApplication })
     .from(oauthConsent)

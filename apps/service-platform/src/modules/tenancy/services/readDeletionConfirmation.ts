@@ -1,12 +1,12 @@
 import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import { findProductDeletion } from "../../../repositories/findProductDeletion.ts";
-import type { DeletionConfirmation } from "../interfaces/DeletionConfirmation.ts";
-import type { DeletionEventType } from "../interfaces/DeletionEventType.ts";
+import type { IDeletionConfirmation } from "../interfaces/IDeletionConfirmation.ts";
+import type { IDeletionEventType } from "../interfaces/IDeletionEventType.ts";
 import { listDeletionConfirmations } from "../repositories/listDeletionConfirmations.ts";
 import { confirmingServiceOf } from "./confirmingServiceOf.ts";
 
@@ -22,9 +22,9 @@ import { confirmingServiceOf } from "./confirmingServiceOf.ts";
  * @returns The confirmation, or why there is none.
  */
 export async function readDeletionConfirmation(
-  context: RequestContext,
-  eventType: DeletionEventType,
-): Promise<IResult<DeletionConfirmation, IRequestError>> {
+  context: IRequestContext,
+  eventType: IDeletionEventType,
+): Promise<IResult<IDeletionConfirmation, IRequestError>> {
   const service = confirmingServiceOf(context);
   if (!service.isOk) return service;
   const tenant = requestTenantOf(context);
@@ -33,7 +33,7 @@ export async function readDeletionConfirmation(
   const { slug } = service.value;
   const confirmation = await withTenantTransaction(context, {
     tenantId,
-    work: async (transaction): Promise<DeletionConfirmation | undefined> => {
+    work: async (transaction): Promise<IDeletionConfirmation | undefined> => {
       if (eventType === "platform.tenant.purge_due") {
         return status === "being_deleted" ? tenantRowOf(transaction, slug) : undefined;
       }
@@ -51,9 +51,9 @@ export async function readDeletionConfirmation(
 
 /** The row of a service in the deletion of the transaction's tenant. */
 async function tenantRowOf(
-  transaction: TenantTransaction,
+  transaction: ITenantTransaction,
   service: string,
-): Promise<DeletionConfirmation | undefined> {
+): Promise<IDeletionConfirmation | undefined> {
   const rows = await listDeletionConfirmations(transaction);
   return rows.find((row) => row.service === service);
 }

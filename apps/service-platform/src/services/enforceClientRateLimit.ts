@@ -1,6 +1,6 @@
 import type { IResult } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
-import type { RequestContext } from "../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../interfaces/IRequestContext.ts";
 import { enforceRateLimit } from "./enforceRateLimit.ts";
 import { usePlatformConfig } from "../clients/usePlatformConfig.ts";
 
@@ -10,7 +10,9 @@ import { usePlatformConfig } from "../clients/usePlatformConfig.ts";
  * that the request is `429` `rate_limited` with `Retry-After` and the
  * `RateLimit` headers.
  */
-export async function enforceClientRateLimit(context: RequestContext): Promise<IResult<void, IRequestError>> {
+export async function enforceClientRateLimit(
+  context: IRequestContext,
+): Promise<IResult<void, IRequestError>> {
   return enforceRateLimit({
     policy: "client",
     key: `client:${context.clientAddress}`,

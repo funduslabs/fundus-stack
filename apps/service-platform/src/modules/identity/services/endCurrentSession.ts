@@ -1,9 +1,9 @@
 import { type IResult, ok } from "@fundusstack/core";
 import { checkIfMatch, computeEtag, type IRequestError } from "@fundusstack/server";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { SignInRealm } from "../../../interfaces/SignInRealm.ts";
-import type { IfMatchCondition } from "../../../interfaces/IfMatchCondition.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { ISignInRealm } from "../../../interfaces/ISignInRealm.ts";
+import type { IIfMatchCondition } from "../../../interfaces/IIfMatchCondition.ts";
 import { updateSession } from "../repositories/updateSession.ts";
 import { eventTypeOf } from "./eventTypeOf.ts";
 import { loadCurrentSession } from "./loadCurrentSession.ts";
@@ -22,9 +22,9 @@ import { runRealmTransaction } from "../../../services/runRealmTransaction.ts";
  * @returns The realm, or why the session was not ended.
  */
 export async function endCurrentSession(
-  context: RequestContext,
-  input: IfMatchCondition,
-): Promise<IResult<SignInRealm, IRequestError>> {
+  context: IRequestContext,
+  input: IIfMatchCondition,
+): Promise<IResult<ISignInRealm, IRequestError>> {
   const realm = realmOfPrincipal(context);
   if (!realm.isOk) return realm;
   const ended = await runRealmTransaction(context, {

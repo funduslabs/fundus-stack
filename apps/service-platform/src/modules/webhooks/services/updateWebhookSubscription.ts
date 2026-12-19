@@ -1,13 +1,13 @@
 import { type IResult, ok } from "@fundusstack/core";
 import { checkDocumentId, type IRequestError } from "@fundusstack/server";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
 import { principalActorOf } from "../../../services/principalActorOf.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
-import type { UpdateWebhookSubscriptionInput } from "../interfaces/UpdateWebhookSubscriptionInput.ts";
-import type { WebhookSubscription } from "../interfaces/WebhookSubscription.ts";
+import type { IUpdateWebhookSubscriptionArgs } from "../interfaces/IUpdateWebhookSubscriptionArgs.ts";
+import type { IWebhookSubscription } from "../interfaces/IWebhookSubscription.ts";
 import { updateWebhookSubscriptionRow } from "../repositories/updateWebhookSubscriptionRow.ts";
 import { assertSubscriptionAttributes } from "./assertSubscriptionAttributes.ts";
 import { lockCurrentSubscription } from "./lockCurrentSubscription.ts";
@@ -26,9 +26,9 @@ import { subscriptionChangesOf } from "./subscriptionChangesOf.ts";
  * @returns The subscription as stored, or why the change was refused.
  */
 export async function updateWebhookSubscription(
-  context: RequestContext,
-  input: UpdateWebhookSubscriptionInput,
-): Promise<IResult<WebhookSubscription, IRequestError>> {
+  context: IRequestContext,
+  input: IUpdateWebhookSubscriptionArgs,
+): Promise<IResult<IWebhookSubscription, IRequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
   const { id, attributes } = input.document.data;
@@ -44,10 +44,10 @@ export async function updateWebhookSubscription(
 
 /** Locks, compares and changes the subscription and emits the events of the change. */
 async function changeSubscription(
-  context: RequestContext,
-  transaction: TenantTransaction,
-  input: UpdateWebhookSubscriptionInput,
-): Promise<IResult<WebhookSubscription, IRequestError>> {
+  context: IRequestContext,
+  transaction: ITenantTransaction,
+  input: IUpdateWebhookSubscriptionArgs,
+): Promise<IResult<IWebhookSubscription, IRequestError>> {
   const current = await lockCurrentSubscription(context, transaction, input);
   if (!current.isOk) return current;
   const plan = subscriptionChangesOf(current.value, input.document.data.attributes);

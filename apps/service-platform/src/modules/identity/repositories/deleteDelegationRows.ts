@@ -1,7 +1,7 @@
 import { and, eq, lte } from "drizzle-orm";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { Delegation } from "../interfaces/Delegation.ts";
-import type { DelegationsFilter } from "../interfaces/DelegationsFilter.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { IDelegation } from "../interfaces/IDelegation.ts";
+import type { IDelegationsFilter } from "../interfaces/IDelegationsFilter.ts";
 import { identityDelegation } from "../tables/identityDelegation.ts";
 
 /**
@@ -10,9 +10,9 @@ import { identityDelegation } from "../tables/identityDelegation.ts";
  * @returns The deleted delegations, oldest first.
  */
 export async function deleteDelegationRows(
-  transaction: TenantTransaction,
-  input: DelegationsFilter,
-): Promise<Delegation[]> {
+  transaction: ITenantTransaction,
+  input: IDelegationsFilter,
+): Promise<IDelegation[]> {
   const deleted = await transaction.database
     .delete(identityDelegation)
     .where(

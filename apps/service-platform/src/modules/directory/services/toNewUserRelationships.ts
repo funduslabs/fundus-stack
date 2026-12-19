@@ -1,12 +1,12 @@
 import type { IRelationshipUpdate } from "@fundusstack/authz";
-import type { User } from "../../../interfaces/User.ts";
+import type { IUser } from "../../../interfaces/IUser.ts";
 
 /**
  * The SpiceDB relationships of a new user: its tenant, itself (a user may
  * always see itself) and membership of the tenant. Its roles follow as
  * assignments (access module).
  */
-export function toNewUserRelationships(user: User): IRelationshipUpdate[] {
+export function toNewUserRelationships(user: IUser): IRelationshipUpdate[] {
   const userObject = { type: "user", id: user.id };
   const tenantObject = { type: "tenant", id: user.tenantId };
   return [

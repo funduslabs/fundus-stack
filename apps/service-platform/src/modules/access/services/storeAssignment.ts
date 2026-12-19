@@ -1,7 +1,7 @@
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
 import { enqueueRelationshipWrite } from "../../../repositories/enqueueRelationshipWrite.ts";
-import type { StoreAssignmentInput } from "../interfaces/StoreAssignmentInput.ts";
+import type { IStoreAssignmentArgs } from "../interfaces/IStoreAssignmentArgs.ts";
 import { toAssignmentRelationship } from "./toAssignmentRelationship.ts";
 import { upsertAssignment } from "../repositories/upsertAssignment.ts";
 import { assignmentEventData } from "./assignmentEventData.ts";
@@ -12,7 +12,7 @@ import { assignmentEventData } from "./assignmentEventData.ts";
  * and emits `platform.role.assigned` or `platform.permission.assigned`. Nothing happens when
  * the subject already holds it with the same options.
  */
-export async function storeAssignment(_context: RequestContext, input: StoreAssignmentInput): Promise<void> {
+export async function storeAssignment(_context: IRequestContext, input: IStoreAssignmentArgs): Promise<void> {
   const change = await upsertAssignment(input.transaction, {
     kind: input.kind,
     targetId: input.target.id,

@@ -2,14 +2,14 @@ import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
 import { principalActorOf } from "../../../services/principalActorOf.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
-import type { CreateInvitationInput } from "../interfaces/CreateInvitationInput.ts";
-import type { Invitation } from "../../../interfaces/Invitation.ts";
-import type { InvitedUser } from "../../../interfaces/InvitedUser.ts";
+import type { ICreateInvitationArgs } from "../interfaces/ICreateInvitationArgs.ts";
+import type { IInvitation } from "../../../interfaces/IInvitation.ts";
+import type { IInvitedUser } from "../../../interfaces/IInvitedUser.ts";
 import { findOpenInvitationByEmail } from "../repositories/findOpenInvitationByEmail.ts";
 import { findTeamIds } from "../repositories/findTeamIds.ts";
 import { findUserByEmail } from "../../../repositories/findUserByEmail.ts";
@@ -33,9 +33,9 @@ import { unknownTeamError } from "./unknownTeamError.ts";
  * @returns The invitation, or why it was not created.
  */
 export async function createInvitation(
-  context: RequestContext,
-  input: CreateInvitationInput,
-): Promise<IResult<Invitation, IRequestError>> {
+  context: IRequestContext,
+  input: ICreateInvitationArgs,
+): Promise<IResult<IInvitation, IRequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
   const permitted = await assertTenantPermission(context, { permission: "platform.manage_users" });
@@ -56,10 +56,10 @@ export async function createInvitation(
 
 /** Refuses a taken address, unknown roles or teams, stores the invitation and emits `platform.user.invited`. */
 async function storeInvitation(
-  context: RequestContext,
-  transaction: TenantTransaction,
-  input: CreateInvitationInput,
-): Promise<IResult<InvitedUser, IRequestError>> {
+  context: IRequestContext,
+  transaction: ITenantTransaction,
+  input: ICreateInvitationArgs,
+): Promise<IResult<IInvitedUser, IRequestError>> {
   const { attributes, relationships } = input.document.data;
   const email = attributes.email.toLowerCase();
   const teams = (relationships?.teams?.data ?? []).map((team) => team.id);

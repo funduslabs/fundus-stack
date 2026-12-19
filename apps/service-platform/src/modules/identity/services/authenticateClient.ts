@@ -3,16 +3,16 @@ import type { IRequestError } from "@fundusstack/server";
 import { createClientKeysResolver } from "../../../services/createClientKeysResolver.ts";
 import { hashToken } from "../../../services/hashToken.ts";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import { tenantIssuerOf } from "../../../services/tenantIssuerOf.ts";
 import { invalidClientError } from "./invalidClientError.ts";
 import { readClientAuthentication } from "./readClientAuthentication.ts";
 import { secretMatches } from "./secretMatches.ts";
 import { verifyClientAssertion } from "./verifyClientAssertion.ts";
-import type { Application } from "../interfaces/Application.ts";
-import type { AssertionAuthenticationInput } from "../interfaces/AssertionAuthenticationInput.ts";
-import type { ClientRequest } from "../interfaces/ClientRequest.ts";
+import type { IApplication } from "../interfaces/IApplication.ts";
+import type { IVerifyAssertionArgs } from "../interfaces/IVerifyAssertionArgs.ts";
+import type { IClientRequest } from "../interfaces/IClientRequest.ts";
 import { findApplication } from "../repositories/findApplication.ts";
 
 /**
@@ -27,9 +27,9 @@ import { findApplication } from "../repositories/findApplication.ts";
  * @returns The application, or `invalid_client`.
  */
 export async function authenticateClient(
-  context: RequestContext,
-  input: ClientRequest,
-): Promise<IResult<Application, IRequestError>> {
+  context: IRequestContext,
+  input: IClientRequest,
+): Promise<IResult<IApplication, IRequestError>> {
   const tenant = context.tenant;
   const presented = readClientAuthentication(context, input.body);
   if (!presented.isOk) return presented;
@@ -61,8 +61,8 @@ export async function authenticateClient(
 
 /** Verifies the assertion against the application's registered keys. */
 async function verifyAssertion(
-  context: RequestContext,
-  input: AssertionAuthenticationInput,
+  context: IRequestContext,
+  input: IVerifyAssertionArgs,
 ): Promise<IResult<void, IRequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;

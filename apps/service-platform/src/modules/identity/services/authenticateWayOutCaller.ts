@@ -1,7 +1,7 @@
 import { attemptSync, isUuid } from "@fundusstack/core";
 import { WAY_OUT_AUDIENCE } from "@fundusstack/server";
 import { decodeJwt } from "jose";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { platformSlug } from "../../../constants/platformSlug.ts";
 import { findRegisteredProduct } from "../../../services/findRegisteredProduct.ts";
 import { verifyServiceJwt } from "../../../services/verifyServiceJwt.ts";
@@ -20,7 +20,7 @@ import { findTenantById } from "../../../repositories/findTenantById.ts";
  * @returns The tenant of the call, or `undefined` when the JWT is refused.
  */
 export async function authenticateWayOutCaller(
-  context: RequestContext,
+  context: IRequestContext,
   token: string,
 ): Promise<{ readonly tenantId: string } | undefined> {
   const tenantId = unverifiedTenantOf(token);

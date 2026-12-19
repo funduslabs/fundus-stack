@@ -1,6 +1,6 @@
 import { and, desc, eq, inArray, isNull } from "drizzle-orm";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { Invitation } from "../../../interfaces/Invitation.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { IInvitation } from "../../../interfaces/IInvitation.ts";
 import { directoryInvitation } from "../../../tables/directoryInvitation.ts";
 
 /**
@@ -10,9 +10,9 @@ import { directoryInvitation } from "../../../tables/directoryInvitation.ts";
  * accepted it or it was revoked.
  */
 export async function findOwnerInvitation(
-  transaction: TenantTransaction,
+  transaction: ITenantTransaction,
   input: { readonly ownerRoleId: string },
-): Promise<Invitation | undefined> {
+): Promise<IInvitation | undefined> {
   const invitations = await transaction.database
     .select()
     .from(directoryInvitation)

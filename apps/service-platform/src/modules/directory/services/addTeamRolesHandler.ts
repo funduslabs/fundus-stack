@@ -1,15 +1,15 @@
 import { type IResult, ok } from "@fundusstack/core";
 import type { IOperationResult, IRequestError } from "@fundusstack/server";
 import { changeHolderAssignments } from "./changeHolderAssignments.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { AddTeamRolesRequest } from "../interfaces/AddTeamRolesRequest.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IAddTeamRolesRequest } from "../interfaces/IAddTeamRolesRequest.ts";
 
 /**
  * `POST /organization/teams/{id}/relationships/roles`: gives roles to a team, additively.
  */
 export async function addTeamRolesHandler(
-  context: RequestContext,
-  input: AddTeamRolesRequest,
+  context: IRequestContext,
+  input: IAddTeamRolesRequest,
 ): Promise<IResult<IOperationResult, IRequestError>> {
   const done = await changeHolderAssignments(context, {
     access: input.access,

@@ -1,7 +1,7 @@
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
 import { enqueueRelationshipWrite } from "../../../repositories/enqueueRelationshipWrite.ts";
-import type { JoinTeamsInput } from "../interfaces/JoinTeamsInput.ts";
+import type { IJoinTeamsArgs } from "../interfaces/IJoinTeamsArgs.ts";
 import { toTeamMembershipUpdate } from "./toTeamMembershipUpdate.ts";
 import { findTeamIds } from "../repositories/findTeamIds.ts";
 import { insertTeamMembers } from "../repositories/insertTeamMembers.ts";
@@ -10,7 +10,7 @@ import { insertTeamMembers } from "../repositories/insertTeamMembers.ts";
  * Adds a new user to the teams that still exist (`team#member`) and emits
  * `platform.team.member_added` for each.
  */
-export async function joinTeams(_context: RequestContext, input: JoinTeamsInput): Promise<void> {
+export async function joinTeams(_context: IRequestContext, input: IJoinTeamsArgs): Promise<void> {
   const { transaction, userId } = input;
   const teamIds = await findTeamIds(transaction, { teamIds: input.teamIds });
   const member = { memberType: "user" as const, memberId: userId };

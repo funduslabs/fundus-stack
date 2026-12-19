@@ -1,8 +1,8 @@
 import { type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
-import type { RequestContext } from "../interfaces/RequestContext.ts";
-import type { Assignment } from "../interfaces/Assignment.ts";
-import type { TransactionInput } from "../interfaces/TransactionInput.ts";
+import type { IRequestContext } from "../interfaces/IRequestContext.ts";
+import type { IAssignment } from "../interfaces/IAssignment.ts";
+import type { ITransaction } from "../interfaces/ITransaction.ts";
 import { listTargetAssignmentRows } from "../repositories/listTargetAssignmentRows.ts";
 import { ownerRoleIdOf } from "./ownerRoleIdOf.ts";
 
@@ -11,9 +11,9 @@ import { ownerRoleIdOf } from "./ownerRoleIdOf.ts";
  * sees it, so a change can check that the organization keeps an owner.
  */
 export async function listOwnerAssignments(
-  context: RequestContext,
-  input: TransactionInput,
-): Promise<IResult<Assignment[], IRequestError>> {
+  context: IRequestContext,
+  input: ITransaction,
+): Promise<IResult<IAssignment[], IRequestError>> {
   const ownerRoleId = await ownerRoleIdOf(context, input);
   if (!ownerRoleId.isOk) return ownerRoleId;
   return ok(

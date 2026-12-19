@@ -1,9 +1,9 @@
 import { and, asc, desc, eq, isNull, sql, type SQL } from "drizzle-orm";
 import { keysetCondition } from "../../../repositories/keysetCondition.ts";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { CredentialSortField } from "../interfaces/CredentialSortField.ts";
-import type { ServiceAccountCredential } from "../interfaces/ServiceAccountCredential.ts";
-import type { SubjectListQuery } from "../interfaces/SubjectListQuery.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { ICredentialSortField } from "../interfaces/ICredentialSortField.ts";
+import type { IServiceAccountCredential } from "../interfaces/IServiceAccountCredential.ts";
+import type { ISubjectListQuery } from "../interfaces/ISubjectListQuery.ts";
 import { identityServiceAccountCredential } from "../tables/identityServiceAccountCredential.ts";
 import { credentialSortColumns } from "./credentialSortColumns.ts";
 
@@ -12,10 +12,10 @@ import { credentialSortColumns } from "./credentialSortColumns.ts";
  * sort order, starting after the cursor (keyset pagination).
  */
 export async function listOpenCredentialRows(
-  transaction: TenantTransaction,
-  input: SubjectListQuery,
-): Promise<ServiceAccountCredential[]> {
-  const columns = input.sort.map((field) => credentialSortColumns()[field.field as CredentialSortField]);
+  transaction: ITenantTransaction,
+  input: ISubjectListQuery,
+): Promise<IServiceAccountCredential[]> {
+  const columns = input.sort.map((field) => credentialSortColumns()[field.field as ICredentialSortField]);
   const after =
     input.cursor === undefined
       ? undefined

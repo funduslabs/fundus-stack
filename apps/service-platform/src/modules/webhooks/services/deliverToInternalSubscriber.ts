@@ -1,6 +1,6 @@
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
-import type { WorkContext } from "../../../interfaces/WorkContext.ts";
-import type { DeliveryToInternalSubscriberInput } from "../interfaces/DeliveryToInternalSubscriberInput.ts";
+import type { IWorkContext } from "../../../interfaces/IWorkContext.ts";
+import type { IDeliverToInternalSubscriberArgs } from "../interfaces/IDeliverToInternalSubscriberArgs.ts";
 import { markDeliveryDead } from "../repositories/markDeliveryDead.ts";
 import { postSignedDelivery } from "./postSignedDelivery.ts";
 import { recordInternalAttemptResult } from "./recordInternalAttemptResult.ts";
@@ -13,8 +13,8 @@ import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
  * whose subscriber is no longer configured gets no attempt and is `dead`.
  */
 export async function deliverToInternalSubscriber(
-  context: WorkContext,
-  input: DeliveryToInternalSubscriberInput,
+  context: IWorkContext,
+  input: IDeliverToInternalSubscriberArgs,
 ): Promise<void> {
   const { delivery, claimToken } = input;
   const subscriber = usePlatformConfig().internalSubscribers.find(

@@ -1,6 +1,6 @@
 import { and, eq } from "drizzle-orm";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { SubscriptionIdInput } from "../interfaces/SubscriptionIdInput.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { ISubscriptionId } from "../interfaces/ISubscriptionId.ts";
 import { webhooksSubscription } from "../tables/webhooksSubscription.ts";
 
 /**
@@ -8,8 +8,8 @@ import { webhooksSubscription } from "../tables/webhooksSubscription.ts";
  * with it (foreign key `on delete cascade`).
  */
 export async function deleteWebhookSubscriptionRow(
-  transaction: TenantTransaction,
-  input: SubscriptionIdInput,
+  transaction: ITenantTransaction,
+  input: ISubscriptionId,
 ): Promise<void> {
   await transaction.database
     .delete(webhooksSubscription)

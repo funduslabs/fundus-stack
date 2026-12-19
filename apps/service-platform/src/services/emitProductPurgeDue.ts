@@ -1,6 +1,6 @@
-import type { TenantTransaction } from "../interfaces/TenantTransaction.ts";
+import type { ITenantTransaction } from "../interfaces/ITenantTransaction.ts";
 import { emitEvent } from "../repositories/emitEvent.ts";
-import type { EmitProductPurgeDueInput } from "../interfaces/EmitProductPurgeDueInput.ts";
+import type { IEmitProductPurgeDueArgs } from "../interfaces/IEmitProductPurgeDueArgs.ts";
 import { updateProductDeletion } from "../repositories/updateProductDeletion.ts";
 
 /**
@@ -10,8 +10,8 @@ import { updateProductDeletion } from "../repositories/updateProductDeletion.ts"
  * repeats the event.
  */
 export async function emitProductPurgeDue(
-  transaction: TenantTransaction,
-  input: EmitProductPurgeDueInput,
+  transaction: ITenantTransaction,
+  input: IEmitProductPurgeDueArgs,
 ): Promise<void> {
   await updateProductDeletion(transaction, { product: input.product, changes: { purgeDueAt: new Date() } });
   await emitEvent(transaction, {

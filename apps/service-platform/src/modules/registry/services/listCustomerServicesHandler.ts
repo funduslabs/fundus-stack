@@ -6,8 +6,8 @@ import {
   type IOperationResult,
   type IRequestError,
 } from "@fundusstack/server";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { ListCustomerServicesRequest } from "../interfaces/ListCustomerServicesRequest.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IListCustomerServicesRequest } from "../interfaces/IListCustomerServicesRequest.ts";
 import { toCustomerServiceResource } from "./toCustomerServiceResource.ts";
 import { listCustomerServices } from "./listCustomerServices.ts";
 
@@ -15,8 +15,8 @@ import { listCustomerServices } from "./listCustomerServices.ts";
  * `GET /organization/customer-services`: a page of the organization's customer services.
  */
 export async function listCustomerServicesHandler(
-  context: RequestContext,
-  input: ListCustomerServicesRequest,
+  context: IRequestContext,
+  input: IListCustomerServicesRequest,
 ): Promise<IResult<IOperationResult, IRequestError>> {
   const listed = await listCustomerServices(context, input.query);
   if (!listed.isOk) return listed;

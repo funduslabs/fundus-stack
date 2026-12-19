@@ -1,14 +1,14 @@
 import { and, count, eq } from "drizzle-orm";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { SubjectIdInput } from "../interfaces/SubjectIdInput.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { ISubjectId } from "../interfaces/ISubjectId.ts";
 import { identityMfaFactor } from "../tables/identityMfaFactor.ts";
 
 /**
  * Counts the active authenticator apps of a user or operator.
  */
 export async function countActiveMfaFactors(
-  transaction: TenantTransaction,
-  input: SubjectIdInput,
+  transaction: ITenantTransaction,
+  input: ISubjectId,
 ): Promise<number> {
   const [row] = await transaction.database
     .select({ value: count() })

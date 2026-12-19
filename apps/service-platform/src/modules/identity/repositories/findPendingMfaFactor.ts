@@ -1,16 +1,16 @@
 import { and, eq } from "drizzle-orm";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { MfaFactor } from "../interfaces/MfaFactor.ts";
-import type { SubjectIdInput } from "../interfaces/SubjectIdInput.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { IMfaFactor } from "../interfaces/IMfaFactor.ts";
+import type { ISubjectId } from "../interfaces/ISubjectId.ts";
 import { identityMfaFactor } from "../tables/identityMfaFactor.ts";
 
 /**
  * Finds an authenticator app of a user or operator that is still pending.
  */
 export async function findPendingMfaFactor(
-  transaction: TenantTransaction,
-  input: SubjectIdInput,
-): Promise<MfaFactor | undefined> {
+  transaction: ITenantTransaction,
+  input: ISubjectId,
+): Promise<IMfaFactor | undefined> {
   const [factor] = await transaction.database
     .select()
     .from(identityMfaFactor)

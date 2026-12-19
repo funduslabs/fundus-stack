@@ -1,9 +1,9 @@
 import { attempt, err } from "@fundusstack/core";
 import { startPollingWorker } from "@fundusstack/events-server";
-import type { WorkContext } from "../../../interfaces/WorkContext.ts";
+import type { IWorkContext } from "../../../interfaces/IWorkContext.ts";
 import { tracedContextOf } from "../../../services/tracedContextOf.ts";
-import type { BackgroundWorker } from "../../../interfaces/BackgroundWorker.ts";
-import type { ClaimedDelivery } from "../interfaces/ClaimedDelivery.ts";
+import type { IBackgroundWorker } from "../../../interfaces/IBackgroundWorker.ts";
+import type { IClaimedDelivery } from "../interfaces/IClaimedDelivery.ts";
 import { claimDueDeliveries } from "../repositories/claimDueDeliveries.ts";
 import { purgeExpiredDeliveries } from "../repositories/purgeExpiredDeliveries.ts";
 import { deliverClaimedDelivery } from "./deliverClaimedDelivery.ts";
@@ -20,7 +20,7 @@ import { useTelemetry } from "../../../clients/useTelemetry.ts";
  * Every replica runs one; claiming keeps them from attempting the same
  * delivery.
  */
-export function startWebhookDeliveryWorker(context: WorkContext): BackgroundWorker {
+export function startWebhookDeliveryWorker(context: IWorkContext): IBackgroundWorker {
   return startPollingWorker({
     runRound: async (trace) => ((await runRound(tracedContextOf(context, trace))) > 0 ? "more" : "idle"),
     whenIdle: (trace) => purgeDeliveries(tracedContextOf(context, trace)),
@@ -32,13 +32,13 @@ export function startWebhookDeliveryWorker(context: WorkContext): BackgroundWork
 }
 
 /** Deletes deliveries past the retention; a failure is logged and retried after the next idle round. */
-async function purgeDeliveries(context: WorkContext): Promise<void> {
+async function purgeDeliveries(context: IWorkContext): Promise<void> {
   const purged = await attempt(() => purgeExpiredDeliveries({ createdBefore: deliveryRetentionStartOf() }));
   if (!purged.isOk) context.logger.warn("purging webhook deliveries failed", { error: purged.error });
 }
 
 /** Claims one round of due deliveries and attempts them; returns how many it claimed. */
-async function runRound(context: WorkContext): Promise<number> {
+async function runRound(context: IWorkContext): Promise<number> {
   const deliveries = await claimDueDeliveries({ limit: usePlatformConfig().webhooks.concurrency });
   await Promise.all(deliveries.map((delivery) => deliver(context, delivery)));
   return deliveries.length;
@@ -48,7 +48,7 @@ async function runRound(context: WorkContext): Promise<number> {
  * Attempts one claimed delivery; a failure, returned or thrown, is logged,
  * and the delivery is attempted again once its claim runs out.
  */
-async function deliver(context: WorkContext, delivery: ClaimedDelivery): Promise<void> {
+async function deliver(context: IWorkContext, delivery: IClaimedDelivery): Promise<void> {
   const delivered = await attempt(() => deliverClaimedDelivery(context, delivery));
   const outcome = delivered.isOk ? delivered.value : err(delivered.error);
   if (!outcome.isOk)

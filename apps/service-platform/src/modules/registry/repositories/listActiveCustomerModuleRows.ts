@@ -1,6 +1,6 @@
 import { and, asc, eq } from "drizzle-orm";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { CustomerModule } from "../interfaces/CustomerModule.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { ICustomerModule } from "../interfaces/ICustomerModule.ts";
 import { registryCustomerModule } from "../tables/registryCustomerModule.ts";
 
 /**
@@ -8,8 +8,8 @@ import { registryCustomerModule } from "../tables/registryCustomerModule.ts";
  * of their registration: `created_at`, then `id`, which is time-ordered.
  */
 export async function listActiveCustomerModuleRows(
-  transaction: TenantTransaction,
-): Promise<CustomerModule[]> {
+  transaction: ITenantTransaction,
+): Promise<ICustomerModule[]> {
   return transaction.database
     .select()
     .from(registryCustomerModule)

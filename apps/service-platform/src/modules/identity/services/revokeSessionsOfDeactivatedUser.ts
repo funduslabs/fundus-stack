@@ -1,7 +1,7 @@
 import { ok } from "@fundusstack/core";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
-import type { EventConsumer } from "../../../interfaces/EventConsumer.ts";
+import type { IEventConsumer } from "../../../interfaces/IEventConsumer.ts";
 import { lockOpenSessionsOfSubject } from "../repositories/lockOpenSessionsOfSubject.ts";
 import { updateSession } from "../repositories/updateSession.ts";
 import { eventCutoffOf } from "../../../repositories/eventCutoffOf.ts";
@@ -19,7 +19,7 @@ const REASONS: Readonly<Record<string, string>> = {
  * Authentication refuses a deactivated user already, so this only makes
  * the end of the sessions permanent and visible.
  */
-export const revokeSessionsOfDeactivatedUser: EventConsumer = async (context, event) => {
+export const revokeSessionsOfDeactivatedUser: IEventConsumer = async (context, event) => {
   const reason = REASONS[event.type];
   if (reason === undefined) return ok(undefined);
   const { userId } = event.data as { readonly userId?: unknown };

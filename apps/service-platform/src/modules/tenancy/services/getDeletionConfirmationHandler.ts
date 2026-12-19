@@ -5,8 +5,8 @@ import {
   parseFieldsets,
   type IRequestError,
 } from "@fundusstack/server";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { GetDeletionConfirmationRequest } from "../interfaces/GetDeletionConfirmationRequest.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IGetDeletionConfirmationRequest } from "../interfaces/IGetDeletionConfirmationRequest.ts";
 import { toDeletionConfirmationResource } from "./toDeletionConfirmationResource.ts";
 import { readDeletionConfirmation } from "./readDeletionConfirmation.ts";
 
@@ -19,8 +19,8 @@ import { readDeletionConfirmation } from "./readDeletionConfirmation.ts";
  * @returns The response, or why there is no such deletion.
  */
 export async function getDeletionConfirmationHandler(
-  context: RequestContext,
-  input: GetDeletionConfirmationRequest,
+  context: IRequestContext,
+  input: IGetDeletionConfirmationRequest,
 ): Promise<IResult<IOperationResult, IRequestError>> {
   const { id: eventType } = input.path;
   const confirmation = await readDeletionConfirmation(context, eventType);

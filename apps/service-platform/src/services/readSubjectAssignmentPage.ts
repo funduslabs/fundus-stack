@@ -1,9 +1,9 @@
 import type { IResult } from "@fundusstack/core";
 import { type IListPage, readListPage, type IRequestError } from "@fundusstack/server";
-import type { RequestContext } from "../interfaces/RequestContext.ts";
-import type { Assignment } from "../interfaces/Assignment.ts";
+import type { IRequestContext } from "../interfaces/IRequestContext.ts";
+import type { IAssignment } from "../interfaces/IAssignment.ts";
 import { assignedSortValueOf } from "./assignedSortValueOf.ts";
-import type { SubjectAssignmentPageInput } from "../interfaces/SubjectAssignmentPageInput.ts";
+import type { IReadSubjectAssignmentPageArgs } from "../interfaces/IReadSubjectAssignmentPageArgs.ts";
 import { listSubjectAssignmentPageRows } from "../repositories/listSubjectAssignmentPageRows.ts";
 
 /**
@@ -15,9 +15,9 @@ import { listSubjectAssignmentPageRows } from "../repositories/listSubjectAssign
  * @returns The page, or the `400` of an invalid page parameter.
  */
 export async function readSubjectAssignmentPage(
-  _context: RequestContext,
-  input: SubjectAssignmentPageInput,
-): Promise<IResult<IListPage<Assignment>, IRequestError>> {
+  _context: IRequestContext,
+  input: IReadSubjectAssignmentPageArgs,
+): Promise<IResult<IListPage<IAssignment>, IRequestError>> {
   return readListPage({
     query: input.query,
     sortable: [],

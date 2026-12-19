@@ -1,10 +1,10 @@
 import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { findRegisteredProduct } from "../../../services/findRegisteredProduct.ts";
 import { platformSlug } from "../../../constants/platformSlug.ts";
 import { isProductEnabled } from "../../../services/isProductEnabled.ts";
-import type { CreateDelegationInput } from "../interfaces/CreateDelegationInput.ts";
+import type { ICreateDelegationArgs } from "../interfaces/ICreateDelegationArgs.ts";
 
 /** Longest time a delegation may last, 90 days: a user renews it rather than granting one without end. */
 const MAX_DELEGATION_MS = 7_776_000_000;
@@ -20,8 +20,8 @@ const MAX_DELEGATION_MS = 7_776_000_000;
  * @returns Nothing, or the `422` of the first attribute that is not bounded.
  */
 export async function assertDelegable(
-  context: RequestContext,
-  input: CreateDelegationInput & { readonly tenantId: string },
+  context: IRequestContext,
+  input: ICreateDelegationArgs & { readonly tenantId: string },
 ): Promise<IResult<void, IRequestError>> {
   if (!(await isEnabledService(context, input.tenantId, input.service))) {
     return invalid("service is not a service of the installation enabled for the organization.", "service");
@@ -40,7 +40,7 @@ export async function assertDelegable(
 }
 
 /** Whether the slug names a service of the installation that the tenant has enabled. */
-async function isEnabledService(context: RequestContext, tenantId: string, slug: string): Promise<boolean> {
+async function isEnabledService(context: IRequestContext, tenantId: string, slug: string): Promise<boolean> {
   if (findRegisteredProduct(slug) === undefined) return false;
   return isProductEnabled(context, { tenantId, product: slug });
 }

@@ -1,8 +1,8 @@
 import { type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
-import type { EraseRemovedOperatorsInput } from "../interfaces/EraseRemovedOperatorsInput.ts";
+import type { IEraseRemovedOperatorsArgs } from "../interfaces/IEraseRemovedOperatorsArgs.ts";
 import { deleteMfaFactorsOfSubject } from "../repositories/deleteMfaFactorsOfSubject.ts";
 import { deleteSignInRowsOfSubject } from "../repositories/deleteSignInRowsOfSubject.ts";
 import { listOperatorSubjectIds } from "../repositories/listOperatorSubjectIds.ts";
@@ -24,7 +24,7 @@ import { sql } from "drizzle-orm";
  * @returns The ids of the erased operators, or why one could not be erased.
  */
 export async function eraseRemovedOperators(
-  input: EraseRemovedOperatorsInput,
+  input: IEraseRemovedOperatorsArgs,
 ): Promise<IResult<string[], IRequestError>> {
   const { transaction } = input;
   const known = await listOperatorSubjectIds(transaction);
@@ -41,7 +41,7 @@ export async function eraseRemovedOperators(
 
 /** Revokes the open sessions of a removed operator (`operator_removed`). */
 async function revokeOperatorSessions(
-  transaction: TenantTransaction,
+  transaction: ITenantTransaction,
   subjectId: string,
 ): Promise<IResult<void, IRequestError>> {
   const now = new Date();

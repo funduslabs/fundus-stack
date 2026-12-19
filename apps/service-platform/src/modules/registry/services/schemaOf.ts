@@ -1,6 +1,6 @@
 import { composeSchema } from "@fundusstack/authz";
 import { catalogPermissions } from "../../../services/catalogPermissions.ts";
-import type { RegisteredProduct } from "../../../interfaces/RegisteredProduct.ts";
+import type { IRegisteredProduct } from "../../../interfaces/IRegisteredProduct.ts";
 
 /**
  * The SpiceDB schema for these products: the base schema with the
@@ -8,7 +8,7 @@ import type { RegisteredProduct } from "../../../interfaces/RegisteredProduct.ts
  * fragments, and an `enabled_<namespace>` relation for every configured
  * product, so a product can be enabled before a manifest was ever read.
  */
-export function schemaOf(products: readonly RegisteredProduct[]): string {
+export function schemaOf(products: readonly IRegisteredProduct[]): string {
   const known = products.filter((product) => product.manifest !== undefined);
   return composeSchema({
     permissions: catalogPermissions({ products: known }),

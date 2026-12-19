@@ -1,6 +1,6 @@
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { NewNotification } from "../interfaces/NewNotification.ts";
-import type { Notification } from "../interfaces/Notification.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { INewNotification } from "../interfaces/INewNotification.ts";
+import type { INotification } from "../interfaces/INotification.ts";
 import { notificationsNotification } from "../tables/notificationsNotification.ts";
 
 /** Rows per statement, well below PostgreSQL's limit of parameters. */
@@ -11,11 +11,11 @@ const ROWS_PER_INSERT = 1000;
  * the event already keeps it, so an event handled twice notifies once.
  */
 export async function insertNotifications(
-  transaction: TenantTransaction,
-  notifications: readonly NewNotification[],
-): Promise<Notification[]> {
+  transaction: ITenantTransaction,
+  notifications: readonly INewNotification[],
+): Promise<INotification[]> {
   const rows = notifications.map((notification) => ({ tenantId: transaction.tenantId, ...notification }));
-  const stored: Notification[] = [];
+  const stored: INotification[] = [];
   for (let start = 0; start < rows.length; start += ROWS_PER_INSERT) {
     const chunk = rows.slice(start, start + ROWS_PER_INSERT);
     stored.push(

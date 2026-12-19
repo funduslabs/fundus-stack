@@ -1,7 +1,7 @@
 import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { lookupCustomerServices } from "./lookupCustomerServices.ts";
-import type { RequestContext } from "../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../interfaces/IRequestContext.ts";
 
 /**
  * The admission of a call to a customer service (`/api/x-<name>/…`) of the
@@ -14,7 +14,7 @@ import type { RequestContext } from "../interfaces/RequestContext.ts";
  * server certificate (`certificateAuthority`), the only one it trusts.
  */
 export async function admitCustomerService(
-  caller: RequestContext,
+  caller: IRequestContext,
   input: { readonly slug: string; readonly path: string },
 ): Promise<IResult<Response, IRequestError>> {
   const services = await lookupCustomerServices(caller);

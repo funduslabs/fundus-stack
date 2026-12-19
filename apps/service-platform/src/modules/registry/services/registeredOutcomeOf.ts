@@ -1,6 +1,6 @@
-import type { ProductStatus } from "../../../interfaces/ProductStatus.ts";
-import type { ManifestOutcomeInput } from "../interfaces/ManifestOutcomeInput.ts";
-import type { ManifestReading } from "../interfaces/ManifestReading.ts";
+import type { IProductStatus } from "../../../interfaces/IProductStatus.ts";
+import type { IRegisteredOutcomeOfArgs } from "../interfaces/IRegisteredOutcomeOfArgs.ts";
+import type { IManifestReading } from "../interfaces/IManifestReading.ts";
 import { manifestMismatchOf } from "./manifestMismatchOf.ts";
 
 /**
@@ -11,10 +11,10 @@ import { manifestMismatchOf } from "./manifestMismatchOf.ts";
  * when the last one read was refused: then it stays `incompatible` for the
  * reason stored then.
  */
-export function registeredOutcomeOf(input: ManifestOutcomeInput): ManifestReading {
+export function registeredOutcomeOf(input: IRegisteredOutcomeOfArgs): IManifestReading {
   const { reading, stored, previous } = input;
   const manifest = reading.manifest ?? stored;
-  const outcome = (status: ProductStatus, reason: string | undefined): ManifestReading => ({
+  const outcome = (status: IProductStatus, reason: string | undefined): IManifestReading => ({
     status,
     ...(manifest === undefined ? {} : { manifest }),
     ...(reason === undefined ? {} : { reason }),

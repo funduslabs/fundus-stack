@@ -1,16 +1,16 @@
 import { and, eq } from "drizzle-orm";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { Session } from "../interfaces/Session.ts";
-import type { SessionIdInput } from "../interfaces/SessionIdInput.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { ISession } from "../interfaces/ISession.ts";
+import type { IFindSessionArgs } from "../interfaces/IFindSessionArgs.ts";
 import { identitySession } from "../tables/identitySession.ts";
 
 /**
  * Finds a session by id and locks it until the transaction ends.
  */
 export async function findSession(
-  transaction: TenantTransaction,
-  input: SessionIdInput,
-): Promise<Session | undefined> {
+  transaction: ITenantTransaction,
+  input: IFindSessionArgs,
+): Promise<ISession | undefined> {
   const [session] = await transaction.database
     .select()
     .from(identitySession)

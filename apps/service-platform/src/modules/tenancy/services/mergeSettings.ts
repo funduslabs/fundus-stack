@@ -1,14 +1,14 @@
-import type { TenantSettings } from "../../../interfaces/TenantSettings.ts";
-import type { UpdateOrganizationInput } from "../interfaces/UpdateOrganizationInput.ts";
+import type { ITenantSettings } from "../../../interfaces/ITenantSettings.ts";
+import type { IUpdateOrganizationArgs } from "../interfaces/IUpdateOrganizationArgs.ts";
 
 /** The `settings` member of `PATCH /organization`. */
-type SettingsChange = UpdateOrganizationInput["document"]["data"]["attributes"]["settings"];
+type ISettingsChange = IUpdateOrganizationArgs["document"]["data"]["attributes"]["settings"];
 
 /**
  * The settings after a change: every member the request sets replaces the
  * current one, the others stay.
  */
-export function mergeSettings(current: TenantSettings, change: SettingsChange): TenantSettings {
+export function mergeSettings(current: ITenantSettings, change: ISettingsChange): ITenantSettings {
   return {
     serviceAccounts: {
       onOwnerDeactivated:

@@ -2,9 +2,9 @@ import { err, type IResult } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { hasResourcePermission } from "./hasResourcePermission.ts";
 import { permissionMissingError } from "../errors/permissionMissingError.ts";
-import type { RequestContext } from "../interfaces/RequestContext.ts";
-import type { User } from "../interfaces/User.ts";
-import type { UserPermissionInput } from "../interfaces/UserPermissionInput.ts";
+import type { IRequestContext } from "../interfaces/IRequestContext.ts";
+import type { IUser } from "../interfaces/IUser.ts";
+import type { IReadPermittedUserArgs } from "../interfaces/IReadPermittedUserArgs.ts";
 import { readExistingUser } from "./readExistingUser.ts";
 
 /**
@@ -13,9 +13,9 @@ import { readExistingUser } from "./readExistingUser.ts";
  * principal on it (`403`).
  */
 export async function readPermittedUser(
-  context: RequestContext,
-  input: UserPermissionInput,
-): Promise<IResult<User, IRequestError>> {
+  context: IRequestContext,
+  input: IReadPermittedUserArgs,
+): Promise<IResult<IUser, IRequestError>> {
   const user = await readExistingUser(context, { userId: input.userId });
   if (!user.isOk) return user;
   const resource = { type: "user", id: user.value.id };

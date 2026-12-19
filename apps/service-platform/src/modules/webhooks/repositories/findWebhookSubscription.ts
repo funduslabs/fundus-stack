@@ -1,16 +1,16 @@
 import { and, eq } from "drizzle-orm";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { SubscriptionIdInput } from "../interfaces/SubscriptionIdInput.ts";
-import type { WebhookSubscription } from "../interfaces/WebhookSubscription.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { ISubscriptionId } from "../interfaces/ISubscriptionId.ts";
+import type { IWebhookSubscription } from "../interfaces/IWebhookSubscription.ts";
 import { webhooksSubscription } from "../tables/webhooksSubscription.ts";
 
 /**
  * Finds a webhook subscription of the transaction's tenant.
  */
 export async function findWebhookSubscription(
-  transaction: TenantTransaction,
-  input: SubscriptionIdInput,
-): Promise<WebhookSubscription | undefined> {
+  transaction: ITenantTransaction,
+  input: ISubscriptionId,
+): Promise<IWebhookSubscription | undefined> {
   const [subscription] = await transaction.database
     .select()
     .from(webhooksSubscription)

@@ -2,8 +2,8 @@ import { type IResult, ok } from "@fundusstack/core";
 import type { IOperationResult, IRequestError } from "@fundusstack/server";
 import { deleteUserMfaFactor } from "./deleteUserMfaFactor.ts";
 import { ownUserIdOf } from "./ownUserIdOf.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { DeleteUserMfaFactorRequest } from "../interfaces/DeleteUserMfaFactorRequest.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IDeleteUserMfaFactorRequest } from "../interfaces/IDeleteUserMfaFactorRequest.ts";
 
 /**
  * `DELETE /auth/mfa-factors/{id}`: removes one of the
@@ -14,8 +14,8 @@ import type { DeleteUserMfaFactorRequest } from "../interfaces/DeleteUserMfaFact
  * @returns The answer, or why the app was not removed.
  */
 export async function deleteUserMfaFactorHandler(
-  context: RequestContext,
-  input: DeleteUserMfaFactorRequest,
+  context: IRequestContext,
+  input: IDeleteUserMfaFactorRequest,
 ): Promise<IResult<IOperationResult, IRequestError>> {
   const userId = ownUserIdOf(context);
   if (!userId.isOk) return userId;

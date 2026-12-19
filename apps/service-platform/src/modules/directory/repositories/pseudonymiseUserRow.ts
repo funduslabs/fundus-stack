@@ -1,7 +1,7 @@
 import { and, eq } from "drizzle-orm";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
 import { deletedAddressOf } from "../../../services/deletedAddressOf.ts";
-import type { UserIdInput } from "../../../interfaces/UserIdInput.ts";
+import type { IUserId } from "../../../interfaces/IUserId.ts";
 import { directoryUser } from "../../../tables/directoryUser.ts";
 
 /**
@@ -11,7 +11,7 @@ import { directoryUser } from "../../../tables/directoryUser.ts";
  * deactivated and `deletedAt` is set. The address becomes
  * `<id>@deleted.invalid`, so the old one is free again.
  */
-export async function pseudonymiseUserRow(transaction: TenantTransaction, input: UserIdInput): Promise<void> {
+export async function pseudonymiseUserRow(transaction: ITenantTransaction, input: IUserId): Promise<void> {
   const now = new Date();
   await transaction.database
     .update(directoryUser)

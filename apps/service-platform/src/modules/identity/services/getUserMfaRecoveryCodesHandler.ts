@@ -8,8 +8,8 @@ import {
 import { toRecoveryCodeSetResource } from "./toRecoveryCodeSetResource.ts";
 import { readUserRecoveryCodes } from "./readUserRecoveryCodes.ts";
 import { ownUserIdOf } from "./ownUserIdOf.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { GetUserMfaRecoveryCodesRequest } from "../interfaces/GetUserMfaRecoveryCodesRequest.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IGetUserMfaRecoveryCodesRequest } from "../interfaces/IGetUserMfaRecoveryCodesRequest.ts";
 
 /**
  * `GET /auth/mfa-factors/{id}/recovery-codes`: how many recovery
@@ -20,8 +20,8 @@ import type { GetUserMfaRecoveryCodesRequest } from "../interfaces/GetUserMfaRec
  * @returns The answer, or why the codes cannot be counted.
  */
 export async function getUserMfaRecoveryCodesHandler(
-  context: RequestContext,
-  input: GetUserMfaRecoveryCodesRequest,
+  context: IRequestContext,
+  input: IGetUserMfaRecoveryCodesRequest,
 ): Promise<IResult<IOperationResult, IRequestError>> {
   const userId = ownUserIdOf(context);
   if (!userId.isOk) return userId;

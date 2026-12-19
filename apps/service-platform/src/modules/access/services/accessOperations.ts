@@ -1,4 +1,4 @@
-import type { AccessOperations } from "../../../interfaces/AccessOperations.ts";
+import type { IAccessOperations } from "../../../interfaces/IAccessOperations.ts";
 import { assertTeamAccessHeld } from "./assertTeamAccessHeld.ts";
 import { checkInvitationRoles } from "./checkInvitationRoles.ts";
 import { createBuiltInRoles } from "./createBuiltInRoles.ts";
@@ -14,7 +14,7 @@ import { takeAssignments } from "./takeAssignments.ts";
 /**
  * The writes of access that directory, registry and tenancy run, for the routes, commands and plugins to pass on.
  */
-export const accessOperations: AccessOperations = {
+export const accessOperations: IAccessOperations = {
   giveAssignments,
   takeAssignments,
   removeSubjectAssignments,

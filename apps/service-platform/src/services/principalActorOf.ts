@@ -1,5 +1,5 @@
 import type { IActor } from "@fundusstack/core";
-import type { RequestContext } from "../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../interfaces/IRequestContext.ts";
 
 /**
  * The `actor` of the events a request emits: its user, service account
@@ -7,7 +7,7 @@ import type { RequestContext } from "../interfaces/RequestContext.ts";
  * The type `operator` marks an event as one about the work of operators
  * (`isOperatorEvent`), which reaches only internal subscribers.
  */
-export function principalActorOf(context: RequestContext): IActor {
+export function principalActorOf(context: IRequestContext): IActor {
   const principal = context.principal;
   if (principal === undefined) return { type: "system" };
   if (principal.type === "service_account") {

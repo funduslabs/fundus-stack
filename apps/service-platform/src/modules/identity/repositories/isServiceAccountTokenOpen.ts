@@ -1,6 +1,6 @@
 import { and, eq, gt, isNull } from "drizzle-orm";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { OpenServiceAccountTokenInput } from "../interfaces/OpenServiceAccountTokenInput.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { IIsServiceAccountTokenOpenArgs } from "../interfaces/IIsServiceAccountTokenOpenArgs.ts";
 import { identityServiceAccountCredential } from "../tables/identityServiceAccountCredential.ts";
 import { identityServiceAccountToken } from "../tables/identityServiceAccountToken.ts";
 
@@ -10,8 +10,8 @@ import { identityServiceAccountToken } from "../tables/identityServiceAccountTok
  * credential it was issued for.
  */
 export async function isServiceAccountTokenOpen(
-  transaction: TenantTransaction,
-  input: OpenServiceAccountTokenInput,
+  transaction: ITenantTransaction,
+  input: IIsServiceAccountTokenOpenArgs,
 ): Promise<boolean> {
   const [row] = await transaction.database
     .select({ id: identityServiceAccountToken.id })

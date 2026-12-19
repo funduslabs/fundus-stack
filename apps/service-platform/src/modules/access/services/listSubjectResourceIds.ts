@@ -1,8 +1,8 @@
 import type { IResult } from "@fundusstack/core";
 import type { IListPage, IRequestError } from "@fundusstack/server";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { ListedSubjectResourcesInput } from "../interfaces/ListedSubjectResourcesInput.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IListSubjectResourceIdsArgs } from "../interfaces/IListSubjectResourceIdsArgs.ts";
 import { toSubjectReference } from "./toSubjectReference.ts";
 import { pageAuthorizedResourceIds } from "./pageAuthorizedResourceIds.ts";
 
@@ -16,8 +16,8 @@ import { pageAuthorizedResourceIds } from "./pageAuthorizedResourceIds.ts";
  * @returns The page of ids, or why it could not be read.
  */
 export async function listSubjectResourceIds(
-  context: RequestContext,
-  input: ListedSubjectResourcesInput,
+  context: IRequestContext,
+  input: IListSubjectResourceIdsArgs,
 ): Promise<IResult<IListPage<string>, IRequestError>> {
   const permitted = await assertTenantPermission(context, { permission: "platform.check_access" });
   if (!permitted.isOk) return permitted;

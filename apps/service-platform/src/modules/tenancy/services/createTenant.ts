@@ -1,11 +1,11 @@
 import { createUuidV7, err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { principalActorOf } from "../../../services/principalActorOf.ts";
-import type { CreateTenantInput } from "../interfaces/CreateTenantInput.ts";
-import type { Tenant } from "../../../interfaces/Tenant.ts";
-import type { TenantWithOwner } from "../interfaces/TenantWithOwner.ts";
+import type { ICreateTenantArgs } from "../interfaces/ICreateTenantArgs.ts";
+import type { ITenant } from "../../../interfaces/ITenant.ts";
+import type { ITenantWithOwner } from "../interfaces/ITenantWithOwner.ts";
 import { findTenantById } from "../../../repositories/findTenantById.ts";
 import { findTenantBySlug } from "../repositories/findTenantBySlug.ts";
 import { completeTenantSetup } from "./completeTenantSetup.ts";
@@ -29,15 +29,15 @@ import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
  * @returns The new tenant, or why it could not be created.
  */
 export async function createTenant(
-  context: RequestContext,
-  input: CreateTenantInput,
-): Promise<IResult<Tenant, IRequestError>> {
+  context: IRequestContext,
+  input: ICreateTenantArgs,
+): Promise<IResult<ITenant, IRequestError>> {
   const host = hostOf(input);
   if (!host.isOk) return host;
   const tenantId = createUuidV7();
   const creation = await runTenantTransaction(context, {
     tenantId,
-    work: async (transaction): Promise<IResult<TenantWithOwner | undefined, IRequestError>> =>
+    work: async (transaction): Promise<IResult<ITenantWithOwner | undefined, IRequestError>> =>
       insertTenantWithOwner({
         directory: input.directory,
         access: input.access,
@@ -74,7 +74,7 @@ export async function createTenant(
  * The address of the new tenant: the `host` the operator entered, or the
  * slug completed with `baseDomain`. The operator address belongs to no tenant.
  */
-function hostOf(input: CreateTenantInput): IResult<string, IRequestError> {
+function hostOf(input: ICreateTenantArgs): IResult<string, IRequestError> {
   const { baseDomain, operatorAddress } = usePlatformConfig();
   const host = input.host ?? (baseDomain === undefined ? undefined : `${input.slug}.${baseDomain}`);
   if (host === undefined) {

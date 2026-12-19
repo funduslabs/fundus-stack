@@ -1,6 +1,6 @@
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { InsertRoleInput } from "../interfaces/InsertRoleInput.ts";
-import type { RoleRow } from "../../../interfaces/RoleRow.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { IInsertRoleArgs } from "../interfaces/IInsertRoleArgs.ts";
+import type { IRoleRow } from "../../../interfaces/IRoleRow.ts";
 import { accessRole } from "../../../tables/accessRole.ts";
 
 /**
@@ -8,9 +8,9 @@ import { accessRole } from "../../../tables/accessRole.ts";
  * taken.
  */
 export async function insertRole(
-  transaction: TenantTransaction,
-  input: InsertRoleInput,
-): Promise<RoleRow | undefined> {
+  transaction: ITenantTransaction,
+  input: IInsertRoleArgs,
+): Promise<IRoleRow | undefined> {
   const [row] = await transaction.database
     .insert(accessRole)
     .values({ tenantId: transaction.tenantId, ...input })

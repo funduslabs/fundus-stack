@@ -1,7 +1,7 @@
 import { and, eq, isNull, lte } from "drizzle-orm";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { OpenOfTenantInput } from "../interfaces/OpenOfTenantInput.ts";
-import type { ServiceAccountCredential } from "../interfaces/ServiceAccountCredential.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { IOpenOfTenant } from "../interfaces/IOpenOfTenant.ts";
+import type { IServiceAccountCredential } from "../interfaces/IServiceAccountCredential.ts";
 import { identityServiceAccountCredential } from "../tables/identityServiceAccountCredential.ts";
 
 /**
@@ -10,9 +10,9 @@ import { identityServiceAccountCredential } from "../tables/identityServiceAccou
  * ends.
  */
 export function lockOpenCredentialsOfTenant(
-  transaction: TenantTransaction,
-  input: OpenOfTenantInput,
-): Promise<ServiceAccountCredential[]> {
+  transaction: ITenantTransaction,
+  input: IOpenOfTenant,
+): Promise<IServiceAccountCredential[]> {
   return transaction.database
     .select()
     .from(identityServiceAccountCredential)

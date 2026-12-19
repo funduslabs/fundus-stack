@@ -1,7 +1,7 @@
 import { and, eq } from "drizzle-orm";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { Invitation } from "../../../interfaces/Invitation.ts";
-import type { TokenHashInput } from "../interfaces/TokenHashInput.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { IInvitation } from "../../../interfaces/IInvitation.ts";
+import type { IFindInvitationByTokenHashArgs } from "../interfaces/IFindInvitationByTokenHashArgs.ts";
 import { directoryInvitation } from "../../../tables/directoryInvitation.ts";
 
 /**
@@ -9,9 +9,9 @@ import { directoryInvitation } from "../../../tables/directoryInvitation.ts";
  * and locks it until the transaction ends, so it is accepted only once.
  */
 export async function findInvitationByTokenHash(
-  transaction: TenantTransaction,
-  input: TokenHashInput,
-): Promise<Invitation | undefined> {
+  transaction: ITenantTransaction,
+  input: IFindInvitationByTokenHashArgs,
+): Promise<IInvitation | undefined> {
   const [invitation] = await transaction.database
     .select()
     .from(directoryInvitation)

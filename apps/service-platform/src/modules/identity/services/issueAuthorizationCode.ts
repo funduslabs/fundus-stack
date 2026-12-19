@@ -2,7 +2,7 @@ import { createUuidV7, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { createOpaqueToken } from "../../../services/createOpaqueToken.ts";
 import { hashToken } from "../../../services/hashToken.ts";
-import type { IssueCodeInput } from "../interfaces/IssueCodeInput.ts";
+import type { IIssueAuthorizationCodeArgs } from "../interfaces/IIssueAuthorizationCodeArgs.ts";
 import { insertAuthorizationCode } from "../repositories/insertAuthorizationCode.ts";
 import { insertGrant } from "../repositories/insertGrant.ts";
 import { recordConsentUse } from "../repositories/recordConsentUse.ts";
@@ -17,7 +17,9 @@ import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
  * @param input - The transaction and the draft of the grant.
  * @returns The code in the clear, or why it could not be stored.
  */
-export async function issueAuthorizationCode(input: IssueCodeInput): Promise<IResult<string, IRequestError>> {
+export async function issueAuthorizationCode(
+  input: IIssueAuthorizationCodeArgs,
+): Promise<IResult<string, IRequestError>> {
   const { transaction, draft } = input;
   const at = new Date();
   const grant = await insertGrant(transaction, {

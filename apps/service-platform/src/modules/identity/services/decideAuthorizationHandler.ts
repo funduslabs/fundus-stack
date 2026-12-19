@@ -2,8 +2,8 @@ import { type IResult, ok } from "@fundusstack/core";
 import { createResourceResult, type IOperationResult, type IRequestError } from "@fundusstack/server";
 import { toAuthorizationResource } from "./toAuthorizationResource.ts";
 import { decideAuthorization } from "./decideAuthorization.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { DecideAuthorizationRequest } from "../interfaces/DecideAuthorizationRequest.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IDecideAuthorizationRequest } from "../interfaces/IDecideAuthorizationRequest.ts";
 
 /**
  * `POST /auth/authorizations/{id}/decide`: approves or denies; the
@@ -14,8 +14,8 @@ import type { DecideAuthorizationRequest } from "../interfaces/DecideAuthorizati
  * @returns The answer, or why it failed.
  */
 export async function decideAuthorizationHandler(
-  context: RequestContext,
-  input: DecideAuthorizationRequest,
+  context: IRequestContext,
+  input: IDecideAuthorizationRequest,
 ): Promise<IResult<IOperationResult, IRequestError>> {
   const decided = await decideAuthorization(context, {
     authorizationId: input.path.id,

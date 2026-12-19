@@ -1,14 +1,14 @@
 import { and, eq, inArray } from "drizzle-orm";
-import type { TenantTransaction } from "../interfaces/TenantTransaction.ts";
-import type { RoleIdsInput } from "../interfaces/RoleIdsInput.ts";
+import type { ITenantTransaction } from "../interfaces/ITenantTransaction.ts";
+import type { IRoleIds } from "../interfaces/IRoleIds.ts";
 import { accessRolePermission } from "../tables/accessRolePermission.ts";
 
 /**
  * The stored permissions of roles, by role id, each sorted.
  */
 export async function findRolePermissionIds(
-  transaction: TenantTransaction,
-  input: RoleIdsInput,
+  transaction: ITenantTransaction,
+  input: IRoleIds,
 ): Promise<Map<string, string[]>> {
   const byRole = new Map<string, string[]>();
   if (input.roleIds.length === 0) return byRole;

@@ -2,13 +2,13 @@ import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { notFoundError } from "../../../errors/notFoundError.ts";
 import { peopleOnlyPermissionIds } from "../../../services/peopleOnlyPermissionIds.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
 import { enqueueRelationshipWrite } from "../../../repositories/enqueueRelationshipWrite.ts";
 import { reserveQueuedRelationships } from "../../../repositories/reserveQueuedRelationships.ts";
 import { principalActorOf } from "../../../services/principalActorOf.ts";
-import type { Role } from "../../../interfaces/Role.ts";
-import type { RoleChangesWrite } from "../interfaces/RoleChangesWrite.ts";
+import type { IRole } from "../../../interfaces/IRole.ts";
+import type { IRoleChangesWrite } from "../interfaces/IRoleChangesWrite.ts";
 import { toRole } from "../../../services/toRole.ts";
 import { toRolePermissionUpdates } from "./toRolePermissionUpdates.ts";
 import { deleteRolePermissions } from "../repositories/deleteRolePermissions.ts";
@@ -26,9 +26,9 @@ import { useProductRegistry } from "../../../clients/useProductRegistry.ts";
  * @returns The changed role, or `404` when it is gone.
  */
 export async function writeRoleChanges(
-  context: RequestContext,
-  input: RoleChangesWrite,
-): Promise<IResult<Role, IRequestError>> {
+  context: IRequestContext,
+  input: IRoleChangesWrite,
+): Promise<IResult<IRole, IRequestError>> {
   const { transaction, role, changes } = input;
   const row = await updateRoleRow(transaction, { roleId: role.id, ...changes });
   if (row === undefined) return err(notFoundError("The role"));

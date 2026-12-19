@@ -1,10 +1,10 @@
 import { createHash, timingSafeEqual } from "node:crypto";
-import type { SecretComparison } from "../interfaces/SecretComparison.ts";
+import type { ISecretComparison } from "../interfaces/ISecretComparison.ts";
 
 /**
  * Compares a presented secret with the configured one in constant time.
  */
-export function secretMatches(input: SecretComparison): boolean {
+export function secretMatches(input: ISecretComparison): boolean {
   return timingSafeEqual(digestOf(input.presented), digestOf(input.expected));
 }
 

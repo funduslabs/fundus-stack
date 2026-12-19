@@ -1,7 +1,7 @@
 import { and, eq } from "drizzle-orm";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { AssignmentChange } from "../interfaces/AssignmentChange.ts";
-import type { UpsertAssignmentInput } from "../interfaces/UpsertAssignmentInput.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { IAssignmentChange } from "../interfaces/IAssignmentChange.ts";
+import type { IUpsertAssignmentArgs } from "../interfaces/IUpsertAssignmentArgs.ts";
 import { accessAssignment } from "../../../tables/accessAssignment.ts";
 import { assignmentKeyCondition } from "./assignmentKeyCondition.ts";
 
@@ -10,9 +10,9 @@ import { assignmentKeyCondition } from "./assignmentKeyCondition.ts";
  * `undefined` when the subject already held it with the same options.
  */
 export async function upsertAssignment(
-  transaction: TenantTransaction,
-  input: UpsertAssignmentInput,
-): Promise<AssignmentChange | undefined> {
+  transaction: ITenantTransaction,
+  input: IUpsertAssignmentArgs,
+): Promise<IAssignmentChange | undefined> {
   const key = assignmentKeyCondition(transaction, input);
   const [previous] = await transaction.database.select().from(accessAssignment).where(key).for("update");
   if (previous !== undefined && previous.includeSubteams === input.includeSubteams) return undefined;

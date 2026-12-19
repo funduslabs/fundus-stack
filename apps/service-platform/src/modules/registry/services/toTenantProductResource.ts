@@ -1,7 +1,7 @@
 import type { IJsonApiResource } from "@fundusstack/server";
 import { deletionPeriodMs } from "../../../constants/deletionPeriodMs.ts";
-import type { ProductDeletion } from "../../../interfaces/ProductDeletion.ts";
-import type { TenantProductView } from "../interfaces/TenantProductView.ts";
+import type { IProductDeletion } from "../../../interfaces/IProductDeletion.ts";
+import type { ITenantProductView } from "../interfaces/ITenantProductView.ts";
 
 /**
  * Turns a product of the installation into its `products` resource as an
@@ -11,7 +11,7 @@ import type { TenantProductView } from "../interfaces/TenantProductView.ts";
  * for a disabled one whose data is not deleted yet, when it was disabled and
  * how far the final deletion is.
  */
-export function toTenantProductResource(tenantId: string, view: TenantProductView): IJsonApiResource {
+export function toTenantProductResource(tenantId: string, view: ITenantProductView): IJsonApiResource {
   const { product } = view;
   const manifest = product.manifest;
   return {
@@ -33,7 +33,7 @@ export function toTenantProductResource(tenantId: string, view: TenantProductVie
 }
 
 /** The attributes of a disabled product whose data waits to be deleted. */
-function dataAttributesOf(deletion: ProductDeletion) {
+function dataAttributesOf(deletion: IProductDeletion) {
   const beingDeleted = deletion.purgeDueAt !== null;
   return {
     dataStatus: beingDeleted ? "being_deleted" : "kept",

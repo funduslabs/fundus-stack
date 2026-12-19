@@ -2,10 +2,10 @@ import { createUuidV7, err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { sql } from "drizzle-orm";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
-import type { WorkContext } from "../../../interfaces/WorkContext.ts";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { CreateSetupTenantInput } from "../interfaces/CreateSetupTenantInput.ts";
-import type { TenantWithOwner } from "../interfaces/TenantWithOwner.ts";
+import type { IWorkContext } from "../../../interfaces/IWorkContext.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { ICreateSetupTenantArgs } from "../interfaces/ICreateSetupTenantArgs.ts";
+import type { ITenantWithOwner } from "../interfaces/ITenantWithOwner.ts";
 import { slugOfOrganisation } from "./slugOfOrganisation.ts";
 import { readSetupState } from "../repositories/readSetupState.ts";
 import { setupLockKey } from "../constants/setupLockKey.ts";
@@ -18,7 +18,7 @@ import { settingsWithDefaults } from "./settingsWithDefaults.ts";
 const START_ACTOR = { type: "system" } as const;
 
 /** What the transaction of `createSetupTenant` did. */
-type SetupCreation = TenantWithOwner | "created" | "occupied" | "deleted";
+type ISetupCreation = ITenantWithOwner | "created" | "occupied" | "deleted";
 
 /**
  * Creates the tenant of `platform.setup` with its built-in roles and the
@@ -33,8 +33,8 @@ type SetupCreation = TenantWithOwner | "created" | "occupied" | "deleted";
  * @returns Nothing, or why the tenant could not be created.
  */
 export async function createSetupTenant(
-  context: WorkContext,
-  input: CreateSetupTenantInput,
+  context: IWorkContext,
+  input: ICreateSetupTenantArgs,
 ): Promise<IResult<void, IRequestError>> {
   const tenantId = createUuidV7();
   const creation = await runTenantTransaction(context, {
@@ -69,9 +69,9 @@ export async function createSetupTenant(
 
 /** In the transaction under the advisory lock: the new tenant, or why the installation gets none. */
 async function createOnce(
-  transaction: TenantTransaction,
-  input: CreateSetupTenantInput & { readonly tenantId: string },
-): Promise<IResult<SetupCreation, IRequestError>> {
+  transaction: ITenantTransaction,
+  input: ICreateSetupTenantArgs & { readonly tenantId: string },
+): Promise<IResult<ISetupCreation, IRequestError>> {
   const { setup } = input;
   await transaction.database.execute(sql`select pg_advisory_xact_lock(${setupLockKey})`);
   const state = await readSetupState(transaction);

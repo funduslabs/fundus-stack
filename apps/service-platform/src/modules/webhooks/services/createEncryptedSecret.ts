@@ -3,7 +3,7 @@ import { keyRingOf } from "../../../services/keyRingOf.ts";
 import { type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { encryptSecret } from "../../../services/encryptSecret.ts";
-import type { SubscriptionSecretInput } from "../interfaces/SubscriptionSecretInput.ts";
+import type { ICreateEncryptedSecretArgs } from "../interfaces/ICreateEncryptedSecretArgs.ts";
 import { webhookSecretBindingOf } from "./webhookSecretBindingOf.ts";
 
 /**
@@ -14,7 +14,7 @@ import { webhookSecretBindingOf } from "./webhookSecretBindingOf.ts";
  * @returns The plain secret, shown once, and its ciphertext, or why it could not be encrypted.
  */
 export async function createEncryptedSecret(
-  input: SubscriptionSecretInput,
+  input: ICreateEncryptedSecretArgs,
 ): Promise<IResult<{ secret: string; encrypted: string }, IRequestError>> {
   const secret = createWebhookSecret();
   const ring = await keyRingOf(input.tenantId);

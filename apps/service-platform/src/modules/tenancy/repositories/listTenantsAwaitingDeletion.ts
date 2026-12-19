@@ -1,5 +1,5 @@
 import { asc, inArray } from "drizzle-orm";
-import type { TenantAwaitingDeletion } from "../interfaces/TenantAwaitingDeletion.ts";
+import type { ITenantAwaitingDeletion } from "../interfaces/ITenantAwaitingDeletion.ts";
 import { tenancyTenant } from "../../../tables/tenancyTenant.ts";
 import { useDatabase } from "../../../clients/useDatabase.ts";
 
@@ -7,7 +7,7 @@ import { useDatabase } from "../../../clients/useDatabase.ts";
  * The tenants that are marked for deletion or being deleted, by slug
  * (`tenancy_tenant` has no row-level security).
  */
-export async function listTenantsAwaitingDeletion(): Promise<TenantAwaitingDeletion[]> {
+export async function listTenantsAwaitingDeletion(): Promise<ITenantAwaitingDeletion[]> {
   const rows = await useDatabase()
     .select({
       id: tenancyTenant.id,

@@ -1,10 +1,10 @@
 import type { IResult } from "@fundusstack/core";
 import { type IListPage, readListPage, type IRequestError } from "@fundusstack/server";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
-import type { ListTeamMembersInput } from "../interfaces/ListTeamMembersInput.ts";
-import type { TeamMember } from "../interfaces/TeamMember.ts";
+import type { IListTeamMembersArgs } from "../interfaces/IListTeamMembersArgs.ts";
+import type { ITeamMember } from "../interfaces/ITeamMember.ts";
 import { teamMemberSortValueOf } from "./teamMemberSortValueOf.ts";
 import { listTeamMemberRows } from "../repositories/listTeamMemberRows.ts";
 import { readTeam } from "./readTeam.ts";
@@ -17,9 +17,9 @@ import { readTeam } from "./readTeam.ts";
  * @returns The page, or why it cannot be read.
  */
 export async function listTeamMembers(
-  context: RequestContext,
-  input: ListTeamMembersInput,
-): Promise<IResult<IListPage<TeamMember>, IRequestError>> {
+  context: IRequestContext,
+  input: IListTeamMembersArgs,
+): Promise<IResult<IListPage<ITeamMember>, IRequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
   const team = await readTeam(context, { teamId: input.teamId });

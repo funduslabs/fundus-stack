@@ -1,7 +1,7 @@
 import { and, eq } from "drizzle-orm";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { MemberReferenceInput } from "../interfaces/MemberReferenceInput.ts";
-import type { TeamMember } from "../interfaces/TeamMember.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { IDeleteMembershipsArgs } from "../interfaces/IDeleteMembershipsArgs.ts";
+import type { ITeamMember } from "../interfaces/ITeamMember.ts";
 import { directoryTeamMember } from "../tables/directoryTeamMember.ts";
 
 /**
@@ -9,9 +9,9 @@ import { directoryTeamMember } from "../tables/directoryTeamMember.ts";
  * memberships it had.
  */
 export async function deleteMemberships(
-  transaction: TenantTransaction,
-  input: MemberReferenceInput,
-): Promise<TeamMember[]> {
+  transaction: ITenantTransaction,
+  input: IDeleteMembershipsArgs,
+): Promise<ITeamMember[]> {
   return transaction.database
     .delete(directoryTeamMember)
     .where(

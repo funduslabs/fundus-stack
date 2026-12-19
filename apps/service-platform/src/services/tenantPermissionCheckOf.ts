@@ -1,6 +1,6 @@
 import { customerPermissionObjectOf } from "./customerPermissionObjectOf.ts";
-import type { ResourcePermissionInput } from "../interfaces/ResourcePermissionInput.ts";
-import type { TenantPermissionCheckInput } from "../interfaces/TenantPermissionCheckInput.ts";
+import type { IHasResourcePermissionArgs } from "../interfaces/IHasResourcePermissionArgs.ts";
+import type { ITenantPermissionCheck } from "../interfaces/ITenantPermissionCheck.ts";
 import { spiceDbPermissionOf } from "./spiceDbPermissionOf.ts";
 
 /**
@@ -9,7 +9,7 @@ import { spiceDbPermissionOf } from "./spiceDbPermissionOf.ts";
  * (`customerPermissionObjectOf`), every other one is a permission of the
  * `tenant` (`spiceDbPermissionOf`).
  */
-export function tenantPermissionCheckOf(input: TenantPermissionCheckInput): ResourcePermissionInput {
+export function tenantPermissionCheckOf(input: ITenantPermissionCheck): IHasResourcePermissionArgs {
   const customerPermission = customerPermissionObjectOf(input);
   if (customerPermission !== undefined) return { resource: customerPermission, permission: "held" };
   return {

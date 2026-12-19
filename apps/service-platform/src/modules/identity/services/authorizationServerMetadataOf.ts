@@ -1,4 +1,4 @@
-import type { AuthorizationServerMetadata } from "../../../interfaces/AuthorizationServerMetadata.ts";
+import type { IAuthorizationServerMetadata } from "../../../interfaces/IAuthorizationServerMetadata.ts";
 import { clientAssertionAlgorithms } from "../../../constants/clientAssertionAlgorithms.ts";
 
 /**
@@ -9,7 +9,7 @@ import { clientAssertionAlgorithms } from "../../../constants/clientAssertionAlg
  * @param issuer - The issuer of the host's tenant.
  * @returns The metadata.
  */
-export function authorizationServerMetadataOf(issuer: string): AuthorizationServerMetadata {
+export function authorizationServerMetadataOf(issuer: string): IAuthorizationServerMetadata {
   const endpoint = (name: string): string => `${issuer}api/platform/v1/auth/oauth/${name}`;
   return {
     issuer,

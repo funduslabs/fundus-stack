@@ -1,7 +1,7 @@
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
-import type { WorkContext } from "../../../interfaces/WorkContext.ts";
+import type { IWorkContext } from "../../../interfaces/IWorkContext.ts";
 import { operatorPartition } from "../../../constants/operatorPartition.ts";
-import type { CredentialCheckInput } from "../interfaces/CredentialCheckInput.ts";
+import type { IIsCredentialOpenArgs } from "../interfaces/IIsCredentialOpenArgs.ts";
 import { isServiceAccountTokenOpen } from "../repositories/isServiceAccountTokenOpen.ts";
 import { isSessionOpen } from "../repositories/isSessionOpen.ts";
 
@@ -15,7 +15,10 @@ import { isSessionOpen } from "../repositories/isSessionOpen.ts";
  * access tokens of users are checked by the oauth module, product JWTs and
  * product credentials only expire.
  */
-export async function isCredentialOpen(context: WorkContext, input: CredentialCheckInput): Promise<boolean> {
+export async function isCredentialOpen(
+  context: IWorkContext,
+  input: IIsCredentialOpenArgs,
+): Promise<boolean> {
   const { principal, at } = input;
   const { credential } = principal;
   if (credential.type !== "session" && credential.type !== "serviceAccountToken") return true;

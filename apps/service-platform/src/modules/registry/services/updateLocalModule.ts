@@ -2,10 +2,10 @@ import { err, type IResult, ok } from "@fundusstack/core";
 import { checkDocumentId, checkIfMatch, computeEtag, type IRequestError } from "@fundusstack/server";
 import { notFoundError } from "../../../errors/notFoundError.ts";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { LocalModule } from "../interfaces/LocalModule.ts";
-import type { LocalModuleChanges } from "../interfaces/LocalModuleChanges.ts";
-import type { UpdateLocalModuleInput } from "../interfaces/UpdateLocalModuleInput.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { ILocalModule } from "../interfaces/ILocalModule.ts";
+import type { ILocalModuleChanges } from "../interfaces/ILocalModuleChanges.ts";
+import type { IUpdateLocalModuleArgs } from "../interfaces/IUpdateLocalModuleArgs.ts";
 import { toLocalModuleResource } from "./toLocalModuleResource.ts";
 import { lockLocalModule } from "../repositories/lockLocalModule.ts";
 import { updateLocalModuleRow } from "../repositories/updateLocalModuleRow.ts";
@@ -23,9 +23,9 @@ import { localModuleOwnerOf } from "./localModuleOwnerOf.ts";
  * @returns The module as stored, or why the change was refused.
  */
 export async function updateLocalModule(
-  context: RequestContext,
-  input: UpdateLocalModuleInput,
-): Promise<IResult<LocalModule, IRequestError>> {
+  context: IRequestContext,
+  input: IUpdateLocalModuleArgs,
+): Promise<IResult<ILocalModule, IRequestError>> {
   const { id, attributes } = input.document.data;
   const document = checkDocumentId({ documentId: id, resourceId: input.localModuleId });
   if (!document.isOk) return document;
@@ -51,9 +51,9 @@ export async function updateLocalModule(
 
 /** The attributes of the document that differ from the stored module. */
 function localModuleChangesOf(
-  current: LocalModule,
-  attributes: UpdateLocalModuleInput["document"]["data"]["attributes"],
-): LocalModuleChanges {
+  current: ILocalModule,
+  attributes: IUpdateLocalModuleArgs["document"]["data"]["attributes"],
+): ILocalModuleChanges {
   return {
     ...(attributes.url === undefined || attributes.url === current.url ? {} : { url: attributes.url }),
     ...(attributes.enabled === undefined || attributes.enabled === current.enabled

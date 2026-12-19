@@ -1,9 +1,9 @@
 import { attempt, type IResult, ok } from "@fundusstack/core";
 import { type IRequestError, splitList } from "@fundusstack/server";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { matchesEventType } from "../../../services/matchesEventType.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
-import type { OpenEventStreamInput } from "../interfaces/OpenEventStreamInput.ts";
+import type { IOpenEventStreamArgs } from "../interfaces/IOpenEventStreamArgs.ts";
 import { toServerSentEvent } from "./toServerSentEvent.ts";
 import { reachesStream } from "./reachesStream.ts";
 import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
@@ -23,8 +23,8 @@ import { useRealtimeHub } from "../../../clients/useRealtimeHub.ts";
  * Closing the connection stops listening.
  */
 export async function openEventStream(
-  context: RequestContext,
-  input: OpenEventStreamInput,
+  context: IRequestContext,
+  input: IOpenEventStreamArgs,
 ): Promise<IResult<ReadableStream<Uint8Array>, IRequestError>> {
   const encoder = new TextEncoder();
   const tenant = requestTenantOf(context);

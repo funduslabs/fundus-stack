@@ -1,6 +1,6 @@
-import type { DatabaseContext } from "../interfaces/DatabaseContext.ts";
+import type { IDatabaseContext } from "../interfaces/IDatabaseContext.ts";
 import { withTenantTransaction } from "../repositories/withTenantTransaction.ts";
-import type { TenantProductInput } from "../interfaces/TenantProductInput.ts";
+import type { ITenantProduct } from "../interfaces/ITenantProduct.ts";
 import { findEnabledProduct } from "../repositories/findEnabledProduct.ts";
 
 /**
@@ -8,10 +8,7 @@ import { findEnabledProduct } from "../repositories/findEnabledProduct.ts";
  * module assets, product credentials, the assignment of product
  * permissions, the webhooks and the OAuth consent.
  */
-export async function isProductEnabled(
-  context: DatabaseContext,
-  input: TenantProductInput,
-): Promise<boolean> {
+export async function isProductEnabled(context: IDatabaseContext, input: ITenantProduct): Promise<boolean> {
   const row = await withTenantTransaction(context, {
     tenantId: input.tenantId,
     work: (transaction) => findEnabledProduct(transaction, { product: input.product }),

@@ -1,11 +1,11 @@
 import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { SERVICE_JWT_SECONDS } from "../../../constants/SERVICE_JWT_SECONDS.ts";
 import { signServiceJwt } from "../../../services/signServiceJwt.ts";
 import { tenantIssuerOf } from "../../../services/tenantIssuerOf.ts";
-import type { IssueDelegatedTokenInput } from "../interfaces/IssueDelegatedTokenInput.ts";
-import type { ServiceToken } from "../interfaces/ServiceToken.ts";
+import type { IIssueDelegatedTokenArgs } from "../interfaces/IIssueDelegatedTokenArgs.ts";
+import type { IServiceToken } from "../interfaces/IServiceToken.ts";
 import { activeTenantOf } from "./activeTenantOf.ts";
 import { assertDelegated } from "./assertDelegated.ts";
 import { assertReceiver } from "./assertReceiver.ts";
@@ -32,9 +32,9 @@ import { verifyGrantAssertion } from "./verifyGrantAssertion.ts";
  * @returns The JWT, or why it is refused.
  */
 export async function issueDelegatedToken(
-  context: RequestContext,
-  input: IssueDelegatedTokenInput,
-): Promise<IResult<ServiceToken, IRequestError>> {
+  context: IRequestContext,
+  input: IIssueDelegatedTokenArgs,
+): Promise<IResult<IServiceToken, IRequestError>> {
   const { body } = input;
   const service = await authenticateService(context, { body });
   if (!service.isOk) return service;

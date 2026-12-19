@@ -1,9 +1,9 @@
 import { type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
-import type { LocalModuleOwner } from "../interfaces/LocalModuleOwner.ts";
+import type { ILocalModuleOwner } from "../interfaces/ILocalModuleOwner.ts";
 import { localModuleUserOf } from "./localModuleUserOf.ts";
 
 /**
@@ -16,8 +16,8 @@ import { localModuleUserOf } from "./localModuleUserOf.ts";
  * @returns The tenant and the user, or why the request is refused.
  */
 export async function localModuleOwnerOf(
-  context: RequestContext,
-): Promise<IResult<LocalModuleOwner, IRequestError>> {
+  context: IRequestContext,
+): Promise<IResult<ILocalModuleOwner, IRequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
   const permitted = await assertTenantPermission(context, { permission: "platform.develop_modules" });

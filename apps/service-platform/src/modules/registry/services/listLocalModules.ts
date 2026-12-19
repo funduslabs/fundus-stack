@@ -1,9 +1,9 @@
 import type { IResult } from "@fundusstack/core";
 import { type IListPage, readListPage, type IRequestError } from "@fundusstack/server";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { ListLocalModulesQuery } from "../interfaces/ListLocalModulesQuery.ts";
-import type { LocalModule } from "../interfaces/LocalModule.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IListLocalModulesQuery } from "../interfaces/IListLocalModulesQuery.ts";
+import type { ILocalModule } from "../interfaces/ILocalModule.ts";
 import { localModuleSortValueOf } from "./localModuleSortValueOf.ts";
 import { listLocalModuleRows } from "../repositories/listLocalModuleRows.ts";
 import { localModuleOwnerOf } from "./localModuleOwnerOf.ts";
@@ -18,9 +18,9 @@ import { localModuleOwnerOf } from "./localModuleOwnerOf.ts";
  * @returns The page, or why the list was refused.
  */
 export async function listLocalModules(
-  context: RequestContext,
-  query: ListLocalModulesQuery,
-): Promise<IResult<IListPage<LocalModule>, IRequestError>> {
+  context: IRequestContext,
+  query: IListLocalModulesQuery,
+): Promise<IResult<IListPage<ILocalModule>, IRequestError>> {
   const owner = await localModuleOwnerOf(context);
   if (!owner.isOk) return owner;
   const { tenantId, userId } = owner.value;

@@ -1,7 +1,7 @@
 import { and, eq, inArray, ne } from "drizzle-orm";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { Assignment } from "../../../interfaces/Assignment.ts";
-import type { PermissionIdsInput } from "../../../interfaces/PermissionIdsInput.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { IAssignment } from "../../../interfaces/IAssignment.ts";
+import type { IDeleteNonPersonAssignmentRowsArgs } from "../../../interfaces/IDeleteNonPersonAssignmentRowsArgs.ts";
 import { accessAssignment } from "../../../tables/accessAssignment.ts";
 
 /**
@@ -9,9 +9,9 @@ import { accessAssignment } from "../../../tables/accessAssignment.ts";
  * and teams in the transaction's tenant and returns them.
  */
 export async function deleteNonPersonAssignmentRows(
-  transaction: TenantTransaction,
-  input: PermissionIdsInput,
-): Promise<Assignment[]> {
+  transaction: ITenantTransaction,
+  input: IDeleteNonPersonAssignmentRowsArgs,
+): Promise<IAssignment[]> {
   if (input.permissionIds.length === 0) return [];
   return transaction.database
     .delete(accessAssignment)

@@ -1,8 +1,8 @@
 import type { IResult } from "@fundusstack/core";
 import { formatTraceparent, type IRequestError } from "@fundusstack/server";
 import { sql } from "drizzle-orm";
-import type { DatabaseContext } from "../interfaces/DatabaseContext.ts";
-import type { TenantTransactionWork } from "../interfaces/TenantTransactionWork.ts";
+import type { IDatabaseContext } from "../interfaces/IDatabaseContext.ts";
+import type { ITenantTransactionWork } from "../interfaces/ITenantTransactionWork.ts";
 import { tenantIdSetting } from "../constants/tenantIdSetting.ts";
 import { runTransaction } from "./runTransaction.ts";
 import { useDatabase } from "../clients/useDatabase.ts";
@@ -24,8 +24,8 @@ import { usePlatformOutbox } from "../clients/usePlatformOutbox.ts";
  * @returns The value of the work, or why it failed.
  */
 export function runTenantTransaction<TValue, TError extends IRequestError>(
-  context: DatabaseContext,
-  input: TenantTransactionWork<TValue, TError>,
+  context: IDatabaseContext,
+  input: ITenantTransactionWork<TValue, TError>,
 ): Promise<IResult<TValue, TError | IRequestError>> {
   return runTransaction(useDatabase(), async (database) => {
     await database.execute(sql`select set_config(${tenantIdSetting}, ${input.tenantId}, true)`);

@@ -1,14 +1,14 @@
 import { and, eq } from "drizzle-orm";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { WebhookSubscription } from "../interfaces/WebhookSubscription.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { IWebhookSubscription } from "../interfaces/IWebhookSubscription.ts";
 import { webhooksSubscription } from "../tables/webhooksSubscription.ts";
 
 /**
  * The active webhook subscriptions of the transaction's tenant.
  */
 export async function listActiveWebhookSubscriptions(
-  transaction: TenantTransaction,
-): Promise<WebhookSubscription[]> {
+  transaction: ITenantTransaction,
+): Promise<IWebhookSubscription[]> {
   return transaction.database
     .select()
     .from(webhooksSubscription)

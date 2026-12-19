@@ -1,9 +1,9 @@
 import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { oauthError } from "../../../errors/oauthError.ts";
-import type { Application } from "../interfaces/Application.ts";
-import type { ClientRequest } from "../interfaces/ClientRequest.ts";
+import type { IApplication } from "../interfaces/IApplication.ts";
+import type { IClientRequest } from "../interfaces/IClientRequest.ts";
 import { authenticateClient } from "./authenticateClient.ts";
 
 /**
@@ -15,9 +15,9 @@ import { authenticateClient } from "./authenticateClient.ts";
  * @returns The application, or why it may not get tokens.
  */
 export async function authenticateApplication(
-  context: RequestContext,
-  input: ClientRequest,
-): Promise<IResult<Application, IRequestError>> {
+  context: IRequestContext,
+  input: IClientRequest,
+): Promise<IResult<IApplication, IRequestError>> {
   const application = await authenticateClient(context, input);
   if (!application.isOk) return application;
   if (application.value.status !== "active")

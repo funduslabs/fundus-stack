@@ -1,7 +1,7 @@
 import { type IResult, ok } from "@fundusstack/core";
 import { createResourceResult, type IOperationResult, type IRequestError } from "@fundusstack/server";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { CreateDelegationRequest } from "../interfaces/CreateDelegationRequest.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { ICreateDelegationRequest } from "../interfaces/ICreateDelegationRequest.ts";
 import { toDelegationResource } from "./toDelegationResource.ts";
 import { createDelegation } from "./createDelegation.ts";
 import { ownUserIdOf } from "./ownUserIdOf.ts";
@@ -14,8 +14,8 @@ import { ownUserIdOf } from "./ownUserIdOf.ts";
  * @returns The answer, or why the delegation was not created.
  */
 export async function createDelegationHandler(
-  context: RequestContext,
-  input: CreateDelegationRequest,
+  context: IRequestContext,
+  input: ICreateDelegationRequest,
 ): Promise<IResult<IOperationResult, IRequestError>> {
   const userId = ownUserIdOf(context);
   if (!userId.isOk) return userId;

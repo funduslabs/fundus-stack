@@ -2,11 +2,11 @@ import { type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { decryptSecret } from "../../../services/decryptSecret.ts";
 import { findTotpCounter } from "../../../services/findTotpCounter.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
 import { setUserMfaEnabled } from "../../../repositories/setUserMfaEnabled.ts";
-import type { ActivateMfaFactorInput } from "../interfaces/ActivateMfaFactorInput.ts";
-import type { ActivatedMfaFactor } from "../interfaces/ActivatedMfaFactor.ts";
+import type { IActivateMfaFactorArgs } from "../interfaces/IActivateMfaFactorArgs.ts";
+import type { IActivatedMfaFactor } from "../interfaces/IActivatedMfaFactor.ts";
 import { updateMfaFactor } from "../repositories/updateMfaFactor.ts";
 import { eventTypeOf } from "./eventTypeOf.ts";
 import { generateRecoveryCodes } from "./generateRecoveryCodes.ts";
@@ -23,9 +23,9 @@ import { mfaSecretBindingOf } from "./mfaSecretBindingOf.ts";
  * @returns The activated app, `undefined` for a wrong code, or why it failed.
  */
 export async function activateMfaFactor(
-  context: RequestContext,
-  input: ActivateMfaFactorInput,
-): Promise<IResult<ActivatedMfaFactor | undefined, IRequestError>> {
+  context: IRequestContext,
+  input: IActivateMfaFactorArgs,
+): Promise<IResult<IActivatedMfaFactor | undefined, IRequestError>> {
   const { transaction, realm, factor } = input;
   const secret = decryptSecret({
     keyRing: input.keyRing,

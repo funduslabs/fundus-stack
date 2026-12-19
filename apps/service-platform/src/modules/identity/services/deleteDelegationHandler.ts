@@ -1,7 +1,7 @@
 import { type IResult, ok } from "@fundusstack/core";
 import type { IOperationResult, IRequestError } from "@fundusstack/server";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { DeleteDelegationRequest } from "../interfaces/DeleteDelegationRequest.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IDeleteDelegationRequest } from "../interfaces/IDeleteDelegationRequest.ts";
 import { ownUserIdOf } from "./ownUserIdOf.ts";
 import { deleteDelegation } from "./deleteDelegation.ts";
 
@@ -13,8 +13,8 @@ import { deleteDelegation } from "./deleteDelegation.ts";
  * @returns The answer, or why the delegation was not revoked.
  */
 export async function deleteDelegationHandler(
-  context: RequestContext,
-  input: DeleteDelegationRequest,
+  context: IRequestContext,
+  input: IDeleteDelegationRequest,
 ): Promise<IResult<IOperationResult, IRequestError>> {
   const userId = ownUserIdOf(context);
   if (!userId.isOk) return userId;

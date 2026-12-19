@@ -2,17 +2,17 @@ import { createUuidV7, err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
 import { applyQueuedRelationships } from "../../../repositories/applyQueuedRelationships.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
 import { enqueueRelationshipWrite } from "../../../repositories/enqueueRelationshipWrite.ts";
 import { reserveQueuedRelationships } from "../../../repositories/reserveQueuedRelationships.ts";
 import { principalActorOf } from "../../../services/principalActorOf.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
-import type { CreateTeamInput } from "../interfaces/CreateTeamInput.ts";
-import type { NewTeam } from "../interfaces/NewTeam.ts";
-import type { Team } from "../interfaces/Team.ts";
+import type { ICreateTeamArgs } from "../interfaces/ICreateTeamArgs.ts";
+import type { INewTeam } from "../interfaces/INewTeam.ts";
+import type { ITeam } from "../interfaces/ITeam.ts";
 import { toTeamParentUpdates } from "./toTeamParentUpdates.ts";
 import { insertTeam } from "../repositories/insertTeam.ts";
 import { checkTeamParent } from "./checkTeamParent.ts";
@@ -30,9 +30,9 @@ import { parentIdOf } from "./parentIdOf.ts";
  * @returns The new team, or why it was not created.
  */
 export async function createTeam(
-  context: RequestContext,
-  input: CreateTeamInput,
-): Promise<IResult<Team, IRequestError>> {
+  context: IRequestContext,
+  input: ICreateTeamArgs,
+): Promise<IResult<ITeam, IRequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
   const permitted = await assertTenantPermission(context, { permission: "platform.manage_teams" });
@@ -62,10 +62,10 @@ export async function createTeam(
 
 /** Inserts the team, queues its relationships and emits `platform.team.created`. */
 async function storeTeam(
-  context: RequestContext,
-  transaction: TenantTransaction,
-  newTeam: NewTeam,
-): Promise<IResult<Team, IRequestError>> {
+  context: IRequestContext,
+  transaction: ITenantTransaction,
+  newTeam: INewTeam,
+): Promise<IResult<ITeam, IRequestError>> {
   const team = await insertTeam(transaction, newTeam);
   if (team === undefined) return err(externalIdTakenError("team"));
   await enqueueRelationshipWrite(transaction, {

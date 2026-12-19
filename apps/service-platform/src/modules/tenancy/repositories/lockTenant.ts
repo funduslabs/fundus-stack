@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { Tenant } from "../../../interfaces/Tenant.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { ITenant } from "../../../interfaces/ITenant.ts";
 import { tenancyTenant } from "../../../tables/tenancyTenant.ts";
 import { tenantColumns } from "../../../repositories/tenantColumns.ts";
 
@@ -8,7 +8,7 @@ import { tenantColumns } from "../../../repositories/tenantColumns.ts";
  * Reads the transaction's tenant and locks it until the transaction ends,
  * so a change compares and writes the same version (`If-Match`).
  */
-export async function lockTenant(transaction: TenantTransaction): Promise<Tenant | undefined> {
+export async function lockTenant(transaction: ITenantTransaction): Promise<ITenant | undefined> {
   const [tenant] = await transaction.database
     .select(tenantColumns())
     .from(tenancyTenant)

@@ -1,7 +1,7 @@
 import { type IResult, ok } from "@fundusstack/core";
 import { createResourceResult, type IOperationResult, type IRequestError } from "@fundusstack/server";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { CreateCustomerServiceRequest } from "../interfaces/CreateCustomerServiceRequest.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { ICreateCustomerServiceRequest } from "../interfaces/ICreateCustomerServiceRequest.ts";
 import { toCustomerServiceResource } from "./toCustomerServiceResource.ts";
 import { createCustomerService } from "./createCustomerService.ts";
 
@@ -9,8 +9,8 @@ import { createCustomerService } from "./createCustomerService.ts";
  * `POST /organization/customer-services`: registers a customer service.
  */
 export async function createCustomerServiceHandler(
-  context: RequestContext,
-  input: CreateCustomerServiceRequest,
+  context: IRequestContext,
+  input: ICreateCustomerServiceRequest,
 ): Promise<IResult<IOperationResult, IRequestError>> {
   const { attributes, relationships } = input.body.data;
   const serviceAccountId = relationships?.serviceAccount?.data?.id;

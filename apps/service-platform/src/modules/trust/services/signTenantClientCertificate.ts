@@ -1,8 +1,8 @@
 import { err, type IResult, ok } from "@fundusstack/core";
 import { signCertificateRequest } from "@fundusstack/mtls";
 import type { IRequestError } from "@fundusstack/server";
-import type { WorkContext } from "../../../interfaces/WorkContext.ts";
-import type { SignTenantClientCertificateInput } from "../../../interfaces/SignTenantClientCertificateInput.ts";
+import type { IWorkContext } from "../../../interfaces/IWorkContext.ts";
+import type { ISignTenantClientCertificateArgs } from "../../../interfaces/ISignTenantClientCertificateArgs.ts";
 import { ensureTenantAuthority } from "./ensureTenantAuthority.ts";
 import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 
@@ -14,8 +14,8 @@ import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
  * `400` `invalid_request` for a request that is not a signed ECDSA P-256 request.
  */
 export async function signTenantClientCertificate(
-  context: WorkContext,
-  input: SignTenantClientCertificateInput,
+  context: IWorkContext,
+  input: ISignTenantClientCertificateArgs,
 ): Promise<IResult<string, IRequestError>> {
   const authority = await ensureTenantAuthority(context, input.tenantId);
   if (!authority.isOk) return authority;

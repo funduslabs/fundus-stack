@@ -1,9 +1,9 @@
-import type { CustomerService } from "../../../interfaces/CustomerService.ts";
+import type { ICustomerService } from "../../../interfaces/ICustomerService.ts";
 
 /**
  * The cursor value of a customer service for a sort field.
  */
-export function customerServiceSortValueOf(customerService: CustomerService, field: string): string {
+export function customerServiceSortValueOf(customerService: ICustomerService, field: string): string {
   if (field === "createdAt") return customerService.createdAt.toISOString();
   return field === "slug" ? customerService.slug : customerService.id;
 }

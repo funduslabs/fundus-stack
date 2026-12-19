@@ -1,8 +1,8 @@
 import { checkBulkPermissions } from "@fundusstack/authz";
 import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { SubjectChecksInput } from "../interfaces/SubjectChecksInput.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IAnswerChecksArgs } from "../interfaces/IAnswerChecksArgs.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import { toInternalObject } from "./toInternalObject.ts";
 import { toObjectReference } from "./toObjectReference.ts";
@@ -31,8 +31,8 @@ import { useSpiceDb } from "../../../clients/useSpiceDb.ts";
  * @returns Whether each check is allowed, in order, or why it could not be answered.
  */
 export async function answerChecks(
-  context: RequestContext,
-  input: SubjectChecksInput,
+  context: IRequestContext,
+  input: IAnswerChecksArgs,
 ): Promise<IResult<boolean[], IRequestError>> {
   const internal = assertNoSchemaInternal(
     input.checks.map((item) => ({

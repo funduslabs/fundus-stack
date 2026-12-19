@@ -2,7 +2,7 @@ import { readSchema } from "@fundusstack/authz";
 import { err, type IResult } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { spiceDbFailure } from "../../../services/spiceDbFailure.ts";
-import type { TenantRelationshipsInput } from "../../../interfaces/TenantRelationshipsInput.ts";
+import type { IDeleteTenantRelationshipsArgs } from "../../../interfaces/IDeleteTenantRelationshipsArgs.ts";
 import { definitionNamesOf } from "./definitionNamesOf.ts";
 import { deleteMatchingRelationships } from "./deleteMatchingRelationships.ts";
 import { deleteRelationshipBatches } from "./deleteRelationshipBatches.ts";
@@ -24,7 +24,7 @@ import { useSpiceDb } from "../../../clients/useSpiceDb.ts";
  * @returns Nothing, or `500` `internal` when a call of SpiceDB fails (`spiceDbFailure`).
  */
 export async function deleteTenantRelationships(
-  input: TenantRelationshipsInput,
+  input: IDeleteTenantRelationshipsArgs,
 ): Promise<IResult<void, IRequestError>> {
   const { tenantId } = input;
   const schema = await readSchema(useSpiceDb());

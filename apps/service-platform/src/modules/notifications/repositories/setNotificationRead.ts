@@ -1,12 +1,12 @@
 import { and, eq } from "drizzle-orm";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { Notification } from "../interfaces/Notification.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { INotification } from "../interfaces/INotification.ts";
 import { notificationsNotification } from "../tables/notificationsNotification.ts";
 
 /** Marks a notification of the transaction's tenant as read or unread. */
 export async function setNotificationRead(
-  transaction: TenantTransaction,
-  notification: Pick<Notification, "id" | "read">,
+  transaction: ITenantTransaction,
+  notification: Pick<INotification, "id" | "read">,
 ): Promise<void> {
   await transaction.database
     .update(notificationsNotification)

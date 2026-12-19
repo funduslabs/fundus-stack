@@ -1,7 +1,7 @@
 import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { internalError } from "./internalError.ts";
-import type { SigningKeySet } from "../interfaces/SigningKeySet.ts";
+import type { ISigningKeySet } from "../interfaces/ISigningKeySet.ts";
 import { listSigningKeys } from "../repositories/listSigningKeys.ts";
 import { rotateSigningKeys } from "./rotateSigningKeys.ts";
 import { signingKeySetOf } from "./signingKeySetOf.ts";
@@ -20,7 +20,7 @@ const LONGEST_CACHE_MS = 30_000;
  */
 export async function loadSigningKeySet(
   reload: "cached" | "reload" = "cached",
-): Promise<IResult<SigningKeySet, IRequestError>> {
+): Promise<IResult<ISigningKeySet, IRequestError>> {
   const now = Date.now();
   const cache = useSigningKeyCache();
   const lifetime = Math.min(usePlatformConfig().durations.jwksMaxAge / 2, LONGEST_CACHE_MS);
@@ -28,7 +28,7 @@ export async function loadSigningKeySet(
     cache.rows = await listSigningKeys(useDatabase());
     cache.loadedAt = now;
   }
-  const decide = (rows: NonNullable<typeof cache.rows>): SigningKeySet | undefined =>
+  const decide = (rows: NonNullable<typeof cache.rows>): ISigningKeySet | undefined =>
     rows.length === 0
       ? undefined
       : signingKeySetOf({

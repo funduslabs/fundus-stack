@@ -1,8 +1,8 @@
 import { type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
-import type { RequestContext } from "../interfaces/RequestContext.ts";
-import type { LoadRolesInput } from "../interfaces/LoadRolesInput.ts";
-import type { Role } from "../interfaces/Role.ts";
+import type { IRequestContext } from "../interfaces/IRequestContext.ts";
+import type { ILoadRolesArgs } from "../interfaces/ILoadRolesArgs.ts";
+import type { IRole } from "../interfaces/IRole.ts";
 import { tenantCatalogPermissions } from "./tenantCatalogPermissions.ts";
 import { toRole } from "./toRole.ts";
 import { findRolePermissionIds } from "../repositories/findRolePermissionIds.ts";
@@ -12,9 +12,9 @@ import { findRolePermissionIds } from "../repositories/findRolePermissionIds.ts"
  * built-in `owner` with the whole catalogue of the tenant.
  */
 export async function loadRoles(
-  context: RequestContext,
-  input: LoadRolesInput,
-): Promise<IResult<Role[], IRequestError>> {
+  context: IRequestContext,
+  input: ILoadRolesArgs,
+): Promise<IResult<IRole[], IRequestError>> {
   const permissions = await findRolePermissionIds(input.transaction, {
     roleIds: input.rows.map((row) => row.id),
   });

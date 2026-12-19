@@ -1,8 +1,8 @@
 import { type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { Assignment } from "../../../interfaces/Assignment.ts";
-import type { TeamAccessInput } from "../../../interfaces/TeamAccessInput.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IAssignment } from "../../../interfaces/IAssignment.ts";
+import type { IAssertTeamAccessHeldArgs } from "../../../interfaces/IAssertTeamAccessHeldArgs.ts";
 import { findRoleRows } from "../../../repositories/findRoleRows.ts";
 import { listSubjectAssignmentRows } from "../../../repositories/listSubjectAssignmentRows.ts";
 import { assertConferredHeld } from "./assertConferredHeld.ts";
@@ -20,11 +20,11 @@ import { loadRoles } from "../../../services/loadRoles.ts";
  * @returns Nothing, or the refusal.
  */
 export async function assertTeamAccessHeld(
-  context: RequestContext,
-  input: TeamAccessInput,
+  context: IRequestContext,
+  input: IAssertTeamAccessHeldArgs,
 ): Promise<IResult<void, IRequestError>> {
-  const reaching = (row: Assignment) => row.subjectId === input.teamId || row.includeSubteams;
-  const assignments: Assignment[] = [];
+  const reaching = (row: IAssignment) => row.subjectId === input.teamId || row.includeSubteams;
+  const assignments: IAssignment[] = [];
   for (const teamId of new Set([input.teamId, ...input.ancestorIds])) {
     for (const kind of ["role", "permission"] as const) {
       const rows = await listSubjectAssignmentRows(input.transaction, {

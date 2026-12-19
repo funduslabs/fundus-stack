@@ -1,7 +1,7 @@
 import { type IResult, ok } from "@fundusstack/core";
 import { createResourceResult, type IOperationResult, type IRequestError } from "@fundusstack/server";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { UpdateLocalModuleRequest } from "../interfaces/UpdateLocalModuleRequest.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IUpdateLocalModuleRequest } from "../interfaces/IUpdateLocalModuleRequest.ts";
 import { toLocalModuleResource } from "./toLocalModuleResource.ts";
 import { updateLocalModule } from "./updateLocalModule.ts";
 
@@ -10,8 +10,8 @@ import { updateLocalModule } from "./updateLocalModule.ts";
  * switches it on or off.
  */
 export async function updateLocalModuleHandler(
-  context: RequestContext,
-  input: UpdateLocalModuleRequest,
+  context: IRequestContext,
+  input: IUpdateLocalModuleRequest,
 ): Promise<IResult<IOperationResult, IRequestError>> {
   const localModule = await updateLocalModule(context, {
     localModuleId: input.path.id,

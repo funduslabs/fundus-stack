@@ -1,7 +1,7 @@
 import { uuidColumn } from "./uuidColumn.ts";
 import { jsonb, text, timestamp } from "drizzle-orm/pg-core";
 import { platformSchema } from "./platformSchema.ts";
-import type { PublicSigningJwk } from "../interfaces/PublicSigningJwk.ts";
+import type { IPublicSigningJwk } from "../interfaces/IPublicSigningJwk.ts";
 
 /**
  * The keys that sign product JWTs and product credentials, shared by every
@@ -14,7 +14,7 @@ export const signingKey = platformSchema.table("signing_key", {
   /** Key id, the `kid` of JWTs and the JWKS. */
   id: uuidColumn("id").primaryKey(),
   /** The public key as a JWK, published in the JWKS. */
-  publicJwk: jsonb("public_jwk").$type<PublicSigningJwk>().notNull(),
+  publicJwk: jsonb("public_jwk").$type<IPublicSigningJwk>().notNull(),
   /** The private key as a JWK, encrypted with the data key of the installation. */
   privateJwk: text("private_jwk").notNull(),
   /** When the key was created; it signs from twice `durations.jwksMaxAge` later (the first key at once). */

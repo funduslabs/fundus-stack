@@ -1,6 +1,6 @@
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { NewServiceAccountCredential } from "../interfaces/NewServiceAccountCredential.ts";
-import type { ServiceAccountCredential } from "../interfaces/ServiceAccountCredential.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { INewServiceAccountCredential } from "../interfaces/INewServiceAccountCredential.ts";
+import type { IServiceAccountCredential } from "../interfaces/IServiceAccountCredential.ts";
 import { identityServiceAccountCredential } from "../tables/identityServiceAccountCredential.ts";
 
 /**
@@ -8,9 +8,9 @@ import { identityServiceAccountCredential } from "../tables/identityServiceAccou
  * another credential of the account that is not revoked has its name.
  */
 export async function insertCredential(
-  transaction: TenantTransaction,
-  input: NewServiceAccountCredential,
-): Promise<ServiceAccountCredential | undefined> {
+  transaction: ITenantTransaction,
+  input: INewServiceAccountCredential,
+): Promise<IServiceAccountCredential | undefined> {
   const [credential] = await transaction.database
     .insert(identityServiceAccountCredential)
     .values({ ...input, tenantId: transaction.tenantId })

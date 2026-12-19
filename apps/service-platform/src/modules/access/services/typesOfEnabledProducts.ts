@@ -1,6 +1,6 @@
 import { type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import { enabledNamespacesOf } from "../../../services/enabledNamespacesOf.ts";
 
@@ -17,7 +17,7 @@ import { enabledNamespacesOf } from "../../../services/enabledNamespacesOf.ts";
  * @returns Whether each type may be allowed, in order, or why that could not be read.
  */
 export async function typesOfEnabledProducts(
-  context: RequestContext,
+  context: IRequestContext,
   types: readonly string[],
 ): Promise<IResult<boolean[], IRequestError>> {
   const tenant = requestTenantOf(context);

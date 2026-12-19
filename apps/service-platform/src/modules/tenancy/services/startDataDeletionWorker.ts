@@ -1,9 +1,9 @@
 import { startPollingWorker } from "@fundusstack/events-server";
-import type { WorkContext } from "../../../interfaces/WorkContext.ts";
+import type { IWorkContext } from "../../../interfaces/IWorkContext.ts";
 import { tracedContextOf } from "../../../services/tracedContextOf.ts";
-import type { BackgroundWorker } from "../../../interfaces/BackgroundWorker.ts";
+import type { IBackgroundWorker } from "../../../interfaces/IBackgroundWorker.ts";
 import { listAllProductDeletions } from "../../../repositories/listAllProductDeletions.ts";
-import type { DataDeletionWorkerInput } from "../interfaces/DataDeletionWorkerInput.ts";
+import type { IStartDataDeletionWorkerArgs } from "../interfaces/IStartDataDeletionWorkerArgs.ts";
 import { deleteConfirmedProductData } from "./deleteConfirmedProductData.ts";
 import { sendDeletionReminders } from "./sendDeletionReminders.ts";
 import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
@@ -18,9 +18,9 @@ import { useTelemetry } from "../../../clients/useTelemetry.ts";
  * again; it holds back no other.
  */
 export function startDataDeletionWorker(
-  context: WorkContext,
-  input: DataDeletionWorkerInput,
-): BackgroundWorker {
+  context: IWorkContext,
+  input: IStartDataDeletionWorkerArgs,
+): IBackgroundWorker {
   return startPollingWorker({
     runRound: (trace) => runDeletionRound(tracedContextOf(context, trace), input),
     intervalMs: usePlatformConfig().durations.tenantDeletionPoll,
@@ -31,7 +31,7 @@ export function startDataDeletionWorker(
 }
 
 /** One round: the confirmed deletions of products' data and the reminders; a product that fails is logged. */
-async function runDeletionRound(context: WorkContext, input: DataDeletionWorkerInput): Promise<"idle"> {
+async function runDeletionRound(context: IWorkContext, input: IStartDataDeletionWorkerArgs): Promise<"idle"> {
   for (const { tenantId, product, purgeDueAt } of await listAllProductDeletions()) {
     if (purgeDueAt === null) continue;
     const deleted = await deleteConfirmedProductData(context, { tenantId, product, access: input.access });

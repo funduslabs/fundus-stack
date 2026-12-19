@@ -1,8 +1,8 @@
 import { type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { RoleChanges } from "../interfaces/RoleChanges.ts";
-import type { RoleChangesInput } from "../interfaces/RoleChangesInput.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IRoleChanges } from "../interfaces/IRoleChanges.ts";
+import type { IRoleChangesOfArgs } from "../interfaces/IRoleChangesOfArgs.ts";
 import { catalogPermissionIdsOf } from "./catalogPermissionIdsOf.ts";
 
 /**
@@ -15,9 +15,9 @@ import { catalogPermissionIdsOf } from "./catalogPermissionIdsOf.ts";
  * @returns The changes, or the `422` of an unknown permission.
  */
 export async function roleChangesOf(
-  context: RequestContext,
-  input: RoleChangesInput,
-): Promise<IResult<RoleChanges, IRequestError>> {
+  context: IRequestContext,
+  input: IRoleChangesOfArgs,
+): Promise<IResult<IRoleChanges, IRequestError>> {
   const { role, document, transaction } = input;
   const { attributes, relationships } = document.data;
   const linkage = relationships?.permissions;

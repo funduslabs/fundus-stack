@@ -1,4 +1,4 @@
-import type { PlatformPermissionDefinition } from "../interfaces/PlatformPermissionDefinition.ts";
+import type { IPlatformPermissionDefinition } from "../interfaces/IPlatformPermissionDefinition.ts";
 
 /**
  * The platform's own permissions (ADR G-0012 §6.6), the `platform` part of
@@ -82,4 +82,4 @@ export const platformPermissions = [
     description: "Register and manage customer services.",
     roles: [],
   },
-] as const satisfies readonly PlatformPermissionDefinition[];
+] as const satisfies readonly IPlatformPermissionDefinition[];

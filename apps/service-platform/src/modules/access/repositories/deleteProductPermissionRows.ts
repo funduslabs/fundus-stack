@@ -1,6 +1,6 @@
 import { and, eq, like } from "drizzle-orm";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { ProductPrefixInput } from "../interfaces/ProductPrefixInput.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { IProductPrefix } from "../interfaces/IProductPrefix.ts";
 import { accessAssignment } from "../../../tables/accessAssignment.ts";
 import { accessRolePermission } from "../../../tables/accessRolePermission.ts";
 
@@ -9,8 +9,8 @@ import { accessRolePermission } from "../../../tables/accessRolePermission.ts";
  * tenant and from every subject it was given to directly.
  */
 export async function deleteProductPermissionRows(
-  transaction: TenantTransaction,
-  input: ProductPrefixInput,
+  transaction: ITenantTransaction,
+  input: IProductPrefix,
 ): Promise<void> {
   const prefix = `${input.product}.%`;
   await transaction.database

@@ -2,16 +2,16 @@ import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { notFoundError } from "../../../errors/notFoundError.ts";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
 import { principalActorOf } from "../../../services/principalActorOf.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import { tenantIssuerOf } from "../../../services/tenantIssuerOf.ts";
-import type { Application } from "../interfaces/Application.ts";
-import type { DecideAuthorizationInput } from "../interfaces/DecideAuthorizationInput.ts";
-import type { DecidedAuthorization } from "../interfaces/DecidedAuthorization.ts";
-import type { PendingAuthorization } from "../interfaces/PendingAuthorization.ts";
+import type { IApplication } from "../interfaces/IApplication.ts";
+import type { IDecideAuthorizationArgs } from "../interfaces/IDecideAuthorizationArgs.ts";
+import type { IDecidedAuthorization } from "../interfaces/IDecidedAuthorization.ts";
+import type { IPendingAuthorization } from "../interfaces/IPendingAuthorization.ts";
 import { findApplication } from "../repositories/findApplication.ts";
 import { listConsentRows } from "../repositories/listConsentRows.ts";
 import { lockSessionAuthorization } from "../repositories/lockSessionAuthorization.ts";
@@ -25,10 +25,10 @@ import { readAuthorization } from "./readAuthorization.ts";
 import { sessionOfPrincipal } from "./sessionOfPrincipal.ts";
 
 /** What the transaction of a decision knows besides the request. */
-interface DecisionStep {
-  readonly transaction: TenantTransaction;
-  readonly authorization: PendingAuthorization;
-  readonly application: Application;
+interface IDecisionStep {
+  readonly transaction: ITenantTransaction;
+  readonly authorization: IPendingAuthorization;
+  readonly application: IApplication;
   readonly back: (parameters: Readonly<Record<string, string>>) => string;
 }
 
@@ -45,9 +45,9 @@ interface DecisionStep {
  * @returns The decided authorization; a decided one is `409`, another session's, expired or unknown `404`.
  */
 export async function decideAuthorization(
-  context: RequestContext,
-  input: DecideAuthorizationInput,
-): Promise<IResult<DecidedAuthorization, IRequestError>> {
+  context: IRequestContext,
+  input: IDecideAuthorizationArgs,
+): Promise<IResult<IDecidedAuthorization, IRequestError>> {
   const session = sessionOfPrincipal(context);
   if (!session.isOk) return session;
   const view = await readAuthorization(context, { authorizationId: input.authorizationId });
@@ -63,7 +63,7 @@ export async function decideAuthorization(
   const issuer = tenantIssuerOf(tenant.value);
   return runTenantTransaction(context, {
     tenantId: tenant.value.id,
-    work: async (transaction): Promise<IResult<DecidedAuthorization, IRequestError>> => {
+    work: async (transaction): Promise<IResult<IDecidedAuthorization, IRequestError>> => {
       const authorization = await lockSessionAuthorization(transaction, {
         authorizationId: input.authorizationId,
         sessionId: session.value.credential.sessionId,
@@ -90,7 +90,7 @@ export async function decideAuthorization(
 /** Why the authorization is refused, as the error parameters of the redirect; `undefined` to approve it. */
 function refusalOf(input: {
   readonly approved: boolean;
-  readonly application: Application;
+  readonly application: IApplication;
   readonly usable: boolean;
 }): Readonly<Record<string, string>> | undefined {
   if (!input.approved) {
@@ -106,9 +106,9 @@ function refusalOf(input: {
 
 /** Marks the authorization denied and redirects with the refusal. */
 async function deny(
-  step: DecisionStep,
+  step: IDecisionStep,
   refusal: Readonly<Record<string, string>>,
-): Promise<IResult<DecidedAuthorization, IRequestError>> {
+): Promise<IResult<IDecidedAuthorization, IRequestError>> {
   const denied = await setAuthorizationStatus(step.transaction, {
     id: step.authorization.id,
     status: "denied",
@@ -119,9 +119,9 @@ async function deny(
 
 /** Remembers the consents, issues a code and marks the authorization approved. */
 async function approve(
-  context: RequestContext,
-  step: DecisionStep,
-): Promise<IResult<DecidedAuthorization, IRequestError>> {
+  context: IRequestContext,
+  step: IDecisionStep,
+): Promise<IResult<IDecidedAuthorization, IRequestError>> {
   const { transaction, authorization } = step;
   const remembered = await rememberConsents(context, step);
   if (!remembered.isOk) return remembered;
@@ -138,8 +138,8 @@ async function approve(
 
 /** Records the consents of the authorization and emits the change of the authorized application. */
 async function rememberConsents(
-  context: RequestContext,
-  step: DecisionStep,
+  context: IRequestContext,
+  step: IDecisionStep,
 ): Promise<IResult<void, IRequestError>> {
   const { transaction, authorization } = step;
   const subject = { userId: authorization.userId, applicationId: authorization.applicationId };

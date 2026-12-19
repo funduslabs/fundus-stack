@@ -1,10 +1,10 @@
 import { type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
-import type { WorkContext } from "../../../interfaces/WorkContext.ts";
+import type { IWorkContext } from "../../../interfaces/IWorkContext.ts";
 import { findSetupTenant } from "../repositories/findSetupTenant.ts";
 import { applySetupAddress } from "./applySetupAddress.ts";
 import { createSetupTenant } from "./createSetupTenant.ts";
-import type { ApplySetupInput } from "../interfaces/ApplySetupInput.ts";
+import type { IApplySetupArgs } from "../interfaces/IApplySetupArgs.ts";
 import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 
 /**
@@ -18,8 +18,8 @@ import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
  * @returns Nothing, or why the step failed; the start repeats it.
  */
 export async function applySetup(
-  context: WorkContext,
-  input: ApplySetupInput,
+  context: IWorkContext,
+  input: IApplySetupArgs,
 ): Promise<IResult<void, IRequestError>> {
   const { setup } = usePlatformConfig();
   if (setup === undefined) return ok(undefined);

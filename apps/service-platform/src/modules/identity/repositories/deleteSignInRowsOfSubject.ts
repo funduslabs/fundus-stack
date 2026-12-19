@@ -1,14 +1,14 @@
 import { and, eq } from "drizzle-orm";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { SubjectIdInput } from "../interfaces/SubjectIdInput.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { ISubjectId } from "../interfaces/ISubjectId.ts";
 import { identitySignIn } from "../tables/identitySignIn.ts";
 
 /**
  * Deletes every sign-in of a user or operator, by the subject it names.
  */
 export async function deleteSignInRowsOfSubject(
-  transaction: TenantTransaction,
-  input: SubjectIdInput,
+  transaction: ITenantTransaction,
+  input: ISubjectId,
 ): Promise<void> {
   await transaction.database
     .delete(identitySignIn)

@@ -1,7 +1,7 @@
 import { createUuidV7 } from "@fundusstack/core";
 import { isNull } from "drizzle-orm";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { DeletionConfirmation } from "../interfaces/DeletionConfirmation.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { IDeletionConfirmation } from "../interfaces/IDeletionConfirmation.ts";
 import { tenancyDeletionConfirmation } from "../tables/tenancyDeletionConfirmation.ts";
 
 /**
@@ -10,9 +10,9 @@ import { tenancyDeletionConfirmation } from "../tables/tenancyDeletionConfirmati
  * confirmed before.
  */
 export async function confirmDeletionRow(
-  transaction: TenantTransaction,
+  transaction: ITenantTransaction,
   service: string,
-): Promise<DeletionConfirmation | undefined> {
+): Promise<IDeletionConfirmation | undefined> {
   const confirmedAt = new Date();
   const [row] = await transaction.database
     .insert(tenancyDeletionConfirmation)

@@ -6,12 +6,12 @@ import {
   readListPage,
   type IRequestError,
 } from "@fundusstack/server";
-import type { ListTeamsQuery } from "../interfaces/ListTeamsQuery.ts";
+import type { IListTeamsQuery } from "../interfaces/IListTeamsQuery.ts";
 import { lookupPermittedIds } from "../../../services/lookupPermittedIds.ts";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
-import type { Team } from "../interfaces/Team.ts";
+import type { ITeam } from "../interfaces/ITeam.ts";
 import { teamSortValueOf } from "./teamSortValueOf.ts";
 import { listTeamRows } from "../repositories/listTeamRows.ts";
 import { teamFiltersOf } from "./teamFiltersOf.ts";
@@ -28,9 +28,9 @@ import { teamIncludes } from "./teamIncludes.ts";
  * @returns The page, or why it cannot be read.
  */
 export async function listTeams(
-  context: RequestContext,
-  query: ListTeamsQuery,
-): Promise<IResult<IListPage<Team>, IRequestError>> {
+  context: IRequestContext,
+  query: IListTeamsQuery,
+): Promise<IResult<IListPage<ITeam>, IRequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
   const include = parseInclude({ value: query.include, allowed: teamIncludes });

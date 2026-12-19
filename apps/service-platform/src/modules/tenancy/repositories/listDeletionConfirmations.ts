@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { DeletionConfirmation } from "../interfaces/DeletionConfirmation.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { IDeletionConfirmation } from "../interfaces/IDeletionConfirmation.ts";
 import { tenancyDeletionConfirmation } from "../tables/tenancyDeletionConfirmation.ts";
 
 /**
@@ -8,8 +8,8 @@ import { tenancyDeletionConfirmation } from "../tables/tenancyDeletionConfirmati
  * waited for, with their confirmations.
  */
 export async function listDeletionConfirmations(
-  transaction: TenantTransaction,
-): Promise<DeletionConfirmation[]> {
+  transaction: ITenantTransaction,
+): Promise<IDeletionConfirmation[]> {
   return transaction.database
     .select({
       id: tenancyDeletionConfirmation.id,

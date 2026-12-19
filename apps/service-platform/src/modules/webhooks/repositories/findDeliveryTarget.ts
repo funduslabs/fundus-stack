@@ -1,7 +1,7 @@
 import { and, eq } from "drizzle-orm";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { DeliveryIdInput } from "../interfaces/DeliveryIdInput.ts";
-import type { DeliveryTarget } from "../interfaces/DeliveryTarget.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { IDeliveryId } from "../interfaces/IDeliveryId.ts";
+import type { IDeliveryTarget } from "../interfaces/IDeliveryTarget.ts";
 import { webhooksDelivery } from "../tables/webhooksDelivery.ts";
 import { webhooksSubscription } from "../tables/webhooksSubscription.ts";
 
@@ -10,9 +10,9 @@ import { webhooksSubscription } from "../tables/webhooksSubscription.ts";
  * a delivery to an internal subscriber does not have.
  */
 export async function findDeliveryTarget(
-  transaction: TenantTransaction,
-  input: DeliveryIdInput,
-): Promise<DeliveryTarget | undefined> {
+  transaction: ITenantTransaction,
+  input: IDeliveryId,
+): Promise<IDeliveryTarget | undefined> {
   const [row] = await transaction.database
     .select({ delivery: webhooksDelivery, subscription: webhooksSubscription })
     .from(webhooksDelivery)

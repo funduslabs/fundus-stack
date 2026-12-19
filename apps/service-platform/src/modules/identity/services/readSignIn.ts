@@ -1,8 +1,8 @@
 import { type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { SignInOutcome } from "../interfaces/SignInOutcome.ts";
-import type { SignInRequestInput } from "../interfaces/SignInRequestInput.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { ISignInOutcome } from "../interfaces/ISignInOutcome.ts";
+import type { ISignInRequest } from "../interfaces/ISignInRequest.ts";
 import { loadSignIn } from "./loadSignIn.ts";
 import { signInRealmOfHost } from "./signInRealmOfHost.ts";
 import { runRealmTransaction } from "../../../services/runRealmTransaction.ts";
@@ -16,9 +16,9 @@ import { runRealmTransaction } from "../../../services/runRealmTransaction.ts";
  * @returns The sign-in, or `404`.
  */
 export async function readSignIn(
-  context: RequestContext,
-  input: SignInRequestInput,
-): Promise<IResult<SignInOutcome, IRequestError>> {
+  context: IRequestContext,
+  input: ISignInRequest,
+): Promise<IResult<ISignInOutcome, IRequestError>> {
   const realm = signInRealmOfHost(context);
   if (!realm.isOk) return realm;
   const signIn = await runRealmTransaction(context, {

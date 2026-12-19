@@ -11,16 +11,16 @@ import { toUserResource } from "../../../services/toUserResource.ts";
 import { listUsers } from "./listUsers.ts";
 import { userIncludes } from "./userIncludes.ts";
 import { userIncludesOf } from "./userIncludesOf.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { ListUsersRequest } from "../interfaces/ListUsersRequest.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IListUsersRequest } from "../interfaces/IListUsersRequest.ts";
 
 /**
  * `GET /organization/users`: a page of the users the principal may see,
  * with their teams, roles and permissions as `include` asks.
  */
 export async function listUsersHandler(
-  context: RequestContext,
-  input: ListUsersRequest,
+  context: IRequestContext,
+  input: IListUsersRequest,
 ): Promise<IResult<IOperationResult, IRequestError>> {
   const include = parseInclude({ value: input.query.include, allowed: userIncludes });
   if (!include.isOk) return include;

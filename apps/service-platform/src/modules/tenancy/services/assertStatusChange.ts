@@ -1,7 +1,7 @@
 import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
-import type { Tenant } from "../../../interfaces/Tenant.ts";
-import type { TenantChanges } from "../interfaces/TenantChanges.ts";
+import type { ITenant } from "../../../interfaces/ITenant.ts";
+import type { ITenantChanges } from "../interfaces/ITenantChanges.ts";
 import { deletionPeriodMs } from "../../../constants/deletionPeriodMs.ts";
 
 /**
@@ -14,7 +14,7 @@ import { deletionPeriodMs } from "../../../constants/deletionPeriodMs.ts";
  * @param changes - What the operator changes.
  * @returns Nothing, or the `409` of a change that is not possible now.
  */
-export function assertStatusChange(tenant: Tenant, changes: TenantChanges): IResult<void, IRequestError> {
+export function assertStatusChange(tenant: ITenant, changes: ITenantChanges): IResult<void, IRequestError> {
   if (tenant.status === "being_deleted") {
     return conflict(
       "The tenant is being deleted; it can no longer be changed.",

@@ -1,16 +1,16 @@
 import { createUuidV7, err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
 import { applyQueuedRelationships } from "../../../repositories/applyQueuedRelationships.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
 import { enqueueRelationshipDelete } from "../../../repositories/enqueueRelationshipDelete.ts";
 import { enqueueRelationshipWrite } from "../../../repositories/enqueueRelationshipWrite.ts";
 import { reserveQueuedRelationships } from "../../../repositories/reserveQueuedRelationships.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
-import type { CreateDelegationInput } from "../interfaces/CreateDelegationInput.ts";
-import type { Delegation } from "../interfaces/Delegation.ts";
+import type { ICreateDelegationArgs } from "../interfaces/ICreateDelegationArgs.ts";
+import type { IDelegation } from "../interfaces/IDelegation.ts";
 import { toDelegationRelationships } from "./toDelegationRelationships.ts";
 import { deleteDelegationRow } from "../repositories/deleteDelegationRow.ts";
 import { findDelegation } from "../repositories/findDelegation.ts";
@@ -31,9 +31,9 @@ import { assertRecentAuthentication } from "./assertRecentAuthentication.ts";
  * @returns The delegation, or why it was not created.
  */
 export async function createDelegation(
-  context: RequestContext,
-  input: CreateDelegationInput,
-): Promise<IResult<Delegation, IRequestError>> {
+  context: IRequestContext,
+  input: ICreateDelegationArgs,
+): Promise<IResult<IDelegation, IRequestError>> {
   const recent = assertRecentAuthentication(context);
   if (!recent.isOk) return recent;
   const tenant = requestTenantOf(context);
@@ -58,9 +58,9 @@ export async function createDelegation(
  * @returns The delegation, or `409` when one to the service has not expired.
  */
 async function storeDelegation(
-  transaction: TenantTransaction,
-  input: CreateDelegationInput,
-): Promise<IResult<Delegation, IRequestError>> {
+  transaction: ITenantTransaction,
+  input: ICreateDelegationArgs,
+): Promise<IResult<IDelegation, IRequestError>> {
   const existing = await findDelegation(transaction, input);
   if (existing !== undefined && existing.expiresAt.getTime() <= Date.now()) {
     await deleteDelegationRow(transaction, { userId: input.userId, delegationId: existing.id });

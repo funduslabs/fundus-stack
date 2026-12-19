@@ -1,11 +1,11 @@
 import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { SERVICE_JWT_SECONDS } from "../../../constants/SERVICE_JWT_SECONDS.ts";
 import { signServiceJwt } from "../../../services/signServiceJwt.ts";
 import { tenantIssuerOf } from "../../../services/tenantIssuerOf.ts";
-import type { IssueTokenInput } from "../interfaces/IssueTokenInput.ts";
-import type { ServiceToken } from "../interfaces/ServiceToken.ts";
+import type { IIssueServiceTokenArgs } from "../interfaces/IIssueServiceTokenArgs.ts";
+import type { IServiceToken } from "../interfaces/IServiceToken.ts";
 import { activeTenantOf } from "./activeTenantOf.ts";
 import { assertReceiver } from "./assertReceiver.ts";
 import { authenticateService } from "./authenticateService.ts";
@@ -32,9 +32,9 @@ const TENANT_RESOURCE = /^urn:fundus:tenant:(.+)$/u;
  * @returns The JWT, or why it is refused.
  */
 export async function issueServiceToken(
-  context: RequestContext,
-  input: IssueTokenInput,
-): Promise<IResult<ServiceToken, IRequestError>> {
+  context: IRequestContext,
+  input: IIssueServiceTokenArgs,
+): Promise<IResult<IServiceToken, IRequestError>> {
   const { body } = input;
   const service = await authenticateService(context, { body });
   if (!service.isOk) return service;
@@ -63,7 +63,7 @@ export async function issueServiceToken(
 
 /** The tenant `resource` names, or the host's; another one than the host's is `invalid_target`. */
 function namedTenantOf(
-  context: RequestContext,
+  context: IRequestContext,
   resource: string | undefined,
 ): IResult<string, IRequestError> {
   const named = resource === undefined ? undefined : TENANT_RESOURCE.exec(resource)?.[1];

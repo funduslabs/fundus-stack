@@ -1,7 +1,7 @@
 import { attempt } from "@fundusstack/core";
 import { sendMail } from "../../../services/sendMail.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { SignInCodeMailInput } from "../interfaces/SignInCodeMailInput.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { ISendSignInCodeMailArgs } from "../interfaces/ISendSignInCodeMailArgs.ts";
 import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 
 /**
@@ -12,7 +12,7 @@ import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
  * @param context - The context of the request.
  * @param input - The address and the code.
  */
-export function sendSignInCodeMail(context: RequestContext, input: SignInCodeMailInput): void {
+export function sendSignInCodeMail(context: IRequestContext, input: ISendSignInCodeMailArgs): void {
   const minutes = Math.max(1, Math.round(usePlatformConfig().durations.signInCode / 60_000));
   const text = [
     `Your sign-in code is ${input.code}.`,

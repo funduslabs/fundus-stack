@@ -1,6 +1,6 @@
 import { ok } from "@fundusstack/core";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
-import type { EventConsumer } from "../../../interfaces/EventConsumer.ts";
+import type { IEventConsumer } from "../../../interfaces/IEventConsumer.ts";
 import { lockOpenCredentialsOfServiceAccount } from "../repositories/lockOpenCredentialsOfServiceAccount.ts";
 import { endServiceAccountCredentials } from "./endServiceAccountCredentials.ts";
 import { eventCutoffOf } from "../../../repositories/eventCutoffOf.ts";
@@ -20,7 +20,7 @@ const REASONS: Readonly<Record<string, string>> = {
  * expired or gone; this makes the end permanent, so a reactivated account
  * needs new credentials. Credentials created later stay.
  */
-export const revokeCredentialsOfServiceAccount: EventConsumer = async (context, event) => {
+export const revokeCredentialsOfServiceAccount: IEventConsumer = async (context, event) => {
   const reason = REASONS[event.type];
   const serviceAccountId = (event.data as Readonly<Record<string, unknown>>)["serviceAccountId"];
   if (reason === undefined || typeof serviceAccountId !== "string") return ok(undefined);

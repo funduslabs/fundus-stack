@@ -1,16 +1,16 @@
 import { type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
 import { applyQueuedRelationships } from "../../../repositories/applyQueuedRelationships.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
 import { enqueueRelationshipWrite } from "../../../repositories/enqueueRelationshipWrite.ts";
 import { reserveQueuedRelationships } from "../../../repositories/reserveQueuedRelationships.ts";
 import { principalActorOf } from "../../../services/principalActorOf.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
-import type { AddTeamMembersInput } from "../interfaces/AddTeamMembersInput.ts";
-import type { TeamMembersRowsInput } from "../interfaces/TeamMembersRowsInput.ts";
+import type { IAddTeamMembersArgs } from "../interfaces/IAddTeamMembersArgs.ts";
+import type { ITeamMembersRows } from "../interfaces/ITeamMembersRows.ts";
 import { toTeamMembershipUpdate } from "./toTeamMembershipUpdate.ts";
 import { insertTeamMembers } from "../repositories/insertTeamMembers.ts";
 import { listAncestorTeamIds } from "../repositories/listAncestorTeamIds.ts";
@@ -31,8 +31,8 @@ import { resolveNewTeamMembers } from "./resolveNewTeamMembers.ts";
  * @returns Nothing, or why the members were not added.
  */
 export async function addTeamMembers(
-  context: RequestContext,
-  input: AddTeamMembersInput,
+  context: IRequestContext,
+  input: IAddTeamMembersArgs,
 ): Promise<IResult<void, IRequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
@@ -59,9 +59,9 @@ export async function addTeamMembers(
 
 /** Inserts the new members, queues their relationships and emits `platform.team.member_added`. */
 async function storeMembers(
-  context: RequestContext,
-  transaction: TenantTransaction,
-  input: TeamMembersRowsInput,
+  context: IRequestContext,
+  transaction: ITenantTransaction,
+  input: ITeamMembersRows,
 ): Promise<void> {
   const { teamId } = input;
   const added = await insertTeamMembers(transaction, { teamId, members: input.members });

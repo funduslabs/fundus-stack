@@ -1,8 +1,8 @@
 import { attempt, attemptSync, err, type IResult, ok } from "@fundusstack/core";
 import { createWayOutFetch, type IRequestError } from "@fundusstack/server";
 import { clientJwksSchema } from "../schemas/clientJwksSchema.ts";
-import type { ClientJwks } from "../interfaces/ClientJwks.ts";
-import type { FetchClientJwksInput } from "../interfaces/FetchClientJwksInput.ts";
+import type { IClientJwks } from "../interfaces/IClientJwks.ts";
+import type { IFetchClientJwksArgs } from "../interfaces/IFetchClientJwksArgs.ts";
 import { signWayOutJwt } from "./signWayOutJwt.ts";
 import { useInternalFetch } from "../clients/useInternalFetch.ts";
 import { usePlatformConfig } from "../clients/usePlatformConfig.ts";
@@ -24,8 +24,8 @@ const MAX_BYTES = 65_536;
  * @returns The keys, or why they cannot be fetched.
  */
 export async function fetchClientJwks(
-  input: FetchClientJwksInput,
-): Promise<IResult<ClientJwks, IRequestError>> {
+  input: IFetchClientJwksArgs,
+): Promise<IResult<IClientJwks, IRequestError>> {
   const jwt = await signWayOutJwt(input.tenant);
   if (!jwt.isOk) return failure("No JWT for the way out.", jwt.error);
   const send = createWayOutFetch({

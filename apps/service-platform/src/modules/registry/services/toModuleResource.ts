@@ -1,5 +1,5 @@
 import type { IJsonApiResource } from "@fundusstack/server";
-import type { TenantModule } from "../interfaces/TenantModule.ts";
+import type { ITenantModule } from "../interfaces/ITenantModule.ts";
 
 /**
  * Turns a module of the module list into its `modules` resource: the slug as
@@ -7,7 +7,7 @@ import type { TenantModule } from "../interfaces/TenantModule.ts";
  * address of the module's server is not part of it; the browser loads the
  * module only through the module proxy.
  */
-export function toModuleResource(module: TenantModule, position: number): IJsonApiResource {
+export function toModuleResource(module: ITenantModule, position: number): IJsonApiResource {
   return {
     type: "modules",
     id: module.slug,

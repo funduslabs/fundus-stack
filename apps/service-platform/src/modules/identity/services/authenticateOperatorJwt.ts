@@ -1,7 +1,7 @@
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { operatorIssuerOf } from "../../../services/operatorIssuerOf.ts";
 import { verifyServiceJwt } from "../../../services/verifyServiceJwt.ts";
-import type { OperatorPrincipal } from "../../../interfaces/OperatorPrincipal.ts";
+import type { IOperatorPrincipal } from "../../../interfaces/IOperatorPrincipal.ts";
 import { operatorIdOf } from "./operatorIdOf.ts";
 import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 
@@ -14,9 +14,9 @@ import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
  * ends its access at once. Returns the operator, or `undefined`.
  */
 export async function authenticateOperatorJwt(
-  context: RequestContext,
+  context: IRequestContext,
   input: { readonly token: string },
-): Promise<OperatorPrincipal | undefined> {
+): Promise<IOperatorPrincipal | undefined> {
   const issuer = operatorIssuerOf();
   if (issuer === undefined) return undefined;
   const claims = await verifyServiceJwt(context, {

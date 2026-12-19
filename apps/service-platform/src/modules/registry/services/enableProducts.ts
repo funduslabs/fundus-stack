@@ -1,6 +1,6 @@
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
-import type { EnableProductsInput } from "../interfaces/EnableProductsInput.ts";
+import type { IEnableProductsArgs } from "../interfaces/IEnableProductsArgs.ts";
 import { deleteProductDeletion } from "../../../repositories/deleteProductDeletion.ts";
 import { findProductDeletion } from "../../../repositories/findProductDeletion.ts";
 import { insertEnabledProduct } from "../repositories/insertEnabledProduct.ts";
@@ -17,8 +17,8 @@ import { insertEnabledProduct } from "../repositories/insertEnabledProduct.ts";
  * checked that the products exist.
  */
 export async function enableProducts(
-  transaction: TenantTransaction,
-  input: EnableProductsInput,
+  transaction: ITenantTransaction,
+  input: IEnableProductsArgs,
 ): Promise<string[]> {
   const enabled: string[] = [];
   for (const product of input.products) {

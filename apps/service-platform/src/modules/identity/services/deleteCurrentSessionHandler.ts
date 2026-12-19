@@ -2,8 +2,8 @@ import { type IResult, ok } from "@fundusstack/core";
 import type { IOperationResult, IRequestError } from "@fundusstack/server";
 import { toSessionCookie } from "./toSessionCookie.ts";
 import { endCurrentSession } from "./endCurrentSession.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { DeleteCurrentSessionRequest } from "../interfaces/DeleteCurrentSessionRequest.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IDeleteCurrentSessionRequest } from "../interfaces/IDeleteCurrentSessionRequest.ts";
 
 /**
  * `DELETE /auth/sessions/current`: signs out and clears the session cookie.
@@ -13,8 +13,8 @@ import type { DeleteCurrentSessionRequest } from "../interfaces/DeleteCurrentSes
  * @returns The answer, or why the session was not ended.
  */
 export async function deleteCurrentSessionHandler(
-  context: RequestContext,
-  input: DeleteCurrentSessionRequest,
+  context: IRequestContext,
+  input: IDeleteCurrentSessionRequest,
 ): Promise<IResult<IOperationResult, IRequestError>> {
   const realm = await endCurrentSession(context, { ifMatch: input.headers["if-match"] });
   if (!realm.isOk) return realm;

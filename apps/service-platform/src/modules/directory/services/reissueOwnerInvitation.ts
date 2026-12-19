@@ -2,8 +2,8 @@ import { type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { createOpaqueToken } from "../../../services/createOpaqueToken.ts";
 import { hashToken } from "../../../services/hashToken.ts";
-import type { InvitedUser } from "../../../interfaces/InvitedUser.ts";
-import type { ReissueOwnerInvitationInput } from "../../../interfaces/ReissueOwnerInvitationInput.ts";
+import type { IInvitedUser } from "../../../interfaces/IInvitedUser.ts";
+import type { IReissueOwnerInvitationArgs } from "../../../interfaces/IReissueOwnerInvitationArgs.ts";
 import { findOwnerInvitation } from "../repositories/findOwnerInvitation.ts";
 import { updateInvitationRow } from "../repositories/updateInvitationRow.ts";
 import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
@@ -19,8 +19,8 @@ import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
  * @returns The invitation with the token of its new link, `undefined` when there is none, or the `500` of a failed update.
  */
 export async function reissueOwnerInvitation(
-  input: ReissueOwnerInvitationInput,
-): Promise<IResult<InvitedUser | undefined, IRequestError>> {
+  input: IReissueOwnerInvitationArgs,
+): Promise<IResult<IInvitedUser | undefined, IRequestError>> {
   const invitation = await findOwnerInvitation(input.transaction, { ownerRoleId: input.ownerRoleId });
   if (invitation === undefined) return ok(undefined);
   const token = createOpaqueToken();

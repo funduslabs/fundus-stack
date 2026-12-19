@@ -1,8 +1,8 @@
 import { type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
-import type { WorkContext } from "../../../interfaces/WorkContext.ts";
+import type { IWorkContext } from "../../../interfaces/IWorkContext.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
-import type { RevokeSessionsInput } from "../interfaces/RevokeSessionsInput.ts";
+import type { IRevokeOpenSessionsArgs } from "../interfaces/IRevokeOpenSessionsArgs.ts";
 import { lockOpenSessionsOfSubject } from "../repositories/lockOpenSessionsOfSubject.ts";
 import { updateSession } from "../repositories/updateSession.ts";
 import { sql } from "drizzle-orm";
@@ -16,8 +16,8 @@ import { sql } from "drizzle-orm";
  * @returns Nothing, or why a session could not be revoked.
  */
 export async function revokeOpenSessions(
-  _context: WorkContext,
-  input: RevokeSessionsInput,
+  _context: IWorkContext,
+  input: IRevokeOpenSessionsArgs,
 ): Promise<IResult<void, IRequestError>> {
   const now = new Date();
   const sessions = await lockOpenSessionsOfSubject(input.transaction, {

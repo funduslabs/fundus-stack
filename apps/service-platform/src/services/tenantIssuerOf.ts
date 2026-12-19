@@ -1,4 +1,4 @@
-import type { Tenant } from "../interfaces/Tenant.ts";
+import type { ITenant } from "../interfaces/ITenant.ts";
 import { usePlatformConfig } from "../clients/usePlatformConfig.ts";
 
 /**
@@ -10,6 +10,6 @@ import { usePlatformConfig } from "../clients/usePlatformConfig.ts";
  * trusted proxies. So a tenant has one issuer wherever it is asked for: on
  * its own address, on the operator address and on the internal address.
  */
-export function tenantIssuerOf(tenant: Tenant): string {
+export function tenantIssuerOf(tenant: ITenant): string {
   return `${usePlatformConfig().publicScheme}://${tenant.host}/`;
 }

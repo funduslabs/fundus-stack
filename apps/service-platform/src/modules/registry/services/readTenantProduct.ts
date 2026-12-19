@@ -1,8 +1,8 @@
 import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { ReadTenantProductInput } from "../interfaces/ReadTenantProductInput.ts";
-import type { TenantProductView } from "../interfaces/TenantProductView.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IReadTenantProductArgs } from "../interfaces/IReadTenantProductArgs.ts";
+import type { ITenantProductView } from "../interfaces/ITenantProductView.ts";
 import { tenantProductViewsOf } from "./tenantProductViewsOf.ts";
 import { withActiveUsers } from "./withActiveUsers.ts";
 
@@ -16,9 +16,9 @@ import { withActiveUsers } from "./withActiveUsers.ts";
  * @returns The product, or why it is not answered.
  */
 export async function readTenantProduct(
-  context: RequestContext,
-  input: ReadTenantProductInput,
-): Promise<IResult<TenantProductView, IRequestError>> {
+  context: IRequestContext,
+  input: IReadTenantProductArgs,
+): Promise<IResult<ITenantProductView, IRequestError>> {
   const view = (await tenantProductViewsOf(context, { tenantId: input.tenantId })).find(
     (candidate) => candidate.product.slug === input.product,
   );

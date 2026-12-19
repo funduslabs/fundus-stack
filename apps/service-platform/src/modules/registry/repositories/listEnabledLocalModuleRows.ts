@@ -1,15 +1,15 @@
 import { and, asc, eq } from "drizzle-orm";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { LocalModule } from "../interfaces/LocalModule.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { ILocalModule } from "../interfaces/ILocalModule.ts";
 import { registryLocalModule } from "../tables/registryLocalModule.ts";
 
 /**
  * Reads the local modules of one user that are switched on, by slug.
  */
 export async function listEnabledLocalModuleRows(
-  transaction: TenantTransaction,
+  transaction: ITenantTransaction,
   input: { readonly userId: string },
-): Promise<LocalModule[]> {
+): Promise<ILocalModule[]> {
   return transaction.database
     .select()
     .from(registryLocalModule)

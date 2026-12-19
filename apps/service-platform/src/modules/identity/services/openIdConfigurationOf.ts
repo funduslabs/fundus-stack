@@ -1,4 +1,4 @@
-import type { OpenIdConfiguration } from "../interfaces/OpenIdConfiguration.ts";
+import type { IOpenIdConfiguration } from "../interfaces/IOpenIdConfiguration.ts";
 import { authorizationServerMetadataOf } from "../services/authorizationServerMetadataOf.ts";
 
 /**
@@ -8,7 +8,7 @@ import { authorizationServerMetadataOf } from "../services/authorizationServerMe
  * @param issuer - The issuer of the host's tenant.
  * @returns The configuration.
  */
-export function openIdConfigurationOf(issuer: string): OpenIdConfiguration {
+export function openIdConfigurationOf(issuer: string): IOpenIdConfiguration {
   const metadata = authorizationServerMetadataOf(issuer);
   return {
     ...metadata,

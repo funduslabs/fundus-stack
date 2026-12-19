@@ -1,6 +1,6 @@
 import { and, asc, eq, isNotNull } from "drizzle-orm";
-import type { TenantTransaction } from "../interfaces/TenantTransaction.ts";
-import type { CustomerServiceManifest } from "../interfaces/CustomerServiceManifest.ts";
+import type { ITenantTransaction } from "../interfaces/ITenantTransaction.ts";
+import type { ICustomerServiceManifest } from "../interfaces/ICustomerServiceManifest.ts";
 import { registryCustomerService } from "../tables/registryCustomerService.ts";
 
 /**
@@ -8,8 +8,8 @@ import { registryCustomerService } from "../tables/registryCustomerService.ts";
  * by slug; a service whose manifest was never fetched has none.
  */
 export async function listCustomerServiceManifests(
-  transaction: TenantTransaction,
-): Promise<CustomerServiceManifest[]> {
+  transaction: ITenantTransaction,
+): Promise<ICustomerServiceManifest[]> {
   const rows = await transaction.database
     .select({ slug: registryCustomerService.slug, manifest: registryCustomerService.manifest })
     .from(registryCustomerService)

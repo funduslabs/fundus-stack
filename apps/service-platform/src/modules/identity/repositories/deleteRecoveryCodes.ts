@@ -1,15 +1,12 @@
 import { and, eq } from "drizzle-orm";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { FactorIdInput } from "../interfaces/FactorIdInput.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { IFactorId } from "../interfaces/IFactorId.ts";
 import { identityRecoveryCode } from "../tables/identityRecoveryCode.ts";
 
 /**
  * Deletes every recovery code of an authenticator app.
  */
-export async function deleteRecoveryCodes(
-  transaction: TenantTransaction,
-  input: FactorIdInput,
-): Promise<void> {
+export async function deleteRecoveryCodes(transaction: ITenantTransaction, input: IFactorId): Promise<void> {
   await transaction.database
     .delete(identityRecoveryCode)
     .where(

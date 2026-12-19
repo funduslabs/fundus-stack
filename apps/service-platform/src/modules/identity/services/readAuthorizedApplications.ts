@@ -1,10 +1,10 @@
 import { type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
-import type { AuthorizedApplication } from "../interfaces/AuthorizedApplication.ts";
-import type { UserIdInput } from "../interfaces/UserIdInput.ts";
+import type { IAuthorizedApplication } from "../interfaces/IAuthorizedApplication.ts";
+import type { IUserId } from "../interfaces/IUserId.ts";
 import { toAuthorizedApplications } from "./toAuthorizedApplications.ts";
 import { listConsentRows } from "../repositories/listConsentRows.ts";
 
@@ -17,9 +17,9 @@ import { listConsentRows } from "../repositories/listConsentRows.ts";
  * @returns The applications, or `404` on a host without an organization.
  */
 export async function readAuthorizedApplications(
-  context: RequestContext,
-  input: UserIdInput,
-): Promise<IResult<AuthorizedApplication[], IRequestError>> {
+  context: IRequestContext,
+  input: IUserId,
+): Promise<IResult<IAuthorizedApplication[], IRequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
   const rows = await withTenantTransaction(context, {

@@ -1,8 +1,8 @@
 import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { ResolveTeamMembersInput } from "../interfaces/ResolveTeamMembersInput.ts";
-import type { TeamMemberReference } from "../interfaces/TeamMemberReference.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IResolveNewTeamMembersArgs } from "../interfaces/IResolveNewTeamMembersArgs.ts";
+import type { ITeamMemberReference } from "../interfaces/ITeamMemberReference.ts";
 import { toTeamMemberReference } from "./toTeamMemberReference.ts";
 import { findServiceAccountIds } from "../repositories/findServiceAccountIds.ts";
 import { findUserIds } from "../repositories/findUserIds.ts";
@@ -17,12 +17,12 @@ import { findUserIds } from "../repositories/findUserIds.ts";
  * @returns The members, or the `422` of the first that cannot be added.
  */
 export async function resolveNewTeamMembers(
-  _context: RequestContext,
-  input: ResolveTeamMembersInput,
-): Promise<IResult<TeamMemberReference[], IRequestError>> {
+  _context: IRequestContext,
+  input: IResolveNewTeamMembersArgs,
+): Promise<IResult<ITeamMemberReference[], IRequestError>> {
   const identifiers = input.document.data ?? [];
   const references = identifiers.map((identifier) => toTeamMemberReference(identifier));
-  const idsOf = (memberType: TeamMemberReference["memberType"]): string[] =>
+  const idsOf = (memberType: ITeamMemberReference["memberType"]): string[] =>
     references.flatMap((reference) => (reference?.memberType === memberType ? [reference.memberId] : []));
   const existing = new Set([
     ...(await findUserIds(input.transaction, { userIds: idsOf("user") })).map((id) => `user:${id}`),

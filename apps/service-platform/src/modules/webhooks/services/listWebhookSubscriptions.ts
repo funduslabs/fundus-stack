@@ -1,11 +1,11 @@
 import type { IResult } from "@fundusstack/core";
 import { type IListPage, parseFilters, readListPage, type IRequestError } from "@fundusstack/server";
-import type { ListWebhookSubscriptionsQuery } from "../interfaces/ListWebhookSubscriptionsQuery.ts";
+import type { IListWebhookSubscriptionsQuery } from "../interfaces/IListWebhookSubscriptionsQuery.ts";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
-import type { WebhookSubscription } from "../interfaces/WebhookSubscription.ts";
+import type { IWebhookSubscription } from "../interfaces/IWebhookSubscription.ts";
 import { subscriptionSortValueOf } from "./subscriptionSortValueOf.ts";
 import { listWebhookSubscriptionRows } from "../repositories/listWebhookSubscriptionRows.ts";
 
@@ -19,9 +19,9 @@ import { listWebhookSubscriptionRows } from "../repositories/listWebhookSubscrip
  * @returns The page, or why it was refused.
  */
 export async function listWebhookSubscriptions(
-  context: RequestContext,
-  query: ListWebhookSubscriptionsQuery,
-): Promise<IResult<IListPage<WebhookSubscription>, IRequestError>> {
+  context: IRequestContext,
+  query: IListWebhookSubscriptionsQuery,
+): Promise<IResult<IListPage<IWebhookSubscription>, IRequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
   const permitted = await assertTenantPermission(context, { permission: "platform.manage_webhooks" });

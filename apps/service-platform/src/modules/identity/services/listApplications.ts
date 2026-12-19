@@ -1,9 +1,9 @@
 import type { IResult } from "@fundusstack/core";
 import { parseFilters, readListPage, type IListPage, type IRequestError } from "@fundusstack/server";
-import type { ListApplicationsQuery } from "../interfaces/ListApplicationsQuery.ts";
+import type { IListApplicationsQuery } from "../interfaces/IListApplicationsQuery.ts";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { Application } from "../interfaces/Application.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IApplication } from "../interfaces/IApplication.ts";
 import { applicationSortValueOf } from "./applicationSortValueOf.ts";
 import { listApplicationRows } from "../repositories/listApplicationRows.ts";
 import { applicationsTenantOf } from "./applicationsTenantOf.ts";
@@ -18,9 +18,9 @@ import { applicationsTenantOf } from "./applicationsTenantOf.ts";
  * @returns The page, or why it cannot be listed.
  */
 export async function listApplications(
-  context: RequestContext,
-  query: ListApplicationsQuery,
-): Promise<IResult<IListPage<Application>, IRequestError>> {
+  context: IRequestContext,
+  query: IListApplicationsQuery,
+): Promise<IResult<IListPage<IApplication>, IRequestError>> {
   const tenant = await applicationsTenantOf(context);
   if (!tenant.isOk) return tenant;
   const statuses = parseFilters(query)["status"] ?? [];

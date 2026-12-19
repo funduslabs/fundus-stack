@@ -1,5 +1,5 @@
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { JoinInvitedTeamsInput } from "../interfaces/JoinInvitedTeamsInput.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IJoinInvitedTeamsArgs } from "../interfaces/IJoinInvitedTeamsArgs.ts";
 import { joinTeams } from "./joinTeams.ts";
 
 /**
@@ -7,7 +7,10 @@ import { joinTeams } from "./joinTeams.ts";
  * still exist (`team#member`) and emits `platform.team.member_added` for each, with
  * the user as actor.
  */
-export async function joinInvitedTeams(context: RequestContext, input: JoinInvitedTeamsInput): Promise<void> {
+export async function joinInvitedTeams(
+  context: IRequestContext,
+  input: IJoinInvitedTeamsArgs,
+): Promise<void> {
   await joinTeams(context, {
     transaction: input.transaction,
     userId: input.user.id,

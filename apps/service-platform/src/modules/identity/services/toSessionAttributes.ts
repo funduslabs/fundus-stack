@@ -1,12 +1,12 @@
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { Session } from "../interfaces/Session.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { ISession } from "../interfaces/ISession.ts";
 import { sessionIdOf } from "./sessionIdOf.ts";
 
 /**
  * The attributes of a `sessions` resource; `current` marks the session of
  * the request.
  */
-export function toSessionAttributes(context: RequestContext, session: Session): Record<string, unknown> {
+export function toSessionAttributes(context: IRequestContext, session: ISession): Record<string, unknown> {
   return {
     principalType: session.principalType,
     email: session.email,

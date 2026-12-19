@@ -2,8 +2,8 @@ import { err, type IResult, ok } from "@fundusstack/core";
 import { checkIfMatch, computeEtag, type IRequestError } from "@fundusstack/server";
 import { notFoundError } from "../../../errors/notFoundError.ts";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
 import { applyQueuedRelationships } from "../../../repositories/applyQueuedRelationships.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
 import { enqueueRelationshipDelete } from "../../../repositories/enqueueRelationshipDelete.ts";
@@ -11,7 +11,7 @@ import { enqueueRelationshipWrite } from "../../../repositories/enqueueRelations
 import { reserveQueuedRelationships } from "../../../repositories/reserveQueuedRelationships.ts";
 import { principalActorOf } from "../../../services/principalActorOf.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
-import type { DeleteServiceAccountInput } from "../interfaces/DeleteServiceAccountInput.ts";
+import type { IDeleteServiceAccountArgs } from "../interfaces/IDeleteServiceAccountArgs.ts";
 import { toServiceAccountResource } from "./toServiceAccountResource.ts";
 import { deleteServiceAccountRow } from "../repositories/deleteServiceAccountRow.ts";
 import { loadManageableServiceAccount } from "../../../services/loadManageableServiceAccount.ts";
@@ -29,8 +29,8 @@ import { removeMemberships } from "./removeMemberships.ts";
  * @returns Nothing, or why the service account was not deleted.
  */
 export async function deleteServiceAccount(
-  context: RequestContext,
-  input: DeleteServiceAccountInput,
+  context: IRequestContext,
+  input: IDeleteServiceAccountArgs,
 ): Promise<IResult<void, IRequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
@@ -53,9 +53,9 @@ export async function deleteServiceAccount(
 
 /** Removes the account's access, memberships, row and relationships and emits its event. */
 async function removeServiceAccount(
-  context: RequestContext,
-  transaction: TenantTransaction,
-  input: DeleteServiceAccountInput,
+  context: IRequestContext,
+  transaction: ITenantTransaction,
+  input: IDeleteServiceAccountArgs,
 ): Promise<IResult<void, IRequestError>> {
   const subject = { type: "service_account" as const, id: input.serviceAccountId };
   const removed = await input.access.removeSubjectAssignments(context, { transaction, subject });

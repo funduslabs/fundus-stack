@@ -1,6 +1,6 @@
 import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
 import { lockTenant } from "../repositories/lockTenant.ts";
 
 /**
@@ -12,7 +12,7 @@ import { lockTenant } from "../repositories/lockTenant.ts";
  * @returns Nothing, or why the tenant cannot be changed.
  */
 export async function assertTenantChangeable(
-  transaction: TenantTransaction,
+  transaction: ITenantTransaction,
 ): Promise<IResult<void, IRequestError>> {
   const tenant = await lockTenant(transaction);
   if (tenant === undefined) return err({ code: "not_found", detail: "The tenant does not exist." });

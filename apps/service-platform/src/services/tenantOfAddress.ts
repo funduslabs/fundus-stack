@@ -1,8 +1,8 @@
 import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { findTenantByHost } from "../repositories/findTenantByHost.ts";
-import type { Tenant } from "../interfaces/Tenant.ts";
-import type { RequestContext } from "../interfaces/RequestContext.ts";
+import type { ITenant } from "../interfaces/ITenant.ts";
+import type { IRequestContext } from "../interfaces/IRequestContext.ts";
 import { isInternalHost } from "./isInternalHost.ts";
 import { isOperatorHost } from "./isOperatorHost.ts";
 import { usePlatformConfig } from "../clients/usePlatformConfig.ts";
@@ -17,9 +17,9 @@ import { usePlatformConfig } from "../clients/usePlatformConfig.ts";
  * kind of address reaches.
  */
 export async function tenantOfAddress(
-  context: RequestContext,
+  context: IRequestContext,
   options: { readonly beingDeleted: boolean },
-): Promise<IResult<Tenant | undefined, IRequestError>> {
+): Promise<IResult<ITenant | undefined, IRequestError>> {
   const host = context.url.host.toLowerCase();
   if (isOperatorHost(usePlatformConfig(), host) || isInternalHost(usePlatformConfig(), host))
     return ok(undefined);

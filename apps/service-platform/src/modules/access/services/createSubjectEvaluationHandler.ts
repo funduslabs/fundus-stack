@@ -1,7 +1,7 @@
 import { createUuidV7, type IResult, ok } from "@fundusstack/core";
 import { createResourceDocument, type IOperationResult, type IRequestError } from "@fundusstack/server";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { EvaluateSubjectsRequest } from "../interfaces/EvaluateSubjectsRequest.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IEvaluateSubjectsRequest } from "../interfaces/IEvaluateSubjectsRequest.ts";
 import { evaluateSubjectPermissions } from "./evaluateSubjectPermissions.ts";
 
 /**
@@ -9,8 +9,8 @@ import { evaluateSubjectPermissions } from "./evaluateSubjectPermissions.ts";
  * about any subject. The evaluation is one resource, which is not stored.
  */
 export async function createSubjectEvaluationHandler(
-  context: RequestContext,
-  input: EvaluateSubjectsRequest,
+  context: IRequestContext,
+  input: IEvaluateSubjectsRequest,
 ): Promise<IResult<IOperationResult, IRequestError>> {
   const consistency = input.headers["fundus-consistency"];
   const allowed = await evaluateSubjectPermissions(context, {

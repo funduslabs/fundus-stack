@@ -1,11 +1,11 @@
 import { type IResult, ok } from "@fundusstack/core";
 import { checkDocumentId, type IRequestError } from "@fundusstack/server";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { applyQueuedRelationships } from "../../../repositories/applyQueuedRelationships.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
-import type { UpdateUserInput } from "../interfaces/UpdateUserInput.ts";
-import type { User } from "../../../interfaces/User.ts";
+import type { IUpdateUserArgs } from "../interfaces/IUpdateUserArgs.ts";
+import type { IUser } from "../../../interfaces/IUser.ts";
 import { applyUserUpdate } from "./applyUserUpdate.ts";
 
 /**
@@ -20,9 +20,9 @@ import { applyUserUpdate } from "./applyUserUpdate.ts";
  * @returns The user as stored, or why the change is refused.
  */
 export async function updateUser(
-  context: RequestContext,
-  input: UpdateUserInput,
-): Promise<IResult<User, IRequestError>> {
+  context: IRequestContext,
+  input: IUpdateUserArgs,
+): Promise<IResult<IUser, IRequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
   const document = checkDocumentId({ documentId: input.document.data.id, resourceId: input.userId });

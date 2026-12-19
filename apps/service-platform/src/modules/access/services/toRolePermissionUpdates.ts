@@ -1,6 +1,6 @@
 import { type IRelationshipUpdate, spiceDbPermissionNameOf } from "@fundusstack/authz";
 import { customerPermissionObjectOf } from "../../../services/customerPermissionObjectOf.ts";
-import type { RolePermissionUpdatesInput } from "../interfaces/RolePermissionUpdatesInput.ts";
+import type { IToRolePermissionUpdatesArgs } from "../interfaces/IToRolePermissionUpdatesArgs.ts";
 
 /** The wildcards a role's permission relation holds, so that every assignee gains it. */
 const WILDCARD_TYPES = ["user", "service_account"] as const;
@@ -14,7 +14,7 @@ const PEOPLE_ONLY_TYPES = ["user"] as const;
  * people-only permission), and for a permission of a
  * customer service `customer_permission:<object>#role` with the role.
  */
-export function toRolePermissionUpdates(input: RolePermissionUpdatesInput): IRelationshipUpdate[] {
+export function toRolePermissionUpdates(input: IToRolePermissionUpdatesArgs): IRelationshipUpdate[] {
   const role = { type: "role", id: input.roleId };
   return input.permissionIds.flatMap((permissionId): IRelationshipUpdate[] => {
     const customerPermission = customerPermissionObjectOf({

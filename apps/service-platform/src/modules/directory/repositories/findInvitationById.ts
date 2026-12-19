@@ -1,16 +1,16 @@
 import { and, eq } from "drizzle-orm";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { Invitation } from "../../../interfaces/Invitation.ts";
-import type { InvitationIdInput } from "../interfaces/InvitationIdInput.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { IInvitation } from "../../../interfaces/IInvitation.ts";
+import type { IInvitationId } from "../interfaces/IInvitationId.ts";
 import { directoryInvitation } from "../../../tables/directoryInvitation.ts";
 
 /**
  * Finds an invitation of the transaction's tenant by id.
  */
 export async function findInvitationById(
-  transaction: TenantTransaction,
-  input: InvitationIdInput,
-): Promise<Invitation | undefined> {
+  transaction: ITenantTransaction,
+  input: IInvitationId,
+): Promise<IInvitation | undefined> {
   const [invitation] = await transaction.database
     .select()
     .from(directoryInvitation)

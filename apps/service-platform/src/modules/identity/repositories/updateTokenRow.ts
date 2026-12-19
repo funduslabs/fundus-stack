@@ -1,14 +1,14 @@
 import { and, eq } from "drizzle-orm";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { TokenChangesInput } from "../interfaces/TokenChangesInput.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { IUpdateTokenRowArgs } from "../interfaces/IUpdateTokenRowArgs.ts";
 import { oauthToken } from "../tables/oauthToken.ts";
 
 /**
  * Marks a token as rotated or revoked.
  */
 export async function updateTokenRow(
-  transaction: TenantTransaction,
-  input: TokenChangesInput,
+  transaction: ITenantTransaction,
+  input: IUpdateTokenRowArgs,
 ): Promise<void> {
   await transaction.database
     .update(oauthToken)

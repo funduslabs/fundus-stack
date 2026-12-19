@@ -1,7 +1,7 @@
 import { and, eq, gt, inArray, isNotNull } from "drizzle-orm";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { DeliveryListQuery } from "../interfaces/DeliveryListQuery.ts";
-import type { WebhookDelivery } from "../interfaces/WebhookDelivery.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { IDeliveryListQuery } from "../interfaces/IDeliveryListQuery.ts";
+import type { IWebhookDelivery } from "../interfaces/IWebhookDelivery.ts";
 import { webhooksDelivery } from "../tables/webhooksDelivery.ts";
 import { deliverySortColumns } from "./deliverySortColumns.ts";
 import { sortConditionsOf } from "./sortConditionsOf.ts";
@@ -12,9 +12,9 @@ import { sortConditionsOf } from "./sortConditionsOf.ts";
  * filters, in the sort order, starting after the cursor (keyset pagination).
  */
 export async function listWebhookDeliveryRows(
-  transaction: TenantTransaction,
-  input: DeliveryListQuery,
-): Promise<WebhookDelivery[]> {
+  transaction: ITenantTransaction,
+  input: IDeliveryListQuery,
+): Promise<IWebhookDelivery[]> {
   const { after, orderBy } = sortConditionsOf(input, deliverySortColumns());
   return transaction.database
     .select()
@@ -28,7 +28,7 @@ export async function listWebhookDeliveryRows(
           ? inArray(webhooksDelivery.subscriptionId, [...input.subscriptionIds])
           : undefined,
         input.statuses.length > 0
-          ? inArray(webhooksDelivery.status, input.statuses as WebhookDelivery["status"][])
+          ? inArray(webhooksDelivery.status, input.statuses as IWebhookDelivery["status"][])
           : undefined,
         input.eventTypes.length > 0 ? inArray(webhooksDelivery.eventType, [...input.eventTypes]) : undefined,
         after,

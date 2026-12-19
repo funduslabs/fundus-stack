@@ -1,8 +1,8 @@
 import { type IResult, ok } from "@fundusstack/core";
 import type { IOperationResult, IRequestError } from "@fundusstack/server";
 import { deleteUserApplication } from "./deleteUserApplication.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { DeleteUserApplicationRequest } from "../interfaces/DeleteUserApplicationRequest.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IDeleteUserApplicationRequest } from "../interfaces/IDeleteUserApplicationRequest.ts";
 
 /**
  * `DELETE /organization/users/{userId}/authorized-applications/{id}`: revokes
@@ -13,8 +13,8 @@ import type { DeleteUserApplicationRequest } from "../interfaces/DeleteUserAppli
  * @returns The answer, or why the authorisation was not revoked.
  */
 export async function deleteUserApplicationHandler(
-  context: RequestContext,
-  input: DeleteUserApplicationRequest,
+  context: IRequestContext,
+  input: IDeleteUserApplicationRequest,
 ): Promise<IResult<IOperationResult, IRequestError>> {
   const revoked = await deleteUserApplication(context, {
     userId: input.path.userId,

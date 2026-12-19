@@ -3,8 +3,8 @@ import type { IRequestError } from "@fundusstack/server";
 import { peopleOnlyPermissionIds } from "../../../services/peopleOnlyPermissionIds.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
 import { enqueueRelationshipWrite } from "../../../repositories/enqueueRelationshipWrite.ts";
-import type { BuiltInRoles } from "../../../interfaces/BuiltInRoles.ts";
-import type { CreateBuiltInRolesInput } from "../../../interfaces/CreateBuiltInRolesInput.ts";
+import type { IBuiltInRoles } from "../../../interfaces/IBuiltInRoles.ts";
+import type { ICreateBuiltInRolesArgs } from "../../../interfaces/ICreateBuiltInRolesArgs.ts";
 import { toNewRoleUpdates } from "./toNewRoleUpdates.ts";
 import { toRole } from "../../../services/toRole.ts";
 import { insertRole } from "../repositories/insertRole.ts";
@@ -21,8 +21,8 @@ import { useProductRegistry } from "../../../clients/useProductRegistry.ts";
  * @returns The ids of the roles, or `500` `internal` when one exists already; the caller rolls its transaction back on it.
  */
 export async function createBuiltInRoles(
-  input: CreateBuiltInRolesInput,
-): Promise<IResult<BuiltInRoles, IRequestError>> {
+  input: ICreateBuiltInRolesArgs,
+): Promise<IResult<IBuiltInRoles, IRequestError>> {
   const ids: Record<string, string> = {};
   const createdAt = Date.now();
   for (const [index, definition] of builtInRoleDefinitions().entries()) {

@@ -2,7 +2,7 @@ import { readRelationships, type IRelationship } from "@fundusstack/authz";
 import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { isCustomerServiceSlug } from "../../../services/isCustomerServiceSlug.ts";
-import type { ShownRelationshipsInput } from "../interfaces/ShownRelationshipsInput.ts";
+import type { IReadShownRelationshipsArgs } from "../interfaces/IReadShownRelationshipsArgs.ts";
 import { customerResourcePrefixOf } from "./customerResourcePrefixOf.ts";
 import { readMatchingRelationships } from "./readMatchingRelationships.ts";
 import { spiceDbQuestionError } from "./spiceDbQuestionError.ts";
@@ -18,7 +18,7 @@ import { useSpiceDb } from "../../../clients/useSpiceDb.ts";
  * @returns The relationships, or why SpiceDB failed (`spiceDbQuestionError`).
  */
 export async function readShownRelationships(
-  input: ShownRelationshipsInput,
+  input: IReadShownRelationshipsArgs,
 ): Promise<IResult<IRelationship[], IRequestError>> {
   const { tenantId, ...matching } = input;
   const read = await readMatchingRelationships(matching);

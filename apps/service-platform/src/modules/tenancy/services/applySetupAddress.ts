@@ -1,9 +1,9 @@
 import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
-import type { WorkContext } from "../../../interfaces/WorkContext.ts";
+import type { IWorkContext } from "../../../interfaces/IWorkContext.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
-import type { ApplySetupAddressInput } from "../interfaces/ApplySetupAddressInput.ts";
+import type { IApplySetupAddressArgs } from "../interfaces/IApplySetupAddressArgs.ts";
 import { findTenantByHost } from "../../../repositories/findTenantByHost.ts";
 import { lockTenant } from "../repositories/lockTenant.ts";
 import { updateTenantRow } from "../repositories/updateTenantRow.ts";
@@ -24,8 +24,8 @@ const START_ACTOR = { type: "system" } as const;
  * @returns Nothing, or why the address cannot be applied.
  */
 export async function applySetupAddress(
-  context: WorkContext,
-  input: ApplySetupAddressInput,
+  context: IWorkContext,
+  input: IApplySetupAddressArgs,
 ): Promise<IResult<void, IRequestError>> {
   const { tenantId, host } = input;
   const other = await findTenantByHost({ host });

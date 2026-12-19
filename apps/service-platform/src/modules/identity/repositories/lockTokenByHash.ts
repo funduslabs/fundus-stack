@@ -1,7 +1,7 @@
 import { and, eq } from "drizzle-orm";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { HashInput } from "../interfaces/HashInput.ts";
-import type { OAuthToken } from "../interfaces/OAuthToken.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { IHash } from "../interfaces/IHash.ts";
+import type { IOAuthToken } from "../interfaces/IOAuthToken.ts";
 import { oauthToken } from "../tables/oauthToken.ts";
 
 /**
@@ -9,9 +9,9 @@ import { oauthToken } from "../tables/oauthToken.ts";
  * and locks it until the end of the transaction.
  */
 export async function lockTokenByHash(
-  transaction: TenantTransaction,
-  input: HashInput,
-): Promise<OAuthToken | undefined> {
+  transaction: ITenantTransaction,
+  input: IHash,
+): Promise<IOAuthToken | undefined> {
   const [token] = await transaction.database
     .select()
     .from(oauthToken)

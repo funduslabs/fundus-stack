@@ -1,4 +1,4 @@
-import type { TenantDataTable } from "../interfaces/TenantDataTable.ts";
+import type { ITenantDataTable } from "../interfaces/ITenantDataTable.ts";
 
 /**
  * Every table of the schema with a column `tenant_id`, in the order the final
@@ -7,7 +7,7 @@ import type { TenantDataTable } from "../interfaces/TenantDataTable.ts";
  * missing here stops every deletion before anything is deleted
  * (`assertDeletionCoversSchema`).
  */
-export const tenantDataTables: readonly TenantDataTable[] = [
+export const tenantDataTables: readonly ITenantDataTable[] = [
   { table: "webhooks_delivery" },
   { table: "webhooks_subscription" },
   { table: "notifications_notification" },

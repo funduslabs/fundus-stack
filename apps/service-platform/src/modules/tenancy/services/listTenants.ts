@@ -1,8 +1,8 @@
 import { type IResult, ok } from "@fundusstack/core";
 import { type IListPage, parseFilters, readListPage, type IRequestError } from "@fundusstack/server";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { ListTenantsInput } from "../interfaces/ListTenantsInput.ts";
-import type { Tenant } from "../../../interfaces/Tenant.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IListTenantsInput } from "../interfaces/IListTenantsInput.ts";
+import type { ITenant } from "../../../interfaces/ITenant.ts";
 import { tenantSortValueOf } from "./tenantSortValueOf.ts";
 import { listTenantRows } from "../repositories/listTenantRows.ts";
 import { withUnconfirmedServices } from "./withUnconfirmedServices.ts";
@@ -16,9 +16,9 @@ import { withUnconfirmedServices } from "./withUnconfirmedServices.ts";
  * @returns The page, or the `400` of an invalid sort or cursor.
  */
 export async function listTenants(
-  context: RequestContext,
-  query: ListTenantsInput,
-): Promise<IResult<IListPage<Tenant>, IRequestError>> {
+  context: IRequestContext,
+  query: IListTenantsInput,
+): Promise<IResult<IListPage<ITenant>, IRequestError>> {
   const filters = parseFilters(query);
   const page = await readListPage({
     query,

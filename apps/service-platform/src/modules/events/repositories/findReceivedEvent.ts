@@ -1,7 +1,7 @@
 import { and, eq } from "drizzle-orm";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { EventKeyInput } from "../interfaces/EventKeyInput.ts";
-import type { ReceivedEvent } from "../interfaces/ReceivedEvent.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { IFindReceivedEventArgs } from "../interfaces/IFindReceivedEventArgs.ts";
+import type { IReceivedEvent } from "../interfaces/IReceivedEvent.ts";
 import { eventsReceivedEvent } from "../tables/eventsReceivedEvent.ts";
 
 /**
@@ -9,9 +9,9 @@ import { eventsReceivedEvent } from "../tables/eventsReceivedEvent.ts";
  * `Idempotency-Key`.
  */
 export async function findReceivedEvent(
-  transaction: TenantTransaction,
-  input: EventKeyInput,
-): Promise<ReceivedEvent | undefined> {
+  transaction: ITenantTransaction,
+  input: IFindReceivedEventArgs,
+): Promise<IReceivedEvent | undefined> {
   const [event] = await transaction.database
     .select()
     .from(eventsReceivedEvent)

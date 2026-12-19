@@ -2,9 +2,9 @@ import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { and, eq } from "drizzle-orm";
 import { internalError } from "../../../services/internalError.ts";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { CustomerService } from "../../../interfaces/CustomerService.ts";
-import type { CustomerServiceChangesInput } from "../interfaces/CustomerServiceChangesInput.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { ICustomerService } from "../../../interfaces/ICustomerService.ts";
+import type { IUpdateCustomerServiceRowArgs } from "../interfaces/IUpdateCustomerServiceRowArgs.ts";
 import { registryCustomerService } from "../../../tables/registryCustomerService.ts";
 
 /**
@@ -13,9 +13,9 @@ import { registryCustomerService } from "../../../tables/registryCustomerService
  * gone is `500` `internal`, as the caller locked it before.
  */
 export async function updateCustomerServiceRow(
-  transaction: TenantTransaction,
-  input: CustomerServiceChangesInput,
-): Promise<IResult<CustomerService, IRequestError>> {
+  transaction: ITenantTransaction,
+  input: IUpdateCustomerServiceRowArgs,
+): Promise<IResult<ICustomerService, IRequestError>> {
   const [customerService] = await transaction.database
     .update(registryCustomerService)
     .set({ ...input.changes, updatedAt: new Date() })

@@ -1,6 +1,6 @@
 import type { IJsonApiResource } from "@fundusstack/server";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { WebhookDelivery } from "../interfaces/WebhookDelivery.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IWebhookDelivery } from "../interfaces/IWebhookDelivery.ts";
 
 /**
  * Turns a delivery into its `webhook-deliveries` resource, linked to its
@@ -8,8 +8,8 @@ import type { WebhookDelivery } from "../interfaces/WebhookDelivery.ts";
  * error text are not shown.
  */
 export function toWebhookDeliveryResource(
-  _context: RequestContext,
-  delivery: WebhookDelivery,
+  _context: IRequestContext,
+  delivery: IWebhookDelivery,
 ): IJsonApiResource {
   return {
     type: "webhook-deliveries",

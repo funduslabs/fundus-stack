@@ -1,10 +1,10 @@
 import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
 import { findProductDeletion } from "../../../repositories/findProductDeletion.ts";
 import { lockTenantProducts } from "../../../repositories/lockTenantProducts.ts";
 import { updateProductDeletion } from "../../../repositories/updateProductDeletion.ts";
-import type { DeletionConfirmationResult } from "../interfaces/DeletionConfirmationResult.ts";
+import type { IDeletionConfirmationResult } from "../interfaces/IDeletionConfirmationResult.ts";
 import { lockTenant } from "../repositories/lockTenant.ts";
 
 /**
@@ -18,9 +18,9 @@ import { lockTenant } from "../repositories/lockTenant.ts";
  * @returns What the confirmation did, or why it is refused.
  */
 export async function confirmProductDeletion(
-  transaction: TenantTransaction,
+  transaction: ITenantTransaction,
   service: string,
-): Promise<IResult<DeletionConfirmationResult, IRequestError>> {
+): Promise<IResult<IDeletionConfirmationResult, IRequestError>> {
   const tenant = await lockTenant(transaction);
   if (tenant === undefined) return err({ code: "not_found", detail: "The tenant does not exist." });
   await lockTenantProducts(transaction);

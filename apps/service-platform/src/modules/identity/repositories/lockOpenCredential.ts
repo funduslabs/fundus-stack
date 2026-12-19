@@ -1,7 +1,7 @@
 import { and, eq, isNull } from "drizzle-orm";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { RevokeCredentialInput } from "../interfaces/RevokeCredentialInput.ts";
-import type { ServiceAccountCredential } from "../interfaces/ServiceAccountCredential.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { IRevokeCredential } from "../interfaces/IRevokeCredential.ts";
+import type { IServiceAccountCredential } from "../interfaces/IServiceAccountCredential.ts";
 import { identityServiceAccountCredential } from "../tables/identityServiceAccountCredential.ts";
 
 /**
@@ -9,9 +9,9 @@ import { identityServiceAccountCredential } from "../tables/identityServiceAccou
  * until the transaction ends.
  */
 export async function lockOpenCredential(
-  transaction: TenantTransaction,
-  input: RevokeCredentialInput,
-): Promise<ServiceAccountCredential | undefined> {
+  transaction: ITenantTransaction,
+  input: IRevokeCredential,
+): Promise<IServiceAccountCredential | undefined> {
   const [credential] = await transaction.database
     .select()
     .from(identityServiceAccountCredential)

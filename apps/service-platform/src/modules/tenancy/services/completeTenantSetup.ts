@@ -1,8 +1,8 @@
 import { type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
-import type { WorkContext } from "../../../interfaces/WorkContext.ts";
+import type { IWorkContext } from "../../../interfaces/IWorkContext.ts";
 import { applyQueuedRelationships } from "../../../repositories/applyQueuedRelationships.ts";
-import type { CompleteTenantSetupInput } from "../interfaces/CompleteTenantSetupInput.ts";
+import type { ICompleteTenantSetupArgs } from "../interfaces/ICompleteTenantSetupArgs.ts";
 import { markTenantReady } from "./markTenantReady.ts";
 
 /**
@@ -19,8 +19,8 @@ import { markTenantReady } from "./markTenantReady.ts";
  * @returns Whether the tenant is set up, or why marking it failed.
  */
 export async function completeTenantSetup(
-  context: WorkContext,
-  input: CompleteTenantSetupInput,
+  context: IWorkContext,
+  input: ICompleteTenantSetupArgs,
 ): Promise<IResult<boolean, IRequestError>> {
   const { tenantId } = input;
   const outcome = await applyQueuedRelationships(context, { tenantId });

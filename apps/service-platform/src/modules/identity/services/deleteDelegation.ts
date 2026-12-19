@@ -2,12 +2,12 @@ import { err, type IResult, ok } from "@fundusstack/core";
 import { checkIfMatch, computeEtag, type IRequestError } from "@fundusstack/server";
 import { notFoundError } from "../../../errors/notFoundError.ts";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { IfMatchCondition } from "../../../interfaces/IfMatchCondition.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IIfMatchCondition } from "../../../interfaces/IIfMatchCondition.ts";
 import { applyQueuedRelationships } from "../../../repositories/applyQueuedRelationships.ts";
 import { reserveQueuedRelationships } from "../../../repositories/reserveQueuedRelationships.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
-import type { DelegationIdInput } from "../interfaces/DelegationIdInput.ts";
+import type { IDelegationId } from "../interfaces/IDelegationId.ts";
 import { deleteDelegationRow } from "../repositories/deleteDelegationRow.ts";
 import { endDelegation } from "./endDelegation.ts";
 import { toDelegationResource } from "./toDelegationResource.ts";
@@ -25,8 +25,8 @@ import { toDelegationResource } from "./toDelegationResource.ts";
  * @returns Nothing, or why the delegation was not revoked.
  */
 export async function deleteDelegation(
-  context: RequestContext,
-  input: DelegationIdInput & IfMatchCondition,
+  context: IRequestContext,
+  input: IDelegationId & IIfMatchCondition,
 ): Promise<IResult<void, IRequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;

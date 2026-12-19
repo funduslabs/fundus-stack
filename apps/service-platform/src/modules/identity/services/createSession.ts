@@ -3,10 +3,10 @@ import type { IRequestError } from "@fundusstack/server";
 import { createOpaqueToken } from "../../../services/createOpaqueToken.ts";
 import { hashToken } from "../../../services/hashToken.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { recordUserSignIn } from "../../../repositories/recordUserSignIn.ts";
-import type { CreateSessionInput } from "../interfaces/CreateSessionInput.ts";
-import type { IssuedSession } from "../interfaces/IssuedSession.ts";
+import type { ICreateSessionArgs } from "../interfaces/ICreateSessionArgs.ts";
+import type { IIssuedSession } from "../interfaces/IIssuedSession.ts";
 import { shortenAddress } from "./shortenAddress.ts";
 import { insertSession } from "../repositories/insertSession.ts";
 import { eventTypeOf } from "./eventTypeOf.ts";
@@ -22,9 +22,9 @@ import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
  * @returns The session and its token, or why it could not be stored.
  */
 export async function createSession(
-  context: RequestContext,
-  input: CreateSessionInput,
-): Promise<IResult<IssuedSession, IRequestError>> {
+  context: IRequestContext,
+  input: ICreateSessionArgs,
+): Promise<IResult<IIssuedSession, IRequestError>> {
   const token = createOpaqueToken();
   const now = new Date();
   const inserted = await insertSession(input.transaction, {

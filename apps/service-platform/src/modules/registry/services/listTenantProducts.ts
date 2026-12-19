@@ -1,8 +1,8 @@
 import { type IResult, ok } from "@fundusstack/core";
 import { type IListPage, pageRowsInMemory, readListPage, type IRequestError } from "@fundusstack/server";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { ListTenantProductsInput } from "../interfaces/ListTenantProductsInput.ts";
-import type { TenantProductView } from "../interfaces/TenantProductView.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IListTenantProductsArgs } from "../interfaces/IListTenantProductsArgs.ts";
+import type { ITenantProductView } from "../interfaces/ITenantProductView.ts";
 import { tenantProductSortValueOf } from "./tenantProductSortValueOf.ts";
 import { tenantProductViewsOf } from "./tenantProductViewsOf.ts";
 import { withActiveUsers } from "./withActiveUsers.ts";
@@ -18,9 +18,9 @@ import { withActiveUsers } from "./withActiveUsers.ts";
  * @returns The page, or why it could not be read.
  */
 export async function listTenantProducts(
-  context: RequestContext,
-  input: ListTenantProductsInput,
-): Promise<IResult<IListPage<TenantProductView>, IRequestError>> {
+  context: IRequestContext,
+  input: IListTenantProductsArgs,
+): Promise<IResult<IListPage<ITenantProductView>, IRequestError>> {
   const { tenantId, query, countActiveUsers } = input;
   const views = await tenantProductViewsOf(context, { tenantId });
   const rows = views.filter(

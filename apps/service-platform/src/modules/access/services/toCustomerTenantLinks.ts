@@ -1,12 +1,12 @@
 import type { IRelationshipUpdate } from "@fundusstack/authz";
-import type { CustomerTenantLinksInput } from "../interfaces/CustomerTenantLinksInput.ts";
+import type { IToCustomerTenantLinksArgs } from "../interfaces/IToCustomerTenantLinksArgs.ts";
 
 /**
  * The `tenant` links of the `customer_resource` objects that a batch adds
  * relationships to, as resource or subject, once each: the platform writes
  * them itself, since the id of the object already names the tenant.
  */
-export function toCustomerTenantLinks(input: CustomerTenantLinksInput): IRelationshipUpdate[] {
+export function toCustomerTenantLinks(input: IToCustomerTenantLinksArgs): IRelationshipUpdate[] {
   const ids = new Set(
     input.updates
       .filter((update) => update.operation !== "delete")

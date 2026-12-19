@@ -1,9 +1,9 @@
 import { hashToken } from "../../../services/hashToken.ts";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { findUserById } from "../../../repositories/findUserById.ts";
-import type { UserPrincipal } from "../../../interfaces/UserPrincipal.ts";
-import type { AuthenticateAccessTokenInput } from "../../../interfaces/AuthenticateAccessTokenInput.ts";
+import type { IUserPrincipal } from "../../../interfaces/IUserPrincipal.ts";
+import type { IAuthenticateOAuthAccessTokenArgs } from "../../../interfaces/IAuthenticateOAuthAccessTokenArgs.ts";
 import { toGrantPrincipal } from "./toGrantPrincipal.ts";
 import { findActiveAccessToken } from "../repositories/findActiveAccessToken.ts";
 
@@ -14,9 +14,9 @@ import { findActiveAccessToken } from "../repositories/findActiveAccessToken.ts"
  * Returns the user with the token as credential, or `undefined`.
  */
 export function authenticateOAuthAccessToken(
-  context: RequestContext,
-  input: AuthenticateAccessTokenInput,
-): Promise<UserPrincipal | undefined> {
+  context: IRequestContext,
+  input: IAuthenticateOAuthAccessTokenArgs,
+): Promise<IUserPrincipal | undefined> {
   return withTenantTransaction(context, {
     tenantId: input.tenant.id,
     work: async (transaction) => {

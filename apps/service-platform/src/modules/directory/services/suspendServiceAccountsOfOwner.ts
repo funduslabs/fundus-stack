@@ -1,10 +1,10 @@
 import { type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
-import type { WorkContext } from "../../../interfaces/WorkContext.ts";
+import type { IWorkContext } from "../../../interfaces/IWorkContext.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
 import { enqueueRelationshipWrite } from "../../../repositories/enqueueRelationshipWrite.ts";
-import type { OwnedServiceAccountsInput } from "../../../interfaces/OwnedServiceAccountsInput.ts";
+import type { IOwnedServiceAccounts } from "../../../interfaces/IOwnedServiceAccounts.ts";
 import { toServiceAccountMembershipUpdate } from "./toServiceAccountMembershipUpdate.ts";
 import { lockActiveServiceAccountsOfOwner } from "../repositories/lockActiveServiceAccountsOfOwner.ts";
 import { updateServiceAccountRow } from "../repositories/updateServiceAccountRow.ts";
@@ -21,8 +21,8 @@ import { updateServiceAccountRow } from "../repositories/updateServiceAccountRow
  * @returns Nothing, or the `500` of a failed update, which rolls back every suspension.
  */
 export function suspendServiceAccountsOfOwner(
-  context: WorkContext,
-  input: OwnedServiceAccountsInput,
+  context: IWorkContext,
+  input: IOwnedServiceAccounts,
 ): Promise<IResult<void, IRequestError>> {
   return runTenantTransaction(context, {
     tenantId: input.tenantId,

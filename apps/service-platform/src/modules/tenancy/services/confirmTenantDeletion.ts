@@ -1,7 +1,7 @@
 import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { DeletionConfirmationResult } from "../interfaces/DeletionConfirmationResult.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { IDeletionConfirmationResult } from "../interfaces/IDeletionConfirmationResult.ts";
 import { confirmDeletionRow } from "../repositories/confirmDeletionRow.ts";
 import { listDeletionConfirmations } from "../repositories/listDeletionConfirmations.ts";
 import { lockTenant } from "../repositories/lockTenant.ts";
@@ -17,9 +17,9 @@ import { internalError } from "../../../services/internalError.ts";
  * @returns What the confirmation did, or why it is refused.
  */
 export async function confirmTenantDeletion(
-  transaction: TenantTransaction,
+  transaction: ITenantTransaction,
   service: string,
-): Promise<IResult<DeletionConfirmationResult, IRequestError>> {
+): Promise<IResult<IDeletionConfirmationResult, IRequestError>> {
   const tenant = await lockTenant(transaction);
   if (tenant === undefined) return err({ code: "not_found", detail: "The tenant does not exist." });
   if (tenant.status !== "being_deleted") {

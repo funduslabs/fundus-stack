@@ -1,16 +1,16 @@
 import { and, eq } from "drizzle-orm";
-import type { TenantTransaction } from "../../../interfaces/TenantTransaction.ts";
-import type { Assignment } from "../../../interfaces/Assignment.ts";
-import type { AssignmentSubject } from "../../../interfaces/AssignmentSubject.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { IAssignment } from "../../../interfaces/IAssignment.ts";
+import type { IAssignmentSubject } from "../../../interfaces/IAssignmentSubject.ts";
 import { accessAssignment } from "../../../tables/accessAssignment.ts";
 
 /**
  * Deletes every assignment of a subject and returns them.
  */
 export async function deleteSubjectAssignmentRows(
-  transaction: TenantTransaction,
-  subject: AssignmentSubject,
-): Promise<Assignment[]> {
+  transaction: ITenantTransaction,
+  subject: IAssignmentSubject,
+): Promise<IAssignment[]> {
   return transaction.database
     .delete(accessAssignment)
     .where(

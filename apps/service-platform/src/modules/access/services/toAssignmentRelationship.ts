@@ -1,6 +1,6 @@
 import { type IRelationship, spiceDbPermissionNameOf } from "@fundusstack/authz";
 import { customerPermissionObjectOf } from "../../../services/customerPermissionObjectOf.ts";
-import type { AssignmentRelationshipInput } from "../interfaces/AssignmentRelationshipInput.ts";
+import type { IToAssignmentRelationshipArgs } from "../interfaces/IToAssignmentRelationshipArgs.ts";
 import { toAssigneeSubject } from "./toAssigneeSubject.ts";
 
 /**
@@ -10,7 +10,7 @@ import { toAssigneeSubject } from "./toAssigneeSubject.ts";
  * `customer_permission:<object>#assignee` for a permission of a customer
  * service.
  */
-export function toAssignmentRelationship(input: AssignmentRelationshipInput): IRelationship {
+export function toAssignmentRelationship(input: IToAssignmentRelationshipArgs): IRelationship {
   const { assignment } = input;
   const subject = toAssigneeSubject({
     subject: { type: assignment.subjectType, id: assignment.subjectId },

@@ -1,12 +1,12 @@
 import { type IResult, ok } from "@fundusstack/core";
 import { checkIfMatch, computeEtag, type IRequestError } from "@fundusstack/server";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
 import { enqueueRelationshipWrite } from "../../../repositories/enqueueRelationshipWrite.ts";
 import { reserveQueuedRelationships } from "../../../repositories/reserveQueuedRelationships.ts";
 import { principalActorOf } from "../../../services/principalActorOf.ts";
-import type { ApplyTeamUpdateInput } from "../interfaces/ApplyTeamUpdateInput.ts";
-import type { Team } from "../interfaces/Team.ts";
+import type { IApplyTeamUpdateArgs } from "../interfaces/IApplyTeamUpdateArgs.ts";
+import type { ITeam } from "../interfaces/ITeam.ts";
 import { toTeamParentUpdates } from "./toTeamParentUpdates.ts";
 import { toTeamResource } from "./toTeamResource.ts";
 import { updateTeamRow } from "../repositories/updateTeamRow.ts";
@@ -25,9 +25,9 @@ import { loadManageableTeam } from "./loadManageableTeam.ts";
  * @returns The team as stored, or why the change is refused.
  */
 export async function applyTeamUpdate(
-  context: RequestContext,
-  input: ApplyTeamUpdateInput,
-): Promise<IResult<Team, IRequestError>> {
+  context: IRequestContext,
+  input: IApplyTeamUpdateArgs,
+): Promise<IResult<ITeam, IRequestError>> {
   const { transaction } = input;
   const team = await loadManageableTeam(context, { transaction, teamId: input.teamId });
   if (!team.isOk) return team;

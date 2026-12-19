@@ -1,7 +1,7 @@
 import { startPollingWorker } from "@fundusstack/events-server";
 import { withNotificationPurgeTransaction } from "../../../repositories/withNotificationPurgeTransaction.ts";
-import type { WorkContext } from "../../../interfaces/WorkContext.ts";
-import type { BackgroundWorker } from "../../../interfaces/BackgroundWorker.ts";
+import type { IWorkContext } from "../../../interfaces/IWorkContext.ts";
+import type { IBackgroundWorker } from "../../../interfaces/IBackgroundWorker.ts";
 import { deleteExpiredNotifications } from "../repositories/deleteExpiredNotifications.ts";
 import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 import { useTelemetry } from "../../../clients/useTelemetry.ts";
@@ -12,7 +12,7 @@ import { useTelemetry } from "../../../clients/useTelemetry.ts";
  * `durations.notificationPurge`. Every replica runs one; deleting the same
  * row twice does no harm.
  */
-export function startNotificationPurgeWorker(context: WorkContext): BackgroundWorker {
+export function startNotificationPurgeWorker(context: IWorkContext): IBackgroundWorker {
   return startPollingWorker({
     runRound: async () => {
       await purgeExpired();

@@ -1,10 +1,10 @@
 import { err, type IResult, ok } from "@fundusstack/core";
 import { checkIfMatch, computeEtag, type IRequestError } from "@fundusstack/server";
 import { notFoundError } from "../../../errors/notFoundError.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { toRoleResource } from "../../../services/toRoleResource.ts";
-import type { RoleUpdate } from "../interfaces/RoleUpdate.ts";
-import type { RoleUpdateInput } from "../interfaces/RoleUpdateInput.ts";
+import type { IRoleUpdate } from "../interfaces/IRoleUpdate.ts";
+import type { IChangeRoleArgs } from "../interfaces/IChangeRoleArgs.ts";
 import { findRoleIdByName } from "../repositories/findRoleIdByName.ts";
 import { assertConferredHeld } from "./assertConferredHeld.ts";
 import { assertRoleChangeAllowed } from "./assertRoleChangeAllowed.ts";
@@ -22,9 +22,9 @@ import { writeRoleChanges } from "./writeRoleChanges.ts";
  * @returns The role and whether it changed, or the refusal.
  */
 export async function changeRole(
-  context: RequestContext,
-  input: RoleUpdateInput,
-): Promise<IResult<RoleUpdate, IRequestError>> {
+  context: IRequestContext,
+  input: IChangeRoleArgs,
+): Promise<IResult<IRoleUpdate, IRequestError>> {
   const { transaction, update } = input;
   const role = await lockManageableRole(context, { transaction, roleId: update.roleId });
   if (!role.isOk) return role;

@@ -1,10 +1,10 @@
 import { startPollingWorker } from "@fundusstack/events-server";
-import type { WorkContext } from "../../../interfaces/WorkContext.ts";
+import type { IWorkContext } from "../../../interfaces/IWorkContext.ts";
 import { tracedContextOf } from "../../../services/tracedContextOf.ts";
-import type { BackgroundWorker } from "../../../interfaces/BackgroundWorker.ts";
+import type { IBackgroundWorker } from "../../../interfaces/IBackgroundWorker.ts";
 import { listTenantIdsBeingDeleted } from "../repositories/listTenantIdsBeingDeleted.ts";
 import { deleteConfirmedTenant } from "./deleteConfirmedTenant.ts";
-import type { TenantDeletionWorkerInput } from "../interfaces/TenantDeletionWorkerInput.ts";
+import type { IStartTenantDeletionWorkerArgs } from "../interfaces/IStartTenantDeletionWorkerArgs.ts";
 import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 import { useTelemetry } from "../../../clients/useTelemetry.ts";
 
@@ -15,9 +15,9 @@ import { useTelemetry } from "../../../clients/useTelemetry.ts";
  * logged and tried again; it holds back no other.
  */
 export function startTenantDeletionWorker(
-  context: WorkContext,
-  input: TenantDeletionWorkerInput,
-): BackgroundWorker {
+  context: IWorkContext,
+  input: IStartTenantDeletionWorkerArgs,
+): IBackgroundWorker {
   return startPollingWorker({
     runRound: (trace) => deleteConfirmedTenants(tracedContextOf(context, trace), input),
     intervalMs: usePlatformConfig().durations.tenantDeletionPoll,
@@ -29,8 +29,8 @@ export function startTenantDeletionWorker(
 
 /** One round: deletes every tenant whose services all confirmed; one that fails is logged. */
 async function deleteConfirmedTenants(
-  context: WorkContext,
-  input: TenantDeletionWorkerInput,
+  context: IWorkContext,
+  input: IStartTenantDeletionWorkerArgs,
 ): Promise<"idle"> {
   for (const tenantId of await listTenantIdsBeingDeleted()) {
     const deleted = await deleteConfirmedTenant(context, {

@@ -1,11 +1,11 @@
 import type { IResult } from "@fundusstack/core";
 import { checkDocumentId, type IRequestError } from "@fundusstack/server";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { applyQueuedRelationships } from "../../../repositories/applyQueuedRelationships.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
-import type { ServiceAccount } from "../../../interfaces/ServiceAccount.ts";
-import type { UpdateServiceAccountInput } from "../interfaces/UpdateServiceAccountInput.ts";
+import type { IServiceAccount } from "../../../interfaces/IServiceAccount.ts";
+import type { IUpdateServiceAccountArgs } from "../interfaces/IUpdateServiceAccountArgs.ts";
 import { applyServiceAccountUpdate } from "./applyServiceAccountUpdate.ts";
 
 /**
@@ -19,9 +19,9 @@ import { applyServiceAccountUpdate } from "./applyServiceAccountUpdate.ts";
  * @returns The service account as stored, or why the change is refused.
  */
 export async function updateServiceAccount(
-  context: RequestContext,
-  input: UpdateServiceAccountInput,
-): Promise<IResult<ServiceAccount, IRequestError>> {
+  context: IRequestContext,
+  input: IUpdateServiceAccountArgs,
+): Promise<IResult<IServiceAccount, IRequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
   const document = checkDocumentId({

@@ -2,15 +2,15 @@ import { type IResult, ok } from "@fundusstack/core";
 import { createCollectionDocument, type IOperationResult, type IRequestError } from "@fundusstack/server";
 import { toAssignedIdentifier } from "../../../services/toAssignedIdentifier.ts";
 import { readHolderAssignments } from "./readHolderAssignments.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { ListServiceAccountRolesRequest } from "../interfaces/ListServiceAccountRolesRequest.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { IListServiceAccountRolesRequest } from "../interfaces/IListServiceAccountRolesRequest.ts";
 
 /**
  * `GET /organization/service-accounts/{id}/relationships/roles`: the roles of a service account (linkage, direct assignments only), paged.
  */
 export async function listServiceAccountRolesHandler(
-  context: RequestContext,
-  input: ListServiceAccountRolesRequest,
+  context: IRequestContext,
+  input: IListServiceAccountRolesRequest,
 ): Promise<IResult<IOperationResult, IRequestError>> {
   const page = await readHolderAssignments(context, {
     holder: { type: "service_account", id: input.path.id },

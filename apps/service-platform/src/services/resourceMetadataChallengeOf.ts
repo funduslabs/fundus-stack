@@ -1,6 +1,6 @@
-import type { RequestContext } from "../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../interfaces/IRequestContext.ts";
 import { tenantIssuerOf } from "./tenantIssuerOf.ts";
-import type { ResourcePathInput } from "../interfaces/ResourcePathInput.ts";
+import type { IResourcePath } from "../interfaces/IResourcePath.ts";
 import { findOAuthResource } from "./findOAuthResource.ts";
 
 /**
@@ -11,8 +11,8 @@ import { findOAuthResource } from "./findOAuthResource.ts";
  * equal the URL the client called (RFC 9728 §3.3), and without a tenant.
  */
 export function resourceMetadataChallengeOf(
-  context: RequestContext,
-  input: ResourcePathInput,
+  context: IRequestContext,
+  input: IResourcePath,
 ): string | undefined {
   const resource = findOAuthResource(input);
   if (resource === undefined || context.tenant === undefined) return undefined;

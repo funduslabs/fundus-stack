@@ -4,9 +4,9 @@ import type { IRequestError } from "@fundusstack/server";
 import { type CryptoKey, importJWK, type JWK, SignJWT } from "jose";
 import { INSTALLATION_KEY_OWNER } from "@fundusstack/secrets";
 import { decryptSecret } from "./decryptSecret.ts";
-import type { SignedJwt } from "../interfaces/SignedJwt.ts";
-import type { SigningKeyRow } from "../interfaces/SigningKeyRow.ts";
-import type { SignJwtInput } from "../interfaces/SignJwtInput.ts";
+import type { ISignedJwt } from "../interfaces/ISignedJwt.ts";
+import type { ISigningKeyRow } from "../interfaces/ISigningKeyRow.ts";
+import type { ISignPlatformJwtArgs } from "../interfaces/ISignPlatformJwtArgs.ts";
 import { loadSigningKeySet } from "./loadSigningKeySet.ts";
 import { signingKeyBindingOf } from "./signingKeyBindingOf.ts";
 import { useSigningKeyCache } from "../clients/useSigningKeyCache.ts";
@@ -15,7 +15,9 @@ import { useSigningKeyCache } from "../clients/useSigningKeyCache.ts";
  * Signs a JWT with the current signing key (RS256, `kid` in the header)
  * and sets `jti`, `iat` and `exp`.
  */
-export async function signPlatformJwt(input: SignJwtInput): Promise<IResult<SignedJwt, IRequestError>> {
+export async function signPlatformJwt(
+  input: ISignPlatformJwtArgs,
+): Promise<IResult<ISignedJwt, IRequestError>> {
   const set = await loadSigningKeySet();
   if (!set.isOk) return set;
   const { signing } = set.value;
@@ -33,7 +35,7 @@ export async function signPlatformJwt(input: SignJwtInput): Promise<IResult<Sign
 }
 
 /** The imported private key of a row, decrypted once per replica. */
-async function privateKeyOf(row: SigningKeyRow): Promise<IResult<CryptoKey, IRequestError>> {
+async function privateKeyOf(row: ISigningKeyRow): Promise<IResult<CryptoKey, IRequestError>> {
   const cached = useSigningKeyCache().privateKeys.get(row.id);
   if (cached !== undefined) return ok(cached);
   const keyRing = await keyRingOf(INSTALLATION_KEY_OWNER);

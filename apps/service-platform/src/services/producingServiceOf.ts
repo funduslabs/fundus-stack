@@ -1,10 +1,10 @@
 import { type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { withTenantTransaction } from "../repositories/withTenantTransaction.ts";
-import type { RequestContext } from "../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../interfaces/IRequestContext.ts";
 import { findRegisteredProduct } from "./findRegisteredProduct.ts";
 import { requestTenantOf } from "./requestTenantOf.ts";
-import type { ServiceAccountIdInput } from "../interfaces/ServiceAccountIdInput.ts";
+import type { IServiceAccountId } from "../interfaces/IServiceAccountId.ts";
 import { findCustomerServiceOfAccount } from "../repositories/findCustomerServiceOfAccount.ts";
 
 /**
@@ -14,8 +14,8 @@ import { findCustomerServiceOfAccount } from "../repositories/findCustomerServic
  * caller checked the permission.
  */
 export async function producingServiceOf(
-  context: RequestContext,
-  input: ServiceAccountIdInput,
+  context: IRequestContext,
+  input: IServiceAccountId,
 ): Promise<IResult<string | undefined, IRequestError>> {
   const product = findRegisteredProduct(input.serviceAccountId);
   if (product !== undefined) return ok(product.slug);

@@ -6,10 +6,10 @@ import {
   type IOperationResult,
   type IRequestError,
 } from "@fundusstack/server";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { listTenantProducts } from "./listTenantProducts.ts";
 import { toTenantProductResource } from "./toTenantProductResource.ts";
-import type { ListTenantProductsRequest } from "../interfaces/ListTenantProductsRequest.ts";
+import type { IListTenantProductsRequest } from "../interfaces/IListTenantProductsRequest.ts";
 import { countActiveUsersOf } from "./countActiveUsersOf.ts";
 
 /**
@@ -19,8 +19,8 @@ import { countActiveUsersOf } from "./countActiveUsersOf.ts";
  * route has checked the tenant before.
  */
 export async function listTenantProductsHandler(
-  context: RequestContext,
-  input: ListTenantProductsRequest,
+  context: IRequestContext,
+  input: IListTenantProductsRequest,
 ): Promise<IResult<IOperationResult, IRequestError>> {
   const { tenantId } = input.path;
   const listed = await listTenantProducts(context, {

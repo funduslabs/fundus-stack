@@ -3,7 +3,7 @@ import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { createOutboxDispatcher, type IOutboxDispatcher } from "@fundusstack/events-server";
 import { withOutboxDispatcherTransaction } from "../repositories/withOutboxDispatcherTransaction.ts";
-import type { WorkContext } from "../interfaces/WorkContext.ts";
+import type { IWorkContext } from "../interfaces/IWorkContext.ts";
 import { executeStatement } from "../repositories/executeStatement.ts";
 import { CONSUMERS_TARGET } from "../constants/CONSUMERS_TARGET.ts";
 import { spiceDbFailure } from "./spiceDbFailure.ts";
@@ -13,7 +13,7 @@ import { usePlatformOutbox } from "../clients/usePlatformOutbox.ts";
 import { useTelemetry } from "../clients/useTelemetry.ts";
 import { usePlatformConfig } from "../clients/usePlatformConfig.ts";
 import { useSpiceDb } from "../clients/useSpiceDb.ts";
-import type { OutboxConsumers } from "../interfaces/OutboxConsumers.ts";
+import type { IOutboxConsumers } from "../interfaces/IOutboxConsumers.ts";
 
 /**
  * The dispatcher of the platform's outbox: every statement in its own
@@ -23,8 +23,8 @@ import type { OutboxConsumers } from "../interfaces/OutboxConsumers.ts";
  * SpiceDB. Settings from `outbox` and `durations` of the configuration.
  */
 export function outboxDispatcherOf(
-  context: WorkContext,
-  consumers: OutboxConsumers,
+  context: IWorkContext,
+  consumers: IOutboxConsumers,
 ): IResult<IOutboxDispatcher, IRequestError> {
   const config = usePlatformConfig();
   const dispatcher = createOutboxDispatcher({

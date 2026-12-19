@@ -2,15 +2,15 @@ import { type IResult, ok } from "@fundusstack/core";
 import { createResourceResult, type IOperationResult, type IRequestError } from "@fundusstack/server";
 import { toInvitationResource } from "./toInvitationResource.ts";
 import { createInvitation } from "./createInvitation.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
-import type { CreateInvitationRequest } from "../interfaces/CreateInvitationRequest.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { ICreateInvitationRequest } from "../interfaces/ICreateInvitationRequest.ts";
 
 /**
  * `POST /organization/invitations`: invites someone by email.
  */
 export async function createInvitationHandler(
-  context: RequestContext,
-  input: CreateInvitationRequest,
+  context: IRequestContext,
+  input: ICreateInvitationRequest,
 ): Promise<IResult<IOperationResult, IRequestError>> {
   const invitation = await createInvitation(context, {
     access: input.access,

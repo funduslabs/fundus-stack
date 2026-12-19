@@ -2,10 +2,10 @@ import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { notFoundError } from "../../../errors/notFoundError.ts";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
-import type { MfaFactor } from "../interfaces/MfaFactor.ts";
-import type { UserFactorInput } from "../interfaces/UserFactorInput.ts";
+import type { IMfaFactor } from "../interfaces/IMfaFactor.ts";
+import type { IUserFactor } from "../interfaces/IUserFactor.ts";
 import { findMfaFactor } from "../repositories/findMfaFactor.ts";
 
 /**
@@ -16,9 +16,9 @@ import { findMfaFactor } from "../repositories/findMfaFactor.ts";
  * @returns The app, or `404`.
  */
 export async function readUserMfaFactor(
-  context: RequestContext,
-  input: UserFactorInput,
-): Promise<IResult<MfaFactor, IRequestError>> {
+  context: IRequestContext,
+  input: IUserFactor,
+): Promise<IResult<IMfaFactor, IRequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
   const factor = await withTenantTransaction(context, {

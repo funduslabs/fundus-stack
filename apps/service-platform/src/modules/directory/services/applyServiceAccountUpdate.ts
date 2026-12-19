@@ -1,11 +1,11 @@
 import { err, type IResult, ok } from "@fundusstack/core";
 import { checkIfMatch, computeEtag, type IRequestError } from "@fundusstack/server";
 import { notFoundError } from "../../../errors/notFoundError.ts";
-import type { RequestContext } from "../../../interfaces/RequestContext.ts";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { enqueueRelationshipWrite } from "../../../repositories/enqueueRelationshipWrite.ts";
 import { reserveQueuedRelationships } from "../../../repositories/reserveQueuedRelationships.ts";
-import type { ServiceAccount } from "../../../interfaces/ServiceAccount.ts";
-import type { ApplyServiceAccountUpdateInput } from "../interfaces/ApplyServiceAccountUpdateInput.ts";
+import type { IServiceAccount } from "../../../interfaces/IServiceAccount.ts";
+import type { IApplyServiceAccountUpdateArgs } from "../interfaces/IApplyServiceAccountUpdateArgs.ts";
 import { toServiceAccountMembershipUpdate } from "./toServiceAccountMembershipUpdate.ts";
 import { toServiceAccountResource } from "./toServiceAccountResource.ts";
 import { findServiceAccountByName } from "../repositories/findServiceAccountByName.ts";
@@ -29,9 +29,9 @@ import { serviceAccountNameTakenError } from "./serviceAccountNameTakenError.ts"
  * @returns The service account as stored, or why the change is refused.
  */
 export async function applyServiceAccountUpdate(
-  context: RequestContext,
-  input: ApplyServiceAccountUpdateInput,
-): Promise<IResult<ServiceAccount, IRequestError>> {
+  context: IRequestContext,
+  input: IApplyServiceAccountUpdateArgs,
+): Promise<IResult<IServiceAccount, IRequestError>> {
   const { transaction } = input;
   const loaded = await loadManageableServiceAccount(context, input);
   if (!loaded.isOk) return loaded;
