@@ -275,6 +275,8 @@
         "packages/pseudonymization/src/**",
         "packages/secrets-azure-key-vault/src/**",
         "packages/secrets-vault/src/**",
+        "packages/secrets/src/**",
+        "packages/server/src/**",
         "packages/static-server/src/**",
         "packages/ui/src/**",
         "tooling/build/src/**",
