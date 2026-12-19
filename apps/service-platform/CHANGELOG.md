@@ -1,5 +1,13 @@
 # @fundusstack/service-platform
 
+## 0.45.4
+
+### Patch Changes
+
+- Bundles the new versions of `@fundusstack/api-client`, `@fundusstack/authz`.
+- Updated dependencies [2826d4d]
+  - @fundusstack/authz@0.10.1
+
 ## 0.45.3
 
 ### Patch Changes

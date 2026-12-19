@@ -1,5 +1,11 @@
 # @fundusstack/api-client
 
+## 0.4.1
+
+### Patch Changes
+
+- 28858a1: `readResourcePage` and `filterQuery` are split into smaller functions, and the internal readers take their request, operation and reader as one argument (07 Code style § 7.9 (1), (6)). The API and its behaviour do not change.
+
 ## 0.4.0
 
 ### Minor Changes
