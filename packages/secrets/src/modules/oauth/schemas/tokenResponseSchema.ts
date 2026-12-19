@@ -11,9 +11,14 @@ export const tokenResponseSchema: z.ZodObject<{
   refresh_token: z.ZodOptional<z.ZodString>;
   scope: z.ZodOptional<z.ZodString>;
 }> = z.object({
+  /** The access token. */
   access_token: z.string().min(1),
+  /** Always `bearer`, any case. */
   token_type: z.string().regex(/^bearer$/i),
+  /** Lifetime of the access token in seconds. */
   expires_in: z.coerce.number().int().nonnegative().optional(),
+  /** A new refresh token. */
   refresh_token: z.string().min(1).optional(),
+  /** Granted scopes, space separated. */
   scope: z.string().optional(),
 });

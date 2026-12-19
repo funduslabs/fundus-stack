@@ -1,15 +1,7 @@
+import type { z } from "zod";
+import type { tokenResponseSchema } from "../schemas/tokenResponseSchema.ts";
+
 /**
- * A successful token response (RFC 6749 §5.1), checked.
+ * A successful token response (RFC 6749 §5.1), checked (`tokenResponseSchema`).
  */
-export interface ITokenResponse {
-  /** The access token. */
-  readonly access_token: string;
-  /** Always `bearer`, any case. */
-  readonly token_type: string;
-  /** Lifetime of the access token in seconds. */
-  readonly expires_in?: number | undefined;
-  /** A new refresh token. */
-  readonly refresh_token?: string | undefined;
-  /** Granted scopes, space separated. */
-  readonly scope?: string | undefined;
-}
+export interface ITokenResponse extends Readonly<z.infer<typeof tokenResponseSchema>> {}
