@@ -8,6 +8,9 @@ import type { IGrantAssociatedDataOfArgs } from "../interfaces/IGrantAssociatedD
  * token decrypts only for its person, client and row, and an access
  * token cannot pass for a refresh token. A row without `record` and `id`,
  * or one naming a bound key with another value, is a programming error.
+ *
+ * @param input - The connection row, the owner, the target and client, and which token the data is for.
+ * @returns The associated data to encrypt or decrypt the token with, or `internal` for a bad row.
  */
 export function grantAssociatedDataOf(
   input: IGrantAssociatedDataOfArgs,

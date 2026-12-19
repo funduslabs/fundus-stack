@@ -7,7 +7,13 @@ import type { IStoredDataKey } from "../interfaces/IStoredDataKey.ts";
 /** Bytes of a data key (AES-256). */
 const DATA_KEY_BYTES = 32;
 
-/** Creates, wraps and stores one new data key. */
+/**
+ * Creates, wraps and stores one new data key.
+ *
+ * @param input - The key management and the store to wrap and store the key with.
+ * @param key - The owner and the version number the new key gets.
+ * @returns Nothing, or the error of wrapping the key.
+ */
 export async function insertDataKey(
   input: ICreateDataKeysArgs,
   key: Pick<IStoredDataKey, "owner" | "version">,

@@ -8,6 +8,10 @@ import type { IOAuthContext } from "../interfaces/IOAuthContext.ts";
  * The secret of a pre-registered client as the `clientSecret` to store,
  * encrypted and bound to the tenant, issuer and client id, as
  * `registerClient` binds a registered client's secret.
+ *
+ * @param context - The client's configuration with the key ring.
+ * @param input - The secret in plain text with the tenant, issuer and client id it is bound to.
+ * @returns The ciphertext to store, or the error of the encryption.
  */
 export function encryptClientSecret(
   context: IOAuthContext,

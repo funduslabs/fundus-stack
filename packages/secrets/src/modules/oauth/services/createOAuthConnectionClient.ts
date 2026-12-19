@@ -35,6 +35,9 @@ const DEFAULT_AUTHORIZATION_TTL = 600_000;
  * const target = await oauth.discoverOAuthTarget({ resource: "https://mcp.vendor.example/mcp", wwwAuthenticate });
  * const { url } = oauth.startAuthorization({ target, client, owner, redirectUri, context: connectionId });
  * ```
+ *
+ * @param config - The key ring, secret resolver, way out and URL policy, with optional timeouts.
+ * @returns The client, or `invalid_config` for an unusable configuration.
  */
 export function createOAuthConnectionClient(
   config: IOAuthConnectionClientConfig,

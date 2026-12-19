@@ -32,8 +32,19 @@ const SECRET_NAME_ENDINGS = [
  * known secret value (`options.secrets`) inside strings. Errors become
  * `{ name, message, stack, cause, … }`, objects with `toJSON` their JSON
  * form, binary data `[REDACTED]`; dates are kept.
+ *
+ * @param value - The value to log, of any shape; it is not changed.
+ * @param options - The known secret values to hide inside strings, besides the secret field names.
+ * @returns A redacted copy of `value`.
  */
 export function redactSecrets<TValue>(value: TValue, options?: IRedactSecretsArgs): TValue;
+/**
+ * Implements `redactSecrets` for values of any type.
+ *
+ * @param value - The value to redact.
+ * @param options - The known secret values to hide inside strings.
+ * @returns A redacted copy of `value`.
+ */
 export function redactSecrets(value: unknown, options: IRedactSecretsArgs = {}): unknown {
   const secrets = (options.secrets ?? []).filter((secret) => secret !== "");
   return redactValue(value, secrets, new WeakMap());

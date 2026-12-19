@@ -21,6 +21,10 @@ import { requestTokens } from "./requestTokens.ts";
  * when the server announced it at the start or now; and `consumeState`
  * must accept the id, so a state works once. An `error` in the callback
  * is `oauth_authorization_denied`.
+ *
+ * @param context - The client's configuration.
+ * @param input - The callback parameters, the target, client, owner, session and the connection row to bind the tokens to.
+ * @returns The grant with encrypted tokens, or the error of a failed check, a denied authorization or the token request.
  */
 export async function completeAuthorization(
   context: IOAuthContext,

@@ -3,6 +3,7 @@
  * `vault://<mount>/<path>[?version=<n>]#<field>`.
  */
 export interface IVaultSecretReference {
+  /** The scheme that tells this reference from an Azure Key Vault reference. */
   readonly scheme: "vault";
   /** The secrets engine mount, e.g. `secret` or `database`. */
   readonly mount: string;

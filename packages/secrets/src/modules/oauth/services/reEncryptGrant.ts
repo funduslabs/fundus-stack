@@ -9,6 +9,10 @@ import { reEncryptWithKeyRings } from "./reEncryptWithKeyRings.ts";
  * Moves a stored grant's tokens to the active key of the client's key
  * ring, with the same binding. The same object comes back when both
  * tokens already are under it, so a migration writes only what changed.
+ *
+ * @param context - The client's configuration with its key rings.
+ * @param input - The stored grant with the target, client, owner and connection row it is bound to.
+ * @returns The grant under the active key, or the error of the decryption or encryption.
  */
 export function reEncryptGrant(
   context: IOAuthContext,

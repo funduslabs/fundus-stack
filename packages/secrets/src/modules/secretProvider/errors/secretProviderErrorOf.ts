@@ -8,6 +8,9 @@ const errorSchema = z.object({ code: z.unknown() });
  * The error of a refused request. Only the status and the error code
  * `secret_not_found` of the answer are read: nothing else a provider says
  * reaches a message or a log.
+ *
+ * @param response - The refused answer of the provider; its body is read or cancelled.
+ * @returns `secret_not_found`, `secret_provider_auth_failed`, `secret_provider_unavailable` or `secret_provider_rejected`.
  */
 export async function secretProviderErrorOf(response: Response): Promise<IError> {
   const { status } = response;

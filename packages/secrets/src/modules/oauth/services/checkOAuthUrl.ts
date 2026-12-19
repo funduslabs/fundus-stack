@@ -10,6 +10,11 @@ import { safeUrlOf } from "./safeUrlOf.ts";
  * `oauth_url_forbidden`; `what` names the URL in the message, the details
  * hold only its origin. Every other address is the way out's to check, on
  * the address it connects to.
+ *
+ * @param context - The client's configuration with `isLoopbackAllowed` and `isAllowedUrl`.
+ * @param text - The URL text the target named.
+ * @param what - What the URL is, e.g. "token endpoint", for the error message.
+ * @returns The parsed URL, or `oauth_url_forbidden`.
  */
 export function checkOAuthUrl(
   context: IOAuthContext,

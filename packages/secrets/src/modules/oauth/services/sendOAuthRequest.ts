@@ -16,6 +16,10 @@ const MAX_BODY_BYTES = 1_048_576;
  * 1 MiB are refused. A network failure, timeout, oversized or broken body is
  * `oauth_target_unavailable` without the transport error; a caller's
  * abort is passed on as it is.
+ *
+ * @param context - The client's configuration with the way out and the timeout.
+ * @param input - The URL, the request and the abort signal of the caller.
+ * @returns The status, headers and parsed body of the answer, or `oauth_target_unavailable`.
  */
 export async function sendOAuthRequest(
   context: IOAuthContext,

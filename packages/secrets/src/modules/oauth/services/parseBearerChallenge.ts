@@ -23,6 +23,9 @@ const EQUALS_PATTERN = /\s*=\s*/y;
  * `WWW-Authenticate` header (RFC 9110 §11.6.1); empty when there is none.
  * The header is read challenge by challenge, so a quoted value of another
  * scheme that contains "Bearer" is not mistaken for one.
+ *
+ * @param header - The value of the `WWW-Authenticate` header.
+ * @returns The `resource_metadata` URL and the scopes of the challenge; empty fields when absent.
  */
 export function parseBearerChallenge(header: string): IBearerChallenge {
   const bearer = challengesOf(header).find((challenge) => challenge.scheme === "bearer")?.parameters;

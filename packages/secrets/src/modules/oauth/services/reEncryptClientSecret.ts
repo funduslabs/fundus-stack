@@ -10,6 +10,10 @@ import { reEncryptWithKeyRings } from "./reEncryptWithKeyRings.ts";
  * ring, with the same binding. The same object comes back when there is
  * nothing to move: no secret, a reference, or a ciphertext already under
  * the active key.
+ *
+ * @param context - The client's configuration with its key rings.
+ * @param input - The stored client credentials and the tenant and issuer they are bound to.
+ * @returns The credentials under the active key, or the error of the decryption or encryption.
  */
 export function reEncryptClientSecret(
   context: IOAuthContext,

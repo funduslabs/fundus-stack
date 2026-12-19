@@ -4,6 +4,9 @@ import { useLoopbackAddresses } from "../clients/useLoopbackAddresses.ts";
 /**
  * Whether a URL's hostname is the loopback interface: `localhost`, a
  * `.localhost` name, `127.0.0.0/8` or `::1`.
+ *
+ * @param hostname - The hostname of the URL, as `URL.hostname` gives it.
+ * @returns `true` for a loopback host.
  */
 export function isLoopbackHost(hostname: string): boolean {
   const host = hostname

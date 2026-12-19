@@ -16,6 +16,10 @@ import { stateAssociatedDataOf } from "./stateAssociatedDataOf.ts";
  * token endpoint, whether `iss` is required, and expiry, bound to the person's tenant, principal and browser
  * session, so it completes only in that session and only before
  * `authorizationTtl` ends; `completeAuthorization` makes it single use.
+ *
+ * @param context - The client's configuration with the key ring and `authorizationTtl`.
+ * @param input - The target, client, owner, session binding, redirect URI and the product's context.
+ * @returns The URL to send the person to with the `state` it carries, or the error of building it.
  */
 export function startAuthorization(
   context: IOAuthContext,

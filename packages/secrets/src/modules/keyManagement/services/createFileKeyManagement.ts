@@ -12,6 +12,9 @@ import type { IKeyManagement } from "../interfaces/IKeyManagement.ts";
  * Key management with master keys in files, which also covers a mounted
  * Kubernetes secret. Reads the files once, now; fails with `invalid_config`
  * for a missing file or a bad key.
+ *
+ * @param config - The active master key id and the path of the file of every master key.
+ * @returns The key management, or `invalid_config` for an unreadable file or a bad key.
  */
 export function createFileKeyManagement(
   config: Omit<IFileKeyManagementConfig, "type">,

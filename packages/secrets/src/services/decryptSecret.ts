@@ -11,6 +11,9 @@ import { parseCiphertext } from "./parseCiphertext.ts";
  * active or older. Fails with `encryption_key_unknown` when
  * the key ring no longer holds that key, `secret_decryption_failed` when
  * the ciphertext was changed or the associated data differs.
+ *
+ * @param input - The key ring, the ciphertext and the associated data it was encrypted with.
+ * @returns The plaintext, or `encryption_key_unknown` or `secret_decryption_failed`.
  */
 export function decryptSecret(input: IDecryptSecret): IResult<string, ISecretError> {
   const parts = parseCiphertext(input.ciphertext);

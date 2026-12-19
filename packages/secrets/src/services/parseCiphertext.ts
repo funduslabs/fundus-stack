@@ -11,6 +11,9 @@ const PART_PATTERN = /^[A-Za-z0-9_-]*$/;
 /**
  * Splits a ciphertext into its parts; a malformed one throws
  * `secret_decryption_failed`.
+ *
+ * @param ciphertext - The text made by `encryptSecret`: `v1.<keyId>.<iv>.<tag>.<ciphertext>`.
+ * @returns The key id and the decoded bytes, or `secret_decryption_failed` for a malformed ciphertext.
  */
 export function parseCiphertext(
   ciphertext: string,

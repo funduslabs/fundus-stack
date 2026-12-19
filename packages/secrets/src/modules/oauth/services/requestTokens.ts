@@ -11,6 +11,10 @@ import { tokenResponseSchema } from "../schemas/tokenResponseSchema.ts";
 /**
  * One token endpoint request with client authentication and the target's
  * resource indicator (RFC 8707). Only `Bearer` tokens are accepted.
+ *
+ * @param context - The client's configuration.
+ * @param input - The target, the client, the tenant and the grant type parameters to send.
+ * @returns The token response, or the error of the request or of an unusable answer.
  */
 export async function requestTokens(
   context: IOAuthContext,
