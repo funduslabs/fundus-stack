@@ -1,5 +1,12 @@
 # @fundusstack/events-server
 
+## 0.10.10
+
+### Patch Changes
+
+- Updated dependencies [8faffda]
+  - @fundusstack/server@0.23.0
+
 ## 0.10.9
 
 ### Patch Changes
