@@ -206,24 +206,32 @@ Feature: The gateway forwards calls to products
     And the response content type is "text/event-stream"
     And the stream ended after 27 events
 
-  Scenario: An MCP call over Streamable HTTP streams its answer through the gateway
+  Scenario: An MCP session over Streamable HTTP streams the answer of a tool call through the gateway
     Given the organization "acme" has the service account "robot" with the permissions "notes.use"
     And the service account "robot" of "acme" got an access token for "notes" as "robotNotes"
     And the request header "Accept" is "application/json, text/event-stream"
     And the request header "Content-Type" is "application/json"
-    And the request header "Mcp-Session-Id" is "mcp-session-1"
     And the request body is:
       """
-      { "jsonrpc": "2.0", "id": 7, "method": "tools/call", "params": { "name": "search" } }
+      { "jsonrpc": "2.0", "id": 1, "method": "initialize", "params": { "protocolVersion": "2025-11-25", "capabilities": {}, "clientInfo": { "name": "test", "version": "1.0.0" } } }
+      """
+    And "robotNotes" sends POST "/api/notes/mcp" to tenant "acme"
+    And the response status is 200
+    And I remember the response header "Mcp-Session-Id" as "mcpSession"
+    And the request header "Accept" is "application/json, text/event-stream"
+    And the request header "Content-Type" is "application/json"
+    And the request header "Mcp-Session-Id" is "{mcpSession}"
+    And the request body is:
+      """
+      { "jsonrpc": "2.0", "id": 7, "method": "tools/call", "params": { "name": "search", "_meta": { "progressToken": "search-7" } } }
       """
     When "robotNotes" posts to the stream "/api/notes/mcp" of tenant "acme"
     Then the response status is 200
     And the response content type is "text/event-stream"
-    And the response header "Mcp-Session-Id" is "mcp-session-1"
     And the response header "Via" is "1.1 fundus-gateway"
     And the stream ended after 27 events
     And the stub product received POST "/notes/mcp" with a valid platform JWT
-    And the stub product request header "mcp-session-id" is "mcp-session-1"
+    And the stub product request header "mcp-session-id" is "{mcpSession}"
 
   Scenario: A streamed answer that stays silent is closed after the idle timeout
     When "alice" reads the stream "/api/notes/download/idle" of tenant "acme"

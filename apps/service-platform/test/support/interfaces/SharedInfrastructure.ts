@@ -23,4 +23,6 @@ export interface SharedInfrastructure {
     readonly controlPort: number;
     readonly url: string;
   };
+  /** The MCP server that the stub products forward to; scenarios use sessions of their own. */
+  readonly mcpServer: { readonly url: string };
 }

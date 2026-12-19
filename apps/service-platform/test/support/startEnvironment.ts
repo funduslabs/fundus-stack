@@ -76,6 +76,7 @@ export async function startEnvironment(): Promise<TestEnvironment> {
     network,
     servicePort,
     moduleDirectory,
+    mcpServerUrl: shared.mcpServer.url,
     tls: certificates.product,
   });
   const tls = internalTlsOf(runDirectory);

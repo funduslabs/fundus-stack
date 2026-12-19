@@ -11,7 +11,7 @@
  * other request with `200 {"ok":true,…}` (`…/teapot` with `418`, `…/slow`
  * after the gateway's forward timeout, `…/broken` by closing the connection,
  * `…/stream/<kind>` with server-sent events and `…/download/<kind>` with the
- * same bytes as `application/octet-stream`, `…/mcp` like an MCP server, a
+ * same bytes as `application/octet-stream`, `…/mcp` with the answer of the run's MCP server, a
  * path set to fail with `503` as often as set). Below `/modules/notes/` it
  * serves the build of the sample module (`MODULE_DIRECTORY`), as `text/html`
  * so the platform must set the media type itself; `redirect.js` there answers
@@ -31,7 +31,7 @@ import { createServer as createHttpServer, type ServerResponse } from "node:http
 import { createServer } from "node:https";
 import { join, normalize } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
-import { answerAsMcpServer } from "./answerAsMcpServer.ts";
+import { forwardToMcpServer } from "./forwardToMcpServer.ts";
 import { answerWithEventStream } from "./answerWithEventStream.ts";
 import { FORWARD_TIMEOUT_MS } from "./gatewayDurations.ts";
 import { readIncomingRequest } from "./readIncomingRequest.ts";
@@ -176,7 +176,7 @@ createServer(tls, async (request, response) => {
     return;
   }
   if (path.endsWith("/mcp")) {
-    await answerAsMcpServer(received, response);
+    await forwardToMcpServer(received, response);
     return;
   }
   if (path.endsWith("/slow")) await sleep(SLOW_MS);
