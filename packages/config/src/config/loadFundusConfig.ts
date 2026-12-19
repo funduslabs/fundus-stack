@@ -62,8 +62,13 @@ function readDocument(path: string): IResult<Record<string, unknown>, IError<"in
     });
   }
   if (document.value === null || document.value === undefined) return ok({});
-  if (typeof document.value !== "object" || Array.isArray(document.value)) {
+  if (!isMapping(document.value)) {
     return err({ code: "invalid_config", detail: `Configuration file ${path} must be a YAML mapping` });
   }
-  return ok(document.value as Record<string, unknown>);
+  return ok(document.value);
+}
+
+/** Whether a parsed YAML value is a mapping. */
+function isMapping(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
