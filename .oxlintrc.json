@@ -267,6 +267,7 @@
         "packages/core/src/**",
         "packages/events-server/src/**",
         "packages/manifest/src/**",
+        "packages/module-sdk/src/**",
         "packages/mtls/src/**",
         "packages/platform-sdk/src/**",
         "packages/pseudonymization/src/**",
