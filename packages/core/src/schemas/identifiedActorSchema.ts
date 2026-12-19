@@ -1,12 +1,12 @@
 import { z } from "zod";
 import { actorDelegateSchema } from "./actorDelegateSchema.ts";
 
-/** A pseudonym (ADR 0015): `psn_` and 26 characters of lowercase Crockford base32. */
+/** A pseudonym: `psn_` and 26 characters of lowercase Crockford base32. */
 const PSEUDONYM_PATTERN = /^psn_[0-9a-hjkmnp-tv-z]{26}$/u;
 
 /**
  * zod schema of `IIdentifiedActor`. A pseudonym is the id of a `user` only,
- * and nobody acts for it (ADR 0015).
+ * and nobody acts for it.
  */
 export const identifiedActorSchema: z.ZodObject<
   {
@@ -18,7 +18,7 @@ export const identifiedActorSchema: z.ZodObject<
 > = z
   .strictObject({
     type: z.enum(["user", "service_account", "operator"]),
-    /** The id, or the pseudonym (`psn_…`) of a pseudonymised user (ADR 0015). */
+    /** The id, or the pseudonym (`psn_…`) of a pseudonymised user. */
     id: z.string().min(1),
     act: actorDelegateSchema.optional(),
   })

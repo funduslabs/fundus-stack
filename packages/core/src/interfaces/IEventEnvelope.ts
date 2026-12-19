@@ -13,7 +13,9 @@ export interface IEventEnvelope<TType extends string = string, TData = unknown> 
 > {
   /** `<slug>.<resource>.<event>` of the publishing service, e.g. `platform.user.deleted`. */
   readonly type: TType;
+  /** Who caused the event. */
   readonly actor: IActor;
+  /** The payload of the event: ids and facts, no personal data. */
   readonly data: TData;
   /** Who should see the event in realtime; absent: nobody. */
   readonly audience?: readonly IEventAudience[];
