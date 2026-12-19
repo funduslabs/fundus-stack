@@ -19,7 +19,13 @@ const kvResponseSchema = z.object({
   }),
 });
 
-/** Reads a KV v2 secret, from the cache when it is fresh. */
+/** Reads a KV v2 secret, from the cache when it is fresh.
+ *
+ * @param provider - The configuration, client and cache of the provider.
+ * @param reference - The `vault://` reference with mount, path and optional version.
+ * @param context - The tenant that asks and the signal that aborts the request.
+ * @returns The secret's fields and version; the error of the Vault answer when it cannot be read.
+ */
 export async function readKvSecret(
   provider: VaultProviderContext,
   reference: IVaultSecretReference,

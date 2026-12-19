@@ -5,6 +5,7 @@ import type { VaultConfig } from "./VaultConfig.ts";
 
 /** What the operations of `createVaultSecretProvider` share. */
 export interface VaultProviderContext {
+  /** The configuration of the Vault this provider talks to. */
   readonly config: VaultConfig;
   /** Calls Vault with the provider's token. */
   readonly client: VaultClient;

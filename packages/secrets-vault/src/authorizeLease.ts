@@ -11,6 +11,9 @@ import { isVaultSegment } from "./isVaultSegment.ts";
  * on a path that is the tenant's own through a `{tenantId}` prefix, since
  * several tenants may share any other path. Returns how to name the lease
  * in errors: its path without the id.
+ *
+ * @param input - The Vault configuration, the tenant, the lease id and the lease the provider issued, if it knows it.
+ * @returns The lease's path without the id, to name it in errors; `secret_lease_invalid` or `secret_forbidden` is thrown when the tenant may not use it.
  */
 export function authorizeLease(input: AuthorizeLeaseInput): string {
   const { config, tenantId, leaseId, issued } = input;

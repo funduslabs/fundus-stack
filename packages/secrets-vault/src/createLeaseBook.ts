@@ -5,6 +5,9 @@ import type { LeaseBook } from "./interfaces/LeaseBook.ts";
  * An in-memory book of issued leases holding at most `maxLeases` live
  * leases. A live lease is never dropped, so its tenant can always renew
  * and revoke it; ended leases are dropped when room is needed.
+ *
+ * @param maxLeases - The most live leases the book holds at once.
+ * @returns The book, which finds, adds, updates and forgets leases by id.
  */
 export function createLeaseBook(maxLeases: number): LeaseBook {
   const leases = new Map<string, IssuedLease>();

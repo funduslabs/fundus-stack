@@ -8,6 +8,9 @@ import { isVaultSegment } from "./isVaultSegment.ts";
  * the mount is configured and that the path lies under the mount's prefix
  * for the tenant. Returns the mount's configuration; anything else is
  * `secret_forbidden`.
+ *
+ * @param input - The Vault configuration, the tenant, the mount and path asked for, and the subject named in errors.
+ * @returns The configuration of the mount; `secret_forbidden` is thrown when the tenant, mount or path is not allowed.
  */
 export function authorizePath(input: AuthorizePathInput): VaultMountConfig {
   const { config, tenantId } = input;
