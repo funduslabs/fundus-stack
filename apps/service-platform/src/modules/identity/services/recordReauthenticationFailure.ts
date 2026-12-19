@@ -18,10 +18,10 @@ export async function recordReauthenticationFailure(
 ): Promise<IResult<IReauthenticationOutcome, IRequestError>> {
   const { transaction, realm, session } = input;
   const failures = session.reauthenticationFailures + 1;
-  const revoke = failures >= usePlatformConfig().sessions.maxReauthenticationFailures;
+  const shouldRevoke = failures >= usePlatformConfig().sessions.maxReauthenticationFailures;
   const updated = await updateSession(transaction, {
     sessionId: session.id,
-    changes: { reauthenticationFailures: failures, ...(revoke ? { revokedAt: new Date() } : {}) },
+    changes: { reauthenticationFailures: failures, ...(shouldRevoke ? { revokedAt: new Date() } : {}) },
   });
   if (!updated.isOk) return updated;
   const actor = { type: "user" as const, id: session.subjectId };
@@ -30,7 +30,7 @@ export async function recordReauthenticationFailure(
     actor,
     data: { sessionId: session.id, failures },
   });
-  if (revoke) {
+  if (shouldRevoke) {
     await emitEvent(transaction, {
       type: eventTypeOf(realm, "session.revoked"),
       actor,

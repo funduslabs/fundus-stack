@@ -69,7 +69,7 @@ Given(
       id: await roleIdThroughApi(this, { principal, tenant, role }),
       holderType: "teams",
       holderId: idOf(this, team),
-      includeSubteams: true,
+      shouldIncludeSubteams: true,
     });
   },
 );

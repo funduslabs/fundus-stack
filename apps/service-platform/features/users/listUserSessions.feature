@@ -12,7 +12,7 @@ Feature: List a user's sessions
     When "bob" sends GET "/api/platform/v1/organization/users/{bob.id}/sessions" to tenant "acme"
     Then the response status is 200
     And the response lists 1 resource
-    And the response value "/data/0/attributes/current" is "true"
+    And the response value "/data/0/attributes/isCurrent" is "true"
     And the response value "/data/0/relationships/user/data/id" is "{bob.id}"
     And the response matches the documented schema
 
@@ -23,15 +23,15 @@ Feature: List a user's sessions
     When "bob" sends GET "/api/platform/v1/organization/users/{bob.id}/sessions?sort=-createdAt" to tenant "acme"
     Then the response status is 200
     And the response lists 2 resources
-    And the response value "/data/0/attributes/current" is "true"
-    And the response value "/data/1/attributes/current" is "false"
+    And the response value "/data/0/attributes/isCurrent" is "true"
+    And the response value "/data/1/attributes/isCurrent" is "false"
 
   @operation:listUserSessions:200
   Scenario: An owner lists another user's sessions
     When "alice" sends GET "/api/platform/v1/organization/users/{bob.id}/sessions" to tenant "acme"
     Then the response status is 200
     And the response lists 1 resource
-    And the response value "/data/0/attributes/current" is "false"
+    And the response value "/data/0/attributes/isCurrent" is "false"
 
   @operation:listUserSessions:403
   Scenario: A member does not see the sessions of another user

@@ -1,0 +1,2 @@
+ALTER TABLE "platform"."tenancy_tenant" ALTER COLUMN "settings" SET DEFAULT '{"serviceAccounts":{"onOwnerDeactivated":"suspend"},"security":{"isMfaRequired":false}}'::jsonb;--> statement-breakpoint
+UPDATE "platform"."tenancy_tenant" SET "settings" = jsonb_set("settings" #- '{security,mfaRequired}', '{security,isMfaRequired}', COALESCE("settings" #> '{security,mfaRequired}', 'false'::jsonb)) WHERE "settings" #> '{security}' ? 'mfaRequired';

@@ -14,7 +14,7 @@ Feature: Read the current session
       {
         "data": {
           "type": "sessions",
-          "attributes": { "principalType": "user", "email": "{alice.email}", "method": "email_code", "mfa": false, "current": true }
+          "attributes": { "principalType": "user", "email": "{alice.email}", "method": "email_code", "hasMfa": false, "isCurrent": true }
         }
       }
       """
@@ -22,11 +22,11 @@ Feature: Read the current session
   @operation:getCurrentSession:200
   Scenario: Sparse fieldsets keep only the requested attributes
     Given an organization "acme" with the owner "alice"
-    When "alice" sends GET "/api/platform/v1/auth/sessions/current?fields[sessions]=mfa" to tenant "acme"
+    When "alice" sends GET "/api/platform/v1/auth/sessions/current?fields[sessions]=hasMfa" to tenant "acme"
     Then the response status is 200
     And the response body contains:
       """
-      { "data": { "attributes": { "mfa": false } } }
+      { "data": { "attributes": { "hasMfa": false } } }
       """
 
   @operation:getCurrentSession:200
@@ -37,7 +37,7 @@ Feature: Read the current session
     And the response matches the documented schema
     And the response body contains:
       """
-      { "data": { "attributes": { "principalType": "operator", "email": "{olga.email}", "mfa": true }, "relationships": { "user": { "data": null } } } }
+      { "data": { "attributes": { "principalType": "operator", "email": "{olga.email}", "hasMfa": true }, "relationships": { "user": { "data": null } } } }
       """
 
   @operation:getCurrentSession:401

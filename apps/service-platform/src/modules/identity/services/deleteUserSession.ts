@@ -36,7 +36,7 @@ export async function deleteUserSession(
   if (!realm.isOk) return realm;
   const user = await readPermittedUser(context, { userId: input.userId, permission: "manage_credentials" });
   if (!user.isOk) return user;
-  const current = sessionIdOf(context) === input.sessionId;
+  const isCurrent = sessionIdOf(context) === input.sessionId;
   const revoked = await runTenantTransaction(context, {
     tenantId: partitionOf(realm.value),
     work: async (transaction) => {
@@ -55,13 +55,13 @@ export async function deleteUserSession(
       await emitEvent(transaction, {
         type: "platform.session.revoked",
         actor: principalActorOf(context),
-        data: { sessionId: session.id, reason: current ? "signed_out" : "revoked" },
+        data: { sessionId: session.id, reason: isCurrent ? "signed_out" : "revoked" },
       });
       return ok(undefined);
     },
   });
   if (!revoked.isOk) return revoked;
-  return ok({ current, realm: realm.value });
+  return ok({ isCurrent, realm: realm.value });
 }
 
 /** Whether a session belongs to the user and has not ended. */

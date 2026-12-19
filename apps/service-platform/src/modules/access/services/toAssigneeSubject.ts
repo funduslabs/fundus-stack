@@ -9,5 +9,5 @@ import type { IToAssigneeSubjectArgs } from "../interfaces/IToAssigneeSubjectArg
 export function toAssigneeSubject(input: IToAssigneeSubjectArgs): ISubjectReference {
   const { subject } = input;
   if (subject.type !== "team") return { type: subject.type, id: subject.id };
-  return { type: "team", id: subject.id, relation: input.includeSubteams ? "all_members" : "member" };
+  return { type: "team", id: subject.id, relation: input.shouldIncludeSubteams ? "all_members" : "member" };
 }

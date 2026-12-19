@@ -41,7 +41,7 @@ export async function registerApplication(
   if (!tenant.isOk) return tenant;
   const grantTypes = request.grant_types ?? DEFAULT_GRANT_TYPES;
   const method = request.token_endpoint_auth_method ?? "none";
-  const usesKeys = method === "private_key_jwt";
+  const isUsingKeys = method === "private_key_jwt";
   const secret = method !== "client_secret_basic" ? undefined : `fcs_${createOpaqueToken()}`;
   const application = await runTenantTransaction(context, {
     tenantId: tenant.value.id,
@@ -54,8 +54,8 @@ export async function registerApplication(
         redirectUris: request.redirect_uris,
         grantTypes: [...new Set(grantTypes)],
         tokenEndpointAuthMethod: method,
-        jwks: usesKeys ? (request.jwks ?? null) : null,
-        jwksUri: usesKeys ? (request.jwks_uri ?? null) : null,
+        jwks: isUsingKeys ? (request.jwks ?? null) : null,
+        jwksUri: isUsingKeys ? (request.jwks_uri ?? null) : null,
         scope: request.scope ?? null,
         clientSecretHash: secret === undefined ? null : hashToken(secret),
         softwareId: request.software_id ?? null,

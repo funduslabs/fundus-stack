@@ -19,15 +19,15 @@ export function NotificationItem({
   onMarkRead,
 }: INotificationItemProps): JSX.Element {
   const t = useNotificationsText();
-  const { read, title = "" } = notification;
+  const { isRead, title = "" } = notification;
   return (
     <li className="flex gap-3 px-4 py-3">
       <span
         aria-hidden="true"
-        className={read ? "mt-2 size-2 shrink-0" : "mt-2 size-2 shrink-0 rounded-full bg-accent"}
+        className={isRead ? "mt-2 size-2 shrink-0" : "mt-2 size-2 shrink-0 rounded-full bg-accent"}
       />
       <NotificationText notification={notification} onOpen={onOpen} />
-      {read ? null : (
+      {isRead ? null : (
         <IconButton
           variant="ghost"
           size="sm"

@@ -7,5 +7,5 @@ export interface IWriteProductEnabledArgs {
   /** The namespace of the product's definitions. */
   readonly namespace: string;
   /** Whether the product is enabled. */
-  readonly enabled: boolean;
+  readonly isEnabled: boolean;
 }

@@ -14,7 +14,7 @@ defineRouteMeta({
     tags: ["access"],
     summary: "List who holds a role directly (linkage)",
     description:
-      "Users, teams (with `meta.includeSubteams`) and service accounts the role is assigned to. Assign through the subject (`/organization/users/{id}/relationships/roles`). The built-in `member` role lists no assignees: every active user holds it.",
+      "Users, teams (with `meta.shouldIncludeSubteams`) and service accounts the role is assigned to. Assign through the subject (`/organization/users/{id}/relationships/roles`). The built-in `member` role lists no assignees: every active user holds it.",
     servers: [{ url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } }],
     parameters: [
       { $ref: "#/components/parameters/Id" },

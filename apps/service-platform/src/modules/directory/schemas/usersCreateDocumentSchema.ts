@@ -20,13 +20,13 @@ export const usersCreateDocumentSchema = z.object({
       /**
        * May sign in with an email code even where SSO is enforced; always needs MFA.
        */
-      breakGlass: z.boolean().optional(),
+      isBreakGlass: z.boolean().optional(),
       externalId: z.string().max(255).nullable().optional(),
     }),
     relationships: z
       .object({
         /**
-         * Roles assigned directly, in the same request (`meta.includeSubteams` is 422 here).
+         * Roles assigned directly, in the same request (`meta.shouldIncludeSubteams` is 422 here).
          */
         roles: roleLinkageDocumentSchema.optional(),
         /**

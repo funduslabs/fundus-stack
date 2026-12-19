@@ -14,7 +14,11 @@ export const webhooksConfigSchema = z
     /** Deliveries one replica attempts at the same time. */
     concurrency: z.number().int().positive().default(10),
     /** Whether endpoints may use plain `http`; off, only `https` URLs are accepted. */
-    allowHttp: z.boolean().default(false),
+    isHttpAllowed: z.boolean().default(false),
+    /** Renamed to `isHttpAllowed`. */
+    allowHttp: z
+      .never({ error: "platform.webhooks.allowHttp is renamed: set platform.webhooks.isHttpAllowed." })
+      .optional(),
     /** Removed: deliveries leave through the way out of the gateway, which decides what endpoints reach (`gateway.wayOut`). */
     allowedPrivateAddresses: z
       .never({

@@ -15,7 +15,7 @@ Feature: Mark a notification as read
     And the request header "Content-Type" is "application/vnd.api+json"
     And the request body is:
       """
-      { "data": { "type": "notifications", "id": "{notification}", "attributes": { "read": true } } }
+      { "data": { "type": "notifications", "id": "{notification}", "attributes": { "isRead": true } } }
       """
 
   @operation:updateNotification:200
@@ -23,19 +23,19 @@ Feature: Mark a notification as read
     Given the request header "If-Match" is "{etag}"
     When "bob" sends PATCH "/api/platform/v1/auth/notifications/{notification}" to tenant "acme"
     Then the response status is 200
-    And the response value "/data/attributes/read" is "true"
+    And the response value "/data/attributes/isRead" is "true"
     And the response matches the documented schema
     And I remember the response header "ETag" as "read"
-    When "bob" sends GET "/api/platform/v1/auth/notifications?filter[read]=true" to tenant "acme"
+    When "bob" sends GET "/api/platform/v1/auth/notifications?filter[isRead]=true" to tenant "acme"
     Then the response value "/data/0/id" is "{notification}"
     Given the request header "If-Match" is "{read}"
     And the request header "Content-Type" is "application/vnd.api+json"
     And the request body is:
       """
-      { "data": { "type": "notifications", "id": "{notification}", "attributes": { "read": false } } }
+      { "data": { "type": "notifications", "id": "{notification}", "attributes": { "isRead": false } } }
       """
     When "bob" sends PATCH "/api/platform/v1/auth/notifications/{notification}" to tenant "acme"
-    Then the response value "/data/attributes/read" is "false"
+    Then the response value "/data/attributes/isRead" is "false"
     And the response header "ETag" is "{etag}"
 
   @operation:updateNotification:404
@@ -52,7 +52,7 @@ Feature: Mark a notification as read
     And the request header "Content-Type" is "application/vnd.api+json"
     And the request body is:
       """
-      { "data": { "type": "notifications", "id": "{notification}", "attributes": { "read": true } } }
+      { "data": { "type": "notifications", "id": "{notification}", "attributes": { "isRead": true } } }
       """
     When "gina" sends PATCH "/api/platform/v1/auth/notifications/{notification}" to tenant "globex"
     Then the resource of the other organization is not found
@@ -75,7 +75,7 @@ Feature: Mark a notification as read
     Given the request header "If-Match" is "{etag}"
     And the request body is:
       """
-      { "data": { "type": "notifications", "id": "{bob.id}", "attributes": { "read": true } } }
+      { "data": { "type": "notifications", "id": "{bob.id}", "attributes": { "isRead": true } } }
       """
     When "bob" sends PATCH "/api/platform/v1/auth/notifications/{notification}" to tenant "acme"
     Then the response status is 422
@@ -86,7 +86,7 @@ Feature: Mark a notification as read
     Given the request header "If-Match" is "{etag}"
     And the request body is:
       """
-      { "data": { "type": "notifications", "id": "{notification}", "attributes": { "read": "yes" } } }
+      { "data": { "type": "notifications", "id": "{notification}", "attributes": { "isRead": "yes" } } }
       """
     When "bob" sends PATCH "/api/platform/v1/auth/notifications/{notification}" to tenant "acme"
     Then the response status is 400
@@ -112,7 +112,7 @@ Feature: Mark a notification as read
     And the request header "Content-Type" is "application/vnd.api+json"
     And the request body is:
       """
-      { "data": { "type": "notifications", "id": "{notification}", "attributes": { "read": true } } }
+      { "data": { "type": "notifications", "id": "{notification}", "attributes": { "isRead": true } } }
       """
     When "bob" sends PATCH "/api/platform/v1/auth/notifications/{notification}" to tenant "acme"
     Then the response status is 429

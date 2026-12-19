@@ -17,7 +17,7 @@ Feature: Reset one of a user's authenticator apps
     When "alice" sends POST "/api/platform/v1/organization/users/{bob.id}/mfa-factors/{bobFactor}/reset" to tenant "acme"
     Then the response status is 200
     And the response value "/data/id" is "{bob.id}"
-    And the response value "/data/attributes/mfaEnabled" is "false"
+    And the response value "/data/attributes/isMfaEnabled" is "false"
     And the response has the header "ETag"
     And the response matches the documented schema
     And the webhook receiver receives a delivery of "platform.user.mfa_reset"

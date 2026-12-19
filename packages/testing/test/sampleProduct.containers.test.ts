@@ -54,7 +54,7 @@ it(
     );
     const { success } = await runCucumber(runConfiguration, environment);
     expect(success).toBe(true);
-    expect(checkContractCoverage({ coverageDirectory }).passed).toBe(true);
+    expect(checkContractCoverage({ coverageDirectory }).hasPassed).toBe(true);
   },
   RUN_TIMEOUT_MS,
 );

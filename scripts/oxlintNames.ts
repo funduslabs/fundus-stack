@@ -20,6 +20,8 @@ const I_NAME = /^I[A-Z]/;
 const T_NAME = /^T[A-Z]/;
 const UPPER_SNAKE = /^[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)*$/;
 const BOOLEAN_NAME = /^(?:is|has|can|should)[A-Z0-9]/;
+/** A JSON:API query parameter such as `filter[isEnabled]`, whose name is the part in brackets. */
+const BRACKETED_NAME = /^\w+\[(\w+)\]$/;
 /** Suffixes of an arguments interface that § 7.6 (1) replaces with `Args`. */
 const ARGS_SUFFIX = /(?:Input|Options|Params|Parameters|Arguments)$/;
 /** Operators whose result is a boolean. */
@@ -219,7 +221,7 @@ function isModuleLevel(declaration: Node): boolean {
 
 /** Reports a boolean whose name lacks the prefix of § 7.6 (3). */
 function checkBoolean(context: Context, node: Node, name: string | undefined): void {
-  if (name === undefined || BOOLEAN_NAME.test(name)) return;
+  if (name === undefined || BOOLEAN_NAME.test(BRACKETED_NAME.exec(name)?.[1] ?? name)) return;
   context.report({
     node,
     message: `The boolean ${name} must start with is, has, can or should (07 Code style § 7.6 (3)).`,

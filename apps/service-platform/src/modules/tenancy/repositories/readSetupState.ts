@@ -13,9 +13,9 @@ export async function readSetupState(
   transaction: ITenantTransaction,
 ): Promise<"free" | "created" | "occupied" | "deleted"> {
   const [first] = await transaction.database
-    .select({ fromSetup: tenancyTenant.fromSetup })
+    .select({ fromSetup: tenancyTenant.isFromSetup })
     .from(tenancyTenant)
-    .orderBy(desc(tenancyTenant.fromSetup))
+    .orderBy(desc(tenancyTenant.isFromSetup))
     .limit(1);
   if (first === undefined) {
     const [marker] = await transaction.database

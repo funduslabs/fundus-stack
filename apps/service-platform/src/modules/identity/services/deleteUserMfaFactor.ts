@@ -19,7 +19,7 @@ import { runTenantTransaction } from "../../../repositories/runTenantTransaction
 
 /**
  * Removes one of the caller's authenticator apps with its recovery codes
- * and emits `platform.mfa_factor.deleted`; `mfaEnabled` follows. An active app needs
+ * and emits `platform.mfa_factor.deleted`; `isMfaEnabled` follows. An active app needs
  * a recent session (`403`), and the last active one stays while MFA is
  * required for the user (`409` `mfa_required`). Someone else's app is `404`.
  * `If-Match` is not required; when sent, a mismatch is `412` (policy 08 § 8.10 (4)).
@@ -73,7 +73,7 @@ async function assertActiveFactorRemovable(
   const recent = assertRecentAuthentication(context);
   if (!recent.isOk) return recent;
   const user = await findUserById(transaction, { userId: input.userId });
-  const required = input.tenant.settings.security.mfaRequired || user?.breakGlass === true;
+  const required = input.tenant.settings.security.isMfaRequired || user?.isBreakGlass === true;
   if (required && (await countActiveMfaFactors(transaction, { subjectId: input.userId })) === 1) {
     return err({ code: "mfa_required", detail: "MFA is required: add another authenticator app first." });
   }

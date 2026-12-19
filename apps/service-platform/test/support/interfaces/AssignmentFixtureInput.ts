@@ -15,5 +15,5 @@ export interface AssignmentFixtureInput {
   /** Id of the user, team or service account. */
   readonly holderId: string;
   /** Teams only: also the members of every subteam. */
-  readonly includeSubteams?: boolean;
+  readonly shouldIncludeSubteams?: boolean;
 }

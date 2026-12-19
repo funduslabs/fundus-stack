@@ -65,5 +65,5 @@ async function applyChange(
   if (input.operation === "give") return input.access.giveAssignments(context, change);
   const taken = await input.access.takeAssignments(context, change);
   if (!taken.isOk) return taken;
-  return taken.value.ownerRemoved ? assertOwnerRemains(context, { transaction }) : ok(undefined);
+  return taken.value.isOwnerRemoved ? assertOwnerRemains(context, { transaction }) : ok(undefined);
 }

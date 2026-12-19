@@ -20,7 +20,7 @@ defineRouteMeta({
       { $ref: "#/components/parameters/PageAfter" },
       { $ref: "#/components/parameters/PageBefore" },
       {
-        name: "filter[enabled]",
+        name: "filter[isEnabled]",
         in: "query",
         schema: {
           type: "boolean",
@@ -29,7 +29,7 @@ defineRouteMeta({
         },
       },
       {
-        name: "filter[usable]",
+        name: "filter[isUsable]",
         in: "query",
         schema: {
           type: "boolean",

@@ -25,7 +25,7 @@ export function toAssignee(value: unknown, operation: string): IResult<IAssignee
   return ok({
     type: value.type as IAssignee["type"],
     id: value.id,
-    includeSubteams: "includeSubteams" in meta && meta.includeSubteams === true,
+    shouldIncludeSubteams: "shouldIncludeSubteams" in meta && meta.shouldIncludeSubteams === true,
     ...(assignedAt === undefined ? {} : { assignedAt }),
   });
 }

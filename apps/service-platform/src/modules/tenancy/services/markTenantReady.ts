@@ -26,7 +26,7 @@ export function markTenantReady(
   context: IWorkContext,
   input: IMarkTenantReadyArgs,
 ): Promise<IResult<boolean, IRequestError>> {
-  const { tenantId, waitForRelationships } = input;
+  const { tenantId, shouldWaitForRelationships: waitForRelationships } = input;
   return runTenantTransaction(context, {
     tenantId,
     work: async (transaction): Promise<IResult<boolean, IRequestError>> => {

@@ -14,7 +14,7 @@ Given(
     const mailServer = await startMailpit({
       network: this.environment.network,
       name: `refusing-mailpit-${this.scenarioId}`,
-      refusesRecipients: true,
+      shouldRefuseRecipients: true,
     });
     this.mailServers.push(mailServer.container);
     await startReplicaBehindGateway(this, {

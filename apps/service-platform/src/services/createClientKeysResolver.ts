@@ -63,9 +63,9 @@ async function cachedKeysOf(context: IRequestContext, url: string): Promise<ICac
  */
 async function refetch(context: IRequestContext, url: string): Promise<ICachedClientJwks> {
   const tenant = requestTenantOf(context);
-  const { allowPrivateNetworks } = usePlatformConfig().oauth.jwksUri;
+  const { canReachPrivateNetworks } = usePlatformConfig().oauth.jwksUri;
   const fetched = tenant.isOk
-    ? await fetchClientJwks({ url, tenant: tenant.value, allowPrivateNetworks })
+    ? await fetchClientJwks({ url, tenant: tenant.value, canReachPrivateNetworks })
     : tenant;
   if (!fetched.isOk) {
     context.logger.warn("keys of a client not fetched", { error: fetched.error });

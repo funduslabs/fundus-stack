@@ -14,7 +14,7 @@ export const tenantProductsUpdateDocumentSchema = z.object({
       /**
        * `true` enables the product for the tenant, `false` disables it: nobody in the tenant can use it from then on, and its data and permissions are kept for at least 30 days.
        */
-      enabled: z.boolean().optional(),
+      isEnabled: z.boolean().optional(),
       /**
        * `being_deleted` starts the final deletion of a disabled product's data, which cannot be undone (30 days after it was disabled, else 409). `kept` changes nothing and is 409 once the deletion started.
        */

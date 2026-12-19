@@ -21,7 +21,7 @@ import { markTenantReady } from "./markTenantReady.ts";
 export const completeSetupOfCreatedTenant: IEventConsumer = async (context, event) => {
   if (event.type !== "platform.tenant.created") return ok(undefined);
   const { tenantId } = event;
-  const ready = await markTenantReady(context, { tenantId, waitForRelationships: true });
+  const ready = await markTenantReady(context, { tenantId, shouldWaitForRelationships: true });
   if (!ready.isOk) return ready;
   return ready.value
     ? ok(undefined)

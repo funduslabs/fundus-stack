@@ -10,7 +10,7 @@ export const localModulesCreateDocumentSchema = z.object({
     attributes: z.object({
       slug: localModuleSlugSchema,
       url: z.url().max(2048),
-      enabled: z.boolean().optional(),
+      isEnabled: z.boolean().optional(),
     }),
   }),
 });

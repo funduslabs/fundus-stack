@@ -40,13 +40,13 @@ async function mailOperators(context: IWorkContext, waiting: IWaitingDeletions):
       ? []
       : ["", `https://${usePlatformConfig().operatorAddress}`]),
   ].join("\n");
-  let sent = false;
+  let isSent = false;
   for (const to of usePlatformConfig().operators) {
     const mailed = await attempt(() => sendMail({ to, subject: "Waiting to be deleted", text }));
-    if (mailed.isOk) sent = true;
+    if (mailed.isOk) isSent = true;
     else context.logger.warn("deletion reminder mail failed", { error: mailed.error });
   }
-  return sent;
+  return isSent;
 }
 
 /** Records on every listed tenant and product that operators were reminded now. */

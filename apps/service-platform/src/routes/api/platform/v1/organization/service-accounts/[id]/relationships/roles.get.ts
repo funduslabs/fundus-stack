@@ -14,7 +14,7 @@ defineRouteMeta({
     tags: ["service-accounts"],
     summary: "List the roles of a service account (linkage)",
     description:
-      "Direct assignments only; teams carry `meta.includeSubteams`. Effective permissions: `include=effectivePermissions` on the service account.",
+      "Direct assignments only; teams carry `meta.shouldIncludeSubteams`. Effective permissions: `include=effectivePermissions` on the service account.",
     servers: [{ url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } }],
     parameters: [
       { $ref: "#/components/parameters/Id" },

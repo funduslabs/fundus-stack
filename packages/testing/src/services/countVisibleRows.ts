@@ -12,9 +12,9 @@ export async function countVisibleRows(
   const counts = new Map<string, number>();
   for (const table of tables) {
     const qualified = `${schema}.${table}`;
-    const [readable] = await sql<{ allowed: boolean }[]>`
-      select has_table_privilege(current_user, ${qualified}, 'SELECT') as allowed`;
-    if (readable?.allowed !== true) continue;
+    const [readable] = await sql<{ isAllowed: boolean }[]>`
+      select has_table_privilege(current_user, ${qualified}, 'SELECT') as "isAllowed"`;
+    if (readable?.isAllowed !== true) continue;
     const [row] = await sql<{ count: number }[]>`select count(*)::int as count from ${sql(qualified)}`;
     counts.set(table, row?.count ?? 0);
   }

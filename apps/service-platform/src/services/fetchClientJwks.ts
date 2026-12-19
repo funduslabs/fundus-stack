@@ -17,7 +17,7 @@ const MAX_BYTES = 65_536;
  * Fetches the keys behind a `jwks_uri` through the way out of the gateway
  * (policy § 9.5 (6)), which checks the address it connects to: anyone may
  * register a client, so all private networks are refused too unless
- * `allowPrivateNetworks`. Redirects are not followed, and time and size are
+ * `canReachPrivateNetworks`. Redirects are not followed, and time and size are
  * limited.
  *
  * @param input - The URL, the tenant of the client and whether private networks may be reached.
@@ -36,7 +36,7 @@ export async function fetchClientJwks(
   const answer = await send(input.url, {
     headers: { accept: "application/json" },
     signal: AbortSignal.timeout(TIMEOUT_MS),
-    shouldRefusePrivateNetworks: !input.allowPrivateNetworks,
+    shouldRefusePrivateNetworks: !input.canReachPrivateNetworks,
   });
   if (!answer.isOk) return failure("The jwks_uri cannot be reached.", answer.error);
   const body = await readLimited(answer.value);

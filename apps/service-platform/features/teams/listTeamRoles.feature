@@ -1,6 +1,6 @@
 Feature: List the roles of a team
   Admins with `platform.view_access` see the roles given to a team, each
-  with `meta.includeSubteams`.
+  with `meta.shouldIncludeSubteams`.
 
   Background:
     Given an organization "acme" with the owner "alice"
@@ -15,7 +15,7 @@ Feature: List the roles of a team
     Then the response status is 200
     And the response lists 1 resource
     And the response value "/data/0/id" is "{adminRole}"
-    And the response value "/data/0/meta/includeSubteams" is "true"
+    And the response value "/data/0/meta/shouldIncludeSubteams" is "true"
     And the response matches the documented schema
 
   @operation:listTeamRoles:200

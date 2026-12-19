@@ -28,7 +28,7 @@ export const organizationsUpdateDocumentSchema = z.object({
                *
                * @default false
                */
-              mfaRequired: z.boolean().optional(),
+              isMfaRequired: z.boolean().optional(),
             })
             .optional(),
         })

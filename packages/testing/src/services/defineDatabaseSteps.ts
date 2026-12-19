@@ -33,8 +33,8 @@ export function defineDatabaseSteps(options: IContractSteps): void {
       const roles = await useDatabase(
         database.url,
         (sql) =>
-          sql<{ name: string; superuser: boolean; bypassRls: boolean; ownedTables: number }[]>`
-            select r.rolname as name, r.rolsuper as superuser, r.rolbypassrls as "bypassRls",
+          sql<{ name: string; isSuperuser: boolean; canBypassRls: boolean; ownedTables: number }[]>`
+            select r.rolname as name, r.rolsuper as "isSuperuser", r.rolbypassrls as "canBypassRls",
               (select count(*)::int from pg_class c join pg_namespace n on n.oid = c.relnamespace
                 where n.nspname = ${database.schema} and c.relkind in ('r', 'p') and c.relowner = r.oid) as "ownedTables"
             from pg_roles r
@@ -45,10 +45,10 @@ export function defineDatabaseSteps(options: IContractSteps): void {
         `The application role ${role} does not exist.`,
       );
       const wrong = roles
-        .filter((found) => found.superuser || found.bypassRls || found.ownedTables > 0)
+        .filter((found) => found.isSuperuser || found.canBypassRls || found.ownedTables > 0)
         .map(
           (found) =>
-            `${found.name}${found.name === role ? "" : ` (granted to ${role})`}: superuser ${found.superuser}, BYPASSRLS ${found.bypassRls}, owns ${found.ownedTables} tables`,
+            `${found.name}${found.name === role ? "" : ` (granted to ${role})`}: superuser ${found.isSuperuser}, BYPASSRLS ${found.canBypassRls}, owns ${found.ownedTables} tables`,
         );
       ok(
         wrong.length === 0,
@@ -71,7 +71,7 @@ export function defineDatabaseSteps(options: IContractSteps): void {
   Then("every tenant table forces row-level security with a policy", async function (this: IExchangeWorld) {
     if (!databaseOption.isOk) throw new Error(databaseOption.error.detail);
     const wrong = (await tenantTablesOf(databaseOption.value(this)))
-      .filter((table) => !table.enabled || !table.forced || table.policies.length === 0)
+      .filter((table) => !table.isEnabled || !table.isForced || table.policies.length === 0)
       .map((table) => table.name);
     ok(wrong.length === 0, `Tables that do not force row-level security with a policy: ${wrong.join(", ")}`);
   });

@@ -34,15 +34,15 @@ Feature: Update your organization
     Given the request header "If-Match" is "{etag}"
     And the request body is:
       """
-      { "data": { "type": "organizations", "id": "{acme.id}", "attributes": { "defaultLocale": "de", "settings": { "security": { "mfaRequired": true } } } } }
+      { "data": { "type": "organizations", "id": "{acme.id}", "attributes": { "defaultLocale": "de", "settings": { "security": { "isMfaRequired": true } } } } }
       """
     When "alice" sends PATCH "/api/platform/v1/organization" to tenant "acme"
     Then the response status is 200
     And the response value "/data/attributes/defaultLocale" is "de"
-    And the response value "/data/attributes/settings/security/mfaRequired" is "true"
+    And the response value "/data/attributes/settings/security/isMfaRequired" is "true"
     And the response value "/data/attributes/settings/serviceAccounts/onOwnerDeactivated" is "suspend"
     When "alice" sends GET "/api/platform/v1/organization" to tenant "acme"
-    Then the response value "/data/attributes/settings/security/mfaRequired" is "true"
+    Then the response value "/data/attributes/settings/security/isMfaRequired" is "true"
 
   @operation:updateOrganization:412
   Scenario: A change with an outdated ETag is refused

@@ -40,7 +40,7 @@ export function useUserColumns(): IDataTableColumn<IUser>[] {
     {
       id: "mfa",
       header: t("usersMfa"),
-      cell: (user) => <MfaStatus isEnabled={user.mfaEnabled === true} />,
+      cell: (user) => <MfaStatus isEnabled={user.isMfaEnabled === true} />,
     },
     {
       id: "lastSignInAt",

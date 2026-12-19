@@ -14,7 +14,7 @@ defineRouteMeta({
     tags: ["users"],
     summary: "Get one of a user's active sessions",
     description:
-      "Users read their own (`current: true` marks the caller's); admins read anyone's. Anyone else is 403; an unknown user, a session of someone else and one that ended are 404.",
+      "Users read their own (`isCurrent: true` marks the caller's); admins read anyone's. Anyone else is 403; an unknown user, a session of someone else and one that ended are 404.",
     servers: [{ url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } }],
     parameters: [
       { name: "userId", in: "path", required: true, schema: { $ref: "#/components/schemas/Id" } },

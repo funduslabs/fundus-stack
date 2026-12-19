@@ -23,7 +23,7 @@ defineRouteMeta({
     tags: ["notifications"],
     summary: "Mark one of your notifications as read or unread",
     description:
-      "Sets `read`, the only attribute that changes. The notification is the signed-in user's: another user's is 404.",
+      "Sets `isRead`, the only attribute that changes. The notification is the signed-in user's: another user's is 404.",
     servers: [{ url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } }],
     parameters: [{ $ref: "#/components/parameters/Id" }, { $ref: "#/components/parameters/IfMatch" }],
     requestBody: {

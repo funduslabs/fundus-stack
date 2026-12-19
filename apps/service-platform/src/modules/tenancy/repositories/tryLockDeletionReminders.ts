@@ -6,8 +6,8 @@ import type { IPlatformTransaction } from "../../../interfaces/IPlatformTransact
  * sends them; `false` when another holds it.
  */
 export async function tryLockDeletionReminders(database: IPlatformTransaction): Promise<boolean> {
-  const [row] = await database.execute<{ locked: boolean }>(
-    sql`select pg_try_advisory_xact_lock(hashtextextended('deletion_reminders', 0)) as locked`,
+  const [row] = await database.execute<{ isLocked: boolean }>(
+    sql`select pg_try_advisory_xact_lock(hashtextextended('deletion_reminders', 0)) as "isLocked"`,
   );
-  return row?.locked === true;
+  return row?.isLocked === true;
 }

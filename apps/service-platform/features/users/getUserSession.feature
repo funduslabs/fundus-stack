@@ -13,7 +13,7 @@ Feature: Get one session of a user
     When "bob" sends GET "/api/platform/v1/organization/users/{bob.id}/sessions/{bobSession}" to tenant "acme"
     Then the response status is 200
     And the response value "/data/id" is "{bobSession}"
-    And the response value "/data/attributes/current" is "true"
+    And the response value "/data/attributes/isCurrent" is "true"
     And the response has the header "ETag"
     And the response matches the documented schema
 
@@ -21,7 +21,7 @@ Feature: Get one session of a user
   Scenario: An owner reads a member's session
     When "alice" sends GET "/api/platform/v1/organization/users/{bob.id}/sessions/{bobSession}" to tenant "acme"
     Then the response status is 200
-    And the response value "/data/attributes/current" is "false"
+    And the response value "/data/attributes/isCurrent" is "false"
 
   @operation:getUserSession:403
   Scenario: A member does not read another user's session

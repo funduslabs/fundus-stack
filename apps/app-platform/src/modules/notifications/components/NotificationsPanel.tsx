@@ -25,8 +25,8 @@ export function NotificationsPanel({ onClose }: INotificationsPanelProps): JSX.E
   const markingIds = mark.isPending ? mark.variables : [];
   const handleMarkRead = (ids: readonly string[]) =>
     mark.mutate(ids, { onError: () => toast(t("markFailed"), { variant: "error" }) });
-  const handleOpen = ({ id, read, link }: INotification) => {
-    if (!read) handleMarkRead([id]);
+  const handleOpen = ({ id, isRead, link }: INotification) => {
+    if (!isRead) handleMarkRead([id]);
     if (link === undefined) return;
     void navigate({ to: link });
     onClose();

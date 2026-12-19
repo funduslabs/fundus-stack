@@ -16,6 +16,6 @@ export async function isProductUsable(
   context: IRequestContext,
   view: IProductView,
 ): Promise<IResult<boolean, IRequestError>> {
-  if (!view.enabled || view.product.manifest === undefined) return ok(false);
+  if (!view.isEnabled || view.product.manifest === undefined) return ok(false);
   return holdsPermission(context, { permissionId: `${view.product.slug}.use` });
 }

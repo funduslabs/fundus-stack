@@ -8,10 +8,10 @@ import type { IFakeError } from "../interfaces/IFakeError.ts";
  */
 export function checkQueryPattern(
   query: URLSearchParams,
-  input: { readonly name: string; readonly pattern: RegExp; readonly required: boolean },
+  input: { readonly name: string; readonly pattern: RegExp; readonly isRequired: boolean },
 ): IResult<void, IFakeError> {
   const value = query.get(input.name);
-  if (value === null ? !input.required : input.pattern.test(value)) return ok(undefined);
+  if (value === null ? !input.isRequired : input.pattern.test(value)) return ok(undefined);
   return err({
     code: "invalid_request",
     detail:

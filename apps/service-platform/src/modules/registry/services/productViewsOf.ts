@@ -23,5 +23,7 @@ export async function productViewsOf(
     work: (transaction) => findEnabledProducts(transaction),
   });
   const slugs = new Set(enabled.map((row) => row.product));
-  return ok(useProductRegistry().products.map((product) => ({ product, enabled: slugs.has(product.slug) })));
+  return ok(
+    useProductRegistry().products.map((product) => ({ product, isEnabled: slugs.has(product.slug) })),
+  );
 }

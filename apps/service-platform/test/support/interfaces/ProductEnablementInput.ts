@@ -7,5 +7,5 @@ export interface ProductEnablementInput {
   /** Product slug. */
   readonly product: string;
   /** Whether the product is enabled afterwards. */
-  readonly enabled: boolean;
+  readonly isEnabled: boolean;
 }

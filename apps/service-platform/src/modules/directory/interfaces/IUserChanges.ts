@@ -5,5 +5,5 @@ import type { IUser } from "../../../interfaces/IUser.ts";
  * `theme` only the user sets; absent members stay.
  */
 export type IUserChanges = Partial<
-  Pick<IUser, "displayName" | "locale" | "theme" | "status" | "breakGlass" | "externalId" | "managedBy">
+  Pick<IUser, "displayName" | "locale" | "theme" | "status" | "isBreakGlass" | "externalId" | "managedBy">
 >;

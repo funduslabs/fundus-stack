@@ -308,7 +308,7 @@ role with its `ETag`, and one hook per change):
   convenience. Refusals of the API (no escalation `permission_not_held`,
   `product_not_enabled`, a change made meanwhile `412`, …) are shown in
   the dialog or a toast in the page's language.
-- **Assignments** go to users, teams (with or without `includeSubteams`)
+- **Assignments** go to users, teams (with or without `shouldIncludeSubteams`)
   and service accounts, from the team page (`AccessSection`, reusable for
   users and service accounts) and from a role or permission page
   (`AssigneesSection`). The team and service account pages of the

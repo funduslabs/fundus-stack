@@ -5,5 +5,5 @@ export interface IDecideAuthorizationArgs {
   /** Id of the authorization. */
   readonly authorizationId: string;
   /** Whether the user agreed. */
-  readonly approved: boolean;
+  readonly isApproved: boolean;
 }

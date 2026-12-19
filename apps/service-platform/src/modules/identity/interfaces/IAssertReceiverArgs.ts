@@ -11,5 +11,5 @@ export interface IAssertReceiverArgs {
   /** The slug of the receiver: `platform` or another service. */
   readonly audience: string;
   /** Whether the service may still get a JWT for `platform` after its product was disabled: only when it calls for itself. */
-  readonly mayBeDisabled: boolean;
+  readonly canBeDisabled: boolean;
 }

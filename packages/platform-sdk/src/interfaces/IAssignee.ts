@@ -5,7 +5,7 @@ export interface IAssignee {
   /** The id of the user, team or service account. */
   readonly id: string;
   /** Teams only: the assignment also applies to the members of every subteam. */
-  readonly includeSubteams: boolean;
+  readonly shouldIncludeSubteams: boolean;
   /** When it was assigned, when the platform says. */
   readonly assignedAt?: string;
 }

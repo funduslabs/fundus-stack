@@ -101,7 +101,7 @@ describe("startMailpit with refusesRecipients", () => {
   it(
     "answers every recipient with 550",
     async () => {
-      const refusing = await startMailpit({ refusesRecipients: true });
+      const refusing = await startMailpit({ shouldRefuseRecipients: true });
       try {
         expect(await answersOf(refusing.endpoint.smtpPort, "carol@mail.test")).toMatch(/^550 /mu);
       } finally {

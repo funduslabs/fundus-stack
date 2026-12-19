@@ -40,7 +40,7 @@ export async function resolveRoleTargets(
     targets,
     conferred: {
       permissionIds: [...new Set(targetRoles.flatMap((role) => role.permissionIds))],
-      owner: targetRoles.some((role) => role.builtIn === "owner"),
+      isOwner: targetRoles.some((role) => role.builtIn === "owner"),
     },
   });
 }

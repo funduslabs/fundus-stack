@@ -75,7 +75,7 @@ function textOf(value: unknown): string {
 function matches(resource: Resource, query: URLSearchParams): boolean {
   for (const [key, value] of query) {
     const name = /^filter\[(\w+)\]$/u.exec(key)?.[1];
-    if (name === undefined || name === "usable") continue;
+    if (name === undefined || name === "isUsable") continue;
     const values = value.split(",");
     if (name === "id") {
       if (!values.includes(resource.id)) return false;
@@ -335,7 +335,7 @@ function linkageOf(assignment: Assignment): Linkage {
   return {
     type: assignment.kind,
     id: assignment.id,
-    meta: { includeSubteams: assignment.includeSubteams === true },
+    meta: { shouldIncludeSubteams: assignment.shouldIncludeSubteams === true },
   };
 }
 
@@ -424,13 +424,13 @@ export function platformHandlers(options: PlatformHandlersOptions = {}): Request
     };
   };
   const usable = (product: Resource) =>
-    product.attributes?.["enabled"] === true && access.permissions.includes(`${product.id}.use`);
+    product.attributes?.["isEnabled"] === true && access.permissions.includes(`${product.id}.use`);
   const assigneesOf = (kind: Assignment["kind"], id: string): Linkage[] =>
     assignments
       .filter((assignment) => assignment.kind === kind && assignment.id === id)
-      .map(({ subject, includeSubteams }) => ({
+      .map(({ subject, shouldIncludeSubteams }) => ({
         ...subject,
-        meta: { includeSubteams: includeSubteams === true },
+        meta: { shouldIncludeSubteams: shouldIncludeSubteams === true },
       }));
   return [
     // The session and the screens before the console.
@@ -480,8 +480,8 @@ export function platformHandlers(options: PlatformHandlersOptions = {}): Request
     ...ownMfaHandlers(
       (credentials[persona.userId] ??= { mfa: [], sessions: [] }).mfa,
       () =>
-        (organization.attributes?.["settings"] as { security?: { mfaRequired?: boolean } } | undefined)
-          ?.security?.mfaRequired === true,
+        (organization.attributes?.["settings"] as { security?: { isMfaRequired?: boolean } } | undefined)
+          ?.security?.isMfaRequired === true,
     ),
     http.post(`${API}/auth/sign-ins`, () => signIn("code_sent")),
     http.get(`${API}/auth/sign-ins/:id`, () => signIn("code_sent")),
@@ -499,7 +499,7 @@ export function platformHandlers(options: PlatformHandlersOptions = {}): Request
     ),
     http.post(`${API}/auth/authorizations/:id/decide`, async ({ request, params }) => {
       if (params["id"] !== fixtures.authorization.id) return notFound();
-      const approved = (await bodyOf(request)).data?.attributes?.approved === true;
+      const approved = (await bodyOf(request)).data?.attributes?.isApproved === true;
       const callback = new URL(fixtures.authorization.attributes.redirectUri ?? "");
       callback.searchParams.set(approved ? "code" : "error", approved ? "story-code" : "access_denied");
       return document({ data: fixtures.authorization, meta: { redirectUri: callback.href } });
@@ -520,7 +520,7 @@ export function platformHandlers(options: PlatformHandlersOptions = {}): Request
     }),
     http.get(`${ORGANIZATION}/products`, ({ request }) => {
       const query = new URL(request.url).searchParams;
-      if (query.get("filter[usable]") === "true") return list(products.filter(usable), request);
+      if (query.get("filter[isUsable]") === "true") return list(products.filter(usable), request);
       // The overview of the owner and the admins: every product, marked as enabled or not.
       return list(products, request);
     }),
@@ -612,7 +612,7 @@ export function platformHandlers(options: PlatformHandlersOptions = {}): Request
           subject: { type, id },
           kind,
           id: entry.id,
-          includeSubteams: entry.meta?.["includeSubteams"] === true,
+          shouldIncludeSubteams: entry.meta?.["shouldIncludeSubteams"] === true,
         });
       }
       return noContent();

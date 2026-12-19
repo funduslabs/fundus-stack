@@ -15,11 +15,11 @@ import type { INotificationTextProps } from "../interfaces/INotificationTextProp
 export function NotificationText({ notification, onOpen }: INotificationTextProps): JSX.Element {
   const t = useNotificationsText();
   const { i18n } = useHost();
-  const { title = "", body, link, read, createdAt } = notification;
+  const { title = "", body, link, isRead, createdAt } = notification;
   return (
     <div className="min-w-0 flex-1">
-      <p className={read ? "text-base text-fg" : "text-base font-medium text-fg"}>
-        {read ? null : <span className="sr-only">{`${t("unread")}: `}</span>}
+      <p className={isRead ? "text-base text-fg" : "text-base font-medium text-fg"}>
+        {isRead ? null : <span className="sr-only">{`${t("unread")}: `}</span>}
         {link === undefined ? (
           title
         ) : (

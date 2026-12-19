@@ -15,10 +15,10 @@ import { enforceClientRateLimit } from "./enforceClientRateLimit.ts";
  * exchange for the client's credential, whose request is counted at its own
  * operation.
  */
-export function rateLimit(input: { readonly exemptsGateway: boolean }): Middleware {
+export function rateLimit(input: { readonly shouldExemptGateway: boolean }): Middleware {
   return async (event, next) => {
     const isGateway =
-      input.exemptsGateway &&
+      input.shouldExemptGateway &&
       event.req.headers.get("x-fundus-admission") === "1" &&
       peerCommonNameOf(event.req.runtime?.node?.req.socket) === GATEWAY_NAME;
     if (isGateway) return next();

@@ -62,7 +62,7 @@ export async function authorizeThroughApi(
       method: "POST",
       path: `/api/platform/v1/auth/authorizations/${authorizationId}/decide`,
       headers: { "content-type": "application/vnd.api+json" },
-      body: JSON.stringify({ data: { type: "authorization-decisions", attributes: { approved: true } } }),
+      body: JSON.stringify({ data: { type: "authorization-decisions", attributes: { isApproved: true } } }),
     });
     location = new URL(
       (decided.response.json as { readonly meta: { readonly redirectUri: string } }).meta.redirectUri,

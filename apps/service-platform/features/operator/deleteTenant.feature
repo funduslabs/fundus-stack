@@ -159,7 +159,7 @@ Feature: Delete a tenant in two steps
     And the request header "If-Match" is "{notesEtag}"
     And the request body is:
       """
-      { "data": { "type": "products", "id": "notes", "attributes": { "enabled": true } } }
+      { "data": { "type": "products", "id": "notes", "attributes": { "isEnabled": true } } }
       """
     When "olga" sends PATCH "/api/platform/v1/tenants/{initech.id}/products/notes"
     Then the response status is 409

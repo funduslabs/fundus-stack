@@ -28,9 +28,9 @@ export const identitySession = platformSchema
       /** How the session was signed in: `email_code` (`sso` comes with login connectors). */
       method: text("method", { enum: ["email_code", "sso"] }).notNull(),
       /** An authenticator or recovery code was verified. */
-      mfa: boolean("mfa").notNull(),
+      hasMfa: boolean("mfa").notNull(),
       /** Signed in as a break-glass account. */
-      breakGlass: boolean("break_glass").notNull().default(false),
+      isBreakGlass: boolean("break_glass").notNull().default(false),
       /** Last time a factor was proven: the sign-in or a reauthentication. */
       authenticatedAt: timestamp("authenticated_at", { withTimezone: true }).notNull(),
       /** Last request with the session, updated at most every `durations.sessionActivity`. */

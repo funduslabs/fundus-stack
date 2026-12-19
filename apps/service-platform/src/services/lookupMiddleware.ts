@@ -135,7 +135,7 @@ async function answerLookup(event: H3Event, kind: string): Promise<IResult<Respo
   if (kind === ADDRESS_LOOKUP && isGatewayOwn) return lookupAddress(context.value);
   const lookup = Object.hasOwn(LOOKUPS, kind) ? LOOKUPS[kind] : undefined;
   if (lookup === undefined) return err({ code: "invalid_request", detail: `${kind} is not a lookup.` });
-  const caller = await authenticateJwtCaller(context.value, { beingDeleted: false });
+  const caller = await authenticateJwtCaller(context.value, { isBeingDeleted: false });
   if (!caller.isOk) return caller;
   const { tenant, principal } = caller.value;
   if (tenant === undefined)

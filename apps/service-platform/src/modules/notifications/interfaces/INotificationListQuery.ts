@@ -5,5 +5,5 @@ export interface INotificationListQuery extends IListRowsRequest {
   /** The receiver. */
   readonly userId: string;
   /** Only read or only unread ones; both when absent. */
-  readonly read?: boolean | undefined;
+  readonly isRead?: boolean | undefined;
 }

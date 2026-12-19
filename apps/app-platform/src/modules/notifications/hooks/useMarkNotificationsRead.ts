@@ -17,7 +17,7 @@ export function useMarkNotificationsRead(): UseMutationResult<void, Error, reado
       await Promise.all(
         ids.map(async (id) => {
           const { etag } = valueOrThrow(await client.notifications.get(id));
-          valueOrThrow(await client.notifications.update(id, { etag, read: true }));
+          valueOrThrow(await client.notifications.update(id, { etag, isRead: true }));
         }),
       );
     },

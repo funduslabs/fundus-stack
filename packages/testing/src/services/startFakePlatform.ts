@@ -89,11 +89,11 @@ export async function startFakePlatform(input: IStartFakePlatformArgs): Promise<
   const service = { type: "service_account", id: manifest.slug };
 
   /** Enables or disables the product for an organisation and keeps its relationships in step with it. */
-  const setProductEnabled = async (tenantId: string, enabled: boolean): Promise<void> => {
+  const setProductEnabled = async (tenantId: string, isEnabled: boolean): Promise<void> => {
     const tenant = state.tenants.get(tenantId);
     if (tenant === undefined) throw new Error(`No organization ${tenantId}.`);
-    tenant.enabled = enabled;
-    valueOf(await writeProductEnabled(state, { tenantId, slug: manifest.slug, namespace, enabled }));
+    tenant.isEnabled = isEnabled;
+    valueOf(await writeProductEnabled(state, { tenantId, slug: manifest.slug, namespace, isEnabled }));
   };
 
   await touch(productPrincipals);
@@ -108,11 +108,11 @@ export async function startFakePlatform(input: IStartFakePlatformArgs): Promise<
     setProductUrl: (productUrl) => {
       state.productUrl = productUrl;
     },
-    addOrganization: async (enabled = false) => {
+    addOrganization: async (isEnabled = false) => {
       const tenantId = createUuidV7();
-      state.tenants.set(tenantId, { id: tenantId, enabled: false, deletions: new Map() });
+      state.tenants.set(tenantId, { id: tenantId, isEnabled: false, deletions: new Map() });
       await touch([{ resource: { type: "tenant", id: tenantId }, relation: "service", subject: service }]);
-      if (enabled) await setProductEnabled(tenantId, true);
+      if (isEnabled) await setProductEnabled(tenantId, true);
       return { tenantId };
     },
     setProductEnabled,

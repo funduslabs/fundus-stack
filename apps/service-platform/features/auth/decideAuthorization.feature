@@ -11,7 +11,7 @@ Feature: Approve or deny a pending authorization
     And I remember the redirect parameter "authorization" as "authorization"
     And the request body is:
       """
-      { "data": { "type": "authorization-decisions", "attributes": { "approved": true } } }
+      { "data": { "type": "authorization-decisions", "attributes": { "isApproved": true } } }
       """
 
   @operation:decideAuthorization:200
@@ -20,7 +20,7 @@ Feature: Approve or deny a pending authorization
     Given "alice" subscribed the webhook receiver of tenant "acme" to "platform.authorized_application.*"
     And the request body is:
       """
-      { "data": { "type": "authorization-decisions", "attributes": { "approved": true } } }
+      { "data": { "type": "authorization-decisions", "attributes": { "isApproved": true } } }
       """
     When "alice" sends POST "/api/platform/v1/auth/authorizations/{authorization}/decide" to tenant "acme"
     Then the response status is 200
@@ -41,7 +41,7 @@ Feature: Approve or deny a pending authorization
     And I remember the redirect parameter "authorization" as "second"
     And the request body is:
       """
-      { "data": { "type": "authorization-decisions", "attributes": { "approved": true } } }
+      { "data": { "type": "authorization-decisions", "attributes": { "isApproved": true } } }
       """
     When "alice" sends POST "/api/platform/v1/auth/authorizations/{second}/decide" to tenant "acme"
     Then the response status is 200
@@ -51,7 +51,7 @@ Feature: Approve or deny a pending authorization
   Scenario: Denying sends access_denied back
     Given the request body is:
       """
-      { "data": { "type": "authorization-decisions", "attributes": { "approved": false } } }
+      { "data": { "type": "authorization-decisions", "attributes": { "isApproved": false } } }
       """
     When "alice" sends POST "/api/platform/v1/auth/authorizations/{authorization}/decide" to tenant "acme"
     Then the response status is 200
@@ -65,7 +65,7 @@ Feature: Approve or deny a pending authorization
     Given "alice" blocked the application "Claude" in "acme"
     And the request body is:
       """
-      { "data": { "type": "authorization-decisions", "attributes": { "approved": true } } }
+      { "data": { "type": "authorization-decisions", "attributes": { "isApproved": true } } }
       """
     When "alice" sends POST "/api/platform/v1/auth/authorizations/{authorization}/decide" to tenant "acme"
     Then the response status is 200
@@ -76,7 +76,7 @@ Feature: Approve or deny a pending authorization
     Given "alice" sends POST "/api/platform/v1/auth/authorizations/{authorization}/decide" to tenant "acme"
     And the request body is:
       """
-      { "data": { "type": "authorization-decisions", "attributes": { "approved": false } } }
+      { "data": { "type": "authorization-decisions", "attributes": { "isApproved": false } } }
       """
     When "alice" sends POST "/api/platform/v1/auth/authorizations/{authorization}/decide" to tenant "acme"
     Then the response status is 409
@@ -96,7 +96,7 @@ Feature: Approve or deny a pending authorization
     Given "alice" signs in to "acme" again
     And the request body is:
       """
-      { "data": { "type": "authorization-decisions", "attributes": { "approved": true } } }
+      { "data": { "type": "authorization-decisions", "attributes": { "isApproved": true } } }
       """
     When "alice" sends POST "/api/platform/v1/auth/authorizations/{authorization}/decide" to tenant "acme"
     Then the response status is 404

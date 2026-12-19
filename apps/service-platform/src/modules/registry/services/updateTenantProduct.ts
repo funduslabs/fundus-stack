@@ -76,20 +76,20 @@ async function changeTenantProduct(
   const allowed = checkDataStatus(attributes, deletion);
   if (!allowed.isOk) return allowed;
   const actor = principalActorOf(context);
-  const enabled = row !== undefined;
+  const isEnabled = row !== undefined;
   if (attributes.dataStatus === "being_deleted" && !isBeingDeleted(deletion)) {
     const assertDeletable = input.change.assertDeletable;
     const started = await startProductPurge(transaction, {
       product,
       actor,
       deletion,
-      enabled,
+      isEnabled: isEnabled,
       assertDeletable,
     });
     if (!started.isOk) return started;
   }
-  const wanted = attributes.enabled;
-  if (wanted === undefined || wanted === enabled) return ok(false);
+  const wanted = attributes.isEnabled;
+  if (wanted === undefined || wanted === isEnabled) return ok(false);
   await (wanted
     ? enableProducts(transaction, { products: [product], actor })
     : disableProduct(transaction, { product, actor }));
@@ -104,24 +104,24 @@ function isBeingDeleted(deletion: IProductDeletion | undefined): boolean {
   return deletion !== undefined && deletion.purgeDueAt !== null;
 }
 
-/** The `409` of a change of `enabled` or `dataStatus` the state of the product's data does not allow. */
+/** The `409` of a change of `isEnabled` or `dataStatus` the state of the product's data does not allow. */
 function checkDataStatus(
   attributes: ITenantProductAttributes,
   deletion: IProductDeletion | undefined,
 ): IResult<void, IRequestError> {
   const beingDeleted = isBeingDeleted(deletion);
-  if (attributes.enabled === true && beingDeleted) {
+  if (attributes.isEnabled === true && beingDeleted) {
     return err(
       productDataConflict(
         "The data of the product is being deleted; it can be enabled again once that is done.",
-        "enabled",
+        "isEnabled",
       ),
     );
   }
   if (attributes.dataStatus === "kept" && beingDeleted) {
     return err(productDataConflict("The final deletion of the data cannot be cancelled."));
   }
-  if (attributes.dataStatus === "being_deleted" && !beingDeleted && attributes.enabled === true) {
+  if (attributes.dataStatus === "being_deleted" && !beingDeleted && attributes.isEnabled === true) {
     return err(productDataConflict("The data of an enabled product is not deleted."));
   }
   return ok(undefined);

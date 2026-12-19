@@ -11,7 +11,7 @@ export interface IStartProductPurgeArgs {
   /** The record of the disabled product; `undefined` when nothing of it waits to be deleted. */
   readonly deletion: IProductDeletion | undefined;
   /** Whether the product is enabled. */
-  readonly enabled: boolean;
+  readonly isEnabled: boolean;
   /** Fails unless the tenant of the transaction is in a state whose data may be deleted. */
   readonly assertDeletable: IUpdateTenantProductArgs["assertDeletable"];
 }

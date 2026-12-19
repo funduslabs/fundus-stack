@@ -10,7 +10,7 @@ import { withActiveUsers } from "./withActiveUsers.ts";
 /**
  * Lists every product and extension of the installation by name, with
  * whether it is enabled for the tenant and, for each enabled one, how many
- * active users hold `<slug>.use` (operators). `filter[enabled]` keeps the
+ * active users hold `<slug>.use` (operators). `filter[isEnabled]` keeps the
  * enabled products (or, `false`, the others). The caller checked the tenant.
  *
  * @param context - The request context.
@@ -25,7 +25,8 @@ export async function listTenantProducts(
   const views = await tenantProductViewsOf(context, { tenantId });
   const rows = views.filter(
     (view) =>
-      query["filter[enabled]"] === undefined || (view.enabledAt !== undefined) === query["filter[enabled]"],
+      query["filter[isEnabled]"] === undefined ||
+      (view.enabledAt !== undefined) === query["filter[isEnabled]"],
   );
   const page = await readListPage({
     query,

@@ -27,7 +27,7 @@ export function useUserProfileItems(userId: string, attributes: IUserAttributes)
     {
       key: "mfa",
       term: t("usersMfa"),
-      details: <MfaStatus isEnabled={attributes.mfaEnabled === true} />,
+      details: <MfaStatus isEnabled={attributes.isMfaEnabled === true} />,
     },
     {
       key: "lastSignIn",

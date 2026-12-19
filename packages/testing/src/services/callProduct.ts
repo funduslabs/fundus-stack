@@ -38,8 +38,8 @@ export async function callProduct(world: IFakePlatformWorld, input: ICallProduct
     ...(body === undefined ? {} : { body }),
   };
   const response = await sendHttpRequest({ port: world.fakePlatform.port, ...request });
-  const fromProduct = response.headers[FAKE_PLATFORM_ERROR_HEADER] === undefined;
-  const operation = fromProduct
+  const isFromProduct = response.headers[FAKE_PLATFORM_ERROR_HEADER] === undefined;
+  const operation = isFromProduct
     ? input.recordApiCall?.({
         method: input.method,
         path: world.fakePlatform.productPathOf(path),

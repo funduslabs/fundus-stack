@@ -18,7 +18,7 @@ Feature: List your notifications
     Then the response status is 200
     And the response value "/data/0/attributes/title" is "A notebook was shared with you"
     And the response value "/data/0/attributes/body" is "Notebook one is yours to read."
-    And the response value "/data/0/attributes/read" is "false"
+    And the response value "/data/0/attributes/isRead" is "false"
     And the response value "/data/0/attributes/link" is "/notes/notebooks/one"
     And the response matches the documented schema
     When "alice" sends GET "/api/platform/v1/auth/notifications" to tenant "acme"
@@ -129,10 +129,10 @@ Feature: List your notifications
     Then the response value "/data/0/attributes/body" is "Notebook one is yours to read."
     When "bob" sends GET "/api/platform/v1/auth/notifications?sort=createdAt" to tenant "acme"
     Then the response value "/data/0/attributes/body" is "Notebook one is yours to read."
-    When "bob" sends GET "/api/platform/v1/auth/notifications?filter[read]=true" to tenant "acme"
+    When "bob" sends GET "/api/platform/v1/auth/notifications?filter[isRead]=true" to tenant "acme"
     Then the response value "/data" is "[]"
-    When "bob" sends GET "/api/platform/v1/auth/notifications?filter[read]=false&fields[notifications]=read" to tenant "acme"
-    Then the response value "/data/1/attributes" is "{\"read\":false}"
+    When "bob" sends GET "/api/platform/v1/auth/notifications?filter[isRead]=false&fields[notifications]=isRead" to tenant "acme"
+    Then the response value "/data/1/attributes" is "{\"isRead\":false}"
 
   Scenario: A new notification is announced to its receiver on the realtime channel
     When "alice" opens the event stream of tenant "acme"
@@ -144,7 +144,7 @@ Feature: List your notifications
   @operation:listNotifications:200
   Scenario: The notifications of a deleted user are removed
     When "notes" delivers "notes.notebook.shared" about the notebook "one" to tenant "acme" for the audience '[{"kind":"tenant"}]'
-    And "bob" sends GET "/api/platform/v1/auth/notifications" to tenant "acme" until the response value "/data/0/attributes/read" is "false"
+    And "bob" sends GET "/api/platform/v1/auth/notifications" to tenant "acme" until the response value "/data/0/attributes/isRead" is "false"
     And "alice" sends GET "/api/platform/v1/organization/users/{bob.id}" to tenant "acme"
     And I remember the response header "ETag" as "bobEtag"
     And the request header "If-Match" is "{bobEtag}"
@@ -157,8 +157,8 @@ Feature: List your notifications
   Scenario: A notification is deleted once it is older than the retention
     Given the organization "acme" has the member "carl"
     When "notes" delivers "notes.notebook.shared" about the notebook "one" to tenant "acme" for the audience '[{"kind":"user","id":"{bob.id}"},{"kind":"user","id":"{carl.id}"}]'
-    And "bob" sends GET "/api/platform/v1/auth/notifications" to tenant "acme" until the response value "/data/0/attributes/read" is "false"
-    And "carl" sends GET "/api/platform/v1/auth/notifications" to tenant "acme" until the response value "/data/0/attributes/read" is "false"
+    And "bob" sends GET "/api/platform/v1/auth/notifications" to tenant "acme" until the response value "/data/0/attributes/isRead" is "false"
+    And "carl" sends GET "/api/platform/v1/auth/notifications" to tenant "acme" until the response value "/data/0/attributes/isRead" is "false"
     And the notifications of the user "{bob.id}" were created 91 days ago
     And the notifications of the user "{carl.id}" were created 89 days ago
     Then the database soon holds no notification of the user "{bob.id}"
@@ -166,7 +166,7 @@ Feature: List your notifications
 
   @operation:listNotifications:400
   Scenario: An unknown filter value is refused
-    When "bob" sends GET "/api/platform/v1/auth/notifications?filter[read]=maybe" to tenant "acme"
+    When "bob" sends GET "/api/platform/v1/auth/notifications?filter[isRead]=maybe" to tenant "acme"
     Then the response status is 400
     And the response matches the documented schema
 

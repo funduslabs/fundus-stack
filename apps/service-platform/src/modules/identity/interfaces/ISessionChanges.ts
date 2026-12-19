@@ -6,6 +6,6 @@ import type { INewSession } from "./INewSession.ts";
 export type ISessionChanges = Partial<
   Pick<
     INewSession,
-    "authenticatedAt" | "lastActiveAt" | "revokedAt" | "mfa" | "reauthenticationFailures" | "ipAddress"
+    "authenticatedAt" | "lastActiveAt" | "revokedAt" | "hasMfa" | "reauthenticationFailures" | "ipAddress"
   >
 >;

@@ -24,7 +24,7 @@ export async function createSubjectEvaluationHandler(
       resource: {
         type: "subject-evaluations",
         id: createUuidV7(),
-        attributes: { results: allowed.value.map((value) => ({ allowed: value })) },
+        attributes: { results: allowed.value.map((value) => ({ isAllowed: value })) },
       },
     }),
   });

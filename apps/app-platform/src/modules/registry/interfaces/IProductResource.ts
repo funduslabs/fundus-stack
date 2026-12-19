@@ -13,7 +13,7 @@ export interface IProductResource {
     /** Whether the platform can serve the product. */
     readonly status?: "available" | "incompatible" | "unreachable";
     /** Whether the product is enabled for the organization. */
-    readonly enabled?: boolean;
+    readonly isEnabled?: boolean;
     /** Why the product is off, for the owner and the admins, in English. */
     readonly statusReason?: string;
   };

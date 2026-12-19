@@ -4,7 +4,7 @@ import type { ISetUserMfaEnabledArgs } from "../interfaces/ISetUserMfaEnabledArg
 import { directoryUser } from "../tables/directoryUser.ts";
 
 /**
- * Sets `mfaEnabled` of a user, in the transaction in which the identity
+ * Sets `isMfaEnabled` of a user, in the transaction in which the identity
  * module activates or removes its authenticator apps.
  */
 export async function setUserMfaEnabled(
@@ -13,6 +13,6 @@ export async function setUserMfaEnabled(
 ): Promise<void> {
   await transaction.database
     .update(directoryUser)
-    .set({ mfaEnabled: input.mfaEnabled })
+    .set({ isMfaEnabled: input.isMfaEnabled })
     .where(and(eq(directoryUser.tenantId, transaction.tenantId), eq(directoryUser.id, input.userId)));
 }

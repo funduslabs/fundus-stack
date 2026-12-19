@@ -48,7 +48,7 @@ export async function issueDelegatedToken(
   const { userId, tenantId } = subject.value;
   const tenant = await activeTenantOf(tenantId);
   if (!tenant.isOk) return tenant;
-  const call = { service: service.value, tenantId, audience: body.audience, mayBeDisabled: false };
+  const call = { service: service.value, tenantId, audience: body.audience, canBeDisabled: false };
   const receiver = await assertReceiver(context, call);
   if (!receiver.isOk) return receiver;
   const delegated = await assertDelegated(context, {

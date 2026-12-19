@@ -60,7 +60,7 @@ export function createLocalModulesResource(api: IPlatformApi): ILocalModulesReso
                 attributes: {
                   slug: input.slug,
                   url: input.url,
-                  ...(input.enabled === undefined ? {} : { enabled: input.enabled }),
+                  ...(input.isEnabled === undefined ? {} : { isEnabled: input.isEnabled }),
                 },
               },
             },

@@ -72,7 +72,7 @@ export async function decideAuthorization(
           parameters,
         });
       const step = { transaction, authorization, application, back };
-      const refusal = refusalOf({ approved: input.approved, application, usable: usable.value });
+      const refusal = refusalOf({ isApproved: input.isApproved, application, isUsable: usable.value });
       return refusal === undefined ? approve(context, step) : deny(step, refusal);
     },
   });
@@ -80,17 +80,17 @@ export async function decideAuthorization(
 
 /** Why the authorization is refused, as the error parameters of the redirect; `undefined` to approve it. */
 function refusalOf(input: {
-  readonly approved: boolean;
+  readonly isApproved: boolean;
   readonly application: IApplication;
-  readonly usable: boolean;
+  readonly isUsable: boolean;
 }): Readonly<Record<string, string>> | undefined {
-  if (!input.approved) {
+  if (!input.isApproved) {
     return { error: "access_denied", error_description: "The user denied the authorization." };
   }
   if (input.application.status !== "active") {
     return { error: "unauthorized_client", error_description: "The application is blocked." };
   }
-  if (!input.usable)
+  if (!input.isUsable)
     return { error: "access_denied", error_description: "The user may not use this product." };
   return undefined;
 }

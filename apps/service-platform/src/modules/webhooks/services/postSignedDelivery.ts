@@ -46,8 +46,8 @@ export async function postSignedDelivery(
 
 /** The body and the signed headers of a delivery; only a service of the operator gets the trace context. */
 function signedRequestOf(context: IWorkContext, input: IPostSignedDeliveryArgs): ISignedRequest {
-  const internal = input.chosenBy === "operator";
-  const body = JSON.stringify(internal ? input.event : withoutTraceContext(input.event));
+  const isInternal = input.chosenBy === "operator";
+  const body = JSON.stringify(isInternal ? input.event : withoutTraceContext(input.event));
   const timestamp = Math.floor(Date.now() / 1000);
   const id = input.event.id;
   const signatures = input.secrets.map((secret) => signWebhook({ secret, id, timestamp, body }));
@@ -56,7 +56,7 @@ function signedRequestOf(context: IWorkContext, input: IPostSignedDeliveryArgs):
     "webhook-id": id,
     "webhook-timestamp": String(timestamp),
     "webhook-signature": signatures.join(" "),
-    ...(internal && context.trace !== undefined ? { traceparent: formatTraceparent(context.trace) } : {}),
+    ...(isInternal && context.trace !== undefined ? { traceparent: formatTraceparent(context.trace) } : {}),
   };
   return { headers, body };
 }

@@ -55,7 +55,7 @@ describe("the contract coverage", () => {
         },
       ],
     });
-    expect(checkContractCoverage({ coverageDirectory: directory }).passed).toBe(true);
+    expect(checkContractCoverage({ coverageDirectory: directory }).hasPassed).toBe(true);
     const report = JSON.parse(readFileSync(join(directory, "contract-coverage.json"), "utf8"));
     expect(report).toMatchObject({
       unprobedOperations: [],
@@ -70,7 +70,7 @@ describe("the contract coverage", () => {
       events: [{ operationId: "deleteNotebook", declared: ["notes.notebook.deleted"], written: [] }],
     });
     const gate = checkContractCoverage({ coverageDirectory: directory });
-    expect(gate.passed).toBe(false);
+    expect(gate.hasPassed).toBe(false);
     expect(gate.report).toMatch(/not probed from another tenant: deleteNotebook/u);
     expect(gate.report).toMatch(/no outbox check saw a declared event: deleteNotebook/u);
   });
@@ -87,7 +87,7 @@ describe("the contract coverage", () => {
       join(directory, "api", "calls-1.ndjson"),
       `${JSON.stringify({ operationId: "deleteNotebook", method: "DELETE", path: "/notebooks/{id}", status: 204 })}\n`,
     );
-    expect(checkContractCoverage({ coverageDirectory: directory }).passed).toBe(false);
+    expect(checkContractCoverage({ coverageDirectory: directory }).hasPassed).toBe(false);
   });
 
   it("takes the service's choice of tenant resource operations", () => {
@@ -96,19 +96,19 @@ describe("the contract coverage", () => {
       checkContractCoverage({
         coverageDirectory: directory,
         isTenantResourceOperation: (operation) => operation.method === "GET" && operation.security.length > 0,
-      }).passed,
+      }).hasPassed,
     ).toBe(true);
     expect(
       checkContractCoverage({
         coverageDirectory: directory,
         isTenantResourceOperation: (operation) => operation.path.startsWith("/catalog/"),
-      }).passed,
+      }).hasPassed,
     ).toBe(false);
   });
 
   it("fails without a saved document, and resetCoverage removes the records", () => {
     const directory = coverageWith({ probes: [{ operationId: "getNotebook", outcome: "not_found" }] });
     resetCoverage(directory);
-    expect(checkContractCoverage({ coverageDirectory: directory }).passed).toBe(false);
+    expect(checkContractCoverage({ coverageDirectory: directory }).hasPassed).toBe(false);
   });
 });

@@ -31,11 +31,11 @@ export async function openEventStream(
   if (!tenant.isOk) return tenant;
   const tenantId = tenant.value.id;
   const patterns = input.types === undefined ? ["*"] : splitList(input.types);
-  let closed = false;
+  let isClosed = false;
   let queue: Promise<void> = Promise.resolve();
   let controller: ReadableStreamDefaultController<Uint8Array> | undefined;
   const write = (text: string): void => {
-    if (!closed) controller?.enqueue(encoder.encode(text));
+    if (!isClosed) controller?.enqueue(encoder.encode(text));
   };
   const stopListening = await useRealtimeHub().listen({
     tenantId,
@@ -53,14 +53,14 @@ export async function openEventStream(
   });
   let heartbeat: NodeJS.Timeout | undefined;
   const stop = (): void => {
-    closed = true;
+    isClosed = true;
     clearInterval(heartbeat);
     stopListening();
   };
   const beat = async (): Promise<void> => {
     const open = await attempt(() => input.isCredentialOpen(context));
     if (!open.isOk) context.logger.warn("credential of a stream not checked", { error: open.error });
-    if (closed) return;
+    if (isClosed) return;
     if (open.isOk && open.value) {
       write(": ping\n\n");
       return;

@@ -9,7 +9,7 @@ interface ISessionsDocument {
   /** The user's browser sessions. */
   readonly data: readonly {
     readonly id: string;
-    readonly attributes: Omit<IOwnSession, "id" | "isCurrent"> & { readonly current?: boolean };
+    readonly attributes: Omit<IOwnSession, "id" | "isCurrent"> & { readonly isCurrent?: boolean };
   }[];
 }
 
@@ -33,7 +33,7 @@ export function useOwnSessions(): UseQueryResult<readonly IOwnSession[]> {
       return (document?.data ?? []).map(({ id, attributes }) => ({
         id,
         method: attributes.method,
-        isCurrent: attributes.current === true,
+        isCurrent: attributes.isCurrent === true,
         lastActiveAt: attributes.lastActiveAt,
         userAgent: attributes.userAgent,
         ipAddress: attributes.ipAddress,

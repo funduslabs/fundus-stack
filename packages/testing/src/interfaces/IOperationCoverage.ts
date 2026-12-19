@@ -17,7 +17,7 @@ export interface IOperationCoverage {
   /** Statuses received that the document does not list for the operation (`501` excluded). */
   readonly undocumented: readonly string[];
   /** `true` when some scenario received `501`: the operation is not built yet. */
-  readonly notImplemented: boolean;
+  readonly isNotImplemented: boolean;
   /**
    * `complete`: every documented status hit. `implemented`: a documented
    * success status (2xx, 3xx) was hit but others are missing. `pending`:

@@ -13,7 +13,7 @@ export interface IOrganizationAttributes {
     /** The settings of the sign-in. */
     readonly security?: {
       /** Whether everyone who signs in with an email code needs an authenticator app. */
-      readonly mfaRequired?: boolean;
+      readonly isMfaRequired?: boolean;
     };
   };
 }

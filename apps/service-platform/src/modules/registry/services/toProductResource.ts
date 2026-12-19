@@ -10,8 +10,8 @@ import type { IRegisteredProduct } from "../../../interfaces/IRegisteredProduct.
  */
 export function toProductResource(
   product: IRegisteredProduct,
-  enabled: boolean,
-  administrator: boolean,
+  isEnabled: boolean,
+  isAdministrator: boolean,
 ): IJsonApiResource {
   const manifest = product.manifest;
   return {
@@ -21,9 +21,9 @@ export function toProductResource(
       name: manifest?.name.en ?? product.slug,
       description: manifest?.description?.en ?? "",
       status: product.status,
-      ...(administrator && product.reason !== undefined ? { statusReason: product.reason } : {}),
-      enabled,
-      oauthResource: (manifest?.oauthResources.length ?? 0) > 0,
+      ...(isAdministrator && product.reason !== undefined ? { statusReason: product.reason } : {}),
+      isEnabled,
+      isOAuthResource: (manifest?.oauthResources.length ?? 0) > 0,
       ...(manifest === undefined ? {} : { localizedName: manifest.name }),
     },
     links: { self: `/api/platform/v1/organization/products/${product.slug}` },

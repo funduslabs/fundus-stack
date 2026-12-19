@@ -7,5 +7,5 @@ export interface ProductChangeInput {
   /** Slug of the product. */
   readonly product: string;
   /** The attributes of the request document. */
-  readonly attributes: { readonly enabled?: boolean; readonly dataStatus?: string };
+  readonly attributes: { readonly isEnabled?: boolean; readonly dataStatus?: string };
 }

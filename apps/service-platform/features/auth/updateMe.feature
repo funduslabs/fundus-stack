@@ -80,7 +80,7 @@ Feature: Change your own language and theme
       | { "theme": null }              |
       | { "displayName": "Robert" }    |
       | { "status": "deactivated" }    |
-      | { "breakGlass": true }         |
+      | { "isBreakGlass": true }         |
 
   @operation:updateMe:422
   Scenario: Another user's id does not widen the selection

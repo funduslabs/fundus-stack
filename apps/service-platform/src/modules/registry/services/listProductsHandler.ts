@@ -31,7 +31,7 @@ export async function listProductsHandler(
     document: createCollectionDocument({
       resources: page.rows.map((view) =>
         applySparseFieldsets({
-          resource: toProductResource(view.product, view.enabled, administrator.value),
+          resource: toProductResource(view.product, view.isEnabled, administrator.value),
           fieldsets,
         }),
       ),

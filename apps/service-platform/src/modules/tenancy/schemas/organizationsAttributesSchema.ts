@@ -31,7 +31,7 @@ export const organizationsAttributesSchema = z.object({
       security: z
         .object({
           /** Every user who signs in with an email code needs an authenticator app; default `false`. */
-          mfaRequired: z.boolean().optional(),
+          isMfaRequired: z.boolean().optional(),
         })
         .optional(),
     })

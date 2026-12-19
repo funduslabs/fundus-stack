@@ -31,9 +31,9 @@ export interface IFakePlatform {
   /** Sets where the proxy forwards `/api/<slug>/…` to. */
   readonly setProductUrl: (url: string) => void;
   /** Creates an organisation (tenant), with the product enabled or, by default, not enabled. */
-  readonly addOrganization: (enabled?: boolean) => Promise<IFakeOrganization>;
+  readonly addOrganization: (isEnabled?: boolean) => Promise<IFakeOrganization>;
   /** Enables or disables the product for an organisation. */
-  readonly setProductEnabled: (tenantId: string, enabled: boolean) => Promise<void>;
+  readonly setProductEnabled: (tenantId: string, isEnabled: boolean) => Promise<void>;
   /**
    * Starts the final deletion of an organisation, or of the product's data in
    * it, as the platform does: disables the product there, waits for its

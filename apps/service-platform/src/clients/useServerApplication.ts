@@ -21,7 +21,7 @@ export const useServerApplication: IMemoized<IServerApplication> = memoize(() =>
     readinessChecks: useReadinessChecks(),
     idempotencyStore: useIdempotencyStore(),
     server: {
-      shouldValidateResponses: http.validateResponses,
+      shouldValidateResponses: http.shouldValidateResponses,
       trustedProxies: http.trustedProxies,
       oauthErrors: { codes: oAuthErrorSchema.shape.error.options },
     },

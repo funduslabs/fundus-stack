@@ -33,5 +33,5 @@ export function signingKeySetOf(input: ISigningKeySetOfArgs): ISigningKeySet {
   });
   const rotationDue =
     newest === signingIndex && input.now >= signsFrom(signingIndex) + input.rotationMs - overlap;
-  return { signing, published, rotationDue, retired };
+  return { signing, published, isRotationDue: rotationDue, retired };
 }

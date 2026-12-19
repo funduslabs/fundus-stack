@@ -48,7 +48,7 @@ export async function takeAssignments(
   }
   return ok({
     assignments: removed,
-    ownerRemoved: removed.some(
+    isOwnerRemoved: removed.some(
       (assignment) => assignment.kind === "role" && assignment.targetId === ownerRoleId,
     ),
   });

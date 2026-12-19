@@ -26,7 +26,7 @@ async function createTenant(world: PlatformWorld, input: ScenarioTenantInput): P
     slug: `${input.alias.toLowerCase()}-${world.scenarioId}`,
     ...(input.host === undefined ? {} : { host: input.host }),
     ownerEmail: input.ownerEmail,
-    mfaRequired: input.mfaRequired,
+    isMfaRequired: input.isMfaRequired,
   });
   world.tenants.set(input.alias, tenant);
   world.values.set(`${input.alias}.id`, tenant.id);
@@ -44,7 +44,7 @@ async function createOrganizationWithOwner(
   const tenant = await createTenant(world, {
     alias: input.alias,
     ownerEmail: email,
-    mfaRequired: input.mfaRequired,
+    isMfaRequired: input.isMfaRequired,
   });
   world.tenants.set(input.alias, { ...tenant, ownerAlias: input.owner });
   const client = createTestClient();
@@ -73,7 +73,7 @@ Given("a tenant {string}", async function (this: PlatformWorld, alias: string) {
   await createTenant(this, {
     alias,
     ownerEmail: mailAddressOf(`${alias}-owner`, this.scenarioId),
-    mfaRequired: false,
+    isMfaRequired: false,
   });
 });
 
@@ -84,7 +84,7 @@ Given(
       alias,
       host: interpolate(host, this.values),
       ownerEmail: mailAddressOf(`${alias}-owner`, this.scenarioId),
-      mfaRequired: false,
+      isMfaRequired: false,
     });
   },
 );
@@ -96,7 +96,7 @@ Given(
     await createTenant(this, {
       alias,
       ownerEmail: mailAddressOf(owner, this.scenarioId),
-      mfaRequired: false,
+      isMfaRequired: false,
     });
   },
 );
@@ -105,21 +105,25 @@ Given(
   "a tenant {string} that requires MFA with the invited owner {string}",
   async function (this: PlatformWorld, alias: string, owner: string) {
     this.values.set(`${owner}.email`, mailAddressOf(owner, this.scenarioId));
-    await createTenant(this, { alias, ownerEmail: mailAddressOf(owner, this.scenarioId), mfaRequired: true });
+    await createTenant(this, {
+      alias,
+      ownerEmail: mailAddressOf(owner, this.scenarioId),
+      isMfaRequired: true,
+    });
   },
 );
 
 Given(
   "an organization {string} with the owner {string}",
   async function (this: PlatformWorld, alias: string, owner: string) {
-    await createOrganizationWithOwner(this, { alias, owner, mfaRequired: false });
+    await createOrganizationWithOwner(this, { alias, owner, isMfaRequired: false });
   },
 );
 
 Given(
   "an organization {string} that requires MFA with the owner {string}",
   async function (this: PlatformWorld, alias: string, owner: string) {
-    await createOrganizationWithOwner(this, { alias, owner, mfaRequired: true });
+    await createOrganizationWithOwner(this, { alias, owner, isMfaRequired: true });
   },
 );
 

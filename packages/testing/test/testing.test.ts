@@ -140,9 +140,9 @@ describe("the API coverage gate", () => {
       },
     });
     expect(record({ method: "GET", path: "/health/live", status: 200 })).toBeUndefined();
-    expect(checkApiCoverage({ coverageDirectory }).passed).toBe(false);
+    expect(checkApiCoverage({ coverageDirectory }).hasPassed).toBe(false);
     record({ method: "GET", path: "/api/demo/v1/things", status: 401 });
-    expect(checkApiCoverage({ coverageDirectory }).passed).toBe(true);
+    expect(checkApiCoverage({ coverageDirectory }).hasPassed).toBe(true);
     const report = JSON.parse(readFileSync(join(coverageDirectory, "api-coverage.json"), "utf8")) as {
       readonly documentedStatuses: number;
       readonly hitStatuses: number;
@@ -153,7 +153,7 @@ describe("the API coverage gate", () => {
     resetCoverage(coverageDirectory);
     expect(existsSync(join(coverageDirectory, "api"))).toBe(false);
     expect(existsSync(join(coverageDirectory, "openapi.json"))).toBe(false);
-    expect(checkApiCoverage({ coverageDirectory }).passed).toBe(false);
+    expect(checkApiCoverage({ coverageDirectory }).hasPassed).toBe(false);
   });
 
   it("refuses a document with a response $ref it cannot resolve", async () => {

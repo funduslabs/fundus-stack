@@ -38,7 +38,7 @@ Feature: OAuth stays inside its organization
     Examples:
       | method | path                                                                          | body                                                                                                   |
       | PATCH  | /api/platform/v1/organization/applications/{garyApp.clientId}                 | { "data": { "type": "applications", "id": "{garyApp.clientId}", "attributes": { "status": "blocked" } } } |
-      | POST   | /api/platform/v1/auth/authorizations/{garyAuthorization}/decide             | { "data": { "type": "authorization-decisions", "attributes": { "approved": true } } }                    |
+      | POST   | /api/platform/v1/auth/authorizations/{garyAuthorization}/decide             | { "data": { "type": "authorization-decisions", "attributes": { "isApproved": true } } }                    |
 
   Scenario: Revoking another organization's authorisation is not found
     When "alice" sends DELETE "/api/platform/v1/organization/users/{gary.id}/authorized-applications/{garyApp.clientId}" to tenant "acme"

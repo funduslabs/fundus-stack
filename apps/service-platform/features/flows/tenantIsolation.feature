@@ -100,7 +100,7 @@ Feature: Organizations stay apart
       | /api/platform/v1/webhook-subscriptions/{garyHook} | { "data": { "type": "webhook-subscriptions", "id": "{garyHook}", "attributes": { "status": "disabled" } } } |
       | /api/platform/v1/organization/customer-services/{garyService} | { "data": { "type": "customer-services", "id": "{garyService}", "attributes": { "status": "disabled" } } } |
       | /api/platform/v1/organization/customer-modules/{garyModule} | { "data": { "type": "customer-modules", "id": "{garyModule}", "attributes": { "status": "disabled" } } } |
-      | /api/platform/v1/auth/local-modules/{garyLocalModule} | { "data": { "type": "local-modules", "id": "{garyLocalModule}", "attributes": { "enabled": false } } } |
+      | /api/platform/v1/auth/local-modules/{garyLocalModule} | { "data": { "type": "local-modules", "id": "{garyLocalModule}", "attributes": { "isEnabled": false } } } |
 
   @operation:deleteRole:404 @operation:deleteServiceAccount:404 @operation:deleteTeam:404 @operation:deleteUser:404 @operation:deleteUserSessions:404 @operation:resendInvitation:404
   Scenario Outline: Deleting or acting on a resource of another organization is not found
@@ -217,7 +217,7 @@ Feature: Organizations stay apart
       ] } } }
       """
     When "alice" sends POST "/api/platform/v1/authz/subject-evaluations" to tenant "acme"
-    Then the response value "/data/attributes/results" is "[{\"allowed\":false},{\"allowed\":false},{\"allowed\":false}]"
+    Then the response value "/data/attributes/results" is "[{\"isAllowed\":false},{\"isAllowed\":false},{\"isAllowed\":false}]"
     Given the request header "Content-Type" is "application/vnd.api+json"
     And the request header "Fundus-Consistency" is "full"
     And the request body is:
@@ -225,7 +225,7 @@ Feature: Organizations stay apart
       { "data": { "type": "evaluations", "attributes": { "checks": [ { "resource": "tenant:{globex.id}", "permission": "member" } ] } } }
       """
     When "alice" sends POST "/api/platform/v1/authz/evaluations" to tenant "acme"
-    Then the response value "/data/attributes/results" is "[{\"allowed\":false}]"
+    Then the response value "/data/attributes/results" is "[{\"isAllowed\":false}]"
     Given the request header "Fundus-Consistency" is "full"
     When "alice" sends GET "/api/platform/v1/authz/subject-resources?filter[type]=team&filter[permission]=view&filter[subject]=user:{gary.id}" to tenant "acme"
     Then the response value "/data" is "[]"
@@ -275,7 +275,7 @@ Feature: Organizations stay apart
     Then the response lists 0 resources
     When "alice" sends GET "/api/platform/v1/auth/local-modules" to tenant "acme"
     Then the response lists 0 resources
-    When "alice" sends GET "/api/platform/v1/organization/products?filter[enabled]=true" to tenant "acme"
+    When "alice" sends GET "/api/platform/v1/organization/products?filter[isEnabled]=true" to tenant "acme"
     Then the response lists 0 resources
 
   @event:platform.organization.updated

@@ -20,7 +20,7 @@ Feature: Enter a local module
     And the response value "/data/type" is "local-modules"
     And the response value "/data/attributes/slug" is "x-invoices"
     And the response value "/data/attributes/url" is "http://localhost:5173"
-    And the response value "/data/attributes/enabled" is "true"
+    And the response value "/data/attributes/isEnabled" is "true"
     And the response has the header "ETag"
     And the response matches the documented schema
 
@@ -28,11 +28,11 @@ Feature: Enter a local module
   Scenario: A local module may replace a product and may be switched off from the start
     Given the request body is:
       """
-      { "data": { "type": "local-modules", "attributes": { "slug": "notes", "url": "https://127.0.0.1:4173", "enabled": false } } }
+      { "data": { "type": "local-modules", "attributes": { "slug": "notes", "url": "https://127.0.0.1:4173", "isEnabled": false } } }
       """
     When "bob" sends POST "/api/platform/v1/auth/local-modules" to tenant "acme"
     Then the response status is 201
-    And the response value "/data/attributes/enabled" is "false"
+    And the response value "/data/attributes/isEnabled" is "false"
 
   @operation:createLocalModule:201
   Scenario: Two users may enter the same slug

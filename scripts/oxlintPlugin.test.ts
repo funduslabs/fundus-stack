@@ -407,6 +407,7 @@ void describe("fundus/names", () => {
       "  canWrite: z.boolean(),",
       "  write: z.boolean().default(false),",
       '  "filter[enabled]": z.coerce.boolean(),',
+      '  "filter[isEnabled]": z.stringbool(),',
       "});",
       "",
     ].join("\n");

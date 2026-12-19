@@ -34,7 +34,7 @@ export const notificationsNotification = platformSchema
       /** The path in the console of what it is about, `/<slug>/…`; `null` when the template names none. */
       link: text("link"),
       /** Whether the receiver marked it as read. */
-      read: boolean("read").notNull().default(false),
+      isRead: boolean("read").notNull().default(false),
       /** When it was created. */
       createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     },

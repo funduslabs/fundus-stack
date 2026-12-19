@@ -17,9 +17,9 @@ export async function recordInternalAttemptResult(
 ): Promise<void> {
   const { delivery, claimToken, outcome } = input;
   const attempts = delivery.attempts + 1;
-  const succeeded = outcome.error === null;
-  const retry = !succeeded && attempts < usePlatformConfig().webhooks.maxAttempts;
-  const status = succeeded ? "succeeded" : retry ? "failed" : "dead";
+  const hasSucceeded = outcome.error === null;
+  const retry = !hasSucceeded && attempts < usePlatformConfig().webhooks.maxAttempts;
+  const status = hasSucceeded ? "succeeded" : retry ? "failed" : "dead";
   const recorded = await withTenantTransaction(context, {
     tenantId: delivery.tenantId,
     work: (transaction) =>

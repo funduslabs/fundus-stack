@@ -10,7 +10,7 @@ import { useDirectoryText } from "../hooks/useDirectoryText.ts";
 /**
  * The direct members of a team (users and service accounts), with the
  * actions to add and remove them. Members of subteams are not listed;
- * assignments with `includeSubteams` reach them.
+ * assignments with `shouldIncludeSubteams` reach them.
  *
  * @param props The team and whether the viewer may change its members.
  * @returns The section.

@@ -14,7 +14,7 @@ import { mfaSecretBindingOf } from "./mfaSecretBindingOf.ts";
 
 /**
  * Activates a pending authenticator app when the code is its current one:
- * marks a user `mfaEnabled`, generates the app's recovery codes and emits
+ * marks a user `isMfaEnabled`, generates the app's recovery codes and emits
  * `platform.mfa_factor.activated` and `platform.recovery_codes.generated`. Returns the active
  * app with the recovery codes (shown once), or `undefined` for a wrong code.
  *
@@ -46,7 +46,7 @@ export async function activateMfaFactor(
   });
   if (!activated.isOk) return activated;
   if (realm.kind === "user")
-    await setUserMfaEnabled(transaction, { userId: factor.subjectId, mfaEnabled: true });
+    await setUserMfaEnabled(transaction, { userId: factor.subjectId, isMfaEnabled: true });
   await emitEvent(transaction, {
     type: eventTypeOf(realm, "mfa_factor.activated"),
     actor: { type: "user", id: factor.subjectId },

@@ -31,13 +31,13 @@ export async function startMailpit(
     input.network,
     name,
   )
-    .withEnvironment(input.refusesRecipients === true ? { MP_ENABLE_CHAOS: "true" } : {})
+    .withEnvironment(input.shouldRefuseRecipients === true ? { MP_ENABLE_CHAOS: "true" } : {})
     .withExposedPorts(SMTP_PORT, HTTP_PORT)
     .withWaitStrategy(Wait.forHttp("/readyz", HTTP_PORT))
     .start();
   const host = container.getHost();
   const apiUrl = `http://${host}:${container.getMappedPort(HTTP_PORT)}`;
-  if (input.refusesRecipients === true) {
+  if (input.shouldRefuseRecipients === true) {
     const answer = await fetch(`${apiUrl}/api/v1/chaos`, {
       method: "PUT",
       headers: { "content-type": "application/json" },

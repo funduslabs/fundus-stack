@@ -11,7 +11,7 @@ import { resolveAssignmentTargets } from "./resolveAssignmentTargets.ts";
  * Checks the roles of a new invitation like a role assignment: the caller
  * needs `platform.manage_access` and every permission the roles confer
  * (`403` `permission_not_held`), each role must exist (`422`) and
- * `meta.includeSubteams` is refused (`422`).
+ * `meta.shouldIncludeSubteams` is refused (`422`).
  *
  * @param context - The request.
  * @param input - The role linkage entries and the transaction.

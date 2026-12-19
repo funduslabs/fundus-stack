@@ -1,6 +1,6 @@
 Feature: Give roles to a team
   Admins with `platform.manage_access` give roles to teams; the team's
-  members hold them, and with `meta.includeSubteams` so do the members of
+  members hold them, and with `meta.shouldIncludeSubteams` so do the members of
   every subteam, at any depth. Giving a role again updates its `meta`.
 
   Background:
@@ -25,7 +25,7 @@ Feature: Give roles to a team
     When "alice" sends POST "/api/platform/v1/organization/teams/{platform.id}/relationships/roles" to tenant "acme"
     Then the response status is 204
     And the webhook receiver receives a delivery of "platform.role.assigned" whose "/data/subjectId" is "{platform.id}"
-    And the delivery value "/data/includeSubteams" is "false"
+    And the delivery value "/data/shouldIncludeSubteams" is "false"
     And SpiceDB has the relationship "role:{adminRole}#assignee@team:{platform.id}#member"
     When "bob" sends GET "/api/platform/v1/organization/roles" to tenant "acme"
     Then the response lists 3 resources
@@ -36,7 +36,7 @@ Feature: Give roles to a team
   Scenario: With its subteams a role reaches their members too
     Given the request body is:
       """
-      { "data": [ { "type": "roles", "id": "{adminRole}", "meta": { "includeSubteams": true } } ] }
+      { "data": [ { "type": "roles", "id": "{adminRole}", "meta": { "shouldIncludeSubteams": true } } ] }
       """
     When "alice" sends POST "/api/platform/v1/organization/teams/{platform.id}/relationships/roles" to tenant "acme"
     Then the response status is 204
@@ -49,12 +49,12 @@ Feature: Give roles to a team
     Given "alice" gave the role "admin" to the team "platform" in "acme"
     And the request body is:
       """
-      { "data": [ { "type": "roles", "id": "{adminRole}", "meta": { "includeSubteams": true } } ] }
+      { "data": [ { "type": "roles", "id": "{adminRole}", "meta": { "shouldIncludeSubteams": true } } ] }
       """
     When "alice" sends POST "/api/platform/v1/organization/teams/{platform.id}/relationships/roles" to tenant "acme"
     Then the response status is 204
     When "alice" sends GET "/api/platform/v1/organization/teams/{platform.id}/relationships/roles" to tenant "acme"
-    Then the response value "/data/0/meta/includeSubteams" is "true"
+    Then the response value "/data/0/meta/shouldIncludeSubteams" is "true"
     When "dave" sends GET "/api/platform/v1/organization/roles" to tenant "acme"
     Then the response lists 3 resources
 

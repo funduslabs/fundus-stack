@@ -32,7 +32,7 @@ export async function assertReceiver(
     return err(oauthError("invalid_target", "audience is not a service the caller may reach."));
   }
   const enabled = await isProductEnabled(context, { tenantId, product: service.slug });
-  if (!enabled && !(audience === "platform" && input.mayBeDisabled)) {
+  if (!enabled && !(audience === "platform" && input.canBeDisabled)) {
     return err(oauthError("invalid_target", "this product is not enabled for the tenant"));
   }
   if (receiver !== undefined && !(await isProductEnabled(context, { tenantId, product: receiver.slug }))) {

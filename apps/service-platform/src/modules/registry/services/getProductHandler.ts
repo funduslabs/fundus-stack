@@ -26,7 +26,7 @@ export async function getProductHandler(
   return ok(
     createResourceResult({
       status: 200,
-      resource: toProductResource(view.value.product, view.value.enabled, administrator.value),
+      resource: toProductResource(view.value.product, view.value.isEnabled, administrator.value),
       fieldsets: parseFieldsets(input.query),
     }),
   );

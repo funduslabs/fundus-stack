@@ -7,7 +7,7 @@ import { upsertAssignment } from "../repositories/upsertAssignment.ts";
 import { assignmentEventData } from "./assignmentEventData.ts";
 
 /**
- * Stores a checked assignment, or changes its `includeSubteams`, writes
+ * Stores a checked assignment, or changes its `shouldIncludeSubteams`, writes
  * its SpiceDB relationship (replacing the previous one) through the outbox
  * and emits `platform.role.assigned` or `platform.permission.assigned`. Nothing happens when
  * the subject already holds it with the same options.
@@ -17,7 +17,7 @@ export async function storeAssignment(_context: IRequestContext, input: IStoreAs
     kind: input.kind,
     targetId: input.target.id,
     subject: input.subject,
-    includeSubteams: input.target.includeSubteams,
+    shouldIncludeSubteams: input.target.shouldIncludeSubteams,
   });
   if (change === undefined) return;
   const relationshipOf = (assignment: typeof change.assignment) =>

@@ -21,7 +21,7 @@ export async function startProductPurge(
   input: IStartProductPurgeArgs,
 ): Promise<IResult<void, IRequestError>> {
   const { product, actor, deletion } = input;
-  if (input.enabled) return err(productDataConflict("Disable the product first."));
+  if (input.isEnabled) return err(productDataConflict("Disable the product first."));
   if (deletion === undefined) {
     return err(
       productDataConflict(

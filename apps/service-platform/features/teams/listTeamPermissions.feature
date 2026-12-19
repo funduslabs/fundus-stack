@@ -1,6 +1,6 @@
 Feature: List the permissions given to a team
   Admins with `platform.view_access` see the permissions given to a team
-  directly, each with `meta.includeSubteams`.
+  directly, each with `meta.shouldIncludeSubteams`.
 
   Background:
     Given an organization "acme" with the owner "alice"
@@ -14,7 +14,7 @@ Feature: List the permissions given to a team
     Then the response status is 200
     And the response lists 1 resource
     And the response value "/data/0/id" is "platform.manage_teams"
-    And the response value "/data/0/meta/includeSubteams" is "false"
+    And the response value "/data/0/meta/shouldIncludeSubteams" is "false"
     And the response matches the documented schema
 
   @operation:listTeamPermissions:200

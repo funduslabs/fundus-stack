@@ -6,5 +6,5 @@ export interface IConferredPermissions {
   /** Permission ids. */
   readonly permissionIds: readonly string[];
   /** Whether the built-in `owner` role is involved, which only owners give or take. */
-  readonly owner: boolean;
+  readonly isOwner: boolean;
 }

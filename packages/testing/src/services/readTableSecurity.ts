@@ -10,7 +10,7 @@ export function readTableSecurity(url: string, schema: string): Promise<ITableSe
     url,
     (sql) =>
       sql<ITableSecurity[]>`
-        select c.relname as name, c.relrowsecurity as enabled, c.relforcerowsecurity as forced,
+        select c.relname as name, c.relrowsecurity as "isEnabled", c.relforcerowsecurity as "isForced",
           exists (
             select 1 from pg_attribute a
             where a.attrelid = c.oid and a.attname = 'tenant_id' and not a.attisdropped

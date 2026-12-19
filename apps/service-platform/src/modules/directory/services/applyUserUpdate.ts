@@ -43,14 +43,14 @@ export async function applyUserUpdate(
   const changes = userChangesOf(user, input.document.data.attributes);
   const checked = await checkUserChanges({ transaction, user, changes });
   if (!checked.isOk) return checked;
-  if (Object.keys(changes).length === 0) return ok({ user, statusChanged: false });
+  if (Object.keys(changes).length === 0) return ok({ user, hasStatusChanged: false });
   const updated = await updateUserRow(transaction, { userId: user.id, changes });
   if (!updated.isOk) return updated;
   await emitUserChangeEvents(context, { transaction, user: updated.value, changes });
-  const statusChanged = changes.status !== undefined;
-  if (statusChanged) {
+  const hasStatusChanged = changes.status !== undefined;
+  if (hasStatusChanged) {
     await enqueueRelationshipWrite(transaction, { updates: [toMembershipUpdate(updated.value)] });
     await reserveQueuedRelationships(transaction);
   }
-  return ok({ user: updated.value, statusChanged });
+  return ok({ user: updated.value, hasStatusChanged });
 }

@@ -7,13 +7,13 @@ import { sendJsonApi } from "../services/sendJsonApi.ts";
 interface IOrganizationDocument {
   /** The organization. */
   readonly data: {
-    readonly attributes: { readonly settings?: { readonly security?: { readonly mfaRequired?: boolean } } };
+    readonly attributes: { readonly settings?: { readonly security?: { readonly isMfaRequired?: boolean } } };
   };
 }
 
 /**
  * Whether the organization requires an authenticator app for sign-ins with
- * an email code (`settings.security.mfaRequired` of `GET /organization`).
+ * an email code (`settings.security.isMfaRequired` of `GET /organization`).
  *
  * @returns The query of the setting.
  */
@@ -27,7 +27,7 @@ export function useIsMfaRequiredByOrganization(): UseQueryResult<boolean> {
         method: "GET",
         path: "/organization",
       });
-      return document?.data.attributes.settings?.security?.mfaRequired === true;
+      return document?.data.attributes.settings?.security?.isMfaRequired === true;
     },
   });
 }

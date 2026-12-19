@@ -14,7 +14,7 @@ const JWT_PATTERN = /^[\w-]+\.[\w-]+\.[\w-]+$/u;
  */
 export async function tenantOfJwt(input: {
   readonly token: string;
-  readonly beingDeleted: boolean;
+  readonly isBeingDeleted: boolean;
 }): Promise<ITenant | "none" | undefined> {
   if (!JWT_PATTERN.test(input.token)) return undefined;
   const claims = attemptSync(() => decodeJwt(input.token));
@@ -23,6 +23,6 @@ export async function tenantOfJwt(input: {
   if (tenantId === undefined) return "none";
   if (typeof tenantId !== "string" || !isUuid(tenantId)) return undefined;
   const tenant = await findTenantById({ tenantId });
-  const served = tenant?.status === "active" || (input.beingDeleted && tenant?.status === "being_deleted");
+  const served = tenant?.status === "active" || (input.isBeingDeleted && tenant?.status === "being_deleted");
   return served ? tenant : undefined;
 }

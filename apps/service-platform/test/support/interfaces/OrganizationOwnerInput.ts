@@ -7,5 +7,5 @@ export interface OrganizationOwnerInput {
   /** The alias of its owner. */
   readonly owner: string;
   /** Whether the organization requires MFA. */
-  readonly mfaRequired: boolean;
+  readonly isMfaRequired: boolean;
 }

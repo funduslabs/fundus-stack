@@ -16,16 +16,16 @@ Feature: Get a product
     Then the response status is 200
     And the response value "/data/id" is "notes"
     And the response value "/data/attributes/description" is "Shared notebooks."
-    And the response value "/data/attributes/enabled" is "true"
+    And the response value "/data/attributes/isEnabled" is "true"
     And the response has no value "/data/attributes/manifestUrl"
     And the response has the header "ETag"
     And the response matches the documented schema
 
   @operation:getProduct:200
   Scenario: The owner reads a product that is not enabled
-    When "alice" sends GET "/api/platform/v1/organization/products/wiki?fields[products]=name,enabled" to tenant "acme"
+    When "alice" sends GET "/api/platform/v1/organization/products/wiki?fields[products]=name,isEnabled" to tenant "acme"
     Then the response status is 200
-    And the response value "/data/attributes/enabled" is "false"
+    And the response value "/data/attributes/isEnabled" is "false"
     And the response has no value "/data/attributes/status"
 
   @operation:getProduct:404

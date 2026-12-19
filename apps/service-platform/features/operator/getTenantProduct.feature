@@ -16,7 +16,7 @@ Feature: Read a product of a tenant
     And the response has the header "ETag"
     And the response body contains:
       """
-      { "data": { "type": "products", "id": "notes", "attributes": { "enabled": true, "activeUsers": 1 } } }
+      { "data": { "type": "products", "id": "notes", "attributes": { "isEnabled": true, "activeUsers": 1 } } }
       """
 
   @operation:getTenantProduct:200
@@ -33,16 +33,16 @@ Feature: Read a product of a tenant
   Scenario: A product that is not enabled has no number of users
     When "olga" sends GET "/api/platform/v1/tenants/{acme.id}/products/wiki"
     Then the response status is 200
-    And the response value "/data/attributes/enabled" is "false"
+    And the response value "/data/attributes/isEnabled" is "false"
     And the response value "/data/attributes/activeUsers" is "null"
 
   @operation:getTenantProduct:200
   Scenario: Sparse fieldsets keep only the requested attributes
-    When "olga" sends GET "/api/platform/v1/tenants/{acme.id}/products/notes?fields[products]=enabled"
+    When "olga" sends GET "/api/platform/v1/tenants/{acme.id}/products/notes?fields[products]=isEnabled"
     Then the response status is 200
     And the response body contains:
       """
-      { "data": { "id": "notes", "attributes": { "enabled": true } } }
+      { "data": { "id": "notes", "attributes": { "isEnabled": true } } }
       """
 
   @operation:getTenantProduct:404

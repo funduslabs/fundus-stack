@@ -21,9 +21,9 @@ export function operationMiddleware(input: IOperationMiddlewareArgs): Middleware
       operationId: input.operationId,
       ...(input.errorFormat === undefined ? {} : { errorFormat: input.errorFormat }),
     }),
-    resolveTenant({ security: input.security, beingDeleted: input.servesTenantBeingDeleted === true }),
+    resolveTenant({ security: input.security, isBeingDeleted: input.shouldServeTenantBeingDeleted === true }),
     requireAuthentication(input.security),
-    rateLimit({ exemptsGateway: input.exemptsGatewayExchange === true }),
+    rateLimit({ shouldExemptGateway: input.shouldExemptGatewayExchange === true }),
     ...(input.permission === "operator" ? [requireOperatorPermission()] : []),
   ];
 }

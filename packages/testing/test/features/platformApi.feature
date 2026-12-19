@@ -27,7 +27,7 @@ Feature: The fake platform's API keeps a product inside its namespace and tenant
       { "data": { "type": "evaluations", "attributes": {"checks": [{"resource": "notes/notebook:nbk_fwd", "permission": "view"}]} } }
       """
     Then the response status is 200
-    And the response value "/data/attributes/results/0/allowed" is "false"
+    And the response value "/data/attributes/results/0/isAllowed" is "false"
     When the product calls POST "/api/platform/v1/authz/evaluations" on the platform with the JWT of "alice" and:
       """
       { "data": { "type": "evaluations", "attributes": {"checks": [{"resource": "notes/notebook:nbk_fwd", "permission": "view", "subject": "user:{bob}"}]} } }
@@ -47,7 +47,7 @@ Feature: The fake platform's API keeps a product inside its namespace and tenant
       { "data": { "type": "subject-evaluations", "attributes": {"checks": [{"resource": "notes/notebook:nbk_fwd", "permission": "view", "subject": "user:{bob}"}]} } }
       """
     Then the response status is 200
-    And the response value "/data/attributes/results/0/allowed" is "true"
+    And the response value "/data/attributes/results/0/isAllowed" is "true"
 
   Scenario: The JWT the product received is no credential for the platform
     When the product sends on the JWT it received for "alice" with GET "/api/platform/v1/authz/relationships"
@@ -72,8 +72,8 @@ Feature: The fake platform's API keeps a product inside its namespace and tenant
       ]} } }
       """
     Then the response status is 200
-    And the response value "/data/attributes/results/0/allowed" is "false"
-    And the response value "/data/attributes/results/1/allowed" is "false"
+    And the response value "/data/attributes/results/0/isAllowed" is "false"
+    And the response value "/data/attributes/results/1/isAllowed" is "false"
     When the product calls GET "/api/platform/v1/authz/subject-resources?filter[type]=notes/notebook&filter[permission]=reader&filter[subject]=user:{alice}" on the platform for "acme"
     Then the response status is 200
     And the response has no value "/data/0"
@@ -88,7 +88,7 @@ Feature: The fake platform's API keeps a product inside its namespace and tenant
       { "data": { "type": "evaluations", "attributes": {"checks": [{"resource": "notes/notebook:nbk_off", "permission": "view"}]} } }
       """
     Then the response status is 200
-    And the response value "/data/attributes/results/0/allowed" is "false"
+    And the response value "/data/attributes/results/0/isAllowed" is "false"
     When the product calls GET "/api/platform/v1/authz/resources?filter[type]=notes/notebook&filter[permission]=view" on the platform with the JWT of "alice"
     Then the response status is 200
     And the response has no value "/data/0"

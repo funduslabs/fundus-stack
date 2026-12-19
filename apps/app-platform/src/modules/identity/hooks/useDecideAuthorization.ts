@@ -23,7 +23,7 @@ export function useDecideAuthorization(
       const document = await sendJsonApi<IAuthorizationDocument>(fetch, {
         method: "POST",
         path: `/auth/authorizations/${encodeURIComponent(authorization.id)}/decide`,
-        body: { data: { type: "authorization-decisions", attributes: { approved: isApproved } } },
+        body: { data: { type: "authorization-decisions", attributes: { isApproved } } },
       });
       const redirectUri = document?.meta?.redirectUri;
       if (redirectUri === undefined || !isFollowable(redirectUri, authorization.redirectUri)) {

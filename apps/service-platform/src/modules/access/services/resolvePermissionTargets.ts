@@ -40,7 +40,7 @@ export async function resolvePermissionTargets(
     const enabled = await assertProductsEnabled(context, permissionIds);
     if (!enabled.isOk) return enabled;
   }
-  return ok({ targets, conferred: { permissionIds, owner: false } });
+  return ok({ targets, conferred: { permissionIds, isOwner: false } });
 }
 
 /** Why an entry naming a permission (`undefined` when unknown) cannot be given, or `undefined`. */

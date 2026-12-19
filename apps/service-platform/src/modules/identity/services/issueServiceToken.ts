@@ -41,13 +41,13 @@ export async function issueServiceToken(
   const tenantId = namedTenantOf(context, body.resource);
   if (!tenantId.isOk) return tenantId;
   const audience = body.audience ?? "platform";
-  const tenant = await activeTenantOf(tenantId.value, { beingDeleted: audience === "platform" });
+  const tenant = await activeTenantOf(tenantId.value, { isBeingDeleted: audience === "platform" });
   if (!tenant.isOk) return tenant;
   const receiver = await assertReceiver(context, {
     service: service.value,
     tenantId: tenantId.value,
     audience,
-    mayBeDisabled: true,
+    canBeDisabled: true,
   });
   if (!receiver.isOk) return receiver;
   const jwt = await signServiceJwt({

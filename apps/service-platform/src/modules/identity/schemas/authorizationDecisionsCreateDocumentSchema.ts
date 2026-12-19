@@ -7,7 +7,7 @@ export const authorizationDecisionsCreateDocumentSchema = z.object({
   data: z.object({
     type: z.literal("authorization-decisions"),
     attributes: z.object({
-      approved: z.boolean(),
+      isApproved: z.boolean(),
     }),
   }),
 });

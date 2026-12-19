@@ -10,7 +10,7 @@ export function toPrincipal(realm: ISignInRealm, session: ISession): IPrincipal 
     type: "session" as const,
     sessionId: session.id,
     authenticatedAt: session.authenticatedAt,
-    mfa: session.mfa,
+    hasMfa: session.hasMfa,
   };
   return realm.kind === "user"
     ? { type: "user", id: session.subjectId, tenantId: realm.tenant.id, email: session.email, credential }

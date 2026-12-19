@@ -27,13 +27,13 @@ export const directoryUser = platformSchema
         .notNull()
         .default("active"),
       /** May sign in with an email code where SSO is enforced; always needs MFA. */
-      breakGlass: boolean("break_glass").notNull().default(false),
+      isBreakGlass: boolean("break_glass").notNull().default(false),
       /** Id in an identity provider (SCIM). */
       externalId: text("external_id"),
       /** Connector that maintains the user, or null. */
       managedBy: text("managed_by"),
       /** Has at least one active authenticator app; kept by the identity module, which owns them. */
-      mfaEnabled: boolean("mfa_enabled").notNull().default(false),
+      isMfaEnabled: boolean("mfa_enabled").notNull().default(false),
       /** When the user last signed in. */
       lastSignInAt: timestamp("last_sign_in_at", { withTimezone: true }),
       /** When the user was deleted (pseudonymised, GDPR erasure); null for every other user. */

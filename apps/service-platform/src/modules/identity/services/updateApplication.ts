@@ -70,10 +70,11 @@ async function changeStatus(
   const application = await setApplicationStatus(transaction, input);
   if (!application.isOk) return application;
   const actor = principalActorOf(context);
-  const blocked = input.status === "blocked";
-  if (blocked) await endAuthorizations({ transaction, applicationId, reason: "application_blocked", actor });
+  const isBlocked = input.status === "blocked";
+  if (isBlocked)
+    await endAuthorizations({ transaction, applicationId, reason: "application_blocked", actor });
   await emitEvent(transaction, {
-    type: blocked ? "platform.application.blocked" : "platform.application.unblocked",
+    type: isBlocked ? "platform.application.blocked" : "platform.application.unblocked",
     actor,
     data: { applicationId },
   });

@@ -11,7 +11,7 @@ export const listNotificationsQuerySchema = z.object({
   /** Cursor from `links.prev`. */
   "page[before]": z.string().optional(),
   /** Only read (`true`) or only unread (`false`) ones. */
-  "filter[read]": z.enum(["true", "false"]).optional(),
+  "filter[isRead]": z.enum(["true", "false"]).optional(),
   /** Comma-separated, `-` for descending. Fields: `createdAt`. */
   sort: z.string().optional(),
   "fields[notifications]": z.string().optional(),

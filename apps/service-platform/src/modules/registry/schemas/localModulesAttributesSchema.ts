@@ -8,7 +8,7 @@ import { localModuleSlugSchema } from "./localModuleSlugSchema.ts";
 export const localModulesAttributesSchema = z.object({
   slug: localModuleSlugSchema.optional(),
   url: z.url().max(2048).optional(),
-  enabled: z.boolean().optional(),
+  isEnabled: z.boolean().optional(),
   /**
    * Read-only: set by the server, ignored in requests.
    */

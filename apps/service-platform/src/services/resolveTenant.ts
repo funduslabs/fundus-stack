@@ -15,20 +15,20 @@ import { tenantOfAddress } from "./tenantOfAddress.ts";
  */
 export function resolveTenant(options: {
   readonly security: readonly (readonly ISecurityScheme[])[];
-  readonly beingDeleted: boolean;
+  readonly isBeingDeleted: boolean;
 }): Middleware {
-  const { security, beingDeleted } = options;
+  const { security, isBeingDeleted: beingDeleted } = options;
   const isJwtOnly =
     security.length > 0 &&
     security.every((alternative) => alternative.length === 1 && alternative[0] === "productJwt");
   return async (event, next) => {
     if (isJwtOnly) {
-      writePlatformRequestState(event, { tenantFromJwt: { beingDeleted } });
+      writePlatformRequestState(event, { tenantFromJwt: { isBeingDeleted: beingDeleted } });
       return next();
     }
     const context = readRequestContext(event);
     if (!context.isOk) return toHttpError(context.error);
-    const tenant = await tenantOfAddress(context.value, { beingDeleted });
+    const tenant = await tenantOfAddress(context.value, { isBeingDeleted: beingDeleted });
     if (!tenant.isOk) return toHttpError(tenant.error);
     if (tenant.value !== undefined) writePlatformRequestState(event, { tenant: tenant.value });
     return next();

@@ -13,7 +13,7 @@ export interface IInsertUserArgs {
   /** `active` (default) or `deactivated`. */
   readonly status?: "active" | "deactivated" | undefined;
   /** May sign in with an email code where SSO is enforced. */
-  readonly breakGlass?: boolean | undefined;
+  readonly isBreakGlass?: boolean | undefined;
   /** Id in an identity provider. */
   readonly externalId?: string | null | undefined;
 }

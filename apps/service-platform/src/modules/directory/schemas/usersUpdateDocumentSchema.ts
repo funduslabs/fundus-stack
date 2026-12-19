@@ -18,7 +18,7 @@ export const usersUpdateDocumentSchema = z.object({
       /**
        * May sign in with an email code even where SSO is enforced; always needs MFA.
        */
-      breakGlass: z.boolean().optional(),
+      isBreakGlass: z.boolean().optional(),
       /**
        * Locked while `managedBy` is set (409 `managed_externally`).
        */

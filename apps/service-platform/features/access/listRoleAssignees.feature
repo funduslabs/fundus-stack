@@ -1,6 +1,6 @@
 Feature: List who holds a role
   Admins with `platform.view_access` see who was given a role directly:
-  users, and teams with `meta.includeSubteams`. The built-in `member` lists
+  users, and teams with `meta.shouldIncludeSubteams`. The built-in `member` lists
   nobody, since every active user holds it.
 
   Background:
@@ -17,9 +17,9 @@ Feature: List who holds a role
     Then the response status is 200
     And the response lists 2 resources
     And the response value "/data/0/type" is "teams"
-    And the response value "/data/0/meta/includeSubteams" is "true"
+    And the response value "/data/0/meta/shouldIncludeSubteams" is "true"
     And the response value "/data/1/id" is "{carol.id}"
-    And the response has no value "/data/1/meta/includeSubteams"
+    And the response has no value "/data/1/meta/shouldIncludeSubteams"
     And the response matches the documented schema
 
   @operation:listRoleAssignees:200

@@ -52,7 +52,7 @@ Feature: Tokens from the token endpoint
       """
     When "notes" sends POST "/api/platform/v1/authz/subject-evaluations" to tenant "acme"
     Then the response status is 200
-    And the response value "/data/attributes/results/0/allowed" is "true"
+    And the response value "/data/attributes/results/0/isAllowed" is "true"
 
   @operation:token:200
   Scenario: On the tenant host the tenant is the host's
@@ -280,7 +280,7 @@ Feature: Tokens from the token endpoint
     And I remember the redirect parameter "authorization" as "authorization"
     And the request body is:
       """
-      { "data": { "type": "authorization-decisions", "attributes": { "approved": true } } }
+      { "data": { "type": "authorization-decisions", "attributes": { "isApproved": true } } }
       """
     And the request header "Content-Type" is "application/vnd.api+json"
     And "alice" sends POST "/api/platform/v1/auth/authorizations/{authorization}/decide" to tenant "acme"
@@ -319,7 +319,7 @@ Feature: Tokens from the token endpoint
     And I remember the redirect parameter "authorization" as "authorization"
     And the request body is:
       """
-      { "data": { "type": "authorization-decisions", "attributes": { "approved": true } } }
+      { "data": { "type": "authorization-decisions", "attributes": { "isApproved": true } } }
       """
     And the request header "Content-Type" is "application/vnd.api+json"
     And "alice" sends POST "/api/platform/v1/auth/authorizations/{authorization}/decide" to tenant "acme"
@@ -361,7 +361,7 @@ Feature: Tokens from the token endpoint
     And I remember the redirect parameter "authorization" as "authorization"
     And the request body is:
       """
-      { "data": { "type": "authorization-decisions", "attributes": { "approved": true } } }
+      { "data": { "type": "authorization-decisions", "attributes": { "isApproved": true } } }
       """
     And the request header "Content-Type" is "application/vnd.api+json"
     And "alice" sends POST "/api/platform/v1/auth/authorizations/{authorization}/decide" to tenant "acme"
@@ -393,7 +393,7 @@ Feature: Tokens from the token endpoint
     And I remember the redirect parameter "authorization" as "authorization"
     And the request body is:
       """
-      { "data": { "type": "authorization-decisions", "attributes": { "approved": true } } }
+      { "data": { "type": "authorization-decisions", "attributes": { "isApproved": true } } }
       """
     And the request header "Content-Type" is "application/vnd.api+json"
     And "alice" sends POST "/api/platform/v1/auth/authorizations/{authorization}/decide" to tenant "acme"
@@ -425,7 +425,7 @@ Feature: Tokens from the token endpoint
     And I remember the redirect parameter "authorization" as "authorization"
     And the request body is:
       """
-      { "data": { "type": "authorization-decisions", "attributes": { "approved": true } } }
+      { "data": { "type": "authorization-decisions", "attributes": { "isApproved": true } } }
       """
     And the request header "Content-Type" is "application/vnd.api+json"
     And "alice" sends POST "/api/platform/v1/auth/authorizations/{authorization}/decide" to tenant "acme"
@@ -448,7 +448,7 @@ Feature: Tokens from the token endpoint
     And I remember the redirect parameter "authorization" as "authorization"
     And the request body is:
       """
-      { "data": { "type": "authorization-decisions", "attributes": { "approved": true } } }
+      { "data": { "type": "authorization-decisions", "attributes": { "isApproved": true } } }
       """
     And the request header "Content-Type" is "application/vnd.api+json"
     And "alice" sends POST "/api/platform/v1/auth/authorizations/{authorization}/decide" to tenant "acme"
@@ -574,7 +574,7 @@ Feature: Tokens from the token endpoint
     And the request header "Content-Type" is "application/vnd.api+json"
     And the request body is:
       """
-      { "data": { "type": "authorization-decisions", "attributes": { "approved": true } } }
+      { "data": { "type": "authorization-decisions", "attributes": { "isApproved": true } } }
       """
     And "alice" sends POST "/api/platform/v1/auth/authorizations/{authorization}/decide" to tenant "acme"
     And I remember the redirect parameter "code" as "code"
@@ -692,13 +692,13 @@ Feature: Tokens from the token endpoint
 
   @replica
   @operation:token:401
-  Scenario: Without oauth.jwksUri.allowPrivateNetworks a key URL at a private address is neither fetched nor registered
+  Scenario: Without oauth.jwksUri.canReachPrivateNetworks a key URL at a private address is neither fetched nor registered
     Anyone may register a client, so by default the way out reaches no
     private network for a `jwks_uri` (policy § 9.5 (6)). The tests allow it;
     the key server runs on a private address of this machine.
 
     Given the application "app" is registered in "acme" with a URL of its public key
-    And the service runs with the setting "platform.oauth.jwksUri.allowPrivateNetworks" off
+    And the service runs with the setting "platform.oauth.jwksUri.canReachPrivateNetworks" off
     And I remember a client assertion of "app" for tenant "acme" as "assertion"
     And the request body is:
       """

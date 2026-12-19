@@ -11,5 +11,5 @@ export interface INewLocalModule {
   /** Address: host `localhost` or `127.0.0.1`, with a port. */
   readonly url: string;
   /** Whether it is switched on. */
-  readonly enabled: boolean;
+  readonly isEnabled: boolean;
 }

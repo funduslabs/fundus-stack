@@ -19,11 +19,11 @@ export const listProductsQuerySchema = z.object({
   /**
    * Only products that are enabled for the organization (or, `false`, only those that are not).
    */
-  "filter[enabled]": z.stringbool().optional(),
+  "filter[isEnabled]": z.stringbool().optional(),
   /**
    * Only enabled products whose `<slug>.use` the caller holds (or, `false`, the others); what the host loads.
    */
-  "filter[usable]": z.stringbool().optional(),
+  "filter[isUsable]": z.stringbool().optional(),
   /**
    * Comma-separated, `-` for descending. Fields: `name`.
    */

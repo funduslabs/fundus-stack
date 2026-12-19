@@ -8,6 +8,6 @@ export interface IAssertTeamAccessHeldArgs {
   readonly transaction: ITenantTransaction;
   /** The team. */
   readonly teamId: string;
-  /** The teams above it, whose assignments with `includeSubteams` reach its members too. */
+  /** The teams above it, whose assignments with `shouldIncludeSubteams` reach its members too. */
   readonly ancestorIds: readonly string[];
 }

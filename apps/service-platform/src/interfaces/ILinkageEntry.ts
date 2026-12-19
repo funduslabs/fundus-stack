@@ -11,7 +11,7 @@ export interface ILinkageEntry {
   readonly meta?:
     | {
         /** Teams only: also reach the members of every subteam. */
-        readonly includeSubteams?: boolean | undefined;
+        readonly shouldIncludeSubteams?: boolean | undefined;
       }
     | undefined;
 }

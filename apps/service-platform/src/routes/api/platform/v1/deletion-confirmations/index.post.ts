@@ -73,7 +73,7 @@ export default defineHandler({
     ...operationMiddleware({
       operationId: "createDeletionConfirmation",
       security: [["productJwt"]],
-      servesTenantBeingDeleted: true,
+      shouldServeTenantBeingDeleted: true,
     }),
     idempotency(),
     operationResponses({

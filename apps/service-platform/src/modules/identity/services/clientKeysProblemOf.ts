@@ -8,7 +8,7 @@ import type { IClientKeysProblemOfArgs } from "../interfaces/IClientKeysProblemO
  * exactly one of `jwks` and `jwks_uri`; the URL is `https` without
  * credentials and no IP literal the way out would refuse for it: loopback,
  * link-local and metadata addresses, and private ones unless
- * `allowPrivateNetworks` (host names are checked when the keys are fetched).
+ * `canReachPrivateNetworks` (host names are checked when the keys are fetched).
  *
  * @param input - The registration and the rules for key URLs.
  * @returns The problem, or `undefined` when the keys can be registered.
@@ -19,7 +19,7 @@ export function clientKeysProblemOf(input: IClientKeysProblemOfArgs): string | u
     return "private_key_jwt needs exactly one of jwks and jwks_uri.";
   if (uri === undefined) return undefined;
   const url = new URL(uri);
-  if (url.protocol !== "https:" && !(input.rules.allowHttp && url.protocol === "http:")) {
+  if (url.protocol !== "https:" && !(input.rules.isHttpAllowed && url.protocol === "http:")) {
     return "jwks_uri must be an https URL.";
   }
   if (url.username !== "" || url.password !== "") return "jwks_uri must not contain credentials.";
@@ -28,7 +28,7 @@ export function clientKeysProblemOf(input: IClientKeysProblemOfArgs): string | u
   if (tenantUrlHostProblemOf(url) !== undefined) {
     return "jwks_uri must not name a loopback, link-local or metadata address.";
   }
-  if (input.rules.allowPrivateNetworks || !isForbiddenAddress({ address: host, allowed: [] }))
+  if (input.rules.canReachPrivateNetworks || !isForbiddenAddress({ address: host, allowed: [] }))
     return undefined;
   return "jwks_uri must not name a private address.";
 }

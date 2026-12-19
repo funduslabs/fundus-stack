@@ -21,7 +21,7 @@ export function toTenantProductResource(tenantId: string, view: ITenantProductVi
       name: manifest?.name.en ?? product.slug,
       description: manifest?.description?.en ?? "",
       status: product.status,
-      enabled: view.enabledAt !== undefined,
+      isEnabled: view.enabledAt !== undefined,
       enabledAt: view.enabledAt?.toISOString() ?? null,
       ...(view.activeUsers === undefined && view.enabledAt !== undefined
         ? {}
@@ -34,11 +34,13 @@ export function toTenantProductResource(tenantId: string, view: ITenantProductVi
 
 /** The attributes of a disabled product whose data waits to be deleted. */
 function dataAttributesOf(deletion: IProductDeletion) {
-  const beingDeleted = deletion.purgeDueAt !== null;
+  const isBeingDeleted = deletion.purgeDueAt !== null;
   return {
-    dataStatus: beingDeleted ? "being_deleted" : "kept",
+    dataStatus: isBeingDeleted ? "being_deleted" : "kept",
     disabledAt: deletion.disabledAt.toISOString(),
     finalDeletionAllowedAt: new Date(deletion.disabledAt.getTime() + DELETION_PERIOD_MS).toISOString(),
-    ...(beingDeleted ? { unconfirmedServices: deletion.confirmedAt === null ? [deletion.product] : [] } : {}),
+    ...(isBeingDeleted
+      ? { unconfirmedServices: deletion.confirmedAt === null ? [deletion.product] : [] }
+      : {}),
   };
 }

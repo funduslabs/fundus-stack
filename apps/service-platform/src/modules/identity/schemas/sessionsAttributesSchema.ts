@@ -24,17 +24,17 @@ export const sessionsAttributesSchema = z.object({
    *
    * Read-only: set by the server, ignored in requests.
    */
-  mfa: z.boolean().optional(),
+  hasMfa: z.boolean().optional(),
   /**
    * Read-only: set by the server, ignored in requests.
    */
-  breakGlass: z.boolean().optional(),
+  isBreakGlass: z.boolean().optional(),
   /**
    * The session of this request.
    *
    * Read-only: set by the server, ignored in requests.
    */
-  current: z.boolean().optional(),
+  isCurrent: z.boolean().optional(),
   /**
    * Last time the user proved a factor in this session: the sign-in, or `POST /auth/sessions/current/reauthenticate`. Sensitive MFA changes need it at most 10 minutes old.
    *

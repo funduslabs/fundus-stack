@@ -13,7 +13,7 @@ import type { IListUserSessionsRequest } from "../interfaces/IListUserSessionsRe
 
 /**
  * `GET /organization/users/{userId}/sessions`: a page of the user's sessions
- * that have not ended; `current` marks the caller's.
+ * that have not ended; `isCurrent` marks the caller's.
  *
  * @param context - The context of the request.
  * @param input - The validated request.

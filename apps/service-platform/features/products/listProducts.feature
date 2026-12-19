@@ -23,9 +23,9 @@ Feature: List the products of the installation
     And the response value "/data/5/attributes/name" is "Notes"
     And the response value "/data/5/attributes/description" is "Shared notebooks."
     And the response value "/data/5/attributes/status" is "available"
-    And the response value "/data/5/attributes/oauthResource" is "true"
-    And the response value "/data/5/attributes/enabled" is "false"
-    And the response value "/data/8/attributes/enabled" is "false"
+    And the response value "/data/5/attributes/isOAuthResource" is "true"
+    And the response value "/data/5/attributes/isEnabled" is "false"
+    And the response value "/data/8/attributes/isEnabled" is "false"
     And the response has no value "/data/5/attributes/manifestUrl"
     And the response value "/data/5/attributes/localizedName" is "{\"en\":\"Notes\",\"de\":\"Notizen\"}"
     And the response has no value "/data/5/attributes/module"
@@ -50,7 +50,7 @@ Feature: List the products of the installation
     And "alice" gave the permission "wiki.use" to "bob" in "acme"
     When "bob" sends GET "/api/platform/v1/organization/products" to tenant "acme"
     Then the response lists the resources "wiki" in this order
-    And the response value "/data/0/attributes/enabled" is "true"
+    And the response value "/data/0/attributes/isEnabled" is "true"
     And the response matches the documented schema
     When "bob" sends GET "/api/platform/v1/organization/products/wiki" to tenant "acme"
     Then the response status is 200
@@ -67,20 +67,20 @@ Feature: List the products of the installation
     Given the product "notes" is enabled for the organization "acme"
     And the product "wiki" is enabled for the organization "acme"
     And "alice" gave the permission "wiki.use" to "bob" in "acme"
-    When "alice" sends GET "/api/platform/v1/organization/products?filter[enabled]=true" to tenant "acme"
+    When "alice" sends GET "/api/platform/v1/organization/products?filter[isEnabled]=true" to tenant "acme"
     Then the response lists the resources "notes,wiki" in this order
-    And the response value "/data/0/attributes/enabled" is "true"
+    And the response value "/data/0/attributes/isEnabled" is "true"
     And the response matches the documented schema
-    When "alice" sends GET "/api/platform/v1/organization/products?filter[enabled]=false" to tenant "acme"
+    When "alice" sends GET "/api/platform/v1/organization/products?filter[isEnabled]=false" to tenant "acme"
     Then the response lists the resources "bulky,copycat,garbled,legacy,moved,offline,ungated,wonky,work-log" in this order
-    And the response value "/data/0/attributes/enabled" is "false"
-    When "alice" sends GET "/api/platform/v1/organization/products?filter[usable]=true" to tenant "acme"
+    And the response value "/data/0/attributes/isEnabled" is "false"
+    When "alice" sends GET "/api/platform/v1/organization/products?filter[isUsable]=true" to tenant "acme"
     Then the response lists the resources "notes,wiki" in this order
-    When "alice" sends GET "/api/platform/v1/organization/products?filter[usable]=false" to tenant "acme"
+    When "alice" sends GET "/api/platform/v1/organization/products?filter[isUsable]=false" to tenant "acme"
     Then the response lists the resources "bulky,copycat,garbled,legacy,moved,offline,ungated,wonky,work-log" in this order
-    When "bob" sends GET "/api/platform/v1/organization/products?filter[usable]=true" to tenant "acme"
+    When "bob" sends GET "/api/platform/v1/organization/products?filter[isUsable]=true" to tenant "acme"
     Then the response lists the resources "wiki" in this order
-    When "bob" sends GET "/api/platform/v1/organization/products?filter[enabled]=false" to tenant "acme"
+    When "bob" sends GET "/api/platform/v1/organization/products?filter[isEnabled]=false" to tenant "acme"
     Then the response status is 200
     And the response lists 0 resources
 
@@ -90,8 +90,8 @@ Feature: List the products of the installation
     And the product "notes" is not enabled any more for the organization "acme"
     When "alice" sends GET "/api/platform/v1/organization/products/notes" to tenant "acme"
     Then the response status is 200
-    And the response value "/data/attributes/enabled" is "false"
-    When "alice" sends GET "/api/platform/v1/organization/products?filter[usable]=true" to tenant "acme"
+    And the response value "/data/attributes/isEnabled" is "false"
+    When "alice" sends GET "/api/platform/v1/organization/products?filter[isUsable]=true" to tenant "acme"
     Then the response lists 0 resources
 
   Scenario: A product of another organization's tenant is not enabled here
@@ -99,9 +99,9 @@ Feature: List the products of the installation
     And the product "notes" is enabled for the organization "globex"
     When "alice" sends GET "/api/platform/v1/organization/products/notes" to tenant "acme"
     Then the response status is 200
-    And the response value "/data/attributes/enabled" is "false"
+    And the response value "/data/attributes/isEnabled" is "false"
     When "gina" sends GET "/api/platform/v1/organization/products/notes" to tenant "globex"
-    Then the response value "/data/attributes/enabled" is "true"
+    Then the response value "/data/attributes/isEnabled" is "true"
 
   @operation:listProducts:200
   Scenario: An admin without the use permission sees the product as enabled
@@ -109,8 +109,8 @@ Feature: List the products of the installation
     And the product "notes" is enabled for the organization "acme"
     When "adam" sends GET "/api/platform/v1/organization/products/notes" to tenant "acme"
     Then the response status is 200
-    And the response value "/data/attributes/enabled" is "true"
-    When "adam" sends GET "/api/platform/v1/organization/products?filter[usable]=true" to tenant "acme"
+    And the response value "/data/attributes/isEnabled" is "true"
+    When "adam" sends GET "/api/platform/v1/organization/products?filter[isUsable]=true" to tenant "acme"
     Then the response lists 0 resources
 
   @operation:listProducts:200

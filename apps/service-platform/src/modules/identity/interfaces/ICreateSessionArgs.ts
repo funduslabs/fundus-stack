@@ -9,5 +9,5 @@ export interface ICreateSessionArgs extends IRealmTransactionStep {
   /** The address signed in with. */
   readonly email: string;
   /** Whether an authenticator or recovery code was verified. */
-  readonly mfa: boolean;
+  readonly hasMfa: boolean;
 }

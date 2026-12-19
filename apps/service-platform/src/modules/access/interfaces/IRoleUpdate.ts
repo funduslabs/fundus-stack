@@ -7,5 +7,5 @@ export interface IRoleUpdate {
   /** The role after the update. */
   readonly role: IRole;
   /** Whether anything changed, so relationships were queued. */
-  readonly changed: boolean;
+  readonly hasChanged: boolean;
 }

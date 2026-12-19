@@ -27,7 +27,7 @@ import { unknownTeamError } from "./unknownTeamError.ts";
 /**
  * Creates a user of the organization in one atomic step with its direct
  * roles (`platform.role.assigned`) and teams (`platform.team.member_added`), emits
- * `platform.user.created` and, unless `meta.sendWelcomeEmail` is `false`, mails a
+ * `platform.user.created` and, unless `meta.shouldSendWelcomeEmail` is `false`, mails a
  * welcome after the commit. Needs `platform.manage_users` (`403`);
  * roles also need `platform.manage_access` and every permission they
  * confer, teams `platform.manage_teams` (`403` `permission_not_held`).
@@ -52,7 +52,8 @@ export async function createUser(
   });
   if (!created.isOk) return created;
   await applyQueuedRelationships(context, { tenantId: tenant.value.id });
-  if (input.document.meta?.sendWelcomeEmail !== false) await welcome(context, tenant.value, created.value);
+  if (input.document.meta?.shouldSendWelcomeEmail !== false)
+    await welcome(context, tenant.value, created.value);
   return created;
 }
 

@@ -306,7 +306,7 @@ describe("@fundusstack/platform-sdk/react", () => {
       { type: "users", id: "01900000-0000-7310-8000-000000000000" },
     ]);
     expect(result.current.assignees.data?.pages[0]?.items).toEqual([
-      { type: "users", id: "01900000-0000-7310-8000-000000000000", includeSubteams: false },
+      { type: "users", id: "01900000-0000-7310-8000-000000000000", shouldIncludeSubteams: false },
     ]);
   });
 

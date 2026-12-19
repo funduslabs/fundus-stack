@@ -10,5 +10,5 @@ export interface ISessionCredential {
   /** Last time a factor was proven in the session. */
   readonly authenticatedAt: Date;
   /** Whether an authenticator or recovery code was verified in the session. */
-  readonly mfa: boolean;
+  readonly hasMfa: boolean;
 }

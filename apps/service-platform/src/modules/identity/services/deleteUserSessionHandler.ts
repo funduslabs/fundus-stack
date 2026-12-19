@@ -24,7 +24,7 @@ export async function deleteUserSessionHandler(
     ifMatch: input.headers["if-match"],
   });
   if (!revoked.isOk) return revoked;
-  if (!revoked.value.current) return ok({ status: 204 });
+  if (!revoked.value.isCurrent) return ok({ status: 204 });
   return ok({
     status: 204,
     cookies: [toSessionCookie(context, { realm: revoked.value.realm, token: "", maxAgeMs: 0 })],

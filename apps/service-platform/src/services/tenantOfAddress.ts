@@ -18,13 +18,14 @@ import { usePlatformConfig } from "../clients/usePlatformConfig.ts";
  */
 export async function tenantOfAddress(
   context: IRequestContext,
-  options: { readonly beingDeleted: boolean },
+  options: { readonly isBeingDeleted: boolean },
 ): Promise<IResult<ITenant | undefined, IRequestError>> {
   const host = context.url.host.toLowerCase();
   if (isOperatorHost(usePlatformConfig(), host) || isInternalHost(usePlatformConfig(), host))
     return ok(undefined);
   const tenant = await findTenantByHost({ host });
-  const served = tenant?.status === "active" || (options.beingDeleted && tenant?.status === "being_deleted");
+  const served =
+    tenant?.status === "active" || (options.isBeingDeleted && tenant?.status === "being_deleted");
   if (tenant === undefined || !served) {
     return err({ code: "not_found", detail: `No operation has the path ${context.url.pathname}.` });
   }

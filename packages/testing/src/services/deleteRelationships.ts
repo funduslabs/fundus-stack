@@ -46,7 +46,7 @@ export async function deleteRelationships(input: IFakeRequest): Promise<IResult<
   const pattern = checkQueryPattern(query, {
     name: "filter[resourceType]",
     pattern: TYPE_PATTERN,
-    required: true,
+    isRequired: true,
   });
   if (!pattern.isOk) return pattern;
   const zedToken = await serializeWrite(input.state, () =>

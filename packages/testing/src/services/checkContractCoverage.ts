@@ -25,7 +25,7 @@ import { readContractRecords } from "./readContractRecords.ts";
 export function checkContractCoverage(input: ICheckContractCoverageArgs): ICoverageGate {
   const operations = readApiOperations(input.coverageDirectory);
   if (!operations.isOk) {
-    return { passed: false, report: `Contract coverage: FAILED. ${operations.error.detail}` };
+    return { hasPassed: false, report: `Contract coverage: FAILED. ${operations.error.detail}` };
   }
   const coverage = computeContractCoverage(input, {
     operations: operations.value,
@@ -48,5 +48,5 @@ export function checkContractCoverage(input: ICheckContractCoverageArgs): ICover
     join(input.coverageDirectory, "contract-coverage.json"),
     `${JSON.stringify(coverage, null, 2)}\n`,
   );
-  return { passed, report };
+  return { hasPassed: passed, report };
 }

@@ -11,17 +11,17 @@ Feature: The calling user
     And the response has the header "ETag"
     And the response body contains:
       """
-      { "data": { "type": "users", "attributes": { "email": "{alice.email}", "displayName": "alice", "status": "active", "mfaEnabled": false } } }
+      { "data": { "type": "users", "attributes": { "email": "{alice.email}", "displayName": "alice", "status": "active", "isMfaEnabled": false } } }
       """
 
   @operation:getMe:200
   Scenario: A user with an authenticator app has MFA enabled
     Given an organization "acme" that requires MFA with the owner "alice"
-    When "alice" sends GET "/api/platform/v1/auth/me?fields[users]=mfaEnabled" to tenant "acme"
+    When "alice" sends GET "/api/platform/v1/auth/me?fields[users]=isMfaEnabled" to tenant "acme"
     Then the response status is 200
     And the response body contains:
       """
-      { "data": { "attributes": { "mfaEnabled": true } } }
+      { "data": { "attributes": { "isMfaEnabled": true } } }
       """
 
   @operation:getMe:200 @operation:getMe:401

@@ -33,6 +33,6 @@ export async function updateUser(
     work: (transaction) => applyUserUpdate(context, { ...input, transaction }),
   });
   if (!update.isOk) return update;
-  if (update.value.statusChanged) await applyQueuedRelationships(context, { tenantId });
+  if (update.value.hasStatusChanged) await applyQueuedRelationships(context, { tenantId });
   return ok(update.value.user);
 }

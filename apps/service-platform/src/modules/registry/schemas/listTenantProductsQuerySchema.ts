@@ -19,7 +19,7 @@ export const listTenantProductsQuerySchema = z.object({
   /**
    * Only products that are enabled for the tenant (or, `false`, only those that are not).
    */
-  "filter[enabled]": z.stringbool().optional(),
+  "filter[isEnabled]": z.stringbool().optional(),
   /**
    * Comma-separated, `-` for descending. Fields: `name`.
    */

@@ -20,9 +20,9 @@ export async function giveThroughApi(world: PlatformWorld, input: AssignmentFixt
         {
           type: input.kind,
           id: input.id,
-          ...(input.includeSubteams === undefined
+          ...(input.shouldIncludeSubteams === undefined
             ? {}
-            : { meta: { includeSubteams: input.includeSubteams } }),
+            : { meta: { shouldIncludeSubteams: input.shouldIncludeSubteams } }),
         },
       ],
     },

@@ -41,7 +41,7 @@ export async function removeRole(
   });
   if (!fresh.isOk) return fresh;
   if (role.builtIn !== null) return err(builtInRoleError("Built-in roles cannot be deleted.", "/data"));
-  const held = await assertConferredHeld(context, { permissionIds: role.permissionIds, owner: false });
+  const held = await assertConferredHeld(context, { permissionIds: role.permissionIds, isOwner: false });
   if (!held.isOk) return held;
   const ownerRoleId = await ownerRoleIdOf(context, { transaction });
   if (!ownerRoleId.isOk) return ownerRoleId;

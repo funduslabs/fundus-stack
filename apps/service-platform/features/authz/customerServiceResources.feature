@@ -59,7 +59,7 @@ Feature: Resources of customer services
       """
     When "invoices" sends POST "/api/platform/v1/authz/subject-evaluations" to tenant "acme"
     Then the response status is 200
-    And the response value "/data/attributes/results" is "[{\"allowed\":true},{\"allowed\":true},{\"allowed\":false},{\"allowed\":true},{\"allowed\":false},{\"allowed\":true},{\"allowed\":false}]"
+    And the response value "/data/attributes/results" is "[{\"isAllowed\":true},{\"isAllowed\":true},{\"isAllowed\":false},{\"isAllowed\":true},{\"isAllowed\":false},{\"isAllowed\":true},{\"isAllowed\":false}]"
 
   Scenario: The same slug in another organization shares no resource
     Given the request body is:
@@ -88,7 +88,7 @@ Feature: Resources of customer services
       ] } } }
       """
     When "invoices" sends POST "/api/platform/v1/authz/subject-evaluations" to tenant "acme"
-    Then the response value "/data/attributes/results" is "[{\"allowed\":false},{\"allowed\":false}]"
+    Then the response value "/data/attributes/results" is "[{\"isAllowed\":false},{\"isAllowed\":false}]"
 
   Scenario: A user lists the resources of a customer service it may use
     Given the request header "Fundus-Consistency" is "full"

@@ -34,6 +34,6 @@ export async function updateRole(
     work: (transaction) => changeRole(context, { transaction, update: input }),
   });
   if (!updated.isOk) return updated;
-  if (updated.value.changed) await applyQueuedRelationships(context, { tenantId });
+  if (updated.value.hasChanged) await applyQueuedRelationships(context, { tenantId });
   return ok(updated.value.role);
 }

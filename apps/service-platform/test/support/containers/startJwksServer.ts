@@ -7,7 +7,7 @@ import { startTestServer } from "./startTestServer.ts";
  * Starts a server in a container on the run's network
  * (`test/containers/testServer.mjs`, role `jwks`) that answers every
  * request with the JWKS of the keys; the way out reaches it with
- * `oauth.jwksUri.allowPrivateNetworks`.
+ * `oauth.jwksUri.canReachPrivateNetworks`.
  */
 export async function startJwksServer(input: {
   readonly keys: readonly JWK[];

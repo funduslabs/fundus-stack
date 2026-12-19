@@ -8,7 +8,7 @@ import { sendJsonApi } from "../services/sendJsonApi.ts";
 interface ISessionDocument {
   /** The session of the page. */
   readonly data: {
-    readonly attributes: { readonly method?: "email_code" | "sso"; readonly breakGlass?: boolean };
+    readonly attributes: { readonly method?: "email_code" | "sso"; readonly isBreakGlass?: boolean };
   };
 }
 
@@ -28,7 +28,7 @@ export function useCurrentSession(): UseQueryResult<ICurrentSession> {
         path: "/auth/sessions/current",
       });
       const attributes = document?.data.attributes ?? {};
-      return { method: attributes.method ?? "email_code", isBreakGlass: attributes.breakGlass === true };
+      return { method: attributes.method ?? "email_code", isBreakGlass: attributes.isBreakGlass === true };
     },
   });
 }

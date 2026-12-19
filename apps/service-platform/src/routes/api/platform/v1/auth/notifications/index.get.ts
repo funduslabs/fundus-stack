@@ -20,7 +20,7 @@ defineRouteMeta({
       { $ref: "#/components/parameters/PageAfter" },
       { $ref: "#/components/parameters/PageBefore" },
       {
-        name: "filter[read]",
+        name: "filter[isRead]",
         in: "query",
         schema: { type: "string", enum: ["true", "false"] },
         description: "Only read or only unread ones.",

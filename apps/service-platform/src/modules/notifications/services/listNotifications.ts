@@ -18,7 +18,7 @@ export async function listNotifications(
   context: IRequestContext,
   query: IListNotificationsRequest["query"],
 ): Promise<IResult<{ page: IListPage<INotification>; reader: INotificationReader }, IRequestError>> {
-  const read = parseFilters(query)["read"]?.[0];
+  const read = parseFilters(query)["isRead"]?.[0];
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
   return runTenantTransaction(context, {
@@ -35,7 +35,7 @@ export async function listNotifications(
         readRows: async (request) =>
           listNotificationRows(transaction, {
             userId,
-            read: read === undefined ? undefined : read === "true",
+            isRead: read === undefined ? undefined : read === "true",
             ...request,
           }),
         valueOf: notificationSortValueOf,

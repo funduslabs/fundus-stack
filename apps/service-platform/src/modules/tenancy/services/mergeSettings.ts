@@ -11,6 +11,6 @@ export function mergeSettings(current: ITenantSettings, change: ISettingsChange)
       onOwnerDeactivated:
         change?.serviceAccounts?.onOwnerDeactivated ?? current.serviceAccounts.onOwnerDeactivated,
     },
-    security: { mfaRequired: change?.security?.mfaRequired ?? current.security.mfaRequired },
+    security: { isMfaRequired: change?.security?.isMfaRequired ?? current.security.isMfaRequired },
   };
 }

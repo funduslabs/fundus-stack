@@ -133,7 +133,7 @@ type ChecksDocument = { readonly data: { readonly attributes: { readonly checks:
 
 /** The answer of an evaluation with these results. */
 function evaluations(...allowed: boolean[]): unknown {
-  const results = allowed.map((value) => ({ allowed: value }));
+  const results = allowed.map((value) => ({ isAllowed: value }));
   return {
     data: { type: "evaluations", id: "01900000-001c-7310-8000-000000000000", attributes: { results } },
   };
@@ -1507,7 +1507,7 @@ describe("organization resources", () => {
             {
               type: "teams",
               id: "01900000-0003-7310-8000-000000000000",
-              meta: { includeSubteams: true, assignedAt: "2026-12-01T00:00:00Z" },
+              meta: { shouldIncludeSubteams: true, assignedAt: "2026-12-01T00:00:00Z" },
             },
           ],
         },
@@ -1527,12 +1527,12 @@ describe("organization resources", () => {
       {
         type: "teams",
         id: "01900000-0003-7310-8000-000000000000",
-        includeSubteams: true,
+        shouldIncludeSubteams: true,
         assignedAt: "2026-12-01T00:00:00Z",
       },
     ]);
     expect((await client.permissions.assigneesPage("mcp-gateway.use", { pageSize: 10 })).items).toEqual([
-      { type: "users", id: "01900000-0000-7320-8000-000000000000", includeSubteams: false },
+      { type: "users", id: "01900000-0000-7320-8000-000000000000", shouldIncludeSubteams: false },
     ]);
   });
 
@@ -2345,7 +2345,7 @@ describe("modules", () => {
         data: {
           type: "local-modules",
           id: "01900000-000f-7310-8000-000000000000",
-          attributes: { slug: "x-invoices", url: "http://localhost:5173", enabled: true },
+          attributes: { slug: "x-invoices", url: "http://localhost:5173", isEnabled: true },
         },
       },
     }));
@@ -2359,7 +2359,7 @@ describe("modules", () => {
               data: {
                 type: "local-modules",
                 id: "01900000-000f-7310-8000-000000000000",
-                attributes: { enabled: false },
+                attributes: { isEnabled: false },
               },
             },
           },
@@ -2367,11 +2367,11 @@ describe("modules", () => {
     const client = bearerClient();
 
     const created = await client.localModules.create({ slug: "x-invoices", url: "http://localhost:5173" });
-    const updated = await client.localModules.update(created.id, { etag: created.etag, enabled: false });
+    const updated = await client.localModules.update(created.id, { etag: created.etag, isEnabled: false });
     await client.localModules.delete(created.id, { etag: updated.etag });
 
     expect(created).toMatchObject({ slug: "x-invoices", url: "http://localhost:5173", etag: '"v1"' });
-    expect(updated).toEqual({ id: created.id, enabled: false, etag: '"v2"' });
+    expect(updated).toEqual({ id: created.id, isEnabled: false, etag: '"v2"' });
     const [post] = requestsTo(LOCAL_MODULES);
     expect(JSON.parse(post?.body ?? "")).toEqual({
       data: { type: "local-modules", attributes: { slug: "x-invoices", url: "http://localhost:5173" } },
@@ -2621,12 +2621,12 @@ describe("notifications", () => {
       request.url.searchParams.get("page[after]") === "c2"
         ? {
             status: 200,
-            body: { data: [notification(second, { title: "Second", read: false })], links: { next: null } },
+            body: { data: [notification(second, { title: "Second", isRead: false })], links: { next: null } },
           }
         : {
             status: 200,
             body: {
-              data: [notification(first, { title: "First", read: false })],
+              data: [notification(first, { title: "First", isRead: false })],
               links: { next: `${NOTIFICATIONS}?page%5Bafter%5D=c2` },
             },
           },
@@ -2634,20 +2634,20 @@ describe("notifications", () => {
     const { client } = moduleClient();
 
     const unread = await collect(
-      client.notifications.list({ filter: { read: false }, sort: "createdAt", pageSize: 1 }),
+      client.notifications.list({ filter: { isRead: false }, sort: "createdAt", pageSize: 1 }),
     );
 
     expect(unread).toEqual([
-      { id: first, title: "First", read: false },
-      { id: second, title: "Second", read: false },
+      { id: first, title: "First", isRead: false },
+      { id: second, title: "Second", isRead: false },
     ]);
     const [page, next] = requestsTo(NOTIFICATIONS);
     expect(Object.fromEntries(page?.url.searchParams ?? [])).toEqual({
-      "filter[read]": "false",
+      "filter[isRead]": "false",
       sort: "createdAt",
       "page[size]": "1",
     });
-    expect(next?.url.searchParams.get("filter[read]")).toBe("false");
+    expect(next?.url.searchParams.get("filter[isRead]")).toBe("false");
     expect(next?.url.searchParams.get("page[after]")).toBe("c2");
     expect([page?.headers.cookie, page?.headers.authorization]).toEqual(["session=s", undefined]);
   });
@@ -2656,12 +2656,12 @@ describe("notifications", () => {
     platform.answer(NOTIFICATIONS, () => ({ status: 200, body: { data: [], links: { next: null } } }));
     const { client } = moduleClient();
 
-    await client.notifications.page({ filter: { read: true } });
+    await client.notifications.page({ filter: { isRead: true } });
     await client.notifications.page({ filter: {} });
     await client.notifications.page();
 
     expect(requestsTo(NOTIFICATIONS).map((request) => Object.fromEntries(request.url.searchParams))).toEqual([
-      { "filter[read]": "true" },
+      { "filter[isRead]": "true" },
       {},
       {},
     ]);
@@ -2671,15 +2671,15 @@ describe("notifications", () => {
     platform.answer(`${NOTIFICATIONS}/${first}`, (request) => ({
       status: 200,
       headers: { etag: request.method === "PATCH" ? '"v2"' : '"v1"' },
-      body: { data: notification(first, { title: "First", read: request.method === "PATCH" }) },
+      body: { data: notification(first, { title: "First", isRead: request.method === "PATCH" }) },
     }));
     const { client } = moduleClient();
 
     const found = await client.notifications.get(first);
-    const updated = await client.notifications.update(found.id, { etag: found.etag, read: true });
+    const updated = await client.notifications.update(found.id, { etag: found.etag, isRead: true });
 
-    expect(found).toEqual({ id: first, title: "First", read: false, etag: '"v1"' });
-    expect(updated).toEqual({ id: first, title: "First", read: true, etag: '"v2"' });
+    expect(found).toEqual({ id: first, title: "First", isRead: false, etag: '"v1"' });
+    expect(updated).toEqual({ id: first, title: "First", isRead: true, etag: '"v2"' });
     const [, patch] = requestsTo(`${NOTIFICATIONS}/${first}`);
     expect([patch?.method, patch?.headers["if-match"], patch?.headers["content-type"]]).toEqual([
       "PATCH",
@@ -2687,14 +2687,14 @@ describe("notifications", () => {
       "application/vnd.api+json",
     ]);
     expect(JSON.parse(patch?.body ?? "")).toEqual({
-      data: { type: "notifications", id: first, attributes: { read: true } },
+      data: { type: "notifications", id: first, attributes: { isRead: true } },
     });
   });
 
   it("maps errors and refuses an answer without the etag and an id that is no id", async () => {
     platform.answer(`${NOTIFICATIONS}/${first}`, () => ({
       status: 200,
-      body: { data: notification(first, { read: false }) },
+      body: { data: notification(first, { isRead: false }) },
     }));
     platform.answer(`${NOTIFICATIONS}/${second}`, () => ({
       status: 412,
@@ -2704,7 +2704,7 @@ describe("notifications", () => {
 
     expect(await rejectionOf(client.notifications.get(first))).toMatchObject({ status: 502 });
     expect(
-      await rejectionOf(client.notifications.update(second, { etag: '"v1"', read: true })),
+      await rejectionOf(client.notifications.update(second, { etag: '"v1"', isRead: true })),
     ).toMatchObject({ code: "precondition_failed", status: 412 });
     expect((await rejectionOf(client.notifications.get("../users"))).code).toBe("bad_request");
     expect(platform.requests).toHaveLength(2);

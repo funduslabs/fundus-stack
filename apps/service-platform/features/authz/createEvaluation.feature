@@ -23,7 +23,7 @@ Feature: Evaluate permissions of the caller
     When "bob" sends POST "/api/platform/v1/authz/evaluations" to tenant "acme"
     Then the response status is 200
     And the response content type is "application/vnd.api+json"
-    And the response value "/data/attributes/results" is "[{\"allowed\":true},{\"allowed\":false},{\"allowed\":true}]"
+    And the response value "/data/attributes/results" is "[{\"isAllowed\":true},{\"isAllowed\":false},{\"isAllowed\":true}]"
     And the response matches the documented schema
 
   @operation:createEvaluation:200
@@ -34,7 +34,7 @@ Feature: Evaluate permissions of the caller
       """
     When "alice" sends POST "/api/platform/v1/authz/evaluations" to tenant "acme"
     Then the response status is 200
-    And the response value "/data/attributes/results/0/allowed" is "true"
+    And the response value "/data/attributes/results/0/isAllowed" is "true"
 
   @operation:createEvaluation:200
   Scenario: The owner holds the permissions that run code or register services
@@ -48,7 +48,7 @@ Feature: Evaluate permissions of the caller
       """
     When "alice" sends POST "/api/platform/v1/authz/evaluations" to tenant "acme"
     Then the response status is 200
-    And the response value "/data/attributes/results" is "[{\"allowed\":true},{\"allowed\":true},{\"allowed\":true}]"
+    And the response value "/data/attributes/results" is "[{\"isAllowed\":true},{\"isAllowed\":true},{\"isAllowed\":true}]"
 
   @operation:createEvaluation:200
   Scenario: An admin does not hold them until they are assigned
@@ -63,7 +63,7 @@ Feature: Evaluate permissions of the caller
       """
     When "carol" sends POST "/api/platform/v1/authz/evaluations" to tenant "acme"
     Then the response status is 200
-    And the response value "/data/attributes/results" is "[{\"allowed\":false},{\"allowed\":false},{\"allowed\":false}]"
+    And the response value "/data/attributes/results" is "[{\"isAllowed\":false},{\"isAllowed\":false},{\"isAllowed\":false}]"
 
   @operation:createEvaluation:200
   Scenario: The answer follows a permission given a moment ago
@@ -73,7 +73,7 @@ Feature: Evaluate permissions of the caller
       { "data": { "type": "evaluations", "attributes": { "checks": [ { "resource": "tenant:{acme.id}", "permission": "platform_manage_users" } ] } } }
       """
     When "bob" sends POST "/api/platform/v1/authz/evaluations" to tenant "acme"
-    Then the response value "/data/attributes/results/0/allowed" is "true"
+    Then the response value "/data/attributes/results/0/isAllowed" is "true"
 
   @operation:createEvaluation:400
   Scenario: A check names no subject, also not the caller itself
@@ -169,7 +169,7 @@ Feature: Evaluate permissions of the caller
       """
     When "alice" sends POST "/api/platform/v1/authz/evaluations" to tenant "acme"
     Then the response status is 200
-    And the response value "/data/attributes/results" is "[{\"allowed\":false},{\"allowed\":false},{\"allowed\":true}]"
+    And the response value "/data/attributes/results" is "[{\"isAllowed\":false},{\"isAllowed\":false},{\"isAllowed\":true}]"
     Given the product "notes" is enabled for the organization "acme"
     And the request header "Content-Type" is "application/vnd.api+json"
     And the request header "Fundus-Consistency" is "full"
@@ -182,7 +182,7 @@ Feature: Evaluate permissions of the caller
       ] } } }
       """
     When "alice" sends POST "/api/platform/v1/authz/evaluations" to tenant "acme"
-    Then the response value "/data/attributes/results" is "[{\"allowed\":true},{\"allowed\":true},{\"allowed\":true}]"
+    Then the response value "/data/attributes/results" is "[{\"isAllowed\":true},{\"isAllowed\":true},{\"isAllowed\":true}]"
     Given the product "notes" is not enabled any more for the organization "acme"
     And the request header "Content-Type" is "application/vnd.api+json"
     And the request header "Fundus-Consistency" is "full"
@@ -195,7 +195,7 @@ Feature: Evaluate permissions of the caller
       ] } } }
       """
     When "alice" sends POST "/api/platform/v1/authz/evaluations" to tenant "acme"
-    Then the response value "/data/attributes/results" is "[{\"allowed\":false},{\"allowed\":false},{\"allowed\":true}]"
+    Then the response value "/data/attributes/results" is "[{\"isAllowed\":false},{\"isAllowed\":false},{\"isAllowed\":true}]"
 
   @operation:createEvaluation:200
   Scenario: Enabling a product for another organization grants nothing here
@@ -207,4 +207,4 @@ Feature: Evaluate permissions of the caller
       { "data": { "type": "evaluations", "attributes": { "checks": [ { "resource": "tenant:{acme.id}", "permission": "notes_use" } ] } } }
       """
     When "alice" sends POST "/api/platform/v1/authz/evaluations" to tenant "acme"
-    Then the response value "/data/attributes/results/0/allowed" is "false"
+    Then the response value "/data/attributes/results/0/isAllowed" is "false"
