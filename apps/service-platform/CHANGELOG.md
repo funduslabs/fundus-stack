@@ -1,5 +1,9 @@
 # @fundusstack/service-platform
 
+## 0.47.6
+
+No changes in this release.
+
 ## 0.47.5
 
 ### Patch Changes
