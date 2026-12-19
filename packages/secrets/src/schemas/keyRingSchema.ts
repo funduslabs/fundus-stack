@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { keyRingConfigSchema } from "./keyRingConfigSchema.ts";
 import { createKeyRing } from "../services/createKeyRing.ts";
 import { keyRingProblemsOf } from "../services/keyRingProblemsOf.ts";
 import type { IKeyRing } from "../interfaces/IKeyRing.ts";
@@ -28,18 +29,13 @@ export const keyRingSchema: z.ZodPipe<
       keys: Record<string, string>;
     }
   >
-> = z
-  .object({
-    active: z.string().min(1),
-    keys: z.record(z.string(), z.string()),
-  })
-  .transform((config, context) => {
-    const problems = keyRingProblemsOf(config);
-    for (const problem of problems) {
-      context.addIssue({ code: "custom", path: [...problem.path], message: problem.message });
-    }
-    if (problems.length > 0) return z.NEVER;
-    // The problems above are those createKeyRing refuses, so it succeeds here.
-    const keyRing = createKeyRing(config);
-    return keyRing.isOk ? keyRing.value : z.NEVER;
-  });
+> = keyRingConfigSchema.transform((config, context) => {
+  const problems = keyRingProblemsOf(config);
+  for (const problem of problems) {
+    context.addIssue({ code: "custom", path: [...problem.path], message: problem.message });
+  }
+  if (problems.length > 0) return z.NEVER;
+  // The problems above are those createKeyRing refuses, so it succeeds here.
+  const keyRing = createKeyRing(config);
+  return keyRing.isOk ? keyRing.value : z.NEVER;
+});
