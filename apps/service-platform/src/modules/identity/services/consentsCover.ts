@@ -6,11 +6,11 @@ import type { IConsentsCoverArgs } from "../interfaces/IConsentsCoverArgs.ts";
  * the product of `resource`, and sign-in with every requested claim.
  */
 export function consentsCover(consents: readonly IConsent[], input: IConsentsCoverArgs): boolean {
-  const productCovered =
+  const isProductCovered =
     input.product === null || consents.some((consent) => consent.product === input.product);
   const signIn = consents.find((consent) => consent.product === null);
-  const claimsCovered =
+  const hasEveryClaimCovered =
     input.claims.length === 0 ||
     (signIn !== undefined && input.claims.every((claim) => signIn.claims.includes(claim)));
-  return productCovered && claimsCovered;
+  return isProductCovered && hasEveryClaimCovered;
 }

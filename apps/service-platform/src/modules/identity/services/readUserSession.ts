@@ -31,11 +31,11 @@ export async function readUserSession(
     tenantId: tenant.value.id,
     work: (transaction) => findSession(transaction, { sessionId: input.sessionId }),
   });
-  const open =
+  const isOpen =
     session !== undefined &&
     session.subjectId === input.userId &&
     session.revokedAt === null &&
     session.expiresAt > new Date();
-  if (!open) return err(notFoundError("The session"));
+  if (!isOpen) return err(notFoundError("The session"));
   return ok(session);
 }

@@ -11,13 +11,13 @@ export function oauthValidationError(input: IBodyValidationErrorArgs): IRequestE
   const message = input.issues[0]?.message ?? "The request does not match the API document.";
   if (input.operationId === "token") {
     const grantType = (input.body as Readonly<Record<string, unknown>>)["grant_type"];
-    const unknownGrant =
+    const isUnknownGrant =
       typeof grantType === "string" && input.issues.some((issue) => issue.path[0] === "grant_type");
-    return unknownGrant
+    return isUnknownGrant
       ? { code: "unsupported_grant_type", detail: `The grant ${grantType} is not supported.` }
       : undefined;
   }
   if (input.operationId !== "registerClient") return undefined;
-  const redirect = input.issues.some((issue) => issue.path[0] === "redirect_uris");
-  return { code: redirect ? "invalid_redirect_uri" : "invalid_client_metadata", detail: message };
+  const hasRedirectIssue = input.issues.some((issue) => issue.path[0] === "redirect_uris");
+  return { code: hasRedirectIssue ? "invalid_redirect_uri" : "invalid_client_metadata", detail: message };
 }

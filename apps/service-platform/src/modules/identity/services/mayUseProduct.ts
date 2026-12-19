@@ -20,10 +20,10 @@ export async function mayUseProduct(
 ): Promise<IResult<boolean, IRequestError>> {
   const product = findRegisteredProduct(input.product);
   if (product === undefined) return ok(false);
-  const enabled = await isProductEnabled(context, {
+  const isEnabled = await isProductEnabled(context, {
     tenantId: input.principal.tenantId,
     product: product.slug,
   });
-  if (!enabled) return ok(false);
+  if (!isEnabled) return ok(false);
   return holdsPermission({ ...context, principal: input.principal }, { permissionId: `${product.slug}.use` });
 }

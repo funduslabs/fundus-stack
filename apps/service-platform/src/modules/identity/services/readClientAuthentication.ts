@@ -29,9 +29,9 @@ export function readClientAuthentication(
 ): IResult<IPresentedClient | undefined, IRequestError> {
   const header = context.request.headers.get("authorization")?.trim() ?? "";
   const basic = BASIC.exec(header)?.[1];
-  const usesAssertion = body.client_assertion !== undefined || body.client_assertion_type !== undefined;
-  if (basic !== undefined && usesAssertion) return err(invalidClientError());
-  if (usesAssertion) return readAssertion(body);
+  const hasAssertion = body.client_assertion !== undefined || body.client_assertion_type !== undefined;
+  if (basic !== undefined && hasAssertion) return err(invalidClientError());
+  if (hasAssertion) return readAssertion(body);
   if (basic !== undefined) return ok(readBasic(basic));
   return ok(body.client_id === undefined ? undefined : { method: "none", clientId: body.client_id });
 }

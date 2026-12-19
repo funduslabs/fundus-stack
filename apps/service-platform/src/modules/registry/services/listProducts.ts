@@ -48,12 +48,14 @@ async function filteredProductsOf(
   context: IRequestContext,
   input: { readonly views: readonly IProductView[]; readonly query: IListProductsQuery },
 ): Promise<IResult<IProductView[], IRequestError>> {
-  const enabled = input.query["filter[isEnabled]"];
-  const usable = input.query["filter[isUsable]"];
-  const views = input.views.filter((view) => enabled === undefined || view.isEnabled === enabled);
-  if (usable === undefined) return ok(views);
+  const isEnabled = input.query["filter[isEnabled]"];
+  const isUsable = input.query["filter[isUsable]"];
+  const views = input.views.filter((view) => isEnabled === undefined || view.isEnabled === isEnabled);
+  if (isUsable === undefined) return ok(views);
   const checked = await Promise.all(views.map((view) => isProductUsable(context, view)));
   const failed = checked.find((result) => !result.isOk);
   if (failed !== undefined && !failed.isOk) return failed;
-  return ok(views.filter((_view, index) => checked[index]?.isOk === true && checked[index].value === usable));
+  return ok(
+    views.filter((_view, index) => checked[index]?.isOk === true && checked[index].value === isUsable),
+  );
 }

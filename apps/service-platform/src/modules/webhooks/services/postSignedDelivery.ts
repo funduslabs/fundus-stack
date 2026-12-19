@@ -40,8 +40,8 @@ export async function postSignedDelivery(
     };
   }
   const responseStatus = posted.value;
-  const delivered = responseStatus >= 200 && responseStatus < 300;
-  return { responseStatus, error: delivered ? null : `The endpoint answered ${responseStatus}.` };
+  const isDelivered = responseStatus >= 200 && responseStatus < 300;
+  return { responseStatus, error: isDelivered ? null : `The endpoint answered ${responseStatus}.` };
 }
 
 /** The body and the signed headers of a delivery; only a service of the operator gets the trace context. */

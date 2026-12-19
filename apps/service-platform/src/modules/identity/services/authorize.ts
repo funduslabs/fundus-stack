@@ -147,11 +147,11 @@ async function consentOutcomeOf(
         userId: draft.userId,
         applicationId: draft.applicationId,
       });
-      const covered = consentsCover(
+      const isCovered = consentsCover(
         consents.map((row) => row.consent),
         { product: draft.product, claims: draft.claims },
       );
-      if (covered && request.prompt !== "consent") {
+      if (isCovered && request.prompt !== "consent") {
         const code = await issueAuthorizationCode({ transaction, draft });
         return code.isOk ? ok({ kind: "code", code: code.value }) : code;
       }

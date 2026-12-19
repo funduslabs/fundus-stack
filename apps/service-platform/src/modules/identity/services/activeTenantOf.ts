@@ -19,8 +19,8 @@ export async function activeTenantOf(
   options: { readonly isBeingDeleted?: boolean } = {},
 ): Promise<IResult<ITenant, IRequestError>> {
   const tenant = await findTenantById({ tenantId });
-  const confirming = options.isBeingDeleted === true && tenant?.status === "being_deleted";
-  if (tenant === undefined || (tenant.status !== "active" && !confirming)) {
+  const isConfirming = options.isBeingDeleted === true && tenant?.status === "being_deleted";
+  if (tenant === undefined || (tenant.status !== "active" && !isConfirming)) {
     return err(oauthError("invalid_target", "this product is not enabled for the tenant"));
   }
   return ok(tenant);

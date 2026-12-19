@@ -17,18 +17,18 @@ export function resolveTenant(options: {
   readonly security: readonly (readonly ISecurityScheme[])[];
   readonly isBeingDeleted: boolean;
 }): Middleware {
-  const { security, isBeingDeleted: beingDeleted } = options;
+  const { security, isBeingDeleted } = options;
   const isJwtOnly =
     security.length > 0 &&
     security.every((alternative) => alternative.length === 1 && alternative[0] === "productJwt");
   return async (event, next) => {
     if (isJwtOnly) {
-      writePlatformRequestState(event, { tenantFromJwt: { isBeingDeleted: beingDeleted } });
+      writePlatformRequestState(event, { tenantFromJwt: { isBeingDeleted } });
       return next();
     }
     const context = readRequestContext(event);
     if (!context.isOk) return toHttpError(context.error);
-    const tenant = await tenantOfAddress(context.value, { isBeingDeleted: beingDeleted });
+    const tenant = await tenantOfAddress(context.value, { isBeingDeleted });
     if (!tenant.isOk) return toHttpError(tenant.error);
     if (tenant.value !== undefined) writePlatformRequestState(event, { tenant: tenant.value });
     return next();

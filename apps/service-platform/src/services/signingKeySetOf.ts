@@ -31,7 +31,7 @@ export function signingKeySetOf(input: ISigningKeySetOfArgs): ISigningKeySet {
     const replacedAt = index < signingIndex ? signsFrom(index + 1) : Number.POSITIVE_INFINITY;
     (replacedAt + overlap + LONGEST_JWT_LIFETIME_MS > input.now ? published : retired).push(row);
   });
-  const rotationDue =
+  const isRotationDue =
     newest === signingIndex && input.now >= signsFrom(signingIndex) + input.rotationMs - overlap;
-  return { signing, published, isRotationDue: rotationDue, retired };
+  return { signing, published, isRotationDue, retired };
 }

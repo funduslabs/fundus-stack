@@ -33,16 +33,16 @@ export async function assertGatewayReceiver(
   if (isCustomerServiceSlug(input.audience)) {
     const services = await lookupCustomerServices(context);
     if (!services.isOk) return services;
-    const active = services.value.some(
+    const isActive = services.value.some(
       (service) => service.slug === input.audience && service.status === "active",
     );
-    return active ? ok(undefined) : err(unreachable());
+    return isActive ? ok(undefined) : err(unreachable());
   }
   const receiver = findRegisteredProduct(input.audience);
-  const enabled =
+  const isEnabled =
     receiver !== undefined &&
     (await isProductEnabled(context, { tenantId: input.tenantId, product: receiver.slug }));
-  return enabled ? ok(undefined) : err(unreachable());
+  return isEnabled ? ok(undefined) : err(unreachable());
 }
 
 /** The refusal of a receiver the caller may not reach. */

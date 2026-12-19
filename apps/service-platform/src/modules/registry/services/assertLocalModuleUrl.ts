@@ -22,8 +22,8 @@ export function assertLocalModuleUrl(value: string | undefined): IResult<void, I
     return err(invalid("The host must be localhost or 127.0.0.1."));
   }
   if (url.port === "") return err(invalid("The URL must have a port."));
-  const extra = [url.username, url.password, url.search, url.hash].some((part) => part !== "");
-  if (extra || url.pathname !== "/") {
+  const hasExtraParts = [url.username, url.password, url.search, url.hash].some((part) => part !== "");
+  if (hasExtraParts || url.pathname !== "/") {
     return err(invalid("The URL must be the origin only: no user name, password, path, query or fragment."));
   }
   return ok(undefined);
