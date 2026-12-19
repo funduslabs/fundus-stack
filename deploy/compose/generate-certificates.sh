@@ -18,7 +18,7 @@ days=90
 mkdir -p "$dir/authority"
 
 if [ ! -e "$dir/authority/ca.key" ]; then
-  openssl req -x509 -new -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes \
+  openssl req -x509 -new -newkey ec -pkeyopt ec_paramgen_curve:P-256 -pkeyopt ec_param_enc:named_curve -nodes \
     -keyout "$dir/authority/ca.key" -out "$dir/authority/ca.crt" -days 3650 \
     -subj "/CN=Fundus compose internal authority" \
     -addext "basicConstraints=critical,CA:TRUE,pathlen:0" \
@@ -35,10 +35,10 @@ issue() {
   san=$(printf 'DNS:%s' "$4" | sed 's/,/,DNS:/g')
   printf 'basicConstraints=critical,CA:FALSE\nkeyUsage=critical,digitalSignature\nextendedKeyUsage=%s\nsubjectAltName=%s\n' \
     "$3" "$san" > "$extensions"
-  openssl req -new -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes \
+  openssl req -new -newkey ec -pkeyopt ec_paramgen_curve:P-256 -pkeyopt ec_param_enc:named_curve -nodes \
     -keyout "$target/tls.key.next" -out "$request" -subj "/CN=$2" 2> /dev/null
   openssl x509 -req -in "$request" -CA "$dir/authority/ca.crt" -CAkey "$dir/authority/ca.key" \
-    -CAcreateserial -CAserial "$dir/authority/ca.srl" -days "$days" -extfile "$extensions" \
+    -CAcreateserial -CAserial "$dir/authority/ca.srl" -days "$days" -sha256 -extfile "$extensions" \
     -out "$target/tls.crt.next" 2> /dev/null
   rm -f "$extensions" "$request"
   # The containers run as another user than the files' owner; only the
