@@ -1,5 +1,11 @@
 # @fundusstack/testing
 
+## 0.27.0
+
+### Minor Changes
+
+- fb8e289: The contract feature `moduleBoundaries` and the option `modules` (`IContractModules`) are gone. That no internal module reaches into another is now checked by lint: `fundus/no-module-import` for imports and the new `fundus/no-foreign-table` for table names in a module's strings, with the tables read from the service's `migrations/*.sql`.
+
 ## 0.26.1
 
 ### Patch Changes
