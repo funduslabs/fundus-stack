@@ -16,6 +16,10 @@ import { eventCutoffOf } from "../../../repositories/eventCutoffOf.ts";
  * after the tenant is reactivated or reached at its new address. Sessions of
  * a later sign-in stay. The old origin is closed already; this makes the end
  * permanent and visible.
+ *
+ * @param context - The work context the tenant transaction is opened with.
+ * @param event - The outbox event; other types are ignored.
+ * @returns `ok` once the event is handled or ignored, or the error of revoking a session.
  */
 export const revokeSessionsOfTenant: IEventConsumer = async (context, event) => {
   const isSuspended = isTenantSuspendedEvent(event);

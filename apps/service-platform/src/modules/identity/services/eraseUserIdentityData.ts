@@ -8,6 +8,9 @@ import { pseudonymiseSessionRows } from "../repositories/pseudonymiseSessionRows
  * Erases what the identity module knows about a user being deleted, inside
  * the caller's transaction: authenticator apps with their recovery codes
  * and sign-ins are deleted; sessions are pseudonymised.
+ *
+ * @param transaction - The caller's tenant transaction the data is erased in.
+ * @param input - The id and address of the user being deleted.
  */
 export async function eraseUserIdentityData(
   transaction: ITenantTransaction,

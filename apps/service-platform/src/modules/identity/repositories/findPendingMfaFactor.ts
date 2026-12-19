@@ -6,6 +6,10 @@ import { identityMfaFactor } from "../tables/identityMfaFactor.ts";
 
 /**
  * Finds an authenticator app of a user or operator that is still pending.
+ *
+ * @param transaction - The transaction of the tenant or operator partition to look in.
+ * @param input - The user or operator whose pending app is read.
+ * @returns The pending app, or `undefined` when there is none.
  */
 export async function findPendingMfaFactor(
   transaction: ITenantTransaction,

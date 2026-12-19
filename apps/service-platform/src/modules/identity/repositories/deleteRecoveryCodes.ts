@@ -5,6 +5,9 @@ import { identityRecoveryCode } from "../tables/identityRecoveryCode.ts";
 
 /**
  * Deletes every recovery code of an authenticator app.
+ *
+ * @param transaction - The transaction of the tenant or operator partition the app belongs to.
+ * @param input - The id of the app whose codes are deleted.
  */
 export async function deleteRecoveryCodes(transaction: ITenantTransaction, input: IFactorId): Promise<void> {
   await transaction.database

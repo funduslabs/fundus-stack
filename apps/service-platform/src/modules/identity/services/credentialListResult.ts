@@ -7,6 +7,10 @@ import { toCredentialResource } from "./toCredentialResource.ts";
 /**
  * The `200` of a credential list: the page as a collection document with
  * the requested sparse fieldsets and the paging links.
+ *
+ * @param context - The request context, whose URL the links are built from.
+ * @param input - The page of credentials and the query with the sparse fieldsets.
+ * @returns The operation result with status `200`.
  */
 export function credentialListResult(
   context: IRequestContext,

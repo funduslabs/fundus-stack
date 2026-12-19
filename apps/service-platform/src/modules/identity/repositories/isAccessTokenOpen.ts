@@ -10,6 +10,10 @@ import { oauthToken } from "../tables/oauthToken.ts";
  * nor revoked at the given time, its grant is not revoked and its
  * application is not blocked: the conditions `findActiveAccessToken`
  * authenticates with.
+ *
+ * @param transaction - The transaction of the tenant the token was issued in.
+ * @param input - The id of the token and the time of the check.
+ * @returns Whether the token is still open.
  */
 export async function isAccessTokenOpen(
   transaction: ITenantTransaction,

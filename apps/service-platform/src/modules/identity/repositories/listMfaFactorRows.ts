@@ -16,6 +16,10 @@ function mfaFactorColumns(): Readonly<Record<string, SQL>> {
 /**
  * Reads the authenticator apps of a user, pending and active, in the sort
  * order, starting after the cursor (keyset pagination).
+ *
+ * @param transaction - The transaction of the tenant or operator partition to look in.
+ * @param input - The user, the sort order, the cursor and the page size.
+ * @returns At most one page of authenticator apps.
  */
 export async function listMfaFactorRows(
   transaction: ITenantTransaction,

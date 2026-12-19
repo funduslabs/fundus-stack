@@ -4,6 +4,9 @@ import type { IToGrantPrincipalArgs } from "../interfaces/IToGrantPrincipalArgs.
 /**
  * The user behind an OAuth token as a principal with the token as its
  * credential, so SpiceDB checks and the proxy see the user and the grant.
+ *
+ * @param input - The grant, the id of the presented token and the user's address.
+ * @returns The user principal.
  */
 export function toGrantPrincipal(input: IToGrantPrincipalArgs): IUserPrincipal {
   const { grant } = input;

@@ -6,6 +6,10 @@ import { identitySession } from "../tables/identitySession.ts";
 
 /**
  * Finds the session of a cookie token, unless it was revoked or expired.
+ *
+ * @param transaction - The transaction of the tenant or operator partition the cookie was issued in.
+ * @param input - The hash of the cookie token and the time it must not have expired by.
+ * @returns The session, or `undefined` when none is active.
  */
 export async function findActiveSessionByTokenHash(
   transaction: ITenantTransaction,

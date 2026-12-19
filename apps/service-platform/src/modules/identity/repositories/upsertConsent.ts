@@ -10,6 +10,10 @@ import { oauthConsent } from "../tables/oauthConsent.ts";
 /**
  * Records a consent of a user to an application for a product or for
  * sign-in; an existing one keeps its `authorizedAt` and gains the claims.
+ *
+ * @param transaction - The transaction of the tenant the user belongs to.
+ * @param input - The user, the application, the product, the claims and the time of consent.
+ * @returns The stored consent, or `internal` when no row came back.
  */
 export async function upsertConsent(
   transaction: ITenantTransaction,

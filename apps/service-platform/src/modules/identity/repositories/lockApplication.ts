@@ -7,6 +7,10 @@ import { oauthApplication } from "../tables/oauthApplication.ts";
 /**
  * Reads an application of the transaction's tenant and locks it until the
  * end of the transaction.
+ *
+ * @param transaction - The transaction of the tenant that holds the lock.
+ * @param input - The id of the application.
+ * @returns The application, or `undefined` when the tenant has none with this id.
  */
 export async function lockApplication(
   transaction: ITenantTransaction,

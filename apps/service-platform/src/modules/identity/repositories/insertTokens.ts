@@ -9,6 +9,10 @@ import { oauthToken } from "../tables/oauthToken.ts";
 /**
  * Issues an access token (`foat_…`) and a refresh token (`fort_…`) from a
  * grant; only their hashes are stored.
+ *
+ * @param transaction - The transaction of the tenant the grant belongs to.
+ * @param input - The grant, the time of issue and the lifetimes of both tokens in milliseconds.
+ * @returns The two tokens in plain text, to hand to the client once.
  */
 export async function insertTokens(
   transaction: ITenantTransaction,

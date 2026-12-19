@@ -7,6 +7,8 @@ import { revokeTokensOfGrants } from "../repositories/revokeTokensOfGrants.ts";
  * Revokes a grant whose code or refresh token was presented a second time,
  * with every token issued from it, and emits `platform.token.revoked` with
  * `reason: reuse_detected` (RFC 9700 §4.14).
+ *
+ * @param input - The transaction, the grant, the id of the reused code or token and the actor of the event.
  */
 export async function revokeReusedGrant(input: IRevokeReusedGrantArgs): Promise<void> {
   const { transaction, grant } = input;

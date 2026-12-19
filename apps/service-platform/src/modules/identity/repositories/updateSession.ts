@@ -10,6 +10,10 @@ import { identitySession } from "../tables/identitySession.ts";
 /**
  * Changes a session and returns it as stored. Revoking it (`revokedAt`)
  * records its token in the transaction, for the gateway to forget.
+ *
+ * @param transaction - The transaction of the tenant or operator partition the session belongs to.
+ * @param input - The id of the session and the columns to change.
+ * @returns The updated session, or `internal` when it does not exist.
  */
 export async function updateSession(
   transaction: ITenantTransaction,

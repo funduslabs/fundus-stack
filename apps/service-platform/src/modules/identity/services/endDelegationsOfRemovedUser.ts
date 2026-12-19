@@ -18,6 +18,10 @@ const REASONS: Readonly<Record<string, string>> = {
  * `platform.delegation.revoked` for each. The jwt-bearer grant refuses the
  * user already, because a delegation needs the user to be a member of the
  * tenant; this makes the end permanent, so a reactivated user delegates anew.
+ *
+ * @param context - The work context the tenant transaction is opened with.
+ * @param event - The outbox event; other types are ignored.
+ * @returns `ok` once the event is handled or ignored.
  */
 export const endDelegationsOfRemovedUser: IEventConsumer = async (context, event) => {
   const reason = REASONS[event.type];

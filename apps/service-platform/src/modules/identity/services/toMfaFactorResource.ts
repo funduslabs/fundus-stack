@@ -6,6 +6,10 @@ import type { IMfaFactor } from "../interfaces/IMfaFactor.ts";
 /**
  * Turns an authenticator app into its `mfa-factors` resource. `lastUsedAt`
  * is the start of the time step of the last accepted code.
+ *
+ * @param _context - The request context, unused.
+ * @param factor - The authenticator app to present; its secret is left out.
+ * @returns The JSON:API resource.
  */
 export function toMfaFactorResource(_context: IRequestContext, factor: IMfaFactor): IJsonApiResource {
   return {

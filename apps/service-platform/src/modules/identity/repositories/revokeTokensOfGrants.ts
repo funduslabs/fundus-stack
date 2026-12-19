@@ -5,6 +5,9 @@ import { oauthToken } from "../tables/oauthToken.ts";
 
 /**
  * Revokes every open access and refresh token of the grants.
+ *
+ * @param transaction - The transaction of the tenant the grants belong to.
+ * @param input - The ids of the grants, empty for none, and the time of the revocation.
  */
 export async function revokeTokensOfGrants(
   transaction: ITenantTransaction,

@@ -5,6 +5,10 @@ import { toSessionAttributes } from "./toSessionAttributes.ts";
 
 /**
  * Turns the session of the request into its `sessions` resource.
+ *
+ * @param context - The request context, whose session decides `isCurrent`.
+ * @param session - The session of the request.
+ * @returns The JSON:API resource.
  */
 export function toSessionResource(context: IRequestContext, session: ISession): IJsonApiResource {
   return {

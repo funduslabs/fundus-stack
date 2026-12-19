@@ -5,7 +5,7 @@ import { uuidColumn } from "../../../tables/uuidColumn.ts";
 import { oauthApplication } from "./oauthApplication.ts";
 
 /**
- * The consents of a tenant's users (ADR G-0012 §7.5): one row per user,
+ * The consents of a tenant's users: one row per user,
  * application and product the application may act in as the user, and
  * one with no product for sign-in with Fundus, with the identity claims
  * the user agreed to share. Revoking deletes the rows.

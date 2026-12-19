@@ -6,6 +6,9 @@ import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 /**
  * Who signs in with an address: an operator listed in `platform.operators`,
  * or an active user of the tenant. `null` when the address cannot sign in.
+ *
+ * @param input - The realm, the address entered and the transaction the user is looked up in.
+ * @returns The id of the user or operator, or `null`.
  */
 export async function findSignInSubject(input: IFindSignInSubjectArgs): Promise<string | null> {
   if (input.realm.kind === "operator") {

@@ -32,6 +32,10 @@ import { lockExistingGrant } from "./lockExistingGrant.ts";
  * `invalid_grant`. A refresh token presented after it was rotated revokes
  * the grant. Issues a new access and refresh token, and a new ID token
  * with `openid`.
+ *
+ * @param context - The request context that names the tenant and the acting client.
+ * @param input - The authenticated application and the body of the token request.
+ * @returns The token response, or an OAuth error such as `invalid_grant` or `invalid_target`.
  */
 export async function refreshTokens(
   context: IRequestContext,

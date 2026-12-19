@@ -11,6 +11,10 @@ import { eventCutoffOf } from "../../../repositories/eventCutoffOf.ts";
  * its service accounts the tenant had at that moment, with their access
  * tokens, and emits `platform.service_account_credential.revoked` (reason
  * `tenant_suspended`) for each. Credentials created later stay.
+ *
+ * @param context - The work context the tenant transaction is opened with.
+ * @param event - The outbox event; other types are ignored.
+ * @returns `ok` once the event is handled or ignored, or the error of the transaction.
  */
 export const revokeCredentialsOfSuspendedTenant: IEventConsumer = async (context, event) => {
   if (!isTenantSuspendedEvent(event)) return ok(undefined);

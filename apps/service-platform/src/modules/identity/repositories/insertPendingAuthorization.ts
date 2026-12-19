@@ -8,6 +8,10 @@ import { oauthAuthorization } from "../tables/oauthAuthorization.ts";
 
 /**
  * Inserts a pending authorization into the transaction's tenant.
+ *
+ * @param transaction - The transaction of the tenant the authorization request was made to.
+ * @param input - The columns of the new authorization except its tenant.
+ * @returns The inserted authorization, or `internal` when no row came back.
  */
 export async function insertPendingAuthorization(
   transaction: ITenantTransaction,

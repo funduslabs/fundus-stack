@@ -6,6 +6,9 @@ import type { IDelegation } from "../interfaces/IDelegation.ts";
  * user as `delegator`, the service account of the service as `delegate`,
  * which expires with the delegation, and the service account of every
  * receiver.
+ *
+ * @param delegation - The delegation whose user, service, receivers and expiry are written.
+ * @returns The `touch` updates for SpiceDB.
  */
 export function toDelegationRelationships(delegation: IDelegation): IRelationshipUpdate[] {
   const resource = { type: "delegation", id: delegation.id };

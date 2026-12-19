@@ -7,6 +7,10 @@ import { identityMfaFactor } from "../tables/identityMfaFactor.ts";
  * Deletes every authenticator app of a user, pending and active, with
  * their recovery codes (foreign key with `on delete cascade`); returns
  * the ids of the deleted apps.
+ *
+ * @param transaction - The transaction of the tenant or operator partition the user belongs to.
+ * @param input - The user whose apps are deleted.
+ * @returns The ids of the deleted apps.
  */
 export async function deleteMfaFactorsOfSubject(
   transaction: ITenantTransaction,

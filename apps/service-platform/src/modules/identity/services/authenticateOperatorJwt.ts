@@ -12,6 +12,10 @@ import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
  * and the operator address as `iss`, name no `act`, and its `sub` must be an
  * operator still listed in `platform.operators`, so that removing an operator
  * ends its access at once. Returns the operator, or `undefined`.
+ *
+ * @param context - The request context, whose origin the JWT is verified against and which records the caller.
+ * @param input - The presented JWT.
+ * @returns The operator principal, or `undefined` when the JWT does not authenticate.
  */
 export async function authenticateOperatorJwt(
   context: IRequestContext,

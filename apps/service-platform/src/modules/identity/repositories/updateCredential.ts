@@ -9,6 +9,10 @@ import { identityServiceAccountCredential } from "../tables/identityServiceAccou
 
 /**
  * Changes a credential of the transaction's tenant and returns it as stored.
+ *
+ * @param transaction - The transaction of the tenant the credential belongs to.
+ * @param input - The id of the credential and the columns to change.
+ * @returns The updated credential, or `internal` when it does not exist.
  */
 export async function updateCredential(
   transaction: ITenantTransaction,

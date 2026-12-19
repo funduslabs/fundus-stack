@@ -10,7 +10,11 @@ import { toSignInResource } from "./toSignInResource.ts";
  * The response of a sign-in operation: the `sign-ins` document, the
  * enrolment secret or the recovery codes in `meta.secret` (shown once), the
  * interaction cookie of a new sign-in and the session cookie of a
- * completed one. Never cached (`Cache-Control: no-store`, ADR 0014 §6.3).
+ * completed one. Never cached (`Cache-Control: no-store`).
+ *
+ * @param context - The request context the cookies and resource are built for.
+ * @param input - The outcome of the sign-in step and the status to answer with.
+ * @returns The operation result.
  */
 export function toSignInResult(context: IRequestContext, input: IToSignInResultArgs): IOperationResult {
   const { outcome } = input;

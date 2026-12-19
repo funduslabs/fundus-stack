@@ -5,6 +5,9 @@ import type { IAuthorizationView } from "../interfaces/IAuthorizationView.ts";
 /**
  * Turns a pending authorization into its `authorizations` resource for the
  * consent screen: the application, the product and the claims asked for.
+ *
+ * @param view - The pending authorization with the application that asks.
+ * @returns The JSON:API resource.
  */
 export function toAuthorizationResource(view: IAuthorizationView): IJsonApiResource {
   const { authorization, application } = view;

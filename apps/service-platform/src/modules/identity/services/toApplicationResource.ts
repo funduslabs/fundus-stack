@@ -5,6 +5,10 @@ import type { IApplication } from "../interfaces/IApplication.ts";
 /**
  * Turns an application into its `applications` resource; the secret hash
  * is never part of it.
+ *
+ * @param _context - The request context, unused.
+ * @param application - The registered application to present.
+ * @returns The JSON:API resource.
  */
 export function toApplicationResource(
   _context: IRequestContext,

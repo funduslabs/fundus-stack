@@ -8,6 +8,9 @@ import { identitySignIn } from "../tables/identitySignIn.ts";
  * The ids of the operators that have a session, an authenticator app (with
  * its recovery codes) or a sign-in in the operator partition of the
  * transaction.
+ *
+ * @param transaction - The transaction of the operator partition to look in.
+ * @returns The distinct ids of those operators.
  */
 export async function listOperatorSubjectIds(transaction: ITenantTransaction): Promise<Set<string>> {
   const { database, tenantId } = transaction;

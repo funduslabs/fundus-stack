@@ -7,6 +7,8 @@ import { identityDelegation } from "../tables/identityDelegation.ts";
 /**
  * Deletes the delegations of a user, to a service, or both.
  *
+ * @param transaction - The transaction of the tenant whose delegations are deleted.
+ * @param input - The user, the service and the latest creation time to match; absent ones match all.
  * @returns The deleted delegations, oldest first.
  */
 export async function deleteDelegationRows(

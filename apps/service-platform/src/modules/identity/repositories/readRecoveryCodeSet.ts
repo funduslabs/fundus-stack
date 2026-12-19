@@ -7,6 +7,10 @@ import { identityRecoveryCode } from "../tables/identityRecoveryCode.ts";
 /**
  * Counts the unused recovery codes of an authenticator app and reads when
  * they were generated; `undefined` when the app has none.
+ *
+ * @param transaction - The transaction of the tenant or operator partition the app belongs to.
+ * @param input - The id of the app.
+ * @returns The number of unused codes and their creation time, or `undefined` when there are no codes.
  */
 export async function readRecoveryCodeSet(
   transaction: ITenantTransaction,

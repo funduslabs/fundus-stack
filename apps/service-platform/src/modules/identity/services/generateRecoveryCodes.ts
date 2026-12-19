@@ -13,6 +13,10 @@ import { RECOVERY_CODE_COUNT } from "./RECOVERY_CODE_COUNT.ts";
  * Replaces the recovery codes of an authenticator app with new ones,
  * stored as hashes, and emits `platform.recovery_codes.generated`. Returns the codes,
  * which are shown once.
+ *
+ * @param _context - The request context, unused.
+ * @param input - The transaction, the realm for the event type and the authenticator app.
+ * @returns The new recovery codes in plain text.
  */
 export async function generateRecoveryCodes(
   _context: IRequestContext,

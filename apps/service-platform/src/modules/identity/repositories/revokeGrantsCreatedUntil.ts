@@ -6,6 +6,10 @@ import { oauthGrant } from "../tables/oauthGrant.ts";
 /**
  * Revokes the open grants of the transaction's tenant that were created up to
  * a moment; returns the ids of those it revoked.
+ *
+ * @param transaction - The transaction of the tenant whose grants are revoked.
+ * @param input - The latest creation time to match and the reason recorded on each grant.
+ * @returns The ids of the revoked grants.
  */
 export async function revokeGrantsCreatedUntil(
   transaction: ITenantTransaction,

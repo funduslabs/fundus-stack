@@ -15,6 +15,10 @@ const REMOVALS: Readonly<Record<string, string>> = {
  * user's consents and revokes their OAuth grants and tokens, with
  * `platform.authorized_application.revoked` per application. Authentication
  * refuses their tokens already; this makes the end permanent and visible.
+ *
+ * @param context - The work context the tenant transaction is opened with.
+ * @param event - The outbox event; other types are ignored.
+ * @returns `ok` once the event is handled or ignored.
  */
 export const endAuthorizationsOfRemovedUser: IEventConsumer = async (context, event) => {
   const reason = REMOVALS[event.type];

@@ -5,6 +5,10 @@ import type { IAuthorizedApplication } from "../interfaces/IAuthorizedApplicatio
 /**
  * Turns a user's authorisation of an application into its
  * `authorized-applications` resource; its id is the application's.
+ *
+ * @param _context - The request context, unused.
+ * @param authorized - The application with the user's sign-in and product consents.
+ * @returns The JSON:API resource.
  */
 export function toAuthorizedApplicationResource(
   _context: IRequestContext,

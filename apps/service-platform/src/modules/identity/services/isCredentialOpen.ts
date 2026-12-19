@@ -14,6 +14,10 @@ import { isSessionOpen } from "../repositories/isSessionOpen.ts";
  * Other credentials are not stored here and count as open: OAuth
  * access tokens of users are checked by the oauth module, product JWTs and
  * product credentials only expire.
+ *
+ * @param context - The work context the tenant transaction is opened with.
+ * @param input - The principal with its credential and the moment it must still be open.
+ * @returns `true` while the credential is open.
  */
 export async function isCredentialOpen(
   context: IWorkContext,

@@ -6,6 +6,10 @@ import { identityMfaFactor } from "../tables/identityMfaFactor.ts";
 
 /**
  * Lists the active authenticator apps of a user or operator, oldest first.
+ *
+ * @param transaction - The transaction of the tenant or operator partition to look in.
+ * @param input - The user or operator whose apps are listed.
+ * @returns The active apps, empty when there are none.
  */
 export async function listActiveMfaFactors(
   transaction: ITenantTransaction,

@@ -8,6 +8,10 @@ import { identitySession } from "../tables/identitySession.ts";
 
 /**
  * Inserts a session into the transaction's tenant or operator partition.
+ *
+ * @param transaction - The transaction of the tenant or operator partition the user signs in to.
+ * @param input - The columns of the new session except its tenant.
+ * @returns The inserted session, or `internal` when no row came back.
  */
 export async function insertSession(
   transaction: ITenantTransaction,

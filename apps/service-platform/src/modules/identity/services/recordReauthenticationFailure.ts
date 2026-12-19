@@ -12,6 +12,9 @@ import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
  * `platform.session.reauthentication_failed`; after
  * `sessions.maxReauthenticationFailures` the session is revoked
  * (`platform.session.revoked`).
+ *
+ * @param input - The transaction, the realm, the session and the pointer of the wrong code.
+ * @returns The `wrong_code` outcome with the pointer, or the error of updating the session.
  */
 export async function recordReauthenticationFailure(
   input: IRecordReauthenticationFailureArgs,

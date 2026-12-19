@@ -5,6 +5,10 @@ import { sessionIdOf } from "./sessionIdOf.ts";
 /**
  * The attributes of a `sessions` resource; `isCurrent` marks the session of
  * the request.
+ *
+ * @param context - The request context, whose session decides `isCurrent`.
+ * @param session - The session to present.
+ * @returns The attributes.
  */
 export function toSessionAttributes(context: IRequestContext, session: ISession): Record<string, unknown> {
   return {

@@ -8,6 +8,10 @@ import { oauthApplication } from "../tables/oauthApplication.ts";
 
 /**
  * Inserts an application into the transaction's tenant.
+ *
+ * @param transaction - The transaction of the tenant that registers the application.
+ * @param input - The columns of the new application except its tenant.
+ * @returns The inserted application, or `internal` when no row came back.
  */
 export async function insertApplication(
   transaction: ITenantTransaction,

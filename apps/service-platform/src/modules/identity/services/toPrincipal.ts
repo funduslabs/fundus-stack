@@ -4,6 +4,10 @@ import type { ISignInRealm } from "../../../interfaces/ISignInRealm.ts";
 
 /**
  * The principal of an authenticated session.
+ *
+ * @param realm - The realm of the session: a user of a tenant, or an operator.
+ * @param session - The session whose subject and credential the principal carries.
+ * @returns The user or operator principal.
  */
 export function toPrincipal(realm: ISignInRealm, session: ISession): IPrincipal {
   const credential = {

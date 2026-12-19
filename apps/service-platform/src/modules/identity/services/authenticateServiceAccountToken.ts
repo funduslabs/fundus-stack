@@ -14,6 +14,10 @@ import { findActiveServiceAccountToken } from "../repositories/findActiveService
  * expired, issued for a credential that is not revoked, and its service
  * account must still be active (not suspended, expired or deleted).
  * Returns the service account, or `undefined`.
+ *
+ * @param context - The request context the tenant transaction is opened with.
+ * @param input - The tenant of the host, the presented token and the receiver it must be for.
+ * @returns The service account principal, or `undefined` when the token does not authenticate.
  */
 export function authenticateServiceAccountToken(
   context: IRequestContext,

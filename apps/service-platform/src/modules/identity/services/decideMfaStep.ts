@@ -5,10 +5,13 @@ import type { IDecideMfaStepArgs } from "../interfaces/IDecideMfaStepArgs.ts";
 import { listActiveMfaFactors } from "../repositories/listActiveMfaFactors.ts";
 
 /**
- * What a sign-in needs after the address is proven (ADR G-0012 §3.4): a
- * code of an authenticator app when there is one; otherwise enrolling one
- * for operators, break-glass users and tenants that require MFA; else
- * nothing.
+ * What a sign-in needs after the address is proven: a code of an
+ * authenticator app when there is one; otherwise enrolling one for
+ * operators, break-glass users and tenants that require MFA; else nothing.
+ *
+ * @param _context - The request context, unused.
+ * @param input - The transaction and realm of the sign-in and the id of the user or operator.
+ * @returns The next step of the sign-in.
  */
 export async function decideMfaStep(_context: IRequestContext, input: IDecideMfaStepArgs): Promise<IMfaStep> {
   const factors = await listActiveMfaFactors(input.transaction, { subjectId: input.subjectId });

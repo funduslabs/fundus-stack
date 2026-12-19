@@ -10,6 +10,9 @@ import { revokeTokensOfGrants } from "../repositories/revokeTokensOfGrants.ts";
  * transaction: deletes the consents, revokes the grants and every token of
  * them, and emits `platform.authorized_application.revoked` per user and
  * application that had a consent.
+ *
+ * @param input - The transaction, the user and/or application whose authorizations end, the reason and the actor.
+ * @returns The deleted consents and the ids of the revoked grants.
  */
 export async function endAuthorizations(input: IEndAuthorizationsArgs): Promise<IEndedAuthorizations> {
   const { transaction } = input;

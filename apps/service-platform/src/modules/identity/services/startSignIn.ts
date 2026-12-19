@@ -18,7 +18,7 @@ import { runRealmTransaction } from "../../../services/runRealmTransaction.ts";
 import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 
 /**
- * Starts a passwordless sign-in (ADR G-0012 §3.3): limits sign-ins per
+ * Starts a passwordless sign-in: limits sign-ins per
  * address, stores the sign-in bound to a new interaction cookie and mails
  * a 6-digit code when the address can sign in. The answer is the same
  * when it cannot, so accounts cannot be enumerated.
@@ -51,7 +51,7 @@ export async function startSignIn(
         email,
         subjectId,
         status: "code_sent",
-        // Also for an address that cannot sign in (never mailed), so verifying takes as long (ADR 0014 §6.2).
+        // Also for an address that cannot sign in (never mailed), so verifying takes as long.
         codeHash,
         attemptsRemaining: config.signIn.maxAttempts,
         resendsRemaining: config.signIn.maxResends,

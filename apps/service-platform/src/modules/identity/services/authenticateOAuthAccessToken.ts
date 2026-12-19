@@ -12,6 +12,10 @@ import { findActiveAccessToken } from "../repositories/findActiveAccessToken.ts"
  * of that tenant, neither expired nor revoked, of a grant that is not
  * revoked, of an application that is not blocked, of an active user.
  * Returns the user with the token as credential, or `undefined`.
+ *
+ * @param context - The request context the tenant transaction is opened with.
+ * @param input - The tenant of the host and the presented token.
+ * @returns The user principal, or `undefined` when the token does not authenticate.
  */
 export function authenticateOAuthAccessToken(
   context: IRequestContext,

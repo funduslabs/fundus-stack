@@ -8,6 +8,10 @@ import { oauthAuthorizationCode } from "../tables/oauthAuthorizationCode.ts";
 
 /**
  * Inserts an authorization code (its hash) into the transaction's tenant.
+ *
+ * @param transaction - The transaction of the tenant that issues the code.
+ * @param input - The columns of the new code except its tenant.
+ * @returns The inserted code, or `internal` when no row came back.
  */
 export async function insertAuthorizationCode(
   transaction: ITenantTransaction,

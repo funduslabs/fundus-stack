@@ -6,6 +6,10 @@ import { identityServiceAccountCredential } from "../tables/identityServiceAccou
 
 /**
  * Finds a credential of a service account that is not revoked.
+ *
+ * @param transaction - The transaction of the tenant to look in.
+ * @param input - The service account and the id of its credential.
+ * @returns The credential, or `undefined` when the account has no open one with this id.
  */
 export async function findOpenCredential(
   transaction: ITenantTransaction,

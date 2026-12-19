@@ -28,6 +28,10 @@ const PLATFORM = "platform";
  * `act` the service), whose principal is that caller while it may still act.
  * Anything else is `undefined`, a JWT issued for a product (`aud` the
  * product) too: a service never sends on the JWT it received (§ 9.7 (1)).
+ *
+ * @param context - The request context, whose origin the JWT is verified against and which records the caller.
+ * @param input - The tenant of the host and the presented JWT.
+ * @returns The principal, or `undefined` when the JWT does not authenticate.
  */
 export async function authenticateProductJwt(
   context: IRequestContext,

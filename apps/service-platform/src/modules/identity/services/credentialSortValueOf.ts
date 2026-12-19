@@ -4,6 +4,10 @@ import type { IServiceAccountCredential } from "../interfaces/IServiceAccountCre
 /**
  * The cursor value of a credential for a sort field; `-infinity` for a
  * credential never used.
+ *
+ * @param credential - The credential the value is taken from.
+ * @param field - The sort field; an unknown one falls back to the id.
+ * @returns The value as text, for the cursor.
  */
 export function credentialSortValueOf(credential: IServiceAccountCredential, field: string): string {
   const values: Readonly<Record<string, string>> = {

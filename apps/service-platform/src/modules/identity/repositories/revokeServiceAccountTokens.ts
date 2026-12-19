@@ -5,6 +5,9 @@ import { identityServiceAccountToken } from "../tables/identityServiceAccountTok
 
 /**
  * Revokes the access tokens that were issued for the credentials, at once.
+ *
+ * @param transaction - The transaction of the tenant; it records the revoked token hashes.
+ * @param input - The ids of the credentials; an empty list revokes nothing.
  */
 export async function revokeServiceAccountTokens(
   transaction: ITenantTransaction,

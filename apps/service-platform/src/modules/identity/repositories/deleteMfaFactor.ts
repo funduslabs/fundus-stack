@@ -6,6 +6,9 @@ import { identityMfaFactor } from "../tables/identityMfaFactor.ts";
 /**
  * Deletes an authenticator app; its recovery codes go with it (foreign key
  * with `on delete cascade`).
+ *
+ * @param transaction - The transaction of the tenant or operator partition the app belongs to.
+ * @param input - The id of the app to delete.
  */
 export async function deleteMfaFactor(transaction: ITenantTransaction, input: IFactorId): Promise<void> {
   await transaction.database

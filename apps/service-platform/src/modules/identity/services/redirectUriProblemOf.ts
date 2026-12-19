@@ -7,6 +7,9 @@ const PRIVATE_USE_SCHEME = /^[a-z][a-z0-9+-]*(\.[a-z0-9+-]+)+:$/u;
  * Why a redirect URI cannot be registered, or `undefined` when it can:
  * `https`, a loopback URL or a private-use scheme, without fragment or
  * wildcard.
+ *
+ * @param value - The redirect URI to register, already a valid URL.
+ * @returns The problem as a sentence, or `undefined`.
  */
 export function redirectUriProblemOf(value: string): string | undefined {
   if (value.includes("#")) return `${value} has a fragment.`;

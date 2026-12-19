@@ -5,6 +5,9 @@ import { oauthApplication } from "../tables/oauthApplication.ts";
 
 /**
  * Records that tokens were issued to an application (`lastUsedAt`).
+ *
+ * @param transaction - The transaction of the tenant the application belongs to.
+ * @param input - The id of the application and the time of issue.
  */
 export async function recordApplicationUse(
   transaction: ITenantTransaction,
