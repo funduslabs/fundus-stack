@@ -1,5 +1,11 @@
 # @fundusstack/authz
 
+## 0.10.1
+
+### Patch Changes
+
+- 2826d4d: `composeSchema`, `readRelationships` and `schemaFragmentProblemOf` are split into smaller functions, and `parseSpiceDbJson` has no type assertion (07 Code style § 7.7 (5), § 7.9). The composed schema and the behaviour do not change.
+
 ## 0.10.0
 
 ### Minor Changes
