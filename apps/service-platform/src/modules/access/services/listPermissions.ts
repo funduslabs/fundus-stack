@@ -10,7 +10,7 @@ import type { IPermissionDefinition } from "../../../interfaces/IPermissionDefin
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { tenantCatalogPermissions } from "../../../services/tenantCatalogPermissions.ts";
-import type { IListPermissionsInput } from "../interfaces/IListPermissionsInput.ts";
+import type { IListPermissionsQuery } from "../interfaces/IListPermissionsQuery.ts";
 
 /**
  * Lists the catalogue of permissions that can be given, by id: the
@@ -27,7 +27,7 @@ import type { IListPermissionsInput } from "../interfaces/IListPermissionsInput.
  */
 export async function listPermissions(
   context: IRequestContext,
-  query: IListPermissionsInput,
+  query: IListPermissionsQuery,
 ): Promise<IResult<IListPage<IPermissionDefinition>, IRequestError>> {
   const filters = parseFilters(query);
   const permitted = await assertTenantPermission(context, { permission: "platform.view_directory" });

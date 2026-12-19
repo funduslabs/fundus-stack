@@ -22,6 +22,6 @@ export async function updateSession(
     .returning();
   if (session === undefined)
     return err(internalError(`Session ${input.sessionId} was not found for the update.`));
-  if (input.changes.revokedAt instanceof Date) transaction.revokedCredentialHashes.push(session.tokenHash);
+  if (input.changes.revokedAt instanceof Date) transaction.recordRevokedCredentials([session.tokenHash]);
   return ok(session);
 }

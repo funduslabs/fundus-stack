@@ -6,14 +6,14 @@ import { runTenantTransaction } from "../../../repositories/runTenantTransaction
 import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
 import { internalError } from "../../../services/internalError.ts";
 import { spiceDbFailure } from "../../../services/spiceDbFailure.ts";
-import { installationObject } from "../../../constants/installationObject.ts";
+import { INSTALLATION_OBJECT } from "../../../constants/INSTALLATION_OBJECT.ts";
 import type { IWorkContext } from "../../../interfaces/IWorkContext.ts";
-import { operatorPartition } from "../../../constants/operatorPartition.ts";
+import { OPERATOR_PARTITION } from "../../../constants/OPERATOR_PARTITION.ts";
 import { hasOpenRelationships } from "../../../repositories/hasOpenRelationships.ts";
 import { enqueueRelationshipDelete } from "../../../repositories/enqueueRelationshipDelete.ts";
 import { enqueueRelationshipWrite } from "../../../repositories/enqueueRelationshipWrite.ts";
 import { reserveQueuedRelationships } from "../../../repositories/reserveQueuedRelationships.ts";
-import { operatorSyncLockKey } from "../constants/operatorSyncLockKey.ts";
+import { OPERATOR_SYNC_LOCK_KEY } from "../constants/OPERATOR_SYNC_LOCK_KEY.ts";
 import { eraseRemovedOperators } from "./eraseRemovedOperators.ts";
 import { operatorIdOf } from "./operatorIdOf.ts";
 import { awaitQueuedRelationships } from "../../../services/awaitQueuedRelationships.ts";
@@ -50,12 +50,12 @@ export async function syncOperators(context: IWorkContext): Promise<IResult<void
   const configured = new Set(usePlatformConfig().operators.map((email) => operatorIdOf(email)));
   for (;;) {
     const outcome = await runTenantTransaction(context, {
-      tenantId: operatorPartition,
+      tenantId: OPERATOR_PARTITION,
       work: (transaction) => queueOperatorChanges(transaction, configured),
     });
     if (!outcome.isOk) return outcome;
     if (outcome.value === "done") return ok(undefined);
-    if (!(await awaitQueuedRelationships(context, operatorPartition)))
+    if (!(await awaitQueuedRelationships(context, OPERATOR_PARTITION)))
       return err(internalError("The relationships of the operators are not applied."));
     if (outcome.value === "queued") return ok(undefined);
   }
@@ -74,11 +74,15 @@ async function queueOperatorChanges(
   transaction: ITenantTransaction,
   configured: ReadonlySet<string>,
 ): Promise<IResult<"waiting" | "queued" | "done", IRequestError>> {
-  await transaction.database.execute(sql`select pg_advisory_xact_lock(${operatorSyncLockKey})`);
+  await transaction.database.execute(sql`select pg_advisory_xact_lock(${OPERATOR_SYNC_LOCK_KEY})`);
   // SpiceDB does not show them yet, so they would be queued again.
   if (await hasOpenRelationships(transaction)) return ok("waiting");
   const stored = await readRelationships(useSpiceDb(), {
-    filter: { resourceType: installationObject.type, resourceId: installationObject.id, relation: "member" },
+    filter: {
+      resourceType: INSTALLATION_OBJECT.type,
+      resourceId: INSTALLATION_OBJECT.id,
+      relation: "member",
+    },
     consistency: { kind: "full" },
   });
   if (!stored.isOk) return err(spiceDbFailure(stored.error));
@@ -87,14 +91,14 @@ async function queueOperatorChanges(
   const removed = [...held].filter((id) => !configured.has(id));
   const updates = added.map((id): IRelationshipUpdate => ({
     operation: "touch",
-    relationship: { resource: installationObject, relation: "member", subject: { type: "operator", id } },
+    relationship: { resource: INSTALLATION_OBJECT, relation: "member", subject: { type: "operator", id } },
   }));
   await enqueueRelationshipWrite(transaction, { updates });
   for (const id of removed) {
     await enqueueRelationshipDelete(transaction, {
       filter: {
-        resourceType: installationObject.type,
-        resourceId: installationObject.id,
+        resourceType: INSTALLATION_OBJECT.type,
+        resourceId: INSTALLATION_OBJECT.id,
         relation: "member",
         subject: { type: "operator", id },
       },

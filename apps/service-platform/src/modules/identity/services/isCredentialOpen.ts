@@ -1,6 +1,6 @@
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
 import type { IWorkContext } from "../../../interfaces/IWorkContext.ts";
-import { operatorPartition } from "../../../constants/operatorPartition.ts";
+import { OPERATOR_PARTITION } from "../../../constants/OPERATOR_PARTITION.ts";
 import type { IIsCredentialOpenArgs } from "../interfaces/IIsCredentialOpenArgs.ts";
 import { isServiceAccountTokenOpen } from "../repositories/isServiceAccountTokenOpen.ts";
 import { isSessionOpen } from "../repositories/isSessionOpen.ts";
@@ -22,7 +22,7 @@ export async function isCredentialOpen(
   const { principal, at } = input;
   const { credential } = principal;
   if (credential.type !== "session" && credential.type !== "serviceAccountToken") return true;
-  const tenantId = principal.type === "operator" ? operatorPartition : principal.tenantId;
+  const tenantId = principal.type === "operator" ? OPERATOR_PARTITION : principal.tenantId;
   return withTenantTransaction(context, {
     tenantId,
     work: (transaction) =>

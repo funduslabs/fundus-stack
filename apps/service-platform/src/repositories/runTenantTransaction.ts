@@ -3,7 +3,7 @@ import { formatTraceparent, type IRequestError } from "@fundusstack/server";
 import { sql } from "drizzle-orm";
 import type { IDatabaseContext } from "../interfaces/IDatabaseContext.ts";
 import type { ITenantTransactionWork } from "../interfaces/ITenantTransactionWork.ts";
-import { tenantIdSetting } from "../constants/tenantIdSetting.ts";
+import { TENANT_ID_SETTING } from "../constants/TENANT_ID_SETTING.ts";
 import { runTransaction } from "./runTransaction.ts";
 import { useDatabase } from "../clients/useDatabase.ts";
 import { useExchangeRefusals } from "../clients/useExchangeRefusals.ts";
@@ -28,13 +28,15 @@ export function runTenantTransaction<TValue, TError extends IRequestError>(
   input: ITenantTransactionWork<TValue, TError>,
 ): Promise<IResult<TValue, TError | IRequestError>> {
   return runTransaction(useDatabase(), async (database) => {
-    await database.execute(sql`select set_config(${tenantIdSetting}, ${input.tenantId}, true)`);
+    await database.execute(sql`select set_config(${TENANT_ID_SETTING}, ${input.tenantId}, true)`);
     const revokedCredentialHashes: string[] = [];
     const result = await input.work({
       tenantId: input.tenantId,
       database,
       outbox: usePlatformOutbox(),
-      revokedCredentialHashes,
+      recordRevokedCredentials: (hashes) => {
+        revokedCredentialHashes.push(...hashes);
+      },
       ...(context.trace === undefined ? {} : { traceparent: formatTraceparent(context.trace) }),
     });
     if (result.isOk && revokedCredentialHashes.length > 0) {

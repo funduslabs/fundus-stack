@@ -4,7 +4,7 @@ import { runTenantTransaction } from "../../../repositories/runTenantTransaction
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
 import { principalActorOf } from "../../../services/principalActorOf.ts";
-import type { ICreateCustomerModuleInput } from "../interfaces/ICreateCustomerModuleInput.ts";
+import type { ICustomerModuleAttributes } from "../interfaces/ICustomerModuleAttributes.ts";
 import type { ICustomerModule } from "../interfaces/ICustomerModule.ts";
 import { insertCustomerModule } from "../repositories/insertCustomerModule.ts";
 import { assertCustomerModuleUrl } from "./assertCustomerModuleUrl.ts";
@@ -24,7 +24,7 @@ import { permittedTenantIdOf } from "./permittedTenantIdOf.ts";
  */
 export async function createCustomerModule(
   context: IRequestContext,
-  input: ICreateCustomerModuleInput,
+  input: ICustomerModuleAttributes,
 ): Promise<IResult<ICustomerModule, IRequestError>> {
   const tenantId = await permittedTenantIdOf(context, { permission: "platform.manage_modules" });
   if (!tenantId.isOk) return tenantId;

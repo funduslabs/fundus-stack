@@ -9,6 +9,7 @@ import type { IBackgroundWorker } from "../interfaces/IBackgroundWorker.ts";
 import type { IRunningApplication } from "../interfaces/IRunningApplication.ts";
 import type { IStartApplicationArgs } from "../interfaces/IStartApplicationArgs.ts";
 import { retryStartStep } from "./retryStartStep.ts";
+import { createStartStep } from "./createStartStep.ts";
 import { usePlatformConfig } from "../clients/usePlatformConfig.ts";
 import { useStartState } from "../clients/useStartState.ts";
 
@@ -48,7 +49,7 @@ export function startApplication(context: IWorkContext, input: IStartApplication
   const rewrap = database.then(() =>
     retryStartStep(context, {
       name: "data key rewrap",
-      step: { done: false },
+      step: createStartStep(),
       signal,
       run: () => input.rewrapDataKeys(context),
     }),

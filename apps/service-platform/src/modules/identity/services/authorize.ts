@@ -5,7 +5,7 @@ import { withTenantTransaction } from "../../../repositories/withTenantTransacti
 import { tenantIssuerOf } from "../../../services/tenantIssuerOf.ts";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
-import type { IAuthorizationRequest } from "../interfaces/IAuthorizationRequest.ts";
+import type { IAuthorizeQuery } from "../interfaces/IAuthorizeQuery.ts";
 import type { IAuthorizeOutcome } from "../interfaces/IAuthorizeOutcome.ts";
 import type { IGrantDraft } from "../interfaces/IGrantDraft.ts";
 import { amrOf } from "./amrOf.ts";
@@ -43,7 +43,7 @@ import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
  */
 export async function authorize(
   context: IRequestContext,
-  request: IAuthorizationRequest,
+  request: IAuthorizeQuery,
 ): Promise<IResult<string, IRequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
@@ -108,7 +108,7 @@ export async function authorize(
 
 /** The grant an authorization request asks for. */
 function draftOf(input: {
-  readonly request: IAuthorizationRequest;
+  readonly request: IAuthorizeQuery;
   readonly session: IBrowserSession;
   readonly applicationId: string;
   readonly product: string | null;
@@ -137,7 +137,7 @@ function draftOf(input: {
  */
 async function consentOutcomeOf(
   context: IRequestContext,
-  input: { readonly tenantId: string; readonly draft: IGrantDraft; readonly request: IAuthorizationRequest },
+  input: { readonly tenantId: string; readonly draft: IGrantDraft; readonly request: IAuthorizeQuery },
 ): Promise<IResult<IAuthorizeOutcome, IRequestError>> {
   const { draft, request } = input;
   return runTenantTransaction(context, {

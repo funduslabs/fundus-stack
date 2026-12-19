@@ -4,4 +4,4 @@ import type { registryProduct } from "../tables/registryProduct.ts";
 /**
  * A row of `registry_product`.
  */
-export type IStoredProduct = InferSelectModel<typeof registryProduct>;
+export interface IStoredProduct extends InferSelectModel<typeof registryProduct> {}

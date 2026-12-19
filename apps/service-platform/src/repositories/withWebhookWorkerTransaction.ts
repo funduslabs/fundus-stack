@@ -1,6 +1,6 @@
 import { sql } from "drizzle-orm";
 import type { IPlatformTransaction } from "../interfaces/IPlatformTransaction.ts";
-import { webhookWorkerSetting } from "../constants/webhookWorkerSetting.ts";
+import { WEBHOOK_WORKER_SETTING } from "../constants/WEBHOOK_WORKER_SETTING.ts";
 import { useDatabase } from "../clients/useDatabase.ts";
 
 /**
@@ -14,7 +14,7 @@ export function withWebhookWorkerTransaction<TResult>(
   work: (database: IPlatformTransaction) => Promise<TResult>,
 ): Promise<TResult> {
   return useDatabase().transaction(async (database) => {
-    await database.execute(sql`select set_config(${webhookWorkerSetting}, 'on', true)`);
+    await database.execute(sql`select set_config(${WEBHOOK_WORKER_SETTING}, 'on', true)`);
     return work(database);
   });
 }

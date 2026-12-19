@@ -1,7 +1,7 @@
 import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { sendInvitationMail } from "../modules/directory/services/sendInvitationMail.ts";
-import { directoryOperations } from "../modules/directory/services/directoryOperations.ts";
+import { DIRECTORY_OPERATIONS } from "../modules/directory/services/DIRECTORY_OPERATIONS.ts";
 import { findSetupTenant } from "../modules/tenancy/repositories/findSetupTenant.ts";
 import { reissueOwnerInvitationOfTenant } from "../modules/tenancy/services/reissueOwnerInvitationOfTenant.ts";
 import type { IWorkContext } from "../interfaces/IWorkContext.ts";
@@ -23,7 +23,7 @@ export default async function sendOwnerInvitation(
     });
   }
   const invited = await reissueOwnerInvitationOfTenant(context, {
-    directory: directoryOperations,
+    directory: DIRECTORY_OPERATIONS,
     tenantId: tenant.id,
     actor: { type: "system" },
   });

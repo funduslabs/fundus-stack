@@ -1,6 +1,6 @@
 import { toHttpError } from "@fundusstack/server";
 import type { Middleware } from "nitro/h3";
-import { readPlatformRequestState } from "./readPlatformRequestState.ts";
+import { writePlatformRequestState } from "./writePlatformRequestState.ts";
 import { readRequestContext } from "./readRequestContext.ts";
 import type { ISecurityScheme } from "../interfaces/ISecurityScheme.ts";
 import { tenantOfAddress } from "./tenantOfAddress.ts";
@@ -22,16 +22,15 @@ export function resolveTenant(options: {
     security.length > 0 &&
     security.every((alternative) => alternative.length === 1 && alternative[0] === "productJwt");
   return async (event, next) => {
-    const state = readPlatformRequestState(event);
     if (isJwtOnly) {
-      state.tenantFromJwt = { beingDeleted };
+      writePlatformRequestState(event, { tenantFromJwt: { beingDeleted } });
       return next();
     }
     const context = readRequestContext(event);
     if (!context.isOk) return toHttpError(context.error);
     const tenant = await tenantOfAddress(context.value, { beingDeleted });
     if (!tenant.isOk) return toHttpError(tenant.error);
-    if (tenant.value !== undefined) state.tenant = tenant.value;
+    if (tenant.value !== undefined) writePlatformRequestState(event, { tenant: tenant.value });
     return next();
   };
 }

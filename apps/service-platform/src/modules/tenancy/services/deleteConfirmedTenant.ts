@@ -6,12 +6,12 @@ import type { IWorkContext } from "../../../interfaces/IWorkContext.ts";
 import { hasPendingMessages } from "../../../repositories/hasPendingMessages.ts";
 import type { IDeleteConfirmedTenantArgs } from "../interfaces/IDeleteConfirmedTenantArgs.ts";
 import type { ITenantBeingDeleted } from "../interfaces/ITenantBeingDeleted.ts";
-import { purgeDueRepeatMs } from "../../../constants/purgeDueRepeatMs.ts";
+import { PURGE_DUE_REPEAT_MS } from "../../../constants/PURGE_DUE_REPEAT_MS.ts";
 import { claimTenantBeingDeleted } from "../repositories/claimTenantBeingDeleted.ts";
 import { deleteTenantRows } from "../repositories/deleteTenantRows.ts";
 import { listTenantObjects } from "../repositories/listTenantObjects.ts";
 import { updatePurgeDueAt } from "../repositories/updatePurgeDueAt.ts";
-import { deletionPeriodMs } from "../../../constants/deletionPeriodMs.ts";
+import { DELETION_PERIOD_MS } from "../../../constants/DELETION_PERIOD_MS.ts";
 import { assertDeletionCoversSchema } from "./assertDeletionCoversSchema.ts";
 import { startTenantPurge } from "./startTenantPurge.ts";
 import { unconfirmedServicesOf } from "./unconfirmedServicesOf.ts";
@@ -64,7 +64,7 @@ export function deleteConfirmedTenant(
 /** Whether the tenant has been marked long enough, checked again where the data is deleted. */
 function isPeriodOver(tenant: ITenantBeingDeleted): boolean {
   const markedAt = tenant.markedForDeletionAt?.getTime();
-  return markedAt !== undefined && Date.now() >= markedAt + deletionPeriodMs;
+  return markedAt !== undefined && Date.now() >= markedAt + DELETION_PERIOD_MS;
 }
 
 /** Emits `platform.tenant.purge_due` again when the last one is 24 hours old. */
@@ -73,7 +73,7 @@ async function repeatPurgeDue(input: {
   readonly tenant: ITenantBeingDeleted;
 }): Promise<void> {
   const { transaction, tenant } = input;
-  if (tenant.purgeDueAt !== null && Date.now() < tenant.purgeDueAt.getTime() + purgeDueRepeatMs) return;
+  if (tenant.purgeDueAt !== null && Date.now() < tenant.purgeDueAt.getTime() + PURGE_DUE_REPEAT_MS) return;
   await updatePurgeDueAt(transaction, new Date());
   await startTenantPurge(transaction, { actor: SYSTEM_ACTOR });
 }

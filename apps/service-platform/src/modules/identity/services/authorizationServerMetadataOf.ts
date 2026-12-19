@@ -1,5 +1,5 @@
 import type { IAuthorizationServerMetadata } from "../../../interfaces/IAuthorizationServerMetadata.ts";
-import { clientAssertionAlgorithms } from "../../../constants/clientAssertionAlgorithms.ts";
+import { CLIENT_ASSERTION_ALGORITHMS } from "../../../constants/CLIENT_ASSERTION_ALGORITHMS.ts";
 
 /**
  * The Authorization Server Metadata (RFC 8414) of the host's tenant: its
@@ -30,9 +30,9 @@ export function authorizationServerMetadataOf(issuer: string): IAuthorizationSer
     ],
     code_challenge_methods_supported: ["S256"],
     token_endpoint_auth_methods_supported: ["none", "client_secret_basic", "private_key_jwt"],
-    token_endpoint_auth_signing_alg_values_supported: [...clientAssertionAlgorithms],
+    token_endpoint_auth_signing_alg_values_supported: [...CLIENT_ASSERTION_ALGORITHMS],
     revocation_endpoint_auth_methods_supported: ["none", "client_secret_basic", "private_key_jwt"],
-    revocation_endpoint_auth_signing_alg_values_supported: [...clientAssertionAlgorithms],
+    revocation_endpoint_auth_signing_alg_values_supported: [...CLIENT_ASSERTION_ALGORITHMS],
     authorization_response_iss_parameter_supported: true,
   };
 }

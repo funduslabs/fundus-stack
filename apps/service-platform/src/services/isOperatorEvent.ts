@@ -1,6 +1,6 @@
 import type { IEventEnvelope } from "@fundusstack/core";
-import { operatorPartition } from "../constants/operatorPartition.ts";
-import { platformSlug } from "../constants/platformSlug.ts";
+import { OPERATOR_PARTITION } from "../constants/OPERATOR_PARTITION.ts";
+import { PLATFORM_SLUG } from "../constants/PLATFORM_SLUG.ts";
 import { serviceOfEventType } from "./serviceOfEventType.ts";
 
 /** The one event about the work of an operator that the tenant sees as well. */
@@ -22,8 +22,8 @@ const SHARED_WITH_TENANT = "platform.tenant.owner_access_reset";
 export function isOperatorEvent(event: IEventEnvelope): boolean {
   if (event.type === SHARED_WITH_TENANT) return false;
   return (
-    event.tenantId === operatorPartition ||
+    event.tenantId === OPERATOR_PARTITION ||
     event.actor.type === "operator" ||
-    (serviceOfEventType(event.type) === platformSlug && event.type.split(".")[1] === "tenant")
+    (serviceOfEventType(event.type) === PLATFORM_SLUG && event.type.split(".")[1] === "tenant")
   );
 }

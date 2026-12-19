@@ -15,7 +15,7 @@ import { createUserHeadersSchema } from "../../../../../../modules/directory/sch
 import { usersCreateDocumentSchema } from "../../../../../../modules/directory/schemas/usersCreateDocumentSchema.ts";
 import { emptyQuerySchema } from "../../../../../../schemas/emptyQuerySchema.ts";
 import { usersDocumentSchema } from "../../../../../../schemas/usersDocumentSchema.ts";
-import { accessOperations } from "../../../../../../modules/access/services/accessOperations.ts";
+import { ACCESS_OPERATIONS } from "../../../../../../modules/access/services/ACCESS_OPERATIONS.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -78,7 +78,7 @@ export default defineHandler({
     const result = await createUserHandler(context.value, {
       headers: headers.value,
       body: body.value,
-      access: accessOperations,
+      access: ACCESS_OPERATIONS,
     });
     if (!result.isOk) throw toHttpError(result.error);
     return result.value;

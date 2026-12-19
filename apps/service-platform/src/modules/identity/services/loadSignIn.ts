@@ -7,7 +7,10 @@ import type { ISignInRequest } from "../interfaces/ISignInRequest.ts";
 import { findSignIn } from "../repositories/findSignIn.ts";
 
 /** The `404` of a sign-in this browser cannot see. */
-const signInNotFound: IRequestError = { code: "not_found", detail: "The sign-in does not exist." } as const;
+const SIGN_IN_NOT_FOUND: IRequestError = {
+  code: "not_found",
+  detail: "The sign-in does not exist.",
+} as const;
 
 /**
  * Loads a sign-in for the browser that started it: a missing sign-in and
@@ -22,7 +25,7 @@ export async function loadSignIn(
   input: ISignInRequest,
 ): Promise<IResult<ISignIn, IRequestError>> {
   const signIn = await findSignIn(transaction, { signInId: input.signInId });
-  if (signIn === undefined || input.interactionSecret === undefined) return err(signInNotFound);
-  if (signIn.interactionHash !== hashToken(input.interactionSecret)) return err(signInNotFound);
+  if (signIn === undefined || input.interactionSecret === undefined) return err(SIGN_IN_NOT_FOUND);
+  if (signIn.interactionHash !== hashToken(input.interactionSecret)) return err(SIGN_IN_NOT_FOUND);
   return ok(signIn);
 }

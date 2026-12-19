@@ -1,6 +1,7 @@
+import type { InferSelectModel } from "drizzle-orm";
 import type { identityServiceAccountToken } from "../tables/identityServiceAccountToken.ts";
 
 /**
  * An access token of a service account, as stored.
  */
-export type IServiceAccountToken = typeof identityServiceAccountToken.$inferSelect;
+export interface IServiceAccountToken extends InferSelectModel<typeof identityServiceAccountToken> {}

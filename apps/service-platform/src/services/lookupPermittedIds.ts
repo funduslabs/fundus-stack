@@ -2,7 +2,7 @@ import { lookupResources } from "@fundusstack/authz";
 import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import type { IRequestContext } from "../interfaces/IRequestContext.ts";
-import { authorizationConsistency } from "../constants/authorizationConsistency.ts";
+import { AUTHORIZATION_CONSISTENCY } from "../constants/AUTHORIZATION_CONSISTENCY.ts";
 import type { ILookupPermittedIdsArgs } from "../interfaces/ILookupPermittedIdsArgs.ts";
 import { subjectOf } from "./subjectOf.ts";
 import { spiceDbFailure } from "./spiceDbFailure.ts";
@@ -24,7 +24,7 @@ export async function lookupPermittedIds(
     resourceType: input.resourceType,
     permission: input.permission,
     subject,
-    consistency: authorizationConsistency,
+    consistency: AUTHORIZATION_CONSISTENCY,
   });
   return ids.isOk ? ids : err(spiceDbFailure(ids.error));
 }

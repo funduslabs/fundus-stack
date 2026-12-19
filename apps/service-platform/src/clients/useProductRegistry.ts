@@ -1,9 +1,11 @@
-import { type IMemoized, memoize } from "@fundusstack/core";
-import { createProductRegistry } from "../services/createProductRegistry.ts";
 import type { IProductRegistry } from "../interfaces/IProductRegistry.ts";
-import { usePlatformConfig } from "./usePlatformConfig.ts";
+import { useProductRegistryStore } from "./useProductRegistryStore.ts";
 
-/** The products of the installation, kept current by the registry. */
-export const useProductRegistry: IMemoized<IProductRegistry> = memoize(() =>
-  createProductRegistry(usePlatformConfig()),
-);
+/**
+ * The products of the installation as the registry read them last.
+ *
+ * @returns The current products.
+ */
+export function useProductRegistry(): IProductRegistry {
+  return useProductRegistryStore().read();
+}

@@ -15,9 +15,9 @@ import { createTenantHeadersSchema } from "../../../../../modules/tenancy/schema
 import { tenantsCreateDocumentSchema } from "../../../../../modules/tenancy/schemas/tenantsCreateDocumentSchema.ts";
 import { emptyQuerySchema } from "../../../../../schemas/emptyQuerySchema.ts";
 import { tenantsDocumentSchema } from "../../../../../schemas/tenantsDocumentSchema.ts";
-import { accessOperations } from "../../../../../modules/access/services/accessOperations.ts";
-import { directoryOperations } from "../../../../../modules/directory/services/directoryOperations.ts";
-import { registryOperations } from "../../../../../modules/registry/services/registryOperations.ts";
+import { ACCESS_OPERATIONS } from "../../../../../modules/access/services/ACCESS_OPERATIONS.ts";
+import { DIRECTORY_OPERATIONS } from "../../../../../modules/directory/services/DIRECTORY_OPERATIONS.ts";
+import { REGISTRY_OPERATIONS } from "../../../../../modules/registry/services/REGISTRY_OPERATIONS.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -88,9 +88,9 @@ export default defineHandler({
     const result = await createTenantHandler(context.value, {
       headers: headers.value,
       body: body.value,
-      directory: directoryOperations,
-      access: accessOperations,
-      registry: registryOperations,
+      directory: DIRECTORY_OPERATIONS,
+      access: ACCESS_OPERATIONS,
+      registry: REGISTRY_OPERATIONS,
     });
     if (!result.isOk) throw toHttpError(result.error);
     return result.value;

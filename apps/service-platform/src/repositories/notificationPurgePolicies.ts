@@ -3,7 +3,7 @@ import { type PgPolicy, pgPolicy } from "drizzle-orm/pg-core";
 
 /**
  * The row-level security policies that let the notification purge worker
- * (see `notificationPurgeSetting`) read and delete the notifications of
+ * (see `NOTIFICATION_PURGE_SETTING`) read and delete the notifications of
  * every tenant; it can neither insert nor change one.
  */
 export function notificationPurgePolicies(): [PgPolicy, PgPolicy] {

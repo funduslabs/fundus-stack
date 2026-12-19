@@ -7,7 +7,7 @@ import type { IGenerateRecoveryCodesArgs } from "../interfaces/IGenerateRecovery
 import { deleteRecoveryCodes } from "../repositories/deleteRecoveryCodes.ts";
 import { insertRecoveryCodes } from "../repositories/insertRecoveryCodes.ts";
 import { eventTypeOf } from "./eventTypeOf.ts";
-import { recoveryCodeCount } from "./recoveryCodeCount.ts";
+import { RECOVERY_CODE_COUNT } from "./RECOVERY_CODE_COUNT.ts";
 
 /**
  * Replaces the recovery codes of an authenticator app with new ones,
@@ -19,7 +19,7 @@ export async function generateRecoveryCodes(
   input: IGenerateRecoveryCodesArgs,
 ): Promise<string[]> {
   const { transaction, realm, factor } = input;
-  const recoveryCodes = Array.from({ length: recoveryCodeCount }, () => createRecoveryCode());
+  const recoveryCodes = Array.from({ length: RECOVERY_CODE_COUNT }, () => createRecoveryCode());
   await deleteRecoveryCodes(transaction, { factorId: factor.id });
   await insertRecoveryCodes(transaction, {
     factorId: factor.id,

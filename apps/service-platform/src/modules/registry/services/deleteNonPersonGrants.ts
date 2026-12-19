@@ -5,16 +5,14 @@ import { peopleOnlyPermissionIds } from "../../../services/peopleOnlyPermissionI
 import type { IRegisteredProduct } from "../../../interfaces/IRegisteredProduct.ts";
 import { spiceDbFailure } from "../../../services/spiceDbFailure.ts";
 import { useSpiceDb } from "../../../clients/useSpiceDb.ts";
+import type { INonPersonSubject } from "../interfaces/INonPersonSubject.ts";
 
 /** The subjects a people-only relation no longer accepts. */
-const NON_PERSON_SUBJECTS = [
+const NON_PERSON_SUBJECTS: readonly INonPersonSubject[] = [
   { type: "service_account" },
   { type: "team", relation: "member" },
   { type: "team", relation: "all_members" },
 ] as const;
-
-/** One subject a people-only relation no longer accepts. */
-type INonPersonSubject = (typeof NON_PERSON_SUBJECTS)[number];
 
 /**
  * Deletes, before a schema is written in which a permission of the

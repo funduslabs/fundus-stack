@@ -9,7 +9,7 @@ import {
 } from "@fundusstack/server";
 import { toUserResource } from "../../../services/toUserResource.ts";
 import { listUsers } from "./listUsers.ts";
-import { userIncludes } from "./userIncludes.ts";
+import { USER_INCLUDES } from "./USER_INCLUDES.ts";
 import { userIncludesOf } from "./userIncludesOf.ts";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import type { IListUsersRequest } from "../interfaces/IListUsersRequest.ts";
@@ -22,7 +22,7 @@ export async function listUsersHandler(
   context: IRequestContext,
   input: IListUsersRequest,
 ): Promise<IResult<IOperationResult, IRequestError>> {
-  const include = parseInclude({ value: input.query.include, allowed: userIncludes });
+  const include = parseInclude({ value: input.query.include, allowed: USER_INCLUDES });
   if (!include.isOk) return include;
   const page = await listUsers(context, input.query);
   if (!page.isOk) return page;

@@ -1,4 +1,4 @@
-import { platformPermissions } from "../../../constants/platformPermissions.ts";
+import { PLATFORM_PERMISSIONS } from "../../../constants/PLATFORM_PERMISSIONS.ts";
 import type { IBuiltInRoleDefinition } from "../interfaces/IBuiltInRoleDefinition.ts";
 
 /**
@@ -16,17 +16,17 @@ export function builtInRoleDefinitions(): readonly IBuiltInRoleDefinition[] {
       builtIn: "admin",
       name: "Admin",
       description: "Administers the organization.",
-      permissionIds: platformPermissions
-        .filter((permission) => (permission.roles as readonly string[]).includes("admin"))
-        .map((permission) => permission.id),
+      permissionIds: PLATFORM_PERMISSIONS.filter((permission) =>
+        (permission.roles as readonly string[]).includes("admin"),
+      ).map((permission) => permission.id),
     },
     {
       builtIn: "member",
       name: "Member",
       description: "Held by every active user.",
-      permissionIds: platformPermissions
-        .filter((permission) => (permission.roles as readonly string[]).includes("member"))
-        .map((permission) => permission.id),
+      permissionIds: PLATFORM_PERMISSIONS.filter((permission) =>
+        (permission.roles as readonly string[]).includes("member"),
+      ).map((permission) => permission.id),
     },
   ];
 }

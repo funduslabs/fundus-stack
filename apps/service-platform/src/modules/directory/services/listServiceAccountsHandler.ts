@@ -9,7 +9,7 @@ import {
 } from "@fundusstack/server";
 import { toServiceAccountResource } from "./toServiceAccountResource.ts";
 import { listServiceAccounts } from "./listServiceAccounts.ts";
-import { serviceAccountIncludes } from "./serviceAccountIncludes.ts";
+import { SERVICE_ACCOUNT_INCLUDES } from "./SERVICE_ACCOUNT_INCLUDES.ts";
 import { serviceAccountIncludesOf } from "./serviceAccountIncludesOf.ts";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import type { IListServiceAccountsRequest } from "../interfaces/IListServiceAccountsRequest.ts";
@@ -22,7 +22,7 @@ export async function listServiceAccountsHandler(
   context: IRequestContext,
   input: IListServiceAccountsRequest,
 ): Promise<IResult<IOperationResult, IRequestError>> {
-  const include = parseInclude({ value: input.query.include, allowed: serviceAccountIncludes });
+  const include = parseInclude({ value: input.query.include, allowed: SERVICE_ACCOUNT_INCLUDES });
   if (!include.isOk) return include;
   const page = await listServiceAccounts(context, input.query);
   if (!page.isOk) return page;

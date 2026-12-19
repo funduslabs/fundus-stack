@@ -13,7 +13,7 @@ import { addUserRolesHandler } from "../../../../../../../../modules/directory/s
 import { addUserRolesPathSchema } from "../../../../../../../../modules/directory/schemas/addUserRolesPathSchema.ts";
 import { roleLinkageDocumentSchema } from "../../../../../../../../modules/directory/schemas/roleLinkageDocumentSchema.ts";
 import { emptyQuerySchema } from "../../../../../../../../schemas/emptyQuerySchema.ts";
-import { accessOperations } from "../../../../../../../../modules/access/services/accessOperations.ts";
+import { ACCESS_OPERATIONS } from "../../../../../../../../modules/access/services/ACCESS_OPERATIONS.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -69,7 +69,7 @@ export default defineHandler({
     const result = await addUserRolesHandler(context.value, {
       path: path.value,
       body: body.value,
-      access: accessOperations,
+      access: ACCESS_OPERATIONS,
     });
     if (!result.isOk) throw toHttpError(result.error);
     return result.value;

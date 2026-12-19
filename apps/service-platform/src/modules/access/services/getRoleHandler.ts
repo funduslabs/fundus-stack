@@ -10,7 +10,7 @@ import {
 import { toIncludedPermissions } from "../../../services/toIncludedPermissions.ts";
 import { toRoleResource } from "../../../services/toRoleResource.ts";
 import { readRole } from "./readRole.ts";
-import { roleIncludes } from "./roleIncludes.ts";
+import { ROLE_INCLUDES } from "./ROLE_INCLUDES.ts";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import type { IGetRoleRequest } from "../interfaces/IGetRoleRequest.ts";
 
@@ -26,7 +26,7 @@ export async function getRoleHandler(
   context: IRequestContext,
   input: IGetRoleRequest,
 ): Promise<IResult<IOperationResult, IRequestError>> {
-  const include = parseInclude({ value: input.query.include, allowed: roleIncludes });
+  const include = parseInclude({ value: input.query.include, allowed: ROLE_INCLUDES });
   if (!include.isOk) return include;
   const role = await readRole(context, { roleId: input.path.id });
   if (!role.isOk) return role;

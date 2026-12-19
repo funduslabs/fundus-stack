@@ -1,5 +1,5 @@
 import type { IProductConfig } from "./IProductConfig.ts";
-import type { IProductManifest } from "./IProductManifest.ts";
+import type { IFundusManifest } from "@fundusstack/manifest";
 import type { IProductStatus } from "./IProductStatus.ts";
 
 /**
@@ -13,7 +13,7 @@ export interface IRegisteredProduct {
   /** Its entry in `fundus.config.yaml`. */
   readonly config: IProductConfig;
   /** The last manifest that fitted; kept while the product is unreachable, so it stays in use. */
-  readonly manifest?: IProductManifest;
+  readonly manifest?: IFundusManifest;
   /** Whether it can be served now. */
   readonly status: IProductStatus;
   /** Why it is off, or why its last manifest is in use. */

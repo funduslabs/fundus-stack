@@ -14,6 +14,6 @@ export function stepDoneOf(
   step: IStartStep,
   description: string,
 ): IResult<void, { readonly detail: string }> {
-  if (step.done) return ok(undefined);
+  if (step.isDone()) return ok(undefined);
   return err({ detail: `${description} not done yet` });
 }

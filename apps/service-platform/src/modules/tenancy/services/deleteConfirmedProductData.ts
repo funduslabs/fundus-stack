@@ -1,13 +1,13 @@
 import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
-import { deletionPeriodMs } from "../../../constants/deletionPeriodMs.ts";
+import { DELETION_PERIOD_MS } from "../../../constants/DELETION_PERIOD_MS.ts";
 import type { IWorkContext } from "../../../interfaces/IWorkContext.ts";
 import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
 import { hasOpenRelationships } from "../../../repositories/hasOpenRelationships.ts";
 import { findRegisteredProduct } from "../../../services/findRegisteredProduct.ts";
 import { internalError } from "../../../services/internalError.ts";
-import { purgeDueRepeatMs } from "../../../constants/purgeDueRepeatMs.ts";
+import { PURGE_DUE_REPEAT_MS } from "../../../constants/PURGE_DUE_REPEAT_MS.ts";
 import { deleteProductDeletion } from "../../../repositories/deleteProductDeletion.ts";
 import { deleteGatewayRoutesOfService } from "../../../repositories/deleteGatewayRoutesOfService.ts";
 import { emitProductPurgeDue } from "../../../services/emitProductPurgeDue.ts";
@@ -58,10 +58,10 @@ async function deleteIfConfirmed(
   await lockTenantProducts(transaction);
   const deletion = await findProductDeletion(transaction, { product });
   if (deletion === undefined || deletion.purgeDueAt === null) return ok(false);
-  if (Date.now() < deletion.disabledAt.getTime() + deletionPeriodMs) return ok(false);
+  if (Date.now() < deletion.disabledAt.getTime() + DELETION_PERIOD_MS) return ok(false);
   if ((await findEnabledProduct(transaction, { product })) !== undefined) return ok(false);
   if (deletion.confirmedAt === null) {
-    if (status === "active" && Date.now() >= deletion.purgeDueAt.getTime() + purgeDueRepeatMs) {
+    if (status === "active" && Date.now() >= deletion.purgeDueAt.getTime() + PURGE_DUE_REPEAT_MS) {
       await emitProductPurgeDue(transaction, { product, actor: SYSTEM_ACTOR });
     }
     return ok(false);

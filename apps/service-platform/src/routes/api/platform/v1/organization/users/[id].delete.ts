@@ -13,7 +13,7 @@ import { deleteUserHeadersSchema } from "../../../../../../modules/directory/sch
 import { deleteUserPathSchema } from "../../../../../../modules/directory/schemas/deleteUserPathSchema.ts";
 import { eraseUserIdentityData } from "../../../../../../modules/identity/services/eraseUserIdentityData.ts";
 import { emptyQuerySchema } from "../../../../../../schemas/emptyQuerySchema.ts";
-import { accessOperations } from "../../../../../../modules/access/services/accessOperations.ts";
+import { ACCESS_OPERATIONS } from "../../../../../../modules/access/services/ACCESS_OPERATIONS.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -60,7 +60,7 @@ export default defineHandler({
     if (!headers.isOk) throw toHttpError(headers.error);
     const result = await deleteUserHandler(
       context.value,
-      { path: path.value, headers: headers.value, access: accessOperations },
+      { path: path.value, headers: headers.value, access: ACCESS_OPERATIONS },
       eraseUserIdentityData,
     );
     if (!result.isOk) throw toHttpError(result.error);

@@ -14,7 +14,7 @@ import { invitationAcceptancesCreateDocumentSchema } from "../../../../../../mod
 import { signInsDocumentSchema } from "../../../../../../modules/identity/schemas/signInsDocumentSchema.ts";
 import { acceptInvitationToken } from "../../../../../../modules/directory/services/acceptInvitationToken.ts";
 import { emptyQuerySchema } from "../../../../../../schemas/emptyQuerySchema.ts";
-import { accessOperations } from "../../../../../../modules/access/services/accessOperations.ts";
+import { ACCESS_OPERATIONS } from "../../../../../../modules/access/services/ACCESS_OPERATIONS.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -91,7 +91,7 @@ export default defineHandler({
     const result = await createInvitationAcceptanceHandler(context.value, {
       body: body.value,
       acceptInvitationToken: (requestContext, input) =>
-        acceptInvitationToken(requestContext, { ...input, access: accessOperations }),
+        acceptInvitationToken(requestContext, { ...input, access: ACCESS_OPERATIONS }),
     });
     if (!result.isOk) throw toHttpError(result.error);
     return result.value;

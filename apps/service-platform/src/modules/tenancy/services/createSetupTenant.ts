@@ -5,20 +5,17 @@ import { runTenantTransaction } from "../../../repositories/runTenantTransaction
 import type { IWorkContext } from "../../../interfaces/IWorkContext.ts";
 import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
 import type { ICreateSetupTenantArgs } from "../interfaces/ICreateSetupTenantArgs.ts";
-import type { ITenantWithOwner } from "../interfaces/ITenantWithOwner.ts";
 import { slugOfOrganisation } from "./slugOfOrganisation.ts";
 import { readSetupState } from "../repositories/readSetupState.ts";
-import { setupLockKey } from "../constants/setupLockKey.ts";
+import { SETUP_LOCK_KEY } from "../constants/SETUP_LOCK_KEY.ts";
 import { completeTenantSetup } from "./completeTenantSetup.ts";
 import { insertTenantWithOwner } from "./insertTenantWithOwner.ts";
 import { mailOwnerInvitation } from "./mailOwnerInvitation.ts";
 import { settingsWithDefaults } from "./settingsWithDefaults.ts";
+import type { ISetupCreation } from "../interfaces/ISetupCreation.ts";
 
 /** The actor of the events of what the platform creates at its start. */
 const START_ACTOR = { type: "system" } as const;
-
-/** What the transaction of `createSetupTenant` did. */
-type ISetupCreation = ITenantWithOwner | "created" | "occupied" | "deleted";
 
 /**
  * Creates the tenant of `platform.setup` with its built-in roles and the
@@ -73,7 +70,7 @@ async function createOnce(
   input: ICreateSetupTenantArgs & { readonly tenantId: string },
 ): Promise<IResult<ISetupCreation, IRequestError>> {
   const { setup } = input;
-  await transaction.database.execute(sql`select pg_advisory_xact_lock(${setupLockKey})`);
+  await transaction.database.execute(sql`select pg_advisory_xact_lock(${SETUP_LOCK_KEY})`);
   const state = await readSetupState(transaction);
   if (state !== "free") return ok(state);
   const created = await insertTenantWithOwner({

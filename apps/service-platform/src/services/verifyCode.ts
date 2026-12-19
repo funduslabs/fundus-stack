@@ -1,6 +1,6 @@
 import { scrypt, timingSafeEqual } from "node:crypto";
 import { promisify } from "node:util";
-import { codeHashLength } from "../constants/codeHashLength.ts";
+import { CODE_HASH_LENGTH } from "../constants/CODE_HASH_LENGTH.ts";
 import type { IVerifyCodeArgs } from "../interfaces/IVerifyCodeArgs.ts";
 
 /** `scrypt` as a promise. */
@@ -15,7 +15,7 @@ export async function verifyCode(input: IVerifyCodeArgs): Promise<boolean> {
   const actual = (await promisify(scrypt)(
     input.code,
     Buffer.from(salt, "base64url"),
-    codeHashLength,
+    CODE_HASH_LENGTH,
   )) as Buffer;
   const expectedBytes = Buffer.from(expected, "base64url");
   return expectedBytes.length === actual.length && timingSafeEqual(expectedBytes, actual);

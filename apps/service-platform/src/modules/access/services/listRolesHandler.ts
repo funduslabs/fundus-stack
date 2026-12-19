@@ -11,7 +11,7 @@ import {
 import { toIncludedPermissions } from "../../../services/toIncludedPermissions.ts";
 import { toRoleResource } from "../../../services/toRoleResource.ts";
 import { listRoles } from "./listRoles.ts";
-import { roleIncludes } from "./roleIncludes.ts";
+import { ROLE_INCLUDES } from "./ROLE_INCLUDES.ts";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import type { IListRolesRequest } from "../interfaces/IListRolesRequest.ts";
 
@@ -27,7 +27,7 @@ export async function listRolesHandler(
   context: IRequestContext,
   input: IListRolesRequest,
 ): Promise<IResult<IOperationResult, IRequestError>> {
-  const include = parseInclude({ value: input.query.include, allowed: roleIncludes });
+  const include = parseInclude({ value: input.query.include, allowed: ROLE_INCLUDES });
   if (!include.isOk) return include;
   const listed = await listRoles(context, input.query);
   if (!listed.isOk) return listed;

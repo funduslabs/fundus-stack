@@ -1,6 +1,7 @@
 import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { internalError } from "./internalError.ts";
+import type { ISigningKeyRow } from "../interfaces/ISigningKeyRow.ts";
 import type { ISigningKeySet } from "../interfaces/ISigningKeySet.ts";
 import { listSigningKeys } from "../repositories/listSigningKeys.ts";
 import { rotateSigningKeys } from "./rotateSigningKeys.ts";
@@ -24,11 +25,13 @@ export async function loadSigningKeySet(
   const now = Date.now();
   const cache = useSigningKeyCache();
   const lifetime = Math.min(usePlatformConfig().durations.jwksMaxAge / 2, LONGEST_CACHE_MS);
-  if (reload === "reload" || cache.rows === undefined || now - cache.loadedAt >= lifetime) {
-    cache.rows = await listSigningKeys(useDatabase());
-    cache.loadedAt = now;
-  }
-  const decide = (rows: NonNullable<typeof cache.rows>): ISigningKeySet | undefined =>
+  const cached = cache.read();
+  const current =
+    reload === "cached" && cached !== undefined && now - cached.loadedAt < lifetime
+      ? cached.rows
+      : await listSigningKeys(useDatabase());
+  if (current !== cached?.rows) cache.write({ rows: current, loadedAt: now });
+  const decide = (rows: readonly ISigningKeyRow[]): ISigningKeySet | undefined =>
     rows.length === 0
       ? undefined
       : signingKeySetOf({
@@ -37,13 +40,12 @@ export async function loadSigningKeySet(
           rotationMs: usePlatformConfig().durations.signingKeyRotation,
           jwksMaxAgeMs: usePlatformConfig().durations.jwksMaxAge,
         });
-  const set = decide(cache.rows);
+  const set = decide(current);
   if (set !== undefined && !set.rotationDue) return ok(set);
   const rows = await rotateSigningKeys(now);
   if (!rows.isOk) return rows;
-  cache.rows = rows.value;
-  cache.loadedAt = now;
-  const rotated = decide(cache.rows);
+  cache.write({ rows: rows.value, loadedAt: now });
+  const rotated = decide(rows.value);
   if (rotated === undefined) return err(internalError("No signing key could be created."));
   return ok(rotated);
 }

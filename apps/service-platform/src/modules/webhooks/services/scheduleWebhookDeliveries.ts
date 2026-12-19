@@ -3,7 +3,7 @@ import { withTenantTransaction } from "../../../repositories/withTenantTransacti
 import type { IEventConsumer } from "../../../interfaces/IEventConsumer.ts";
 import { insertWebhookDelivery } from "../repositories/insertWebhookDelivery.ts";
 import { isOperatorEvent } from "../../../services/isOperatorEvent.ts";
-import { platformSlug } from "../../../constants/platformSlug.ts";
+import { PLATFORM_SLUG } from "../../../constants/PLATFORM_SLUG.ts";
 import { serviceOfEventType } from "../../../services/serviceOfEventType.ts";
 import { listActiveWebhookSubscriptions } from "../repositories/listActiveWebhookSubscriptions.ts";
 import { isCustomerServiceSlug } from "../../../services/isCustomerServiceSlug.ts";
@@ -25,7 +25,7 @@ export const scheduleWebhookDeliveries: IEventConsumer = async (context, event) 
   if (isOperatorEvent(event)) return ok(undefined);
   const producer = serviceOfEventType(event.type);
   if (
-    producer !== platformSlug &&
+    producer !== PLATFORM_SLUG &&
     !isCustomerServiceSlug(producer) &&
     !(await isProductEnabled(context, { tenantId: event.tenantId, product: producer }))
   ) {

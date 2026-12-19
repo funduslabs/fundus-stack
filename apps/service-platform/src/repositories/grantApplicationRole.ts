@@ -1,5 +1,5 @@
 import type { IGrantApplicationRoleArgs } from "../interfaces/IGrantApplicationRoleArgs.ts";
-import { migrationsTable } from "../constants/migrationsTable.ts";
+import { MIGRATIONS_TABLE } from "../constants/MIGRATIONS_TABLE.ts";
 import { platformSchema } from "../tables/platformSchema.ts";
 
 /**
@@ -14,5 +14,5 @@ export async function grantApplicationRole(input: IGrantApplicationRoleArgs): Pr
   const role = owner(applicationRole);
   await owner`grant usage on schema ${schema} to ${role}`;
   await owner`grant select, insert, update, delete on all tables in schema ${schema} to ${role}`;
-  await owner`revoke all on ${schema}.${owner(migrationsTable)} from ${role}`;
+  await owner`revoke all on ${schema}.${owner(MIGRATIONS_TABLE)} from ${role}`;
 }

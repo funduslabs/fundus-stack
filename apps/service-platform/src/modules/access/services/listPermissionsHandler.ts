@@ -9,7 +9,7 @@ import {
 import { type IResult, ok } from "@fundusstack/core";
 import { toPermissionResource } from "../../../services/toPermissionResource.ts";
 import { listPermissions } from "./listPermissions.ts";
-import { permissionIncludes } from "./permissionIncludes.ts";
+import { PERMISSION_INCLUDES } from "./PERMISSION_INCLUDES.ts";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import type { IListPermissionsRequest } from "../interfaces/IListPermissionsRequest.ts";
 
@@ -21,7 +21,7 @@ export async function listPermissionsHandler(
   context: IRequestContext,
   input: IListPermissionsRequest,
 ): Promise<IResult<IOperationResult, IRequestError>> {
-  const include = parseInclude({ value: input.query.include, allowed: permissionIncludes });
+  const include = parseInclude({ value: input.query.include, allowed: PERMISSION_INCLUDES });
   if (!include.isOk) return include;
   const listed = await listPermissions(context, input.query);
   if (!listed.isOk) return listed;

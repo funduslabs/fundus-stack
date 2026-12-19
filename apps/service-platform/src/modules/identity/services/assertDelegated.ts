@@ -1,7 +1,7 @@
 import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { checkBulkPermissions } from "@fundusstack/authz";
-import { authorizationConsistency } from "../../../constants/authorizationConsistency.ts";
+import { AUTHORIZATION_CONSISTENCY } from "../../../constants/AUTHORIZATION_CONSISTENCY.ts";
 import { spiceDbFailure } from "../../../services/spiceDbFailure.ts";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
@@ -40,7 +40,7 @@ export async function assertDelegated(
       { resource, permission: "delegator_active", subject: { type: "user", id: input.userId } },
       { resource, permission: "reach", subject: { type: "service_account", id: input.receiver } },
     ],
-    consistency: authorizationConsistency,
+    consistency: AUTHORIZATION_CONSISTENCY,
   });
   if (!result.isOk) return err(spiceDbFailure(result.error));
   return result.value.allowed.every((allowed) => allowed) ? ok(undefined) : err(refused());

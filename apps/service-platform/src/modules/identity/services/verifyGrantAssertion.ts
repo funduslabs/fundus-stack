@@ -2,7 +2,7 @@ import { attempt, err, type IResult, isUuid, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { createHash } from "node:crypto";
 import { type JWTPayload, jwtVerify } from "jose";
-import { clientAssertionAlgorithms } from "../../../constants/clientAssertionAlgorithms.ts";
+import { CLIENT_ASSERTION_ALGORITHMS } from "../../../constants/CLIENT_ASSERTION_ALGORITHMS.ts";
 import { createClientKeysResolver } from "../../../services/createClientKeysResolver.ts";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import type { IVerifyGrantAssertionArgs } from "../interfaces/IVerifyGrantAssertionArgs.ts";
@@ -59,7 +59,7 @@ async function verifiedClaimsOf(
   if (jwks === undefined) return err(refused());
   const verified = await attempt(() =>
     jwtVerify(input.assertion, createClientKeysResolver(context, { jwks, jwksUri: null }), {
-      algorithms: [...clientAssertionAlgorithms],
+      algorithms: [...CLIENT_ASSERTION_ALGORITHMS],
       issuer: input.service.slug,
       clockTolerance: TOLERANCE_SECONDS,
       requiredClaims: ["sub", "aud", "exp", "jti"],

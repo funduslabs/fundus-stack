@@ -1,6 +1,6 @@
 import type { IProductRegistry } from "../interfaces/IProductRegistry.ts";
 import type { IPermissionDefinition } from "../interfaces/IPermissionDefinition.ts";
-import { platformPermissions } from "../constants/platformPermissions.ts";
+import { PLATFORM_PERMISSIONS } from "../constants/PLATFORM_PERMISSIONS.ts";
 
 /**
  * The whole permission catalogue (ADR G-0012 §6.6): the platform's own
@@ -12,7 +12,7 @@ import { platformPermissions } from "../constants/platformPermissions.ts";
  * @returns The permissions of the catalogue.
  */
 export function catalogPermissions(registry: IProductRegistry): IPermissionDefinition[] {
-  const platform = platformPermissions.map((permission) => ({ ...permission, namespace: "platform" }));
+  const platform = PLATFORM_PERMISSIONS.map((permission) => ({ ...permission, namespace: "platform" }));
   const products = registry.products.flatMap((product): IPermissionDefinition[] => {
     const manifest = product.manifest;
     if (manifest === undefined) return [];

@@ -5,14 +5,14 @@ import type { IRequestError } from "@fundusstack/server";
 import { sql } from "drizzle-orm";
 import { runTransaction } from "../../../repositories/runTransaction.ts";
 import type { IWorkContext } from "../../../interfaces/IWorkContext.ts";
-import type { IProductManifest } from "../../../interfaces/IProductManifest.ts";
+import type { IFundusManifest } from "@fundusstack/manifest";
 import type { IRegisteredProduct } from "../../../interfaces/IRegisteredProduct.ts";
 import type { IRegistryTransaction } from "../interfaces/IRegistryTransaction.ts";
 import type { IStoredProduct } from "../interfaces/IStoredProduct.ts";
 import { deleteUnlistedProducts } from "../repositories/deleteUnlistedProducts.ts";
 import { listStoredProducts } from "../repositories/listStoredProducts.ts";
 import { storeProduct } from "../repositories/storeProduct.ts";
-import { registryRefreshLockKey } from "../constants/registryRefreshLockKey.ts";
+import { REGISTRY_REFRESH_LOCK_KEY } from "../constants/REGISTRY_REFRESH_LOCK_KEY.ts";
 import { readManifest } from "./readManifest.ts";
 import { registeredOutcomeOf } from "./registeredOutcomeOf.ts";
 import { writeProductSchema } from "./writeProductSchema.ts";
@@ -20,6 +20,7 @@ import { serviceBuild } from "../../../services/serviceBuild.ts";
 import { useDatabase } from "../../../clients/useDatabase.ts";
 import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 import { useProductRegistry } from "../../../clients/useProductRegistry.ts";
+import { useProductRegistryStore } from "../../../clients/useProductRegistryStore.ts";
 
 /**
  * Registers the configured products (ADR G-0011 §3.4, §7.2, G-0016 §6.3),
@@ -38,7 +39,7 @@ import { useProductRegistry } from "../../../clients/useProductRegistry.ts";
  */
 export function refreshProducts(context: IWorkContext): Promise<IResult<void, IRequestError>> {
   return runTransaction(useDatabase(), async (transaction) => {
-    await transaction.execute(sql`select pg_advisory_xact_lock(${registryRefreshLockKey})`);
+    await transaction.execute(sql`select pg_advisory_xact_lock(${REGISTRY_REFRESH_LOCK_KEY})`);
     return refreshLockedProducts(context, { database: transaction });
   });
 }
@@ -88,7 +89,7 @@ async function refreshLockedProducts(
       checkedAt,
     });
   }
-  useProductRegistry().products = products;
+  useProductRegistryStore().write({ ...useProductRegistry(), products });
   return ok(undefined);
 }
 
@@ -99,7 +100,7 @@ async function refreshLockedProducts(
 function storedManifestOf(
   context: IWorkContext,
   row: IStoredProduct,
-): (readonly [string, IProductManifest])[] {
+): (readonly [string, IFundusManifest])[] {
   if (row.manifest === null) return [];
   // The size limit applies to the fetched document, not to what was stored with defaults.
   const validated = manifestSchema.safeParse(row.manifest);

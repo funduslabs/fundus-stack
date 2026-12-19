@@ -12,7 +12,7 @@ import { deleteServiceAccountHandler } from "../../../../../../modules/directory
 import { deleteServiceAccountHeadersSchema } from "../../../../../../modules/directory/schemas/deleteServiceAccountHeadersSchema.ts";
 import { deleteServiceAccountPathSchema } from "../../../../../../modules/directory/schemas/deleteServiceAccountPathSchema.ts";
 import { emptyQuerySchema } from "../../../../../../schemas/emptyQuerySchema.ts";
-import { accessOperations } from "../../../../../../modules/access/services/accessOperations.ts";
+import { ACCESS_OPERATIONS } from "../../../../../../modules/access/services/ACCESS_OPERATIONS.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -59,7 +59,7 @@ export default defineHandler({
     const result = await deleteServiceAccountHandler(context.value, {
       path: path.value,
       headers: headers.value,
-      access: accessOperations,
+      access: ACCESS_OPERATIONS,
     });
     if (!result.isOk) throw toHttpError(result.error);
     return result.value;

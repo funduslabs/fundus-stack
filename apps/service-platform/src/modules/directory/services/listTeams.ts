@@ -15,7 +15,7 @@ import type { ITeam } from "../interfaces/ITeam.ts";
 import { teamSortValueOf } from "./teamSortValueOf.ts";
 import { listTeamRows } from "../repositories/listTeamRows.ts";
 import { teamFiltersOf } from "./teamFiltersOf.ts";
-import { teamIncludes } from "./teamIncludes.ts";
+import { TEAM_INCLUDES } from "./TEAM_INCLUDES.ts";
 
 /**
  * Lists the teams of the organization the principal may see (SpiceDB
@@ -33,7 +33,7 @@ export async function listTeams(
 ): Promise<IResult<IListPage<ITeam>, IRequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
-  const include = parseInclude({ value: query.include, allowed: teamIncludes });
+  const include = parseInclude({ value: query.include, allowed: TEAM_INCLUDES });
   if (!include.isOk) return include;
   const visibleIds = await lookupPermittedIds(context, { resourceType: "team", permission: "view" });
   if (!visibleIds.isOk) return visibleIds;

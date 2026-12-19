@@ -4,4 +4,4 @@ import type { signingKey } from "../tables/signingKey.ts";
 /**
  * A row of `signing_key`.
  */
-export type ISigningKeyRow = InferSelectModel<typeof signingKey>;
+export interface ISigningKeyRow extends InferSelectModel<typeof signingKey> {}

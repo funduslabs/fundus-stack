@@ -15,7 +15,7 @@ import { runRealmTransaction } from "../../../services/runRealmTransaction.ts";
 import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 
 /** The `422` of an invitation token that cannot be accepted. */
-const invalidToken: IRequestError = {
+const INVALID_TOKEN: IRequestError = {
   code: "validation_failed",
   detail: "The invitation is not valid.",
   source: { pointer: "/data/attributes/token" },
@@ -38,7 +38,7 @@ export async function acceptInvitation(
   input: IAcceptInvitationArgs,
 ): Promise<IResult<ISignInOutcome, IRequestError>> {
   const tenant = context.tenant;
-  if (tenant === undefined) return err(invalidToken);
+  if (tenant === undefined) return err(INVALID_TOKEN);
   const realm: ISignInRealm = { kind: "user", tenant };
   const interactionSecret = createOpaqueToken();
   const outcome = await runRealmTransaction(context, {
@@ -55,7 +55,7 @@ export async function acceptInvitation(
     },
   });
   if (!outcome.isOk) return outcome;
-  if (outcome.value === undefined) return err(invalidToken);
+  if (outcome.value === undefined) return err(INVALID_TOKEN);
   await applyQueuedRelationships(context, { tenantId: tenant.id });
   return ok({ ...outcome.value, interactionSecret });
 }

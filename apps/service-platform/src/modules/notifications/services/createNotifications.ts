@@ -3,7 +3,7 @@ import type { IRequestError } from "@fundusstack/server";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
 import type { IWorkContext } from "../../../interfaces/IWorkContext.ts";
 import { isOperatorEvent } from "../../../services/isOperatorEvent.ts";
-import { platformSlug } from "../../../constants/platformSlug.ts";
+import { PLATFORM_SLUG } from "../../../constants/PLATFORM_SLUG.ts";
 import { serviceOfEventType } from "../../../services/serviceOfEventType.ts";
 import type { ICreateNotificationsArgs } from "../interfaces/ICreateNotificationsArgs.ts";
 import { isProductEnabled } from "../../../services/isProductEnabled.ts";
@@ -26,7 +26,7 @@ export async function createNotifications(
 ): Promise<IResult<void, IRequestError>> {
   const { event } = input;
   const product = serviceOfEventType(event.type);
-  if (product === platformSlug || (event.audience ?? []).length === 0 || isOperatorEvent(event)) {
+  if (product === PLATFORM_SLUG || (event.audience ?? []).length === 0 || isOperatorEvent(event)) {
     return ok(undefined);
   }
   const template = await input.findNotificationTemplate({ product, eventType: event.type });

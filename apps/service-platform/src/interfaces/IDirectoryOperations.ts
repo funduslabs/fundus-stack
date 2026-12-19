@@ -10,7 +10,7 @@ import type { IReissueOwnerInvitationArgs } from "./IReissueOwnerInvitationArgs.
 
 /**
  * The steps of directory that tenancy runs for the owner of a tenant.
- * directory implements them (`directoryOperations`); the routes, commands,
+ * directory implements them (`DIRECTORY_OPERATIONS`); the routes, commands,
  * plugins and outbox consumers pass them to tenancy, which imports no other
  * module (07 Code style § 7.8 (4)).
  */

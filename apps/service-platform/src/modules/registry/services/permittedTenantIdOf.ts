@@ -1,7 +1,7 @@
 import { type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
-import type { ITenantPermissionInput } from "../../../interfaces/ITenantPermissionInput.ts";
+import type { IRequiredTenantPermission } from "../../../interfaces/IRequiredTenantPermission.ts";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 
@@ -16,7 +16,7 @@ import { requestTenantOf } from "../../../services/requestTenantOf.ts";
  */
 export async function permittedTenantIdOf(
   context: IRequestContext,
-  input: ITenantPermissionInput,
+  input: IRequiredTenantPermission,
 ): Promise<IResult<string, IRequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;

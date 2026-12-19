@@ -1,7 +1,7 @@
 import { schemaFragmentProblemOf } from "@fundusstack/authz";
 import { namespaceOf, satisfiesVersionRange } from "@fundusstack/manifest";
 import type { IProductConfig } from "../../../interfaces/IProductConfig.ts";
-import type { IProductManifest } from "../../../interfaces/IProductManifest.ts";
+import type { IFundusManifest } from "@fundusstack/manifest";
 
 /**
  * Why a valid manifest does not fit the configured product and this
@@ -12,7 +12,7 @@ import type { IProductManifest } from "../../../interfaces/IProductManifest.ts";
  */
 export function manifestMismatchOf(
   product: IProductConfig,
-  manifest: IProductManifest,
+  manifest: IFundusManifest,
   platformVersion: string,
 ): string | undefined {
   if (manifest.slug !== product.slug) return `the manifest is of ${manifest.slug}`;

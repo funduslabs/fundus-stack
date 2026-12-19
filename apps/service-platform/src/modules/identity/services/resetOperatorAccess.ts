@@ -3,7 +3,7 @@ import type { IRequestError } from "@fundusstack/server";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import type { IWorkContext } from "../../../interfaces/IWorkContext.ts";
 import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
-import { operatorPartition } from "../../../constants/operatorPartition.ts";
+import { OPERATOR_PARTITION } from "../../../constants/OPERATOR_PARTITION.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
 import type { IOperatorAccessReset } from "../interfaces/IOperatorAccessReset.ts";
 import type { IResetOperatorAccessArgs } from "../interfaces/IResetOperatorAccessArgs.ts";
@@ -44,7 +44,7 @@ export async function resetOperatorAccess(
   }
   const operatorId = operatorIdOf(email);
   return runTenantTransaction(context, {
-    tenantId: operatorPartition,
+    tenantId: OPERATOR_PARTITION,
     work: async (transaction) => {
       const revokedSessions = await revokeSessionsOf(transaction, operatorId);
       if (!revokedSessions.isOk) return revokedSessions;

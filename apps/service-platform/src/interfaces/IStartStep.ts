@@ -1,8 +1,10 @@
 /**
- * Progress of one step of the start that readiness depends on. Updated by
- * `startApplication` while it retries the step.
+ * Progress of one step of the start that readiness depends on. Completed by
+ * `startApplication` once the step has run.
  */
 export interface IStartStep {
   /** Whether the step has completed. */
-  done: boolean;
+  readonly isDone: () => boolean;
+  /** Records that the step has completed. */
+  readonly complete: () => void;
 }

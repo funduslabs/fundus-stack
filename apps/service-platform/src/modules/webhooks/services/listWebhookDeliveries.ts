@@ -8,7 +8,7 @@ import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import type { IDeliveryPage } from "../interfaces/IDeliveryPage.ts";
 import { deliverySortValueOf } from "./deliverySortValueOf.ts";
 import { listWebhookDeliveryRows } from "../repositories/listWebhookDeliveryRows.ts";
-import { deliveryIncludes } from "./deliveryIncludes.ts";
+import { DELIVERY_INCLUDES } from "./DELIVERY_INCLUDES.ts";
 import { deliveryRetentionStartOf } from "./deliveryRetentionStartOf.ts";
 import { includedSubscriptionsOf } from "./includedSubscriptionsOf.ts";
 
@@ -29,7 +29,7 @@ export async function listWebhookDeliveries(
 ): Promise<IResult<IDeliveryPage, IRequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
-  const include = parseInclude({ value: query.include, allowed: deliveryIncludes });
+  const include = parseInclude({ value: query.include, allowed: DELIVERY_INCLUDES });
   if (!include.isOk) return include;
   const permitted = await assertTenantPermission(context, { permission: "platform.manage_webhooks" });
   if (!permitted.isOk) return permitted;

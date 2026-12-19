@@ -2,7 +2,7 @@ import type { ITenantTransaction } from "./ITenantTransaction.ts";
 
 /**
  * The steps of registry that tenancy runs when it creates a tenant.
- * registry implements them (`registryOperations`); the routes and plugins
+ * registry implements them (`REGISTRY_OPERATIONS`); the routes and plugins
  * pass them to tenancy, which imports no other module (07 Code style § 7.8 (4)).
  */
 export interface IRegistryOperations {

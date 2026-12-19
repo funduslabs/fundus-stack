@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { eventTypePattern } from "../constants/eventTypePattern.ts";
+import { EVENT_TYPE_PATTERN } from "../constants/EVENT_TYPE_PATTERN.ts";
 
 /** The name of a subscriber: lower-case words joined by `-`. */
 const NAME_PATTERN = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/u;
@@ -28,7 +28,7 @@ export const internalSubscriberConfigSchema = z.object({
     }, "The URL must not carry user info or a fragment.")
     .transform((url) => new URL(url).href),
   /** Event types, `<namespace>.*` or `*` for all. */
-  eventTypes: z.array(z.string().regex(eventTypePattern)).min(1),
+  eventTypes: z.array(z.string().regex(EVENT_TYPE_PATTERN)).min(1),
   /** Signing secret, `whsec_<base64>` of at least 24 bytes; a reference such as `${env:NAME}`. */
   secret: z
     .string()

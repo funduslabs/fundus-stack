@@ -2,7 +2,7 @@ import { checkPermission } from "@fundusstack/authz";
 import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import type { IRequestContext } from "../interfaces/IRequestContext.ts";
-import { authorizationConsistency } from "../constants/authorizationConsistency.ts";
+import { AUTHORIZATION_CONSISTENCY } from "../constants/AUTHORIZATION_CONSISTENCY.ts";
 import type { IHasResourcePermissionArgs } from "../interfaces/IHasResourcePermissionArgs.ts";
 import { subjectOf } from "./subjectOf.ts";
 import { spiceDbFailure } from "./spiceDbFailure.ts";
@@ -23,7 +23,7 @@ export async function hasResourcePermission(
     resource: input.resource,
     permission: input.permission,
     subject,
-    consistency: authorizationConsistency,
+    consistency: AUTHORIZATION_CONSISTENCY,
   });
   return result.isOk ? ok(result.value.isAllowed) : err(spiceDbFailure(result.error));
 }

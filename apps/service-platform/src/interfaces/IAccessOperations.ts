@@ -16,7 +16,7 @@ import type { ITransaction } from "./ITransaction.ts";
 
 /**
  * The writes of access that directory, registry and tenancy run inside their own
- * transactions. access implements them (`accessOperations`); the routes,
+ * transactions. access implements them (`ACCESS_OPERATIONS`); the routes,
  * commands and plugins pass them on, so that no module imports another
  * (07 Code style § 7.8 (4)).
  */

@@ -4,7 +4,7 @@ import { assertTenantPermission } from "../../../services/assertTenantPermission
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
-import type { IListRolesInput } from "../interfaces/IListRolesInput.ts";
+import type { IListRolesQuery } from "../interfaces/IListRolesQuery.ts";
 import type { IRole } from "../../../interfaces/IRole.ts";
 import { roleSortValueOf } from "./roleSortValueOf.ts";
 import { listRoleRows } from "../repositories/listRoleRows.ts";
@@ -23,7 +23,7 @@ import { tenantCatalogPermissions } from "../../../services/tenantCatalogPermiss
  */
 export async function listRoles(
   context: IRequestContext,
-  query: IListRolesInput,
+  query: IListRolesQuery,
 ): Promise<IResult<IListPage<IRole>, IRequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;

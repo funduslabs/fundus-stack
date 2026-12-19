@@ -1,4 +1,4 @@
-import type { IProductManifest } from "../../../interfaces/IProductManifest.ts";
+import type { IFundusManifest } from "@fundusstack/manifest";
 import type { IRegisteredProduct } from "../../../interfaces/IRegisteredProduct.ts";
 
 /**
@@ -8,5 +8,5 @@ export interface IWriteProductSchemaArgs {
   /** The products with the manifests just read (or kept). */
   readonly products: readonly IRegisteredProduct[];
   /** The manifests stored before, by slug. */
-  readonly stored: ReadonlyMap<string, IProductManifest>;
+  readonly stored: ReadonlyMap<string, IFundusManifest>;
 }

@@ -11,7 +11,7 @@ import { readRequestContext } from "../../../../../../services/readRequestContex
 import { deleteCustomerServiceHandler } from "../../../../../../modules/registry/services/deleteCustomerServiceHandler.ts";
 import { deleteCustomerServiceHeadersSchema } from "../../../../../../modules/registry/schemas/deleteCustomerServiceHeadersSchema.ts";
 import { deleteCustomerServicePathSchema } from "../../../../../../modules/registry/schemas/deleteCustomerServicePathSchema.ts";
-import { accessOperations } from "../../../../../../modules/access/services/accessOperations.ts";
+import { ACCESS_OPERATIONS } from "../../../../../../modules/access/services/ACCESS_OPERATIONS.ts";
 import { emptyQuerySchema } from "../../../../../../schemas/emptyQuerySchema.ts";
 
 defineRouteMeta({
@@ -59,7 +59,7 @@ export default defineHandler({
     const result = await deleteCustomerServiceHandler(context.value, {
       path: path.value,
       headers: headers.value,
-      access: accessOperations,
+      access: ACCESS_OPERATIONS,
     });
     if (!result.isOk) throw toHttpError(result.error);
     return result.value;
