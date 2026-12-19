@@ -54,6 +54,7 @@ function transportInitOf(
   const headers = new Headers(init.headers);
   headers.set(WAY_OUT_HEADERS.url, input.target.href);
   if (init.shouldRefusePrivateNetworks === true) headers.set(WAY_OUT_HEADERS.privateNetworks, "refuse");
+  if (init.customerService !== undefined) headers.set(WAY_OUT_HEADERS.customerService, init.customerService);
   headers.set("proxy-authorization", `Bearer ${input.token}`);
   return {
     method: init.method ?? "GET",

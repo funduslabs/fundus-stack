@@ -34,6 +34,33 @@ Feature: The gateway reaches the customer services of a tenant over mutual TLS
     And the response header "via" is "1.1 fundus-gateway"
     And the customer server received "/v1/orders?limit=5" with the client certificate of "acme" and a JWT for "x-orders"
 
+  Scenario: The way out reaches a customer service with the authority of its registration only when the call names it
+    The platform fetches the manifest of a customer service this way. A call
+    that names no customer service trusts only the public authorities.
+
+    Given the product "notes" is enabled for the organization "acme"
+    And the service "notes" holds a JWT for "gateway" of "acme"
+    When the service calls GET "{customerServerUrl}/.well-known/fundus-manifest" through the way out for the customer service "x-orders"
+    Then the response status is 200
+    And the customer server received "/.well-known/fundus-manifest" with the client certificate of "acme" and no credential
+    When the service calls GET "{customerServerUrl}/.well-known/fundus-manifest" through the way out
+    Then the response status is 502
+    And the response is the error "bad_gateway"
+
+  Scenario: The way out trusts no customer service of another tenant and no URL off its origin
+    Given the product "notes" is enabled for the organization "globex"
+    And the service "notes" holds a JWT for "gateway" of "globex"
+    When the service calls GET "{customerServerUrl}/.well-known/fundus-manifest" through the way out for the customer service "x-orders"
+    Then the response status is 404
+    And the response is the error "not_found"
+    And the response header "x-fundus-way-out-error" is "not_found"
+    Given the product "notes" is enabled for the organization "acme"
+    And the service "notes" holds a JWT for "gateway" of "acme"
+    When the service calls GET "https://elsewhere.example/.well-known/fundus-manifest" through the way out for the customer service "x-orders"
+    Then the response status is 400
+    And the response is the error "invalid_request"
+    And the customer server received 0 requests
+
   Scenario: A server that trusts only the authority of acme refuses the calls of globex
     Given the request body is:
       """

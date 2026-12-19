@@ -1,7 +1,8 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import { readBearerToken, type IRequestError, toHttpError } from "@fundusstack/server";
+import { readBearerToken, type IRequestError, toHttpError, WAY_OUT_HEADERS } from "@fundusstack/server";
 import type { H3Event, Middleware } from "nitro/h3";
 import { lookupCustomerServices } from "./lookupCustomerServices.ts";
+import { lookupWayOutCustomerService } from "./lookupWayOutCustomerService.ts";
 import { findTenantByHost } from "../repositories/findTenantByHost.ts";
 import type { ITenant } from "../interfaces/ITenant.ts";
 import type { IOperationsContext } from "../interfaces/IOperationsContext.ts";
@@ -64,7 +65,11 @@ async function lookupAddress(context: IOperationsContext): Promise<IResult<Respo
   return ok(Response.json({ address: "tenant", tenantId: tenant.id, isSuspended: access === "suspended" }));
 }
 
-/** The lookup of the way out: the tenant of the service's JWT, `401` for any other credential. */
+/**
+ * The lookup of the way out: the tenant of the service's JWT, `401` for any
+ * other credential, and the customer service the call names, `404` when the
+ * tenant has none of that slug.
+ */
 async function lookupWayOutCaller(
   context: IOperationsContext,
   request: Request,
@@ -74,7 +79,12 @@ async function lookupWayOutCaller(
     token === undefined ? undefined : await context.httpOperations.authenticateWayOutCaller(context, token);
   if (caller === undefined)
     return err({ code: "unauthenticated", detail: "A valid credential is required." });
-  return ok(Response.json(caller));
+  const slug = request.headers.get(WAY_OUT_HEADERS.customerService);
+  if (slug === null) return ok(Response.json(caller));
+  const customerService = await lookupWayOutCustomerService(context, { tenantId: caller.tenantId, slug });
+  return customerService.isOk
+    ? ok(Response.json({ ...caller, customerService: customerService.value }))
+    : customerService;
 }
 
 /**
@@ -91,7 +101,10 @@ async function lookupWayOutCaller(
  *   local modules of the caller, if they hold `platform.develop_modules` (for
  *   the Content Security Policy of the host page).
  * - `way-out`: `{ tenantId }` of the JWT (`aud` `gateway`) with which a
- *   service calls the way out; `401` for anything else. Only with
+ *   service calls the way out; `401` for anything else. With
+ *   `X-Fundus-Customer-Service: <slug>` also `customerService: { url,
+ *   certificateAuthority }` of that customer service of the tenant, whose
+ *   authority the gateway trusts for the call, or `404`. Only with
  *   `X-Fundus-Admission: 1`; the host does not matter.
  * - `address`: what the host of the request is, before any credential is
  *   read: `{ address: "operator" }` for the operator address (while

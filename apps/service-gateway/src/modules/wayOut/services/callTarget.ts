@@ -1,4 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/core";
+import type { Agent } from "node:https";
 import type { IRequestError } from "@fundusstack/server";
 import { wayOutError } from "../errors/wayOutError.ts";
 import type { ICallTargetArgs } from "../interfaces/ICallTargetArgs.ts";
@@ -19,6 +20,8 @@ import { useGatewayConfig } from "../../../clients/useGatewayConfig.ts";
 export async function callTarget(args: ICallTargetArgs): Promise<IResult<Response, IRequestError>> {
   const { request, url } = args;
   const { durations } = useGatewayConfig();
+  const refused = refusalOf(args);
+  if (refused !== undefined) return err(refused);
   const guard = await args.guard.current(request.signal);
   if (!guard.isOk) return err(wayOutError(guard.error));
   if (!guard.value.checkHostAllowed(url.hostname).isOk) {
@@ -37,7 +40,7 @@ export async function callTarget(args: ICallTargetArgs): Promise<IResult<Respons
     headers: outboundHeadersOf(request.headers, body !== null),
     body,
     lookup: guard.value.lookup,
-    agent: args.shouldPresentCertificate ? await agentOfTenant({ tenantId: args.tenantId, url }) : undefined,
+    agent: await agentOf(args),
     timeoutMs: durations.forwardTimeout,
     signal: request.signal,
   });
@@ -45,4 +48,25 @@ export async function callTarget(args: ICallTargetArgs): Promise<IResult<Respons
   return ok(
     answerOfTarget({ upstream: upstream.value, method, idleTimeoutMs: durations.forwardIdleTimeout }),
   );
+}
+
+/** Why a call that names a customer service is refused before it connects: a URL off the service's origin. */
+function refusalOf(args: ICallTargetArgs): IRequestError | undefined {
+  const { customerService, url } = args;
+  if (customerService === undefined || new URL(customerService.url).origin === url.origin) return undefined;
+  return wayOutError({
+    code: "invalid_request",
+    detail: "The URL is not on the origin of the customer service.",
+  });
+}
+
+/** The agent that presents the tenant's certificate, with the authority of a named customer service; none if the call presents none. */
+async function agentOf(args: ICallTargetArgs): Promise<Agent | undefined> {
+  if (!args.shouldPresentCertificate) return undefined;
+  const authority = args.customerService?.certificateAuthority;
+  return agentOfTenant({
+    tenantId: args.tenantId,
+    url: args.url,
+    ...(authority === undefined ? {} : { authority }),
+  });
 }

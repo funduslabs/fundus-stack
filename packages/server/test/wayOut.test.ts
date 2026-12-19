@@ -50,6 +50,16 @@ describe("createWayOutFetch", () => {
     expect(sent[1]?.init.headers).not.toHaveProperty("x-fundus-private-networks");
   });
 
+  it("names the customer service whose authority the gateway trusts only when the call says so", async () => {
+    const { send, sent } = wayOutAnswering(() => new Response("ok"));
+    await send("https://invoices.acme.example/.well-known/fundus-manifest", {
+      customerService: "x-invoices",
+    });
+    await send("https://invoices.acme.example/.well-known/fundus-manifest");
+    expect(sent[0]?.init.headers["x-fundus-customer-service"]).toBe("x-invoices");
+    expect(sent[1]?.init.headers).not.toHaveProperty("x-fundus-customer-service");
+  });
+
   it("streams a body", async () => {
     const { send, sent } = wayOutAnswering(() => new Response("ok"));
     await send("http://10.0.0.5/upload", { method: "PUT", body: new Blob(["data"]).stream() });

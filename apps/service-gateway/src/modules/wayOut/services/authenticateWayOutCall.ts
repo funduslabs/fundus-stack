@@ -1,5 +1,5 @@
 import { attempt, err, type IResult, ok } from "@fundusstack/core";
-import { readBearerToken, type IRequestError } from "@fundusstack/server";
+import { readBearerToken, type IRequestError, WAY_OUT_HEADERS } from "@fundusstack/server";
 import type { IWayOutCaller } from "../interfaces/IWayOutCaller.ts";
 import { wayOutCallerSchema } from "../schemas/wayOutCallerSchema.ts";
 import { wayOutError } from "../errors/wayOutError.ts";
@@ -11,10 +11,13 @@ import { useInternalTransport } from "../../../clients/useInternalTransport.ts";
  * the gateway in `Proxy-Authorization`, because `Authorization` belongs to
  * the target. `service-platform`, which issued it, verifies it (signature,
  * issuer of its tenant, `aud` `gateway`, expiry and that a service holds it).
+ * A call that names a customer service (`x-fundus-customer-service`) also
+ * gets its registered address and authority, from the caller's tenant only.
  *
  * @param input - The application and the request.
- * @returns The tenant of the call, `unauthenticated`, or `bad_gateway` when
- *   the platform does not answer.
+ * @returns The tenant of the call, `unauthenticated`, `not_found` for a
+ *   customer service the tenant does not have, or `bad_gateway` when the
+ *   platform does not answer.
  */
 export async function authenticateWayOutCall(input: {
   readonly request: Request;
@@ -22,6 +25,7 @@ export async function authenticateWayOutCall(input: {
   const refused = wayOutError({ code: "unauthenticated", detail: "A JWT of a service is required." });
   const token = readBearerToken(input.request, "proxy-authorization");
   if (token === undefined) return err(refused);
+  const customerService = input.request.headers.get(WAY_OUT_HEADERS.customerService);
   const asked = await attempt(async () => {
     const answer = await useInternalTransport().fetch(new URL("/", useGatewayConfig().platformUrl), {
       // The headers the gateway removes from every request of a client.
@@ -29,6 +33,7 @@ export async function authenticateWayOutCall(input: {
         "x-fundus-lookup": "way-out",
         "x-fundus-admission": "1",
         authorization: `Bearer ${token}`,
+        ...(customerService === null ? {} : { [WAY_OUT_HEADERS.customerService]: customerService }),
       },
       signal: AbortSignal.timeout(useGatewayConfig().durations.forwardTimeout),
       redirect: "manual",
@@ -37,6 +42,11 @@ export async function authenticateWayOutCall(input: {
     return { status: answer.status, caller: wayOutCallerSchema.safeParse(body) };
   });
   if (asked.isOk && asked.value.status === 401) return err(refused);
+  if (asked.isOk && asked.value.status === 404 && customerService !== null) {
+    return err(
+      wayOutError({ code: "not_found", detail: "The tenant has no customer service of this slug." }),
+    );
+  }
   if (asked.isOk && asked.value.caller.success) return ok(asked.value.caller.data);
   return err(
     wayOutError({
