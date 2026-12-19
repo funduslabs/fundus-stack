@@ -1,5 +1,12 @@
 # @fundusstack/module-platform
 
+## 0.15.36
+
+### Patch Changes
+
+- Bundles the new versions of `@fundusstack/module-sdk`.
+- @fundusstack/module-sdk@0.44.5
+
 ## 0.15.35
 
 ### Patch Changes
