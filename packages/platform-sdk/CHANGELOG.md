@@ -1,5 +1,12 @@
 # @fundusstack/platform-sdk
 
+## 0.28.2
+
+### Patch Changes
+
+- 2586641: `customerServices.list`, `.page`, `.get`, `.create` and `.update` return the read-only `manifestState`,
+  `manifestReason` and `manifestFetchedAt` of a customer service. The resource schema dropped them before.
+
 ## 0.28.1
 
 ### Patch Changes
