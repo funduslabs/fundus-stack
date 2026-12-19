@@ -20,21 +20,14 @@ import { DevHostSettings } from "./DevHostSettings.tsx";
  */
 export function DevHostLayout({ loaded, pagesError }: IDevHostLayoutProps): JSX.Element {
   const { test, slug, module, error, extensionPoints } = loaded;
-  const language = useLanguage();
-  const theme = useTheme();
   const t = useDevHostText();
-  const items = usePlugin(platformNavigationItems).filter((item) => item.module.slug === slug);
+  useDocumentPreferences();
   // A defective module is both the error of its registration and a problem of the registry: show it once.
   const problems = new Set(
     [error, pagesError, ...test.registry.problems().map(({ reason }) => reason)].filter(
       (problem) => problem !== undefined,
     ),
   );
-  useEffect(() => {
-    document.documentElement.lang = language;
-    document.documentElement.dataset.theme = theme;
-    document.documentElement.style.colorScheme = theme;
-  }, [language, theme]);
   return (
     <div style={{ display: "grid", gap: "1rem", padding: "1rem", fontFamily: "system-ui, sans-serif" }}>
       <header style={{ display: "grid", gap: "0.5rem" }}>
@@ -45,23 +38,8 @@ export function DevHostLayout({ loaded, pagesError }: IDevHostLayoutProps): JSX.
         </h1>
         <DevHostSettings test={test} slug={slug} />
       </header>
-      {[...problems].map((problem) => (
-        <p
-          key={problem}
-          role="alert"
-          style={{ margin: 0, padding: "0.5rem", border: "1px solid CanvasText" }}
-        >
-          {problem}
-        </p>
-      ))}
-      <nav aria-label={t("navigation")} style={{ display: "flex", flexWrap: "wrap", gap: "1rem" }}>
-        <Link to="/">{t("home")}</Link>
-        {items.map(({ key, meta }) => (
-          <Link key={key} to={`/${slug}${meta.path}`}>
-            {meta.label[language]}
-          </Link>
-        ))}
-      </nav>
+      <DevHostProblems problems={problems} />
+      <DevHostNavigation slug={slug} />
       <main style={{ borderBlock: "1px solid GrayText", paddingBlock: "1rem" }}>
         <Outlet />
       </main>
@@ -76,6 +54,51 @@ export function DevHostLayout({ loaded, pagesError }: IDevHostLayoutProps): JSX.
         ))}
       </aside>
     </div>
+  );
+}
+
+/** Sets the language and the theme of the test user on the document. */
+function useDocumentPreferences(): void {
+  const language = useLanguage();
+  const theme = useTheme();
+  useEffect(() => {
+    document.documentElement.lang = language;
+    document.documentElement.dataset.theme = theme;
+    document.documentElement.style.colorScheme = theme;
+  }, [language, theme]);
+}
+
+/** Every problem as an alert of its own. */
+function DevHostProblems({ problems }: { readonly problems: ReadonlySet<string> }): JSX.Element {
+  return (
+    <>
+      {[...problems].map((problem) => (
+        <p
+          key={problem}
+          role="alert"
+          style={{ margin: 0, padding: "0.5rem", border: "1px solid CanvasText" }}
+        >
+          {problem}
+        </p>
+      ))}
+    </>
+  );
+}
+
+/** The home page and the navigation items of the module. */
+function DevHostNavigation({ slug }: { readonly slug: string }): JSX.Element {
+  const language = useLanguage();
+  const t = useDevHostText();
+  const items = usePlugin(platformNavigationItems).filter((item) => item.module.slug === slug);
+  return (
+    <nav aria-label={t("navigation")} style={{ display: "flex", flexWrap: "wrap", gap: "1rem" }}>
+      <Link to="/">{t("home")}</Link>
+      {items.map(({ key, meta }) => (
+        <Link key={key} to={`/${slug}${meta.path}`}>
+          {meta.label[language]}
+        </Link>
+      ))}
+    </nav>
   );
 }
 

@@ -20,6 +20,16 @@ const SEMVER = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/u;
 export function checkModuleFields(value: unknown): string | undefined {
   if (!hasBrand(value, SDK_BRANDS.module))
     return "the export is not a defineModule result of the shared module SDK";
+  return (
+    checkIdentity(value) ??
+    checkList(fieldOf(value, "extensionPoints"), "extensionPoints", checkExtensionPoint) ??
+    checkList(fieldOf(value, "plugins"), "plugins", checkPlugin) ??
+    checkList(fieldOf(value, "listeners"), "listeners", checkListener)
+  );
+}
+
+/** Why the slug, version, platform range or `isEnabled` of a module is not valid. */
+function checkIdentity(value: object): string | undefined {
   const slug = fieldOf(value, "slug");
   if (typeof slug !== "string" || !SLUG.test(slug) || slug === "platform") return "the slug is not valid";
   const version = fieldOf(value, "version");
@@ -27,11 +37,7 @@ export function checkModuleFields(value: unknown): string | undefined {
   if (typeof fieldOf(value, "platform") !== "string") return "the module has no platform range";
   const isEnabled = fieldOf(value, "isEnabled");
   if (isEnabled !== undefined && typeof isEnabled !== "function") return "isEnabled is not a function";
-  return (
-    checkList(fieldOf(value, "extensionPoints"), "extensionPoints", checkExtensionPoint) ??
-    checkList(fieldOf(value, "plugins"), "plugins", checkPlugin) ??
-    checkList(fieldOf(value, "listeners"), "listeners", checkListener)
-  );
+  return undefined;
 }
 
 /** Why `list` is neither missing nor a list of valid entries. */

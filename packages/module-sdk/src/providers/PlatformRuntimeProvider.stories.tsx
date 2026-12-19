@@ -72,6 +72,45 @@ function As({
   );
 }
 
+/** Emits `platform.user.deleted` in the test tenant and in another one. */
+function Emitters({ test }: { readonly test: ITestPlatform }): JSX.Element {
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => void test.emit({ type: "platform.user.deleted", data: { userId: "usr_9" } })}
+      >
+        Emit platform.user.deleted
+      </button>
+      <button
+        type="button"
+        onClick={() =>
+          void test.emit({ type: "platform.user.deleted", data: { userId: "usr_8" }, tenantId: "ten_x" })
+        }
+      >
+        Emit platform.user.deleted of another tenant
+      </button>
+    </>
+  );
+}
+
+/** A labelled list of entries. */
+function Entries({
+  label,
+  entries,
+}: {
+  readonly label: string;
+  readonly entries: readonly string[];
+}): JSX.Element {
+  return (
+    <ul aria-label={label}>
+      {entries.map((entry) => (
+        <li key={entry}>{entry}</li>
+      ))}
+    </ul>
+  );
+}
+
 /** The args of the page. */
 interface IArgs {
   /** The module that publishes from its buttons. */
@@ -102,20 +141,7 @@ function Page({ publisher, hasFailingHandler }: IArgs): JSX.Element {
       <button type="button" onClick={publish}>
         Publish handoff.opened as handoff
       </button>
-      <button
-        type="button"
-        onClick={() => void test.emit({ type: "platform.user.deleted", data: { userId: "usr_9" } })}
-      >
-        Emit platform.user.deleted
-      </button>
-      <button
-        type="button"
-        onClick={() =>
-          void test.emit({ type: "platform.user.deleted", data: { userId: "usr_8" }, tenantId: "ten_x" })
-        }
-      >
-        Emit platform.user.deleted of another tenant
-      </button>
+      <Emitters test={test} />
       <button type="button" onClick={() => setIsReceiving(!isReceiving)}>
         {isReceiving ? "Unmount the receiver" : "Mount the receiver"}
       </button>
@@ -128,16 +154,8 @@ function Page({ publisher, hasFailingHandler }: IArgs): JSX.Element {
           <Receiver onSeen={onSeen} />
         </As>
       ) : null}
-      <ul aria-label="Received">
-        {seen.map((entry) => (
-          <li key={entry}>{entry}</li>
-        ))}
-      </ul>
-      <ul aria-label="Errors">
-        {errors.map((error) => (
-          <li key={String(error)}>{String(error)}</li>
-        ))}
-      </ul>
+      <Entries label="Received" entries={seen} />
+      <Entries label="Errors" entries={errors.map(String)} />
     </>
   );
 }

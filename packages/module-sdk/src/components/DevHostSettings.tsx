@@ -24,7 +24,7 @@ export function DevHostSettings({
   const theme = useTheme();
   const t = useDevHostText();
   const [draft, setDraft] = useState(test.permissions.join(" "));
-  const save = (changes: Partial<IDevHostSettings>) =>
+  const save: ISave = (changes) =>
     writeDevHostSettings(slug, { permissions: test.permissions, language, theme, ...changes });
   return (
     <form
@@ -45,38 +45,65 @@ export function DevHostSettings({
         />
       </label>
       <button type="submit">{t("applyPermissions")}</button>
-      <label style={{ display: "grid", gap: "0.25rem" }}>
-        {t("language")}
-        <select
-          value={language}
-          onChange={(event) => {
-            const next = event.target.value;
-            if (!isLanguage(next)) return;
-            save({ language: next });
-            test.setLanguage(next);
-          }}
-        >
-          {SUPPORTED_LANGUAGES.map((option) => (
-            <option key={option} value={option}>
-              {option}
-            </option>
-          ))}
-        </select>
-      </label>
-      <label style={{ display: "grid", gap: "0.25rem" }}>
-        {t("theme")}
-        <select
-          value={theme}
-          onChange={(event) => {
-            const next = event.target.value === "dark" ? "dark" : "light";
-            save({ theme: next });
-            test.setTheme(next);
-          }}
-        >
-          <option value="light">{t("themeLight")}</option>
-          <option value="dark">{t("themeDark")}</option>
-        </select>
-      </label>
+      <LanguageField test={test} save={save} />
+      <ThemeField test={test} save={save} />
     </form>
+  );
+}
+
+/** Saves changed settings of the development host. */
+type ISave = (changes: Partial<IDevHostSettings>) => void;
+
+/** The props of a field of the settings. */
+interface IFieldProps {
+  readonly test: ITestPlatform;
+  readonly save: ISave;
+}
+
+/** The language of the test user. */
+function LanguageField({ test, save }: IFieldProps): JSX.Element {
+  const language = useLanguage();
+  const t = useDevHostText();
+  return (
+    <label style={{ display: "grid", gap: "0.25rem" }}>
+      {t("language")}
+      <select
+        value={language}
+        onChange={(event) => {
+          const next = event.target.value;
+          if (!isLanguage(next)) return;
+          save({ language: next });
+          test.setLanguage(next);
+        }}
+      >
+        {SUPPORTED_LANGUAGES.map((option) => (
+          <option key={option} value={option}>
+            {option}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
+/** The theme of the test user. */
+function ThemeField({ test, save }: IFieldProps): JSX.Element {
+  const theme = useTheme();
+  const t = useDevHostText();
+  return (
+    <label style={{ display: "grid", gap: "0.25rem" }}>
+      {t("theme")}
+      <select
+        value={theme}
+        onChange={(event) => {
+          const next = event.target.value === "dark" ? "dark" : "light";
+          save({ theme: next });
+          test.setTheme(next);
+        }}
+      >
+        <option value="light">{t("themeLight")}</option>
+        <option value="dark">{t("themeDark")}</option>
+      </select>
+    </label>
   );
 }

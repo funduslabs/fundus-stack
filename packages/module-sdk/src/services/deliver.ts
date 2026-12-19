@@ -12,12 +12,19 @@ export function deliver(
   payload: unknown,
   onError: (error: unknown) => void,
 ): void {
-  for (const handler of Array.from(handlers)) {
-    try {
-      const result: unknown = handler(payload);
-      if (result instanceof Promise) result.catch(onError);
-    } catch (error) {
-      onError(error);
-    }
+  for (const handler of Array.from(handlers)) deliverTo(handler, payload, onError);
+}
+
+/** Calls one handler and sends its error or rejection to `onError`. */
+function deliverTo(
+  handler: IEventHandler<unknown>,
+  payload: unknown,
+  onError: (error: unknown) => void,
+): void {
+  try {
+    const result: unknown = handler(payload);
+    if (result instanceof Promise) result.catch(onError);
+  } catch (error) {
+    onError(error);
   }
 }

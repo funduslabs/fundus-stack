@@ -2,7 +2,6 @@ import { err, FundusError, ok, type IResult } from "@fundusstack/core";
 import { type AnyRoute, createRoute, Outlet } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import type { ICreateModulePagesRouteArgs } from "../interfaces/ICreateModulePagesRouteArgs.ts";
-import type { ModuleParentRoute } from "../interfaces/ModuleRoutes.ts";
 import { PlatformProvider } from "../PlatformContext.tsx";
 import { fieldOf } from "./fieldOf.ts";
 
@@ -63,7 +62,10 @@ function createRoutesOf(page: unknown, moduleRoute: AnyRoute, slug: string): IRe
     );
   }
   try {
-    const routes: unknown = page(toModuleParentRoute(moduleRoute));
+    // A loaded page is a plain function, so the module route is passed as it is: TanStack
+    // Router cannot type a route whose children are added at runtime, and its context
+    // gains `platform` in `beforeLoad`, which makes it the `ModuleParentRoute` modules get.
+    const routes: unknown = page(moduleRoute);
     return ok(routes);
   } catch (error) {
     return err(
@@ -73,28 +75,23 @@ function createRoutesOf(page: unknown, moduleRoute: AnyRoute, slug: string): IRe
 }
 
 /**
- * The module route typed as the parent route modules get. TanStack Router
- * cannot type a route whose children are added at runtime, and its context
- * gains `platform` in `beforeLoad`.
- */
-function toModuleParentRoute(route: AnyRoute): ModuleParentRoute {
-  // The one type assertion: see above.
-  return route as unknown as ModuleParentRoute;
-}
-
-/**
  * Whether every route in `children`, at any depth, is a non-root route whose
  * `getParentRoute` returns the route it is a child of.
  */
 function areChildrenOf(parent: unknown, children: readonly unknown[]): children is AnyRoute[] {
   return children.every((child) => {
-    if (typeof child !== "object" || child === null || fieldOf(child, "isRoot") !== false) return false;
-    const options = fieldOf(child, "options");
-    const getParentRoute =
-      typeof options === "object" && options !== null ? fieldOf(options, "getParentRoute") : undefined;
-    if (typeof getParentRoute !== "function" || getParentRoute() !== parent) return false;
+    if (!isChildRouteOf(parent, child)) return false;
     const grandchildren = fieldOf(child, "children");
     if (typeof grandchildren !== "object" || grandchildren === null) return true;
     return areChildrenOf(child, Array.isArray(grandchildren) ? grandchildren : Object.values(grandchildren));
   });
+}
+
+/** Whether `child` is a non-root route whose `getParentRoute` returns `parent`. */
+function isChildRouteOf(parent: unknown, child: unknown): child is object {
+  if (typeof child !== "object" || child === null || fieldOf(child, "isRoot") !== false) return false;
+  const options = fieldOf(child, "options");
+  const getParentRoute =
+    typeof options === "object" && options !== null ? fieldOf(options, "getParentRoute") : undefined;
+  return typeof getParentRoute === "function" && getParentRoute() === parent;
 }

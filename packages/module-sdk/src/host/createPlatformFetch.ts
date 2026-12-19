@@ -102,25 +102,34 @@ async function toFundusError(response: Response, fallback: string): Promise<Fund
   const first = errors[0];
   const sent = first?.["code"] ?? bodyField(body, "code");
   const code = isErrorCode(sent) ? sent : (CODE_BY_STATUS[response.status] ?? "internal");
-  const message =
+  return new FundusError(code, messageOf(first, body, fallback), {
+    status: response.status,
+    details: { errors: errors.map(errorDetailOf), ...readRetryAfter(response) },
+  });
+}
+
+/** The message of an error answer: the detail or title of its first error or of the body. */
+function messageOf(
+  first: Readonly<Record<string, unknown>> | undefined,
+  body: unknown,
+  fallback: string,
+): string {
+  return (
     textOf(first?.["detail"]) ??
     textOf(first?.["title"]) ??
     textOf(bodyField(body, "detail")) ??
     textOf(bodyField(body, "title")) ??
-    fallback;
-  return new FundusError(code, message, {
-    status: response.status,
-    details: {
-      errors: errors.map((error) => ({
-        ...(textOf(error["code"]) === undefined ? {} : { code: error["code"] }),
-        ...(textOf(error["detail"]) === undefined ? {} : { detail: error["detail"] }),
-        ...(typeof error["source"] === "object" && error["source"] !== null
-          ? { source: error["source"] }
-          : {}),
-      })),
-      ...readRetryAfter(response),
-    },
-  });
+    fallback
+  );
+}
+
+/** The code, detail and source of one error object, each only if it is set. */
+function errorDetailOf(error: Readonly<Record<string, unknown>>): Record<string, unknown> {
+  return {
+    ...(textOf(error["code"]) === undefined ? {} : { code: error["code"] }),
+    ...(textOf(error["detail"]) === undefined ? {} : { detail: error["detail"] }),
+    ...(typeof error["source"] === "object" && error["source"] !== null ? { source: error["source"] } : {}),
+  };
 }
 
 /** `Retry-After` of an answer in seconds, as `{ retryAfter }`; empty without one. */
@@ -147,7 +156,8 @@ function readErrorObjects(body: unknown): readonly Record<string, unknown>[] {
 }
 
 function bodyField(body: unknown, name: string): unknown {
-  return typeof body === "object" && body !== null ? (body as Record<string, unknown>)[name] : undefined;
+  const field: unknown = typeof body === "object" && body !== null ? Reflect.get(body, name) : undefined;
+  return field;
 }
 
 function textOf(value: unknown): string | undefined {

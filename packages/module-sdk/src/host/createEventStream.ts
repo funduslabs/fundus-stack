@@ -37,6 +37,30 @@ export interface PlatformEventStream extends IServerEventSource {
   close(): void;
 }
 
+/** The `EventSource` of the stream, opened for one set of types at a time. */
+interface IStreamConnection {
+  /** Opens the connection for `types` unless it is open for them already; none for no types. */
+  open(types: string): void;
+  /** Closes the connection. */
+  close(): void;
+}
+
+/** What `createConnection` connects to and where the messages of the tenant origin go. */
+interface IStreamConnectionArgs {
+  readonly url: URL;
+  readonly Source: EventSourceConstructor;
+  readonly reportError: (error: unknown) => void;
+  readonly onMessage: (message: MessageEvent) => void;
+}
+
+/** A message of the stream and where its event goes. */
+interface IDispatchArgs {
+  readonly message: MessageEvent;
+  readonly tenantId: string;
+  readonly handlers: ReadonlyMap<string, ReadonlySet<PlatformEventHandler>>;
+  readonly reportError: (error: unknown) => void;
+}
+
 /**
  * The realtime channel of the host (ADR G-0011 §8.7): one `EventSource` on
  * `GET /events?types=…` for the types every mounted component subscribed
@@ -44,7 +68,47 @@ export interface PlatformEventStream extends IServerEventSource {
  * modules refetch through the API.
  */
 export function createEventStream(options: CreateEventStreamOptions): PlatformEventStream {
-  const path = options.url ?? DEFAULT_URL;
+  const url = streamUrl(options.url ?? DEFAULT_URL);
+  const reportError = options.onError ?? ((error: unknown) => globalThis.reportError(error));
+  const handlers = new Map<string, Set<PlatformEventHandler>>();
+  const connection = createConnection({
+    url,
+    Source: options.EventSource ?? globalThis.EventSource,
+    reportError,
+    onMessage: (message) => dispatch({ message, tenantId: options.tenantId, handlers, reportError }),
+  });
+  let reconnectQueued = false;
+  let closed = false;
+  /** Opens the connection for the current set of types, once per task. */
+  const reconnect = () => {
+    if (reconnectQueued) return;
+    reconnectQueued = true;
+    queueMicrotask(() => {
+      reconnectQueued = false;
+      if (!closed) connection.open([...handlers.keys()].toSorted().join(","));
+    });
+  };
+  return {
+    subscribe(type, handler) {
+      assertEventTypePattern(type);
+      if (closed) return () => {};
+      const unsubscribe = addHandler(handlers, type, handler);
+      reconnect();
+      return () => {
+        unsubscribe();
+        reconnect();
+      };
+    },
+    close() {
+      closed = true;
+      handlers.clear();
+      connection.close();
+    },
+  };
+}
+
+/** The URL of the stream at `path`, which must be a path of the tenant origin of the page. */
+function streamUrl(path: string): URL {
   const origin = globalThis.location?.origin;
   if (origin === undefined || origin === "null") {
     throw new FundusError("internal", "The event stream runs only in a page of the tenant origin.");
@@ -56,102 +120,118 @@ export function createEventStream(options: CreateEventStreamOptions): PlatformEv
   if (url.origin !== origin) {
     throw new FundusError("invalid_config", `The event stream is a path of the tenant origin, not ${path}.`);
   }
-  const Source = options.EventSource ?? globalThis.EventSource;
-  const reportError = options.onError ?? ((error: unknown) => globalThis.reportError(error));
-  const handlers = new Map<string, Set<PlatformEventHandler>>();
+  return url;
+}
+
+/** The connection of a stream; a message of another origin closes it. */
+function createConnection(args: IStreamConnectionArgs): IStreamConnection {
   let source: EventSourceLike | undefined;
   let connectedTypes = "";
-  let reconnectQueued = false;
-  let closed = false;
-
-  const dispatch = (message: MessageEvent) => {
+  const drop = (types: string) => {
+    source?.close();
+    source = undefined;
+    connectedTypes = types;
+  };
+  const onMessage = (message: MessageEvent) => {
     // Only the tenant origin speaks on this channel, also after a redirect.
-    if (message.origin !== origin) {
-      source?.close();
-      source = undefined;
-      connectedTypes = "";
-      reportError(new FundusError("forbidden", `The event stream answered from ${message.origin}.`));
+    if (message.origin !== args.url.origin) {
+      drop("");
+      args.reportError(new FundusError("forbidden", `The event stream answered from ${message.origin}.`));
       return;
     }
-    let event: IServerEventEnvelope;
-    try {
-      event = parseEvent(message.data);
-    } catch (error) {
-      reportError(error);
-      return;
-    }
-    if (event.tenantId !== options.tenantId) return;
-    for (const [pattern, subscribers] of handlers) {
-      if (!matchesEventType(pattern, event.type)) continue;
-      // A copy: a handler may unsubscribe others while the event is delivered.
-      for (const handler of Array.from(subscribers)) {
-        try {
-          handler(event);
-        } catch (error) {
-          reportError(error);
-        }
-      }
-    }
+    args.onMessage(message);
   };
-
-  /** Opens the connection for the current set of types, once per task. */
-  const reconnect = () => {
-    if (reconnectQueued) return;
-    reconnectQueued = true;
-    queueMicrotask(() => {
-      reconnectQueued = false;
-      if (closed) return;
-      const types = [...handlers.keys()].toSorted().join(",");
-      if (types === connectedTypes) return;
-      source?.close();
-      source = undefined;
-      connectedTypes = types;
-      if (types === "") return;
-      const target = new URL(url);
-      target.searchParams.set("types", types);
-      source = new Source(target.href);
-      source.addEventListener("message", dispatch);
-    });
-  };
-
   return {
-    subscribe(type, handler) {
-      assertEventTypePattern(type);
-      if (closed) return () => {};
-      const subscribers = handlers.get(type) ?? new Set();
-      subscribers.add(handler);
-      handlers.set(type, subscribers);
-      reconnect();
-      return () => {
-        subscribers.delete(handler);
-        if (subscribers.size === 0 && handlers.get(type) === subscribers) handlers.delete(type);
-        reconnect();
-      };
+    open(types) {
+      if (types === connectedTypes) return;
+      drop(types);
+      if (types === "") return;
+      const target = new URL(args.url);
+      target.searchParams.set("types", types);
+      source = new args.Source(target.href);
+      source.addEventListener("message", onMessage);
     },
     close() {
-      closed = true;
-      handlers.clear();
       source?.close();
       source = undefined;
     },
   };
 }
 
+/** Delivers the event of a message to the subscribers of its type, if it is of the tenant. */
+function dispatch({ message, tenantId, handlers, reportError }: IDispatchArgs): void {
+  let event: IServerEventEnvelope;
+  try {
+    event = parseEvent(message.data);
+  } catch (error) {
+    reportError(error);
+    return;
+  }
+  if (event.tenantId !== tenantId) return;
+  for (const [pattern, subscribers] of handlers) {
+    if (!matchesEventType(pattern, event.type)) continue;
+    deliverEvent(subscribers, event, reportError);
+  }
+}
+
+/** Adds a subscriber of `type`; returns the function that removes it. */
+function addHandler(
+  handlers: Map<string, Set<PlatformEventHandler>>,
+  type: string,
+  handler: PlatformEventHandler,
+): () => void {
+  const subscribers = handlers.get(type) ?? new Set();
+  subscribers.add(handler);
+  handlers.set(type, subscribers);
+  return () => {
+    subscribers.delete(handler);
+    if (subscribers.size === 0 && handlers.get(type) === subscribers) handlers.delete(type);
+  };
+}
+
+/** Calls every subscriber with `event`; the error of one goes to `reportError`. */
+function deliverEvent(
+  subscribers: ReadonlySet<PlatformEventHandler>,
+  event: IServerEventEnvelope,
+  reportError: (error: unknown) => void,
+): void {
+  // A copy: a handler may unsubscribe others while the event is delivered.
+  for (const handler of Array.from(subscribers)) {
+    try {
+      handler(event);
+    } catch (error) {
+      reportError(error);
+    }
+  }
+}
+
 function parseEvent(data: unknown): IServerEventEnvelope {
-  const event: unknown = typeof data === "string" ? JSON.parse(data) : undefined;
+  const parsed: unknown = typeof data === "string" ? JSON.parse(data) : undefined;
+  const envelope = typeof parsed === "object" && parsed !== null ? envelopeOf(parsed) : undefined;
+  if (envelope === undefined) {
+    throw new FundusError("internal", "The realtime channel sent a message that is not an event envelope.");
+  }
+  return envelope;
+}
+
+/** The frozen envelope of a parsed message; `undefined` if it is none. */
+function envelopeOf(event: object): IServerEventEnvelope | undefined {
   if (
-    typeof event !== "object" ||
-    event === null ||
     !("id" in event && typeof event.id === "string") ||
     !("type" in event && typeof event.type === "string") ||
     !("tenantId" in event && typeof event.tenantId === "string") ||
     !("occurredAt" in event && typeof event.occurredAt === "string") ||
     !("data" in event)
   ) {
-    throw new FundusError("internal", "The realtime channel sent a message that is not an event envelope.");
+    return undefined;
   }
   // Only the members of the small envelope reach the modules.
   const { id, type, tenantId, occurredAt, data: payload } = event;
-  const audience = "audience" in event && Array.isArray(event.audience) ? { audience: event.audience } : {};
-  return Object.freeze({ id, type, tenantId, occurredAt, data: payload, ...audience });
+  return Object.freeze({ id, type, tenantId, occurredAt, data: payload, ...audienceOf(event) });
+}
+
+/** The `audience` of an event as `{ audience }`; empty without a list. */
+function audienceOf(event: object): Pick<IServerEventEnvelope, "audience"> {
+  const audience: unknown = Reflect.get(event, "audience");
+  return Array.isArray(audience) ? { audience } : {};
 }

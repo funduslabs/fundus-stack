@@ -145,12 +145,7 @@
       }
     },
     {
-      "files": [
-        "apps/service-gateway/src/**",
-        "apps/service-platform/src/**",
-        "packages/api-client/src/**",
-        "packages/module-sdk/src/**"
-      ],
+      "files": ["apps/service-gateway/src/**", "apps/service-platform/src/**", "packages/api-client/src/**"],
       "rules": {
         "max-params": [
           "error",
@@ -211,6 +206,7 @@
         "packages/config/src/**",
         "packages/core/src/**",
         "packages/events-server/src/**",
+        "packages/module-sdk/src/**",
         "packages/mtls/src/**",
         "packages/platform-sdk/src/**",
         "packages/pseudonymization/src/**",
