@@ -7,6 +7,9 @@ import { logInToVault } from "./logInToVault.ts";
  * Keeps the Vault token of a provider. It logs in on first use and again
  * once 80 % of the token's lifetime has passed; concurrent callers share
  * one login.
+ *
+ * @param config - The Vault configuration whose auth method is used to log in.
+ * @returns A source that hands out the current token and drops one Vault refused.
  */
 export function createTokenSource(config: VaultConfig): TokenSource {
   let current: VaultToken | undefined;

@@ -9,6 +9,9 @@ import { sendVaultRequest } from "./sendVaultRequest.ts";
  * a token from a login was revoked or expired early, so the client logs
  * in again once and retries. A plain policy denial is returned as it is,
  * so it does not use up a limited AppRole secret id.
+ *
+ * @param config - The Vault address, namespace, timeout and auth of this Vault.
+ * @returns A client whose requests carry the current token and report when it expires.
  */
 export function createVaultClient(config: VaultConfig): VaultClient {
   const tokens = createTokenSource(config);

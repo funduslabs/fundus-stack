@@ -13,7 +13,13 @@ import { malformedReference } from "./malformedReference.ts";
 import { readKvSecret } from "./readKvSecret.ts";
 import { revokeVaultLease } from "./revokeVaultLease.ts";
 
-/** Resolves a `vault://` reference: a KV v2 field, or a field of a newly issued dynamic secret with its lease. */
+/** Resolves a `vault://` reference: a KV v2 field, or a field of a newly issued dynamic secret with its lease.
+ *
+ * @param provider - The configuration, client, cache and lease book of the provider.
+ * @param input - The `vault://` reference with mount, path, field and optional KV version.
+ * @param context - The tenant that asks and the signal that aborts the request.
+ * @returns The field's value with its version for KV, or with its expiry and lease for a dynamic secret; `secret_forbidden` when the tenant may not read the path.
+ */
 export async function resolveVaultSecret(
   provider: VaultProviderContext,
   input: IVaultSecretReference,

@@ -25,6 +25,9 @@ import { revokeVaultLease } from "./revokeVaultLease.ts";
  * const resolver = createSecretResolver([vault]);
  * const { value } = await resolver.resolve("vault://secret/fundus/ten_a/github#token", { tenantId: "ten_a" });
  * ```
+ *
+ * @param config - The Vault address, auth, mounts, tenants, cache lifetime and lease limit.
+ * @returns The provider for the `vault` scheme, with dynamic secrets and lease renewal and revocation.
  */
 export function createVaultSecretProvider(config: VaultConfig): VaultSecretProvider {
   const provider = {

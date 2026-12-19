@@ -10,7 +10,14 @@ import { stringFieldsOf } from "./stringFieldsOf.ts";
 import { unexpectedVaultAnswer } from "./unexpectedVaultAnswer.ts";
 import { vaultErrorOf } from "./vaultErrorOf.ts";
 
-/** Issues a dynamic secret at an authorised path. */
+/**
+ * Issues a dynamic secret at an authorised path.
+ *
+ * @param provider - The configuration, client and lease book of the provider.
+ * @param input - The mount and path of the secrets engine to read.
+ * @param context - The tenant the secret is issued for and the signal that aborts the request.
+ * @returns The secret's fields with its lease; `secret_provider_unavailable` when the lease book is full, or the error of the Vault answer.
+ */
 export async function issueDynamicSecret(
   provider: VaultProviderContext,
   input: DynamicSecretPath,

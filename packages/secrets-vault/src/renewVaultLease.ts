@@ -9,7 +9,13 @@ import { leaseResponseSchema } from "./leaseResponseSchema.ts";
 import { unexpectedVaultAnswer } from "./unexpectedVaultAnswer.ts";
 import { vaultErrorOf } from "./vaultErrorOf.ts";
 
-/** Renews a lease of the context's tenant; `secret_lease_invalid` when Vault cannot renew it. */
+/** Renews a lease of the context's tenant; `secret_lease_invalid` when Vault cannot renew it.
+ *
+ * @param provider - The configuration, client and lease book of the provider.
+ * @param input - The id of the lease and, if wanted, the increment to renew it by.
+ * @param context - The tenant that owns the lease and the signal that aborts the request.
+ * @returns The lease with its new end; `secret_lease_invalid` when Vault cannot renew it.
+ */
 export async function renewVaultLease(
   provider: VaultProviderContext,
   input: RenewLeaseInput,

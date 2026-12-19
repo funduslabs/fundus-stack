@@ -18,6 +18,9 @@ const loginResponseSchema = z.object({
  * token with when to log in again. `token` auth needs no login. A refused
  * login is `secret_provider_auth_failed`; the credentials appear in no
  * message.
+ *
+ * @param config - The Vault address, namespace, timeout and the auth method with its credentials.
+ * @returns The client token, with when to log in again and when it expires, unless it never does.
  */
 export async function logInToVault(config: VaultConfig): Promise<VaultToken> {
   const { auth } = config;
