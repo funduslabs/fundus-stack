@@ -1,9 +1,9 @@
-import type { FakePlatformWorld } from "../interfaces/FakePlatformWorld.ts";
-import type { PrincipalStepInput } from "../interfaces/PrincipalStepInput.ts";
+import type { IFakePlatformWorld } from "../interfaces/IFakePlatformWorld.ts";
+import type { IPrincipalStep } from "../interfaces/IPrincipalStep.ts";
 import { requireOrganization } from "./requireOrganization.ts";
 
 /** Creates a named user or service account of a named organisation. */
-export async function addPrincipal(world: FakePlatformWorld, input: PrincipalStepInput): Promise<void> {
+export async function addPrincipal(world: IFakePlatformWorld, input: IPrincipalStep): Promise<void> {
   const principal = await world.fakePlatform.addPrincipal({
     tenantId: requireOrganization(world, input.organization),
     type: input.type,

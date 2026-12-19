@@ -1,5 +1,5 @@
 import { inspect } from "node:util";
-import { type FakeSecretProvider, startFakeSecretProvider } from "@fundusstack/testing";
+import { type IFakeSecretProvider, startFakeSecretProvider } from "@fundusstack/testing";
 import { http, HttpResponse, type HttpHandler } from "msw";
 import { setupServer } from "msw/node";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -23,7 +23,7 @@ function token({ tenantId }: { readonly tenantId: string }): Promise<string> {
   return Promise.resolve(`${part({ alg: "RS256" })}.${part({ tenantId })}.signature`);
 }
 
-let provider: FakeSecretProvider;
+let provider: IFakeSecretProvider;
 
 beforeAll(async () => {
   provider = await startFakeSecretProvider({ secrets: { ten_a: { [REFERENCE]: SECRET } } });

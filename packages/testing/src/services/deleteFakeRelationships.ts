@@ -1,7 +1,7 @@
 import { deleteRelationships, type ISpiceDbError } from "@fundusstack/authz";
 import { type IResult, ok } from "@fundusstack/core";
 import { BASE_DEFINITIONS } from "../constants/BASE_DEFINITIONS.ts";
-import type { FakePlatformState } from "../interfaces/FakePlatformState.ts";
+import type { IFakePlatformState } from "../interfaces/IFakePlatformState.ts";
 import { fragmentDefinitionsOf } from "./fragmentDefinitionsOf.ts";
 
 /**
@@ -12,7 +12,7 @@ import { fragmentDefinitionsOf } from "./fragmentDefinitionsOf.ts";
  * @returns The first failure, if any.
  */
 export async function deleteFakeRelationships(
-  state: FakePlatformState,
+  state: IFakePlatformState,
 ): Promise<IResult<void, ISpiceDbError>> {
   const resourceTypes = [
     ...BASE_DEFINITIONS,

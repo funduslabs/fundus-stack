@@ -1,11 +1,11 @@
-import type { FakePlatform } from "@fundusstack/testing";
+import type { IFakePlatform } from "@fundusstack/testing";
 
 /**
  * Input of `requestProductCredential`.
  */
 export interface CredentialRequestInput {
   /** The fake platform. */
-  readonly fakePlatform: FakePlatform;
+  readonly fakePlatform: IFakePlatform;
   /** The product's client secret. */
   readonly clientSecret: string;
   /** The tenant of the credential. */

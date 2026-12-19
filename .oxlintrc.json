@@ -464,6 +464,7 @@
         "packages/secrets/src/**",
         "packages/server/src/**",
         "packages/static-server/src/**",
+        "packages/testing/src/**",
         "tooling/build/src/**",
         "tooling/storybook/src/**"
       ],
@@ -502,6 +503,50 @@
       ],
       "rules": {
         "fundus/names": "off"
+      }
+    },
+    {
+      "files": [
+        "packages/testing/src/interfaces/IAddOrganizationArgs.ts",
+        "packages/testing/src/interfaces/ICoverageGate.ts",
+        "packages/testing/src/interfaces/IFakePlatform.ts",
+        "packages/testing/src/interfaces/IFakeTenant.ts",
+        "packages/testing/src/interfaces/IOperationCoverage.ts",
+        "packages/testing/src/interfaces/IStartMailpitArgs.ts",
+        "packages/testing/src/interfaces/ITableSecurity.ts",
+        "packages/testing/src/interfaces/IWriteProductEnabledArgs.ts",
+        "packages/testing/src/services/answerAuthorizedResources.ts",
+        "packages/testing/src/services/answerEvaluations.ts",
+        "packages/testing/src/services/callProduct.ts",
+        "packages/testing/src/services/checkQueryPattern.ts",
+        "packages/testing/src/services/countVisibleRows.ts",
+        "packages/testing/src/services/defineDatabaseSteps.ts",
+        "packages/testing/src/services/postDeletionConfirmation.ts",
+        "packages/testing/src/services/startFakePlatform.ts"
+      ],
+      "rules": {
+        "fundus/names": "off"
+      }
+    },
+    {
+      "files": [
+        "packages/testing/src/interfaces/IClaimedPorts.ts",
+        "packages/testing/src/interfaces/IContractState.ts",
+        "packages/testing/src/interfaces/IContractSteps.ts",
+        "packages/testing/src/interfaces/IDeletionState.ts",
+        "packages/testing/src/interfaces/IExchangeWorld.ts",
+        "packages/testing/src/interfaces/IFakeDeletion.ts",
+        "packages/testing/src/interfaces/IFakePlatform.ts",
+        "packages/testing/src/interfaces/IFakePlatformState.ts",
+        "packages/testing/src/interfaces/IFakeSecretProvider.ts",
+        "packages/testing/src/interfaces/IFakeTenant.ts",
+        "packages/testing/src/interfaces/IIdempotentWrite.ts",
+        "packages/testing/src/interfaces/IWriteQueue.ts",
+        "packages/testing/src/services/answerSecretResolution.ts",
+        "packages/testing/src/interfaces/IStartFakePlatformArgs.ts"
+      ],
+      "rules": {
+        "fundus/types": "off"
       }
     }
   ],

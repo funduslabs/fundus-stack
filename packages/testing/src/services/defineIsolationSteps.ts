@@ -1,11 +1,11 @@
 import { ok, strictEqual } from "node:assert/strict";
 import { Then } from "@cucumber/cucumber";
-import type { ExchangeWorld } from "../interfaces/ExchangeWorld.ts";
+import type { IExchangeWorld } from "../interfaces/IExchangeWorld.ts";
 import { listedIdsOf } from "./listedIdsOf.ts";
 import { requireLastExchange } from "./requireLastExchange.ts";
 import { appendContractRecord } from "./appendContractRecord.ts";
-import type { ContractStepsInput } from "../interfaces/ContractStepsInput.ts";
-import type { IsolationProbe } from "../interfaces/IsolationProbe.ts";
+import type { IContractSteps } from "../interfaces/IContractSteps.ts";
+import type { IIsolationProbe } from "../interfaces/IIsolationProbe.ts";
 
 /**
  * Registers the steps of the two-tenant probes (ADR G-0011 §7.4.11): after
@@ -15,22 +15,22 @@ import type { IsolationProbe } from "../interfaces/IsolationProbe.ts";
  * tenant's resource by path was never probed. The service's own features
  * create the two tenants and their resources and send the requests.
  */
-export function defineIsolationSteps(options: ContractStepsInput): void {
+export function defineIsolationSteps(options: IContractSteps): void {
   /** Records a probe of the last exchange's operation. */
-  const record = (world: ExchangeWorld, outcome: IsolationProbe["outcome"]): void => {
+  const record = (world: IExchangeWorld, outcome: IIsolationProbe["outcome"]): void => {
     const { operation, request } = requireLastExchange(world);
     ok(operation, `${request.method} ${request.path} matched no operation of the API document.`);
-    const probe: IsolationProbe = { operationId: operation.operationId, outcome };
+    const probe: IIsolationProbe = { operationId: operation.operationId, outcome };
     appendContractRecord({ coverageDirectory: options.coverageDirectory, kind: "probes", record: probe });
   };
 
-  Then("the resource of the other organization is not found", function (this: ExchangeWorld) {
+  Then("the resource of the other organization is not found", function (this: IExchangeWorld) {
     const { response } = requireLastExchange(this);
     strictEqual(response.status, 404, `Expected 404, got ${response.status}: ${response.text}`);
     record(this, "not_found");
   });
 
-  Then("the response lists nothing of the other organization", function (this: ExchangeWorld) {
+  Then("the response lists nothing of the other organization", function (this: IExchangeWorld) {
     const { response } = requireLastExchange(this);
     if (response.status === 404) {
       record(this, "not_found");

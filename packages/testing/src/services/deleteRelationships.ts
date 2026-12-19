@@ -1,7 +1,7 @@
 import { writeRelationships } from "@fundusstack/authz";
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { FakeError } from "../interfaces/FakeError.ts";
-import type { FakeRequest } from "../interfaces/FakeRequest.ts";
+import type { IFakeError } from "../interfaces/IFakeError.ts";
+import type { IFakeRequest } from "../interfaces/IFakeRequest.ts";
 import { authenticateCaller } from "./authenticateCaller.ts";
 import { checkCallerPermission } from "./checkCallerPermission.ts";
 import { checkQueryPattern } from "./checkQueryPattern.ts";
@@ -26,7 +26,7 @@ const BATCH_SIZE = 1000;
  * `204` with the `Fundus-ZedToken` of the last batch (an empty write when
  * nothing matched).
  */
-export async function deleteRelationships(input: FakeRequest): Promise<IResult<void, FakeError>> {
+export async function deleteRelationships(input: IFakeRequest): Promise<IResult<void, IFakeError>> {
   const caller = await authenticateCaller(input);
   if (!caller.isOk) return caller;
   const permitted = await checkCallerPermission({
@@ -59,9 +59,9 @@ export async function deleteRelationships(input: FakeRequest): Promise<IResult<v
 
 /** Deletes the matching relationships of the tenant in batches; the ZedToken of the last batch. */
 async function deleteMatching(
-  input: FakeRequest,
+  input: IFakeRequest,
   filter: { readonly tenantId: string; readonly query: URLSearchParams },
-): Promise<IResult<string, FakeError>> {
+): Promise<IResult<string, IFakeError>> {
   const read = await readTenantRelationships({
     state: input.state,
     tenantId: filter.tenantId,

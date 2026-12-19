@@ -1,6 +1,6 @@
 import { request as httpRequest } from "node:http";
-import type { HttpRequestInput } from "../interfaces/HttpRequestInput.ts";
-import type { ReceivedResponse } from "../interfaces/ReceivedResponse.ts";
+import type { ISendHttpRequestArgs } from "../interfaces/ISendHttpRequestArgs.ts";
+import type { IReceivedResponse } from "../interfaces/IReceivedResponse.ts";
 import { toReceivedResponse } from "./toReceivedResponse.ts";
 
 /**
@@ -9,7 +9,7 @@ import { toReceivedResponse } from "./toReceivedResponse.ts";
  * without DNS. `fetch` cannot do this: it ignores `Host`. A body always
  * gets its `Content-Length`, also on `DELETE`, which Node sends without one.
  */
-export function sendHttpRequest(input: HttpRequestInput): Promise<ReceivedResponse> {
+export function sendHttpRequest(input: ISendHttpRequestArgs): Promise<IReceivedResponse> {
   return new Promise((resolve, reject) => {
     const outgoing = httpRequest(
       {

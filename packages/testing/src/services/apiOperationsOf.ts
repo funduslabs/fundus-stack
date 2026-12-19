@@ -1,19 +1,15 @@
 import { err, type IError, type IResult, ok } from "@fundusstack/core";
-import type { ApiOperation } from "../interfaces/ApiOperation.ts";
-import type { ApiResponse } from "../interfaces/ApiResponse.ts";
-import type { OpenApiDocument } from "../interfaces/OpenApiDocument.ts";
-import type { OperationObject } from "../interfaces/OperationObject.ts";
+import type { IApiOperation } from "../interfaces/IApiOperation.ts";
+import type { IApiResponse } from "../interfaces/IApiResponse.ts";
+import type { IOpenApiDocument } from "../interfaces/IOpenApiDocument.ts";
+import type { IOperationObject } from "../interfaces/IOperationObject.ts";
 import { resolveReference } from "./resolveReference.ts";
 import { definitionsOf } from "./definitionsOf.ts";
 import { toValidationSchema } from "../schemas/toValidationSchema.ts";
+import type { IResponseObject } from "../interfaces/IResponseObject.ts";
 
 /** HTTP methods of an OpenAPI path item. */
 const METHODS = ["get", "put", "post", "delete", "options", "head", "patch", "trace"] as const;
-
-/** The parts of a response object read here. */
-interface ResponseObject {
-  readonly content?: Readonly<Record<string, { readonly schema?: unknown }>>;
-}
 
 /**
  * The operations of a service's OpenAPI document with their documented
@@ -26,14 +22,14 @@ interface ResponseObject {
  * `operationId` or a reference the document cannot resolve is `invalid_config`.
  */
 export function apiOperationsOf(
-  document: OpenApiDocument,
-): IResult<readonly ApiOperation[], IError<"invalid_config">> {
+  document: IOpenApiDocument,
+): IResult<readonly IApiOperation[], IError<"invalid_config">> {
   const definitions = definitionsOf(document);
   if (!definitions.isOk) return definitions;
-  const responseOf = (value: unknown): IResult<ApiResponse, IError<"invalid_config">> => {
+  const responseOf = (value: unknown): IResult<IApiResponse, IError<"invalid_config">> => {
     const resolved = resolveReference(document, value);
     if (!resolved.isOk) return resolved;
-    const response = resolved.value as ResponseObject;
+    const response = resolved.value as IResponseObject;
     return ok({
       content: Object.fromEntries(
         Object.entries(response.content ?? {})
@@ -48,18 +44,18 @@ export function apiOperationsOf(
       ),
     });
   };
-  const operations: ApiOperation[] = [];
+  const operations: IApiOperation[] = [];
   for (const [path, pathItem] of Object.entries(document.paths ?? {})) {
     if (path.startsWith("/_")) continue;
     const resolved = resolveReference(document, pathItem);
     if (!resolved.isOk) return resolved;
     const item = resolved.value as Readonly<Record<string, unknown>>;
     for (const method of METHODS.filter((name) => item[name] !== undefined)) {
-      const operation = item[method] as OperationObject;
+      const operation = item[method] as IOperationObject;
       if (operation.operationId === undefined) {
         return err({ code: "invalid_config", detail: `${method.toUpperCase()} ${path} has no operationId.` });
       }
-      const responses: Record<string, ApiResponse> = {};
+      const responses: Record<string, IApiResponse> = {};
       for (const [status, response] of Object.entries(operation.responses ?? {})) {
         const read = responseOf(response);
         if (!read.isOk) return read;

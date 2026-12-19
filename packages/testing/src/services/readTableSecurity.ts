@@ -1,15 +1,15 @@
 import { useDatabase } from "./useDatabase.ts";
-import type { TableSecurity } from "../interfaces/TableSecurity.ts";
+import type { ITableSecurity } from "../interfaces/ITableSecurity.ts";
 
 /**
  * Every ordinary and partitioned table of a schema with its row-level
  * security settings and whether it has a `tenant_id` column.
  */
-export function readTableSecurity(url: string, schema: string): Promise<TableSecurity[]> {
+export function readTableSecurity(url: string, schema: string): Promise<ITableSecurity[]> {
   return useDatabase(
     url,
     (sql) =>
-      sql<TableSecurity[]>`
+      sql<ITableSecurity[]>`
         select c.relname as name, c.relrowsecurity as enabled, c.relforcerowsecurity as forced,
           exists (
             select 1 from pg_attribute a

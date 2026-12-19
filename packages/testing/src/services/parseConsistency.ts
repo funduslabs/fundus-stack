@@ -1,6 +1,6 @@
 import type { IConsistency } from "@fundusstack/authz";
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { FakeError } from "../interfaces/FakeError.ts";
+import type { IFakeError } from "../interfaces/IFakeError.ts";
 
 /** Prefix of a ZedToken in `Fundus-Consistency`. */
 const AT_LEAST_AS_FRESH = "at-least-as-fresh=";
@@ -12,7 +12,9 @@ const AT_LEAST_AS_FRESH = "at-least-as-fresh=";
  * platform's minimize latency, so a scenario sees what it just wrote
  * without passing ZedTokens around.
  */
-export function parseConsistency(header: string | string[] | undefined): IResult<IConsistency, FakeError> {
+export function parseConsistency(
+  header: string | readonly string[] | undefined,
+): IResult<IConsistency, IFakeError> {
   const value = Array.isArray(header) ? header[0] : header;
   if (value === undefined || value === "full") return ok({ kind: "full" });
   if (value.startsWith(AT_LEAST_AS_FRESH) && value.length > AT_LEAST_AS_FRESH.length) {

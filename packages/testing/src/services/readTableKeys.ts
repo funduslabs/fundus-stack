@@ -1,5 +1,5 @@
 import { useDatabase } from "./useDatabase.ts";
-import type { TableKey } from "../interfaces/TableKey.ts";
+import type { ITableKey } from "../interfaces/ITableKey.ts";
 
 /**
  * The primary keys, unique constraints and unique indexes (kind `unique`)
@@ -8,10 +8,10 @@ import type { TableKey } from "../interfaces/TableKey.ts";
  * columns are left out, and a referenced table of another schema is
  * schema-qualified.
  */
-export function readTableKeys(url: string, schema: string, kind: "unique" | "foreign"): Promise<TableKey[]> {
+export function readTableKeys(url: string, schema: string, kind: "unique" | "foreign"): Promise<ITableKey[]> {
   return useDatabase(url, (sql) =>
     kind === "unique"
-      ? sql<TableKey[]>`
+      ? sql<ITableKey[]>`
           select c.relname as table, i.relname as name,
             array(
               select coalesce(a.attname::text, '(expression)')
@@ -25,7 +25,7 @@ export function readTableKeys(url: string, schema: string, kind: "unique" | "for
           join pg_class i on i.oid = x.indexrelid
           join pg_namespace n on n.oid = c.relnamespace
           where n.nspname = ${schema} and (x.indisprimary or x.indisunique)`
-      : sql<TableKey[]>`
+      : sql<ITableKey[]>`
           select c.relname as table, k.conname as name,
             case when rn.nspname = n.nspname then r.relname else rn.nspname || '.' || r.relname end as "referencedTable",
             array(

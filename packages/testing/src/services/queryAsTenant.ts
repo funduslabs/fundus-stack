@@ -1,5 +1,5 @@
 import type { Sql, TransactionSql } from "postgres";
-import type { TenantQueryInput } from "../interfaces/TenantQueryInput.ts";
+import type { IQueryAsTenantArgs } from "../interfaces/IQueryAsTenantArgs.ts";
 import { useDatabase } from "./useDatabase.ts";
 
 /**
@@ -7,14 +7,14 @@ import { useDatabase } from "./useDatabase.ts";
  * way a service's tenant transaction does (`set local app.tenant_id`, ADR
  * G-0011 §7.4.3), to inspect what row-level security lets through.
  */
-export async function queryAsTenant<T>(
-  input: TenantQueryInput,
-  work: (transaction: TransactionSql) => Promise<T>,
-): Promise<T> {
+export async function queryAsTenant<TValue>(
+  input: IQueryAsTenantArgs,
+  work: (transaction: TransactionSql) => Promise<TValue>,
+): Promise<TValue> {
   return useDatabase(input.url, (sql: Sql) =>
     sql.begin(async (transaction) => {
       await transaction`select set_config('app.tenant_id', ${input.tenantId}, true)`;
       return work(transaction);
     }),
-  ) as Promise<T>;
+  ) as Promise<TValue>;
 }

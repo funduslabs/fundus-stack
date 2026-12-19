@@ -1,5 +1,5 @@
 import { err, type IError, type IResult, ok } from "@fundusstack/core";
-import type { OpenApiDocument } from "../interfaces/OpenApiDocument.ts";
+import type { IOpenApiDocument } from "../interfaces/IOpenApiDocument.ts";
 
 /** A local reference to a component, `#/components/<kind>/<name>`. */
 const COMPONENT_REFERENCE = /^#\/components\/([^/]+)\/([^/]+)$/;
@@ -11,7 +11,7 @@ const COMPONENT_REFERENCE = /^#\/components\/([^/]+)\/([^/]+)$/;
  * counting.
  */
 export function resolveReference(
-  document: OpenApiDocument,
+  document: IOpenApiDocument,
   value: unknown,
 ): IResult<unknown, IError<"invalid_config">> {
   let current = value;

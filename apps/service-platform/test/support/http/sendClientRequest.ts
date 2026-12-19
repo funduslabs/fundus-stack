@@ -1,5 +1,5 @@
 import { sendHttpRequest } from "@fundusstack/testing";
-import type { HttpExchange } from "@fundusstack/testing";
+import type { IHttpExchange } from "@fundusstack/testing";
 import { recordApiCall } from "../recordApiCall.ts";
 import type { ClientRequestInput } from "../interfaces/ClientRequestInput.ts";
 import { cookieHeaderOf } from "./cookieHeaderOf.ts";
@@ -15,7 +15,7 @@ const SAFE_METHODS: ReadonlySet<string> = new Set(["GET", "HEAD", "OPTIONS"]);
  * that host behind TLS; keeps the cookies of the response, and records the call for the
  * API coverage gate. With `tls`, over HTTPS (a platform with mutual TLS).
  */
-export async function sendClientRequest(input: ClientRequestInput): Promise<HttpExchange> {
+export async function sendClientRequest(input: ClientRequestInput): Promise<IHttpExchange> {
   const { client } = input;
   const cookie = cookieHeaderOf(client, input.request.host);
   // A bare host name is the address of the service: tenants and operators are reached at `host:port`.

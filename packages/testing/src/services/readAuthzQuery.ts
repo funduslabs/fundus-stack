@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { FakeError } from "../interfaces/FakeError.ts";
+import type { IFakeError } from "../interfaces/IFakeError.ts";
 
 /**
  * Reads the query of an authorisation API operation as the platform does
@@ -7,7 +7,7 @@ import type { FakeError } from "../interfaces/FakeError.ts";
  * `400` `invalid_request` with `source.parameter`, and a repeated parameter
  * counts with its last value. Returns the URL with one value per parameter.
  */
-export function readAuthzQuery(url: URL, declared: readonly string[]): IResult<URL, FakeError> {
+export function readAuthzQuery(url: URL, declared: readonly string[]): IResult<URL, IFakeError> {
   const undeclared = [...url.searchParams.keys()].find((name) => !declared.includes(name));
   if (undeclared !== undefined) {
     return err({

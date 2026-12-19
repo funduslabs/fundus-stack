@@ -1,4 +1,4 @@
-import type { SpiceDbEndpoint } from "@fundusstack/testing";
+import type { ISpiceDbEndpoint } from "@fundusstack/testing";
 import { parseRelationship } from "./parseRelationship.ts";
 
 /**
@@ -7,7 +7,7 @@ import { parseRelationship } from "./parseRelationship.ts";
  * `role:01900000-0002-7310-8000-000000000000#assignee@team:01900000-0003-7310-8000-000000000000#all_members` or a wildcard
  * `role:01900000-0002-7310-8000-000000000000#platform_manage_teams@user:*`.
  */
-export async function hasRelationship(endpoint: SpiceDbEndpoint, text: string): Promise<boolean> {
+export async function hasRelationship(endpoint: ISpiceDbEndpoint, text: string): Promise<boolean> {
   const { resource, relation, subject } = parseRelationship(text);
   const response = await fetch(new URL("/v1/relationships/read", endpoint.url), {
     method: "POST",

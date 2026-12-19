@@ -1,7 +1,7 @@
 import { checkPermission } from "@fundusstack/authz";
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { CallerPermissionInput } from "../interfaces/CallerPermissionInput.ts";
-import type { FakeError } from "../interfaces/FakeError.ts";
+import type { ICheckCallerPermissionArgs } from "../interfaces/ICheckCallerPermissionArgs.ts";
+import type { IFakeError } from "../interfaces/IFakeError.ts";
 import { spiceDbFailure } from "./spiceDbFailure.ts";
 import { subjectOfCaller } from "./subjectOfCaller.ts";
 
@@ -11,7 +11,9 @@ import { subjectOfCaller } from "./subjectOfCaller.ts";
  * has the permissions of services, a user's JWT only what the user holds,
  * whoever exchanged it.
  */
-export async function checkCallerPermission(input: CallerPermissionInput): Promise<IResult<void, FakeError>> {
+export async function checkCallerPermission(
+  input: ICheckCallerPermissionArgs,
+): Promise<IResult<void, IFakeError>> {
   const { state, caller, permission } = input;
   const checked = await checkPermission(state, {
     resource: { type: "tenant", id: caller.tenantId },

@@ -1,8 +1,8 @@
 import { GenericContainer, Wait } from "testcontainers";
-import type { ContainerImageInput } from "../interfaces/ContainerImageInput.ts";
-import type { StartedContainer } from "../interfaces/StartedContainer.ts";
-import type { VaultEndpoint } from "../interfaces/VaultEndpoint.ts";
-import { containerImages } from "../constants/containerImages.ts";
+import type { IContainerImage } from "../interfaces/IContainerImage.ts";
+import type { IStartedContainer } from "../interfaces/IStartedContainer.ts";
+import type { IVaultEndpoint } from "../interfaces/IVaultEndpoint.ts";
+import { CONTAINER_IMAGES } from "../constants/CONTAINER_IMAGES.ts";
 import { onNetwork } from "./onNetwork.ts";
 
 /** Port of Vault's HTTP API inside the container. */
@@ -19,9 +19,9 @@ const ROOT_TOKEN = "fundus-test-root";
  * KV v2 engine at `secret/` and a fixed root token. The test enables
  * further auth methods and engines over the HTTP API.
  */
-export async function startVault(input: ContainerImageInput = {}): Promise<StartedContainer<VaultEndpoint>> {
+export async function startVault(input: IContainerImage = {}): Promise<IStartedContainer<IVaultEndpoint>> {
   const container = await onNetwork(
-    new GenericContainer(input.image ?? containerImages.vault),
+    new GenericContainer(input.image ?? CONTAINER_IMAGES.vault),
     input.network,
     input.name ?? NETWORK_NAME,
   )

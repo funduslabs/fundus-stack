@@ -1,10 +1,10 @@
 import { readRelationships, writeRelationships, type IRelationshipUpdate } from "@fundusstack/authz";
 import { err, type IResult } from "@fundusstack/core";
-import type { FakeError } from "../interfaces/FakeError.ts";
-import type { FakeRequest } from "../interfaces/FakeRequest.ts";
+import type { IFakeError } from "../interfaces/IFakeError.ts";
+import type { IFakeRequest } from "../interfaces/IFakeRequest.ts";
 import { formatSubjectReference } from "./formatSubjectReference.ts";
 import { parseObjectReference } from "./parseObjectReference.ts";
-import type { RelationshipsWriteInput } from "../interfaces/RelationshipsWriteInput.ts";
+import type { IWriteTenantRelationshipsArgs } from "../interfaces/IWriteTenantRelationshipsArgs.ts";
 import { checkTenantLinksDroppedLast } from "./checkTenantLinksDroppedLast.ts";
 import { objectsInTenant } from "./objectsInTenant.ts";
 import { spiceDbFailure } from "./spiceDbFailure.ts";
@@ -12,13 +12,13 @@ import { relationshipNotHeld } from "../errors/relationshipNotHeld.ts";
 
 /** Checks that the resources and subjects of a batch belong to the tenant and writes it; the ZedToken. */
 export async function applyRelationshipUpdates(
-  input: FakeRequest,
+  input: IFakeRequest,
   batch: {
-    readonly caller: RelationshipsWriteInput["caller"];
+    readonly caller: IWriteTenantRelationshipsArgs["caller"];
     readonly updates: readonly IRelationshipUpdate[];
     readonly joining: ReadonlySet<string>;
   },
-): Promise<IResult<string, FakeError>> {
+): Promise<IResult<string, IFakeError>> {
   const { state } = input;
   const { caller, updates, joining } = batch;
   const linksLast = await checkTenantLinksDroppedLast(

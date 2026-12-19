@@ -1,7 +1,7 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { FakeDeletionEventType } from "../interfaces/FakeDeletionEventType.ts";
-import type { FakeError } from "../interfaces/FakeError.ts";
-import type { FakeRequest } from "../interfaces/FakeRequest.ts";
+import type { IFakeDeletionEventType } from "../interfaces/IFakeDeletionEventType.ts";
+import type { IFakeError } from "../interfaces/IFakeError.ts";
+import type { IFakeRequest } from "../interfaces/IFakeRequest.ts";
 import { authenticateService } from "./authenticateService.ts";
 import { deletionConfirmationResource } from "./deletionConfirmationResource.ts";
 import { sendJson } from "./sendJson.ts";
@@ -12,9 +12,9 @@ import { sendJson } from "./sendJson.ts";
  * `404` when no such deletion runs.
  */
 export async function getDeletionConfirmation(
-  input: FakeRequest,
-  eventType: FakeDeletionEventType,
-): Promise<IResult<void, FakeError>> {
+  input: IFakeRequest,
+  eventType: IFakeDeletionEventType,
+): Promise<IResult<void, IFakeError>> {
   const authenticated = await authenticateService(input);
   if (!authenticated.isOk) return authenticated;
   const deletion = authenticated.value.deletions.get(eventType);

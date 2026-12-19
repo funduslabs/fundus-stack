@@ -1,12 +1,7 @@
 import { attemptSync } from "@fundusstack/core";
 import { decodeJwt } from "jose";
-import type { FakeSecretResolution } from "../interfaces/FakeSecretResolution.ts";
-
-/** An answer of the fake secret provider. */
-interface Answer {
-  readonly status: number;
-  readonly body: unknown;
-}
+import type { IFakeSecretResolution } from "../interfaces/IFakeSecretResolution.ts";
+import type { ISecretResolutionAnswer } from "../interfaces/ISecretResolutionAnswer.ts";
 
 /**
  * The answer to `POST /secret-resolutions`, as the contract of the secret
@@ -17,8 +12,8 @@ export function answerSecretResolution(
   authorization: string | undefined,
   text: string,
   secrets: ReadonlyMap<string, string>,
-  resolutions: FakeSecretResolution[],
-): Answer {
+  resolutions: IFakeSecretResolution[],
+): ISecretResolutionAnswer {
   const tenantId = tenantOf(authorization);
   if (tenantId === undefined) return errorOf(401, "unauthenticated", "No service token of a tenant.");
   const reference = referenceOf(text);
@@ -32,7 +27,7 @@ export function answerSecretResolution(
 }
 
 /** An answer with a JSON:API error document. */
-function errorOf(status: number, code: string, detail: string): Answer {
+function errorOf(status: number, code: string, detail: string): ISecretResolutionAnswer {
   return { status, body: { errors: [{ status: String(status), code, title: detail, detail }] } };
 }
 

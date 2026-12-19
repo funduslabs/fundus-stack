@@ -1,7 +1,7 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { FakeError } from "../interfaces/FakeError.ts";
-import type { FakePlatformState } from "../interfaces/FakePlatformState.ts";
-import type { ProductJwtInput } from "../interfaces/ProductJwtInput.ts";
+import type { IFakeError } from "../interfaces/IFakeError.ts";
+import type { IFakePlatformState } from "../interfaces/IFakePlatformState.ts";
+import type { IMintProductJwtArgs } from "../interfaces/IMintProductJwtArgs.ts";
 
 /** Lifetime of a product JWT (policy § 9.6). */
 const PRODUCT_JWT_SECONDS = 60;
@@ -15,9 +15,9 @@ const PRODUCT_JWT_SECONDS = 60;
  * not know.
  */
 export async function mintProductJwt(
-  state: FakePlatformState,
-  input: ProductJwtInput,
-): Promise<IResult<string, FakeError>> {
+  state: IFakePlatformState,
+  input: IMintProductJwtArgs,
+): Promise<IResult<string, IFakeError>> {
   const principal = state.principals.get(input.principalId);
   if (principal === undefined)
     return err({ code: "not_found", detail: `No principal ${input.principalId}.` });

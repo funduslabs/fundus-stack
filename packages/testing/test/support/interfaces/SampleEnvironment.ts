@@ -1,5 +1,5 @@
 import type { StartedTestContainer } from "testcontainers";
-import type { FakePlatform, PostgresEndpoint } from "@fundusstack/testing";
+import type { IFakePlatform, IPostgresEndpoint } from "@fundusstack/testing";
 import type { SampleProduct } from "../../sampleProduct/interfaces/SampleProduct.ts";
 
 /**
@@ -7,11 +7,11 @@ import type { SampleProduct } from "../../sampleProduct/interfaces/SampleProduct
  */
 export interface SampleEnvironment {
   /** PostgreSQL with the sample product's database. */
-  readonly postgres: PostgresEndpoint;
+  readonly postgres: IPostgresEndpoint;
   /** Its container. */
   readonly postgresContainer: StartedTestContainer;
   /** The fake platform. */
-  readonly fakePlatform: FakePlatform;
+  readonly fakePlatform: IFakePlatform;
   /** The sample product. */
   readonly product: SampleProduct;
 }

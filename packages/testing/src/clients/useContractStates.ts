@@ -1,8 +1,8 @@
 import { type IMemoized, memoize } from "@fundusstack/core";
-import type { ContractState } from "../interfaces/ContractState.ts";
-import type { ExchangeWorld } from "../interfaces/ExchangeWorld.ts";
+import type { IContractState } from "../interfaces/IContractState.ts";
+import type { IExchangeWorld } from "../interfaces/IExchangeWorld.ts";
 
 /** The contract state of each scenario's world. */
-export const useContractStates: IMemoized<WeakMap<ExchangeWorld, ContractState>> = memoize(
+export const useContractStates: IMemoized<WeakMap<IExchangeWorld, IContractState>> = memoize(
   () => new WeakMap(),
 );

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { ApiResponse } from "../interfaces/ApiResponse.ts";
+import type { IApiResponse } from "../interfaces/IApiResponse.ts";
 import { useBuiltSchemas } from "../clients/useBuiltSchemas.ts";
 
 /**
@@ -8,7 +8,7 @@ import { useBuiltSchemas } from "../clients/useBuiltSchemas.ts";
  * first one; `undefined` when the response documents no body.
  */
 export function documentedSchemaOf(
-  response: ApiResponse,
+  response: IApiResponse,
   contentType: string | undefined,
 ): z.ZodType | undefined {
   const mediaType = contentType?.split(";")[0]?.trim().toLowerCase() ?? "";

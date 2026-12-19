@@ -15,9 +15,9 @@ import {
 } from "@fundusstack/secrets";
 import {
   createServiceDatabase,
-  type PostgresEndpoint,
+  type IPostgresEndpoint,
   postgresUrl,
-  type StartedContainer,
+  type IStartedContainer,
   startPostgres,
   useDatabase,
 } from "@fundusstack/testing";
@@ -93,7 +93,7 @@ let sqlKeys: ISqlPseudonymKeys;
 let keys: ReturnType<typeof createSqlPseudonymKeys>;
 let keyDirectory: string;
 
-let postgresContainer: StartedContainer<PostgresEndpoint>;
+let postgresContainer: IStartedContainer<IPostgresEndpoint>;
 let product: Sql;
 let journalDatabase: Sql;
 let superuser: Sql;

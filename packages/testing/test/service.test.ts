@@ -7,7 +7,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
-  containerImages,
+  CONTAINER_IMAGES,
   findFreePort,
   startFakeSecretProvider,
   startServiceProcess,
@@ -150,9 +150,9 @@ describe("toReceivedResponse", () => {
   });
 });
 
-describe("containerImages", () => {
+describe("CONTAINER_IMAGES", () => {
   it("pins every image to a version", () => {
-    for (const image of Object.values(containerImages))
+    for (const image of Object.values(CONTAINER_IMAGES))
       expect(image).toMatch(/^[\w./-]+:v?\d+\.\d+(\.\d+)?(-[\w.]+)?$/);
   });
 });

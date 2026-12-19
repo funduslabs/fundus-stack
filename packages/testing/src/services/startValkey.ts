@@ -1,8 +1,8 @@
 import { GenericContainer, Wait } from "testcontainers";
-import type { StartedContainer } from "../interfaces/StartedContainer.ts";
-import type { ValkeyEndpoint } from "../interfaces/ValkeyEndpoint.ts";
-import { containerImages } from "../constants/containerImages.ts";
-import type { ContainerImageInput } from "../interfaces/ContainerImageInput.ts";
+import type { IStartedContainer } from "../interfaces/IStartedContainer.ts";
+import type { IValkeyEndpoint } from "../interfaces/IValkeyEndpoint.ts";
+import { CONTAINER_IMAGES } from "../constants/CONTAINER_IMAGES.ts";
+import type { IContainerImage } from "../interfaces/IContainerImage.ts";
 import { onNetwork } from "./onNetwork.ts";
 
 /** Port Valkey listens on inside the container. */
@@ -15,11 +15,9 @@ const NETWORK_NAME = "valkey";
  * Starts Valkey without persistence. It is ready once it logs so and its
  * mapped port accepts connections, which can come later than the log line.
  */
-export async function startValkey(
-  input: ContainerImageInput = {},
-): Promise<StartedContainer<ValkeyEndpoint>> {
+export async function startValkey(input: IContainerImage = {}): Promise<IStartedContainer<IValkeyEndpoint>> {
   const container = await onNetwork(
-    new GenericContainer(input.image ?? containerImages.valkey),
+    new GenericContainer(input.image ?? CONTAINER_IMAGES.valkey),
     input.network,
     input.name ?? NETWORK_NAME,
   )

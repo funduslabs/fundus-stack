@@ -1,0 +1,67 @@
+import type { IRelationship } from "@fundusstack/authz";
+import type { IEventEnvelope } from "@fundusstack/core";
+import type { IDeletionEventOfArgs } from "./IDeletionEventOfArgs.ts";
+import type { ISpiceDbEndpoint } from "./ISpiceDbEndpoint.ts";
+import type { IFakeOrganization } from "./IFakeOrganization.ts";
+import type { IFakePermissionGrant } from "./IFakePermissionGrant.ts";
+import type { IFakePrincipal } from "./IFakePrincipal.ts";
+import type { IAddPrincipalArgs } from "./IAddPrincipalArgs.ts";
+import type { IMintProductJwtArgs } from "./IMintProductJwtArgs.ts";
+import type { IReceivedPlatformEvent } from "./IReceivedPlatformEvent.ts";
+import type { IIssueAccessTokenArgs } from "./IIssueAccessTokenArgs.ts";
+
+/**
+ * A running fake platform: the platform as a product sees it (ADR G-0012
+ * §4, §5, §6, §12.8), on 127.0.0.1, with one
+ * product, test organisations and principals, and a real SpiceDB.
+ */
+export interface IFakePlatform {
+  /** Base URL (`http://127.0.0.1:<port>`): the product's `platformUrl`, and the issuer of every tenant is `<url>/`. */
+  readonly url: string;
+  /** Port on 127.0.0.1. */
+  readonly port: number;
+  /** The issuer of every token, `<url>/`. */
+  issuer: string;
+  /** The product slug, the manifest's `id`. */
+  readonly productSlug: string;
+  /** The product's namespace in permissions, events and SpiceDB (`mcp_gateway`). */
+  readonly namespace: string;
+  /** The SpiceDB the authorisation API is backed by, for assertions. */
+  readonly spiceDb: ISpiceDbEndpoint;
+  /** Sets where the proxy forwards `/api/<slug>/…` to. */
+  readonly setProductUrl: (url: string) => void;
+  /** Creates an organisation (tenant), with the product enabled or, by default, not enabled. */
+  readonly addOrganization: (enabled?: boolean) => Promise<IFakeOrganization>;
+  /** Enables or disables the product for an organisation. */
+  readonly setProductEnabled: (tenantId: string, enabled: boolean) => Promise<void>;
+  /**
+   * Starts the final deletion of an organisation, or of the product's data in
+   * it, as the platform does: disables the product there, waits for its
+   * confirmation and returns the event the platform delivers to the product.
+   */
+  readonly startDeletion: (input: IDeletionEventOfArgs) => Promise<IEventEnvelope>;
+  /** The platform's part: removes the organisation, or forgets the deletion of the product's data. */
+  readonly finishDeletion: (input: IDeletionEventOfArgs) => void;
+  /** When the product confirmed a deletion; `null` while awaited, `undefined` when none runs. */
+  readonly deletionConfirmedAt: (input: IDeletionEventOfArgs) => string | null | undefined;
+  /** Whether the product is enabled for an organisation now. */
+  readonly isProductEnabled: (tenantId: string) => boolean;
+  /** Creates a user or service account of an organisation, with a token for the proxy. */
+  readonly addPrincipal: (input: IAddPrincipalArgs) => Promise<IFakePrincipal>;
+  /** Gives a principal a tenant-wide permission (`<slug>.<name>`), directly. */
+  readonly grantPermission: (input: IFakePermissionGrant) => Promise<void>;
+  /** Issues another proxy token of a principal, optionally for an application acting as it (`act`). */
+  readonly issueAccessToken: (input: IIssueAccessTokenArgs) => string;
+  /** Writes relationships into SpiceDB (`touch`), e.g. product resources a scenario starts with. */
+  readonly writeRelationships: (relationships: readonly IRelationship[]) => Promise<void>;
+  /** The path the product receives for a path below `/api/<slug>`: the product URL's path before it. */
+  readonly productPathOf: (path: string) => string;
+  /** Mints a product JWT as the proxy does (ADR G-0012 §4), e.g. to call the product directly. */
+  readonly mintProductJwt: (input: IMintProductJwtArgs) => Promise<string>;
+  /** The events the product delivered with `POST /events`, oldest first. */
+  readonly receivedEvents: () => IReceivedPlatformEvent[];
+  /** Forgets organisations, principals, tokens and events and deletes every relationship. */
+  readonly reset: () => Promise<void>;
+  /** Stops the server and, if it started it, the SpiceDB container. */
+  readonly stop: () => Promise<void>;
+}

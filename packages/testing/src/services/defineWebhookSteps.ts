@@ -1,14 +1,14 @@
 import { ok, strictEqual } from "node:assert/strict";
 import { Then, When } from "@cucumber/cucumber";
-import type { ExchangeWorld } from "../interfaces/ExchangeWorld.ts";
+import type { IExchangeWorld } from "../interfaces/IExchangeWorld.ts";
 import { contractStateOf } from "./contractStateOf.ts";
-import type { ContractStepsInput } from "../interfaces/ContractStepsInput.ts";
+import type { IContractSteps } from "../interfaces/IContractSteps.ts";
 import { requireOption } from "./requireOption.ts";
-import type { WebhookDeliveryInput } from "../interfaces/WebhookDeliveryInput.ts";
+import type { IPostWebhookDeliveryArgs } from "../interfaces/IPostWebhookDeliveryArgs.ts";
 import { postWebhookDelivery } from "./postWebhookDelivery.ts";
 
 /** Wordings of the signature in the steps. */
-const SIGNATURES: Readonly<Record<string, WebhookDeliveryInput["signature"]>> = {
+const SIGNATURES: Readonly<Record<string, IPostWebhookDeliveryArgs["signature"]>> = {
   "without a signature": "none",
   "signed with another secret": "other_secret",
   "signed ten minutes ago": "stale",
@@ -21,10 +21,10 @@ const SIGNATURES: Readonly<Record<string, WebhookDeliveryInput["signature"]>> = 
  * them, and a delivery it receives again with the same `webhook-id`
  * (signed anew) is accepted and not processed twice.
  */
-export function defineWebhookSteps(options: ContractStepsInput): void {
+export function defineWebhookSteps(options: IContractSteps): void {
   When(
     "a webhook delivery {string} is posted to the service",
-    async function (this: ExchangeWorld, wording: string) {
+    async function (this: IExchangeWorld, wording: string) {
       const signature = SIGNATURES[wording];
       ok(signature, `Unknown signature "${wording}"; use one of: ${Object.keys(SIGNATURES).join(", ")}`);
       const endpoint = requireOption(options.webhookEndpoint, "webhookEndpoint");
@@ -42,7 +42,7 @@ export function defineWebhookSteps(options: ContractStepsInput): void {
     },
   );
 
-  When("a signed webhook delivery is posted to the service twice", async function (this: ExchangeWorld) {
+  When("a signed webhook delivery is posted to the service twice", async function (this: IExchangeWorld) {
     const endpoint = requireOption(options.webhookEndpoint, "webhookEndpoint");
     if (!endpoint.isOk) throw new Error(endpoint.error.detail);
     const event = endpoint.value(this).event();
@@ -62,7 +62,7 @@ export function defineWebhookSteps(options: ContractStepsInput): void {
     contractStateOf(this).sweep = [first.value, retry.value];
   });
 
-  Then("the service accepted every delivery", function (this: ExchangeWorld) {
+  Then("the service accepted every delivery", function (this: IExchangeWorld) {
     const { sweep } = contractStateOf(this);
     ok(sweep.length > 0, "No delivery was posted; a When step must come first.");
     for (const { response } of sweep) {
@@ -72,7 +72,7 @@ export function defineWebhookSteps(options: ContractStepsInput): void {
 
   Then(
     "the service processed the delivery {int} time(s)",
-    async function (this: ExchangeWorld, expected: number) {
+    async function (this: IExchangeWorld, expected: number) {
       const [first] = contractStateOf(this).sweep;
       ok(first, "No delivery was posted; a When step must come first.");
       const id = first.request.headers["webhook-id"] ?? "";

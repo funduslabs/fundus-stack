@@ -1,9 +1,9 @@
-import type { FakeRequest } from "../interfaces/FakeRequest.ts";
+import type { IFakeRequest } from "../interfaces/IFakeRequest.ts";
 import { sendJson } from "./sendJson.ts";
 
 /** Answers `201` with the resource of the batch and the ZedToken of the write. */
 export function sendRelationshipUpdates(
-  input: FakeRequest,
+  input: IFakeRequest,
   written: { readonly id: string; readonly zedToken: string },
 ): void {
   sendJson(input.response, {

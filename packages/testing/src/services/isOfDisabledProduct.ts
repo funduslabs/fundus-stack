@@ -1,4 +1,4 @@
-import type { ResourceTypeInput } from "../interfaces/ResourceTypeInput.ts";
+import type { IIsOfDisabledProductArgs } from "../interfaces/IIsOfDisabledProductArgs.ts";
 import { hasEnabledProduct } from "./hasEnabledProduct.ts";
 
 /**
@@ -6,7 +6,7 @@ import { hasEnabledProduct } from "./hasEnabledProduct.ts";
  * organisation has not enabled it: the platform then allows no permission
  * on such a resource, whatever the schema says.
  */
-export function isOfDisabledProduct(input: ResourceTypeInput): boolean {
+export function isOfDisabledProduct(input: IIsOfDisabledProductArgs): boolean {
   return (
     input.resourceType.startsWith(`${input.state.namespace}/`) &&
     !hasEnabledProduct(input.state.tenants.get(input.tenantId))

@@ -1,8 +1,8 @@
 import { existsSync, readFileSync } from "node:fs";
 import { err, type IError, type IResult } from "@fundusstack/core";
 import { apiOperationsOf } from "./apiOperationsOf.ts";
-import type { ApiOperation } from "../interfaces/ApiOperation.ts";
-import type { OpenApiDocument } from "../interfaces/OpenApiDocument.ts";
+import type { IApiOperation } from "../interfaces/IApiOperation.ts";
+import type { IOpenApiDocument } from "../interfaces/IOpenApiDocument.ts";
 import { openApiDocumentPathOf } from "./openApiDocumentPathOf.ts";
 
 /**
@@ -12,7 +12,7 @@ import { openApiDocumentPathOf } from "./openApiDocumentPathOf.ts";
  */
 export function readApiOperations(
   coverageDirectory: string,
-): IResult<readonly ApiOperation[], IError<"invalid_config" | "not_found">> {
+): IResult<readonly IApiOperation[], IError<"invalid_config" | "not_found">> {
   const file = openApiDocumentPathOf(coverageDirectory);
   if (!existsSync(file)) {
     return err({
@@ -20,5 +20,5 @@ export function readApiOperations(
       detail: `No OpenAPI document at ${file}: call saveOpenApiDocument once the service runs, before the first request.`,
     });
   }
-  return apiOperationsOf(JSON.parse(readFileSync(file, "utf8")) as OpenApiDocument);
+  return apiOperationsOf(JSON.parse(readFileSync(file, "utf8")) as IOpenApiDocument);
 }

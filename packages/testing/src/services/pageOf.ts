@@ -1,7 +1,7 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { FakeError } from "../interfaces/FakeError.ts";
-import type { FakePage } from "../interfaces/FakePage.ts";
-import type { PageInput } from "../interfaces/PageInput.ts";
+import type { IFakeError } from "../interfaces/IFakeError.ts";
+import type { IFakePage } from "../interfaces/IFakePage.ts";
+import type { IPageOfArgs } from "../interfaces/IPageOfArgs.ts";
 
 /** Default `page[size]` of a list. */
 const DEFAULT_PAGE_SIZE = 50;
@@ -15,7 +15,7 @@ const MAX_PAGE_SIZE = 200;
  * `page[before]`, with `links.next` and `links.prev`, null at the ends.
  * `page[after]` and `page[before]` together are a `400`.
  */
-export function pageOf<T>(input: PageInput<T>): IResult<FakePage<T>, FakeError> {
+export function pageOf<TValue>(input: IPageOfArgs<TValue>): IResult<IFakePage<TValue>, IFakeError> {
   const query = input.url.searchParams;
   const sizeParameter = query.get("page[size]");
   const size = sizeParameter === null ? DEFAULT_PAGE_SIZE : Number(sizeParameter);
@@ -35,7 +35,7 @@ export function pageOf<T>(input: PageInput<T>): IResult<FakePage<T>, FakeError> 
   const items = before === null ? rest.slice(0, size) : rest.slice(-size);
   const hasNext = before !== null || rest.length > size;
   const hasPrevious = before === null ? after !== null : rest.length > size;
-  const link = (parameter: string, item: T | undefined): string | null => {
+  const link = (parameter: string, item: TValue | undefined): string | null => {
     if (item === undefined) return null;
     const url = new URL(input.url);
     url.searchParams.delete("page[after]");
@@ -54,6 +54,6 @@ export function pageOf<T>(input: PageInput<T>): IResult<FakePage<T>, FakeError> 
 }
 
 /** `400` `invalid_request` for a query parameter. */
-function refused(parameter: string, detail: string): FakeError {
+function refused(parameter: string, detail: string): IFakeError {
   return { code: "invalid_request", detail, source: { parameter } };
 }

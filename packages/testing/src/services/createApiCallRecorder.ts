@@ -2,10 +2,10 @@ import { appendFileSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { apiCallsDirectoryOf } from "./apiCallsDirectoryOf.ts";
 import { compileOperationPatterns } from "./compileOperationPatterns.ts";
-import type { ApiCall } from "../interfaces/ApiCall.ts";
-import type { ApiCallRecorder } from "../interfaces/ApiCallRecorder.ts";
-import type { ApiCoverageInput } from "../interfaces/ApiCoverageInput.ts";
-import type { OperationPattern } from "../interfaces/OperationPattern.ts";
+import type { IApiCall } from "../interfaces/IApiCall.ts";
+import type { IApiCallRecorder } from "../interfaces/IApiCallRecorder.ts";
+import type { IApiCoverageSettings } from "../interfaces/IApiCoverageSettings.ts";
+import type { IOperationPattern } from "../interfaces/IOperationPattern.ts";
 import { readApiOperations } from "./readApiOperations.ts";
 
 /**
@@ -16,9 +16,9 @@ import { readApiOperations } from "./readApiOperations.ts";
  * to this process's file in `api/`. The document is the one the run saved
  * with `saveOpenApiDocument`, read at the first call.
  */
-export function createApiCallRecorder(input: ApiCoverageInput): ApiCallRecorder {
+export function createApiCallRecorder(input: IApiCoverageSettings): IApiCallRecorder {
   const directory = apiCallsDirectoryOf(input.coverageDirectory);
-  let patterns: readonly OperationPattern[] | undefined;
+  let patterns: readonly IOperationPattern[] | undefined;
   return (call) => {
     if (patterns === undefined) {
       const operations = readApiOperations(input.coverageDirectory);
@@ -30,7 +30,7 @@ export function createApiCallRecorder(input: ApiCoverageInput): ApiCallRecorder 
       (candidate) =>
         candidate.operation.method === call.method.toUpperCase() && candidate.pattern.test(pathname),
     )?.operation;
-    const recorded: ApiCall =
+    const recorded: IApiCall =
       operation === undefined
         ? { method: call.method, path: call.path, status: call.status }
         : {

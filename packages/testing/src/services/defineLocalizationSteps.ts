@@ -1,6 +1,6 @@
 import { ok } from "node:assert/strict";
 import { Then } from "@cucumber/cucumber";
-import type { ContractStepsInput } from "../interfaces/ContractStepsInput.ts";
+import type { IContractSteps } from "../interfaces/IContractSteps.ts";
 import { readMessageCatalog } from "./readMessageCatalog.ts";
 import { requireOption } from "./requireOption.ts";
 
@@ -11,7 +11,7 @@ const LANGUAGES = ["en", "de"] as const;
  * Registers the step of the localization feature: every message of the
  * service's catalogs exists, not empty, in English and German.
  */
-export function defineLocalizationSteps(options: ContractStepsInput): void {
+export function defineLocalizationSteps(options: IContractSteps): void {
   Then("every message of the service's catalogs exists in English and German", function () {
     const option = requireOption(options.messageCatalogs, "messageCatalogs");
     if (!option.isOk) throw new Error(option.error.detail);

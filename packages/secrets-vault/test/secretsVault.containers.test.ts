@@ -1,11 +1,11 @@
 import {
-  type PostgresEndpoint,
+  type IPostgresEndpoint,
   postgresUrl,
-  type StartedContainer,
+  type IStartedContainer,
   startPostgres,
   startVault,
   useDatabase,
-  type VaultEndpoint,
+  type IVaultEndpoint,
 } from "@fundusstack/testing";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
@@ -25,8 +25,8 @@ path "sys/leases/renew" { capabilities = ["update"] }
 path "sys/leases/revoke" { capabilities = ["update"] }
 `;
 
-let vault: StartedContainer<VaultEndpoint>;
-let postgres: StartedContainer<PostgresEndpoint>;
+let vault: IStartedContainer<IVaultEndpoint>;
+let postgres: IStartedContainer<IPostgresEndpoint>;
 let roleId: string;
 let secretId: string;
 

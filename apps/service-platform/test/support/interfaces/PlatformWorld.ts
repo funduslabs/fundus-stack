@@ -1,4 +1,4 @@
-import type { HttpExchange, IServiceContainer, MailMessage } from "@fundusstack/testing";
+import type { IHttpExchange, IServiceContainer, IMailMessage } from "@fundusstack/testing";
 import type { IWorld } from "@cucumber/cucumber";
 import type { BrowserContext, Page } from "playwright";
 import type { StartedTestContainer } from "testcontainers";
@@ -44,13 +44,13 @@ export interface PlatformWorld extends IWorld {
   /** The scenario's own client ("I" in the steps): address and cookies. */
   client: TestClient;
   /** Requests started without waiting for their answer (`I start sending …`), oldest first. */
-  backgroundRequests: Promise<HttpExchange>[];
+  backgroundRequests: Promise<IHttpExchange>[];
   /** Headers and body for the next request. */
   pendingRequest: PendingRequest;
   /** Every exchange of the scenario, oldest first. */
-  exchanges: HttpExchange[];
+  exchanges: IHttpExchange[];
   /** The mail the last mail step found. */
-  lastMail?: MailMessage;
+  lastMail?: IMailMessage;
   /** The stub platform behind a gateway of the scenario's own, closed after it. */
   stubPlatform?: StubPlatform;
   /** The stub product request the last stub step found. */

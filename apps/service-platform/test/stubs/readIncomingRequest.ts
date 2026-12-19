@@ -1,11 +1,11 @@
-import type { SentRequest } from "@fundusstack/testing";
+import type { ISentRequest } from "@fundusstack/testing";
 import type { IncomingMessage } from "node:http";
 
 /**
  * Reads method, path, headers and the whole body of a request a stub
  * received.
  */
-export async function readIncomingRequest(request: IncomingMessage): Promise<SentRequest> {
+export async function readIncomingRequest(request: IncomingMessage): Promise<ISentRequest> {
   const chunks: Buffer[] = [];
   for await (const chunk of request) chunks.push(chunk as Buffer);
   const headers = Object.fromEntries(

@@ -2,7 +2,7 @@ import type { IRelationship, ISubjectReference } from "@fundusstack/authz";
 import { err, type IResult, ok } from "@fundusstack/core";
 import { parseObjectReference } from "./parseObjectReference.ts";
 import { parseSubjectReference } from "./parseSubjectReference.ts";
-import type { FakeError } from "../interfaces/FakeError.ts";
+import type { IFakeError } from "../interfaces/IFakeError.ts";
 
 /** `<type>:<id>#<relation>@<subject>`. */
 const RELATIONSHIP_PATTERN = /^([^#@]+)#([a-z0-9_]+)@(.+)$/u;
@@ -17,7 +17,7 @@ const WILDCARD_PATTERN = /^([a-z0-9_/]+):\*$/u;
  * subject may be a wildcard (`user:*`), as the platform writes for its own
  * relations; a product's API calls cannot send one.
  */
-export function parseRelationship(text: string): IResult<IRelationship, FakeError> {
+export function parseRelationship(text: string): IResult<IRelationship, IFakeError> {
   const match = RELATIONSHIP_PATTERN.exec(text);
   if (match?.[1] === undefined || match[2] === undefined || match[3] === undefined) {
     return err({ code: "invalid_request", detail: `${text} is not <resource>#<relation>@<subject>.` });
@@ -30,7 +30,7 @@ export function parseRelationship(text: string): IResult<IRelationship, FakeErro
 }
 
 /** A subject reference, or a wildcard. */
-function parseStepSubject(text: string): IResult<ISubjectReference, FakeError> {
+function parseStepSubject(text: string): IResult<ISubjectReference, IFakeError> {
   const wildcard = WILDCARD_PATTERN.exec(text);
   if (wildcard?.[1] !== undefined) return ok({ type: wildcard[1], id: "*" });
   return parseSubjectReference(text, { pointer: "/relationship" });

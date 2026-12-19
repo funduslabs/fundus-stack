@@ -2,10 +2,10 @@ import { connect } from "node:net";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
   deleteMail,
-  type MailpitEndpoint,
+  type IMailpitEndpoint,
   readMail,
   searchMails,
-  type StartedContainer,
+  type IStartedContainer,
   startMailpit,
   waitForMail,
 } from "@fundusstack/testing";
@@ -13,7 +13,7 @@ import {
 /** Starting a container can take a while on a cold Docker. */
 const CONTAINER_TIMEOUT = 120_000;
 
-let mailpit: StartedContainer<MailpitEndpoint>;
+let mailpit: IStartedContainer<IMailpitEndpoint>;
 
 beforeAll(async () => {
   mailpit = await startMailpit();

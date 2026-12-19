@@ -8,7 +8,7 @@ import { defineManifestSteps } from "./defineManifestSteps.ts";
 import { defineModuleSteps } from "./defineModuleSteps.ts";
 import { defineSystemSteps } from "./defineSystemSteps.ts";
 import { defineWebhookSteps } from "./defineWebhookSteps.ts";
-import type { ContractStepsInput } from "../interfaces/ContractStepsInput.ts";
+import type { IContractSteps } from "../interfaces/IContractSteps.ts";
 
 /**
  * Registers the steps of the contract test suite (ADR G-0011 §12, ADR
@@ -19,7 +19,7 @@ import type { ContractStepsInput } from "../interfaces/ContractStepsInput.ts";
  * Cucumber. Call it once from a step file of the service; the world must
  * extend `ExchangeWorld`, and `defineResponseSteps` covers the responses.
  */
-export function defineContractSteps(options: ContractStepsInput): void {
+export function defineContractSteps(options: IContractSteps): void {
   defineSystemSteps(options);
   defineManifestSteps(options);
   defineAuthenticationSteps(options);

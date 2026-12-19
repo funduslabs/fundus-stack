@@ -1,10 +1,10 @@
-import type { ApiOperation } from "../interfaces/ApiOperation.ts";
-import type { ContractCoverage } from "../interfaces/ContractCoverage.ts";
-import type { ContractCoverageInput } from "../interfaces/ContractCoverageInput.ts";
-import type { ContractRecords } from "../interfaces/ContractRecords.ts";
+import type { IApiOperation } from "../interfaces/IApiOperation.ts";
+import type { IContractCoverage } from "../interfaces/IContractCoverage.ts";
+import type { ICheckContractCoverageArgs } from "../interfaces/ICheckContractCoverageArgs.ts";
+import type { IContractRecords } from "../interfaces/IContractRecords.ts";
 
 /** By default an operation addresses a tenant's resource when it has a path parameter and requires credentials. */
-const isPathResourceWithCredentials = (operation: ApiOperation): boolean =>
+const isPathResourceWithCredentials = (operation: IApiOperation): boolean =>
   operation.path.includes("{") && operation.security.length > 0;
 
 /**
@@ -14,9 +14,9 @@ const isPathResourceWithCredentials = (operation: ApiOperation): boolean =>
  * so a run without outbox checks cannot pass by checking nothing.
  */
 export function computeContractCoverage(
-  input: Pick<ContractCoverageInput, "isTenantResourceOperation">,
-  records: ContractRecords,
-): ContractCoverage {
+  input: Pick<ICheckContractCoverageArgs, "isTenantResourceOperation">,
+  records: IContractRecords,
+): IContractCoverage {
   const isTenantResource = input.isTenantResourceOperation ?? isPathResourceWithCredentials;
   const probed = new Set(records.probes.map((probe) => probe.operationId));
   const tenantResources = records.operations

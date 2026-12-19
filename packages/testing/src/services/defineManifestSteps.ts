@@ -2,8 +2,8 @@ import { ok } from "node:assert/strict";
 import { Then } from "@cucumber/cucumber";
 import { schemaFragmentProblemOf } from "@fundusstack/authz";
 import { namespaceOf, validateManifest } from "@fundusstack/manifest";
-import type { ExchangeWorld } from "../interfaces/ExchangeWorld.ts";
-import type { ContractStepsInput } from "../interfaces/ContractStepsInput.ts";
+import type { IExchangeWorld } from "../interfaces/IExchangeWorld.ts";
+import type { IContractSteps } from "../interfaces/IContractSteps.ts";
 import { readServedManifest } from "./readServedManifest.ts";
 
 /**
@@ -13,15 +13,15 @@ import { readServedManifest } from "./readServedManifest.ts";
  * checked with `schemaFragmentProblemOf` of `@fundusstack/authz`, the check
  * the platform runs before it composes the schema).
  */
-export function defineManifestSteps(options: ContractStepsInput): void {
-  Then("the manifest the service serves is valid", async function (this: ExchangeWorld) {
+export function defineManifestSteps(options: IContractSteps): void {
+  Then("the manifest the service serves is valid", async function (this: IExchangeWorld) {
     const manifest = await readServedManifest(this, options);
     if (!manifest.isOk) throw new Error(manifest.error.detail);
     const result = validateManifest(manifest.value);
     ok(result.isOk, result.isOk ? "" : result.error.message);
   });
 
-  Then("the manifest requires a platform version", async function (this: ExchangeWorld) {
+  Then("the manifest requires a platform version", async function (this: IExchangeWorld) {
     const manifest = await readServedManifest(this, options);
     if (!manifest.isOk) throw new Error(manifest.error.detail);
     const result = validateManifest(manifest.value);
@@ -32,7 +32,7 @@ export function defineManifestSteps(options: ContractStepsInput): void {
 
   Then(
     "every definition of the manifest's schema fragment belongs to a tenant",
-    async function (this: ExchangeWorld) {
+    async function (this: IExchangeWorld) {
       const manifest = await readServedManifest(this, options);
       if (!manifest.isOk) throw new Error(manifest.error.detail);
       const result = validateManifest(manifest.value);

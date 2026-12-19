@@ -1,5 +1,5 @@
 import { err, type IError, type IResult, ok } from "@fundusstack/core";
-import type { ApiOperation } from "../interfaces/ApiOperation.ts";
+import type { IApiOperation } from "../interfaces/IApiOperation.ts";
 import { readApiOperations } from "./readApiOperations.ts";
 
 /**
@@ -10,7 +10,7 @@ import { readApiOperations } from "./readApiOperations.ts";
 export function operationNamed(
   coverageDirectory: string,
   operationId: string,
-): IResult<ApiOperation, IError<"invalid_config" | "not_found">> {
+): IResult<IApiOperation, IError<"invalid_config" | "not_found">> {
   const operations = readApiOperations(coverageDirectory);
   if (!operations.isOk) return operations;
   const operation = operations.value.find((candidate) => candidate.operationId === operationId);

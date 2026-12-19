@@ -4,10 +4,10 @@ import { apiCallsDirectoryOf } from "./apiCallsDirectoryOf.ts";
 import { readApiCalls } from "./readApiCalls.ts";
 import { readApiOperations } from "./readApiOperations.ts";
 import { computeContractCoverage } from "./computeContractCoverage.ts";
-import type { CoverageGate } from "../interfaces/CoverageGate.ts";
-import type { ContractCoverageInput } from "../interfaces/ContractCoverageInput.ts";
-import type { IsolationProbe } from "../interfaces/IsolationProbe.ts";
-import type { OutboxEventCheck } from "../interfaces/OutboxEventCheck.ts";
+import type { ICoverageGate } from "../interfaces/ICoverageGate.ts";
+import type { ICheckContractCoverageArgs } from "../interfaces/ICheckContractCoverageArgs.ts";
+import type { IIsolationProbe } from "../interfaces/IIsolationProbe.ts";
+import type { IOutboxEventCheck } from "../interfaces/IOutboxEventCheck.ts";
 import { readContractRecords } from "./readContractRecords.ts";
 
 /**
@@ -22,7 +22,7 @@ import { readContractRecords } from "./readContractRecords.ts";
  * @param input - The coverage folder and which operations address a tenant's resource.
  * @returns Whether the gate passed, and the report for the caller to print.
  */
-export function checkContractCoverage(input: ContractCoverageInput): CoverageGate {
+export function checkContractCoverage(input: ICheckContractCoverageArgs): ICoverageGate {
   const operations = readApiOperations(input.coverageDirectory);
   if (!operations.isOk) {
     return { passed: false, report: `Contract coverage: FAILED. ${operations.error.detail}` };
@@ -30,8 +30,8 @@ export function checkContractCoverage(input: ContractCoverageInput): CoverageGat
   const coverage = computeContractCoverage(input, {
     operations: operations.value,
     calls: readApiCalls(apiCallsDirectoryOf(input.coverageDirectory)),
-    probes: readContractRecords<IsolationProbe>(input.coverageDirectory, "probes"),
-    events: readContractRecords<OutboxEventCheck>(input.coverageDirectory, "events"),
+    probes: readContractRecords<IIsolationProbe>(input.coverageDirectory, "probes"),
+    events: readContractRecords<IOutboxEventCheck>(input.coverageDirectory, "events"),
   });
   const passed = coverage.unprobedOperations.length === 0 && coverage.operationsWithoutEvents.length === 0;
   const report = [

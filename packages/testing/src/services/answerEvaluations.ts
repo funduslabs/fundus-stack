@@ -1,7 +1,7 @@
 import { checkBulkPermissions, type IPermissionCheck } from "@fundusstack/authz";
 import { createUuidV7, err, type IResult, ok } from "@fundusstack/core";
-import type { EvaluationsAnswerInput } from "../interfaces/EvaluationsAnswerInput.ts";
-import type { FakeError } from "../interfaces/FakeError.ts";
+import type { IAnswerEvaluationsArgs } from "../interfaces/IAnswerEvaluationsArgs.ts";
+import type { IFakeError } from "../interfaces/IFakeError.ts";
 import { parseConsistency } from "./parseConsistency.ts";
 import { parseObjectReference } from "./parseObjectReference.ts";
 import { parseSubjectReference } from "./parseSubjectReference.ts";
@@ -29,7 +29,7 @@ const PERMISSION_PATTERN = /^[a-z0-9_]+$/u;
  * SpiceDB still sees every check, so an unknown type or permission is `400`
  * wherever the resource belongs.
  */
-export async function answerEvaluations(input: EvaluationsAnswerInput): Promise<IResult<void, FakeError>> {
+export async function answerEvaluations(input: IAnswerEvaluationsArgs): Promise<IResult<void, IFakeError>> {
   const { caller, type } = input;
   const consistency = parseConsistency(input.request.headers["fundus-consistency"]);
   if (!consistency.isOk) return consistency;
@@ -70,7 +70,7 @@ export async function answerEvaluations(input: EvaluationsAnswerInput): Promise<
 }
 
 /** The checks of the document; `400` when they are not 1 to 500 valid checks. */
-function checksOf(input: EvaluationsAnswerInput, items: unknown): IResult<IPermissionCheck[], FakeError> {
+function checksOf(input: IAnswerEvaluationsArgs, items: unknown): IResult<IPermissionCheck[], IFakeError> {
   if (!Array.isArray(items) || items.length < 1 || items.length > MAX_CHECKS) {
     return err(invalid("/data/attributes/checks", `checks must hold 1 to ${MAX_CHECKS} checks.`));
   }
@@ -99,6 +99,6 @@ function checksOf(input: EvaluationsAnswerInput, items: unknown): IResult<IPermi
 }
 
 /** `400` `invalid_request` at a pointer. */
-function invalid(pointer: string, detail: string): FakeError {
+function invalid(pointer: string, detail: string): IFakeError {
   return { code: "invalid_request", detail, source: { pointer } };
 }

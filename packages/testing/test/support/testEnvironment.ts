@@ -1,4 +1,4 @@
-import type { FakePlatform, PostgresEndpoint } from "@fundusstack/testing";
+import type { IFakePlatform, IPostgresEndpoint } from "@fundusstack/testing";
 import type { SampleProduct } from "../sampleProduct/interfaces/SampleProduct.ts";
 import type { SampleEnvironment } from "./interfaces/SampleEnvironment.ts";
 
@@ -15,11 +15,11 @@ export const testEnvironment = {
     current = environment;
   },
   /** The fake platform; fails before `BeforeAll`. */
-  requireFakePlatform: (): FakePlatform => testEnvironment.require().fakePlatform,
+  requireFakePlatform: (): IFakePlatform => testEnvironment.require().fakePlatform,
   /** The sample product; fails before `BeforeAll`. */
   requireProduct: (): SampleProduct => testEnvironment.require().product,
   /** PostgreSQL; fails before `BeforeAll`. */
-  requirePostgres: (): PostgresEndpoint => testEnvironment.require().postgres,
+  requirePostgres: (): IPostgresEndpoint => testEnvironment.require().postgres,
   /** The whole environment; fails before `BeforeAll`. */
   require: (): SampleEnvironment => {
     if (current === undefined) throw new Error("The test environment is not running.");

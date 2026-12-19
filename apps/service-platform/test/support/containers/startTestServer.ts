@@ -1,4 +1,4 @@
-import { containerImages } from "@fundusstack/testing";
+import { CONTAINER_IMAGES } from "@fundusstack/testing";
 import { fileURLToPath } from "node:url";
 import { GenericContainer, type StartedNetwork, type StartedTestContainer, Wait } from "testcontainers";
 import { hostOf } from "../service/hostOf.ts";
@@ -34,7 +34,7 @@ export async function startTestServer(input: {
   const records: Readonly<Record<string, unknown>>[] = [];
   let pending = "";
   const host = input.inNetworkOf === undefined ? hostOf(input.name) : "localhost";
-  const base = new GenericContainer(containerImages.node);
+  const base = new GenericContainer(CONTAINER_IMAGES.node);
   const placed =
     input.inNetworkOf === undefined
       ? base.withNetwork(input.network).withNetworkAliases(host)

@@ -1,8 +1,8 @@
 import { err, type IResult } from "@fundusstack/core";
-import type { FakeError } from "../interfaces/FakeError.ts";
-import type { FakeRequest } from "../interfaces/FakeRequest.ts";
+import type { IFakeError } from "../interfaces/IFakeError.ts";
+import type { IFakeRequest } from "../interfaces/IFakeRequest.ts";
 import { formatSubjectReference } from "./formatSubjectReference.ts";
-import type { RelationshipsWriteInput } from "../interfaces/RelationshipsWriteInput.ts";
+import type { IWriteTenantRelationshipsArgs } from "../interfaces/IWriteTenantRelationshipsArgs.ts";
 import { checkOwnNamespace } from "./checkOwnNamespace.ts";
 import { serializeWrite } from "./serializeWrite.ts";
 import { applyRelationshipUpdates } from "./applyRelationshipUpdates.ts";
@@ -11,9 +11,9 @@ import { relationshipNotHeld } from "../errors/relationshipNotHeld.ts";
 
 /** Checks and applies the batch of a request body; returns the ZedToken. */
 export async function writeTenantRelationships(
-  input: FakeRequest,
-  request: RelationshipsWriteInput,
-): Promise<IResult<string, FakeError>> {
+  input: IFakeRequest,
+  request: IWriteTenantRelationshipsArgs,
+): Promise<IResult<string, IFakeError>> {
   const { state } = input;
   const { caller } = request;
   const read = toRelationshipUpdates(request.attributes["updates"]);

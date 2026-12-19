@@ -1,4 +1,4 @@
-import type { SpiceDbEndpoint } from "@fundusstack/testing";
+import type { ISpiceDbEndpoint } from "@fundusstack/testing";
 import { callTestSpiceDb } from "./callTestSpiceDb.ts";
 import { parseRelationship } from "./parseRelationship.ts";
 
@@ -8,7 +8,7 @@ import { parseRelationship } from "./parseRelationship.ts";
  * `installation:installation#member@operator:00000000-0000-7000-8000-000000000001`.
  */
 export async function writeTestRelationships(
-  endpoint: SpiceDbEndpoint,
+  endpoint: ISpiceDbEndpoint,
   input: { readonly operation: "touch" | "delete"; readonly relationships: readonly string[] },
 ): Promise<void> {
   if (input.relationships.length === 0) return;

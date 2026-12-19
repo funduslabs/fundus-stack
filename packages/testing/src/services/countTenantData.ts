@@ -1,15 +1,15 @@
 import { useDatabase } from "./useDatabase.ts";
 import { tenantTablesOf } from "./tenantTablesOf.ts";
-import type { ContractDatabase } from "../interfaces/ContractDatabase.ts";
-import type { ContractDeletion } from "../interfaces/ContractDeletion.ts";
+import type { IContractDatabase } from "../interfaces/IContractDatabase.ts";
+import type { IContractDeletion } from "../interfaces/IContractDeletion.ts";
 
 /**
  * What the service holds of a tenant: the rows of each tenant table that has
  * some, but for the kept ones, and `other data` for what lies outside.
  */
 export async function countTenantData(
-  database: ContractDatabase,
-  deletion: ContractDeletion,
+  database: IContractDatabase,
+  deletion: IContractDeletion,
   tenantId: string,
 ): Promise<Record<string, number>> {
   const kept = new Set(deletion.keptTables);

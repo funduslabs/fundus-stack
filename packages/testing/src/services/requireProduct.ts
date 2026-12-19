@@ -1,8 +1,8 @@
 import { strictEqual } from "node:assert/strict";
-import type { FakePlatformWorld } from "../interfaces/FakePlatformWorld.ts";
+import type { IFakePlatformWorld } from "../interfaces/IFakePlatformWorld.ts";
 
 /** Fails unless a step names the product under test. */
-export function requireProduct(world: FakePlatformWorld, product: string): void {
+export function requireProduct(world: IFakePlatformWorld, product: string): void {
   strictEqual(
     product,
     world.fakePlatform.productSlug,

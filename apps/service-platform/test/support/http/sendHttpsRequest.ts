@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { request } from "node:https";
-import { toReceivedResponse, type HttpRequestInput, type ReceivedResponse } from "@fundusstack/testing";
+import { toReceivedResponse, type ISendHttpRequestArgs, type IReceivedResponse } from "@fundusstack/testing";
 import type { ServiceTls } from "../interfaces/ServiceTls.ts";
 
 /**
@@ -10,8 +10,8 @@ import type { ServiceTls } from "../interfaces/ServiceTls.ts";
  * presented when there is one.
  */
 export function sendHttpsRequest(
-  input: HttpRequestInput & { readonly tls: ServiceTls },
-): Promise<ReceivedResponse> {
+  input: ISendHttpRequestArgs & { readonly tls: ServiceTls },
+): Promise<IReceivedResponse> {
   const { client } = input.tls;
   return new Promise((resolve, reject) => {
     const outgoing = request(

@@ -1,14 +1,14 @@
-import type { ReceivedPlatformEvent } from "../interfaces/ReceivedPlatformEvent.ts";
-import type { EventWaitInput } from "../interfaces/EventWaitInput.ts";
-import type { FakePlatformWorld } from "../interfaces/FakePlatformWorld.ts";
+import type { IReceivedPlatformEvent } from "../interfaces/IReceivedPlatformEvent.ts";
+import type { IWaitForEventArgs } from "../interfaces/IWaitForEventArgs.ts";
+import type { IFakePlatformWorld } from "../interfaces/IFakePlatformWorld.ts";
 import { waitUntil } from "./waitUntil.ts";
 import { containsShape } from "./containsShape.ts";
 
 /** Waits for an event of a type, optionally containing a shape. */
 export async function waitForEvent(
-  world: FakePlatformWorld,
-  input: EventWaitInput,
-): Promise<ReceivedPlatformEvent> {
+  world: IFakePlatformWorld,
+  input: IWaitForEventArgs,
+): Promise<IReceivedPlatformEvent> {
   return waitUntil(
     () =>
       world.fakePlatform

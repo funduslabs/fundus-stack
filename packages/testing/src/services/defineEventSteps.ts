@@ -1,12 +1,12 @@
 import { ok } from "node:assert/strict";
 import { AfterStep, BeforeStep, type IWorld, Then } from "@cucumber/cucumber";
 import { readApiOperations } from "./readApiOperations.ts";
-import type { ExchangeWorld } from "../interfaces/ExchangeWorld.ts";
+import type { IExchangeWorld } from "../interfaces/IExchangeWorld.ts";
 import { appendContractRecord } from "./appendContractRecord.ts";
 import { contractStateOf } from "./contractStateOf.ts";
 import { outboxEventChecksOf } from "./outboxEventChecksOf.ts";
 import { readOutboxEventTypes } from "./readOutboxEventTypes.ts";
-import type { ContractStepsInput } from "../interfaces/ContractStepsInput.ts";
+import type { IContractSteps } from "../interfaces/IContractSteps.ts";
 
 /** Methods that do not change state. */
 const SAFE_METHODS: readonly string[] = ["GET", "HEAD", "OPTIONS"] as const;
@@ -24,8 +24,8 @@ const SAFE_METHODS: readonly string[] = ["GET", "HEAD", "OPTIONS"] as const;
  * fails, the step's events count as unseen and the reason is logged to
  * the scenario.
  */
-export function defineEventSteps(options: ContractStepsInput): void {
-  Then("every operation that changes state declares the events it writes", function (this: ExchangeWorld) {
+export function defineEventSteps(options: IContractSteps): void {
+  Then("every operation that changes state declares the events it writes", function (this: IExchangeWorld) {
     const operations = readApiOperations(options.coverageDirectory);
     if (!operations.isOk) throw new Error(operations.error.detail);
     const undeclared = operations.value
@@ -37,13 +37,13 @@ export function defineEventSteps(options: ContractStepsInput): void {
   const { outbox } = options;
   if (outbox === undefined) return;
 
-  BeforeStep(function (this: ExchangeWorld) {
+  BeforeStep(function (this: IExchangeWorld) {
     const state = contractStateOf(this);
     state.stepStartedAt = Date.now();
     state.stepExchangeCount = this.exchanges.length;
   });
 
-  AfterStep(async function (this: ExchangeWorld & Pick<IWorld, "log">) {
+  AfterStep(async function (this: IExchangeWorld & Pick<IWorld, "log">) {
     const { stepStartedAt, stepExchangeCount } = contractStateOf(this);
     if (stepStartedAt === undefined || stepExchangeCount === undefined) return;
     const exchanges = this.exchanges.slice(stepExchangeCount);

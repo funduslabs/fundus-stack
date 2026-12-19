@@ -1,8 +1,8 @@
 import type { ISubjectReference } from "@fundusstack/authz";
 import { type IResult, ok } from "@fundusstack/core";
-import type { ErrorSource } from "../interfaces/ErrorSource.ts";
+import type { IErrorSource } from "../interfaces/IErrorSource.ts";
 import { parseObjectReference } from "./parseObjectReference.ts";
-import type { FakeError } from "../interfaces/FakeError.ts";
+import type { IFakeError } from "../interfaces/IFakeError.ts";
 
 /** A relation name. */
 const RELATION_PATTERN = /^[a-z0-9_]+$/u;
@@ -14,8 +14,8 @@ const RELATION_PATTERN = /^[a-z0-9_]+$/u;
  */
 export function parseSubjectReference(
   text: unknown,
-  source: ErrorSource,
-): IResult<ISubjectReference, FakeError> {
+  source: IErrorSource,
+): IResult<ISubjectReference, IFakeError> {
   const value = typeof text === "string" ? text : "";
   const separator = value.indexOf("#");
   if (separator === -1) return parseObjectReference(text, source);

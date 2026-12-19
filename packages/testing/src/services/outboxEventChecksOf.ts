@@ -1,15 +1,15 @@
-import type { HttpExchange } from "../interfaces/HttpExchange.ts";
-import type { OutboxEventCheck } from "../interfaces/OutboxEventCheck.ts";
+import type { IHttpExchange } from "../interfaces/IHttpExchange.ts";
+import type { IOutboxEventCheck } from "../interfaces/IOutboxEventCheck.ts";
 
 /**
  * For each operation of the exchanges that declares events, which of its
  * declared events are among the written ones.
  */
 export function outboxEventChecksOf(
-  exchanges: readonly HttpExchange[],
+  exchanges: readonly IHttpExchange[],
   written: ReadonlySet<string>,
-): OutboxEventCheck[] {
-  const checks = new Map<string, OutboxEventCheck>();
+): IOutboxEventCheck[] {
+  const checks = new Map<string, IOutboxEventCheck>();
   for (const { operation } of exchanges) {
     if (operation?.events === undefined || operation.events.length === 0) continue;
     if (checks.has(operation.operationId)) continue;

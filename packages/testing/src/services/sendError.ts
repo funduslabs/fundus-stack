@@ -1,20 +1,20 @@
 import { STATUS_CODES, type ServerResponse } from "node:http";
 import { ERROR_CODES } from "@fundusstack/core";
-import { fakePlatformErrorHeader } from "../constants/fakePlatformErrorHeader.ts";
+import { FAKE_PLATFORM_ERROR_HEADER } from "../constants/FAKE_PLATFORM_ERROR_HEADER.ts";
 import { sendJson } from "./sendJson.ts";
-import type { FakeError } from "../interfaces/FakeError.ts";
+import type { IFakeError } from "../interfaces/IFakeError.ts";
 
 /**
  * Writes an error as a JSON:API `errors` document (ADR G-0012 §1.2): the
  * `status` of its code, `code`, `title` (the reason phrase, as on the
- * platform), `detail` and `source`. The header `fakePlatformErrorHeader`
+ * platform), `detail` and `source`. The header `FAKE_PLATFORM_ERROR_HEADER`
  * marks the answer as the fake platform's own, not the product's.
  */
-export function sendError(response: ServerResponse, error: FakeError): void {
+export function sendError(response: ServerResponse, error: IFakeError): void {
   const { status } = ERROR_CODES[error.code];
   sendJson(response, {
     status,
-    headers: { [fakePlatformErrorHeader]: error.code },
+    headers: { [FAKE_PLATFORM_ERROR_HEADER]: error.code },
     body: {
       errors: [
         {

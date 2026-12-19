@@ -1,5 +1,5 @@
 import { createUuidV7, type IEventEnvelope } from "@fundusstack/core";
-import type { FakeDeletionInput } from "../interfaces/FakeDeletionInput.ts";
+import type { IDeletionEventOfArgs } from "../interfaces/IDeletionEventOfArgs.ts";
 
 /**
  * The event the platform sends when it deletes an organisation's data of the
@@ -9,7 +9,7 @@ import type { FakeDeletionInput } from "../interfaces/FakeDeletionInput.ts";
  * @param slug - The slug of the product.
  * @returns The event.
  */
-export function deletionEventOf(input: FakeDeletionInput, slug: string): IEventEnvelope {
+export function deletionEventOf(input: IDeletionEventOfArgs, slug: string): IEventEnvelope {
   const { tenantId, eventType } = input;
   return {
     id: createUuidV7(),

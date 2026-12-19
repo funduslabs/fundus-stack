@@ -3,8 +3,8 @@ import { request as httpRequest } from "node:http";
 import { checkPermission, spiceDbPermissionNameOf } from "@fundusstack/authz";
 import { err, type IResult, ok } from "@fundusstack/core";
 import { isNormalizedPath } from "@fundusstack/manifest";
-import type { FakeError } from "../interfaces/FakeError.ts";
-import type { ProxyRequest } from "../interfaces/ProxyRequest.ts";
+import type { IFakeError } from "../interfaces/IFakeError.ts";
+import type { IProxyRequest } from "../interfaces/IProxyRequest.ts";
 import { hasEnabledProduct } from "./hasEnabledProduct.ts";
 import { mintProductJwt } from "./mintProductJwt.ts";
 import { spiceDbFailure } from "./spiceDbFailure.ts";
@@ -44,7 +44,7 @@ const DROPPED_REQUEST_HEADERS: readonly string[] = [
  * cancels the request to the product, or prevents it when it left during
  * the checks.
  */
-export async function proxyToProduct(input: ProxyRequest): Promise<IResult<void, FakeError>> {
+export async function proxyToProduct(input: IProxyRequest): Promise<IResult<void, IFakeError>> {
   const { state } = input;
   if (!isNormalizedPath((input.request.url ?? "/").split("?")[0] ?? "")) {
     return err({ code: "invalid_request", detail: "The path is not in normalized form." });
@@ -89,7 +89,7 @@ export async function proxyToProduct(input: ProxyRequest): Promise<IResult<void,
   headers["x-forwarded-for"] = input.request.socket.remoteAddress ?? "127.0.0.1";
   headers["x-forwarded-host"] = input.request.headers.host ?? "";
   headers["x-forwarded-proto"] = "http";
-  return new Promise<IResult<void, FakeError>>((resolve) => {
+  return new Promise<IResult<void, IFakeError>>((resolve) => {
     // A connection of its own: a kept-alive one the product closes while it is reused fails the call.
     const outgoing = httpRequest(target, { method, headers, agent: false }, (incoming) => {
       input.response.writeHead(incoming.statusCode ?? 502, incoming.headers);

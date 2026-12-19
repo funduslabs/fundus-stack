@@ -4,8 +4,8 @@ import { apiCallsDirectoryOf } from "./apiCallsDirectoryOf.ts";
 import { computeApiCoverage } from "./computeApiCoverage.ts";
 import { findGateFailures } from "./findGateFailures.ts";
 import { formatApiCoverageReport } from "./formatApiCoverageReport.ts";
-import type { CoverageGate } from "../interfaces/CoverageGate.ts";
-import type { ApiCoverageInput } from "../interfaces/ApiCoverageInput.ts";
+import type { ICoverageGate } from "../interfaces/ICoverageGate.ts";
+import type { IApiCoverageSettings } from "../interfaces/IApiCoverageSettings.ts";
 import { readApiCalls } from "./readApiCalls.ts";
 import { readApiOperations } from "./readApiOperations.ts";
 
@@ -21,7 +21,7 @@ import { readApiOperations } from "./readApiOperations.ts";
  * @param input - The coverage folder.
  * @returns Whether the gate passed, and the report for the caller to print.
  */
-export function checkApiCoverage(input: ApiCoverageInput): CoverageGate {
+export function checkApiCoverage(input: IApiCoverageSettings): ICoverageGate {
   const calls = readApiCalls(apiCallsDirectoryOf(input.coverageDirectory));
   const operations = readApiOperations(input.coverageDirectory);
   if (!operations.isOk) {

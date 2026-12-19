@@ -1,9 +1,9 @@
 import { GenericContainer, Wait } from "testcontainers";
-import { containerImages } from "../constants/containerImages.ts";
+import { CONTAINER_IMAGES } from "../constants/CONTAINER_IMAGES.ts";
 import type { IExportedMetricPoint } from "../interfaces/IExportedMetricPoint.ts";
 import type { IExportedSpan } from "../interfaces/IExportedSpan.ts";
 import type { IOtelCollector } from "../interfaces/IOtelCollector.ts";
-import type { IOtelCollectorArgs } from "../interfaces/IOtelCollectorArgs.ts";
+import type { IStartOtelCollectorArgs } from "../interfaces/IStartOtelCollectorArgs.ts";
 import { otlpRecordsOf } from "./otlpRecordsOf.ts";
 import { onNetwork } from "./onNetwork.ts";
 
@@ -61,14 +61,14 @@ function configOf(receivers: number): string {
  * worker of a run that shares it reads its own receiver's with
  * `followOtelCollector`.
  */
-export async function startOtelCollector(input: IOtelCollectorArgs = {}): Promise<IOtelCollector> {
+export async function startOtelCollector(input: IStartOtelCollectorArgs = {}): Promise<IOtelCollector> {
   const receivers = input.receivers ?? 1;
   const name = input.name ?? NETWORK_NAME;
   let spans: IExportedSpan[] = [];
   let metricPoints: IExportedMetricPoint[] = [];
   let pending = "";
   const container = await onNetwork(
-    new GenericContainer(input.image ?? containerImages.otelCollector),
+    new GenericContainer(input.image ?? CONTAINER_IMAGES.otelCollector),
     input.network,
     name,
   )

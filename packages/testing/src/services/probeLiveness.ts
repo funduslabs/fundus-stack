@@ -1,6 +1,6 @@
 import { get } from "node:https";
 import { attempt, err, type IError, type IResult, ok } from "@fundusstack/core";
-import type { LivenessProbeInput } from "../interfaces/LivenessProbeInput.ts";
+import type { IProbeLivenessArgs } from "../interfaces/IProbeLivenessArgs.ts";
 
 /**
  * `true` when the service answers its liveness path with `200`, `undefined`
@@ -9,7 +9,7 @@ import type { LivenessProbeInput } from "../interfaces/LivenessProbeInput.ts";
  * certificate.
  */
 export async function probeLiveness(
-  input: LivenessProbeInput,
+  input: IProbeLivenessArgs,
 ): Promise<IResult<true | undefined, IError<"unavailable">>> {
   if (input.child.exitCode !== null) {
     return err({

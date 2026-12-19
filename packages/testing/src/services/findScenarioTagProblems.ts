@@ -1,4 +1,4 @@
-import type { IScenarioTagsArgs } from "../interfaces/IScenarioTagsArgs.ts";
+import type { IFindScenarioTagProblemsArgs } from "../interfaces/IFindScenarioTagProblemsArgs.ts";
 import { requiredScenarioTagsOf } from "./requiredScenarioTagsOf.ts";
 import { scenarioTagsOf } from "./scenarioTagsOf.ts";
 
@@ -11,7 +11,7 @@ import { scenarioTagsOf } from "./scenarioTagsOf.ts";
  *
  * @returns The problems, one line each; none when the tags match.
  */
-export function findScenarioTagProblems(args: IScenarioTagsArgs): string[] {
+export function findScenarioTagProblems(args: IFindScenarioTagProblemsArgs): string[] {
   const required = requiredScenarioTagsOf(args.documents);
   const pending = args.pending ?? {};
   const carried = new Map<string, string>();

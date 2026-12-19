@@ -5,7 +5,7 @@
  */
 import { ok, strictEqual } from "node:assert";
 import { Then } from "@cucumber/cucumber";
-import { requireLastExchange, type SentRequest } from "@fundusstack/testing";
+import { requireLastExchange, type ISentRequest } from "@fundusstack/testing";
 import { exchangeKeysOf, hashOfCredential, SESSION_COOKIE_NAMES } from "@fundusstack/server";
 import { decodeJwt } from "jose";
 import { Valkey } from "iovalkey";
@@ -29,7 +29,7 @@ function stubOf(world: PlatformWorld): StubPlatform {
  * the machine that probes every new loopback port (`GET /`) reaches the
  * stub's port too.
  */
-function forwardedTo(world: PlatformWorld): readonly SentRequest[] {
+function forwardedTo(world: PlatformWorld): readonly ISentRequest[] {
   return stubOf(world).requests.filter((request) => request.headers["x-forwarded-for"] !== undefined);
 }
 

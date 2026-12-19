@@ -1,7 +1,7 @@
 import { ok } from "node:assert/strict";
 import { Then } from "@cucumber/cucumber";
 import { createUuidV7 } from "@fundusstack/core";
-import type { ExchangeWorld } from "../interfaces/ExchangeWorld.ts";
+import type { IExchangeWorld } from "../interfaces/IExchangeWorld.ts";
 import { queryAsTenant } from "./queryAsTenant.ts";
 import { useDatabase } from "./useDatabase.ts";
 import { countVisibleRows } from "./countVisibleRows.ts";
@@ -9,7 +9,7 @@ import { policyProblemOf } from "./policyProblemOf.ts";
 import { readTableKeys } from "./readTableKeys.ts";
 import { readTablePolicies } from "./readTablePolicies.ts";
 import { tenantTablesOf } from "./tenantTablesOf.ts";
-import type { ContractStepsInput } from "../interfaces/ContractStepsInput.ts";
+import type { IContractSteps } from "../interfaces/IContractSteps.ts";
 import { requireOption } from "./requireOption.ts";
 
 /**
@@ -20,13 +20,13 @@ import { requireOption } from "./requireOption.ts";
  * `tenant_id` first and references other tenant tables with it, and a
  * transaction sees no row of another tenant.
  */
-export function defineDatabaseSteps(options: ContractStepsInput): void {
+export function defineDatabaseSteps(options: IContractSteps): void {
   /** The `database` option, for the steps to call for their scenario. */
   const databaseOption = requireOption(options.database, "database");
 
   Then(
     "the application role is no superuser, cannot bypass row-level security and owns no table",
-    async function (this: ExchangeWorld) {
+    async function (this: IExchangeWorld) {
       if (!databaseOption.isOk) throw new Error(databaseOption.error.detail);
       const database = databaseOption.value(this);
       const role = decodeURIComponent(new URL(database.applicationUrl).username);
@@ -59,7 +59,7 @@ export function defineDatabaseSteps(options: ContractStepsInput): void {
 
   Then(
     "every table of the service's schema but its global tables has a tenant_id column",
-    async function (this: ExchangeWorld) {
+    async function (this: IExchangeWorld) {
       if (!databaseOption.isOk) throw new Error(databaseOption.error.detail);
       const missing = (await tenantTablesOf(databaseOption.value(this)))
         .filter((table) => !table.hasTenantId)
@@ -68,7 +68,7 @@ export function defineDatabaseSteps(options: ContractStepsInput): void {
     },
   );
 
-  Then("every tenant table forces row-level security with a policy", async function (this: ExchangeWorld) {
+  Then("every tenant table forces row-level security with a policy", async function (this: IExchangeWorld) {
     if (!databaseOption.isOk) throw new Error(databaseOption.error.detail);
     const wrong = (await tenantTablesOf(databaseOption.value(this)))
       .filter((table) => !table.enabled || !table.forced || table.policies.length === 0)
@@ -78,7 +78,7 @@ export function defineDatabaseSteps(options: ContractStepsInput): void {
 
   Then(
     "every policy of a tenant table binds reads and writes to the tenant of the transaction",
-    async function (this: ExchangeWorld) {
+    async function (this: IExchangeWorld) {
       if (!databaseOption.isOk) throw new Error(databaseOption.error.detail);
       const database = databaseOption.value(this);
       const tenantTables = new Set((await tenantTablesOf(database)).map((table) => table.name));
@@ -91,7 +91,7 @@ export function defineDatabaseSteps(options: ContractStepsInput): void {
 
   Then(
     "every primary and unique key of a tenant table is composite and starts with tenant_id",
-    async function (this: ExchangeWorld) {
+    async function (this: IExchangeWorld) {
       if (!databaseOption.isOk) throw new Error(databaseOption.error.detail);
       const database = databaseOption.value(this);
       const tenantTables = new Set((await tenantTablesOf(database)).map((table) => table.name));
@@ -107,7 +107,7 @@ export function defineDatabaseSteps(options: ContractStepsInput): void {
     },
   );
 
-  Then("every foreign key between tenant tables joins on tenant_id", async function (this: ExchangeWorld) {
+  Then("every foreign key between tenant tables joins on tenant_id", async function (this: IExchangeWorld) {
     if (!databaseOption.isOk) throw new Error(databaseOption.error.detail);
     const database = databaseOption.value(this);
     const tenantTables = new Set((await tenantTablesOf(database)).map((table) => table.name));
@@ -125,7 +125,7 @@ export function defineDatabaseSteps(options: ContractStepsInput): void {
 
   Then(
     "a transaction of another tenant sees no row of any tenant table",
-    async function (this: ExchangeWorld) {
+    async function (this: IExchangeWorld) {
       if (!databaseOption.isOk) throw new Error(databaseOption.error.detail);
       const database = databaseOption.value(this);
       const tables = (await tenantTablesOf(database)).map((table) => table.name);
@@ -142,7 +142,7 @@ export function defineDatabaseSteps(options: ContractStepsInput): void {
 
   Then(
     "the application role sees no row of any tenant table outside a tenant transaction",
-    async function (this: ExchangeWorld) {
+    async function (this: IExchangeWorld) {
       if (!databaseOption.isOk) throw new Error(databaseOption.error.detail);
       const database = databaseOption.value(this);
       const tables = (await tenantTablesOf(database)).map((table) => table.name);

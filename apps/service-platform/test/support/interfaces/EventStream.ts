@@ -1,11 +1,11 @@
-import type { ReceivedResponse } from "@fundusstack/testing";
+import type { IReceivedResponse } from "@fundusstack/testing";
 
 /**
  * An event stream (`GET /events`) a scenario opened.
  */
 export interface EventStream {
   /** Status and headers; the body only when the stream was refused. */
-  readonly response: ReceivedResponse;
+  readonly response: IReceivedResponse;
   /** The events received so far, parsed from their `data:` lines, oldest first. */
   readonly events: () => readonly Readonly<Record<string, unknown>>[];
   /** Whether the service ended the stream. */

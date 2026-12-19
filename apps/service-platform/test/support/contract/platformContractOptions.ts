@@ -1,4 +1,4 @@
-import type { ApiOperation, ContractStepsInput, ExchangeWorld } from "@fundusstack/testing";
+import type { IApiOperation, IContractSteps, IExchangeWorld } from "@fundusstack/testing";
 import { join } from "node:path";
 import { recordApiCall } from "../recordApiCall.ts";
 import { appDirectory } from "../appDirectory.ts";
@@ -18,7 +18,7 @@ const CONTRACT_TENANT = "contract";
 const TENANT_HOST_SERVER = "https://{tenantHost}";
 
 /** The world of a contract step, which is the platform's. */
-const platformWorldOf = (world: ExchangeWorld): PlatformWorld => world as PlatformWorld;
+const platformWorldOf = (world: IExchangeWorld): PlatformWorld => world as PlatformWorld;
 
 /**
  * The options of the contract test suite of `@fundusstack/testing` for the
@@ -27,7 +27,7 @@ const platformWorldOf = (world: ExchangeWorld): PlatformWorld => world as Platfo
  * schema `platform` with its global tables, the outbox and the internal
  * modules in `src/modules`.
  */
-export const platformContractOptions: ContractStepsInput = {
+export const platformContractOptions: IContractSteps = {
   coverageDirectory,
   recordApiCall,
   prepare: async (world) => {
@@ -46,7 +46,7 @@ export const platformContractOptions: ContractStepsInput = {
     return {
       port: platform.environment.service.port,
       host: operatorAddress,
-      hostOf: (operation: ApiOperation) =>
+      hostOf: (operation: IApiOperation) =>
         operation.servers.includes(TENANT_HOST_SERVER)
           ? requireTenant(platform, CONTRACT_TENANT).host
           : operatorAddress,

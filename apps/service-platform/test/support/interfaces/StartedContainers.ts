@@ -1,8 +1,8 @@
 import type {
-  MailpitEndpoint,
-  PostgresEndpoint,
-  SpiceDbEndpoint,
-  ValkeyEndpoint,
+  IMailpitEndpoint,
+  IPostgresEndpoint,
+  ISpiceDbEndpoint,
+  IValkeyEndpoint,
 } from "@fundusstack/testing";
 import type { StartedTestContainer } from "testcontainers";
 
@@ -13,13 +13,13 @@ import type { StartedTestContainer } from "testcontainers";
  */
 export interface StartedContainers {
   /** PostgreSQL, with the worker's database. */
-  readonly postgres: PostgresEndpoint;
+  readonly postgres: IPostgresEndpoint;
   /** SpiceDB with the in-memory datastore, the worker's own. */
-  readonly spiceDb: SpiceDbEndpoint;
+  readonly spiceDb: ISpiceDbEndpoint;
   /** Valkey, at the worker's database. */
-  readonly valkey: ValkeyEndpoint;
+  readonly valkey: IValkeyEndpoint;
   /** Mailpit (SMTP and HTTP API). */
-  readonly mailpit: MailpitEndpoint;
+  readonly mailpit: IMailpitEndpoint;
   /** The PostgreSQL container, paused by readiness scenarios, which run alone (`@exclusive`). */
   readonly postgresContainerId: string;
   /** The SpiceDB container, paused by readiness scenarios. */

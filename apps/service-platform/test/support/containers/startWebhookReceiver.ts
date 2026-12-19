@@ -1,4 +1,4 @@
-import { containerImages, findFreePort } from "@fundusstack/testing";
+import { CONTAINER_IMAGES, findFreePort } from "@fundusstack/testing";
 import { fileURLToPath } from "node:url";
 import { GenericContainer, type StartedNetwork, type StartedTestContainer, Wait } from "testcontainers";
 import type { SharedInfrastructure } from "../interfaces/SharedInfrastructure.ts";
@@ -26,7 +26,7 @@ export async function startWebhookReceiver(
   network: StartedNetwork,
 ): Promise<SharedInfrastructure["webhookReceiver"] & { readonly container: StartedTestContainer }> {
   const controlPort = await findFreePort();
-  const container = await new GenericContainer(containerImages.node)
+  const container = await new GenericContainer(CONTAINER_IMAGES.node)
     .withNetwork(network)
     .withNetworkAliases(NAME)
     .withCopyFilesToContainer([{ source: SCRIPT, target: "/app/webhookReceiver.mjs", mode: 0o644 }])

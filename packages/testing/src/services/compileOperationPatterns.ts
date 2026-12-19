@@ -1,5 +1,5 @@
-import type { ApiOperation } from "../interfaces/ApiOperation.ts";
-import type { OperationPattern } from "../interfaces/OperationPattern.ts";
+import type { IApiOperation } from "../interfaces/IApiOperation.ts";
+import type { IOperationPattern } from "../interfaces/IOperationPattern.ts";
 
 /** A path parameter `{name}`. */
 const PARAMETER = /^\{(\w+)\}$/;
@@ -11,7 +11,7 @@ const PARAMETER = /^\{(\w+)\}$/;
  * `{…Path}` (a Nitro `[...name]` route) as the rest of the path. Sorted so
  * that literal segments win over parameters.
  */
-export function compileOperationPatterns(operations: readonly ApiOperation[]): readonly OperationPattern[] {
+export function compileOperationPatterns(operations: readonly IApiOperation[]): readonly IOperationPattern[] {
   return operations
     .map((operation) => {
       const segments = operation.path.split("/").filter((segment) => segment !== "");

@@ -1,11 +1,11 @@
-import type { SpiceDbEndpoint } from "@fundusstack/testing";
+import type { ISpiceDbEndpoint } from "@fundusstack/testing";
 import type { TestSpiceDbRequest } from "./interfaces/TestSpiceDbRequest.ts";
 
 /**
  * Calls the HTTP API of the test SpiceDB and returns the parsed answer.
  */
 export async function callTestSpiceDb(
-  endpoint: SpiceDbEndpoint,
+  endpoint: ISpiceDbEndpoint,
   request: TestSpiceDbRequest,
 ): Promise<Record<string, unknown>> {
   const response = await fetch(new URL(request.path, endpoint.url), {

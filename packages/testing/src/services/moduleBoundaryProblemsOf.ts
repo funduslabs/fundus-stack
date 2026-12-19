@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { dirname, join, relative, resolve, sep } from "node:path";
-import type { ModuleBoundaryInput } from "../interfaces/ModuleBoundaryInput.ts";
+import type { IModuleBoundaryProblemsOfArgs } from "../interfaces/IModuleBoundaryProblemsOfArgs.ts";
 import { listSourceFiles } from "./listSourceFiles.ts";
 
 /** Relative static, side-effect and dynamic imports and re-exports of a source file. */
@@ -17,7 +17,7 @@ const COMMENT_PATTERN = /\/\*[\s\S]*?\*\/|(?<![:"'`])\/\/[^\n]*/gu;
  * its `index.ts`, or the name of another module's table (in SQL or a
  * Drizzle definition) in a module's source, comments left out. A table belongs to the module whose name, with `_`, prefixes it.
  */
-export function moduleBoundaryProblemsOf(input: ModuleBoundaryInput): string[] {
+export function moduleBoundaryProblemsOf(input: IModuleBoundaryProblemsOfArgs): string[] {
   const root = resolve(input.directory);
   const modules = readdirSync(root, { withFileTypes: true })
     .filter((entry) => entry.isDirectory())

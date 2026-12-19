@@ -1,5 +1,5 @@
 import { interpolate } from "@fundusstack/testing";
-import type { HttpExchange } from "@fundusstack/testing";
+import type { IHttpExchange } from "@fundusstack/testing";
 import type { PlatformWorld } from "../interfaces/PlatformWorld.ts";
 import type { ScenarioRequestInput } from "../interfaces/ScenarioRequestInput.ts";
 import { requirePrincipal } from "../requirePrincipal.ts";
@@ -21,7 +21,7 @@ const DEFAULT_CONTENT_TYPE = "application/vnd.api+json";
 export async function sendScenarioRequest(
   world: PlatformWorld,
   input: ScenarioRequestInput,
-): Promise<HttpExchange> {
+): Promise<IHttpExchange> {
   const principal = input.principal === undefined ? undefined : requirePrincipal(world, input.principal);
   const { body: pendingBody } = world.pendingRequest;
   const pendingHeaders = Object.fromEntries(

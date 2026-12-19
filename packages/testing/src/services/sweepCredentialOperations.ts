@@ -2,7 +2,7 @@ import { err, type IError, type IResult, ok } from "@fundusstack/core";
 import { readApiOperations } from "./readApiOperations.ts";
 import { concretePathOf } from "./concretePathOf.ts";
 import { contractStateOf } from "./contractStateOf.ts";
-import type { SweepInput } from "../interfaces/SweepInput.ts";
+import type { ISweepCredentialOperationsArgs } from "../interfaces/ISweepCredentialOperationsArgs.ts";
 import { sendContractRequest } from "./sendContractRequest.ts";
 
 /**
@@ -14,7 +14,7 @@ import { sendContractRequest } from "./sendContractRequest.ts";
  * when no operation requires credentials.
  */
 export async function sweepCredentialOperations(
-  input: SweepInput,
+  input: ISweepCredentialOperationsArgs,
 ): Promise<IResult<void, IError<"invalid_config" | "not_found">>> {
   const { world, options } = input;
   const service = options.service(world);

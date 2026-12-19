@@ -6,7 +6,7 @@ import {
   type IRelationshipDeletion,
   type IRelationshipUpdate,
 } from "@fundusstack/platform-sdk";
-import { type PostgresEndpoint, type StartedContainer, startPostgres } from "@fundusstack/testing";
+import { type IPostgresEndpoint, type IStartedContainer, startPostgres } from "@fundusstack/testing";
 import { http, HttpResponse } from "msw";
 import { setupServer } from "msw/node";
 import postgres, { type Sql } from "postgres";
@@ -55,7 +55,7 @@ const TENANT_B = "01900000-0001-7423-8100-000000000000";
 /** A user actor. */
 const ACTOR = { type: "user" as const, id: "01900000-0000-7310-8000-000000000000" };
 
-let postgresContainer: StartedContainer<PostgresEndpoint>;
+let postgresContainer: IStartedContainer<IPostgresEndpoint>;
 let sql: Sql;
 
 beforeAll(async () => {
