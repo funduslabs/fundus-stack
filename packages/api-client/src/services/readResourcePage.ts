@@ -1,6 +1,6 @@
 import { err, type IResult, ok } from "@fundusstack/core";
 import type { IApiError } from "../interfaces/IApiError.ts";
-import type { IJsonApiAnswer } from "../interfaces/IJsonApiAnswer.ts";
+import type { IReadResourcePageArgs } from "../interfaces/IReadResourcePageArgs.ts";
 import type { IResourcePage } from "../interfaces/IResourcePage.ts";
 import { answerOf } from "./answerOf.ts";
 import { malformedAnswer } from "../errors/malformedAnswer.ts";
@@ -12,38 +12,45 @@ import { toServiceError } from "../errors/toServiceError.ts";
  * `page[after]` cursor of `links.next`.
  *
  * @param service - The name of the service.
- * @param request - Sends the request.
- * @param operation - The operation, for the error of a malformed answer.
- * @param toItem - Reads one item.
+ * @param args - Sends the request, names the operation and reads one item.
  * @returns The page, or the error of the answer or of its first unreadable item.
  */
 export async function readResourcePage<TItem>(
   service: string,
-  request: () => Promise<IJsonApiAnswer>,
-  operation: string,
-  toItem: (value: unknown) => IResult<TItem, IApiError>,
+  args: IReadResourcePageArgs<TItem>,
 ): Promise<IResult<IResourcePage<TItem>, IApiError>> {
-  const answer = await answerOf(service, request());
+  const answer = await answerOf(service, args.request());
   if (!answer.isOk) return answer;
   const { data, error, response } = answer.value;
   if (!response.ok) return err(toServiceError(service, response, error));
-  if (typeof data !== "object" || data === null || !("data" in data) || !Array.isArray(data.data)) {
-    return err(malformedAnswer(service, operation));
-  }
-  const links = "links" in data ? data.links : undefined;
-  if (links !== undefined && (typeof links !== "object" || links === null || Array.isArray(links))) {
-    return err(malformedAnswer(service, operation));
-  }
-  const next = links !== undefined && "next" in links ? links.next : undefined;
-  if (next !== undefined && next !== null && typeof next !== "string")
-    return err(malformedAnswer(service, operation));
-  const after = nextCursor(service, next, operation);
+  const page = pageOf(data);
+  if (page === undefined) return err(malformedAnswer(service, args.operation));
+  const after = nextCursor(service, page.next, args.operation);
   if (!after.isOk) return after;
   const items: TItem[] = [];
-  for (const value of data.data) {
-    const item = toItem(value);
+  for (const value of page.data) {
+    const item = args.toItem(value);
     if (!item.isOk) return item;
     items.push(item.value);
   }
   return ok({ items, after: after.value });
+}
+
+/** `data` and `links.next` of a page document; `undefined` for a malformed one. */
+function pageOf(
+  document: unknown,
+): { readonly data: readonly unknown[]; readonly next: string | null | undefined } | undefined {
+  if (typeof document !== "object" || document === null || !("data" in document)) return undefined;
+  const { data } = document;
+  if (!Array.isArray(data)) return undefined;
+  const links = nextLinkOf("links" in document ? document.links : undefined);
+  return links === undefined ? undefined : { data, next: links.next };
+}
+
+/** `next` of the `links` of a page document; `undefined` for malformed links. */
+function nextLinkOf(links: unknown): { readonly next: string | null | undefined } | undefined {
+  if (links === undefined) return { next: undefined };
+  if (typeof links !== "object" || links === null || Array.isArray(links)) return undefined;
+  const next = "next" in links ? links.next : undefined;
+  return next === undefined || next === null || typeof next === "string" ? { next } : undefined;
 }

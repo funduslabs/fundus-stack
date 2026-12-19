@@ -29,10 +29,15 @@ export function createJsonApiClient(input: ICreateJsonApiClientArgs): IJsonApiCl
     malformedAnswer: (operation) => malformedAnswer(service, operation),
     toResource: (value, reading) => toResource(service, value, reading),
     nextCursor: (link, operation) => nextCursor(service, link, operation),
-    readDocument: (request, operation, toItem) => readDocument(service, request, operation, toItem),
+    readDocument: (request, operation, toItem) => readDocument(service, { request, operation, toItem }),
     readResource: (request, reading) =>
-      readDocument(service, request, reading.operation, (value) => toResource(service, value, reading)),
-    readResourcePage: (request, operation, toItem) => readResourcePage(service, request, operation, toItem),
+      readDocument(service, {
+        request,
+        operation: reading.operation,
+        toItem: (value) => toResource(service, value, reading),
+      }),
+    readResourcePage: (request, operation, toItem) =>
+      readResourcePage(service, { request, operation, toItem }),
     readPages: (readPage) => readPages(service, readPage),
     listOperations: (readPage) => listOperations(service, readPage),
   };
