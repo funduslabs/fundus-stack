@@ -151,8 +151,7 @@
         "packages/api-client/src/**",
         "packages/module-sdk/src/**",
         "packages/platform-sdk/src/**",
-        "packages/server/src/**",
-        "tooling/build/src/**"
+        "packages/server/src/**"
       ],
       "rules": {
         "max-params": [
@@ -224,6 +223,7 @@
         "packages/secrets-azure-key-vault/src/**",
         "packages/secrets-vault/src/**",
         "packages/static-server/src/**",
+        "tooling/build/src/**",
         "tooling/storybook/src/**"
       ],
       "rules": {
