@@ -1,6 +1,7 @@
 import type { IResult } from "@fundusstack/core";
 import { type IListPage, parseFilters, readListPage, type IRequestError } from "@fundusstack/server";
-import { lookupPermittedIds } from "../../../services/lookupPermittedIds.ts";
+import { lookupListVisibility } from "../../../services/lookupListVisibility.ts";
+import { readVisibleRows } from "../../../services/readVisibleRows.ts";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
@@ -12,8 +13,8 @@ import { listUserRows } from "../repositories/listUserRows.ts";
 import { userFiltersOf } from "./userFiltersOf.ts";
 
 /**
- * Lists the users of the organization the principal may see (SpiceDB
- * `LookupResources` on `user#view`, then SQL with the filters;
+ * Lists the users of the organization the principal may see (`user#view`,
+ * by `lookupListVisibility` and `readVisibleRows`, then SQL with the filters;
  * `filter[role]` keeps users holding one of the roles directly), sorted
  * and paged like every list; by default oldest first.
  *
@@ -28,24 +29,32 @@ export async function listUsers(
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
   const filters = parseFilters(query);
-  const visibleIds = await lookupPermittedIds(context, { resourceType: "user", permission: "view" });
-  if (!visibleIds.isOk) return visibleIds;
+  const permission = { resourceType: "user", permission: "view" } as const;
+  const visibility = await lookupListVisibility(context, permission);
+  if (!visibility.isOk) return visibility;
   return runTenantTransaction(context, {
     tenantId: tenant.value.id,
     work: async (transaction) => {
       const roleIds = filters["role"];
       const holders =
         roleIds === undefined ? undefined : new Set(await findUserIdsWithRoles(transaction, { roleIds }));
-      const userFilters = userFiltersOf(
-        filters,
-        holders === undefined ? visibleIds.value : visibleIds.value.filter((id) => holders.has(id)),
-      );
+      // Without a list of visible ids, the holders are the ids to read; the bulk check filters them.
+      const narrowed = (visibleIds: readonly string[] | undefined) =>
+        holders === undefined ? visibleIds : (visibleIds ?? [...holders]).filter((id) => holders.has(id));
       return readListPage({
         query,
         sortable: ["displayName", "email", "createdAt", "lastSignInAt"],
         defaultSort: [{ field: "createdAt", direction: "ascending" }],
         timestampFields: ["createdAt", "lastSignInAt"],
-        readRows: (request) => listUserRows(transaction, { ...userFilters, ...request }),
+        readRows: (request) =>
+          readVisibleRows(context, {
+            ...permission,
+            visibility: visibility.value,
+            request,
+            readRows: (rowsRequest, visibleIds) =>
+              listUserRows(transaction, { ...userFiltersOf(filters, narrowed(visibleIds)), ...rowsRequest }),
+            valueOf: userSortValueOf,
+          }),
         valueOf: userSortValueOf,
       });
     },

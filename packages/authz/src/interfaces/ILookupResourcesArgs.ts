@@ -12,6 +12,12 @@ export interface ILookupResourcesArgs {
   readonly permission: string;
   /** Who asks. */
   readonly subject: ISubjectReference;
+  /**
+   * The most results SpiceDB returns (`optionalLimit`), conditional ones
+   * included; all when absent. Asking for one more than needed tells
+   * whether more follow.
+   */
+  readonly limit?: number;
   /** Freshness of the answer; `minimizeLatency` when absent. */
   readonly consistency?: IConsistency;
 }

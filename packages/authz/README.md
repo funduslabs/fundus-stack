@@ -9,7 +9,7 @@ HTTP status, or `undefined` when SpiceDB could not be reached or its answer coul
 | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `checkPermission`                   | One check; `{ allowed, checkedAt }` with the ZedToken                                                                                                   |
 | `checkBulkPermissions`              | Several checks in one call                                                                                                                              |
-| `lookupResources`, `lookupSubjects` | Ids a subject may reach, subjects that hold a permission                                                                                                |
+| `lookupResources`, `lookupSubjects` | Ids a subject may reach (at most `limit` of them), subjects that hold a permission                                                                      |
 | `readRelationships`                 | Stored relationships matching a filter, also by an id prefix (`resourceIdPrefix`)                                                                       |
 | `writeRelationships`                | Touch, create or delete relationships; returns the ZedToken                                                                                             |
 | `deleteRelationships`               | Delete by filter, also by an id prefix                                                                                                                  |

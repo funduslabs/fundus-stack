@@ -15,11 +15,11 @@ const TIMESTAMP_FIELDS: readonly string[] = ["createdAt", "lastSignInAt"] as con
  * filters, in the sort order, starting after the cursor (keyset pagination).
  *
  * @param transaction - The transaction whose tenant is read.
- * @param input - The ids the caller may see, the filters, sort order, cursor and page size.
+ * @param input - The ids the caller may see (all when `undefined`), the filters, sort order, cursor and page size.
  * @returns At most `limit` users; empty when the caller sees none.
  */
 export async function listUserRows(transaction: ITenantTransaction, input: IUserListQuery): Promise<IUser[]> {
-  if (input.visibleIds.length === 0) return [];
+  if (input.visibleIds?.length === 0) return [];
   const { after, orderBy } = sortConditionsOf(input, userSortColumns(), TIMESTAMP_FIELDS);
   return transaction.database
     .select()
@@ -27,7 +27,7 @@ export async function listUserRows(transaction: ITenantTransaction, input: IUser
     .where(
       and(
         eq(directoryUser.tenantId, transaction.tenantId),
-        inArray(directoryUser.id, [...input.visibleIds]),
+        input.visibleIds === undefined ? undefined : inArray(directoryUser.id, [...input.visibleIds]),
         ...filterConditions(input),
         after,
       ),

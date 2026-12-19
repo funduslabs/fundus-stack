@@ -1,6 +1,7 @@
 import type { IResult } from "@fundusstack/core";
 import { type IListPage, parseFilters, readListPage, type IRequestError } from "@fundusstack/server";
-import { lookupPermittedIds } from "../../../services/lookupPermittedIds.ts";
+import { lookupListVisibility } from "../../../services/lookupListVisibility.ts";
+import { readVisibleRows } from "../../../services/readVisibleRows.ts";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
@@ -12,8 +13,9 @@ import { serviceAccountFiltersOf } from "./serviceAccountFiltersOf.ts";
 
 /**
  * Lists the service accounts of the organization the principal may see
- * (SpiceDB `LookupResources` on `service_account#view`, then SQL with the
- * filters), sorted and paged like every list; by default oldest first.
+ * (`service_account#view`, by `lookupListVisibility` and `readVisibleRows`,
+ * then SQL with the filters), sorted and paged like every list; by default
+ * oldest first.
  *
  * @param context - The context of the request.
  * @param query - The validated query.
@@ -25,12 +27,10 @@ export async function listServiceAccounts(
 ): Promise<IResult<IListPage<IServiceAccount>, IRequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
-  const visibleIds = await lookupPermittedIds(context, {
-    resourceType: "service_account",
-    permission: "view",
-  });
-  if (!visibleIds.isOk) return visibleIds;
-  const filters = serviceAccountFiltersOf(parseFilters(query), visibleIds.value);
+  const permission = { resourceType: "service_account", permission: "view" } as const;
+  const visibility = await lookupListVisibility(context, permission);
+  if (!visibility.isOk) return visibility;
+  const filters = parseFilters(query);
   return runTenantTransaction(context, {
     tenantId: tenant.value.id,
     work: (transaction) =>
@@ -39,7 +39,18 @@ export async function listServiceAccounts(
         sortable: ["name", "createdAt"],
         defaultSort: [{ field: "createdAt", direction: "ascending" }],
         timestampFields: ["createdAt"],
-        readRows: (request) => listServiceAccountRows(transaction, { ...filters, ...request }),
+        readRows: (request) =>
+          readVisibleRows(context, {
+            ...permission,
+            visibility: visibility.value,
+            request,
+            readRows: (rowsRequest, visibleIds) =>
+              listServiceAccountRows(transaction, {
+                ...serviceAccountFiltersOf(filters, visibleIds),
+                ...rowsRequest,
+              }),
+            valueOf: serviceAccountSortValueOf,
+          }),
         valueOf: serviceAccountSortValueOf,
       }),
   });

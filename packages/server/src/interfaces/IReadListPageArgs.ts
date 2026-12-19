@@ -1,5 +1,7 @@
+import type { IResult } from "@fundusstack/core";
 import type { IListQuery } from "./IListQuery.ts";
 import type { IListRowsRequest } from "./IListRowsRequest.ts";
+import type { IRequestError } from "./IRequestError.ts";
 import type { ISortField } from "./ISortField.ts";
 
 /**
@@ -14,8 +16,13 @@ export interface IReadListPageArgs<TRow> {
   readonly defaultSort: readonly ISortField[];
   /** Sort fields whose cursor values are timestamps (ISO 8601, or `-infinity` for none). */
   readonly timestampFields: readonly string[];
-  /** Reads the rows from the repository, filters applied. */
-  readonly readRows: (request: IListRowsRequest) => Promise<readonly TRow[]>;
+  /**
+   * Reads the rows from the repository, filters applied; a result when
+   * reading can fail with an error of the request (e.g. `filterListRows`).
+   */
+  readonly readRows: (
+    request: IListRowsRequest,
+  ) => Promise<readonly TRow[] | IResult<readonly TRow[], IRequestError>>;
   /** The cursor value of a row for a sort field, as text. */
   readonly valueOf: (row: TRow, field: string) => string;
 }

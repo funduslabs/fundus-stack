@@ -11,9 +11,12 @@ const CONSISTENCY_LABELS = {
 /**
  * Counts one permission check of the platform in SpiceDB (`useAuthzChecks`).
  *
- * @param check - What was checked: `resource`, `tenant` or `lookup`.
+ * @param check - What was checked: `resource`, `tenant`, `lookup` or `bulk` (the rows of a list page).
  * @param consistency - The consistency the check asked for.
  */
-export function countAuthzCheck(check: "resource" | "tenant" | "lookup", consistency: IConsistency): void {
+export function countAuthzCheck(
+  check: "resource" | "tenant" | "lookup" | "bulk",
+  consistency: IConsistency,
+): void {
   useAuthzChecks().add(1, { check, consistency: CONSISTENCY_LABELS[consistency.kind] });
 }

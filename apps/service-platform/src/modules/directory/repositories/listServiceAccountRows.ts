@@ -15,14 +15,14 @@ const TIMESTAMP_FIELDS: readonly string[] = ["createdAt"] as const;
  * pagination).
  *
  * @param transaction - The transaction whose tenant is read.
- * @param input - The ids the caller may see, the filters, sort order, cursor, page size and current time.
+ * @param input - The ids the caller may see (all when `undefined`), the filters, sort order, cursor, page size and current time.
  * @returns At most `limit` service accounts; empty when the caller sees none.
  */
 export async function listServiceAccountRows(
   transaction: ITenantTransaction,
   input: IServiceAccountListQuery,
 ): Promise<IServiceAccount[]> {
-  if (input.visibleIds.length === 0) return [];
+  if (input.visibleIds?.length === 0) return [];
   const { after, orderBy } = sortConditionsOf(input, serviceAccountSortColumns(), TIMESTAMP_FIELDS);
   return transaction.database
     .select()
@@ -30,7 +30,9 @@ export async function listServiceAccountRows(
     .where(
       and(
         eq(directoryServiceAccount.tenantId, transaction.tenantId),
-        inArray(directoryServiceAccount.id, [...input.visibleIds]),
+        input.visibleIds === undefined
+          ? undefined
+          : inArray(directoryServiceAccount.id, [...input.visibleIds]),
         statusCondition(input),
         input.ownerIds.length > 0 ? inArray(directoryServiceAccount.ownerId, [...input.ownerIds]) : undefined,
         searchCondition(input.search),
