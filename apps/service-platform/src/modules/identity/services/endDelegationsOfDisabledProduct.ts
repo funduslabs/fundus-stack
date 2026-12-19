@@ -4,6 +4,7 @@ import type { IEventConsumer } from "../../../interfaces/IEventConsumer.ts";
 import { deleteDelegationRows } from "../repositories/deleteDelegationRows.ts";
 import { endDelegation } from "./endDelegation.ts";
 import { eventCutoffOf } from "../../../repositories/eventCutoffOf.ts";
+import { eventDataStringOf } from "./eventDataStringOf.ts";
 
 /**
  * Outbox consumer of `platform.product.disabled`: ends every delegation to
@@ -17,8 +18,8 @@ import { eventCutoffOf } from "../../../repositories/eventCutoffOf.ts";
  */
 export const endDelegationsOfDisabledProduct: IEventConsumer = async (context, event) => {
   if (event.type !== "platform.product.disabled") return ok(undefined);
-  const { productId } = event.data as { readonly productId?: unknown };
-  if (typeof productId !== "string") return ok(undefined);
+  const productId = eventDataStringOf(event, "productId");
+  if (productId === undefined) return ok(undefined);
   await withTenantTransaction(context, {
     tenantId: event.tenantId,
     work: async (transaction) => {

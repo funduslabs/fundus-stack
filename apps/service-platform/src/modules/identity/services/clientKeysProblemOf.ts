@@ -19,10 +19,8 @@ export function clientKeysProblemOf(input: IClientKeysProblemOfArgs): string | u
     return "private_key_jwt needs exactly one of jwks and jwks_uri.";
   if (uri === undefined) return undefined;
   const url = new URL(uri);
-  if (url.protocol !== "https:" && !(input.rules.isHttpAllowed && url.protocol === "http:")) {
-    return "jwks_uri must be an https URL.";
-  }
-  if (url.username !== "" || url.password !== "") return "jwks_uri must not contain credentials.";
+  const problem = urlProblemOf(input, url);
+  if (problem !== undefined) return problem;
   const host = url.hostname.replace(/^\[(.*)\]$/u, "$1");
   if (isIP(host) === 0) return undefined;
   if (tenantUrlHostProblemOf(url) !== undefined) {
@@ -31,4 +29,13 @@ export function clientKeysProblemOf(input: IClientKeysProblemOfArgs): string | u
   if (input.rules.canReachPrivateNetworks || !isForbiddenAddress({ address: host, allowed: [] }))
     return undefined;
   return "jwks_uri must not name a private address.";
+}
+
+/** Why the scheme or the credentials of `jwks_uri` are refused; `undefined` when they are not. */
+function urlProblemOf(input: IClientKeysProblemOfArgs, url: URL): string | undefined {
+  if (url.protocol !== "https:" && !(input.rules.isHttpAllowed && url.protocol === "http:")) {
+    return "jwks_uri must be an https URL.";
+  }
+  if (url.username !== "" || url.password !== "") return "jwks_uri must not contain credentials.";
+  return undefined;
 }

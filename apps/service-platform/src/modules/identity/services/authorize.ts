@@ -1,30 +1,27 @@
-import { createUuidV7, err, type IResult, ok } from "@fundusstack/core";
+import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
-import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
 import { tenantIssuerOf } from "../../../services/tenantIssuerOf.ts";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import type { IAuthorizeQuery } from "../interfaces/IAuthorizeQuery.ts";
-import type { IAuthorizeOutcome } from "../interfaces/IAuthorizeOutcome.ts";
 import type { IGrantDraft } from "../interfaces/IGrantDraft.ts";
 import { amrOf } from "./amrOf.ts";
+import { consentOutcomeOf } from "./consentOutcomeOf.ts";
 import { claimsOfScope } from "./claimsOfScope.ts";
 import { redirectUriMatches } from "./redirectUriMatches.ts";
 import { findApplication } from "../repositories/findApplication.ts";
-import { insertPendingAuthorization } from "../repositories/insertPendingAuthorization.ts";
-import { listConsentRows } from "../repositories/listConsentRows.ts";
 import { authorizationRedirectOf } from "./authorizationRedirectOf.ts";
 import { authorizePageError } from "./authorizePageError.ts";
-import { consentsCover } from "./consentsCover.ts";
-import { issueAuthorizationCode } from "./issueAuthorizationCode.ts";
-import { mayUseProduct } from "./mayUseProduct.ts";
+import { mayUseOptionalProduct } from "./mayUseOptionalProduct.ts";
 import { mustSignIn } from "./mustSignIn.ts";
 import { productOfResource } from "./productOfResource.ts";
 import { readBrowserSession } from "./readBrowserSession.ts";
 import { screenUrlOf } from "./screenUrlOf.ts";
 import { signInScreenOf } from "./signInScreenOf.ts";
 import type { IBrowserSession } from "../interfaces/IBrowserSession.ts";
+import type { IAuthorizeStep } from "../interfaces/IAuthorizeStep.ts";
+import type { IAuthorizeTarget } from "../interfaces/IAuthorizeTarget.ts";
 import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 
 /**
@@ -63,41 +60,75 @@ export async function authorize(
   }
   const back = (parameters: Readonly<Record<string, string>>): string =>
     authorizationRedirectOf(issuer, { redirectUri: request.redirect_uri, state: request.state, parameters });
-  const fail = (error: string, description: string): IResult<string, IRequestError> =>
-    ok(back({ error, error_description: description }));
+  return authorizeTarget({ context, request, tenantId, issuer, applicationId: application.id, back });
+}
+
+/** Redirects back to the application with an OAuth error. */
+function refuse(step: IAuthorizeStep, error: string, description: string): IResult<string, IRequestError> {
+  return ok(step.back({ error, error_description: description }));
+}
+
+/** Checks scope, `resource` and `nonce` of the request, then goes on with the browser session. */
+async function authorizeTarget(step: IAuthorizeStep): Promise<IResult<string, IRequestError>> {
+  const { context, request } = step;
   const scopes = claimsOfScope(request.scope);
   if (scopes === undefined)
-    return fail("invalid_scope", "Only openid, profile, email and offline_access are supported.");
+    return refuse(step, "invalid_scope", "Only openid, profile, email and offline_access are supported.");
   const claims = scopes.includes("openid") ? scopes : [];
-  const resourceProduct =
-    request.resource === undefined ? ok(null) : productOfResource(context, request.resource);
+  const resourceProduct = resourceProductOf(context, request);
   if (!resourceProduct.isOk) return resourceProduct;
   const product = resourceProduct.value;
   if (product === undefined)
-    return fail("invalid_target", "resource is not an OAuth resource of this organization.");
+    return refuse(step, "invalid_target", "resource is not an OAuth resource of this organization.");
   if (product === null && claims.length === 0)
-    return fail("invalid_scope", "Without resource, scope must contain openid.");
+    return refuse(step, "invalid_scope", "Without resource, scope must contain openid.");
   if (claims.length > 0 && request.nonce === undefined)
-    return fail("invalid_request", "nonce is required with openid.");
+    return refuse(step, "invalid_request", "nonce is required with openid.");
+  return authorizeSession(step, { product, claims });
+}
+
+/** The product of the request's `resource`: `null` without one, `undefined` for an unknown one. */
+function resourceProductOf(
+  context: IRequestContext,
+  request: IAuthorizeQuery,
+): IResult<string | null | undefined, IRequestError> {
+  return request.resource === undefined ? ok(null) : productOfResource(context, request.resource);
+}
+
+/** Checks the browser session and the user's access to the product, then goes on with the consents. */
+async function authorizeSession(
+  step: IAuthorizeStep,
+  target: IAuthorizeTarget,
+): Promise<IResult<string, IRequestError>> {
+  const { context, request } = step;
   const session = await readBrowserSession(context);
   if (!session.isOk) return session;
   if (session.value === undefined || mustSignIn(request, session.value)) {
     return request.prompt === "none"
-      ? fail("login_required", "The user must sign in.")
-      : ok(signInScreenOf(context, request, issuer));
+      ? refuse(step, "login_required", "The user must sign in.")
+      : ok(signInScreenOf(context, request, step.issuer));
   }
-  const mayUse =
-    product === null
-      ? ok(true)
-      : await mayUseProduct(context, { principal: session.value.principal, product });
+  const mayUse = await mayUseOptionalProduct(context, {
+    principal: session.value.principal,
+    product: target.product,
+  });
   if (!mayUse.isOk) return mayUse;
-  if (!mayUse.value) return fail("access_denied", "The user may not use this product.");
-  const draft = draftOf({ request, session: session.value, applicationId: application.id, product, claims });
+  if (!mayUse.value) return refuse(step, "access_denied", "The user may not use this product.");
+  const draft = draftOf({ request, session: session.value, applicationId: step.applicationId, ...target });
+  return authorizeConsent(step, draft);
+}
+
+/** Redirects with a code, to the consent screen, or with `consent_required`. */
+async function authorizeConsent(
+  step: IAuthorizeStep,
+  draft: IGrantDraft,
+): Promise<IResult<string, IRequestError>> {
+  const { context, request, tenantId, issuer } = step;
   const outcome = await consentOutcomeOf(context, { tenantId, draft, request });
   if (!outcome.isOk) return outcome;
-  if (outcome.value.kind === "code") return ok(back({ code: outcome.value.code }));
+  if (outcome.value.kind === "code") return ok(step.back({ code: outcome.value.code }));
   if (outcome.value.kind === "consent_required")
-    return fail("consent_required", "The user must consent first.");
+    return refuse(step, "consent_required", "The user must consent first.");
   return ok(
     screenUrlOf(issuer, {
       path: usePlatformConfig().oauth.consentPath,
@@ -128,41 +159,4 @@ function draftOf(input: {
     authenticatedAt: session.credential.authenticatedAt,
     amr: amrOf(session.credential),
   };
-}
-
-/**
- * Issues a code when the remembered consents cover the draft (and the
- * request does not ask for consent), else records a pending authorization
- * for the consent screen; with `prompt=none` that is `consent_required`.
- */
-async function consentOutcomeOf(
-  context: IRequestContext,
-  input: { readonly tenantId: string; readonly draft: IGrantDraft; readonly request: IAuthorizeQuery },
-): Promise<IResult<IAuthorizeOutcome, IRequestError>> {
-  const { draft, request } = input;
-  return runTenantTransaction(context, {
-    tenantId: input.tenantId,
-    work: async (transaction): Promise<IResult<IAuthorizeOutcome, IRequestError>> => {
-      const consents = await listConsentRows(transaction, {
-        userId: draft.userId,
-        applicationId: draft.applicationId,
-      });
-      const isCovered = consentsCover(
-        consents.map((row) => row.consent),
-        { product: draft.product, claims: draft.claims },
-      );
-      if (isCovered && request.prompt !== "consent") {
-        const code = await issueAuthorizationCode({ transaction, draft });
-        return code.isOk ? ok({ kind: "code", code: code.value }) : code;
-      }
-      if (request.prompt === "none") return ok({ kind: "consent_required" });
-      const pending = await insertPendingAuthorization(transaction, {
-        ...draft,
-        id: createUuidV7(),
-        state: request.state ?? null,
-        expiresAt: new Date(Date.now() + usePlatformConfig().durations.authorizationRequest),
-      });
-      return pending.isOk ? ok({ kind: "consent", authorizationId: pending.value.id }) : pending;
-    },
-  });
 }

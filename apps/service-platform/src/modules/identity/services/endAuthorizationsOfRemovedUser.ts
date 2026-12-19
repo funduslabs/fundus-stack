@@ -2,6 +2,7 @@ import { ok } from "@fundusstack/core";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
 import type { IEventConsumer } from "../../../interfaces/IEventConsumer.ts";
 import { endAuthorizations } from "./endAuthorizations.ts";
+import { eventDataStringOf } from "./eventDataStringOf.ts";
 
 /** The events whose user loses its authorisations, and the reason. */
 const REMOVALS: Readonly<Record<string, string>> = {
@@ -17,8 +18,8 @@ const REMOVALS: Readonly<Record<string, string>> = {
  */
 export const endAuthorizationsOfRemovedUser: IEventConsumer = async (context, event) => {
   const reason = REMOVALS[event.type];
-  const userId = (event.data as Readonly<Record<string, unknown>>)["userId"];
-  if (reason === undefined || typeof userId !== "string") return ok(undefined);
+  const userId = eventDataStringOf(event, "userId");
+  if (reason === undefined || userId === undefined) return ok(undefined);
   await withTenantTransaction(context, {
     tenantId: event.tenantId,
     work: (transaction) => endAuthorizations({ transaction, userId, reason, actor: event.actor }),

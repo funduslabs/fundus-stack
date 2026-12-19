@@ -14,7 +14,7 @@ export function toClientRegistrationResponse(
     client_id_issued_at: Math.floor(application.createdAt.getTime() / 1000),
     client_name: application.clientName,
     redirect_uris: [...application.redirectUris],
-    grant_types: [...application.grantTypes] as IClientRegistrationResponse["grant_types"],
+    grant_types: [...application.grantTypes],
     response_types: ["code"],
     token_endpoint_auth_method: application.tokenEndpointAuthMethod,
     ...(application.clientUri === null ? {} : { client_uri: application.clientUri }),

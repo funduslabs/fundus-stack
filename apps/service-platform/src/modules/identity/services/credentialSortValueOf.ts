@@ -6,10 +6,10 @@ import type { IServiceAccountCredential } from "../interfaces/IServiceAccountCre
  * credential never used.
  */
 export function credentialSortValueOf(credential: IServiceAccountCredential, field: string): string {
-  const values: Readonly<Record<ICredentialSortField, string>> = {
+  const values: Readonly<Record<string, string>> = {
     createdAt: credential.createdAt.toISOString(),
     lastUsedAt: credential.lastUsedAt?.toISOString() ?? "-infinity",
     id: credential.id,
-  };
-  return values[field as ICredentialSortField];
+  } satisfies Record<ICredentialSortField, string>;
+  return values[field] ?? credential.id;
 }

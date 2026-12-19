@@ -37,9 +37,9 @@ export async function verifyGrantAssertion(
   const claims = verified.value;
   const { aud, exp, jti, sub } = claims;
   const now = Math.floor(Date.now() / 1000);
-  if (typeof aud !== "string" || !tokenEndpointAudiencesOf(context).includes(aud)) return err(refused());
+  if (!isPlatformAudience(context, aud)) return err(refused());
   if (exp === undefined || exp - now > MAX_LIFETIME_SECONDS + TOLERANCE_SECONDS) return err(refused());
-  if (typeof jti !== "string" || jti === "" || sub === undefined || !isUuid(sub)) return err(refused());
+  if (!isAssertionId(jti) || sub === undefined || !isUuid(sub)) return err(refused());
   const tenantId = tenantOf(context, claims);
   if (tenantId === undefined) return err(refused());
   const digest = createHash("sha256").update(jti, "utf8").digest("base64url");
@@ -66,6 +66,16 @@ async function verifiedClaimsOf(
     }),
   );
   return verified.isOk ? ok(verified.value.payload) : err(refused());
+}
+
+/** Whether `aud` is one string naming the token endpoint of the platform. */
+function isPlatformAudience(context: IRequestContext, aud: JWTPayload["aud"]): boolean {
+  return typeof aud === "string" && tokenEndpointAudiencesOf(context).includes(aud);
+}
+
+/** Whether `jti` is a non-empty string. */
+function isAssertionId(jti: unknown): jti is string {
+  return typeof jti === "string" && jti !== "";
 }
 
 /** The tenant the assertion names, which must be the host's when there is one; `undefined` otherwise. */

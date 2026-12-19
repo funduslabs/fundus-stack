@@ -6,11 +6,11 @@ import type { IApplicationSortField } from "../interfaces/IApplicationSortField.
  * one never used.
  */
 export function applicationSortValueOf(application: IApplication, field: string): string {
-  const values: Readonly<Record<IApplicationSortField, string>> = {
+  const values: Readonly<Record<string, string>> = {
     clientName: application.clientName,
     registeredAt: application.createdAt.toISOString(),
     lastUsedAt: application.lastUsedAt?.toISOString() ?? "-infinity",
     id: application.id,
-  };
-  return values[field as IApplicationSortField];
+  } satisfies Record<IApplicationSortField, string>;
+  return values[field] ?? application.id;
 }

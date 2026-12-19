@@ -4,6 +4,7 @@ import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { findRegisteredProduct } from "../../../services/findRegisteredProduct.ts";
 import { isProductEnabled } from "../../../services/isProductEnabled.ts";
 import type { IAssertReceiverArgs } from "../interfaces/IAssertReceiverArgs.ts";
+import type { IRegisteredProduct } from "../../../interfaces/IRegisteredProduct.ts";
 import { oauthError } from "../../../errors/oauthError.ts";
 
 /**
@@ -25,18 +26,28 @@ export async function assertReceiver(
   input: IAssertReceiverArgs,
 ): Promise<IResult<void, IRequestError>> {
   const { service, tenantId, audience } = input;
-  // The platform and the way out of the gateway belong to the installation: no tenant enables them.
-  const isInstallationAudience = audience === "platform" || audience === WAY_OUT_AUDIENCE;
-  const receiver = isInstallationAudience ? undefined : findRegisteredProduct(audience);
-  if (!isInstallationAudience && (receiver === undefined || receiver.slug === service.slug)) {
+  const receiver = receiverOf(service, audience);
+  if (receiver === undefined) {
     return err(oauthError("invalid_target", "audience is not a service the caller may reach."));
   }
   const isEnabled = await isProductEnabled(context, { tenantId, product: service.slug });
   if (!isEnabled && !(audience === "platform" && input.canBeDisabled)) {
     return err(oauthError("invalid_target", "this product is not enabled for the tenant"));
   }
-  if (receiver !== undefined && !(await isProductEnabled(context, { tenantId, product: receiver.slug }))) {
+  if (receiver !== null && !(await isProductEnabled(context, { tenantId, product: receiver.slug }))) {
     return err(oauthError("invalid_target", "audience is not enabled for the tenant"));
   }
   return ok(undefined);
+}
+
+/**
+ * The receiving service of an audience; `null` for the platform and the way
+ * out of the gateway, `undefined` for one the caller may not reach (unknown,
+ * or itself).
+ */
+function receiverOf(service: IRegisteredProduct, audience: string): IRegisteredProduct | null | undefined {
+  // The platform and the way out of the gateway belong to the installation: no tenant enables them.
+  if (audience === "platform" || audience === WAY_OUT_AUDIENCE) return null;
+  const receiver = findRegisteredProduct(audience);
+  return receiver === undefined || receiver.slug === service.slug ? undefined : receiver;
 }
