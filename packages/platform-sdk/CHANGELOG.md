@@ -1,5 +1,12 @@
 # @fundusstack/platform-sdk
 
+## 0.27.4
+
+### Patch Changes
+
+- 96dca03: Document every parameter and return value of the exported functions and every property of the interfaces in
+  JSDoc, and drop citations of old decisions from the comments. No change to the code.
+
 ## 0.27.3
 
 ### Patch Changes

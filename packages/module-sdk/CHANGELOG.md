@@ -1,5 +1,11 @@
 # @fundusstack/module-sdk
 
+## 0.47.6
+
+### Patch Changes
+
+- c7d6dae: Split the long and complex functions of the event stream, the event bus, the plugin registry, the test platform, the dev host and the module checks, and replace the type assertions with type guards and `Reflect.get`. No change to behaviour or the public API.
+
 ## 0.47.5
 
 No changes in this release.
