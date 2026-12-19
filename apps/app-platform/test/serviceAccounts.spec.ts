@@ -2,6 +2,7 @@ import { expect, openStory, test } from "@fundusstack/module-sdk/playwright";
 import type { Page, Request } from "playwright/test";
 import { ADMIN } from "./fixtures/platformFixtures.ts";
 import { expectSettledAccessible } from "./support/expectSettledAccessible.ts";
+import { toasts } from "./support/toasts.ts";
 
 const SERVICE_ACCOUNTS = "/api/platform/v1/organization/service-accounts";
 const CI = "01900000-0004-7636-8900-000000000000";
@@ -87,7 +88,7 @@ test("an admin creates a service account owned by them, opens it, and creates an
   await expect(credentials.getByRole("row", { name: /ci/u })).toBeVisible();
   await page.getByRole("button", { name: "Revoke ci" }).click();
   await page.getByRole("alertdialog", { name: "Revoke ci?" }).getByRole("button", { name: "Revoke" }).click();
-  await expect(page.getByText("ci was revoked.")).toBeVisible();
+  await expect(toasts(page).getByText("ci was revoked.")).toBeVisible();
   await expect(page.getByText("No client credentials")).toBeVisible();
 });
 
@@ -109,7 +110,7 @@ test("suspends the account with the ETag it was read with, and reactivates it", 
   });
 
   await page.getByRole("button", { name: "Reactivate" }).click();
-  await expect(page.getByText("ci was reactivated.")).toBeVisible();
+  await expect(toasts(page).getByText("ci was reactivated.")).toBeVisible();
   await expect(page.getByRole("button", { name: "Suspend" })).toBeVisible();
   expect(changes.at(-1)?.headers()["if-match"]).toBe('"2"');
   expect(changes.at(-1)?.postDataJSON()).toEqual({

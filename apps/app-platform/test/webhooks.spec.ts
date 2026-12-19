@@ -1,6 +1,7 @@
 import type { Page, Request } from "playwright/test";
 import { expect, openStory, test } from "@fundusstack/module-sdk/playwright";
 import { expectSettledAccessible } from "./support/expectSettledAccessible.ts";
+import { toasts } from "./support/toasts.ts";
 
 const API = "/api/platform/v1";
 /** The SIEM subscription of the stories' platform, with its delivery log. */
@@ -126,7 +127,7 @@ test("a subscription shows its delivery log and delivers an event again", async 
     .first()
     .click();
 
-  await expect(page.getByText("The event is delivered again.")).toBeVisible();
+  await expect(toasts(page).getByText("The event is delivered again.")).toBeVisible();
   const redelivery = log.getByRole("row").filter({ hasText: "Redelivery" });
   await expect(redelivery).toHaveCount(1);
   await expect(redelivery.getByText("Pending")).toBeVisible();
