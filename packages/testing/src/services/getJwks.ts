@@ -5,7 +5,10 @@ import { sendJson } from "./sendJson.ts";
 
 /**
  * `GET /api/platform/v1/auth/oauth/jwks`: the one signing key of the fake
- * platform (ADR G-0012 §4).
+ * platform.
+ *
+ * @param input - The request, the response to write and the fake platform's state with its signer.
+ * @returns Nothing; the key set is always written with `200`.
  */
 export async function getJwks(input: IFakeRequest): Promise<IResult<void, IFakeError>> {
   sendJson(input.response, {

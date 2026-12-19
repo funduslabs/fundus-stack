@@ -9,11 +9,13 @@ import { openApiDocumentPathOf } from "./openApiDocumentPathOf.ts";
 /**
  * Fetches `/_openapi.json` (or `path`, at `host`) from the running service and keeps it in the
  * coverage folder (`openapi.json`), where the call recorder and the gate
- * read the operations and documented statuses of the build under test
- * (ADR G-0013 §3.1, §3.4). Call it once the service runs, before the first
- * request. Fails when the document cannot be read or an operation has no
- * `operationId`. Writes through a temporary file, so parallel Cucumber
- * workers never read a half-written document.
+ * read the operations and documented statuses of the build under test.
+ * Call it once the service runs, before the first request. Fails when the
+ * document cannot be read or an operation has no `operationId`. Writes
+ * through a temporary file, so parallel Cucumber workers never read a
+ * half-written document.
+ *
+ * @param input - The service's port, optional `Host` and path, and the coverage folder to write into.
  */
 export async function saveOpenApiDocument(input: ISaveOpenApiDocumentArgs): Promise<void> {
   const path = input.path ?? "/_openapi.json";

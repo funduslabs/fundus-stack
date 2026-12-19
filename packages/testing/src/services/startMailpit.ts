@@ -19,8 +19,11 @@ const REFUSE_RECIPIENTS = { Recipient: { ErrorCode: 550, Probability: 100 } } as
 
 /**
  * Starts Mailpit: the service sends mail to its SMTP port, the steps read
- * it from its HTTP API. With `refusesRecipients` it answers every
+ * it from its HTTP API. With `shouldRefuseRecipients` it answers every
  * recipient with `550`.
+ *
+ * @param input - The image, network and network name, and whether to refuse every recipient.
+ * @returns The started container with its SMTP address and API URL.
  */
 export async function startMailpit(
   input: IStartMailpitArgs = {},

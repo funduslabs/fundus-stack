@@ -8,6 +8,10 @@ import { flattenMessages } from "./flattenMessages.ts";
  * `<language>.json`, or every `*.json` in `<language>/` with the file
  * name as the first part of the key (i18next namespaces). `not_found`
  * when the language has no catalog.
+ *
+ * @param directory - The folder that holds the catalogs of every language.
+ * @param language - The language code that names the catalog file or folder, e.g. `en`.
+ * @returns The texts by dotted key, or `not_found` when the language has no catalog.
  */
 export function readMessageCatalog(
   directory: string,

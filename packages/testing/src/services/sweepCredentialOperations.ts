@@ -12,6 +12,9 @@ import { sendContractRequest } from "./sendContractRequest.ts";
  * the scenario's sweep. Path parameters are ids no tenant has, so a
  * request that got past authentication could not find anything. `not_found`
  * when no operation requires credentials.
+ *
+ * @param input - The scenario's world, the contract options and the `Authorization` to send.
+ * @returns Nothing, or `invalid_config` when the OpenAPI document cannot be read and `not_found` as above.
  */
 export async function sweepCredentialOperations(
   input: ISweepCredentialOperationsArgs,

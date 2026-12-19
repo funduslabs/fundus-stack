@@ -13,11 +13,14 @@ import { readTenantRelationships } from "./readTenantRelationships.ts";
 import { sendJson } from "./sendJson.ts";
 
 /**
- * `GET /api/platform/v1/authz/relationships` (ADR G-0012 §6.1–2): the
+ * `GET /api/platform/v1/authz/relationships`: the
  * relationships of the product's namespace in the token's tenant, sorted and
  * paged by `resource#relation@subject`, with `platform.read_relationships`
  * (`403`): the product's own JWT, or a user granted `platform.view_access`,
  * who reads more namespaces on the platform than here.
+ *
+ * @param input - The caller's request with its filters, page and fieldset, the response to write and the state.
+ * @returns Nothing once the page is written, or the error to answer (`401`, `403`, `400`, SpiceDB failure).
  */
 export async function getRelationships(input: IFakeRequest): Promise<IResult<void, IFakeError>> {
   const caller = await authenticateCaller(input);

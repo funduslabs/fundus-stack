@@ -7,6 +7,10 @@ const COMMENT_PATTERN = /\/\/[^\n]*|\/\*[\s\S]*?\*\//gu;
 /**
  * The definition names of a product's SpiceDB fragment in its namespace,
  * e.g. `notes/notebook`; comments and names outside the namespace are left out.
+ *
+ * @param fragment - The text of the product's SpiceDB schema fragment.
+ * @param namespace - The product's namespace, which every kept name starts with.
+ * @returns The definition names, in the order they appear.
  */
 export function fragmentDefinitionsOf(fragment: string, namespace: string): string[] {
   return [...fragment.replaceAll(COMMENT_PATTERN, " ").matchAll(DEFINITION_PATTERN)].flatMap((match) =>

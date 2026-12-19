@@ -6,6 +6,9 @@ import type { IFakeSigner } from "../interfaces/IFakeSigner.ts";
  * Generates the fake platform's RS256 key pair and returns how to sign
  * with it and verify its tokens; the public key is the one entry of the
  * JWKS, with its `kid` in every token's header.
+ *
+ * @param issuer - Returns the `iss` of the tokens, read at each use since the URL is known only once the server listens.
+ * @returns The signer with its JWKS.
  */
 export async function createFakeSigner(issuer: () => string): Promise<IFakeSigner> {
   const keyId = createUuidV7();

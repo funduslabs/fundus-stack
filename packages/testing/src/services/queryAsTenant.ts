@@ -4,8 +4,12 @@ import { useDatabase } from "./useDatabase.ts";
 
 /**
  * Runs queries as the application role in a transaction of one tenant, the
- * way a service's tenant transaction does (`set local app.tenant_id`, ADR
- * G-0011 §7.4.3), to inspect what row-level security lets through.
+ * way a service's tenant transaction does (`set local app.tenant_id`), to
+ * inspect what row-level security lets through.
+ *
+ * @param input - The connection URL of the application role and the id of the tenant to act as.
+ * @param work - The queries to run in the tenant's transaction.
+ * @returns What `work` returns, once the transaction is committed.
  */
 export async function queryAsTenant<TValue>(
   input: IQueryAsTenantArgs,

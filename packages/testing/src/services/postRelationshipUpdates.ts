@@ -11,8 +11,8 @@ import { sendRelationshipUpdates } from "./sendRelationshipUpdates.ts";
 import { writeTenantRelationships } from "./writeTenantRelationships.ts";
 
 /**
- * `POST /api/platform/v1/authz/relationship-updates` (ADR G-0012 §6.3,
- * §6.5): the product, with its own JWT (`403` `permission_missing`
+ * `POST /api/platform/v1/authz/relationship-updates`:
+ * the product, with its own JWT (`403` `permission_missing`
  * otherwise), applies the batch of `touch`, `create` and `delete` updates
  * atomically, only to resources of its namespace and only in its token's
  * tenant: a `tenant` relation must name that tenant, a resource that joins
@@ -25,6 +25,9 @@ import { writeTenantRelationships } from "./writeTenantRelationships.ts";
  * With `Idempotency-Key`, a retry with the same body gets the first
  * answer again; the key with another body is `422`, while the first still
  * runs `409`.
+ *
+ * @param input - The product's request with its updates, the response to write and the fake platform's state.
+ * @returns Nothing once the `201` is written, or the error to answer (`401`, `403`, `400`, `409`, `422`).
  */
 export async function postRelationshipUpdates(input: IFakeRequest): Promise<IResult<void, IFakeError>> {
   const authenticated = await authenticateCaller(input);

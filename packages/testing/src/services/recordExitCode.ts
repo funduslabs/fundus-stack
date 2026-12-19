@@ -4,6 +4,10 @@ import type { WaitStrategy } from "testcontainers";
  * A wait strategy that waits like the given one and, when that fails,
  * hands the container's exit code to `onExit` before Testcontainers
  * removes the container; `undefined` while it still runs.
+ *
+ * @param strategy - The wait strategy that decides when the container is ready.
+ * @param onExit - Receives the exit code when waiting fails, before the error is rethrown.
+ * @returns A wait strategy that delegates to `strategy` and records the exit code.
  */
 export function recordExitCode(
   strategy: WaitStrategy,

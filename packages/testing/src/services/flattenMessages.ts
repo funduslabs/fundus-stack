@@ -1,6 +1,10 @@
 /**
  * The messages of a catalog by dotted key (`errors.notFound`), nested
  * objects flattened; a value that is no string is kept as its JSON.
+ *
+ * @param catalog - The parsed message catalog, or a value nested in it.
+ * @param prefix - The dotted key of `catalog` within the whole catalog; empty at the top.
+ * @returns The messages by dotted key.
  */
 export function flattenMessages(catalog: unknown, prefix = ""): Map<string, string> {
   const messages = new Map<string, string>();

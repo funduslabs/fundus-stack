@@ -8,12 +8,14 @@ import type { IContractSteps } from "../interfaces/IContractSteps.ts";
 import type { IIsolationProbe } from "../interfaces/IIsolationProbe.ts";
 
 /**
- * Registers the steps of the two-tenant probes (ADR G-0011 §7.4.11): after
+ * Registers the steps of the two-tenant probes: after
  * a request of one tenant for a resource of another, the response is `404`
  * or an empty collection. Each records the operation for
  * `checkContractCoverage`, which fails when an operation that addresses a
  * tenant's resource by path was never probed. The service's own features
  * create the two tenants and their resources and send the requests.
+ *
+ * @param options - The service's settings; `coverageDirectory` receives the recorded probes.
  */
 export function defineIsolationSteps(options: IContractSteps): void {
   /** Records a probe of the last exchange's operation. */

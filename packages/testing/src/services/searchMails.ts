@@ -3,6 +3,11 @@ import type { IMailpitSummary } from "../interfaces/IMailpitSummary.ts";
 
 /**
  * Lists the messages to an address with Mailpit's search API, newest first.
+ * Throws when Mailpit does not answer with success.
+ *
+ * @param mailpit - The Mailpit instance whose API is asked.
+ * @param to - The recipient address to search for.
+ * @returns Summaries of the matching messages, newest first.
  */
 export async function searchMails(
   mailpit: IMailpitEndpoint,

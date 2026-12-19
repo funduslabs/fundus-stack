@@ -13,6 +13,10 @@ const NOT_IMPLEMENTED = "501";
  * Compares the recorded calls with the operations of the OpenAPI document: per operation the
  * documented statuses that were hit and missed, the statuses received that
  * the document does not list, and whether the operation is built yet.
+ *
+ * @param operations - The operations of the OpenAPI document with their documented statuses.
+ * @param calls - The calls the Cucumber processes recorded, each with the status it received.
+ * @returns The coverage of every operation.
  */
 export function computeApiCoverage(
   operations: readonly IApiOperation[],

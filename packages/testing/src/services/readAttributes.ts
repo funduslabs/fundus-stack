@@ -13,6 +13,10 @@ const JSON_API = "application/vnd.api+json";
  * `415` (`source.header` `Content-Type`) for another media type, `400` with
  * `source.pointer` for a body that is not such a document. `text` is the
  * whole body.
+ *
+ * @param request - The incoming request whose body is read.
+ * @param type - The resource type `data.type` must name.
+ * @returns The body text and its attributes, or `unsupported_media_type` or `invalid_request`.
  */
 export async function readAttributes(
   request: IncomingMessage,

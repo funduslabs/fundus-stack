@@ -11,6 +11,10 @@ const RELATION_PATTERN = /^[a-z0-9_]+$/u;
  * Reads `<type>:<id>` or `<type>:<id>#<relation>` into a subject
  * reference; `400` `invalid_request` when it is not one, a wildcard
  * (`user:*`) included, as on the platform (`SubjectRef`).
+ *
+ * @param text - The value to read, as it came in the request; anything but a string fails.
+ * @param source - Where the value sits in the request, for the error's `source`.
+ * @returns The subject reference, or `invalid_request` with that `source`.
  */
 export function parseSubjectReference(
   text: unknown,

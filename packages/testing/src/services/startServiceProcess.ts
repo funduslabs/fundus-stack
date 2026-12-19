@@ -24,12 +24,14 @@ function exitWithParent(): string {
 }
 
 /**
- * Starts a service as a real process from its build output (ADR G-0013
- * §3.3), with its logs in a file, source maps and V8 coverage on, and
- * waits until its liveness path (`livenessPath`, `/health/live` when
- * absent) answers `200`. Fails with the log when it
- * exits early or does not become live. The process ends by itself when the
- * caller's process is gone.
+ * Starts a service as a real process from its build output, with its logs
+ * in a file, source maps and V8 coverage on, and waits until its liveness
+ * path (`livenessPath`, `/health/live` when absent) answers `200`. Fails
+ * with the log when it exits early or does not become live. The process
+ * ends by itself when the caller's process is gone.
+ *
+ * @param input - The entry file, working folder, port, environment, run folder for the log, name, TLS and liveness path.
+ * @returns The running service with its port, log file and `stop`.
  */
 export async function startServiceProcess(input: IStartServiceProcessArgs): Promise<IServiceProcess> {
   if (!existsSync(input.entry))

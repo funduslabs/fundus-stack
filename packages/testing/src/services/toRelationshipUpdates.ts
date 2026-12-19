@@ -9,7 +9,12 @@ import { RELATION_PATTERN } from "../constants/RELATION_PATTERN.ts";
 import { TIMESTAMP_PATTERN } from "../constants/TIMESTAMP_PATTERN.ts";
 import { invalidRelationshipUpdate } from "../errors/invalidRelationshipUpdate.ts";
 
-/** The updates of the body; `400` when they are not 1 to 1000 valid updates. */
+/**
+ * The updates of the body; `400` when they are not 1 to 1000 valid updates.
+ *
+ * @param value - The `updates` attribute of the request body, not yet checked.
+ * @returns The parsed updates, or an `invalid_request` error that points to the first invalid one.
+ */
 export function toRelationshipUpdates(value: unknown): IResult<IRelationshipUpdate[], IFakeError> {
   if (!Array.isArray(value) || value.length < 1 || value.length > MAX_UPDATES) {
     return err(

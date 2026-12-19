@@ -9,6 +9,9 @@ const LIFETIME_SECONDS = 300;
  * It carries the claims of a token the service accepts when the service
  * offers one (`validToken`), so only the signature is wrong; otherwise
  * plausible claims of its own.
+ *
+ * @param service - The service under test, whose `validToken` supplies the claims to copy.
+ * @returns The forged JWT, valid for 300 seconds.
  */
 export async function forgeToken(service: IContractService): Promise<string> {
   const { privateKey } = await generateKeyPair("RS256");

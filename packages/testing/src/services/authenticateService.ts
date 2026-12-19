@@ -7,6 +7,9 @@ import { authenticateCaller } from "./authenticateCaller.ts";
 /**
  * The organisation of a call that only the product's own JWT may make: `403`
  * `forbidden` for a JWT of one of its callers.
+ *
+ * @param input - The request, whose `Authorization` header is checked, and the shared state.
+ * @returns The tenant of the call, or `unauthenticated` or `forbidden`.
  */
 export async function authenticateService(input: IFakeRequest): Promise<IResult<IFakeTenant, IFakeError>> {
   const authenticated = await authenticateCaller(input);

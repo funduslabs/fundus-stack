@@ -54,6 +54,9 @@ const RECEIVERS: readonly string[] = [PLATFORM, "gateway"] as const;
  * `audience` may only be `platform`, the receiver the fake platform plays,
  * or `gateway` (`400` `invalid_target` otherwise), and becomes the JWT's
  * `aud`. Errors follow RFC 6749 §5.2.
+ *
+ * @param input - The product's token request with its form, the response to write and the fake platform's state.
+ * @returns Nothing; every answer, an OAuth error included, is written to the response.
  */
 export async function postToken(input: IFakeRequest): Promise<IResult<void, IFakeError>> {
   const { state, response } = input;

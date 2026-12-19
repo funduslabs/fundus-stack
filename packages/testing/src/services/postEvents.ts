@@ -18,6 +18,9 @@ import { receivedEventKeyOf } from "./receivedEventKeyOf.ts";
  * and the id of the event from the fake platform. The first delivery with a
  * key is recorded (`201`); the same key with the same content again is `200`,
  * with other content `409`.
+ *
+ * @param input - The product's request with its event, the response to write and the fake platform's state.
+ * @returns Nothing once the answer is written, or the error to answer (`401`, `403`, `400`, `422`, `409`).
  */
 export async function postEvents(input: IFakeRequest): Promise<IResult<void, IFakeError>> {
   const authenticated = await authenticateCaller(input);

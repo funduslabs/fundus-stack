@@ -15,11 +15,14 @@ const METHODS = ["get", "put", "post", "delete", "options", "head", "patch", "tr
  * The operations of a service's OpenAPI document with their documented
  * responses, effective security requirements (the document's when the
  * operation states none), servers and declared events. Leaves out Nitro's own paths and component carriers (every
- * path starting with `/_`), as the snapshot does (ADR G-0013 §1.7); every
+ * path starting with `/_`), as the snapshot does; every
  * other path Nitro lists is a route of the service and must be an
  * operation, so a route without `defineRouteMeta` fails here. `$ref`s of path items and responses are
  * resolved, response schemas made self-contained (`toValidationSchema`); an operation without
  * `operationId` or a reference the document cannot resolve is `invalid_config`.
+ *
+ * @param document - The service's OpenAPI document, as the service exports it.
+ * @returns The operations, or `invalid_config` for an operation or reference the document gets wrong.
  */
 export function apiOperationsOf(
   document: IOpenApiDocument,

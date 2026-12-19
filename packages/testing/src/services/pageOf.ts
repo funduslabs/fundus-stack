@@ -14,6 +14,9 @@ const MAX_PAGE_SIZE = 200;
  * `page[size]` items after the key `page[after]` or before the key
  * `page[before]`, with `links.next` and `links.prev`, null at the ends.
  * `page[after]` and `page[before]` together are a `400`.
+ *
+ * @param input - All items, the function that gives each its sort key and cursor, and the request URL.
+ * @returns The page's items and links, or `invalid_request` for a bad `page[size]` or both cursors.
  */
 export function pageOf<TValue>(input: IPageOfArgs<TValue>): IResult<IFakePage<TValue>, IFakeError> {
   const query = input.url.searchParams;

@@ -10,6 +10,10 @@ import { sendJson } from "./sendJson.ts";
  * `GET /api/platform/v1/deletion-confirmations/{id}`: the confirmation
  * the fake platform waits for, or has, from the product in the organisation;
  * `404` when no such deletion runs.
+ *
+ * @param input - The service's request, the response to write and the fake platform's state.
+ * @param eventType - The deletion event whose confirmation is asked for, taken from the path.
+ * @returns Nothing once the `200` is written, or the error to answer (`401`, `not_found`).
  */
 export async function getDeletionConfirmation(
   input: IFakeRequest,

@@ -28,17 +28,19 @@ import { touchRelationships } from "./touchRelationships.ts";
 import { writeProductEnabled } from "./writeProductEnabled.ts";
 
 /**
- * Starts the fake platform for one product's black-box tests (ADR G-0013
- * §3): an HTTP server on 127.0.0.1 that plays the platform as the product
- * sees it, with one issuer for every tenant, backed by a real SpiceDB with the base
+ * Starts the fake platform for one product's black-box tests: an HTTP
+ * server on 127.0.0.1 that plays the platform as the product sees it, with
+ * one issuer for every tenant, backed by a real SpiceDB with the base
  * schema and the product's fragment. It serves the JWKS, the client
- * credentials and token exchange grants of the product, the authorisation API
- * (`/authz/*`), `POST /events` (recorded for assertions), the deletion
- * confirmations (`startDeletion`),
- * and the proxy for `/api/<slug>/…`, which answers `404` for an
- * organisation that has not enabled the product, checks permissions and
- * forwards to the product with a fresh product JWT. The manifest must be valid and its fragment follow ADR
- * G-0011 §7.2, as the platform demands.
+ * credentials and token exchange grants of the product, the authorisation
+ * API (`/authz/*`), `POST /events` (recorded for assertions), the deletion
+ * confirmations (`startDeletion`), and the proxy for `/api/<slug>/…`, which
+ * answers `404` for an organisation that has not enabled the product,
+ * checks permissions and forwards to the product with a fresh product JWT.
+ * The manifest and its SpiceDB fragment must be valid, as the platform demands.
+ *
+ * @param input - The product's manifest and client secret, its URL, and an optional SpiceDB and port.
+ * @returns The running fake platform: its URL and issuer, what the steps set up and read, and `stop`.
  */
 export async function startFakePlatform(input: IStartFakePlatformArgs): Promise<IFakePlatform> {
   const validated = validateManifest(input.manifest);

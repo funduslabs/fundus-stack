@@ -11,8 +11,7 @@ import type { IReceivedPlatformEvent } from "./IReceivedPlatformEvent.ts";
 import type { IIssueAccessTokenArgs } from "./IIssueAccessTokenArgs.ts";
 
 /**
- * A running fake platform: the platform as a product sees it (ADR G-0012
- * §4, §5, §6, §12.8), on 127.0.0.1, with one
+ * A running fake platform: the platform as a product sees it, on 127.0.0.1, with one
  * product, test organisations and principals, and a real SpiceDB.
  */
 export interface IFakePlatform {
@@ -56,7 +55,7 @@ export interface IFakePlatform {
   readonly writeRelationships: (relationships: readonly IRelationship[]) => Promise<void>;
   /** The path the product receives for a path below `/api/<slug>`: the product URL's path before it. */
   readonly productPathOf: (path: string) => string;
-  /** Mints a product JWT as the proxy does (ADR G-0012 §4), e.g. to call the product directly. */
+  /** Mints a product JWT as the proxy does, e.g. to call the product directly. */
   readonly mintProductJwt: (input: IMintProductJwtArgs) => Promise<string>;
   /** The events the product delivered with `POST /events`, oldest first. */
   readonly receivedEvents: () => readonly IReceivedPlatformEvent[];

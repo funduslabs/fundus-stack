@@ -7,6 +7,7 @@ import type { IBuildServiceImageArgs } from "../interfaces/IBuildServiceImageArg
  * it, for the service tests of a run (policy 06 § 6.3 (1)). The image stays
  * until `removeServiceImage` removes it.
  *
+ * @param args - The Dockerfile, the build context and the tag of the image.
  * @returns The tag.
  */
 export async function buildServiceImage(args: IBuildServiceImageArgs): Promise<string> {

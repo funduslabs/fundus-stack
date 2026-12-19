@@ -7,6 +7,12 @@ import type { ISecretResolutionAnswer } from "../interfaces/ISecretResolutionAns
  * The answer to `POST /secret-resolutions`, as the contract of the secret
  * provider describes it. The tenant is the claim `tenantId` of the bearer
  * token; the signature is not verified.
+ *
+ * @param authorization - The `Authorization` header of the request, if any.
+ * @param text - The raw request body, which names the secret reference.
+ * @param secrets - The stored secrets, keyed by the JSON of `[tenantId, reference]`.
+ * @param recordResolution - Called with every authenticated, well-formed request, before the lookup.
+ * @returns The status and body: `200` with the secret, or `401`, `400` or `404` with an error document.
  */
 export function answerSecretResolution(
   authorization: string | undefined,

@@ -9,6 +9,9 @@ const READABLE = 0o644;
  * The files of host paths, each to the same path in a container: a folder
  * with every file in it, log files left out (they grow while the run lasts
  * and no service reads them).
+ *
+ * @param paths - The files and folders on the host to copy into the container.
+ * @returns One file to copy per file found, readable by any user.
  */
 export function containerFilesOf(paths: readonly string[]): FileToCopy[] {
   return paths.flatMap((path) => {

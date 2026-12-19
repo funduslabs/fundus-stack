@@ -6,6 +6,11 @@ import type { IContractDeletion } from "../interfaces/IContractDeletion.ts";
 /**
  * What the service holds of a tenant: the rows of each tenant table that has
  * some, but for the kept ones, and `other data` for what lies outside.
+ *
+ * @param database - The connection and schema to read the tenant tables from.
+ * @param deletion - The tables kept on purpose and how to count the data outside the tables.
+ * @param tenantId - The tenant whose data is counted.
+ * @returns The number of rows per table with any, plus `other data` when there is some.
  */
 export async function countTenantData(
   database: IContractDatabase,

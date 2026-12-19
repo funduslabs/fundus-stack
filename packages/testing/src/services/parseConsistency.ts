@@ -6,11 +6,14 @@ import type { IFakeError } from "../interfaces/IFakeError.ts";
 const AT_LEAST_AS_FRESH = "at-least-as-fresh=";
 
 /**
- * The freshness a request asks for with `Fundus-Consistency` (ADR G-0012
- * §6.5): `full` or `at-least-as-fresh=<ZedToken>`; any other value is
+ * The freshness a request asks for with `Fundus-Consistency`:
+ * `full` or `at-least-as-fresh=<ZedToken>`; any other value is
  * `400`. Without the header the fake platform reads `full` instead of the
  * platform's minimize latency, so a scenario sees what it just wrote
  * without passing ZedTokens around.
+ *
+ * @param header - The value of the `Fundus-Consistency` header, as Node parsed it; the first of several counts.
+ * @returns The consistency to read with, or `invalid_request` for any other value.
  */
 export function parseConsistency(
   header: string | readonly string[] | undefined,

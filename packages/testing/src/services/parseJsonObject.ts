@@ -5,6 +5,9 @@ import type { IFakeError } from "../interfaces/IFakeError.ts";
  * Parses a request body as a JSON object; `400` `invalid_request` at the
  * document's root (`source.pointer` `""`) when it is empty, malformed or
  * not an object, as on the platform.
+ *
+ * @param text - The raw request body.
+ * @returns The parsed object, or `invalid_request` pointing at the document's root.
  */
 export function parseJsonObject(text: string): IResult<Record<string, unknown>, IFakeError> {
   const parsed = attemptSync((): unknown => JSON.parse(text));

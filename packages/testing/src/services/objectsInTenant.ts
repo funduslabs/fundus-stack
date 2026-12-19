@@ -9,6 +9,9 @@ import { spiceDbFailure } from "./spiceDbFailure.ts";
  * itself, and objects whose `tenant` relation names it (every definition
  * has one). Wildcards (`user:*`) belong to every tenant, since every
  * permission ends with `& tenant->member`.
+ *
+ * @param input - The objects to check, the tenant's id, the consistency to read with and the state.
+ * @returns One answer per object, in order, or the SpiceDB failure.
  */
 export async function objectsInTenant(input: IObjectsInTenantArgs): Promise<IResult<boolean[], IFakeError>> {
   const asked = input.objects.filter((object) => object.type !== "tenant" && object.id !== "*");

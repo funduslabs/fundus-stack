@@ -4,6 +4,9 @@ const CONTRACT_TAG = /@(?:operation|event|webhook|mcp):\S+/gu;
 /**
  * The tags of policy 06 § 6.3 (5) in a feature file, with the line of each
  * (1-based); tags in comments and step text are not counted.
+ *
+ * @param text - The content of the feature file.
+ * @returns Each contract tag with the 1-based line it stands on, in file order.
  */
 export function scenarioTagsOf(text: string): { readonly tag: string; readonly line: number }[] {
   return text

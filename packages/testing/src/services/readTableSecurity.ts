@@ -4,6 +4,10 @@ import type { ITableSecurity } from "../interfaces/ITableSecurity.ts";
 /**
  * Every ordinary and partitioned table of a schema with its row-level
  * security settings and whether it has a `tenant_id` column.
+ *
+ * @param url - The connection URL of the PostgreSQL database to inspect.
+ * @param schema - The schema whose tables are read.
+ * @returns One entry per table, ordered by name, with its policy names.
  */
 export function readTableSecurity(url: string, schema: string): Promise<ITableSecurity[]> {
   return useDatabase(

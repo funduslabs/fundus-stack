@@ -5,6 +5,10 @@ import type { IFakeError } from "../interfaces/IFakeError.ts";
  * `400` `invalid_request` with `source.parameter` when a query parameter
  * is missing though required, or does not match its pattern of the
  * platform's API document.
+ *
+ * @param query - The query parameters of the request.
+ * @param input - The parameter's name, its pattern and whether it is required.
+ * @returns Nothing when the parameter is fine, otherwise `invalid_request`.
  */
 export function checkQueryPattern(
   query: URLSearchParams,

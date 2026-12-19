@@ -10,7 +10,7 @@ import { readApiCalls } from "./readApiCalls.ts";
 import { readApiOperations } from "./readApiOperations.ts";
 
 /**
- * The API coverage gate (ADR G-0013 §3.4), run after Cucumber: compares
+ * The API coverage gate, run after Cucumber: compares
  * the recorded calls with the operations and documented statuses of the
  * `/_openapi.json` the run saved from the service (`saveOpenApiDocument`)
  * and writes `api-coverage.json` to the coverage folder. The gate passed

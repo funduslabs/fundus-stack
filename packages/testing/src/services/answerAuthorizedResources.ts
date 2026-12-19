@@ -20,6 +20,9 @@ import { subjectOfCaller } from "./subjectOfCaller.ts";
  * `subject-resources` the required `filter[subject]`. A subject outside the
  * token's tenant has none, only resources of the tenant are listed, and none
  * of the product's while the tenant has not enabled it.
+ *
+ * @param input - The request and its response, the shared state, the caller and which of the two lists it is.
+ * @returns Nothing once the answer is written, or the error to answer with, e.g. `invalid_request`.
  */
 export async function answerAuthorizedResources(
   input: IAnswerAuthorizedResourcesArgs,

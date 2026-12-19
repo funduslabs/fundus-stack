@@ -9,6 +9,9 @@ import { authenticateCaller } from "./authenticateCaller.ts";
  * `GET /api/platform/v1/authz/subject-resources`: the resources any subject
  * may use (`answerAuthorizedResources`), with `platform.check_access`
  * (`403`).
+ *
+ * @param input - The caller's request naming the subject, the response to write and the fake platform's state.
+ * @returns Nothing once the answer is written, or the error to answer (`401`, `403`, `400`).
  */
 export async function getSubjectResources(input: IFakeRequest): Promise<IResult<void, IFakeError>> {
   const caller = await authenticateCaller(input);

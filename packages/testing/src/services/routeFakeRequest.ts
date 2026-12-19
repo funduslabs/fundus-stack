@@ -48,6 +48,8 @@ function operations(): Readonly<Record<string, (input: IFakeRequest) => Promise<
  * of the product; anything else is `404`. Errors become JSON:API error
  * documents; one that comes after the answer started breaks off the
  * connection, and one that was not a result is `500` `internal`.
+ *
+ * @param input - The incoming request, its parsed URL, the response to write and the fake platform's state.
  */
 export async function routeFakeRequest(input: IFakeRequest): Promise<void> {
   const answered = await attempt(() => answer(input));

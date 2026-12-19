@@ -18,6 +18,9 @@ const createDocumentSchema = z.object({
  * `POST /api/platform/v1/deletion-confirmations`: the product has deleted
  * its data. `201` the first time, `200` afterwards, `409` `conflict` when no
  * such deletion runs, as on the platform.
+ *
+ * @param input - The service's request with its body, the response to write and the fake platform's state.
+ * @returns Nothing once the answer is written, or the error to answer (`401`, `400`, `409`).
  */
 export async function postDeletionConfirmation(input: IFakeRequest): Promise<IResult<void, IFakeError>> {
   const authenticated = await authenticateService(input);

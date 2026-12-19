@@ -3,7 +3,13 @@ import { readRelationships, type IRelationship, type ISpiceDbError } from "@fund
 import { ok as okResult, type IResult } from "@fundusstack/core";
 import type { IFakePlatformWorld } from "../interfaces/IFakePlatformWorld.ts";
 
-/** Whether SpiceDB holds exactly this relationship. */
+/**
+ * Whether SpiceDB holds exactly this relationship.
+ *
+ * @param world - The scenario's world, whose fake platform holds the SpiceDB connection.
+ * @param relationship - The resource, relation and subject to look for.
+ * @returns `true` when SpiceDB holds it, or the SpiceDB error when the read fails.
+ */
 export async function relationshipExists(
   world: IFakePlatformWorld,
   relationship: IRelationship,

@@ -9,7 +9,13 @@ import { applyRelationshipUpdates } from "./applyRelationshipUpdates.ts";
 import { toRelationshipUpdates } from "./toRelationshipUpdates.ts";
 import { relationshipNotHeld } from "../errors/relationshipNotHeld.ts";
 
-/** Checks and applies the batch of a request body; returns the ZedToken. */
+/**
+ * Checks and applies the batch of a request body; returns the ZedToken.
+ *
+ * @param input - The request with the fake platform's state.
+ * @param request - The authenticated caller and the attributes of the request body.
+ * @returns The ZedToken of the write, or the error the fake platform answers with.
+ */
 export async function writeTenantRelationships(
   input: IFakeRequest,
   request: IWriteTenantRelationshipsArgs,

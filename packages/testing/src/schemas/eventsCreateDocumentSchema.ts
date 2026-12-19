@@ -4,7 +4,7 @@ import { z } from "zod";
 /** The id of a resource, a UUID. */
 const idSchema = z.uuid();
 
-/** One entry of an event's `audience` (ADR G-0012 §9.2). */
+/** One entry of an event's `audience`. */
 const audienceSchema = z.union([
   z.object({ kind: z.literal("user"), id: idSchema }),
   z.object({ kind: z.literal("team"), id: idSchema }),
@@ -17,8 +17,8 @@ const audienceSchema = z.union([
 ]);
 
 /**
- * zod schema of the `EventsCreateDocument` of `POST /events` (ADR G-0012
- * §5.3), the same rules as the platform's.
+ * zod schema of the `EventsCreateDocument` of `POST /events`, the same
+ * rules as the platform's.
  */
 export const eventsCreateDocumentSchema: z.ZodObject<{
   data: z.ZodObject<

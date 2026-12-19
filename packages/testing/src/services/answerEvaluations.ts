@@ -28,6 +28,9 @@ const PERMISSION_PATTERN = /^[a-z0-9_]+$/u;
  * is one on the product's resources while the tenant has not enabled it;
  * SpiceDB still sees every check, so an unknown type or permission is `400`
  * wherever the resource belongs.
+ *
+ * @param input - The request and its response, the shared state, the caller and which of the two documents it is.
+ * @returns Nothing once the answer is written, or the error to answer with, e.g. `invalid_request`.
  */
 export async function answerEvaluations(input: IAnswerEvaluationsArgs): Promise<IResult<void, IFakeError>> {
   const { caller, type } = input;
