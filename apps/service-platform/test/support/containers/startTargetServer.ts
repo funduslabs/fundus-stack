@@ -23,10 +23,10 @@ export async function startTargetServer(input: {
   });
   return {
     url: `${input.tls === undefined ? "http" : "https"}://${server.host}:${server.port}`,
-    requests: () =>
-      server
-        .records()
-        .flatMap((record) => (record["request"] === undefined ? [] : [record["request"] as TargetRequest])),
+    requests: async () =>
+      (await server.records()).flatMap((record) =>
+        record["request"] === undefined ? [] : [record["request"] as TargetRequest],
+      ),
     close: async () => {
       await server.container.stop();
     },

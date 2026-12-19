@@ -57,9 +57,11 @@ Feature: Add an authenticator app for yourself
     Then the response status is 400
     And the response is the error "invalid_request"
 
+  @replica
   @operation:createUserMfaFactor:403
   Scenario: With an active app the session must be confirmed recently
     Given an organization "initech" that requires MFA with the owner "olivia"
+    And the service runs with the setting "platform.durations.reauthentication" set to "5s"
     And 6 seconds pass
     When "olivia" sends POST "/api/platform/v1/auth/mfa-factors" to tenant "initech"
     Then the response status is 403

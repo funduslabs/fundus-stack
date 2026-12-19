@@ -7,7 +7,7 @@ export interface TestServer {
   /** The port it listens on. */
   readonly port: number;
   /** The records it wrote, oldest first: `{ client }` per TLS handshake, `{ request }` per request. */
-  readonly records: () => readonly Readonly<Record<string, unknown>>[];
+  readonly records: () => Promise<readonly Readonly<Record<string, unknown>>[]>;
   /** The container. */
   readonly container: StartedTestContainer;
 }

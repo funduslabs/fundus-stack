@@ -71,9 +71,11 @@ Feature: Let a service act for you outside a request
     And the response is the error "conflict"
     And the response matches the documented schema
 
+  @replica
   @operation:createDelegation:403
   Scenario: The session must be confirmed recently
-    Given 6 seconds pass
+    Given the service runs with the setting "platform.durations.reauthentication" set to "5s"
+    And 6 seconds pass
     And the request body is:
       """
       { "data": { "type": "delegations", "attributes": { "service": "wiki", "receivers": ["platform"], "expiresAt": "{tomorrow}" } } }

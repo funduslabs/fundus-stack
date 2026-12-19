@@ -416,9 +416,11 @@ Feature: Tokens from the token endpoint
     And the response has no value "/id_token"
     And the response matches the documented schema
 
+  @replica
   @operation:token:400
   Scenario: A code expires after its lifetime
-    Given the application "mcp" is registered in "acme"
+    Given the service runs with the setting "platform.durations.authorizationCode" set to "5s"
+    And the application "mcp" is registered in "acme"
     And I remember a PKCE verifier as "v"
     And "alice" sends GET "/api/platform/v1/auth/oauth/authorize?response_type=code&client_id={mcp.clientId}&redirect_uri={mcp.redirectUri}&code_challenge={v.challenge}&code_challenge_method=S256&scope=openid&nonce=n" to tenant "acme"
     And I remember the redirect parameter "authorization" as "authorization"

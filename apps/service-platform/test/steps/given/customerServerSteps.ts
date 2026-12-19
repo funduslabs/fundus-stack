@@ -33,8 +33,8 @@ Given(
 
 Then(
   "the customer server received {string} with the client certificate of {string} and a JWT for {string}",
-  function (this: PlatformWorld, path: string, tenant: string, audience: string) {
-    const last = this.customerServer?.lastRequest();
+  async function (this: PlatformWorld, path: string, tenant: string, audience: string) {
+    const last = await this.customerServer?.lastRequest();
     ok(last, "The customer server received no request.");
     equal(last.path, path);
     equal(last.clientName, `tenant ${requireTenant(this, tenant).id}`);
@@ -133,11 +133,11 @@ Then(
 
 Then(
   "no client of {string} reached the customer server on every address",
-  function (this: PlatformWorld, tenant: string) {
+  async function (this: PlatformWorld, tenant: string) {
     ok(this.internalCustomerServer, "The scenario has no customer server on every address.");
     // It trusts only the tenant's authority, so every client that completed a handshake is one of the tenant.
     deepEqual(
-      this.internalCustomerServer.clients(),
+      await this.internalCustomerServer.clients(),
       [],
       `A client of ${tenant} reached the customer server.`,
     );

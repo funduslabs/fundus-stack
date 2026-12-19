@@ -16,9 +16,10 @@ import { testProducts } from "./testProducts.ts";
  * client has its own address), the data stores by their names on that network, small rate limits, a longest token lifetime, the
  * test products (`testProducts`) served by the stub product, short
  * durations so that expiry, key rotation
- * and retries can be tested by waiting (but the sign-in lifetime, which every
- * scenario's sign-ins must finish within; the expiry scenarios shorten it on a
- * service of their own), response validation on, and,
+ * and retries can be tested by waiting (but the lifetimes of a sign-in, of a
+ * recent sign-in, of an authorization code and of a pending authorization,
+ * which every scenario's flows must finish within on a loaded run; the expiry
+ * scenarios shorten them on a service of their own), response validation on, and,
  * when given, the Prometheus endpoint and an OTLP export every 200 ms.
  */
 export function createTestConfig(input: TestConfigInput): Record<string, unknown> {
@@ -76,13 +77,13 @@ export function createTestConfig(input: TestConfigInput): Record<string, unknown
         dataKeyCache: "1s",
         signInCode: "10m",
         signInCodeResend: "1s",
-        reauthentication: "5s",
+        reauthentication: "10m",
         session: "1m",
         sessionPurge: "200ms",
         notificationPurge: "200ms",
         tenantDeletionPoll: "200ms",
-        authorizationCode: "5s",
-        authorizationRequest: "5s",
+        authorizationCode: "60s",
+        authorizationRequest: "10m",
         accessToken: "1m",
         refreshToken: "2m",
         // An owner invitation's lifetime starts when POST /tenants begins, which takes seconds on a busy run.

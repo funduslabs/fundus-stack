@@ -12,11 +12,13 @@
  * - `jwks`: `200` with the JSON Web Key Set `JWKS` for every request.
  * - `closing`: closes every connection at once.
  *
- * It writes what it received as JSON lines on stdout, which the test reads
- * from the container's log: `{"client":<common name>}` for every TLS
- * handshake and `{"request":{…}}` for every request.
+ * It appends what it received as JSON lines to `RECORDS`, which the test
+ * reads from the container: `{"client":<common name>}` for every TLS
+ * handshake and `{"request":{…}}` for every request. It writes a record
+ * before it answers, so a test that has the answer also finds the record;
+ * the container's log would arrive later.
  */
-import { readFileSync } from "node:fs";
+import { appendFileSync, readFileSync } from "node:fs";
 import { createServer as createHttpServer } from "node:http";
 import { createServer as createHttpsServer } from "node:https";
 import { createServer as createTcpServer } from "node:net";
@@ -25,9 +27,9 @@ import { TLSSocket } from "node:tls";
 const role = process.env.ROLE;
 const port = Number(process.env.PORT);
 
-/** Writes one record for the test. */
+/** Writes one record for the test, synchronously. */
 function record(value) {
-  process.stdout.write(`${JSON.stringify(value)}\n`);
+  appendFileSync(process.env.RECORDS ?? "", `${JSON.stringify(value)}\n`);
 }
 
 /** The common name of the client certificate of a request, `""` without one. */
