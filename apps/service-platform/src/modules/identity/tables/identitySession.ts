@@ -25,7 +25,7 @@ export const identitySession = platformSchema
       subjectId: uuidColumn("subject_id").notNull(),
       /** Address the session was signed in with. */
       email: text("email").notNull(),
-      /** How the session was signed in: `email_code` (`sso` comes with login connectors). */
+      /** How the session was signed in: `email_code`, or `sso` with an identity provider of the tenant. */
       method: text("method", { enum: ["email_code", "sso"] }).notNull(),
       /** An authenticator or recovery code was verified. */
       hasMfa: boolean("mfa").notNull(),

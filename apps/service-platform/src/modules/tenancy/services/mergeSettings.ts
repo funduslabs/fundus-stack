@@ -15,6 +15,19 @@ export function mergeSettings(current: ITenantSettings, change: ISettingsChange)
       onOwnerDeactivated:
         change?.serviceAccounts?.onOwnerDeactivated ?? current.serviceAccounts.onOwnerDeactivated,
     },
-    security: { isMfaRequired: change?.security?.isMfaRequired ?? current.security.isMfaRequired },
+    security: securityOf(current.security, change?.security),
+  };
+}
+
+/** The security settings after a change of some of their members. */
+function securityOf(
+  current: ITenantSettings["security"],
+  change: NonNullable<ISettingsChange>["security"],
+): ITenantSettings["security"] {
+  return {
+    isMfaRequired: change?.isMfaRequired ?? current.isMfaRequired,
+    isSsoEnforced: change?.isSsoEnforced ?? current.isSsoEnforced,
+    isJustInTimeProvisioningEnabled:
+      change?.isJustInTimeProvisioningEnabled ?? current.isJustInTimeProvisioningEnabled,
   };
 }

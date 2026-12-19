@@ -295,6 +295,13 @@
       "when": 1797708095968,
       "tag": "0041_stored_zed_tokens",
       "breakpoints": true
+    },
+    {
+      "idx": 42,
+      "version": "7",
+      "when": 1797713033561,
+      "tag": "0042_identity_providers",
+      "breakpoints": true
     }
   ]
 }

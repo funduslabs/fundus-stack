@@ -23,6 +23,7 @@ const ADMIN_PERMISSION_OF_RESOURCE: Readonly<Record<string, ITenantPermission>> 
   application: "platform.manage_applications",
   authorized_application: "platform.manage_applications",
   webhook_subscription: "platform.manage_webhooks",
+  identity_provider: "platform.manage_identity_providers",
   customer_service: "platform.manage_services",
   customer_module: "platform.manage_modules",
   product: "platform.manage_organization",
@@ -51,7 +52,7 @@ const SUBJECT_KEYS = [
 /**
  * The audience of a platform event of a tenant: whoever
  * administers what it is about (`permission` on the tenant: users and
- * invitations, teams, access, service accounts, applications, webhooks,
+ * invitations, teams, access, service accounts, applications, webhooks, identity providers,
  * enabled products, customer services, customer modules, the organization), and the users, service accounts and teams
  * it is about (`userId`, `serviceAccountId`, `ownerId`, `principalId`,
  * `memberId`, `subjectId`, `teamId`; the acting user for its own sessions,

@@ -32,6 +32,10 @@ export const organizationsAttributesSchema = z.object({
         .object({
           /** Every user who signs in with an email code needs an authenticator app; default `false`. */
           isMfaRequired: z.boolean().optional(),
+          /** Users sign in with an identity provider; only break-glass users get an email code; default `false`. */
+          isSsoEnforced: z.boolean().optional(),
+          /** A first single sign-on of an unknown address creates the user; default `false`. */
+          isJustInTimeProvisioningEnabled: z.boolean().optional(),
         })
         .optional(),
     })

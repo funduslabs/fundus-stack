@@ -1,0 +1,5 @@
+---
+"@fundusstack/service-platform": minor
+---
+
+Add the OpenID Connect identity providers of a tenant for single sign-on: `GET`, `POST /identity-providers` and `GET`, `PATCH`, `DELETE /identity-providers/{id}` (`identity-providers`) with the new permission `platform.manage_identity_providers` (held by `admin`), the events `platform.identity_provider.created`, `.updated` and `.deleted`, and the table `identity_identity_provider` (migration `0042_identity_providers`). The client secret is write-only and encrypted with the data key of the tenant; `redirectUri` names the callback to register at the provider. `platform.oauth.identityProviders.isHttpAllowed` admits `http` issuers. The tenant settings gain `security.isSsoEnforced` and `security.isJustInTimeProvisioningEnabled` (both `false`). Enforcing single sign-on needs an active identity provider and an active break-glass user (`409` `identity_provider_required`, `break_glass_user_required`); while it is enforced, the last active provider and the last active break-glass user cannot be disabled, deactivated, deleted or un-flagged. The sign-in with an identity provider follows.

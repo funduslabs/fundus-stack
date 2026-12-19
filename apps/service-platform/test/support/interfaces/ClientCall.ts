@@ -19,6 +19,8 @@ export interface ClientCall {
   readonly body?: unknown;
   /** Content type of the body. */
   readonly contentType?: string;
+  /** Further request headers, e.g. `If-Match`. */
+  readonly headers?: Readonly<Record<string, string>>;
   /** The status the helper needs. */
   readonly expectedStatus: number;
 }

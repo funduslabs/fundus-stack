@@ -65,6 +65,12 @@ export const PLATFORM_PERMISSIONS = [
     roles: ["admin"],
   },
   {
+    id: "platform.manage_identity_providers",
+    name: "Manage identity providers",
+    description: "Add, change and remove the identity providers users sign in with (single sign-on).",
+    roles: ["admin"],
+  },
+  {
     id: "platform.manage_modules",
     name: "Manage modules",
     description: "Register, change and remove modules, which run code in the platform's user interface.",

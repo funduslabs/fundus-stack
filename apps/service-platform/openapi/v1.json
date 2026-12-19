@@ -2756,7 +2756,7 @@
         },
         "operationId": "createSignIn",
         "summary": "Start a sign-in: send a one-time code by email",
-        "description": "Sends a 6-digit code, valid for 10 minutes, to the address. Always returns 201 with `status: code_sent`, whether or not the address can sign in, so accounts cannot be enumerated. Where a login connector enforces SSO, only break-glass users get a code; for operators, only addresses in `platform.operators`. Rate-limited per address and per client. A sign-in is bound to the browser that started it (interaction cookie); no other client can complete it. For `principalType: operator` the same operation signs in an operator on the operator address and emits the `operator_`-prefixed event types.",
+        "description": "Sends a 6-digit code, valid for 10 minutes, to the address. Always returns 201 with `status: code_sent`, whether or not the address can sign in, so accounts cannot be enumerated. Where the organization enforces single sign-on with its identity providers, only break-glass users get a code; for operators, only addresses in `platform.operators`. Rate-limited per address and per client. A sign-in is bound to the browser that started it (interaction cookie); no other client can complete it. For `principalType: operator` the same operation signs in an operator on the operator address and emits the `operator_`-prefixed event types.",
         "servers": [
           {
             "url": "https://{tenantHost}",
@@ -4661,6 +4661,368 @@
         "x-fundus-permission": "public"
       }
     },
+    "/api/platform/v1/identity-providers": {
+      "get": {
+        "tags": ["identity-providers"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/PageSize"
+          },
+          {
+            "$ref": "#/components/parameters/PageAfter"
+          },
+          {
+            "$ref": "#/components/parameters/PageBefore"
+          },
+          {
+            "name": "filter[status]",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Comma-separated values match any."
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Comma-separated, `-` for descending. Fields: `createdAt`."
+          },
+          {
+            "name": "fields[identity-providers]",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/vnd.api+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdentityProvidersListDocument"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        },
+        "operationId": "listIdentityProviders",
+        "summary": "List identity providers",
+        "description": "The OpenID Connect identity providers users of the organization sign in with (single sign-on), without their client secrets. Needs `platform.manage_identity_providers` (403). Default order: oldest first.",
+        "servers": [
+          {
+            "url": "https://{tenantHost}",
+            "variables": {
+              "tenantHost": {
+                "default": "acme.example.com"
+              }
+            }
+          }
+        ],
+        "security": [
+          {
+            "productJwt": []
+          }
+        ],
+        "x-fundus-permission": "platform.manage_identity_providers"
+      },
+      "post": {
+        "tags": ["identity-providers"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/vnd.api+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdentityProvidersDocument"
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "422": {
+            "$ref": "#/components/responses/Unprocessable"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        },
+        "operationId": "createIdentityProvider",
+        "summary": "Add an identity provider",
+        "description": "Adds an OpenID Connect identity provider users sign in with (authorization code flow). Register `redirectUri` of the response at the provider. `clientSecret` is stored encrypted and never returned. Needs `platform.manage_identity_providers` (403). `issuer` must be `https` (also `http` when `platform.oauth.identityProviders.isHttpAllowed` is on), without user name, password, query or fragment, and must not name a loopback, link-local or metadata address; `scopes` (default `openid`, `email`, `profile`) must contain `openid` (422 with `source.pointer`). `emailDomains` names the lower-case domains whose verified addresses the provider may vouch for. Another provider with the same `issuer` and `clientId` is 409 `conflict`.",
+        "servers": [
+          {
+            "url": "https://{tenantHost}",
+            "variables": {
+              "tenantHost": {
+                "default": "acme.example.com"
+              }
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/vnd.api+json": {
+              "schema": {
+                "$ref": "#/components/schemas/IdentityProvidersCreateDocument"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "productJwt": []
+          }
+        ],
+        "x-fundus-permission": "platform.manage_identity_providers",
+        "x-fundus-events": ["platform.identity_provider.created"]
+      }
+    },
+    "/api/platform/v1/identity-providers/{id}": {
+      "delete": {
+        "tags": ["identity-providers"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          },
+          {
+            "$ref": "#/components/parameters/IfMatch"
+          }
+        ],
+        "responses": {
+          "204": {
+            "$ref": "#/components/responses/NoContent"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "412": {
+            "$ref": "#/components/responses/PreconditionFailed"
+          },
+          "428": {
+            "$ref": "#/components/responses/PreconditionRequired"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        },
+        "operationId": "deleteIdentityProvider",
+        "summary": "Delete an identity provider",
+        "description": "Deletes the provider with its client secret. Needs `platform.manage_identity_providers` (403). While the organization enforces single sign-on, deleting its last active provider is 409 `identity_provider_required`.",
+        "servers": [
+          {
+            "url": "https://{tenantHost}",
+            "variables": {
+              "tenantHost": {
+                "default": "acme.example.com"
+              }
+            }
+          }
+        ],
+        "security": [
+          {
+            "productJwt": []
+          }
+        ],
+        "x-fundus-permission": "platform.manage_identity_providers",
+        "x-fundus-events": ["platform.identity_provider.deleted"]
+      },
+      "get": {
+        "tags": ["identity-providers"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          },
+          {
+            "name": "fields[identity-providers]",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/vnd.api+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdentityProvidersDocument"
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        },
+        "operationId": "getIdentityProvider",
+        "summary": "Get an identity provider",
+        "description": "Without its client secret. Needs `platform.manage_identity_providers` (403); a provider of another organization is 404.",
+        "servers": [
+          {
+            "url": "https://{tenantHost}",
+            "variables": {
+              "tenantHost": {
+                "default": "acme.example.com"
+              }
+            }
+          }
+        ],
+        "security": [
+          {
+            "productJwt": []
+          }
+        ],
+        "x-fundus-permission": "platform.manage_identity_providers"
+      },
+      "patch": {
+        "tags": ["identity-providers"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          },
+          {
+            "$ref": "#/components/parameters/IfMatch"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/vnd.api+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdentityProvidersDocument"
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "412": {
+            "$ref": "#/components/responses/PreconditionFailed"
+          },
+          "422": {
+            "$ref": "#/components/responses/Unprocessable"
+          },
+          "428": {
+            "$ref": "#/components/responses/PreconditionRequired"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        },
+        "operationId": "updateIdentityProvider",
+        "summary": "Update, disable or enable an identity provider",
+        "description": "Needs `platform.manage_identity_providers` (403). `issuer` and `scopes` follow the rules of adding a provider (422); another provider's `issuer` and `clientId` is 409 `conflict`. `clientSecret` replaces the stored secret and sets `clientSecretUpdatedAt`; it is never returned. While the organization enforces single sign-on, disabling its last active provider is 409 `identity_provider_required`.",
+        "servers": [
+          {
+            "url": "https://{tenantHost}",
+            "variables": {
+              "tenantHost": {
+                "default": "acme.example.com"
+              }
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/vnd.api+json": {
+              "schema": {
+                "$ref": "#/components/schemas/IdentityProvidersUpdateDocument"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "productJwt": []
+          }
+        ],
+        "x-fundus-permission": "platform.manage_identity_providers",
+        "x-fundus-events": ["platform.identity_provider.updated"]
+      }
+    },
     "/api/platform/v1/organization": {
       "get": {
         "tags": ["organization"],
@@ -4750,6 +5112,9 @@
           "403": {
             "$ref": "#/components/responses/Forbidden"
           },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
           "412": {
             "$ref": "#/components/responses/PreconditionFailed"
           },
@@ -4765,7 +5130,7 @@
         },
         "operationId": "updateOrganization",
         "summary": "Update your organization's name, locale or settings",
-        "description": "Needs `platform.manage_organization` (403). `data.id` must be the organization's id (422 with `source.pointer` `/data/id`).",
+        "description": "Needs `platform.manage_organization` (403). `data.id` must be the organization's id (422 with `source.pointer` `/data/id`). Enforcing single sign-on (`settings.security.isSsoEnforced`) needs an active identity provider (409 `identity_provider_required`) and an active break-glass user (409 `break_glass_user_required`), so nobody is locked out.",
         "servers": [
           {
             "url": "https://{tenantHost}",
@@ -9358,7 +9723,7 @@
         },
         "operationId": "deleteUser",
         "summary": "Delete a user (GDPR erasure)",
-        "description": "Pseudonymises the user: its address, name and `externalId` are replaced, in the account and in its invitations, its authenticator apps, recovery codes and sign-ins are deleted, sessions and tokens lose their personal data, its roles, permissions, team memberships, sessions and tokens end, and it is no longer found. Service accounts it owns follow `settings.serviceAccounts.onOwnerDeactivated`. Products must handle `platform.user.deleted`. The last active owner cannot be deleted (409 `last_owner`). A user with `managedBy` set is deleted by its connector only (409 `managed_externally`); release it with `managedBy: null` first.",
+        "description": "Pseudonymises the user: its address, name and `externalId` are replaced, in the account and in its invitations, its authenticator apps, recovery codes and sign-ins are deleted, sessions and tokens lose their personal data, its roles, permissions, team memberships, sessions and tokens end, and it is no longer found. Service accounts it owns follow `settings.serviceAccounts.onOwnerDeactivated`. Products must handle `platform.user.deleted`. The last active owner cannot be deleted (409 `last_owner`), nor the last active break-glass user while the organization enforces single sign-on (409 `break_glass_user_required`). A user with `managedBy` set is deleted by its connector only (409 `managed_externally`); release it with `managedBy: null` first.",
         "servers": [
           {
             "url": "https://{tenantHost}",
@@ -9501,7 +9866,7 @@
         },
         "operationId": "updateUser",
         "summary": "Update a user, deactivate or reactivate",
-        "description": "`status: deactivated` revokes the user's sessions, tokens and consents at once. Service accounts they own follow `settings.serviceAccounts.onOwnerDeactivated`. A user with `managedBy` set is maintained by that connector: changing `email`, `displayName`, `status` or `externalId` is 409 `managed_externally` with `source.pointer` on the field; `locale` and `isBreakGlass` stay editable. Admins release a user from the connector with `managedBy: null`; setting a connector is reserved for the connector itself (403). To lock a managed user out at once, revoke its sessions (`DELETE /organization/users/{userId}/sessions`) and tokens.",
+        "description": "`status: deactivated` revokes the user's sessions, tokens and consents at once. While the organization enforces single sign-on, deactivating its last active break-glass user or setting its `isBreakGlass` to `false` is 409 `break_glass_user_required`. Service accounts they own follow `settings.serviceAccounts.onOwnerDeactivated`. A user with `managedBy` set is maintained by that connector: changing `email`, `displayName`, `status` or `externalId` is 409 `managed_externally` with `source.pointer` on the field; `locale` and `isBreakGlass` stay editable. Admins release a user from the connector with `managedBy: null`; setting a connector is reserved for the connector itself (403). To lock a managed user out at once, revoke its sessions (`DELETE /organization/users/{userId}/sessions`) and tokens.",
         "servers": [
           {
             "url": "https://{tenantHost}",
@@ -10749,7 +11114,7 @@
         },
         "operationId": "createTenant",
         "summary": "Create a tenant and invite its owner",
-        "description": "The tenant is reached at its `host`, or at `<slug>.<baseDomain>` when `host` is left out. A slug or an address that is taken is 409. The tenant is `setting_up` until its roles and relationships exist, and `active` when the answer comes in the normal case; a step that fails is repeated and `platform.tenant.ready` tells when the tenant is `active`.",
+        "description": "The tenant is reached at its `host`, or at `<slug>.<baseDomain>` when `host` is left out. A slug or an address that is taken is 409. A new tenant has no identity provider, so `settings.security.isSsoEnforced: true` is 409 `identity_provider_required`. The tenant is `setting_up` until its roles and relationships exist, and `active` when the answer comes in the normal case; a step that fails is repeated and `platform.tenant.ready` tells when the tenant is `active`.",
         "servers": [
           {
             "url": "https://{operatorHost}",
@@ -12346,7 +12711,7 @@
         }
       },
       "Conflict": {
-        "description": "Conflicts with the current state (`code`: `conflict`, or a specific code such as `managed_externally`, `external_id_taken`, `team_cycle`, `last_owner`).",
+        "description": "Conflicts with the current state (`code`: `conflict`, or a specific code such as `managed_externally`, `external_id_taken`, `team_cycle`, `last_owner`, `identity_provider_required`, `break_glass_user_required`).",
         "content": {
           "application/vnd.api+json": {
             "schema": {
@@ -14600,7 +14965,7 @@
           },
           "amr": {
             "type": "array",
-            "description": "`otp` (email code), `mfa` and `otp` together after an authenticator code, `fed` for sign-ins through a login connector (RFC 8176).",
+            "description": "`otp` (email code), `mfa` and `otp` together after an authenticator code, `fed` for single sign-ons with an identity provider of the organization (RFC 8176).",
             "items": {
               "type": "string",
               "enum": ["otp", "mfa", "fed"]
@@ -14626,6 +14991,284 @@
             "type": "string",
             "enum": ["en", "de"],
             "description": "`profile` scope."
+          }
+        }
+      },
+      "IdentityProviders": {
+        "type": "object",
+        "required": ["type", "id", "attributes"],
+        "properties": {
+          "type": {
+            "const": "identity-providers"
+          },
+          "id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "attributes": {
+            "$ref": "#/components/schemas/IdentityProvidersAttributes"
+          },
+          "links": {
+            "type": "object",
+            "properties": {
+              "self": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "IdentityProvidersAttributes": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "description": "Name shown on the sign-in screen."
+          },
+          "issuer": {
+            "type": "string",
+            "format": "uri",
+            "description": "The issuer URL of the provider (OpenID Connect Discovery).",
+            "examples": ["https://login.example.com"]
+          },
+          "clientId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255,
+            "description": "The client id the organization registered at the provider."
+          },
+          "scopes": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 20,
+            "items": {
+              "type": "string",
+              "pattern": "^[\\x21\\x23-\\x5B\\x5D-\\x7E]{1,100}$"
+            },
+            "examples": [["openid", "email", "profile"]],
+            "description": "The scopes the sign-in asks for; always with `openid`."
+          },
+          "emailDomains": {
+            "type": "array",
+            "maxItems": 50,
+            "items": {
+              "type": "string",
+              "maxLength": 253,
+              "pattern": "^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]{2,63}$"
+            },
+            "examples": [["example.com"]],
+            "description": "Lower-case domains whose verified addresses the provider may vouch for."
+          },
+          "status": {
+            "type": "string",
+            "enum": ["active", "disabled"]
+          },
+          "redirectUri": {
+            "type": "string",
+            "format": "uri",
+            "readOnly": true,
+            "description": "The URL to register at the provider as redirect URI.",
+            "examples": ["https://acme.example.com/api/platform/v1/auth/sso/callback"]
+          },
+          "clientSecretUpdatedAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "readOnly": true
+          },
+          "createdAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "readOnly": true
+          },
+          "updatedAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "readOnly": true
+          }
+        }
+      },
+      "IdentityProvidersCreateDocument": {
+        "type": "object",
+        "required": ["data"],
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": ["type", "attributes"],
+            "properties": {
+              "type": {
+                "const": "identity-providers"
+              },
+              "attributes": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100,
+                    "description": "Name shown on the sign-in screen."
+                  },
+                  "issuer": {
+                    "type": "string",
+                    "format": "uri",
+                    "description": "The issuer URL of the provider (OpenID Connect Discovery).",
+                    "examples": ["https://login.example.com"]
+                  },
+                  "clientId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 255,
+                    "description": "The client id the organization registered at the provider."
+                  },
+                  "clientSecret": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 1000,
+                    "writeOnly": true,
+                    "description": "The client secret at the provider; stored encrypted, never returned."
+                  },
+                  "scopes": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 20,
+                    "items": {
+                      "type": "string",
+                      "pattern": "^[\\x21\\x23-\\x5B\\x5D-\\x7E]{1,100}$"
+                    },
+                    "examples": [["openid", "email", "profile"]],
+                    "default": ["openid", "email", "profile"],
+                    "description": "Must contain `openid` (422)."
+                  },
+                  "emailDomains": {
+                    "type": "array",
+                    "maxItems": 50,
+                    "items": {
+                      "type": "string",
+                      "maxLength": 253,
+                      "pattern": "^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]{2,63}$"
+                    },
+                    "examples": [["example.com"]],
+                    "default": []
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": ["active", "disabled"]
+                  }
+                },
+                "required": ["name", "issuer", "clientId", "clientSecret"]
+              }
+            }
+          }
+        }
+      },
+      "IdentityProvidersDocument": {
+        "type": "object",
+        "required": ["data"],
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/IdentityProviders"
+          },
+          "included": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        }
+      },
+      "IdentityProvidersListDocument": {
+        "type": "object",
+        "required": ["data"],
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IdentityProviders"
+            }
+          },
+          "included": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "links": {
+            "$ref": "#/components/schemas/ListLinks"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ListMeta"
+          }
+        }
+      },
+      "IdentityProvidersUpdateDocument": {
+        "type": "object",
+        "required": ["data"],
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": ["type", "id", "attributes"],
+            "properties": {
+              "type": {
+                "const": "identity-providers"
+              },
+              "id": {
+                "$ref": "#/components/schemas/Id"
+              },
+              "attributes": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100,
+                    "description": "Name shown on the sign-in screen."
+                  },
+                  "issuer": {
+                    "type": "string",
+                    "format": "uri",
+                    "description": "The issuer URL of the provider (OpenID Connect Discovery).",
+                    "examples": ["https://login.example.com"]
+                  },
+                  "clientId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 255,
+                    "description": "The client id the organization registered at the provider."
+                  },
+                  "clientSecret": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 1000,
+                    "writeOnly": true,
+                    "description": "Replaces the client secret and sets `clientSecretUpdatedAt`; never returned."
+                  },
+                  "scopes": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 20,
+                    "items": {
+                      "type": "string",
+                      "pattern": "^[\\x21\\x23-\\x5B\\x5D-\\x7E]{1,100}$"
+                    },
+                    "examples": [["openid", "email", "profile"]],
+                    "description": "Must contain `openid` (422)."
+                  },
+                  "emailDomains": {
+                    "type": "array",
+                    "maxItems": 50,
+                    "items": {
+                      "type": "string",
+                      "maxLength": 253,
+                      "pattern": "^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]{2,63}$"
+                    },
+                    "examples": [["example.com"]]
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": ["active", "disabled"]
+                  }
+                }
+              }
+            }
           }
         }
       },
@@ -15566,6 +16209,16 @@
                     "type": "boolean",
                     "default": false,
                     "description": "Every user who signs in with an email code needs an authenticator app; users without one enrol at their next sign-in. SSO sign-ins leave MFA to the identity provider."
+                  },
+                  "isSsoEnforced": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Users sign in with an identity provider of the organization; only break-glass users get an email code. Needs an active identity provider and an active break-glass user (409)."
+                  },
+                  "isJustInTimeProvisioningEnabled": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "A first single sign-on of an address without a user creates the user; off, users are invited first."
                   }
                 }
               }
@@ -15643,6 +16296,16 @@
                             "type": "boolean",
                             "default": false,
                             "description": "Every user who signs in with an email code needs an authenticator app; users without one enrol at their next sign-in. SSO sign-ins leave MFA to the identity provider."
+                          },
+                          "isSsoEnforced": {
+                            "type": "boolean",
+                            "default": false,
+                            "description": "Users sign in with an identity provider of the organization; only break-glass users get an email code. Needs an active identity provider and an active break-glass user (409)."
+                          },
+                          "isJustInTimeProvisioningEnabled": {
+                            "type": "boolean",
+                            "default": false,
+                            "description": "A first single sign-on of an address without a user creates the user; off, users are invited first."
                           }
                         }
                       }
@@ -17005,7 +17668,7 @@
           "method": {
             "type": "string",
             "enum": ["email_code", "sso"],
-            "description": "`sso` sessions come from a login connector (Fundus Cloud).",
+            "description": "`sso` sessions come from a single sign-on with an identity provider of the organization.",
             "readOnly": true
           },
           "hasMfa": {
@@ -17885,6 +18548,16 @@
                     "type": "boolean",
                     "default": false,
                     "description": "Every user who signs in with an email code needs an authenticator app; users without one enrol at their next sign-in. SSO sign-ins leave MFA to the identity provider."
+                  },
+                  "isSsoEnforced": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Users sign in with an identity provider of the organization; only break-glass users get an email code. Needs an active identity provider and an active break-glass user (409)."
+                  },
+                  "isJustInTimeProvisioningEnabled": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "A first single sign-on of an address without a user creates the user; off, users are invited first."
                   }
                 }
               }
@@ -17964,6 +18637,16 @@
                             "type": "boolean",
                             "default": false,
                             "description": "Every user who signs in with an email code needs an authenticator app; users without one enrol at their next sign-in. SSO sign-ins leave MFA to the identity provider."
+                          },
+                          "isSsoEnforced": {
+                            "type": "boolean",
+                            "default": false,
+                            "description": "Users sign in with an identity provider of the organization; only break-glass users get an email code. Needs an active identity provider and an active break-glass user (409)."
+                          },
+                          "isJustInTimeProvisioningEnabled": {
+                            "type": "boolean",
+                            "default": false,
+                            "description": "A first single sign-on of an address without a user creates the user; off, users are invited first."
                           }
                         }
                       }
@@ -18066,6 +18749,16 @@
                             "type": "boolean",
                             "default": false,
                             "description": "Every user who signs in with an email code needs an authenticator app; users without one enrol at their next sign-in. SSO sign-ins leave MFA to the identity provider."
+                          },
+                          "isSsoEnforced": {
+                            "type": "boolean",
+                            "default": false,
+                            "description": "Users sign in with an identity provider of the organization; only break-glass users get an email code. Needs an active identity provider and an active break-glass user (409)."
+                          },
+                          "isJustInTimeProvisioningEnabled": {
+                            "type": "boolean",
+                            "default": false,
+                            "description": "A first single sign-on of an address without a user creates the user; off, users are invited first."
                           }
                         }
                       }
@@ -18879,6 +19572,9 @@
     "platform.gateway_route.created",
     "platform.gateway_route.deleted",
     "platform.gateway_route.updated",
+    "platform.identity_provider.created",
+    "platform.identity_provider.deleted",
+    "platform.identity_provider.updated",
     "platform.invitation.resent",
     "platform.invitation.revoked",
     "platform.mfa_factor.activated",

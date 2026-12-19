@@ -23,7 +23,8 @@ import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
  * its stored address: the `host` of the input, or `<slug>.<baseDomain>`. A
  * taken slug is `409` `slug_taken`, a taken address, the operator address
  * included, `409` `host_taken`; an address that neither the input nor
- * `baseDomain` gives is `422`.
+ * `baseDomain` gives is `422`. A new tenant has no identity provider, so
+ * enforcing single sign-on is `409` `identity_provider_required`.
  *
  * @param context - The request context.
  * @param input - The attributes of the tenant and the steps of the other modules.
@@ -33,6 +34,7 @@ export async function createTenant(
   context: IRequestContext,
   input: ICreateTenantArgs,
 ): Promise<IResult<ITenant, IRequestError>> {
+  if (input.settings?.security?.isSsoEnforced === true) return err(ssoWithoutProviderError());
   const host = hostOf(input);
   if (!host.isOk) return host;
   const tenantId = createUuidV7();
@@ -130,5 +132,15 @@ function hostTaken(host: string): IRequestError {
     code: "host_taken",
     detail: `The address ${host} is taken.`,
     source: { pointer: "/data/attributes/host" },
+  };
+}
+
+/** The `409` of a new tenant that would enforce single sign-on before it has an identity provider. */
+function ssoWithoutProviderError(): IRequestError {
+  return {
+    code: "identity_provider_required",
+    detail:
+      "A new tenant has no identity provider yet; its admins enforce single sign-on once they added one.",
+    source: { pointer: "/data/attributes/settings/security/isSsoEnforced" },
   };
 }

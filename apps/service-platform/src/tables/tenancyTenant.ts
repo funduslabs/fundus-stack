@@ -50,7 +50,10 @@ export const tenancyTenant = platformSchema.table(
     settings: jsonb("settings")
       .$type<ITenantSettings>()
       .notNull()
-      .default({ serviceAccounts: { onOwnerDeactivated: "suspend" }, security: { isMfaRequired: false } }),
+      .default({
+        serviceAccounts: { onOwnerDeactivated: "suspend" },
+        security: { isMfaRequired: false, isSsoEnforced: false, isJustInTimeProvisioningEnabled: false },
+      }),
     /**
      * Whether `platform.setup` created the tenant: the only one later starts
      * change (its address). At most one tenant of the installation.

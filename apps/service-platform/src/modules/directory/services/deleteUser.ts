@@ -18,6 +18,7 @@ import { toUserResource } from "../../../services/toUserResource.ts";
 import { lockUser } from "../repositories/lockUser.ts";
 import { pseudonymiseInvitationRows } from "../repositories/pseudonymiseInvitationRows.ts";
 import { pseudonymiseUserRow } from "../repositories/pseudonymiseUserRow.ts";
+import { assertBreakGlassRemains } from "./assertBreakGlassRemains.ts";
 import { isLastActiveOwner } from "./isLastActiveOwner.ts";
 import { lastOwnerError } from "./lastOwnerError.ts";
 import { removeMemberships } from "./removeMemberships.ts";
@@ -30,8 +31,9 @@ import { removeMemberships } from "./removeMemberships.ts";
  * `platform.user.deleted`; the identity module revokes its sessions and tokens and
  * the tenancy module applies `onOwnerDeactivated` to its service accounts
  * on that event. Needs `platform.manage_users` (`403`) and the current
- * `ETag` in `If-Match` (`412`). A user its connector maintains, and the last
- * active owner, are `409`.
+ * `ETag` in `If-Match` (`412`). A user its connector maintains, the last
+ * active owner, and the last active break-glass user while single sign-on is
+ * enforced, are `409`.
  *
  * @param context - The context of the request.
  * @param input - The user, `If-Match`, the eraser of sign-in data and the writes of access.
@@ -62,6 +64,8 @@ export async function deleteUser(
       const last = await isLastActiveOwner({ transaction, user });
       if (!last.isOk) return last;
       if (last.value) return err(lastOwnerError());
+      const breakGlass = await assertBreakGlassRemains(transaction, user);
+      if (!breakGlass.isOk) return breakGlass;
       return eraseUser(context, transaction, { user, input });
     },
   });

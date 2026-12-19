@@ -21,7 +21,7 @@ defineRouteMeta({
     tags: ["organization"],
     summary: "Update your organization's name, locale or settings",
     description:
-      "Needs `platform.manage_organization` (403). `data.id` must be the organization's id (422 with `source.pointer` `/data/id`).",
+      "Needs `platform.manage_organization` (403). `data.id` must be the organization's id (422 with `source.pointer` `/data/id`). Enforcing single sign-on (`settings.security.isSsoEnforced`) needs an active identity provider (409 `identity_provider_required`) and an active break-glass user (409 `break_glass_user_required`), so nobody is locked out.",
     servers: [{ url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } }],
     parameters: [{ $ref: "#/components/parameters/IfMatch" }],
     requestBody: {
@@ -40,6 +40,7 @@ defineRouteMeta({
       },
       "401": { $ref: "#/components/responses/Unauthorized" },
       "403": { $ref: "#/components/responses/Forbidden" },
+      "409": { $ref: "#/components/responses/Conflict" },
       "412": { $ref: "#/components/responses/PreconditionFailed" },
       "422": { $ref: "#/components/responses/Unprocessable" },
       "428": { $ref: "#/components/responses/PreconditionRequired" },

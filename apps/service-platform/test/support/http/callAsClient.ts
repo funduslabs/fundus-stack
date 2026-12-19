@@ -14,8 +14,12 @@ export async function callAsClient(input: ClientCall): Promise<unknown> {
       method: input.method,
       host: input.host,
       path: input.path,
-      headers:
-        input.body === undefined ? {} : { "content-type": input.contentType ?? "application/vnd.api+json" },
+      headers: {
+        ...(input.body === undefined
+          ? {}
+          : { "content-type": input.contentType ?? "application/vnd.api+json" }),
+        ...input.headers,
+      },
       ...(input.body === undefined ? {} : { body: JSON.stringify(input.body) }),
     },
   });

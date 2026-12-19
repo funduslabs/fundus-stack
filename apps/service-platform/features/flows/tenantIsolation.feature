@@ -43,6 +43,7 @@ Feature: Organizations stay apart
       """
     And "gary" sends POST "/api/platform/v1/auth/local-modules" to tenant "globex"
     And I remember the response value "/data/id" as "garyLocalModule"
+    And "gary" added the identity provider "garyIdp" to "globex"
 
   @operation:listServiceAccountPermissions:404
   Scenario Outline: Reading a resource of another organization is not found
@@ -76,6 +77,7 @@ Feature: Organizations stay apart
       | /api/platform/v1/organization/service-accounts/{garyBot.id}/relationships/permissions |
       | /api/platform/v1/webhook-subscriptions/{garyHook}                        |
       | /api/platform/v1/webhook-deliveries/{garyDelivery}                       |
+      | /api/platform/v1/identity-providers/{garyIdp}                            |
       | /api/platform/v1/organization/customer-services/{garyService}            |
       | /api/platform/v1/organization/customer-modules/{garyModule}              |
 
@@ -98,6 +100,7 @@ Feature: Organizations stay apart
       | /api/platform/v1/organization/roles/{garyRole.id} | { "data": { "type": "roles", "id": "{garyRole.id}", "attributes": { "name": "Taken over" } } } |
       | /api/platform/v1/organization/service-accounts/{garyBot.id} | { "data": { "type": "service-accounts", "id": "{garyBot.id}", "attributes": { "status": "suspended" } } } |
       | /api/platform/v1/webhook-subscriptions/{garyHook} | { "data": { "type": "webhook-subscriptions", "id": "{garyHook}", "attributes": { "status": "disabled" } } } |
+      | /api/platform/v1/identity-providers/{garyIdp} | { "data": { "type": "identity-providers", "id": "{garyIdp}", "attributes": { "status": "disabled" } } } |
       | /api/platform/v1/organization/customer-services/{garyService} | { "data": { "type": "customer-services", "id": "{garyService}", "attributes": { "status": "disabled" } } } |
       | /api/platform/v1/organization/customer-modules/{garyModule} | { "data": { "type": "customer-modules", "id": "{garyModule}", "attributes": { "status": "disabled" } } } |
       | /api/platform/v1/auth/local-modules/{garyLocalModule} | { "data": { "type": "local-modules", "id": "{garyLocalModule}", "attributes": { "isEnabled": false } } } |
@@ -111,6 +114,7 @@ Feature: Organizations stay apart
 
     Examples:
       | method | path                                                                 |
+      | DELETE | /api/platform/v1/identity-providers/{garyIdp}                        |
       | DELETE | /api/platform/v1/organization/teams/{garyTeam.id}                    |
       | DELETE | /api/platform/v1/organization/users/{gary.id}                        |
       | POST   | /api/platform/v1/organization/invitations/{garyInvitation}/resend    |

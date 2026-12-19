@@ -14,7 +14,7 @@ export const sessionsAttributesSchema = z.object({
    */
   email: z.email().optional(),
   /**
-   * `sso` sessions come from a login connector (Fundus Cloud).
+   * `sso` sessions come from a single sign-on with an identity provider of the organization.
    *
    * Read-only: set by the server, ignored in requests.
    */
