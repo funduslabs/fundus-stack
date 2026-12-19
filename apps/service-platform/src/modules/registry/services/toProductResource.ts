@@ -13,7 +13,7 @@ export function toProductResource(
   isEnabled: boolean,
   isAdministrator: boolean,
 ): IJsonApiResource {
-  const manifest = product.manifest;
+  const { manifest } = product;
   return {
     type: "products",
     id: product.slug,
@@ -23,9 +23,17 @@ export function toProductResource(
       status: product.status,
       ...(isAdministrator && product.reason !== undefined ? { statusReason: product.reason } : {}),
       isEnabled,
-      isOAuthResource: (manifest?.oauthResources.length ?? 0) > 0,
-      ...(manifest === undefined ? {} : { localizedName: manifest.name }),
+      ...oauthAttributesOf(product),
     },
     links: { self: `/api/platform/v1/organization/products/${product.slug}` },
+  };
+}
+
+/** Whether the product protects OAuth resources, and its name in every language its manifest has. */
+function oauthAttributesOf(product: IRegisteredProduct) {
+  const { manifest } = product;
+  return {
+    isOAuthResource: (manifest?.oauthResources.length ?? 0) > 0,
+    ...(manifest === undefined ? {} : { localizedName: manifest.name }),
   };
 }

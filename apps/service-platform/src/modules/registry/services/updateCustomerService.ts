@@ -40,17 +40,15 @@ export async function updateCustomerService(
   input: IUpdateCustomerServiceArgs,
 ): Promise<IResult<ICustomerService, IRequestError>> {
   const { data } = input.document;
-  const serviceAccountId = data.relationships?.serviceAccount?.data?.id;
+  const serviceAccountId = newAccountIdOf(input);
   const document = checkDocumentId({ documentId: data.id, resourceId: input.customerServiceId });
   if (!document.isOk) return document;
   const tenantId = await permittedTenantIdOf(context, { permission: "platform.manage_services" });
   if (!tenantId.isOk) return tenantId;
   const target = assertCustomerServiceTarget(data.attributes ?? {});
   if (!target.isOk) return target;
-  if (serviceAccountId !== undefined) {
-    const account = await assertCustomerServiceAccount(context, { serviceAccountId });
-    if (!account.isOk) return account;
-  }
+  const account = await assertNewAccount(context, serviceAccountId);
+  if (!account.isOk) return account;
   const customerService = await runTenantTransaction(context, {
     tenantId: tenantId.value,
     work: (transaction) => changeCustomerService(context, transaction, input),
@@ -67,7 +65,7 @@ async function changeCustomerService(
   input: IUpdateCustomerServiceArgs,
 ): Promise<IResult<ICustomerService, IRequestError>> {
   const { data } = input.document;
-  const serviceAccountId = data.relationships?.serviceAccount?.data?.id;
+  const serviceAccountId = newAccountIdOf(input);
   if (serviceAccountId !== undefined) await lockCustomerServiceAccounts(transaction);
   const current = await lockCustomerService(transaction, input);
   if (current === undefined) return err(notFoundError("The customer service"));
@@ -76,10 +74,11 @@ async function changeCustomerService(
   if (!fresh.isOk) return fresh;
   const plan = customerServiceChangesOf(current, data);
   if (plan.changed.length === 0) return ok(current);
-  if (plan.changed.includes("serviceAccount")) {
-    const claimed = await claimCustomerServiceAccount(transaction, serviceAccountId);
-    if (!claimed.isOk) return claimed;
-  }
+  const claimed = await claimCustomerServiceAccount(
+    transaction,
+    plan.changed.includes("serviceAccount") ? serviceAccountId : undefined,
+  );
+  if (!claimed.isOk) return claimed;
   const changes = plan.changes;
   const updated = await updateCustomerServiceRow(transaction, { customerServiceId: current.id, changes });
   if (!updated.isOk) return updated;
@@ -94,4 +93,31 @@ async function changeCustomerService(
   });
   await reserveQueuedRelationships(transaction);
   return updated;
+}
+
+/**
+ * Checks the service account an update document names, as at registration
+ * (`assertCustomerServiceAccount`); a document that names none passes.
+ *
+ * @param context - The request context.
+ * @param serviceAccountId - The service account of the document, if it names one.
+ * @returns Nothing, or why the account cannot be used.
+ */
+async function assertNewAccount(
+  context: IRequestContext,
+  serviceAccountId: string | undefined,
+): Promise<IResult<void, IRequestError>> {
+  return serviceAccountId === undefined
+    ? ok(undefined)
+    : assertCustomerServiceAccount(context, { serviceAccountId });
+}
+
+/**
+ * The service account an update document names.
+ *
+ * @param input - The service, the update document and `If-Match`.
+ * @returns Its id, or `undefined` when the document names none.
+ */
+function newAccountIdOf(input: IUpdateCustomerServiceArgs): string | undefined {
+  return input.document.data.relationships?.serviceAccount?.data?.id;
 }

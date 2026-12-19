@@ -1,41 +1,27 @@
-import { and, asc, desc, ilike, inArray, or, sql, type SQL } from "drizzle-orm";
-import { keysetCondition } from "../../../repositories/keysetCondition.ts";
+import { and, ilike, inArray, or, type SQL } from "drizzle-orm";
+import { sortConditionsOf } from "../../../repositories/sortConditionsOf.ts";
 import type { ITenant } from "../../../interfaces/ITenant.ts";
 import type { ITenantListQuery } from "../interfaces/ITenantListQuery.ts";
-import type { ITenantSortField } from "../interfaces/ITenantSortField.ts";
 import { tenancyTenant } from "../../../tables/tenancyTenant.ts";
 import { tenantColumns } from "../../../repositories/tenantColumns.ts";
 import { tenantSortColumns } from "./tenantSortColumns.ts";
+import { isTenantStatus } from "./isTenantStatus.ts";
 import { useDatabase } from "../../../clients/useDatabase.ts";
 
 /**
  * Reads tenants matching the filters in the sort order, starting after the
  * cursor (keyset pagination).
+ *
+ * @param input - The filters, sort order, cursor and page size.
+ * @returns At most `limit` tenants.
  */
 export async function listTenantRows(input: ITenantListQuery): Promise<ITenant[]> {
-  const columns = input.sort.map((field) => tenantSortColumns()[field.field as ITenantSortField]);
-  const after =
-    input.cursor === undefined
-      ? undefined
-      : keysetCondition(
-          input.sort.map((field, index) => ({
-            column: columns[index] as SQL,
-            direction: field.direction,
-            value:
-              field.field === "createdAt"
-                ? sql`${input.cursor?.[index]}::timestamptz`
-                : input.cursor?.[index],
-          })),
-        );
+  const { after, orderBy } = sortConditionsOf(input, tenantSortColumns(), ["createdAt"]);
   return useDatabase()
     .select(tenantColumns())
     .from(tenancyTenant)
     .where(and(...filterConditions(input), after))
-    .orderBy(
-      ...input.sort.map((field, index) =>
-        (field.direction === "ascending" ? asc : desc)(columns[index] as SQL),
-      ),
-    )
+    .orderBy(...orderBy)
     .limit(input.limit);
 }
 
@@ -44,7 +30,7 @@ function filterConditions(input: ITenantListQuery): (SQL | undefined)[] {
   const pattern = input.search === undefined ? undefined : `%${input.search.replace(/[\\%_]/gu, "\\$&")}%`;
   return [
     input.statuses.length > 0
-      ? inArray(tenancyTenant.status, input.statuses as ITenant["status"][])
+      ? inArray(tenancyTenant.status, input.statuses.filter(isTenantStatus))
       : undefined,
     input.slugs.length > 0 ? inArray(tenancyTenant.slug, [...input.slugs]) : undefined,
     pattern === undefined

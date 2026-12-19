@@ -7,6 +7,10 @@ import type { IWebhookSubscription } from "../interfaces/IWebhookSubscription.ts
  * attributes; attributes equal to the stored ones change nothing.
  * Disabling sets `disabledReason: manual`; enabling clears the reason and
  * the failure count.
+ *
+ * @param current - The subscription as stored.
+ * @param attributes - The attributes of the update document.
+ * @returns The changed columns and the names of the changed attributes.
  */
 export function subscriptionChangesOf(
   current: IWebhookSubscription,
@@ -30,10 +34,21 @@ export function subscriptionChangesOf(
     changed.push("eventTypes");
   }
   if (attributes.status !== undefined && attributes.status !== current.status) {
-    changes["status"] = attributes.status;
-    changes["disabledReason"] = attributes.status === "disabled" ? "manual" : null;
-    if (attributes.status === "active") changes["consecutiveFailures"] = 0;
+    Object.assign(changes, statusChangesOf(attributes.status));
     changed.push("status");
   }
   return { changes, changed };
+}
+
+/**
+ * The columns a change of the status sets: disabling records a manual
+ * disabling, enabling clears the reason and the failure count.
+ *
+ * @param status - The new status.
+ * @returns The columns and their values.
+ */
+function statusChangesOf(status: IWebhookSubscription["status"]): Record<string, unknown> {
+  return status === "active"
+    ? { status, disabledReason: null, consecutiveFailures: 0 }
+    : { status, disabledReason: "manual" };
 }

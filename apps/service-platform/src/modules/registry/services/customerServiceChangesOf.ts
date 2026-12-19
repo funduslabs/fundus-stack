@@ -6,6 +6,10 @@ import type { ICustomerServicesUpdateDocument } from "../interfaces/ICustomerSer
  * The columns an update document changes, and the names of the changed
  * attributes and relationships; values equal to the stored ones change
  * nothing.
+ *
+ * @param current - The customer service as stored.
+ * @param data - The data of the update document.
+ * @returns The changed columns and the names of what changed.
  */
 export function customerServiceChangesOf(
   current: ICustomerService,
@@ -21,11 +25,21 @@ export function customerServiceChangesOf(
       changed.push(name);
     }
   }
-  const linkage = data.relationships?.serviceAccount;
-  const serviceAccountId = linkage === undefined ? undefined : (linkage.data?.id ?? null);
+  const serviceAccountId = serviceAccountIdOf(data);
   if (serviceAccountId !== undefined && serviceAccountId !== current.serviceAccountId) {
     changes["serviceAccountId"] = serviceAccountId;
     changed.push("serviceAccount");
   }
   return { changes, changed };
+}
+
+/**
+ * The service account an update document gives the customer service.
+ *
+ * @param data - The data of the update document.
+ * @returns Its id; `null` to remove the account; `undefined` when the document leaves it.
+ */
+function serviceAccountIdOf(data: ICustomerServicesUpdateDocument["data"]): string | null | undefined {
+  const linkage = data.relationships?.serviceAccount;
+  return linkage === undefined ? undefined : (linkage.data?.id ?? null);
 }

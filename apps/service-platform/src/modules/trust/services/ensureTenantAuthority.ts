@@ -6,11 +6,14 @@ import {
   revealPrivateKey,
   type ICertificateAuthority,
 } from "@fundusstack/mtls";
+import type { IAssociatedData, IKeyRing } from "@fundusstack/secrets";
 import type { IRequestError } from "@fundusstack/server";
 import { decryptSecret } from "../../../services/decryptSecret.ts";
 import { encryptSecret } from "../../../services/encryptSecret.ts";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import type { IWorkContext } from "../../../interfaces/IWorkContext.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import type { IStoredTenantAuthority } from "../interfaces/IStoredTenantAuthority.ts";
 import { findTenantAuthority } from "../repositories/findTenantAuthority.ts";
 import { insertTenantAuthority } from "../repositories/insertTenantAuthority.ts";
 import { tenantAuthorityBindingOf } from "./tenantAuthorityBindingOf.ts";
@@ -24,6 +27,10 @@ const AUTHORITY_VALID_FOR_MS = 630_720_000_000;
  * stored encrypted with the data key of the tenant, and a self-signed
  * certificate. Replicas that create it at the same time agree on the one
  * stored first. `500` `internal` for a key that cannot be stored or read.
+ *
+ * @param context - The logger and span of the work.
+ * @param tenantId - The tenant.
+ * @returns The certificate and private key of the authority, or why it cannot be had.
  */
 export async function ensureTenantAuthority(
   context: IWorkContext,
@@ -35,27 +42,7 @@ export async function ensureTenantAuthority(
   const associatedData = tenantAuthorityBindingOf(tenantId);
   const stored = await runTenantTransaction(context, {
     tenantId,
-    work: async (transaction) => {
-      const existing = await findTenantAuthority(transaction);
-      if (existing !== undefined) return ok(existing);
-      const created = await createCertificateAuthority({
-        commonName: `Fundus tenant ${tenantId}`,
-        validForMs: AUTHORITY_VALID_FOR_MS,
-      });
-      const pem = revealPrivateKey(created.privateKey);
-      if (!pem.isOk) return err({ code: "internal", detail: pem.error.detail, cause: pem.error });
-      const encrypted = encryptSecret({ keyRing, plaintext: pem.value, associatedData });
-      if (!encrypted.isOk) return encrypted;
-      const privateKey = encrypted.value;
-      await insertTenantAuthority(transaction, { tenantId, certificate: created.certificate, privateKey });
-      return ok(
-        (await findTenantAuthority(transaction)) ?? {
-          tenantId,
-          certificate: created.certificate,
-          privateKey,
-        },
-      );
-    },
+    work: (transaction) => findOrCreateAuthority(transaction, { tenantId, keyRing, associatedData }),
   });
   if (!stored.isOk) return stored;
   const pem = decryptSecret({ keyRing, ciphertext: stored.value.privateKey, associatedData });
@@ -69,4 +56,34 @@ export async function ensureTenantAuthority(
     });
   }
   return ok({ certificate: stored.value.certificate, privateKey: key.value });
+}
+
+/**
+ * The stored authority of the transaction's tenant; a new one, its key
+ * encrypted, when there is none. When another replica stored one first, that one.
+ *
+ * @param transaction - The transaction of the tenant.
+ * @param input - The tenant, its key ring and the binding of the encrypted key.
+ * @returns The authority as stored, or why its key cannot be stored.
+ */
+async function findOrCreateAuthority(
+  transaction: ITenantTransaction,
+  input: { readonly tenantId: string; readonly keyRing: IKeyRing; readonly associatedData: IAssociatedData },
+): Promise<IResult<IStoredTenantAuthority, IRequestError>> {
+  const existing = await findTenantAuthority(transaction);
+  if (existing !== undefined) return ok(existing);
+  const { tenantId, keyRing, associatedData } = input;
+  const created = await createCertificateAuthority({
+    commonName: `Fundus tenant ${tenantId}`,
+    validForMs: AUTHORITY_VALID_FOR_MS,
+  });
+  const pem = revealPrivateKey(created.privateKey);
+  if (!pem.isOk) return err({ code: "internal", detail: pem.error.detail, cause: pem.error });
+  const encrypted = encryptSecret({ keyRing, plaintext: pem.value, associatedData });
+  if (!encrypted.isOk) return encrypted;
+  const privateKey = encrypted.value;
+  await insertTenantAuthority(transaction, { tenantId, certificate: created.certificate, privateKey });
+  return ok(
+    (await findTenantAuthority(transaction)) ?? { tenantId, certificate: created.certificate, privateKey },
+  );
 }

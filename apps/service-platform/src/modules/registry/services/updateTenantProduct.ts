@@ -1,4 +1,4 @@
-import { err, type IResult, ok } from "@fundusstack/core";
+import { err, type IActor, type IResult, ok } from "@fundusstack/core";
 import { checkDocumentId, checkIfMatch, type IRequestError } from "@fundusstack/server";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
@@ -77,26 +77,56 @@ async function changeTenantProduct(
   if (!allowed.isOk) return allowed;
   const actor = principalActorOf(context);
   const isEnabled = row !== undefined;
-  if (attributes.dataStatus === "being_deleted" && !isBeingDeleted(deletion)) {
-    const assertDeletable = input.change.assertDeletable;
-    const started = await startProductPurge(transaction, {
-      product,
-      actor,
-      deletion,
-      isEnabled,
-      assertDeletable,
-    });
-    if (!started.isOk) return started;
-  }
+  const started = await startPurgeIfAsked(transaction, { change: input.change, actor, deletion, isEnabled });
+  if (!started.isOk) return started;
   const isWanted = attributes.isEnabled;
   if (isWanted === undefined || isWanted === isEnabled) return ok(false);
+  await switchProduct(transaction, { product, actor, isWanted });
+  return ok(true);
+}
+
+/**
+ * Starts the final deletion of the product's data (`startProductPurge`)
+ * when the document sets `dataStatus: being_deleted` and it has not started.
+ *
+ * @param transaction - The transaction of the tenant.
+ * @param input - The change, the operator, the product's deletion and whether it is enabled.
+ * @returns Nothing, or why the deletion cannot start.
+ */
+async function startPurgeIfAsked(
+  transaction: ITenantTransaction,
+  input: {
+    readonly change: IUpdateTenantProductArgs;
+    readonly actor: IActor;
+    readonly deletion: IProductDeletion | undefined;
+    readonly isEnabled: boolean;
+  },
+): Promise<IResult<void, IRequestError>> {
+  const { product, document, assertDeletable } = input.change;
+  if (document.data.attributes.dataStatus !== "being_deleted" || isBeingDeleted(input.deletion)) {
+    return ok(undefined);
+  }
+  const { actor, deletion, isEnabled } = input;
+  return startProductPurge(transaction, { product, actor, deletion, isEnabled, assertDeletable });
+}
+
+/**
+ * Enables or disables the product and queues its SpiceDB relationships.
+ *
+ * @param transaction - The transaction of the tenant.
+ * @param input - The product, the operator and whether the product is to be enabled.
+ */
+async function switchProduct(
+  transaction: ITenantTransaction,
+  input: { readonly product: string; readonly actor: IActor; readonly isWanted: boolean },
+): Promise<void> {
+  const { product, actor, isWanted } = input;
   await (isWanted
     ? enableProducts(transaction, { products: [product], actor })
     : disableProduct(transaction, { product, actor }));
   const switched = isWanted ? { enabled: [product], disabled: [] } : { enabled: [], disabled: [product] };
   await queueEnabledRelationships(transaction, switched);
   await reserveQueuedRelationships(transaction);
-  return ok(true);
 }
 
 /** Whether the final deletion of the product's data has started. */

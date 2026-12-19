@@ -1,4 +1,4 @@
-import type { IActor } from "@fundusstack/core";
+import type { IActor, IEventAudience } from "@fundusstack/core";
 
 /**
  * What a service delivered as an event, besides key and tenant.
@@ -13,5 +13,5 @@ export interface IReceivedEventPayload {
   /** Ids and a short summary. */
   readonly data: Readonly<Record<string, unknown>>;
   /** Who should see it in realtime; absent: nobody. */
-  readonly audience?: readonly Readonly<Record<string, unknown>>[];
+  readonly audience?: readonly IEventAudience[];
 }

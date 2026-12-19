@@ -4,6 +4,7 @@ import type { IDeliveryListQuery } from "../interfaces/IDeliveryListQuery.ts";
 import type { IWebhookDelivery } from "../interfaces/IWebhookDelivery.ts";
 import { webhooksDelivery } from "../tables/webhooksDelivery.ts";
 import { deliverySortColumns } from "./deliverySortColumns.ts";
+import { isDeliveryStatus } from "./isDeliveryStatus.ts";
 import { sortConditionsOf } from "../../../repositories/sortConditionsOf.ts";
 
 /**
@@ -28,7 +29,7 @@ export async function listWebhookDeliveryRows(
           ? inArray(webhooksDelivery.subscriptionId, [...input.subscriptionIds])
           : undefined,
         input.statuses.length > 0
-          ? inArray(webhooksDelivery.status, input.statuses as IWebhookDelivery["status"][])
+          ? inArray(webhooksDelivery.status, input.statuses.filter(isDeliveryStatus))
           : undefined,
         input.eventTypes.length > 0 ? inArray(webhooksDelivery.eventType, [...input.eventTypes]) : undefined,
         after,

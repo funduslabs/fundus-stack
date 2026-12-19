@@ -5,6 +5,7 @@ import type { IWebhookSubscription } from "../interfaces/IWebhookSubscription.ts
 import { webhooksSubscription } from "../tables/webhooksSubscription.ts";
 import { sortConditionsOf } from "../../../repositories/sortConditionsOf.ts";
 import { subscriptionSortColumns } from "./subscriptionSortColumns.ts";
+import { isSubscriptionStatus } from "./isSubscriptionStatus.ts";
 
 /**
  * Reads the subscriptions of the transaction's tenant that match the
@@ -22,7 +23,7 @@ export async function listWebhookSubscriptionRows(
       and(
         eq(webhooksSubscription.tenantId, transaction.tenantId),
         input.statuses.length > 0
-          ? inArray(webhooksSubscription.status, input.statuses as ("active" | "disabled")[])
+          ? inArray(webhooksSubscription.status, input.statuses.filter(isSubscriptionStatus))
           : undefined,
         after,
       ),

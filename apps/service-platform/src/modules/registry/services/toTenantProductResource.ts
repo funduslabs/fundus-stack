@@ -1,6 +1,7 @@
 import type { IJsonApiResource } from "@fundusstack/server";
 import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 import type { IProductDeletion } from "../../../interfaces/IProductDeletion.ts";
+import type { IRegisteredProduct } from "../../../interfaces/IRegisteredProduct.ts";
 import type { ITenantProductView } from "../interfaces/ITenantProductView.ts";
 
 /**
@@ -13,23 +14,34 @@ import type { ITenantProductView } from "../interfaces/ITenantProductView.ts";
  */
 export function toTenantProductResource(tenantId: string, view: ITenantProductView): IJsonApiResource {
   const { product } = view;
-  const manifest = product.manifest;
   return {
     type: "products",
     id: product.slug,
     attributes: {
-      name: manifest?.name.en ?? product.slug,
-      description: manifest?.description?.en ?? "",
+      ...manifestAttributesOf(product),
       status: product.status,
       isEnabled: view.enabledAt !== undefined,
       enabledAt: view.enabledAt?.toISOString() ?? null,
-      ...(view.activeUsers === undefined && view.enabledAt !== undefined
-        ? {}
-        : { activeUsers: view.activeUsers ?? null }),
+      ...activeUsersAttributeOf(view),
       ...(view.deletion === undefined ? {} : dataAttributesOf(view.deletion)),
     },
     links: { self: `/api/platform/v1/tenants/${tenantId}/products/${product.slug}` },
   };
+}
+
+/** The English name (the slug until a manifest was read) and description of the product. */
+function manifestAttributesOf(product: IRegisteredProduct) {
+  return {
+    name: product.manifest?.name.en ?? product.slug,
+    description: product.manifest?.description?.en ?? "",
+  };
+}
+
+/** `activeUsers`: the count of an enabled product that was counted, `null` for a disabled one, absent otherwise. */
+function activeUsersAttributeOf(view: ITenantProductView) {
+  return view.activeUsers === undefined && view.enabledAt !== undefined
+    ? {}
+    : { activeUsers: view.activeUsers ?? null };
 }
 
 /** The attributes of a disabled product whose data waits to be deleted. */

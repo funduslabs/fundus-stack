@@ -39,7 +39,7 @@ export async function readManifest(product: IProductConfig): Promise<IManifestRe
   if (!body.isOk) return { status: "incompatible", reason: "the manifest is malformed JSON" };
   const validated = validateManifest(body.value);
   if (!validated.isOk) {
-    const problems = (validated.error.details?.["problems"] as string[] | undefined) ?? [];
+    const problems = problemsOf(validated.error.details?.["problems"]);
     return {
       status: "incompatible",
       reason: `the manifest is invalid: ${problems.slice(0, LISTED_PROBLEMS).join("; ")}`,
@@ -48,6 +48,13 @@ export async function readManifest(product: IProductConfig): Promise<IManifestRe
   const mismatch = manifestMismatchOf(product, validated.value, serviceBuild().version);
   if (mismatch !== undefined) return { status: "incompatible", reason: mismatch };
   return { status: "available", manifest: validated.value };
+}
+
+/** The problems `validateManifest` lists in `details.problems`; none when it lists none. */
+function problemsOf(problems: unknown): readonly string[] {
+  return Array.isArray(problems)
+    ? problems.filter((problem): problem is string => typeof problem === "string")
+    : [];
 }
 
 /**
