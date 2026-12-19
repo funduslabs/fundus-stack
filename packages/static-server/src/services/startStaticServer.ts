@@ -1,7 +1,6 @@
 import { createReadStream } from "node:fs";
 import { createServer as createHttpServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { createServer as createHttpsServer } from "node:https";
-import type { AddressInfo } from "node:net";
 import { err, type IError, type IResult, ok } from "@fundusstack/core";
 import { createMtlsServerOptions, isAuthorizedPeer, loadTlsIdentity } from "@fundusstack/mtls";
 import { answerOf } from "./answerOf.ts";
@@ -42,7 +41,12 @@ export async function startStaticServer(
     server = createHttpsServer({ ...options, ca: [...options.ca] }, handler);
   }
   await new Promise<void>((resolve) => server.listen(config.port, config.host, resolve));
-  const { address, port } = server.address() as AddressInfo;
+  const bound = server.address();
+  if (bound === null || typeof bound === "string") {
+    server.close();
+    return err({ code: "invalid_config", detail: "the server is bound to no TCP port." });
+  }
+  const { address, port } = bound;
   const host = address.includes(":") ? `[${address}]` : address;
   return ok({
     url: `${config.tls === undefined ? "http" : "https"}://${host}:${port}`,

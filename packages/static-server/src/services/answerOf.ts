@@ -36,11 +36,9 @@ export async function answerOf(
   if (!path.isOk || UNSAFE_SEGMENT.test(path.value)) return { status: 400, headers: COMMON };
   const directory = resolve(config.directory);
   const file = join(directory, path.value);
-  const found = file.startsWith(directory + sep) ? await attempt(() => stat(file)) : undefined;
   const isImmutable = config.immutablePrefix !== undefined && path.value.startsWith(config.immutablePrefix);
-  if (found?.isOk === true && found.value.isFile() && extname(file) !== ".html") {
-    return fileAnswer({ file, found: found.value, isImmutable, ifNoneMatch: request.ifNoneMatch });
-  }
+  const found = await servedFileOf(directory, file);
+  if (found !== undefined) return fileAnswer({ file, found, isImmutable, ifNoneMatch: request.ifNoneMatch });
   if (config.fallback === undefined || (isImmutable && extname(path.value) !== "")) {
     return { status: 404, headers: COMMON };
   }
@@ -49,6 +47,13 @@ export async function answerOf(
     headers: { ...COMMON, "content-type": CONTENT_TYPES[".html"], "cache-control": "no-store" },
     file: join(directory, config.fallback),
   };
+}
+
+/** The stats of a file inside the directory that is served as itself, not HTML; else `undefined`. */
+async function servedFileOf(directory: string, file: string): Promise<Stats | undefined> {
+  if (!file.startsWith(directory + sep)) return undefined;
+  const found = await attempt(() => stat(file));
+  return found.isOk && found.value.isFile() && extname(file) !== ".html" ? found.value : undefined;
 }
 
 /** The answer with a file of the build, `304` when the browser has this version. */
