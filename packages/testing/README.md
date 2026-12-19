@@ -33,6 +33,7 @@ the fake platform's request handling among it, returns an `IResult`.
 | `createApiCallRecorder`                                        | Records every response as operation and status for the gate                                                                                                                                                                                                           |
 | `checkApiCoverage`, `resetCoverage`                            | The API coverage gate: every documented status of every operation, or the run fails                                                                                                                                                                                   |
 | `defineContractSteps`                                          | The steps of the contract test suite (`./contract/*.feature`) and the two-tenant probes                                                                                                                                                                               |
+| `defineDatabaseContractSteps`                                  | The steps of the contract features that read the database, `dataIsolation` and `deletion`, for the database tests (`test:database`)                                                                                                                                   |
 | `checkContractCoverage`                                        | The contract gate: every tenant resource operation probed, every declared event written                                                                                                                                                                               |
 | `toReceivedResponse`                                           | A `node:http` response and its body as the `IReceivedResponse` the steps assert on                                                                                                                                                                                    |
 | Types                                                          | `IExchangeWorld`, `IFakePlatformWorld`, `IFakePlatform`, `IHttpExchange`, `IReceivedResponse`, `IServiceProcess`, `IServiceDatabase`, `IContractSteps`, `IContractService`, `IContractDatabase`, `IContractCoverage`, endpoints of the containers, inputs and results |
@@ -208,7 +209,7 @@ Cucumber paths, registers the steps once and runs the gate after Cucumber:
 // cucumber.mjs
 import { fileURLToPath } from "node:url";
 
-const CONTRACT_FEATURES = ["authentication", "dataIsolation", "events", "manifest", "system"];
+const CONTRACT_FEATURES = ["authentication", "events", "manifest", "system"];
 
 export default {
   paths: [
@@ -219,6 +220,13 @@ export default {
   ],
 };
 ```
+
+`dataIsolation` and `deletion` read the service's database directly, so
+they are database tests (policy 06 § 6.6), not service tests: list them in
+the Cucumber configuration of `test:database` (e.g. `cucumber.database.mjs`
+with the features of `test/database/`) and register their steps there with
+`defineDatabaseContractSteps(options)`, next to `defineContractSteps`. The
+service tests neither run them nor register their steps.
 
 ```ts
 // test/steps/contractSteps.ts

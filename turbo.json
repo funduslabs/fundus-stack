@@ -41,6 +41,17 @@
       ],
       "outputs": []
     },
+    "test:database": {
+      "passThroughEnv": [
+        "FEATURES",
+        "CUCUMBER_PARALLEL",
+        "SERVICE_PLATFORM_IMAGE",
+        "SERVICE_GATEWAY_IMAGE",
+        "APP_PLATFORM_IMAGE",
+        "DOCKER_HOST"
+      ],
+      "outputs": []
+    },
     "build-storybook": {
       "outputs": ["storybook-static/**"]
     },

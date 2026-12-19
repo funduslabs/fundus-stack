@@ -21,6 +21,18 @@
         "APP_PLATFORM_IMAGE"
       ],
       "outputs": ["coverage/**"]
+    },
+    "test:database": {
+      "passThroughEnv": [
+        "DOCKER_*",
+        "TESTCONTAINERS_*",
+        "CUCUMBER_PARALLEL",
+        "FEATURES",
+        "SERVICE_PLATFORM_IMAGE",
+        "SERVICE_GATEWAY_IMAGE",
+        "APP_PLATFORM_IMAGE"
+      ],
+      "cache": false
     }
   }
 }

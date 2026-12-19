@@ -130,6 +130,7 @@ export type { IContractSteps } from "./interfaces/IContractSteps.ts";
 export type { IContractWebhookEndpoint } from "./interfaces/IContractWebhookEndpoint.ts";
 
 export { defineContractSteps } from "./services/defineContractSteps.ts";
+export { defineDatabaseContractSteps } from "./services/defineDatabaseContractSteps.ts";
 export { defineFakePlatformSteps } from "./services/defineFakePlatformSteps.ts";
 export { defineResponseSteps } from "./services/defineResponseSteps.ts";
 export type { IFakePlatformSteps } from "./interfaces/IFakePlatformSteps.ts";

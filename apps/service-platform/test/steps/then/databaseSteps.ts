@@ -1,12 +1,10 @@
 /**
  * @file `Then` steps that inspect PostgreSQL: the schema
- * the service migrated, its roles, the outbox under row-level security, and
- * that tokens are stored hashed. Row-level security and composite keys of
- * every tenant table are checked by the contract features.
+ * the service migrated, the outbox and that tokens are stored hashed. The
+ * roles and row-level security are database tests in `test/database/`.
  */
-import { createUuidV7 } from "@fundusstack/core";
 import { interpolate, queryAsTenant, useDatabase, waitUntil } from "@fundusstack/testing";
-import { deepStrictEqual, equal, ok, rejects } from "node:assert/strict";
+import { deepStrictEqual, equal, ok } from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { Then } from "@cucumber/cucumber";
 import { applicationUrl } from "../../support/database/applicationUrl.ts";
@@ -45,71 +43,6 @@ Then("every migration is dated after the one before it", function (this: Platfor
   );
   equal(late.length, 0, "An upgraded database skips a migration dated before the one it follows.");
 });
-
-Then(
-  "the owner role owns every table of the schema {string}",
-  async function (this: PlatformWorld, schema: string) {
-    const owners = await useDatabase(
-      superuserUrl(this),
-      (sql) =>
-        sql<
-          { owner: string }[]
-        >`select distinct tableowner as owner from pg_tables where schemaname = ${schema}`,
-    );
-    deepStrictEqual(
-      owners.map((row) => row.owner),
-      [this.environment.postgres.owner.user],
-    );
-  },
-);
-
-Then("the application role cannot read the migration records", async function (this: PlatformWorld) {
-  await rejects(
-    useDatabase(applicationUrl(this), (sql) => sql`select * from platform.__drizzle_migrations`),
-    /permission denied/u,
-  );
-});
-
-Then(
-  "a transaction of tenant {string} sees {int} outbox message(s) of tenant {string}",
-  async function (this: PlatformWorld, reader: string, count: number, owner: string) {
-    const ownerId = requireTenant(this, owner).id;
-    const [row] = await queryAsTenant(
-      { url: applicationUrl(this), tenantId: requireTenant(this, reader).id },
-      (transaction) =>
-        transaction<
-          { count: number }[]
-        >`select count(*)::int as count from platform.outbox_message where tenant_id = ${ownerId}`,
-    );
-    equal(row?.count, count);
-  },
-);
-
-Then(
-  "the application role sees no outbox message outside a tenant transaction",
-  async function (this: PlatformWorld) {
-    const [row] = await useDatabase(
-      applicationUrl(this),
-      (sql) => sql<{ count: number }[]>`select count(*)::int as count from platform.outbox_message`,
-    );
-    equal(row?.count, 0);
-  },
-);
-
-Then(
-  "a transaction of tenant {string} cannot write an outbox message of tenant {string}",
-  async function (this: PlatformWorld, writer: string, owner: string) {
-    const ownerId = requireTenant(this, owner).id;
-    await rejects(
-      queryAsTenant(
-        { url: applicationUrl(this), tenantId: requireTenant(this, writer).id },
-        (transaction) =>
-          transaction`insert into platform.outbox_message (tenant_id, id, payload) values (${ownerId}, ${createUuidV7()}, '{}')`,
-      ),
-      /row-level security/u,
-    );
-  },
-);
 
 Then(
   "the outbox message {string} is processed after {int} attempt(s)",

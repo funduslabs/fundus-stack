@@ -7,7 +7,8 @@
  * a scenario or the build fails, so a run leaves no container or image
  * behind. Images named in `SERVICE_PLATFORM_IMAGE`, `SERVICE_GATEWAY_IMAGE`
  * and `APP_PLATFORM_IMAGE` are used as they are and kept, for repeated runs
- * of a few features.
+ * of a few features. `pnpm test:database` runs it with the configuration of
+ * the database tests (`cucumber.database.mjs`) as its argument.
  */
 import { spawn } from "node:child_process";
 import { once } from "node:events";
@@ -19,6 +20,8 @@ import { workerCount } from "../test/support/workerCount.ts";
 
 const repository = fileURLToPath(new URL("../../../", import.meta.url));
 const run = randomBytes(4).toString("hex");
+/** The Cucumber configuration file the run uses; `cucumber.mjs` by default. */
+const config = process.argv[2];
 
 /** The services whose images the features run, by the environment variable that names each image. */
 const services = [
@@ -44,7 +47,7 @@ try {
   }
   const shared = await startSharedInfrastructure(Math.max(workerCount(), 1));
   stopShared = shared.stop;
-  const cucumber = spawn("cucumber-js", {
+  const cucumber = spawn("cucumber-js", config === undefined ? [] : ["--config", config], {
     stdio: "inherit",
     env: { ...process.env, FUNDUS_TEST_SHARED: JSON.stringify(shared.shared) },
   });

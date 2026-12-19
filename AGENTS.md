@@ -30,10 +30,11 @@ versions of these packages. Overview: [README.md](./README.md).
 mise install                       # the command-line tools of mise.toml (gitleaks, oasdiff, helm, …)
 pnpm install
 pnpm check:push                    # OpenAPI, format, lint, secrets, shell and YAML, types, tests, build (pre-push hook, needs Docker)
-pnpm check                         # check:push, then the Cucumber features and the module tests
+pnpm check                         # check:push, then the Cucumber features, the database tests and the module tests
 pnpm check:commits <base> <head>   # message, scope, secrets, changesets and breaking changes of every commit
 pnpm scan:dependencies             # Trivy over the installed dependencies, as CI runs it (needs its online database)
 pnpm test:features                 # Cucumber features of the services (needs Docker)
+pnpm test:database                 # database tests of the services, policy 06 § 6.6 (needs Docker)
 pnpm test:modules                  # Playwright module tests against the built Storybook of each app
 pnpm openapi:export                # after a change to route metadata: rewrite apps/service-platform/openapi/v1.json
 pnpm format                        # oxfmt
