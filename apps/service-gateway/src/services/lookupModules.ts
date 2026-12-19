@@ -63,14 +63,22 @@ export async function lookupModules(
   const caller = callerOfToken(exchange.token);
   args.fields.identifyCaller(caller);
   const answer = await askPlatform(args, exchange.token);
+  return lookupOf(answer, caller.tenantId);
+}
+
+/** The lookup of the platform's answer for the tenant of the caller. */
+async function lookupOf(
+  answer: Response,
+  tenantId: string | undefined,
+): Promise<IResult<IModuleLookup, IRequestError>> {
   if (answer.status !== 200) {
     await answer.body?.cancel();
     return err(answer.status === 401 ? UNAUTHENTICATED : NO_MODULES);
   }
   const body = await attempt(() => answer.json());
   const parsed = moduleLookupAnswerSchema.safeParse(body.isOk ? body.value : undefined);
-  if (!parsed.success || caller.tenantId === undefined) return err(NO_MODULES);
-  return ok({ ...parsed.data, tenantId: caller.tenantId });
+  if (!parsed.success || tenantId === undefined) return err(NO_MODULES);
+  return ok({ ...parsed.data, tenantId });
 }
 
 /** Sends the lookup to the platform with the platform JWT of the caller. */

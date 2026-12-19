@@ -1,11 +1,22 @@
 import { FundusError } from "@fundusstack/core";
+import { z } from "zod";
 import { exchangeCredential } from "../exchange/exchangeCredential.ts";
+import type { IExchange } from "../exchange/interfaces/IExchange.ts";
 import { presentedCredentialsOf } from "../exchange/presentedCredentialsOf.ts";
 import { forwardRequest } from "./forwardRequest.ts";
 import type { IAdmission } from "./interfaces/IAdmission.ts";
 import type { IAdmitProductCallArgs } from "./interfaces/IAdmitProductCallArgs.ts";
 import { useGatewayConfig } from "../clients/useGatewayConfig.ts";
 import { useInternalTransport } from "../clients/useInternalTransport.ts";
+
+/** The parts of the platform's admission the gateway reads; the others are checked where they are used. */
+const admissionAnswerSchema = z.looseObject({
+  base: z.string(),
+  path: z.string(),
+  tenantId: z.unknown().optional(),
+  certificateAuthority: z.unknown().optional(),
+  route: z.unknown().optional(),
+});
 
 /** Header that asks `service-platform` for the admission instead of the call itself. */
 const ADMISSION_HEADER = "x-fundus-admission";
@@ -24,22 +35,37 @@ const ADMISSION_HEADER = "x-fundus-admission";
  * JWT that is its `401`.
  */
 export async function admitProductCall(input: IAdmitProductCallArgs): Promise<IAdmission> {
+  const exchange = await firstExchange(input);
+  if (exchange?.kind === "failed") return { isGranted: false, answer: exchange.answer };
+  const token = exchange?.kind === "token" ? exchange.token : undefined;
+  const answer = await askAdmission(input, token);
+  if (answer.status !== 200) return { isGranted: false, answer };
+  return admissionOf(await answer.json(), token);
+}
+
+/**
+ * The exchange of the first presented credential that the platform takes
+ * or fails on; `undefined` when it refuses every one. A receiver that is no
+ * service the caller may reach is `404`.
+ */
+async function firstExchange(input: IAdmitProductCallArgs): Promise<IExchange | undefined> {
   const { fields } = input;
-  let token: string | undefined;
   for (const credential of presentedCredentialsOf(fields.request, "product")) {
     const exchange = await exchangeCredential({ ...input, credential, receiver: input.receiver });
-    if (exchange.kind === "failed") return { isGranted: false, answer: exchange.answer };
     if (exchange.kind === "unknownReceiver") {
       throw new FundusError("not_found", `No operation has the path ${fields.url.pathname}.`, {
         status: 404,
       });
     }
-    if (exchange.kind === "token") {
-      token = exchange.token;
-      break;
-    }
+    if (exchange.kind !== "refused") return exchange;
   }
-  const answer = await forwardRequest({
+  return undefined;
+}
+
+/** Asks `service-platform` whether the call may go on, with the receiver's JWT when there is one. */
+function askAdmission(input: IAdmitProductCallArgs, token: string | undefined): Promise<Response> {
+  const { fields } = input;
+  return forwardRequest({
     fields,
     durations: useGatewayConfig().durations,
     transport: useInternalTransport(),
@@ -54,29 +80,21 @@ export async function admitProductCall(input: IAdmitProductCallArgs): Promise<IA
     withhold: new Set(["x-fundus-lookup", "cookie", "authorization"]),
     isBodyless: true,
   });
-  if (answer.status !== 200) return { isGranted: false, answer };
-  const body = (await answer.json()) as {
-    readonly base?: unknown;
-    readonly path?: unknown;
-    readonly tenantId?: unknown;
-    readonly certificateAuthority?: unknown;
-    readonly route?: unknown;
-  };
-  if (typeof body.base !== "string" || typeof body.path !== "string" || token === undefined) {
+}
+
+/** The granted admission of the platform's `200`; `502` when it names no address or the call has no JWT. */
+function admissionOf(body: unknown, token: string | undefined): IAdmission {
+  const parsed = admissionAnswerSchema.safeParse(body);
+  if (!parsed.success || token === undefined) {
     throw new FundusError("bad_gateway", "service-platform sent no admission.", { status: 502 });
   }
-  const isRoute = body.route === true;
+  const { base, path, tenantId, certificateAuthority } = parsed.data;
+  const isRoute = parsed.data.route === true;
+  const hasAuthority = typeof certificateAuthority === "string";
   // A customer service names the authority of its server; a gateway route may leave it to the public ones.
   const tenant =
-    typeof body.tenantId === "string" && (typeof body.certificateAuthority === "string" || isRoute)
-      ? {
-          tenant: {
-            id: body.tenantId,
-            ...(typeof body.certificateAuthority === "string"
-              ? { authority: body.certificateAuthority }
-              : {}),
-          },
-        }
+    typeof tenantId === "string" && (hasAuthority || isRoute)
+      ? { tenant: { id: tenantId, ...(hasAuthority ? { authority: certificateAuthority } : {}) } }
       : {};
-  return { isGranted: true, base: body.base, path: body.path, token, isRoute, ...tenant };
+  return { isGranted: true, base, path, token, isRoute, ...tenant };
 }

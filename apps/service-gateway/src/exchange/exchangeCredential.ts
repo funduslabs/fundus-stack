@@ -1,8 +1,9 @@
 import { FundusError } from "@fundusstack/core";
-import { EXCHANGE_CACHE_MS, hashOfCredential } from "@fundusstack/server";
+import { EXCHANGE_CACHE_MS, hashOfCredential, type IRequestFields } from "@fundusstack/server";
+import { z } from "zod";
 import { forwardRequest } from "../forwarding/forwardRequest.ts";
 import type { IExchange } from "./interfaces/IExchange.ts";
-import type { IReplaceCredentialsArgs } from "./interfaces/IReplaceCredentialsArgs.ts";
+import type { IExchangeCredentialArgs } from "./interfaces/IExchangeCredentialArgs.ts";
 import type { IPresentedCredential } from "./interfaces/IPresentedCredential.ts";
 import { useExchangeCache } from "../clients/useExchangeCache.ts";
 import { useGatewayConfig } from "../clients/useGatewayConfig.ts";
@@ -24,6 +25,12 @@ const SUBJECT_TOKEN_TYPES: Readonly<Record<IPresentedCredential["kind"], string>
   bearer: "urn:ietf:params:oauth:token-type:access_token",
   oauth: "urn:ietf:params:oauth:token-type:access_token",
 } as const;
+
+/** The answer of the token endpoint to a granted exchange. */
+const tokenAnswerSchema = z.looseObject({ access_token: z.string(), expires_in: z.number() });
+
+/** The refusal of a receiver that is no service the caller may reach. */
+const invalidTargetSchema = z.looseObject({ error: z.literal("invalid_target") });
 
 /** Headers of the client that do not go to the token endpoint: its credentials and the framing of its body. */
 const WITHHELD: readonly string[] = [
@@ -53,9 +60,7 @@ const WITHHELD: readonly string[] = [
  * request is `502`, and the credential is not passed on instead. A `429` of
  * the token endpoint is the client's `429`.
  */
-export async function exchangeCredential(
-  input: IReplaceCredentialsArgs & { readonly credential: IPresentedCredential; readonly receiver: string },
-): Promise<IExchange> {
+export async function exchangeCredential(input: IExchangeCredentialArgs): Promise<IExchange> {
   const { fields, credential, receiver } = input;
   const cache = useExchangeCache();
   const entry = {
@@ -65,7 +70,24 @@ export async function exchangeCredential(
   const cached = await cache.read(entry);
   if (cached !== undefined) return { kind: "token", token: cached };
   const askedAt = Date.now();
-  const answer = await forwardRequest({
+  const answer = await askTokenEndpoint(input);
+  if (answer.status !== 200) return refusalOf(fields, answer);
+  const granted = tokenAnswerSchema.safeParse(await answer.json());
+  if (!granted.success)
+    throw new FundusError("bad_gateway", "service-platform sent no JWT.", { status: 502 });
+  const { access_token: token, expires_in: expiresIn } = granted.data;
+  await cache.write({
+    ...entry,
+    token,
+    lifetimeMs: Math.min(EXCHANGE_CACHE_MS, (expiresIn - MARGIN_SECONDS) * 1000) - (Date.now() - askedAt),
+  });
+  return { kind: "token", token };
+}
+
+/** Sends the token exchange of the credential to the token endpoint of `service-platform`. */
+function askTokenEndpoint(input: IExchangeCredentialArgs): Promise<Response> {
+  const { fields, credential, receiver } = input;
+  return forwardRequest({
     fields,
     durations: useGatewayConfig().durations,
     transport: useInternalTransport(),
@@ -88,33 +110,31 @@ export async function exchangeCredential(
       "x-fundus-admission": "1",
     },
   });
+}
+
+/**
+ * What an answer of the token endpoint but `200` means: the platform's
+ * failure, the client's `429`, `502` when the platform does not take the
+ * gateway for itself, or a refused credential.
+ */
+async function refusalOf(fields: IRequestFields, answer: Response): Promise<IExchange> {
   if (answer.status >= 500) return { kind: "failed", answer };
-  if (answer.status === 429) {
-    await answer.body?.cancel();
-    const retryAfter = answer.headers.get("retry-after");
-    throw new FundusError("rate_limited", "Too many requests; try again later.", {
-      status: 429,
-      ...(retryAfter === null ? {} : { details: { headers: { "retry-after": retryAfter } } }),
-    });
-  }
+  if (answer.status === 429) throw await rateLimitedOf(answer);
   if (answer.status === 401) {
     await answer.body?.cancel();
     fields.logger.error("service-platform does not authenticate the gateway by its client certificate");
     throw new FundusError("bad_gateway", "service-platform cannot be reached.", { status: 502 });
   }
-  if (answer.status !== 200) {
-    const refusal = (await answer.json().catch(() => ({}))) as { readonly error?: unknown };
-    return { kind: refusal.error === "invalid_target" ? "unknownReceiver" : "refused" };
-  }
-  const body = (await answer.json()) as { readonly access_token?: unknown; readonly expires_in?: unknown };
-  if (typeof body.access_token !== "string" || typeof body.expires_in !== "number") {
-    throw new FundusError("bad_gateway", "service-platform sent no JWT.", { status: 502 });
-  }
-  await cache.write({
-    ...entry,
-    token: body.access_token,
-    lifetimeMs:
-      Math.min(EXCHANGE_CACHE_MS, (body.expires_in - MARGIN_SECONDS) * 1000) - (Date.now() - askedAt),
+  const refusal: unknown = await answer.json().catch(() => ({}));
+  return { kind: invalidTargetSchema.safeParse(refusal).success ? "unknownReceiver" : "refused" };
+}
+
+/** The client's `429` for a `429` of the token endpoint, with its `Retry-After`; its body is cancelled. */
+async function rateLimitedOf(answer: Response): Promise<FundusError> {
+  await answer.body?.cancel();
+  const retryAfter = answer.headers.get("retry-after");
+  return new FundusError("rate_limited", "Too many requests; try again later.", {
+    status: 429,
+    ...(retryAfter === null ? {} : { details: { headers: { "retry-after": retryAfter } } }),
   });
-  return { kind: "token", token: body.access_token };
 }

@@ -6,11 +6,13 @@ import { DOCUMENT_PATH } from "./DOCUMENT_PATH.ts";
 import { forwardProductCall } from "./forwardProductCall.ts";
 import { forwardRequest } from "./forwardRequest.ts";
 import { INTERNAL_HEADERS } from "./INTERNAL_HEADERS.ts";
+import type { IAddressedRequest } from "./interfaces/IAddressedRequest.ts";
 import { isEventStream } from "./isEventStream.ts";
 import { rawPathOf } from "./rawPathOf.ts";
 import { versionOf } from "./versionOf.ts";
 import { assertSameOrigin } from "../exchange/assertSameOrigin.ts";
 import { closeOnRevocation } from "../exchange/closeOnRevocation.ts";
+import type { IPlatformForwarding } from "../exchange/interfaces/IPlatformForwarding.ts";
 import { replaceCredentials } from "../exchange/replaceCredentials.ts";
 import { recordAccessTarget } from "../accessLog/recordAccessTarget.ts";
 import { OWN_PATHS } from "./OWN_PATHS.ts";
@@ -90,6 +92,12 @@ export const forwardMiddleware: Middleware = async (event, next) => {
     return suspendedAnswer({ method: event.req.method, path: event.url.pathname });
   }
   assertJwtOfAddress({ authorization: fields.request.headers.get("authorization"), address });
+  return forwardToService({ event, fields, rawPath, address });
+};
+
+/** Forwards the request to a product, a customer service, a gateway route or the platform; a path the address does not serve is `404`. */
+async function forwardToService(request: IAddressedRequest): Promise<Response> {
+  const { event, rawPath, address } = request;
   const slug = PRODUCT_PATH.exec(event.url.pathname)?.[1];
   const rawSlug = PRODUCT_PATH.exec(rawPath)?.[1];
   const isProductCall = isProduct(slug) || isProduct(rawSlug);
@@ -101,8 +109,14 @@ export const forwardMiddleware: Middleware = async (event, next) => {
       throw new FundusError("invalid_request", "The path is not in normalized form.", { status: 400 });
     }
     const service = (isProduct(slug) ? slug : rawSlug) ?? "";
-    return forwardProductCall({ event, fields, rawPath, service });
+    return forwardProductCall({ event, fields: request.fields, rawPath, service });
   }
+  return forwardToPlatform(request);
+}
+
+/** Forwards the request to `service-platform`, with the credential its OpenAPI document asks for. */
+async function forwardToPlatform(request: IAddressedRequest): Promise<Response> {
+  const { event, fields, rawPath, address } = request;
   const documentUrl = new URL(
     `/${DOCUMENT_PATH}/${versionOf(event.url.pathname)}`,
     useGatewayConfig().platformUrl,
@@ -111,9 +125,11 @@ export const forwardMiddleware: Middleware = async (event, next) => {
     documentUrl,
     ...(address.address === "tenant" ? { tenantId: address.tenantId } : {}),
   });
-  const platform = isNormalizedPath(rawPath) ? await replaceCredentials({ fields, rawPath }) : undefined;
-  if (platform?.shouldForward === false) return platform.answer;
-  if (platform?.tenantId !== undefined)
+  const platform: IPlatformForwarding = isNormalizedPath(rawPath)
+    ? await replaceCredentials({ fields, rawPath })
+    : { shouldForward: true, headers: {}, withhold: new Set() };
+  if (!platform.shouldForward) return platform.answer;
+  if (platform.tenantId !== undefined)
     recordAccessTarget(event, { documentUrl, tenantId: platform.tenantId });
   const answer = await forwardRequest({
     fields,
@@ -122,10 +138,14 @@ export const forwardMiddleware: Middleware = async (event, next) => {
     base: useGatewayConfig().platformUrl,
     path: `${rawPath}${fields.url.search}`,
     service: "service-platform",
-    headers: platform?.headers ?? {},
-    withhold: new Set([...INTERNAL_HEADERS, ...(platform?.withhold ?? [])]),
+    headers: platform.headers,
+    withhold: new Set([...INTERNAL_HEADERS, ...platform.withhold]),
   });
-  const credentialHash = platform?.credentialHash;
+  return closedOnRevocation(answer, platform.credentialHash);
+}
+
+/** An event stream opened with an exchanged credential, closed once the credential is revoked; every other answer as it is. */
+function closedOnRevocation(answer: Response, credentialHash: string | undefined): Response {
   if (credentialHash === undefined || answer.body === null || !isEventStream(answer.headers)) return answer;
   return new Response(
     closeOnRevocation({
@@ -136,4 +156,4 @@ export const forwardMiddleware: Middleware = async (event, next) => {
     }),
     { status: answer.status, statusText: answer.statusText, headers: answer.headers },
   );
-};
+}

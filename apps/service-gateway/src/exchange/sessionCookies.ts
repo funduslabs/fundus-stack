@@ -20,5 +20,5 @@ export function withoutSessionCookies(header: string | null): string | undefined
 
 /** Whether a cookie name is one of the session cookies of the platform. */
 function isSessionCookie(name: string): boolean {
-  return (Object.values(SESSION_COOKIE_NAMES) as readonly string[]).includes(name);
+  return Object.values(SESSION_COOKIE_NAMES).some((sessionName) => sessionName === name);
 }

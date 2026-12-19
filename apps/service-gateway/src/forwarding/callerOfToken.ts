@@ -6,8 +6,18 @@ import type { ILogCaller } from "@fundusstack/server";
  * § 9.6 (5)). The gateway does not verify it: the product does.
  */
 export function callerOfToken(token: string): ILogCaller {
-  const claims = JSON.parse(
-    Buffer.from(token.split(".")[1] ?? "", "base64url").toString("utf8"),
-  ) as ILogCaller;
-  return { sub: claims.sub, tenantId: claims.tenantId, act: claims.act };
+  const claims: unknown = JSON.parse(Buffer.from(token.split(".")[1] ?? "", "base64url").toString("utf8"));
+  const sub = claimOf(claims, "sub");
+  const tenantId = claimOf(claims, "tenantId");
+  const actor = claimOf(claimOf(claims, "act"), "sub");
+  return {
+    sub: typeof sub === "string" ? sub : "",
+    tenantId: typeof tenantId === "string" ? tenantId : undefined,
+    act: typeof actor === "string" ? { sub: actor } : undefined,
+  };
+}
+
+/** One claim of a JWT, or of an object claim of it; `undefined` when there is none. */
+function claimOf(claims: unknown, name: string): unknown {
+  return typeof claims === "object" && claims !== null ? Reflect.get(claims, name) : undefined;
 }

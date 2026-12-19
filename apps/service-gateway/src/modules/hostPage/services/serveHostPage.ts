@@ -32,15 +32,26 @@ export async function serveHostPage(args: IServeHostPageArgs): Promise<IResult<R
   const answer = await fetchHostFile(args);
   if (!answer.isOk) return answer;
   const upstream = answer.value;
-  if (upstream.status !== 200 && upstream.status !== 304) {
-    await upstream.body?.cancel();
-    if (upstream.status === 404) {
-      return err({ code: "not_found", detail: `No operation has the path ${args.fields.url.pathname}.` });
-    }
-    return err({ code: "bad_gateway", detail: `app-platform answered ${upstream.status}.` });
-  }
+  if (upstream.status !== 200 && upstream.status !== 304) return refusalOf(args, upstream);
   const isPage = upstream.headers.get("content-type")?.startsWith("text/html") === true;
   if (isPage && upstream.status === 200) return ok(await pageOf(args, upstream));
+  return ok(await fileOf(args, upstream));
+}
+
+/** The error for any answer of `app-platform` but `200` and `304`, whose body is cancelled. */
+async function refusalOf(
+  args: IServeHostPageArgs,
+  upstream: Response,
+): Promise<IResult<Response, IRequestError>> {
+  await upstream.body?.cancel();
+  if (upstream.status === 404) {
+    return err({ code: "not_found", detail: `No operation has the path ${args.fields.url.pathname}.` });
+  }
+  return err({ code: "bad_gateway", detail: `app-platform answered ${upstream.status}.` });
+}
+
+/** A file of the host's build, or a `304` for it, with the media type and caching of `app-platform`. */
+async function fileOf(args: IServeHostPageArgs, upstream: Response): Promise<Response> {
   const headers = new Headers(HOST_HEADERS);
   for (const name of PASSED_HEADERS) {
     const value = upstream.headers.get(name);
@@ -48,7 +59,7 @@ export async function serveHostPage(args: IServeHostPageArgs): Promise<IResult<R
   }
   if (args.fields.request.method === "HEAD") await upstream.body?.cancel();
   const body = args.fields.request.method === "HEAD" ? null : upstream.body;
-  return ok(new Response(body, { status: upstream.status, headers }));
+  return new Response(body, { status: upstream.status, headers });
 }
 
 /** The page with a fresh nonce, its policy and, for a new browser, the browser cookie. */

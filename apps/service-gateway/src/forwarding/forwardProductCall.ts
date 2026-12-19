@@ -1,4 +1,6 @@
 import { FundusError } from "@fundusstack/core";
+import type { ILogCaller } from "@fundusstack/server";
+import type { IAccessTarget } from "../accessLog/interfaces/IAccessTarget.ts";
 import { fallbackPathOf } from "../accessLog/fallbackPathOf.ts";
 import { recordAccessTarget } from "../accessLog/recordAccessTarget.ts";
 import { notFound } from "../addressing/notFound.ts";
@@ -8,6 +10,7 @@ import { DOCUMENT_PATH } from "./DOCUMENT_PATH.ts";
 import { forwardRequest } from "./forwardRequest.ts";
 import { forwardThroughRoute } from "./forwardThroughRoute.ts";
 import { INTERNAL_HEADERS } from "./INTERNAL_HEADERS.ts";
+import type { IGrantedAdmission } from "./interfaces/IGrantedAdmission.ts";
 import type { IForwardProductCallArgs } from "./interfaces/IForwardProductCallArgs.ts";
 import { versionOf } from "./versionOf.ts";
 import { useGatewayConfig } from "../clients/useGatewayConfig.ts";
@@ -50,24 +53,37 @@ export async function forwardProductCall(input: IForwardProductCallArgs): Promis
   if (!admission.isGranted) return admission.answer;
   const caller = callerOfToken(admission.token);
   fields.identifyCaller(caller);
+  if (target !== undefined) return throughRoute(input, admission, caller);
+  return toProduct(input, admission, caller);
+}
+
+/** A call through a gateway route, recorded with the route's path for the access log. */
+function throughRoute(
+  input: IForwardProductCallArgs,
+  admission: IGrantedAdmission,
+  caller: ILogCaller,
+): Promise<Response> {
+  const { service } = input;
+  recordAccessTarget(input.event, {
+    fallback: `/api/${service}/v1/proxy/{target}/{path}`,
+    ...(caller.tenantId === undefined ? {} : { tenantId: caller.tenantId }),
+  });
   const tenant = admission.tenant;
-  if (target !== undefined) {
-    recordAccessTarget(event, {
-      fallback: `/api/${service}/v1/proxy/{target}/{path}`,
-      ...(caller.tenantId === undefined ? {} : { tenantId: caller.tenantId }),
-    });
-    if (!admission.isRoute || tenant === undefined) throw missingAdmission();
-    return forwardThroughRoute({ fields, service, admission: { ...admission, tenant } });
-  }
+  if (!admission.isRoute || tenant === undefined) throw missingAdmission();
+  return forwardThroughRoute({ fields: input.fields, service, admission: { ...admission, tenant } });
+}
+
+/** A call to a product or, with the tenant's client certificate, to a customer service. */
+async function toProduct(
+  input: IForwardProductCallArgs,
+  admission: IGrantedAdmission,
+  caller: ILogCaller,
+): Promise<Response> {
+  const { fields, service } = input;
+  const tenant = admission.tenant;
   recordAccessTarget(
-    event,
-    tenant === undefined
-      ? {
-          documentUrl: `${admission.base.replace(/\/+$/u, "")}/${DOCUMENT_PATH}/${versionOf(event.url.pathname)}`,
-          fallback: fallbackPathOf(event.url.pathname, service),
-          ...(caller.tenantId === undefined ? {} : { tenantId: caller.tenantId }),
-        }
-      : { tenantId: tenant.id },
+    input.event,
+    tenant === undefined ? productTargetOf(input, admission, caller) : { tenantId: tenant.id },
   );
   // A customer service is trusted only with the authority of its registration, never a public one.
   if (admission.isRoute || (tenant !== undefined && tenant.authority === undefined)) throw missingAdmission();
@@ -90,6 +106,20 @@ export async function forwardProductCall(input: IForwardProductCallArgs): Promis
     headers: { authorization: `Bearer ${admission.token}` },
     withhold: new Set(["cookie", "authorization", "host", ...INTERNAL_HEADERS]),
   });
+}
+
+/** What the access log learns of a call to a product: its OpenAPI document, its fallback path and the tenant. */
+function productTargetOf(
+  input: IForwardProductCallArgs,
+  admission: IGrantedAdmission,
+  caller: ILogCaller,
+): IAccessTarget {
+  const { pathname } = input.event.url;
+  return {
+    documentUrl: `${admission.base.replace(/\/+$/u, "")}/${DOCUMENT_PATH}/${versionOf(pathname)}`,
+    fallback: fallbackPathOf(pathname, input.service),
+    ...(caller.tenantId === undefined ? {} : { tenantId: caller.tenantId }),
+  };
 }
 
 /** The `502` of an admission that does not fit the call. */

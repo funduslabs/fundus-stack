@@ -4,6 +4,7 @@ import { recordAccessTarget } from "../../../accessLog/recordAccessTarget.ts";
 import { suspendedAnswer } from "../../../addressing/suspendedAnswer.ts";
 import { lookupModules } from "../../../services/lookupModules.ts";
 import { HASHED_FILE_NAME } from "../constants/HASHED_FILE_NAME.ts";
+import type { IModuleLookup } from "../../../interfaces/IModuleLookup.ts";
 import type { IServeModuleFileArgs } from "../interfaces/IServeModuleFileArgs.ts";
 import { answerOfCachedFile } from "./answerOfCachedFile.ts";
 import { answerOfModuleFile } from "./answerOfModuleFile.ts";
@@ -46,19 +47,29 @@ export async function serveModuleFile(args: IServeModuleFileArgs): Promise<IResu
   if (address.isSuspended) return ok(suspendedAnswer({ method, path: args.event.url.pathname }));
   const lookup = await lookupModules(args);
   if (!lookup.isOk) return lookup;
-  const { tenantId } = lookup.value;
-  const module = lookup.value.modules.find((candidate) => candidate.slug === file.value.slug);
-  const contentType = contentTypeOfModuleFile(file.value.path);
+  return serveFileOfLookup(args, file.value, lookup.value);
+}
+
+/** The file of a module of the tenant's lookup: from the cache, else from the module's server. */
+async function serveFileOfLookup(
+  args: IServeModuleFileArgs,
+  file: { readonly slug: string; readonly path: string },
+  lookup: IModuleLookup,
+): Promise<IResult<Response, IRequestError>> {
+  const method = args.fields.request.method;
+  const { tenantId } = lookup;
+  const module = lookup.modules.find((candidate) => candidate.slug === file.slug);
+  const contentType = contentTypeOfModuleFile(file.path);
   if (module === undefined || contentType === undefined) return err(NOT_FOUND);
-  const key = { tenantId, slug: module.slug, path: file.value.path };
-  const isHashed = HASHED_FILE_NAME.test(file.value.path);
+  const key = { tenantId, slug: module.slug, path: file.path };
+  const isHashed = HASHED_FILE_NAME.test(file.path);
   const cached = isHashed ? await useModuleFileCache().read(key) : undefined;
   if (cached !== undefined) return ok(answerOfCachedFile(cached, { method, contentType }));
   const upstream = await fetchModuleFile({
     ...args,
     module,
     tenantId,
-    path: file.value.path,
+    path: file.path,
     method,
     isHashed,
   });

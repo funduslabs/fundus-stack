@@ -7,3 +7,10 @@ export interface IAccessTarget {
   /** The tenant of the caller, once it is known. */
   readonly tenantId?: string;
 }
+
+declare module "nitro/h3" {
+  interface H3EventContext {
+    /** What the forwarding recorded about the request for its access log entry (`ACCESS_TARGET_KEY`). */
+    "fundus.accessTarget"?: IAccessTarget;
+  }
+}
