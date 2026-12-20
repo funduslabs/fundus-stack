@@ -29,7 +29,8 @@ const JSON_API_WRITE = { ...jsonApiAccept, "content-type": "application/vnd.api+
 
 /**
  * The local modules of the signed-in user (`/auth/local-modules`): list,
- * enter, change and delete. Writes return the `etag` the next change needs.
+ * read, enter, change and delete. Reads and writes return the `etag` the next
+ * change needs.
  *
  * @param api - The platform API the requests go through.
  * @returns The local modules resource.
@@ -51,6 +52,7 @@ export function createLocalModulesResource(api: IPlatformApi): ILocalModulesReso
         (value) => toResource(value, { operation, type: TYPE, schema: localModuleSchema }),
       );
     }),
+    get: (id, options) => getLocalModule(api, id, options),
     create: (input, options) => createLocalModule(api, input, options),
     update: (id, input, options) => updateLocalModule(api, { id, input, options }),
     delete: (id, input, options) => deleteLocalModule(api, { id, input, options }),
@@ -65,6 +67,27 @@ function toVersioned(
   if (answer.etag === null) return err(malformedAnswer(of));
   const resource = toResource(answer.data, { operation: of, type: TYPE, schema: localModuleSchema });
   return resource.isOk ? ok({ ...resource.value, etag: answer.etag }) : resource;
+}
+
+/** `GET /auth/local-modules/{id}`: one local module, with its `etag`. */
+async function getLocalModule(
+  api: IPlatformApi,
+  id: string,
+  options: IRequestSettings | undefined,
+): Promise<IResult<IVersionedLocalModule, IApiError>> {
+  const checkedId = requireId(id, "local module");
+  if (!checkedId.isOk) return checkedId;
+  const of = "GET /auth/local-modules/{id}";
+  const answer = await readDocument(
+    () =>
+      api.GET("/api/platform/v1/auth/local-modules/{id}", {
+        params: { path: { id: checkedId.value } },
+        headers: jsonApiAccept,
+        ...signalOption(options?.signal),
+      }),
+    of,
+  );
+  return answer.isOk ? toVersioned(answer.value, of) : answer;
 }
 
 /** `POST /auth/local-modules`: enters a local module. */

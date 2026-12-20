@@ -2402,6 +2402,24 @@ describe("modules", () => {
     expect([remove?.method, remove?.headers["if-match"]]).toEqual(["DELETE", '"v2"']);
   });
 
+  it("reads a local module with the etag its next change needs", async () => {
+    platform.answer(`${LOCAL_MODULES}/01900000-000f-7310-8000-000000000000`, () => ({
+      status: 200,
+      headers: { etag: '"v3"' },
+      body: {
+        data: {
+          type: "local-modules",
+          id: "01900000-000f-7310-8000-000000000000",
+          attributes: { slug: "x-invoices", url: "http://localhost:5173", isEnabled: true },
+        },
+      },
+    }));
+
+    const read = await bearerClient().localModules.get("01900000-000f-7310-8000-000000000000");
+
+    expect(read).toMatchObject({ slug: "x-invoices", isEnabled: true, etag: '"v3"' });
+  });
+
   it("lists the modules of the organisation in their order", async () => {
     platform.answer(MODULES, () => ({
       status: 200,
