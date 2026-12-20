@@ -6,6 +6,7 @@ import type { IResult } from "@fundusstack/core";
 import type { ICreateIdentityProviderArgs } from "./ICreateIdentityProviderArgs.ts";
 import type { IIdentityProvider } from "./IIdentityProvider.ts";
 import type { IIdentityProviderFilter } from "./IIdentityProviderFilter.ts";
+import type { IIdentityProviderTest } from "./IIdentityProviderTest.ts";
 import type { IUpdateIdentityProviderArgs } from "./IUpdateIdentityProviderArgs.ts";
 import type { IVersionedIdentityProvider } from "./IVersionedIdentityProvider.ts";
 
@@ -45,4 +46,13 @@ export interface IIdentityProvidersResource extends IListOperations<
     input: { readonly etag: string },
     options?: IRequestSettings,
   ) => Promise<IResult<void, IApiError>>;
+  /**
+   * `POST /identity-providers/{id}/test`: fetches the provider's discovery
+   * document and keys and answers each check; a failed check is a value,
+   * not an error. Starts no sign-in and changes nothing.
+   */
+  readonly test: (
+    id: string,
+    options?: IRequestSettings,
+  ) => Promise<IResult<IIdentityProviderTest, IApiError>>;
 }

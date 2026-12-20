@@ -61,6 +61,7 @@ export type { IRedeliverArgs } from "./interfaces/IRedeliverArgs.ts";
 export type { ICreateIdentityProviderArgs } from "./interfaces/ICreateIdentityProviderArgs.ts";
 export type { IIdentityProvider } from "./interfaces/IIdentityProvider.ts";
 export type { IIdentityProviderFilter } from "./interfaces/IIdentityProviderFilter.ts";
+export type { IIdentityProviderTest } from "./interfaces/IIdentityProviderTest.ts";
 export type { IIdentityProvidersResource } from "./interfaces/IIdentityProvidersResource.ts";
 export type { IUpdateIdentityProviderArgs } from "./interfaces/IUpdateIdentityProviderArgs.ts";
 export type { IVersionedIdentityProvider } from "./interfaces/IVersionedIdentityProvider.ts";

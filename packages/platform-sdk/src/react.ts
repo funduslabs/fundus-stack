@@ -29,6 +29,7 @@ export { useRoleAssignees } from "./hooks/useRoleAssignees.ts";
 export { useRoles } from "./hooks/useRoles.ts";
 export { useIdentityProvider } from "./hooks/useIdentityProvider.ts";
 export { useIdentityProviders } from "./hooks/useIdentityProviders.ts";
+export { useTestIdentityProvider } from "./hooks/useTestIdentityProvider.ts";
 export { useServiceAccount } from "./hooks/useServiceAccount.ts";
 export { useServiceAccountPermissions } from "./hooks/useServiceAccountPermissions.ts";
 export { useServiceAccountRoles } from "./hooks/useServiceAccountRoles.ts";
