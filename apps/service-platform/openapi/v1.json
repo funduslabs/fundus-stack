@@ -5247,6 +5247,60 @@
         "x-fundus-events": ["platform.identity_provider.updated"]
       }
     },
+    "/api/platform/v1/identity-providers/{id}/test": {
+      "post": {
+        "tags": ["identity-providers"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/vnd.api+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdentityProviderTestsDocument"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        },
+        "operationId": "testIdentityProvider",
+        "summary": "Test an identity provider",
+        "description": "Fetches the provider's discovery document and key set through the way out, as a sign-in does, and checks that the document names the configured issuer exactly and usable endpoints, and that the key set holds a public key that can verify an ID token. Works for active and disabled providers. Starts no sign-in and stores nothing, so the answer is `200` with every check, also when one failed; a failed check has a `reason` (`unreachable`, `invalid_document`, `issuer_mismatch`, `missing_endpoints`, `unusable_endpoints`, `invalid_key_set`, `no_signing_keys`, or `not_checked` when a check it needs failed). Needs `platform.manage_identity_providers` (403); a provider of another organization is 404.",
+        "servers": [
+          {
+            "url": "https://{tenantHost}",
+            "variables": {
+              "tenantHost": {
+                "default": "acme.example.com"
+              }
+            }
+          }
+        ],
+        "security": [
+          {
+            "productJwt": []
+          }
+        ],
+        "x-fundus-events": [],
+        "x-fundus-permission": "platform.manage_identity_providers"
+      }
+    },
     "/api/platform/v1/organization": {
       "get": {
         "tags": ["organization"],
@@ -15215,6 +15269,81 @@
             "type": "string",
             "enum": ["en", "de"],
             "description": "`profile` scope."
+          }
+        }
+      },
+      "IdentityProviderTests": {
+        "type": "object",
+        "required": ["type", "id", "attributes"],
+        "properties": {
+          "type": {
+            "const": "identity-provider-tests"
+          },
+          "id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "attributes": {
+            "$ref": "#/components/schemas/IdentityProviderTestsAttributes"
+          },
+          "links": {
+            "type": "object",
+            "properties": {
+              "self": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "IdentityProviderTestsAttributes": {
+        "type": "object",
+        "required": ["isPassed", "checks"],
+        "properties": {
+          "isPassed": {
+            "type": "boolean",
+            "description": "Whether every check passed.",
+            "readOnly": true
+          },
+          "checks": {
+            "type": "array",
+            "description": "Every check, in this order: `discovery`, `issuer`, `endpoints`, `signing_keys`.",
+            "readOnly": true,
+            "items": {
+              "type": "object",
+              "required": ["name", "isPassed", "reason"],
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "enum": ["discovery", "issuer", "endpoints", "signing_keys"]
+                },
+                "isPassed": {
+                  "type": "boolean"
+                },
+                "reason": {
+                  "type": ["string", "null"],
+                  "enum": [
+                    "unreachable",
+                    "invalid_document",
+                    "issuer_mismatch",
+                    "missing_endpoints",
+                    "unusable_endpoints",
+                    "invalid_key_set",
+                    "no_signing_keys",
+                    "not_checked",
+                    null
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "IdentityProviderTestsDocument": {
+        "type": "object",
+        "required": ["data"],
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/IdentityProviderTests"
           }
         }
       },

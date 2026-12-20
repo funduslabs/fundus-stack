@@ -4,6 +4,7 @@ import { fetchThroughWayOut } from "../../../services/fetchThroughWayOut.ts";
 import type { IFetchProviderMetadataArgs } from "../interfaces/IFetchProviderMetadataArgs.ts";
 import type { IOpenIdProviderMetadata } from "../interfaces/IOpenIdProviderMetadata.ts";
 import { openIdProviderMetadataSchema } from "../schemas/openIdProviderMetadataSchema.ts";
+import { discoveryUrlOf } from "./discoveryUrlOf.ts";
 import { isProviderEndpoint } from "./isProviderEndpoint.ts";
 
 /** Longest an identity provider may take. */
@@ -26,7 +27,7 @@ export async function fetchProviderMetadata(
   input: IFetchProviderMetadataArgs,
 ): Promise<IResult<IOpenIdProviderMetadata, IRequestError>> {
   const answer = await fetchThroughWayOut({
-    url: `${input.issuer.replace(/\/+$/u, "")}/.well-known/openid-configuration`,
+    url: discoveryUrlOf(input.issuer),
     tenant: input.tenant,
     headers: { accept: "application/json" },
     timeoutMs: TIMEOUT_MS,

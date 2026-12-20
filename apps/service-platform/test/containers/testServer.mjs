@@ -15,7 +15,9 @@
  * - `oidc`: OpenID Connect identity providers, one per first path segment,
  *   with the issuer `ISSUER_BASE/<name>` and an RSA key of their own:
  *   `/<name>/.well-known/openid-configuration` (a name that starts with
- *   `mismatch-` names another issuer there), `/<name>/jwks` and
+ *   `mismatch-` names another issuer there, `unusable-` a token endpoint
+ *   with a user name, and `down-` answers `503`), `/<name>/jwks` (a name
+ *   that starts with `keyless-` publishes an encryption key only) and
  *   `/<name>/token`. There is no login page: the test makes the code
  *   itself, as base64url JSON of what the provider checks (`clientId`,
  *   `clientSecret`, `redirectUri`, `codeChallenge`) and the `claims` of the
@@ -204,11 +206,15 @@ async function answerAsProvider(request, response) {
   const [, name = "", ...rest] = (request.url ?? "").split("?")[0].split("/");
   const path = `/${rest.join("/")}`;
   const issuer = `${process.env.ISSUER_BASE}/${name}`;
-  if (path === "/.well-known/openid-configuration") {
+  if (path === "/.well-known/openid-configuration" && name.startsWith("down-")) {
+    answerJson(response, 503, { error: "unavailable" });
+  } else if (path === "/.well-known/openid-configuration") {
     answerJson(response, 200, {
       issuer: name.startsWith("mismatch-") ? `${issuer}-elsewhere` : issuer,
       authorization_endpoint: `${issuer}/authorize`,
-      token_endpoint: `${issuer}/token`,
+      token_endpoint: name.startsWith("unusable-")
+        ? issuer.replace("://", "://user@") + "/token"
+        : `${issuer}/token`,
       jwks_uri: `${issuer}/jwks`,
       response_types_supported: ["code"],
       subject_types_supported: ["public"],
@@ -217,7 +223,8 @@ async function answerAsProvider(request, response) {
     });
   } else if (path === "/jwks") {
     const jwk = keysOf(name).published.publicKey.export({ format: "jwk" });
-    answerJson(response, 200, { keys: [{ ...jwk, kid: name, alg: "RS256", use: "sig" }] });
+    const use = name.startsWith("keyless-") ? "enc" : "sig";
+    answerJson(response, 200, { keys: [{ ...jwk, kid: name, alg: "RS256", use }] });
   } else if (path === "/token" && request.method === "POST") {
     const form = new URLSearchParams(body);
     const credentials = basicCredentialsOf(request.headers.authorization);

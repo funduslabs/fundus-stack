@@ -2561,6 +2561,81 @@
           }
         }
       },
+      "IdentityProviderTests": {
+        "type": "object",
+        "required": ["type", "id", "attributes"],
+        "properties": {
+          "type": {
+            "const": "identity-provider-tests"
+          },
+          "id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "attributes": {
+            "$ref": "#/components/schemas/IdentityProviderTestsAttributes"
+          },
+          "links": {
+            "type": "object",
+            "properties": {
+              "self": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "IdentityProviderTestsAttributes": {
+        "type": "object",
+        "required": ["isPassed", "checks"],
+        "properties": {
+          "isPassed": {
+            "type": "boolean",
+            "description": "Whether every check passed.",
+            "readOnly": true
+          },
+          "checks": {
+            "type": "array",
+            "description": "Every check, in this order: `discovery`, `issuer`, `endpoints`, `signing_keys`.",
+            "readOnly": true,
+            "items": {
+              "type": "object",
+              "required": ["name", "isPassed", "reason"],
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "enum": ["discovery", "issuer", "endpoints", "signing_keys"]
+                },
+                "isPassed": {
+                  "type": "boolean"
+                },
+                "reason": {
+                  "type": ["string", "null"],
+                  "enum": [
+                    "unreachable",
+                    "invalid_document",
+                    "issuer_mismatch",
+                    "missing_endpoints",
+                    "unusable_endpoints",
+                    "invalid_key_set",
+                    "no_signing_keys",
+                    "not_checked",
+                    null
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "IdentityProviderTestsDocument": {
+        "type": "object",
+        "required": ["data"],
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/IdentityProviderTests"
+          }
+        }
+      },
       "IdentityProviders": {
         "type": "object",
         "required": ["type", "id", "attributes"],
