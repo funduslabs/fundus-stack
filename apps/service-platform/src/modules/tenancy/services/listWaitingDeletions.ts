@@ -9,11 +9,13 @@ import type { ITenantAwaitingDeletion } from "../interfaces/ITenantAwaitingDelet
 import { unconfirmedServicesOf } from "../services/unconfirmedServicesOf.ts";
 import type { IDeletionReminderItem } from "../interfaces/IDeletionReminderItem.ts";
 import type { IWaitingDeletions } from "../interfaces/IWaitingDeletions.ts";
+import { consoleLinkOf } from "./consoleLinkOf.ts";
 
 /**
  * Every tenant marked for deletion or being deleted, and every disabled
  * product whose data waits to be deleted in a tenant that is neither (the
- * tenant's line covers those).
+ * tenant's line covers those), each with the link to its page of the
+ * operators' console (`consoleLinkOf`).
  *
  * @param context - The context of the work, used to read each tenant's state.
  * @returns The lines of the reminder and the tenants and products they list.
@@ -29,7 +31,10 @@ export async function listWaitingDeletions(context: IWorkContext): Promise<IWait
     if (tenant === undefined) continue;
     products.push(deletion);
     items.push({
-      line: `- Product ${deletion.product} of organization ${tenant.name} (${tenant.slug}): ${productStateOf(deletion)}`,
+      line: lineOf(
+        `- Product ${deletion.product} of organization ${tenant.name} (${tenant.slug}): ${productStateOf(deletion)}`,
+        `/tenants/${tenant.id}/products/${deletion.product}`,
+      ),
       since: deletion.remindedAt ?? deletion.disabledAt,
     });
   }
@@ -52,9 +57,15 @@ async function tenantItemOf(
         ).join(", ")}`
       : `marked for deletion on ${dayOf(markedAt)}; ${allowedFrom(markedAt)}`;
   return {
-    line: `- Organization ${tenant.name} (${tenant.slug}): ${state}`,
+    line: lineOf(`- Organization ${tenant.name} (${tenant.slug}): ${state}`, `/tenants/${tenant.id}`),
     since: tenant.deletionRemindedAt ?? markedAt,
   };
+}
+
+/** A line of the reminder with the link to its page of the operators' console below it, when there is an operator address. */
+function lineOf(text: string, path: string): string {
+  const link = consoleLinkOf(path);
+  return link === undefined ? text : `${text}\n  ${link}`;
 }
 
 /** What the line of a product says. */

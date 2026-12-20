@@ -1,8 +1,7 @@
 import type { IJsonApiResource } from "@fundusstack/server";
-import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
-import type { IProductDeletion } from "../../../interfaces/IProductDeletion.ts";
 import type { IRegisteredProduct } from "../../../interfaces/IRegisteredProduct.ts";
 import type { ITenantProductView } from "../interfaces/ITenantProductView.ts";
+import { productDataAttributesOf } from "../../../services/productDataAttributesOf.ts";
 
 /**
  * Turns a product of the installation into its `products` resource as an
@@ -27,7 +26,7 @@ export function toTenantProductResource(tenantId: string, view: ITenantProductVi
       isEnabled: view.enabledAt !== undefined,
       enabledAt: view.enabledAt?.toISOString() ?? null,
       ...activeUsersAttributeOf(view),
-      ...(view.deletion === undefined ? {} : dataAttributesOf(view.deletion)),
+      ...(view.deletion === undefined ? {} : productDataAttributesOf(view.deletion)),
     },
     links: { self: `/api/platform/v1/tenants/${tenantId}/products/${product.slug}` },
   };
@@ -46,19 +45,4 @@ function activeUsersAttributeOf(view: ITenantProductView) {
   return view.activeUsers === undefined && view.enabledAt !== undefined
     ? {}
     : { activeUsers: view.activeUsers ?? null };
-}
-
-/** The attributes of a disabled product whose data waits to be deleted. */
-function dataAttributesOf(deletion: IProductDeletion) {
-  const isBeingDeleted = deletion.purgeDueAt !== null;
-  return {
-    dataStatus: isBeingDeleted ? "being_deleted" : "kept",
-    disabledAt: deletion.disabledAt.toISOString(),
-    finalDeletionAllowedAt: new Date(
-      deletion.disabledAt.getTime() + usePlatformConfig().durations.deletionPeriod,
-    ).toISOString(),
-    ...(isBeingDeleted
-      ? { unconfirmedServices: deletion.confirmedAt === null ? [deletion.product] : [] }
-      : {}),
-  };
 }
