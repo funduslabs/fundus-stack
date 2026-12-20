@@ -181,6 +181,17 @@ const duplicate = defineModule({
   ],
 });
 
+/** A customer module that passes every check: a module of its own with nothing on the page. */
+const invoices = defineModule({ slug: "x-invoices", version: "2.1.0", platform: PLATFORM, plugins: [] });
+
+/** A customer module whose configuration names another slug than its registration `x-renamed`. */
+const renamed = defineModule({
+  slug: "x-renamed-elsewhere",
+  version: "1.0.0",
+  platform: PLATFORM,
+  plugins: [],
+});
+
 /** What each remote's `./module` answers. */
 const exposed: Readonly<Record<string, () => Promise<unknown>>> = {
   "fundus_notes/module": async () => ({ default: notes }),
@@ -203,7 +214,15 @@ const exposed: Readonly<Record<string, () => Promise<unknown>>> = {
   "fundus_x_duplicate/module": async () => ({ default: duplicate }),
   // A local module with a new slug, from the developer's machine.
   "fundus_x_draft/module": async () => ({ default: bannerModule("x-draft", "Banner of the local draft") }),
+  "fundus_x_invoices/module": async () => ({ default: invoices }),
+  "fundus_x_renamed/module": async () => ({ default: renamed }),
+  // Not a module configuration of the module SDK either: defective at its checks.
+  "fundus_x_faulty/module": async () => ({ default: { slug: "x-faulty", version: "1.0.0" } }),
+  "fundus_x_banner_c/module": async () => ({ default: bannerModule("x-banner-c", "Banner of Banner C") }),
 };
+
+/** A remote the administration registers for the checks of a module: `<remote of the module>__check_<id>`. */
+const CHECK_REMOTE = /__check_[0-9a-f]+\//u;
 
 /**
  * A Module Federation runtime that serves the sample modules from memory:
@@ -213,8 +232,12 @@ const exposed: Readonly<Record<string, () => Promise<unknown>>> = {
  * `x-silent` (never answers), `x-broken` (defective), `x-banner-a` and
  * `x-banner-b` (both want the one banner), `x-outdated` (a plugin for a
  * version of the banner that is not offered), `x-stale` (a file of its old
- * version is gone), `x-duplicate` (two pages at one address) and
- * `x-draft` (a local module with a new slug, a banner of `notes`). The remotes
+ * version is gone), `x-duplicate` (two pages at one address),
+ * `x-draft` (a local module with a new slug, a banner of `notes`), and for
+ * the checks of the administration `x-invoices` (passes), `x-renamed` (its
+ * configuration names another slug), `x-faulty` (defective) and
+ * `x-banner-c` (a third banner). A
+ * remote of a check (`…__check_<id>`) serves the module it checks. The remotes
  * the host registers are kept on the page (`storyRemotes`). Any other remote fails to load, as an unreachable one
  * would; a story lists the modules it loads (`platformHandlers`).
  */
@@ -223,7 +246,8 @@ export const sampleFederation: IFederationRuntime = {
     Reflect.set(window, "storyRemotes", [...(Reflect.get(window, "storyRemotes") ?? []), ...remotes]);
   },
   loadRemote: async <T,>(id: string) => {
-    const load = exposed[id];
+    // The checks of the administration load the same module under a remote of their own.
+    const load = exposed[id.replace(CHECK_REMOTE, "/")];
     if (load === undefined) throw new Error(`${id} cannot be loaded`);
     return (await load()) as T;
   },

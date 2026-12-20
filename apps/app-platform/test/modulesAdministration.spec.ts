@@ -29,12 +29,43 @@ const warnings = (page: Page) => page.getByRole("region", { name: "Warnings" });
 const risk = (page: Page) =>
   page.getByRole("alertdialog", { name: "Run this module for everyone in your organization?" });
 
-test("an admin registers a customer module after confirming its risk", async ({ page }) => {
+/** The section with the checks of a module on its page. */
+const checks = (page: Page) =>
+  page.locator("section", { has: page.getByRole("heading", { name: "Checks", exact: true }) });
+
+/** The steps of the checks, as the page lists them. */
+const steps = (page: Page) => checks(page).getByRole("list", { name: "Steps of the checks" });
+
+/** Registers a customer module through the dialog of the story `RegisterModule`, confirming its risk. */
+async function register(page: Page, values: { slug: string; name: string; url: string }): Promise<void> {
+  await openStory(page, "routes-modules--register-module");
+  const dialog = page.getByRole("dialog", { name: "Register a customer module" });
+  await fill(dialog, values);
+  await dialog.getByRole("button", { name: "Register" }).click();
+  await risk(page).getByRole("button", { name: "I understand, continue" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: values.name })).toBeVisible();
+}
+
+/** The method, path and attributes of every change among `requests`. */
+const sentChangesOf = (requests: readonly Request[]) =>
+  changesOf(requests).map((request) => [
+    request.method(),
+    new URL(request.url()).pathname,
+    (request.postDataJSON() as { data?: { attributes?: unknown } } | null)?.data?.attributes,
+  ]);
+
+test("an admin registers a customer module after confirming its risk, and it is switched on once its checks passed", async ({
+  page,
+}) => {
   const requests = recordRequests(page);
   await openStory(page, "routes-modules--register-module");
   const dialog = page.getByRole("dialog", { name: "Register a customer module" });
-  await fill(dialog, { slug: "x-orders", name: "Orders", url: "https://orders.kestrel.example/module" });
-  await dialog.getByRole("textbox", { name: "Description" }).fill("Orders of the shop");
+  await fill(dialog, {
+    slug: "x-invoices",
+    name: "Invoices",
+    url: "https://invoices.kestrel.example/module",
+  });
+  await dialog.getByRole("textbox", { name: "Description" }).fill("Invoices of the shop");
   await dialog.getByRole("button", { name: "Register" }).click();
 
   const confirmation = risk(page);
@@ -46,25 +77,108 @@ test("an admin registers a customer module after confirming its risk", async ({ 
   await expectSettledAccessible(page);
 
   await confirmation.getByRole("button", { name: "I understand, continue" }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "Orders" })).toBeVisible();
-  const posts = changesOf(requests);
-  expect(posts.map((request) => [request.method(), new URL(request.url()).pathname])).toEqual([
-    ["POST", CUSTOMER_MODULES],
+  await expect(page.getByRole("heading", { level: 1, name: "Invoices" })).toBeVisible();
+  await expect(
+    checks(page).getByText("The checks passed: Invoices is on from the next page load."),
+  ).toBeVisible();
+  await expect(steps(page).getByRole("listitem")).toHaveText([
+    "Loaded through the module proxy: passed",
+    "Configuration, slug, platform version, extension points, plugins and isEnabled: passed",
+    "Plugins for the extension points of the console and its modules: passed",
   ]);
-  expect(posts[0]?.postDataJSON()).toEqual({
-    data: {
-      type: "customer-modules",
-      attributes: {
-        slug: "x-orders",
-        name: "Orders",
-        description: "Orders of the shop",
-        url: "https://orders.kestrel.example/module",
+  await expect(page.getByRole("button", { name: "Switch off" })).toBeVisible();
+
+  // Registered switched off, then switched on with the version it was saved with; nothing else is sent.
+  const sent = changesOf(requests);
+  expect(sentChangesOf(requests)).toEqual([
+    [
+      "POST",
+      CUSTOMER_MODULES,
+      {
+        slug: "x-invoices",
+        name: "Invoices",
+        description: "Invoices of the shop",
+        url: "https://invoices.kestrel.example/module",
+        status: "disabled",
       },
-    },
-  });
+    ],
+    [
+      "PATCH",
+      expect.stringMatching(/^\/api\/platform\/v1\/organization\/customer-modules\/[^/]+$/u),
+      { status: "active" },
+    ],
+  ]);
+  expect(sent[1]?.headers()["if-match"]).toMatch(/^"/u);
+  await expectAccessible(page);
 
   await page.getByRole("link", { name: "Modules" }).first().click();
-  await expect(page.getByRole("row", { name: /Orders/u }).getByText("On the next page load")).toBeVisible();
+  await expect(page.getByRole("row", { name: /Invoices/u }).getByText("On the next page load")).toBeVisible();
+});
+
+test("a module whose configuration names another slug than its registration is saved and stays off", async ({
+  page,
+}) => {
+  const requests = recordRequests(page);
+  await register(page, { slug: "x-renamed", name: "Renamed", url: "https://renamed.kestrel.example" });
+
+  await expect(checks(page).getByText("The checks failed: Renamed stays off.")).toBeVisible();
+  await expect(checks(page).getByText(/x-renamed-elsewhere/u)).toBeVisible();
+  await expect(steps(page).getByRole("listitem")).toHaveText([
+    "Loaded through the module proxy: passed",
+    "Configuration, slug, platform version, extension points, plugins and isEnabled: failed",
+    "Plugins for the extension points of the console and its modules: not run",
+  ]);
+  await expect(page.getByText("Off", { exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Switch on" })).toBeVisible();
+  // Saved switched off, and never switched on.
+  expect(sentChangesOf(requests).map(([method]) => method)).toEqual(["POST"]);
+  expect(changesOf(requests)[0]?.postDataJSON()).toMatchObject({
+    data: { attributes: { status: "disabled" } },
+  });
+});
+
+test("a defective module is saved and stays off, with the reason, and nothing about it is sent", async ({
+  page,
+}) => {
+  const requests = recordRequests(page);
+  await register(page, { slug: "x-faulty", name: "Faulty", url: "https://faulty.kestrel.example" });
+
+  await expect(checks(page).getByText("The checks failed: Faulty stays off.")).toBeVisible();
+  await expect(checks(page).getByText(/x-faulty is defective/u)).toBeVisible();
+  await expect(page.getByText("Off", { exact: true })).toBeVisible();
+  expect(sentChangesOf(requests).map(([method]) => method)).toEqual(["POST"]);
+  for (const request of requests) {
+    expect(request.url()).not.toMatch(/defective|stays off|checks failed/u);
+    expect(request.postData() ?? "").not.toMatch(/defective|reason|problems/u);
+  }
+});
+
+test("a module that cannot be loaded for its checks stays off", async ({ page }) => {
+  const requests = recordRequests(page);
+  await register(page, { slug: "x-orders", name: "Orders", url: "https://orders.kestrel.example" });
+
+  await expect(checks(page).getByText("The checks failed: Orders stays off.")).toBeVisible();
+  await expect(checks(page).getByText(/x-orders could not be loaded/u)).toBeVisible();
+  await expect(steps(page).getByRole("listitem").first()).toHaveText(
+    "Loaded through the module proxy: failed",
+  );
+  expect(sentChangesOf(requests).map(([method]) => method)).toEqual(["POST"]);
+});
+
+test("a module that wants a place another module has passes, is switched on and names the conflict", async ({
+  page,
+}) => {
+  await register(page, { slug: "x-banner-c", name: "Banner C", url: "https://banner-c.kestrel.example" });
+
+  await expect(
+    checks(page).getByText("The checks passed: Banner C is on from the next page load."),
+  ).toBeVisible();
+  const conflict = checks(page)
+    .getByRole("listitem")
+    .filter({ hasText: /Several modules want one place: Banner A, Banner B, x-banner-c/u });
+  await expect(conflict).toBeVisible();
+  await expect(conflict.getByRole("code")).toHaveText("notes.notebooks.banner");
+  await expect(conflict.getByText(/plugin \S+ of x-banner-a is used/u)).toBeVisible();
 });
 
 test("a slug without x- is refused at the slug, and nothing is sent", async ({ page }) => {
@@ -179,7 +293,9 @@ test("a defective module's page says why", async ({ page }) => {
   await expect(page.getByText(/x-broken is defective/u)).toBeVisible();
 });
 
-test("a new URL asks to confirm the risk, a new name does not", async ({ page }) => {
+test("a new URL asks to confirm the risk and runs the checks again, a new name does neither", async ({
+  page,
+}) => {
   const requests = recordRequests(page);
   await openStory(page, "routes-customer-module--customer-module");
   await expect(page.getByRole("link", { name: "Modules" }).first()).toHaveAttribute(
@@ -191,6 +307,7 @@ test("a new URL asks to confirm the risk, a new name does not", async ({ page })
   await page.getByRole("button", { name: "Save" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Banner Alpha" })).toBeVisible();
   await expect(risk(page)).toHaveCount(0);
+  await expect(checks(page)).toHaveCount(0);
 
   await page.getByRole("textbox", { name: "URL" }).fill("https://alpha.kestrel.example/module");
   await page.getByRole("button", { name: "Save" }).click();
@@ -200,14 +317,19 @@ test("a new URL asks to confirm the risk, a new name does not", async ({ page })
   await page.getByRole("button", { name: "Save" }).click();
   await risk(page).getByRole("button", { name: "I understand, continue" }).click();
   await expect(risk(page)).toHaveCount(0);
-  const patches = changesOf(requests);
-  expect(patches).toHaveLength(2);
-  expect(patches[1]?.postDataJSON()).toMatchObject({
-    data: { attributes: { url: "https://alpha.kestrel.example/module" } },
-  });
+  // The new URL is saved switched off, checked in this browser, then switched on again.
+  await expect(
+    checks(page).getByText("The checks passed: Banner Alpha is on from the next page load."),
+  ).toBeVisible();
+  await expect(page.getByRole("button", { name: "Switch off" })).toBeVisible();
+  expect(sentChangesOf(requests).map(([, , attributes]) => attributes)).toEqual([
+    { name: "Banner Alpha" },
+    { url: "https://alpha.kestrel.example/module", status: "disabled" },
+    { status: "active" },
+  ]);
 });
 
-test("an admin switches a customer module off and on and removes it", async ({ page }) => {
+test("an admin switches a customer module off, on after its checks, and removes it", async ({ page }) => {
   await openStory(page, "routes-customer-module--customer-module");
   await expect(page.getByRole("heading", { level: 1, name: "Banner A" })).toBeVisible();
 
@@ -215,6 +337,9 @@ test("an admin switches a customer module off and on and removes it", async ({ p
   await expect(page.getByRole("button", { name: "Switch on" })).toBeVisible();
   await expect(page.getByText("Off", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Switch on" }).click();
+  await expect(
+    checks(page).getByText("The checks passed: Banner A is on from the next page load."),
+  ).toBeVisible();
   await expect(page.getByRole("button", { name: "Switch off" })).toBeVisible();
 
   await page.getByRole("button", { name: "Remove" }).click();

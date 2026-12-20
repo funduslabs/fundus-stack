@@ -2,6 +2,7 @@ import { err, ok } from "@fundusstack/core";
 import { createPluginRegistry, SDK_VERSION } from "@fundusstack/module-sdk/host";
 import type { ICreateModuleHostArgs } from "../interfaces/ICreateModuleHostArgs.ts";
 import type { IModuleHost } from "../interfaces/IModuleHost.ts";
+import { checkCustomerModule } from "./checkCustomerModule.ts";
 import { createModuleStates } from "./createModuleStates.ts";
 import { moduleEntryOf } from "./moduleEntryOf.ts";
 import { remoteNameOf } from "./remoteNameOf.ts";
@@ -53,5 +54,6 @@ export function createModuleHost(input: ICreateModuleHostArgs): IModuleHost {
     subscribe: store.subscribe,
     settled,
     refuse: (slug, reason) => store.update(slug, { status: "defective", reason }),
+    check: (module) => checkCustomerModule(input, store.states(), module),
   };
 }
