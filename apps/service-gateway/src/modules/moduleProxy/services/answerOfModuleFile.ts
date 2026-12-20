@@ -1,7 +1,6 @@
 import { err, type IResult, ok } from "@fundusstack/core";
 import { limitIdleTime, type IRequestError } from "@fundusstack/server";
 import type { IAnswerOfModuleFileArgs } from "../interfaces/IAnswerOfModuleFileArgs.ts";
-import { CACHE_CONTROL } from "../constants/CACHE_CONTROL.ts";
 import { MODULE_FILE_CACHE } from "../constants/MODULE_FILE_CACHE.ts";
 import { MODULE_FILE_HEADERS } from "../constants/MODULE_FILE_HEADERS.ts";
 import { keepWhileStreaming } from "./keepWhileStreaming.ts";
@@ -45,7 +44,7 @@ function headersOf(args: IAnswerOfModuleFileArgs): Headers {
   const headers = new Headers({
     ...MODULE_FILE_HEADERS,
     "content-type": args.contentType,
-    "cache-control": args.cache === undefined ? CACHE_CONTROL.revalidated : CACHE_CONTROL.hashed,
+    "cache-control": args.cacheControl,
   });
   for (const name of PASSED_HEADERS) {
     const value = args.upstream.headers[name];

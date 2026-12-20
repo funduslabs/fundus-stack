@@ -40,3 +40,40 @@ Feature: The module proxy reaches the customer modules of a tenant over mutual T
     Then the response status is 502
     And the response is the error "bad_gateway"
     And the customer's server received no request
+
+  Scenario: The administration loads a switched-off customer module for its checks, which the module list does not serve
+    Given the request body is:
+      """
+      { "data": { "type": "customer-modules", "attributes": { "slug": "x-draft", "name": "Draft", "url": "{target}", "status": "disabled" } } }
+      """
+    And "alice" sends POST "/api/platform/v1/organization/customer-modules" to tenant "acme"
+    And the response status is 201
+    When "alice" sends GET "/_modules/_check/x-draft/module.js" to tenant "acme"
+    Then the response status is 200
+    And the response content type is "text/javascript"
+    And the response header "cache-control" is "no-store"
+    And the response header "x-content-type-options" is "nosniff"
+    And the customer's server received the client certificate of "acme"
+    And the customer's server received no header "cookie"
+    When "alice" sends GET "/_modules/x-draft/module.js" to tenant "acme"
+    Then the response status is 404
+    And the customer's server received 1 request
+
+  Scenario: A user without platform.manage_modules gets no customer module for checks
+    Given the organization "acme" has the member "bob"
+    When "bob" sends GET "/_modules/_check/x-orders/module.js" to tenant "acme"
+    Then the response status is 403
+    And the response is the error "forbidden"
+    And the customer's server received no request
+
+  Scenario: A file for the checks is fetched every time and kept nowhere, and a module the tenant has not registered is 404
+    When "alice" sends GET "/_modules/_check/x-orders/static/app.0123abcd.js" to tenant "acme"
+    Then the response status is 200
+    And the response header "cache-control" is "no-store"
+    When "alice" sends GET "/_modules/_check/x-orders/static/app.0123abcd.js" to tenant "acme"
+    Then the response status is 200
+    And the response header "cache-control" is "no-store"
+    And the customer's server received 2 requests
+    When "alice" sends GET "/_modules/_check/x-unknown/module.js" to tenant "acme"
+    Then the response status is 404
+    And the response is the error "not_found"
