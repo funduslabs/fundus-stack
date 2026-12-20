@@ -1,5 +1,12 @@
 import { attempt, err, type IResult } from "@fundusstack/core";
 import { deleteRelationships } from "./deleteRelationships.ts";
+import { deleteServiceAccount } from "./deleteServiceAccount.ts";
+import { deleteServiceAccountCredential } from "./deleteServiceAccountCredential.ts";
+import { getCertificateAuthority } from "./getCertificateAuthority.ts";
+import { getServiceAccount } from "./getServiceAccount.ts";
+import { postServiceAccount } from "./postServiceAccount.ts";
+import { postServiceAccountCredential } from "./postServiceAccountCredential.ts";
+import { postServiceAccountPermissions } from "./postServiceAccountPermissions.ts";
 import { getDeletionConfirmation } from "./getDeletionConfirmation.ts";
 import { getAuthorizedResources } from "./getAuthorizedResources.ts";
 import { getJwks } from "./getJwks.ts";
@@ -40,7 +47,46 @@ function operations(): Readonly<Record<string, (input: IFakeRequest) => Promise<
       getDeletionConfirmation(input, "platform.tenant.purge_due"),
     [`GET ${PLATFORM_API}/deletion-confirmations/platform.product.purge_due`]: (input) =>
       getDeletionConfirmation(input, "platform.product.purge_due"),
+    [`POST ${PLATFORM_API}/organization/service-accounts`]: postServiceAccount,
+    [`GET ${PLATFORM_API}/organization/certificate-authority`]: getCertificateAuthority,
   };
+}
+
+/** The operations of the platform API with ids in their path, by method and path pattern. */
+function operationsWithIds(): readonly {
+  readonly method: string;
+  readonly path: RegExp;
+  readonly operation: (input: IFakeRequest, ids: readonly string[]) => Promise<IResult<void, IFakeError>>;
+}[] {
+  const serviceAccount = `^${PLATFORM_API}/organization/service-accounts/([^/]+)`;
+  return [
+    {
+      method: "GET",
+      path: new RegExp(`${serviceAccount}$`, "u"),
+      operation: (input, [id = ""]) => getServiceAccount(input, id),
+    },
+    {
+      method: "DELETE",
+      path: new RegExp(`${serviceAccount}$`, "u"),
+      operation: (input, [id = ""]) => deleteServiceAccount(input, id),
+    },
+    {
+      method: "POST",
+      path: new RegExp(`${serviceAccount}/relationships/permissions$`, "u"),
+      operation: (input, [id = ""]) => postServiceAccountPermissions(input, id),
+    },
+    {
+      method: "POST",
+      path: new RegExp(`${serviceAccount}/service-account-credentials$`, "u"),
+      operation: (input, [id = ""]) => postServiceAccountCredential(input, id),
+    },
+    {
+      method: "DELETE",
+      path: new RegExp(`${serviceAccount}/service-account-credentials/([^/]+)$`, "u"),
+      operation: (input, [serviceAccountId = "", id = ""]) =>
+        deleteServiceAccountCredential(input, { serviceAccountId, id }),
+    },
+  ];
 }
 
 /**
@@ -70,6 +116,10 @@ export async function routeFakeRequest(input: IFakeRequest): Promise<void> {
 function answer(input: IFakeRequest): Promise<IResult<void, IFakeError>> {
   const operation = operations()[`${input.request.method ?? "GET"} ${input.url.pathname}`];
   if (operation !== undefined) return operation(input);
+  for (const { method, path, operation: withIds } of operationsWithIds()) {
+    const ids = method === (input.request.method ?? "GET") ? path.exec(input.url.pathname) : null;
+    if (ids !== null) return withIds(input, ids.slice(1).map(decodeURIComponent));
+  }
   const match = PROXY_PATH.exec(input.url.pathname);
   if (match?.[1] === input.state.manifest.slug) return proxyToProduct({ ...input, path: match[2] ?? "/" });
   return Promise.resolve(

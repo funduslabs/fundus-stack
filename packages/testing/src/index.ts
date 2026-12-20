@@ -75,6 +75,8 @@ export type { IFakePermissionGrant } from "./interfaces/IFakePermissionGrant.ts"
 export type { IFakePlatform } from "./interfaces/IFakePlatform.ts";
 export type { IStartFakePlatformArgs } from "./interfaces/IStartFakePlatformArgs.ts";
 export type { IFakePrincipal } from "./interfaces/IFakePrincipal.ts";
+export type { IFakeServiceAccount } from "./interfaces/IFakeServiceAccount.ts";
+export type { IFakeCredential } from "./interfaces/IFakeCredential.ts";
 export type { IAddPrincipalArgs } from "./interfaces/IAddPrincipalArgs.ts";
 export type { IFakePrincipalType } from "./interfaces/IFakePrincipalType.ts";
 export type { IMintProductJwtArgs } from "./interfaces/IMintProductJwtArgs.ts";

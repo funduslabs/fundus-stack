@@ -9,6 +9,8 @@ import type { IAddPrincipalArgs } from "./IAddPrincipalArgs.ts";
 import type { IMintProductJwtArgs } from "./IMintProductJwtArgs.ts";
 import type { IReceivedPlatformEvent } from "./IReceivedPlatformEvent.ts";
 import type { IIssueAccessTokenArgs } from "./IIssueAccessTokenArgs.ts";
+import type { IFakeServiceAccount } from "./IFakeServiceAccount.ts";
+import type { ICertificateAuthority } from "@fundusstack/mtls";
 
 /**
  * A running fake platform: the platform as a product sees it, on 127.0.0.1, with one
@@ -59,6 +61,10 @@ export interface IFakePlatform {
   readonly mintProductJwt: (input: IMintProductJwtArgs) => Promise<string>;
   /** The events the product delivered with `POST /events`, oldest first. */
   readonly receivedEvents: () => readonly IReceivedPlatformEvent[];
+  /** The service accounts the product created through the API in an organisation, oldest first. */
+  readonly serviceAccountsOf: (tenantId: string) => readonly IFakeServiceAccount[];
+  /** The certificate authority of an organisation, with its key, e.g. to issue the gateway's client certificate. */
+  readonly certificateAuthorityOf: (tenantId: string) => Promise<ICertificateAuthority>;
   /** Forgets organisations, principals, tokens and events and deletes every relationship. */
   readonly reset: () => Promise<void>;
   /** Stops the server and, if it started it, the SpiceDB container. */

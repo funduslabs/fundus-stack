@@ -7,6 +7,8 @@ import type { IIdempotentWrite } from "./IIdempotentWrite.ts";
 import type { IFakeTenant } from "./IFakeTenant.ts";
 import type { IIssuedToken } from "./IIssuedToken.ts";
 import type { IReceivedPlatformEvent } from "./IReceivedPlatformEvent.ts";
+import type { IFakeServiceAccount } from "./IFakeServiceAccount.ts";
+import type { ICertificateAuthority } from "@fundusstack/mtls";
 
 /**
  * Everything the fake platform's handlers share.
@@ -36,4 +38,8 @@ export interface IFakePlatformState extends ISpiceDbContext {
   readonly writeQueue: IWriteQueue;
   /** Delivered events by tenant and `Idempotency-Key` (`receivedEventKeyOf`), oldest first. */
   readonly events: Map<string, IReceivedPlatformEvent>;
+  /** Service accounts created through the API, by id. */
+  readonly serviceAccounts: Map<string, IFakeServiceAccount>;
+  /** The certificate authority of each organisation, created at its first read. */
+  readonly certificateAuthorities: Map<string, Promise<ICertificateAuthority>>;
 }
