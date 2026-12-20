@@ -1,5 +1,15 @@
 # @fundusstack/service-platform
 
+## 0.66.0
+
+### Minor Changes
+
+- 7c20a0e: The data of `platform.tenant.created` and `platform.tenant.updated` now also carries the tenant's current `name` and `host`, so an internal subscriber knows the tenant without asking the platform.
+
+### Patch Changes
+
+- @fundusstack/events-server@0.10.25
+
 ## 0.65.0
 
 ### Minor Changes

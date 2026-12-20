@@ -1,5 +1,11 @@
 # @fundusstack/platform-sdk
 
+## 0.35.0
+
+### Minor Changes
+
+- c8368dc: `operatorIdOf(email)` is exported: the id the platform gives an operator, which is the `actor.id` of the events an operator causes, so a service that knows the operators' addresses can tell who acted.
+
 ## 0.34.1
 
 ### Patch Changes
