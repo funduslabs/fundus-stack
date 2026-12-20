@@ -14,6 +14,7 @@ import { insertTenantWithOwner } from "./insertTenantWithOwner.ts";
 import { mailOwnerInvitation } from "./mailOwnerInvitation.ts";
 import { settingsWithDefaults } from "./settingsWithDefaults.ts";
 import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
+import { isReservedHost } from "../../../services/isReservedHost.ts";
 
 /**
  * Creates a tenant with its built-in roles and an owner invitation, emits
@@ -22,7 +23,8 @@ import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
  * `active`) and mails the invitation. The tenant is reached at
  * its stored address: the `host` of the input, or `<slug>.<baseDomain>`. A
  * taken slug is `409` `slug_taken`, a taken address, the operator address
- * included, `409` `host_taken`; an address that neither the input nor
+ * included, `409` `host_taken`, an address the installation reserves for its
+ * own hosts (`platform.reservedHosts`) `409` `host_reserved`; an address that neither the input nor
  * `baseDomain` gives is `422`. A new tenant has no identity provider, so
  * enforcing single sign-on is `409` `identity_provider_required`.
  *
@@ -67,10 +69,10 @@ export async function createTenant(
 
 /**
  * The address of the new tenant: the `host` the operator entered, or the
- * slug completed with `baseDomain`. The operator address belongs to no tenant.
+ * slug completed with `baseDomain`. The operator address and the reserved hosts belong to no tenant.
  */
 function hostOf(input: ICreateTenantArgs): IResult<string, IRequestError> {
-  const { baseDomain, operatorAddress } = usePlatformConfig();
+  const { baseDomain, operatorAddress, reservedHosts } = usePlatformConfig();
   const host = input.host ?? (baseDomain === undefined ? undefined : `${input.slug}.${baseDomain}`);
   if (host === undefined) {
     return err({
@@ -84,6 +86,7 @@ function hostOf(input: ICreateTenantArgs): IResult<string, IRequestError> {
   if (operatorAddress !== undefined && hostnameOf(host) === hostnameOf(operatorAddress)) {
     return err(hostTaken(host));
   }
+  if (isReservedHost({ reservedHosts, baseDomain, address: host })) return err(hostReserved(host));
   return ok(host);
 }
 
@@ -131,6 +134,15 @@ function hostTaken(host: string): IRequestError {
   return {
     code: "host_taken",
     detail: `The address ${host} is taken.`,
+    source: { pointer: "/data/attributes/host" },
+  };
+}
+
+/** The `409` for an address the installation reserves for its own hosts. */
+function hostReserved(host: string): IRequestError {
+  return {
+    code: "host_reserved",
+    detail: `The address ${host} is reserved for the installation's own hosts (platform.reservedHosts).`,
     source: { pointer: "/data/attributes/host" },
   };
 }

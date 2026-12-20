@@ -25,7 +25,7 @@ defineRouteMeta({
     tags: ["operator"],
     summary: "Create a tenant and invite its owner",
     description:
-      "The tenant is reached at its `host`, or at `<slug>.<baseDomain>` when `host` is left out. A slug or an address that is taken is 409. A new tenant has no identity provider, so `settings.security.isSsoEnforced: true` is 409 `identity_provider_required`. The tenant is `setting_up` until its roles and relationships exist, and `active` when the answer comes in the normal case; a step that fails is repeated and `platform.tenant.ready` tells when the tenant is `active`.",
+      "The tenant is reached at its `host`, or at `<slug>.<baseDomain>` when `host` is left out. A slug or an address that is taken is 409 (`slug_taken`, `host_taken`; the host name of the operator address is always taken). An address the installation reserves for its own hosts (`platform.reservedHosts`, by default `www`, `mail`, `smtp`, `api`, `admin`, `operator`, `mailpit` and `smoke` under `baseDomain`) is 409 `host_reserved`, and no tenant is created. A new tenant has no identity provider, so `settings.security.isSsoEnforced: true` is 409 `identity_provider_required`. The tenant is `setting_up` until its roles and relationships exist, and `active` when the answer comes in the normal case; a step that fails is repeated and `platform.tenant.ready` tells when the tenant is `active`.",
     servers: [
       {
         url: "https://{operatorHost}",
