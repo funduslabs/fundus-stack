@@ -15,6 +15,7 @@ is [`@fundusstack/api-client`](../api-client/README.md); the types and
 | `createPlatformClient`                  | `createPlatformClient({ platformUrl, transport, fetch?, traceparent? })` → `{ authz, … }` |
 | `createServiceCredentials`              | The JWTs of a service: `.forTenant` for itself, `.exchange` for its caller, `.forUser`    |
 | `moduleFetch`                           | Transport of a product module in the browser: `moduleFetch(usePlatform().fetch)`          |
+| `operatorIdOf`                          | `await operatorIdOf(email)`: the id of an operator, its `actor.id` in events              |
 | `IClientTransport`                      | What `transport` takes: a `IPlatformTransport` (server) or a `IModuleFetchTransport`      |
 | `paths`, `components`, `operations`     | The generated OpenAPI types                                                               |
 | `IUser`, `ITeam`, `IRole`, ...          | Domain types of the resources: the `id` and the attributes, flat                          |
@@ -400,6 +401,23 @@ platform says that the deletion still runs: a delivery that arrives late or a
 second time, when the product may be enabled again, deletes nothing
 (`notPending`, `alreadyDone`). A `404` or `invalid_target` afterwards means that
 the platform waits for nothing any more.
+
+## Operators
+
+Operators are configuration of the platform (`platform.operators`), not rows,
+so the platform derives each operator's id from its address. That id is the
+`actor.id` of the events an operator causes (`actor.type` `operator`). A
+service that reads the same addresses, such as the history of the operator
+console, maps an id back to an address with `operatorIdOf`:
+
+```ts
+import { operatorIdOf } from "@fundusstack/platform-sdk";
+
+const byId = new Map(
+  await Promise.all(operators.map(async (email) => [await operatorIdOf(email), email] as const)),
+);
+const operator = event.actor.type === "operator" ? byId.get(event.actor.id) : undefined;
+```
 
 ## Errors
 
