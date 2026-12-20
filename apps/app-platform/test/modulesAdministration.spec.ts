@@ -1,5 +1,6 @@
 import { expect, expectAccessible, openStory, test } from "@fundusstack/module-sdk/playwright";
 import type { Locator, Page, Request } from "playwright/test";
+import { expectSettledAccessible } from "./support/expectSettledAccessible.ts";
 
 const CUSTOMER_MODULES = "/api/platform/v1/organization/customer-modules";
 
@@ -42,7 +43,7 @@ test("an admin registers a customer module after confirming its risk", async ({ 
   await expect(confirmation.getByText("can change the module's code at any time")).toBeVisible();
   // Nothing is sent before the risk is confirmed.
   expect(changesOf(requests)).toEqual([]);
-  await expectAccessible(page);
+  await expectSettledAccessible(page);
 
   await confirmation.getByRole("button", { name: "I understand, continue" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Orders" })).toBeVisible();
@@ -102,7 +103,10 @@ test("lists every module in registration order with its source, version and stat
   await openStory(page, "routes-modules--modules");
   const rows = page.getByRole("row");
   await expect(rows.filter({ hasText: "Banner A" }).getByText("Active", { exact: true })).toBeVisible();
-  const names = await page.locator("tbody tr td:first-child").allInnerTexts();
+  const names = await page
+    .getByRole("table", { name: "Modules" })
+    .locator("tbody tr td:first-child")
+    .allInnerTexts();
   expect(names).toEqual([
     "Notes",
     "MCP Gateway",
@@ -139,7 +143,7 @@ test("shows the host's warnings live, and sends none of them anywhere", async ({
     .getByRole("listitem")
     .filter({ hasText: "Several modules want one place: Banner A, Banner B" });
   await expect(conflict).toBeVisible();
-  await expect(conflict.getByText("notes.notebooks.banner")).toBeVisible();
+  await expect(conflict.getByRole("code")).toHaveText("notes.notebooks.banner");
 
   const defective = shown.getByRole("listitem").filter({ hasText: "Defective and off: Broken" });
   await expect(defective.getByText(/x-broken is defective/u)).toBeVisible();
