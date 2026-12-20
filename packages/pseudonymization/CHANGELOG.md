@@ -1,5 +1,12 @@
 # @fundusstack/pseudonymization
 
+## 0.6.6
+
+### Patch Changes
+
+- Updated dependencies [04700ed]
+  - @fundusstack/approvals@0.6.0
+
 ## 0.6.5
 
 ### Patch Changes
