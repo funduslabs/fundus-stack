@@ -1,4 +1,13 @@
-import { boolean, index, integer, primaryKey, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
+import {
+  boolean,
+  index,
+  integer,
+  jsonb,
+  primaryKey,
+  text,
+  timestamp,
+  uniqueIndex,
+} from "drizzle-orm/pg-core";
 import { platformSchema } from "../../../tables/platformSchema.ts";
 import { sessionPurgePolicies } from "../../../repositories/sessionPurgePolicies.ts";
 import { tenantIsolationPolicy } from "../../../repositories/tenantIsolationPolicy.ts";
@@ -29,6 +38,8 @@ export const identitySession = platformSchema
       method: text("method", { enum: ["email_code", "sso"] }).notNull(),
       /** The identity provider of a session from a single sign-on. */
       identityProviderId: uuidColumn("identity_provider_id"),
+      /** The authentication methods (`amr`) the identity provider reported for a single sign-on; null otherwise. */
+      amr: jsonb("amr").$type<readonly string[]>(),
       /** An authenticator or recovery code was verified. */
       hasMfa: boolean("mfa").notNull(),
       /** Signed in as a break-glass account. */

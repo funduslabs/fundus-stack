@@ -13,4 +13,6 @@ export interface ISessionCredential {
   readonly hasMfa: boolean;
   /** How the session was signed in: `email_code`, or `sso` with an identity provider. */
   readonly method: "email_code" | "sso";
+  /** The authentication methods the identity provider reported for a single sign-on; null otherwise. */
+  readonly amr: readonly string[] | null;
 }

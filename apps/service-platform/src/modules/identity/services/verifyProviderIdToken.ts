@@ -4,6 +4,7 @@ import { ID_TOKEN_ALGORITHMS } from "../constants/ID_TOKEN_ALGORITHMS.ts";
 import type { IProviderIdentity } from "../interfaces/IProviderIdentity.ts";
 import type { IVerifyProviderIdTokenArgs } from "../interfaces/IVerifyProviderIdTokenArgs.ts";
 import { atHashOf } from "./atHashOf.ts";
+import { providerAmrOf } from "./providerAmrOf.ts";
 import { secretMatches } from "./secretMatches.ts";
 
 /** Seconds the clocks of the platform and the provider may differ. */
@@ -80,7 +81,7 @@ function accessTokenProblemOf(
   return undefined;
 }
 
-/** The subject, address and name the token vouches for. */
+/** The subject, address, name and authentication methods the token vouches for. */
 function identityOf(payload: JWTPayload): IProviderIdentity {
   const { email, name } = payload;
   return {
@@ -88,5 +89,6 @@ function identityOf(payload: JWTPayload): IProviderIdentity {
     ...(typeof email === "string" ? { email: email.toLowerCase() } : {}),
     isEmailVerified: payload["email_verified"] === true,
     ...(typeof name === "string" ? { name } : {}),
+    amr: providerAmrOf(payload["amr"]),
   };
 }

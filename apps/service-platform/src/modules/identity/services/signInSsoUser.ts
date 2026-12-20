@@ -9,8 +9,8 @@ import { ssoUserOf } from "./ssoUserOf.ts";
 
 /**
  * Completes a single sign-on in the tenant's transaction: finds, links or
- * creates its user (`ssoUserOf`), creates a session with the method `sso`
- * and the provider (`platform.session.created`), and marks the sign-in
+ * creates its user (`ssoUserOf`), creates a session with the method `sso`,
+ * the provider and the `amr` it reported (`platform.session.created`), and marks the sign-in
  * `completed` with its user, address and session. MFA is left to the
  * identity provider, so no authenticator code follows.
  *
@@ -33,6 +33,7 @@ export async function signInSsoUser(
     hasMfa: false,
     method: "sso",
     identityProviderId: providerSignIn.provider.id,
+    amr: providerSignIn.identity.amr,
   });
   if (!issued.isOk) return issued;
   const completed = await updateSignIn(transaction, {
