@@ -2,7 +2,8 @@ Feature: Delete a user (GDPR erasure)
   Admins with `platform.manage_users` delete a user with the current
   `ETag` in `If-Match`: it is pseudonymised, loses its roles, teams,
   sessions and tokens, is no longer found, and `platform.user.deleted` tells the
-  products. Its address is free again. The organization keeps at least one
+  products. Its address is free again. Service accounts it owns pass to the
+  longest-standing active owner and keep working. The organization keeps at least one
   active owner, and, while it enforces single sign-on, at least one active
   break-glass user.
 
@@ -34,6 +35,29 @@ Feature: Delete a user (GDPR erasure)
       """
     When "alice" sends POST "/api/platform/v1/organization/users" to tenant "acme"
     Then the response status is 201
+
+  @event:platform.service_account.updated
+  Scenario: The service accounts of a deleted user pass to an owner and keep working
+    Given the request body is:
+      """
+      { "data": { "type": "service-accounts", "attributes": { "name": "bob-bot" },
+        "relationships": { "owner": { "data": { "type": "users", "id": "{bob.id}" } } } } }
+      """
+    And "alice" sends POST "/api/platform/v1/organization/service-accounts" to tenant "acme"
+    And I remember the response value "/data/id" as "bobBot.id"
+    And "alice" signed in the service account "bobBot" in "acme" with a new client secret
+    And "alice" subscribed the webhook receiver of tenant "acme" to "platform.service_account.updated,platform.service_account.suspended"
+    And the request header "If-Match" is "*"
+    When "alice" sends DELETE "/api/platform/v1/organization/users/{bob.id}" to tenant "acme"
+    Then the response status is 204
+    And the webhook receiver receives a delivery of "platform.service_account.updated" whose "/data/serviceAccountId" is "{bobBot.id}"
+    And the delivery value "/data/changed/0" is "owner"
+    And the webhook receiver receives no delivery of "platform.service_account.suspended"
+    When "alice" sends GET "/api/platform/v1/organization/service-accounts/{bobBot.id}" to tenant "acme"
+    Then the response value "/data/relationships/owner/data/id" is "{alice.id}"
+    And the response value "/data/attributes/status" is "active"
+    When "bobBot" sends GET "/api/platform/v1/organization/service-accounts/{bobBot.id}" to tenant "acme"
+    Then the response status is 200
 
   @operation:deleteUser:409
   Scenario: The last active owner cannot be deleted

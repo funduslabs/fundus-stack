@@ -42,6 +42,7 @@ import { findNotificationTemplate } from "../modules/registry/services/findNotif
 import { unlinkDeletedServiceAccount } from "../modules/registry/services/unlinkDeletedServiceAccount.ts";
 import { completeSetupOfCreatedTenant } from "../modules/tenancy/services/completeSetupOfCreatedTenant.ts";
 import { suspendServiceAccountsOfDeactivatedOwner } from "../modules/directory/services/suspendServiceAccountsOfDeactivatedOwner.ts";
+import { transferServiceAccountsOfDeletedOwner } from "../modules/directory/services/transferServiceAccountsOfDeletedOwner.ts";
 import { publishRealtimeEvent } from "../modules/events/services/publishRealtimeEvent.ts";
 import { scheduleInternalDeliveries } from "../modules/webhooks/services/scheduleInternalDeliveries.ts";
 import { scheduleWebhookDeliveries } from "../modules/webhooks/services/scheduleWebhookDeliveries.ts";
@@ -90,6 +91,7 @@ const outboxConsumers: IOutboxConsumers = {
     endDelegationsOfDisabledProduct,
     revokeGrantsOfMovedTenant,
     suspendServiceAccountsOfDeactivatedOwner,
+    transferServiceAccountsOfDeletedOwner,
     removeNotificationsOfDeletedUser,
     scheduleWebhookDeliveries,
     scheduleInternalDeliveries,
