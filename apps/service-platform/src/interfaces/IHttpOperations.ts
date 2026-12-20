@@ -6,6 +6,7 @@ import type { IAuthenticateOAuthAccessTokenArgs } from "./IAuthenticateOAuthAcce
 import type { IAuthenticateProductJwtArgs } from "./IAuthenticateProductJwtArgs.ts";
 import type { IAuthenticateServiceAccountTokenArgs } from "./IAuthenticateServiceAccountTokenArgs.ts";
 import type { IAuthenticateSessionArgs } from "./IAuthenticateSessionArgs.ts";
+import type { IModuleCheckLookupAnswer } from "./IModuleCheckLookupAnswer.ts";
 import type { IModuleLookupAnswer } from "./IModuleLookupAnswer.ts";
 import type { IOperatorPrincipal } from "./IOperatorPrincipal.ts";
 import type { IPrincipal } from "./IPrincipal.ts";
@@ -62,6 +63,10 @@ export interface IHttpOperations {
   ) => Promise<{ readonly tenantId: string } | undefined>;
   /** The modules of the request's tenant and user; registry's. */
   readonly lookupModules: (context: IRequestContext) => Promise<IResult<IModuleLookupAnswer, IRequestError>>;
+  /** Every customer module of the request's tenant for its checks, only with `platform.manage_modules`; registry's. */
+  readonly lookupModuleChecks: (
+    context: IRequestContext,
+  ) => Promise<IResult<IModuleCheckLookupAnswer, IRequestError>>;
   /** Signs a client certificate of a tenant; trust's. */
   readonly signTenantClientCertificate: (
     context: IWorkContext,
