@@ -90,10 +90,12 @@ Feature: Deliver platform events to internal subscribers
     And the internal subscriber delivery value "/tenantId" is "{initech.id}"
     And the internal subscriber "wiki" receives a signed delivery of "platform.product.enabled" whose "/data/productId" is "notes"
 
-  @event:platform.tenant.ready
-  Scenario: An internal subscriber learns that a new tenant was created and is ready
+  @event:platform.tenant.created @event:platform.tenant.ready
+  Scenario: An internal subscriber learns that a new tenant was created, with its name and address, and is ready
     Then the internal subscriber "service-operator" receives a signed delivery of "platform.tenant.created" whose "/tenantId" is "{acme.id}"
     And the internal subscriber delivery value "/actor/type" is "operator"
+    And the internal subscriber delivery value "/data/name" is "acme"
+    And the internal subscriber delivery value "/data/host" is "{acme.host}"
     And the internal subscriber "service-operator" receives a signed delivery of "platform.tenant.ready" whose "/tenantId" is "{acme.id}"
     And the internal subscriber delivery value "/actor/type" is "system"
 

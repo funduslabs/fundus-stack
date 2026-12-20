@@ -20,7 +20,8 @@ import { unconfirmedServicesOf } from "./unconfirmedServicesOf.ts";
 /**
  * Renames, suspends or reactivates a tenant (operators), marks it for deletion,
  * cancels that or starts the final deletion, and emits
- * `platform.tenant.updated` with the changed attributes when something changed; the
+ * `platform.tenant.updated` with the changed attributes and the tenant's current
+ * `name`, `host` and `status` when something changed; the
  * start of the final deletion also emits `platform.tenant.purge_due`. A
  * tenant that is marked for deletion is suspended. A
  * suspended tenant's origin answers `404` until it is active again; its
@@ -77,10 +78,11 @@ async function changeTenant(
   });
   if (!updated.isOk) return updated;
   const actor = principalActorOf(context);
+  const { id: tenantId, name, host, status } = updated.value;
   await emitEvent(transaction, {
     type: "platform.tenant.updated",
     actor,
-    data: { tenantId: updated.value.id, changed, status: updated.value.status },
+    data: { tenantId, changed, name, host, status },
   });
   if (changes.status !== "being_deleted") return updated;
   await startTenantPurge(transaction, { actor });

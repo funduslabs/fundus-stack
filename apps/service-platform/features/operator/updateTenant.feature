@@ -4,7 +4,8 @@ Feature: Rename, suspend or reactivate a tenant
   `settings` stay with the tenant's admins. A suspended tenant's address
   answers `403` to everything until an operator reactivates it. The event
   `platform.tenant.updated` is about the work of an operator, so only the
-  internal subscribers receive it, also while the tenant is suspended.
+  internal subscribers receive it, also while the tenant is suspended. It
+  carries the tenant's current `name` and `host` whatever changed.
 
   Background:
     Given "olga" is signed in as an operator
@@ -28,6 +29,8 @@ Feature: Rename, suspend or reactivate a tenant
     And the response value "/data/attributes/name" is "Acme Corporation"
     And the internal subscriber "service-operator" receives a signed delivery of "platform.tenant.updated" whose "/data/changed/0" is "name"
     And the internal subscriber delivery value "/tenantId" is "{acme.id}"
+    And the internal subscriber delivery value "/data/name" is "Acme Corporation"
+    And the internal subscriber delivery value "/data/host" is "{acme.host}"
     And the webhook receiver receives no delivery of "platform.tenant.updated"
 
   @operation:getOrganization:403 @operation:updateTenant:200
@@ -47,6 +50,7 @@ Feature: Rename, suspend or reactivate a tenant
     And the response is the error "tenant_suspended"
     And the internal subscriber "service-operator" receives a signed delivery of "platform.tenant.updated" whose "/data/status" is "suspended"
     And the internal subscriber delivery value "/actor/id" is "{olga.operatorId}"
+    And the internal subscriber delivery value "/data/name" is "acme"
     Given the request header "If-Match" is "{suspendedEtag}"
     And the request body is:
       """
