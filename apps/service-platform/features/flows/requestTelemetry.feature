@@ -48,10 +48,10 @@ Feature: Traces and request metrics
   Scenario: Server errors are counted with their error type
     Given an organization "acme" with the owner "alice"
     And the product "notes" is enabled for the organization "acme"
-    And I remember the gateway's Prometheus metric "http_server_request_duration_count" with the labels "http_request_method=GET,http_response_status_code=502,error_type=502" as "before"
+    And I remember the gateway's Prometheus metric "http_server_request_duration_count" of its public port with the labels "http_request_method=GET,http_response_status_code=502,error_type=502" as "before"
     When "alice" sends GET "/api/notes/broken" to tenant "acme"
     Then the response status is 502
-    And the gateway's Prometheus metric "http_server_request_duration_count" with the labels "http_request_method=GET,http_response_status_code=502,error_type=502" grew by 1 since "before"
+    And the gateway's Prometheus metric "http_server_request_duration_count" of its public port with the labels "http_request_method=GET,http_response_status_code=502,error_type=502" grew by 1 since "before"
 
   Scenario: The Prometheus endpoint is not served on the service port
     Given the requests of the scenario go to the platform behind the gateway

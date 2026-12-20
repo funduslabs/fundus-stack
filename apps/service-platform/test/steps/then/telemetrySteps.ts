@@ -6,6 +6,7 @@ import { interpolate, requireLastExchange, waitUntil } from "@fundusstack/testin
 import { ok, strictEqual } from "node:assert/strict";
 import { Then } from "@cucumber/cucumber";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";
+import { publicPortLabels } from "../../support/telemetry/publicPortLabels.ts";
 import { readPrometheusMetric } from "../../support/telemetry/readPrometheusMetric.ts";
 
 Then(
@@ -19,11 +20,15 @@ Then(
 );
 
 Then(
-  "the gateway's Prometheus metric {string} with the labels {string} grew by {int} since {string}",
+  "the gateway's Prometheus metric {string} of its public port with the labels {string} grew by {int} since {string}",
   async function (this: PlatformWorld, name: string, labelList: string, growth: number, valueName: string) {
     const before = Number(this.values.get(valueName));
     ok(!Number.isNaN(before), `No baseline "${valueName}" was remembered.`);
-    const after = await readPrometheusMetric(this.environment.gatewayMetricsUrl, name, labelList);
+    const after = await readPrometheusMetric(
+      this.environment.gatewayMetricsUrl,
+      name,
+      publicPortLabels(this, labelList),
+    );
     strictEqual(after - before, growth, `${name}{${labelList}} went from ${before} to ${after}.`);
   },
 );
