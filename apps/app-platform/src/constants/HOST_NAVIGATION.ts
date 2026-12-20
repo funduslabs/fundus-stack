@@ -103,6 +103,15 @@ export const HOST_NAVIGATION = [
     permission: "platform.manage_services",
   },
   {
+    id: "modules",
+    group: "organization",
+    section: "integrations",
+    path: "/organization/modules",
+    icon: "puzzle",
+    label: "shell.modules",
+    permission: "platform.manage_modules",
+  },
+  {
     id: "certificate-authority",
     group: "organization",
     section: "integrations",

@@ -1,0 +1,37 @@
+import type { FormEvent } from "react";
+import { EMPTY_MODULE_DRAFT } from "../constants/EMPTY_MODULE_DRAFT.ts";
+import type { ICustomerModuleForm } from "../interfaces/ICustomerModuleForm.ts";
+import { toCreateModuleInput } from "../services/toCreateModuleInput.ts";
+import { useModuleFormState } from "./useModuleFormState.ts";
+import { useRegisterCustomerModule } from "./useRegisterCustomerModule.ts";
+
+/**
+ * The form that registers a customer module: checks what it can, asks to
+ * confirm the risk of the module (note "Module federation", Trust) and only
+ * then sends; shows the platform's refusals at their fields.
+ *
+ * @param onRegistered Called with the id of the registered module.
+ * @returns The state of the form.
+ */
+export function useRegisterModuleForm(onRegistered: (id: string) => void): ICustomerModuleForm {
+  const register = useRegisterCustomerModule();
+  const state = useModuleFormState(() => EMPTY_MODULE_DRAFT);
+  const handleSubmit = (event: FormEvent<HTMLFormElement>): void => {
+    event.preventDefault();
+    if (state.check(true) && !register.isPending) state.setIsConfirmingRisk(true);
+  };
+  const confirmRisk = (): void =>
+    register.mutate(toCreateModuleInput(state.draft), {
+      onSuccess: (created) => onRegistered(created.id),
+      onError: state.refuse,
+    });
+  return {
+    ...state,
+    isPending: register.isPending,
+    handleChange: state.setDraft,
+    handleSubmit,
+    confirmRisk,
+    cancelRisk: () => state.setIsConfirmingRisk(false),
+    reset: () => state.resetTo(EMPTY_MODULE_DRAFT),
+  };
+}

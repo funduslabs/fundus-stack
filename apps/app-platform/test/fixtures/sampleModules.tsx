@@ -131,6 +131,21 @@ function bannerModule(slug: string, text: string): IModule {
   });
 }
 
+/** The banner of `notes` in a version `notes` does not offer. */
+const notebooksBannerV2 = defineExtensionPoint({ ...notebooksBanner, version: 2 });
+
+/** A module whose plugin is for a version of the banner that `notes` no longer offers: it is ignored. */
+const outdated = defineModule({
+  slug: "x-outdated",
+  version: "0.9.0",
+  platform: PLATFORM,
+  plugins: [
+    definePlugin(notebooksBannerV2, {
+      load: async () => () => <Alert tone="info">Banner of Outdated</Alert>,
+    }),
+  ],
+});
+
 /** A module that arrives after the loading screen, with one page. */
 const late = defineModule({
   slug: "x-late",
@@ -184,6 +199,7 @@ const exposed: Readonly<Record<string, () => Promise<unknown>>> = {
   "fundus_x_banner_a/module": async () => ({ default: bannerModule("x-banner-a", "Banner of Banner A") }),
   "fundus_x_banner_b/module": async () => ({ default: bannerModule("x-banner-b", "Banner of Banner B") }),
   "fundus_x_stale/module": async () => ({ default: stale }),
+  "fundus_x_outdated/module": async () => ({ default: outdated }),
   "fundus_x_duplicate/module": async () => ({ default: duplicate }),
 };
 
@@ -193,7 +209,8 @@ const exposed: Readonly<Record<string, () => Promise<unknown>>> = {
  * point `notes.notebooks.banner`), the mock products `mcp-gateway` and
  * `connector`, and for the module tests `x-late` (arrives after 4 s),
  * `x-silent` (never answers), `x-broken` (defective), `x-banner-a` and
- * `x-banner-b` (both want the one banner), `x-stale` (a file of its old
+ * `x-banner-b` (both want the one banner), `x-outdated` (a plugin for a
+ * version of the banner that is not offered), `x-stale` (a file of its old
  * version is gone) and `x-duplicate` (two pages at one address). The remotes
  * the host registers are kept on the page (`storyRemotes`). Any other remote fails to load, as an unreachable one
  * would; a story lists the modules it loads (`platformHandlers`).
