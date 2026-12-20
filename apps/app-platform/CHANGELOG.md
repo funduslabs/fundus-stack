@@ -1,5 +1,18 @@
 # @fundusstack/module-platform
 
+## 0.23.0
+
+### Minor Changes
+
+- 8fd6ce1: The page of an identity provider has a "Test" button. The platform fetches the provider's discovery document and keys, and the page shows each check (discovery document, issuer, endpoints, signing keys) as passed, failed with its reason, or not checked. The test signs nobody in and changes nothing.
+
+### Patch Changes
+
+- Updated dependencies [7605188]
+- Updated dependencies [bda5b07]
+  - @fundusstack/platform-sdk@0.33.0
+  - @fundusstack/module-sdk@0.60.0
+
 ## 0.22.1
 
 ### Patch Changes

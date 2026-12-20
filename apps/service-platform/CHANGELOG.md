@@ -1,5 +1,16 @@
 # @fundusstack/service-platform
 
+## 0.60.0
+
+### Minor Changes
+
+- 7605188: Deleting a user no longer suspends the service accounts it owns: they pass to the longest-standing active owner of the organization and keep working (`platform.service_account.updated` with `changed: ["owner"]`). Deactivating a user still follows `settings.serviceAccounts.onOwnerDeactivated`.
+- cd7c869: Add `POST /api/platform/v1/identity-providers/{id}/test`. With `platform.manage_identity_providers`, it fetches the discovery document and key set of an identity provider through the way out and answers `200` with each check (`discovery`, `issuer`, `endpoints`, `signing_keys`), whether it passed and why not (`unreachable`, `issuer_mismatch`, `no_signing_keys`, …). It starts no sign-in and stores nothing.
+
+### Patch Changes
+
+- @fundusstack/events-server@0.10.21
+
 ## 0.59.1
 
 ### Patch Changes
