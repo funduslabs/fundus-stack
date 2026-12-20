@@ -209,3 +209,46 @@ test("the page has a way back to the list, and a missing provider says so", asyn
   await page.getByRole("link", { name: "Identity providers" }).first().click();
   await expect(page.getByRole("link", { name: "Kestrel Entra ID" })).toBeVisible();
 });
+
+test("an admin tests a provider and every check passes, without changing it", async ({ page }) => {
+  const requests = platformRequests(page);
+  await openStory(page, "routes-identity-provider--identity-provider");
+  await page.getByRole("button", { name: "Test", exact: true }).click();
+  await expect(page.getByText("Every check passed. Members can sign in with this provider.")).toBeVisible();
+  const checks = page.getByLabel("Checks");
+  for (const check of ["Discovery document", "Issuer", "Endpoints", "Signing keys"]) {
+    await expect(checks.getByText(check, { exact: true })).toBeVisible();
+  }
+  await expect(checks.getByText("Passed", { exact: true })).toHaveCount(4);
+  expect(writesOf(requests)).toEqual([{ method: "POST", body: null }]);
+  expect(new URL(requests.find((request) => request.method() === "POST")?.url() ?? "").pathname).toBe(
+    `${API}/identity-providers/${ENTRA}/test`,
+  );
+  await expectSettledAccessible(page);
+});
+
+test("a failed test shows which checks failed and why", async ({ page }) => {
+  await openStory(page, "routes-identity-provider--identity-provider-test-failed");
+  await page.getByRole("button", { name: "Test", exact: true }).click();
+  await expect(
+    page.getByText("The provider failed the test. Fix what is marked below, then test again."),
+  ).toBeVisible();
+  const checks = page.getByLabel("Checks");
+  await expect(checks.getByText("Failed", { exact: true })).toHaveCount(2);
+  await expect(checks.getByText("Passed", { exact: true })).toHaveCount(2);
+  await expect(
+    checks.getByText("The discovery document names another issuer than the issuer URL of this provider."),
+  ).toBeVisible();
+  await expect(checks.getByText("The key set has no public key that can verify a sign-in.")).toBeVisible();
+  await expectSettledAccessible(page);
+});
+
+test("an unreachable provider fails the first check, and the others are not checked", async ({ page }) => {
+  await openStory(page, "routes-identity-provider--identity-provider-test-unreachable");
+  await page.getByRole("button", { name: "Test", exact: true }).click();
+  const checks = page.getByLabel("Checks");
+  await expect(
+    checks.getByText("The provider could not be reached, or it did not answer with the document."),
+  ).toBeVisible();
+  await expect(checks.getByText("Not checked", { exact: true })).toHaveCount(3);
+});

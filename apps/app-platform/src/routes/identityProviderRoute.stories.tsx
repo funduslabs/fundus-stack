@@ -64,3 +64,51 @@ export const IdentityProviderNotFound = at({
   path: `${PATH}/01900000-0010-7676-8f6e-650000000000`,
   heading: "Identity providers",
 });
+
+/** The provider's discovery document names another issuer, and its key set has no signing key. */
+export const IdentityProviderTestFailed = answering(
+  { path: `${PATH}/${ENTRA}`, heading: "Kestrel Entra ID" },
+  [
+    http.post(`${API}/identity-providers/:id/test`, ({ params }) =>
+      jsonApi({
+        data: {
+          type: "identity-provider-tests",
+          id: String(params["id"]),
+          attributes: {
+            isPassed: false,
+            checks: [
+              { name: "discovery", isPassed: true, reason: null },
+              { name: "issuer", isPassed: false, reason: "issuer_mismatch" },
+              { name: "endpoints", isPassed: true, reason: null },
+              { name: "signing_keys", isPassed: false, reason: "no_signing_keys" },
+            ],
+          },
+        },
+      }),
+    ),
+  ],
+);
+
+/** The provider cannot be reached: the checks that need its discovery document are not checked. */
+export const IdentityProviderTestUnreachable = answering(
+  { path: `${PATH}/${ENTRA}`, heading: "Kestrel Entra ID" },
+  [
+    http.post(`${API}/identity-providers/:id/test`, ({ params }) =>
+      jsonApi({
+        data: {
+          type: "identity-provider-tests",
+          id: String(params["id"]),
+          attributes: {
+            isPassed: false,
+            checks: [
+              { name: "discovery", isPassed: false, reason: "unreachable" },
+              { name: "issuer", isPassed: false, reason: "not_checked" },
+              { name: "endpoints", isPassed: false, reason: "not_checked" },
+              { name: "signing_keys", isPassed: false, reason: "not_checked" },
+            ],
+          },
+        },
+      }),
+    ),
+  ],
+);
