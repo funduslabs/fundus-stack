@@ -5,6 +5,7 @@ import type { IResolvedSecret } from "../../../interfaces/IResolvedSecret.ts";
 import type { ISecretReference } from "../../../interfaces/ISecretReference.ts";
 import type { ISecretResolver } from "../../../interfaces/ISecretResolver.ts";
 import { parseSecretReference } from "../../../services/parseSecretReference.ts";
+import { SECRET_PROVIDER_AUDIENCE } from "../constants/SECRET_PROVIDER_AUDIENCE.ts";
 import type { ISecretProviderClientConfig } from "../interfaces/ISecretProviderClientConfig.ts";
 import type { ISecretProviderRequest } from "../interfaces/ISecretProviderRequest.ts";
 import { secretProviderAddressOf } from "./secretProviderAddressOf.ts";
@@ -24,11 +25,14 @@ const answerSchema = z.object({ meta: z.object({ secret: z.string().min(1) }) })
  * `secret_provider_unavailable`.
  *
  * ```ts
- * const resolver = createSecretProviderClient({ address: config.secretProvider?.address, token });
+ * const resolver = createSecretProviderClient({
+ *   address: config.secretProvider?.address,
+ *   token: ({ tenantId, audience }) => serviceCredentials.forTenant(tenantId, { audience }).credential(),
+ * });
  * const { value } = await resolver.resolve("vault://kv/jira#token", { tenantId });
  * ```
  *
- * @param config - The provider's address, if any, and the token the client authenticates with.
+ * @param config - The provider's address, if any, and the token the client authenticates with, for the audience `secret-provider`.
  * @returns The resolver, or `invalid_config` for an unusable address.
  */
 export function createSecretProviderClient(
@@ -71,7 +75,7 @@ async function requestOf({
 }: ISecretProviderRequest): Promise<IResult<Response, IError<"secret_provider_unavailable">>> {
   const timeout = AbortSignal.timeout(config.timeout ?? TIMEOUT_MS);
   const response = await attempt(async () => {
-    const token = await config.token(context);
+    const token = await config.token({ ...context, audience: SECRET_PROVIDER_AUDIENCE });
     return fetch(url, {
       method: "POST",
       headers: { authorization: `Bearer ${token}`, accept: MEDIA_TYPE, "content-type": MEDIA_TYPE },

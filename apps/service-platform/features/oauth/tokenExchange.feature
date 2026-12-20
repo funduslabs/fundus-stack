@@ -5,7 +5,8 @@ Feature: Token exchange for a call between services
   has the requested service as `aud`, names the calling service in `act` and
   `client_id`, and is valid 60 seconds. The calling service authenticates as
   its own service account; only the platform and enabled services are known
-  receivers; an application of a tenant cannot exchange.
+  receivers, never the secret provider, which takes only the service's own
+  JWT; an application of a tenant cannot exchange.
 
   Background:
     Given an organization "acme" with the owner "alice"
@@ -35,6 +36,15 @@ Feature: Token exchange for a call between services
     And the access token claim "client_id" is "notes"
     And the access token claim "tenantId" is "{acme.id}"
     And the response matches the documented schema
+
+  Scenario: A received JWT is not exchanged for one of the secret provider
+    Given the request body is:
+      """
+      grant_type=urn:ietf:params:oauth:grant-type:token-exchange&subject_token={forwarded}&subject_token_type=urn:ietf:params:oauth:token-type:access_token&audience=secret-provider
+      """
+    When I send POST "/api/platform/v1/auth/oauth/token" to tenant "acme"
+    Then the response status is 400
+    And the response is the OAuth error "invalid_target"
 
   Scenario: A service exchanges the JWT it received for a JWT of the platform, which acts as the caller
     Given the request body is:

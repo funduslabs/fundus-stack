@@ -2716,8 +2716,10 @@ export interface components {
      *     omitted and defaults to that tenant; naming another tenant there is
      *     `invalid_target`.
      *
-     *     **The receiver is named in `audience`**: `platform` (the default) or another
-     *     service of the installation that the tenant has enabled. A service whose
+     *     **The receiver is named in `audience`**: `platform` (the default), `gateway`
+     *     for the way out of the gateway, `secret-provider` for the secret provider of
+     *     the installation (only this grant issues a JWT for it), or another service of
+     *     the installation that the tenant has enabled. A service whose
      *     product the tenant disabled still gets a JWT for `platform`, so that it can
      *     delete its data.
      *
@@ -6460,7 +6462,7 @@ export interface operations {
        *     | `unauthorized_client` | the application is blocked, or the grant is not allowed for this client (`client_credentials`, `token-exchange` and `jwt-bearer` for an application, `jwt-bearer` for a service with `client_secret_basic`) |
        *     | `unsupported_grant_type` | any other `grant_type` |
        *     | `invalid_scope` | a scope other than `openid`, `profile`, `email`, `offline_access`, or any `scope` with `client_credentials` |
-       *     | `invalid_target` | `resource` unknown, not the product of the grant, or, for `client_credentials`, `token-exchange` and `jwt-bearer`, a tenant that does not exist or is suspended, an `audience` that is no other service of the installation or that the tenant has not enabled, or a calling service whose product the tenant has not enabled (except for `client_credentials` with `audience: platform`) |
+       *     | `invalid_target` | `resource` unknown, not the product of the grant, or, for `client_credentials`, `token-exchange` and `jwt-bearer`, a tenant that does not exist or is suspended, an `audience` that is no other service of the installation or that the tenant has not enabled, `secret-provider` for any grant but `client_credentials`, or a calling service whose product the tenant has not enabled (except for `client_credentials` with `audience: platform`) |
        *
        *     For the JWT of a service, an unknown or suspended tenant and a tenant that
        *     has not enabled the product are the same `invalid_target`, with the

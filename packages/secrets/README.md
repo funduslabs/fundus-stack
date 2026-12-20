@@ -24,6 +24,7 @@ of an error holds what used to be its `details`, e.g. the OAuth error code; it i
 | `secretReferenceSchema`       | zod schema for a reference in configuration or API input                                                                                                                                                                                                         |
 | `createSecretProviderClient`  | `ISecretResolver` that reads a `vault://` reference from the secret provider of the installation; see below                                                                                                                                                      |
 | `secretProviderSchema`        | zod schema of its configuration: `address`, `timeout`                                                                                                                                                                                                            |
+| `SECRET_PROVIDER_AUDIENCE`    | `secret-provider`, the `aud` of the service's JWT for the provider; `ISecretProviderTokenRequest` is what the client asks its `token` callback for                                                                                                               |
 | `redactSecrets`               | Copy of a log value without secrets: fields with secret names and known secret values become `[REDACTED]`                                                                                                                                                        |
 | `createOAuthConnectionClient` | OAuth per person to a target system: discovery, client registration, PKCE, refresh with rotation, revocation; tokens encrypted, per tenant with its data key; moves ciphertexts from previous key rings                                                          |
 | Types                         | `IKeyRing`, `IKeyRingConfig`, `IKeyManagement` (and its configs), `IDataKeys`, `IDataKeyStore`, `IStoredDataKey`, `IAssociatedData`, `ISecretReference`, `IResolvedSecret`, `ISecretResolver`, `ISecretResolveContext`, inputs                                   |
@@ -157,15 +158,19 @@ const schema = z.object({ secretProvider: secretProviderSchema.optional() });
 
 const resolver = createSecretProviderClient({
   ...config.secretProvider, // address, timeout
-  token: ({ tenantId }) => serviceTokenFor(tenantId), // the service's own token
+  // the service's own JWT for the tenant, with the audience `secret-provider`
+  token: ({ tenantId, audience }) => serviceCredentials.forTenant(tenantId, { audience }).credential(),
 });
 if (!resolver.isOk) return resolver; // invalid_config: an unusable address
 const resolved = await resolver.value.resolve("vault://kv/jira#token", { tenantId });
 ```
 
-The client asks on every call and never caches, logs or stores a secret. The
-provider takes the tenant from the `tenantId` of the token, so the token must
-be one for the tenant of the reference. It is a `ISecretResolver`, so it also
+The client asks on every call and never caches, logs or stores a secret. It
+asks `token` for a JWT with the audience `SECRET_PROVIDER_AUDIENCE`
+(`secret-provider`), which the platform issues to a service for the client
+credentials grant only; the provider accepts no other token. The provider
+takes the tenant from the `tenantId` of the token, so the token must be one
+for the tenant of the reference. It is a `ISecretResolver`, so it also
 serves `createOAuthConnectionClient`. For service tests,
 `startFakeSecretProvider` of `@fundusstack/testing` plays the provider.
 
