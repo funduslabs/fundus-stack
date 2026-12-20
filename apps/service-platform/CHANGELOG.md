@@ -1,5 +1,12 @@
 # @fundusstack/service-platform
 
+## 0.64.1
+
+### Patch Changes
+
+- Updated dependencies [4f7a1a6]
+  - @fundusstack/secrets@0.13.0
+
 ## 0.64.0
 
 ### Minor Changes
