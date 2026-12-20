@@ -57,7 +57,8 @@ function configOf(receivers: number): string {
 /**
  * Starts the OpenTelemetry Collector (policy 06 § 6.3 (9)) with one or more
  * OTLP/HTTP receivers, and keeps the spans and metric data points the
- * services export, read from the collector's file exporter on stdout. A
+ * services export, read from the collector's file exporter on stdout
+ * (unless `shouldKeepRecords` is false). A
  * worker of a run that shares it reads its own receiver's with
  * `followOtelCollector`.
  *
@@ -69,6 +70,7 @@ export async function startOtelCollector(input: IStartOtelCollectorArgs = {}): P
   let spans: IExportedSpan[] = [];
   let metricPoints: IExportedMetricPoint[] = [];
   const container = await collectorContainerOf(input, (line) => {
+    if (input.shouldKeepRecords === false) return;
     const records = otlpRecordsOf(line.trim());
     spans.push(...records.spans);
     metricPoints.push(...records.metricPoints);
