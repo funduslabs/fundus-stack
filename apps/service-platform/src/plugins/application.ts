@@ -58,6 +58,7 @@ import { authenticateServiceAccountToken } from "../modules/identity/services/au
 import { authenticateSession } from "../modules/identity/services/authenticateSession.ts";
 import { authenticateWayOutCaller } from "../modules/identity/services/authenticateWayOutCaller.ts";
 import { servesOperators } from "../modules/identity/services/servesOperators.ts";
+import { lookupModuleChecks } from "../modules/registry/services/lookupModuleChecks.ts";
 import { lookupModules } from "../modules/registry/services/lookupModules.ts";
 import { signTenantClientCertificate } from "../modules/trust/services/signTenantClientCertificate.ts";
 import { useDataKeys } from "../clients/useDataKeys.ts";
@@ -112,6 +113,7 @@ const HTTP_OPERATIONS: IHttpOperations = {
   authenticateReceiverJwt,
   authenticateWayOutCaller,
   lookupModules,
+  lookupModuleChecks,
   signTenantClientCertificate,
 } as const;
 

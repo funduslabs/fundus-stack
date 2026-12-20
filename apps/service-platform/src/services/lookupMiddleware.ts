@@ -30,6 +30,7 @@ const LOOKUPS: Readonly<
     return services.isOk ? ok({ services: services.value }) : services;
   },
   modules: (context) => context.httpOperations.lookupModules(context),
+  "module-checks": (context) => context.httpOperations.lookupModuleChecks(context),
 } as const;
 
 /** The lookup of the way out: it names no tenant by its host, but by the JWT of the calling service. */
@@ -100,6 +101,10 @@ async function lookupWayOutCaller(
  *   address of each module's server (for the module proxy), and the active
  *   local modules of the caller, if they hold `platform.develop_modules` (for
  *   the Content Security Policy of the host page).
+ * - `module-checks`: `{ modules: [{ slug, url }] }`: every customer module
+ *   of the tenant, active or switched off, in the order of registration, so
+ *   that the module proxy serves it to the administration for its checks;
+ *   only for a user who holds `platform.manage_modules`, else `403`.
  * - `way-out`: `{ tenantId }` of the JWT (`aud` `gateway`) with which a
  *   service calls the way out; `401` for anything else. With
  *   `X-Fundus-Customer-Service: <slug>` also `customerService: { url,
