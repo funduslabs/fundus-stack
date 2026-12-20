@@ -8,7 +8,8 @@
  * service accounts and their credentials, its customer services and its webhooks, the gateway routes
  * of a service, the deletion of a
  * service's data when the platform asks for it (`handleDeletionEvent`), and the in-app
- * notifications of the signed-in user. React hooks:
+ * notifications of the signed-in user, and the id of an operator
+ * (`operatorIdOf`). React hooks:
  * `@fundusstack/platform-sdk/react`.
  */
 export {
@@ -25,6 +26,7 @@ export {
 } from "@fundusstack/api-client";
 export { createPlatformClient } from "./services/createPlatformClient.ts";
 export { handleDeletionEvent } from "./services/handleDeletionEvent.ts";
+export { operatorIdOf } from "./services/operatorIdOf.ts";
 export type { IDeletionConfirmation } from "./interfaces/IDeletionConfirmation.ts";
 export type { IDeletionConfirmationsResource } from "./interfaces/IDeletionConfirmationsResource.ts";
 export type { IHandleDeletionEventArgs } from "./interfaces/IHandleDeletionEventArgs.ts";
