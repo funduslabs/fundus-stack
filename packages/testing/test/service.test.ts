@@ -158,17 +158,20 @@ describe("CONTAINER_IMAGES", () => {
 });
 
 describe("startFakeSecretProvider", () => {
-  /** An unsigned service token of a tenant; the fake does not verify it. */
-  const token = (tenantId: string): string => {
+  /** An unsigned service token of a tenant; the fake does not verify its signature. */
+  const token = (tenantId: string, audience = "secret-provider"): string => {
     const part = (value: object): string => Buffer.from(JSON.stringify(value)).toString("base64url");
-    return `${part({ alg: "RS256" })}.${part({ tenantId })}.signature`;
+    return `${part({ alg: "RS256" })}.${part({ tenantId, aud: audience })}.signature`;
   };
 
   /** Asks the fake for a reference as a tenant. */
-  const resolve = (address: string, tenantId: string, reference: string) =>
+  const resolve = (address: string, tenantId: string, reference: string, audience?: string) =>
     fetch(`${address}/secret-resolutions`, {
       method: "POST",
-      headers: { authorization: `Bearer ${token(tenantId)}`, "content-type": "application/vnd.api+json" },
+      headers: {
+        authorization: `Bearer ${token(tenantId, audience)}`,
+        "content-type": "application/vnd.api+json",
+      },
       body: JSON.stringify({ data: { type: "secret-resolutions", attributes: { reference } } }),
     });
 
@@ -187,6 +190,10 @@ describe("startFakeSecretProvider", () => {
       provider.removeSecret({ tenantId: "ten_a", reference: "vault://kv/jira#token" });
       expect((await resolve(provider.address, "ten_a", "vault://kv/jira#token")).status).toBe(404);
       expect((await resolve(provider.address, "ten_a", "other://kv/jira")).status).toBe(400);
+      expect(provider.resolutions).toHaveLength(4);
+      expect((await resolve(provider.address, "ten_b", "vault://kv/jira#token", "platform")).status).toBe(
+        401,
+      );
       expect(provider.resolutions).toHaveLength(4);
     } finally {
       await provider.stop();

@@ -4,10 +4,14 @@ import type { IAnswerSecretResolutionArgs } from "../interfaces/IAnswerSecretRes
 import type { ISecretResolutionAnswer } from "../interfaces/ISecretResolutionAnswer.ts";
 import { fieldOf } from "./fieldOf.ts";
 
+/** The audience of the service's JWT for the provider, `SECRET_PROVIDER_AUDIENCE` of `@fundusstack/secrets`. */
+const SECRET_PROVIDER_AUDIENCE = "secret-provider";
+
 /**
  * The answer to `POST /secret-resolutions`, as the contract of the secret
- * provider describes it. The tenant is the claim `tenantId` of the bearer
- * token; the signature is not verified.
+ * provider describes it. The bearer token must have the audience
+ * `secret-provider`; the tenant is its claim `tenantId`. The signature is
+ * not verified.
  *
  * @param input - The `Authorization` header and raw body of the request, the stored secrets keyed by the JSON of `[tenantId, reference]`, and the callback that records every authenticated, well-formed request before the lookup.
  * @returns The status and body: `200` with the secret, or `401`, `400` or `404` with an error document.
@@ -31,10 +35,12 @@ function errorOf(status: number, code: string, detail: string): ISecretResolutio
   return { status, body: { errors: [{ status: String(status), code, title: detail, detail }] } };
 }
 
+/** The tenant of a bearer JWT for the secret provider; `undefined` for any other token. */
 function tenantOf(authorization: string | undefined): string | undefined {
   if (authorization?.startsWith("Bearer ") !== true) return undefined;
   const claims = attemptSync(() => decodeJwt(authorization.slice("Bearer ".length)));
-  const tenantId = claims.isOk ? claims.value["tenantId"] : undefined;
+  if (!claims.isOk || claims.value.aud !== SECRET_PROVIDER_AUDIENCE) return undefined;
+  const tenantId = claims.value["tenantId"];
   return typeof tenantId === "string" && tenantId !== "" ? tenantId : undefined;
 }
 

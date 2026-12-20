@@ -37,6 +37,9 @@ const PLATFORM = "platform";
  */
 const RECEIVERS: readonly string[] = [PLATFORM, "gateway"] as const;
 
+/** The secret provider (`SECRET_PROVIDER_AUDIENCE` of `@fundusstack/secrets`): for `client_credentials` only. */
+const SECRET_PROVIDER = "secret-provider";
+
 /**
  * `POST /api/platform/v1/auth/oauth/token` with the two grants of a service
  * (policy § 9.7), the product authenticating as its own service account
@@ -55,8 +58,9 @@ const RECEIVERS: readonly string[] = [PLATFORM, "gateway"] as const;
  * the proxy accepts until its credential is revoked or the account deleted.
  *
  * `audience` may only be `platform`, the receiver the fake platform plays,
- * or `gateway` (`400` `invalid_target` otherwise), and becomes the JWT's
- * `aud`. Errors follow RFC 6749 §5.2.
+ * `gateway`, or for `client_credentials` `secret-provider` (`400`
+ * `invalid_target` otherwise), and becomes the JWT's `aud`. Errors follow
+ * RFC 6749 §5.2.
  *
  * @param input - The product's token request with its form, the response to write and the fake platform's state.
  * @returns Nothing; every answer, an OAuth error included, is written to the response.
@@ -108,9 +112,9 @@ function refusalOf(form: URLSearchParams): readonly [string, string] | undefined
   if (grantType !== "client_credentials" && grantType !== TOKEN_EXCHANGE) {
     return ["unsupported_grant_type", "only client_credentials and token exchange are offered here"];
   }
-  if (!RECEIVERS.includes(form.get("audience") ?? PLATFORM)) {
-    return ["invalid_target", "the fake platform knows no other receiver than platform and gateway"];
-  }
+  const audience = form.get("audience") ?? PLATFORM;
+  if (audience === SECRET_PROVIDER && grantType === "client_credentials") return undefined;
+  if (!RECEIVERS.includes(audience)) return ["invalid_target", "the fake platform knows no such receiver"];
   return undefined;
 }
 

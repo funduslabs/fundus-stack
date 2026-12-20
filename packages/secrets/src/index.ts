@@ -61,5 +61,7 @@ export { reEncryptSecret } from "./services/reEncryptSecret.ts";
 export { redactSecrets } from "./services/redactSecrets.ts";
 export { createSecretProviderClient } from "./modules/secretProvider/services/createSecretProviderClient.ts";
 export type { ISecretProviderClientConfig } from "./modules/secretProvider/interfaces/ISecretProviderClientConfig.ts";
+export type { ISecretProviderTokenRequest } from "./modules/secretProvider/interfaces/ISecretProviderTokenRequest.ts";
+export { SECRET_PROVIDER_AUDIENCE } from "./modules/secretProvider/constants/SECRET_PROVIDER_AUDIENCE.ts";
 export { secretProviderSchema } from "./modules/secretProvider/schemas/secretProviderSchema.ts";
 export { secretReferenceSchema } from "./schemas/secretReferenceSchema.ts";

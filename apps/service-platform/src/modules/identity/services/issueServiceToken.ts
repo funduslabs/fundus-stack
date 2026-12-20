@@ -20,7 +20,7 @@ const TENANT_RESOURCE = /^urn:fundus:tenant:(.+)$/u;
  * (`401` `invalid_client` otherwise) and names the tenant in `resource` (on
  * a tenant host it defaults to that tenant, another one is `invalid_target`;
  * the operator address needs it) and the receiver in `audience` (default
- * `platform`). The tenant must exist and be active, the receiver must be
+ * `platform`; `secret-provider` is issued by this grant only). The tenant must exist and be active, the receiver must be
  * known and enabled (`assertReceiver`), else `invalid_target`. A tenant
  * that is being deleted gets one for `platform` alone, to confirm the
  * deletion with. The JWT has
@@ -48,6 +48,7 @@ export async function issueServiceToken(
     tenantId: tenantId.value,
     audience,
     canBeDisabled: true,
+    canReachSecretProvider: true,
   });
   if (!receiver.isOk) return receiver;
   const jwt = await signServiceJwt({

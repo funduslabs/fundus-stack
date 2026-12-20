@@ -8,6 +8,7 @@ import {
   createSecretProviderClient as createSecretProviderClientResult,
   type ISecretReference,
   parseSecretReference,
+  SECRET_PROVIDER_AUDIENCE,
   secretProviderSchema,
 } from "@fundusstack/secrets";
 import { unwrapped } from "./support/unwrapped.ts";
@@ -18,10 +19,16 @@ const createSecretProviderClient = unwrapped(createSecretProviderClientResult);
 const REFERENCE = "vault://kv/jira#token";
 const SECRET = "s3cret-value";
 
-/** An unsigned JWT of the calling service for one tenant; the fake does not verify it. */
-function token({ tenantId }: { readonly tenantId: string }): Promise<string> {
+/** An unsigned JWT of the calling service for one tenant and audience; the fake does not verify the signature. */
+function token({
+  tenantId,
+  audience,
+}: {
+  readonly tenantId: string;
+  readonly audience: string;
+}): Promise<string> {
   const part = (value: object): string => Buffer.from(JSON.stringify(value)).toString("base64url");
-  return Promise.resolve(`${part({ alg: "RS256" })}.${part({ tenantId })}.signature`);
+  return Promise.resolve(`${part({ alg: "RS256" })}.${part({ tenantId, aud: audience })}.signature`);
 }
 
 let provider: IFakeSecretProvider;
@@ -157,6 +164,30 @@ describe("createSecretProviderClient", () => {
         expect(inspect(failure, { depth: 10 })).not.toContain(SECRET);
       });
     }
+  });
+
+  it("asks for a token of the tenant with the audience of the secret provider", async () => {
+    const requests: unknown[] = [];
+    const client = createSecretProviderClient({
+      address: provider.address,
+      token: (request) => {
+        requests.push(request);
+        return token(request);
+      },
+    });
+    await client.resolve(REFERENCE, { tenantId: "ten_a" });
+    expect(requests).toEqual([{ tenantId: "ten_a", audience: "secret-provider" }]);
+    expect(SECRET_PROVIDER_AUDIENCE).toBe("secret-provider");
+  });
+
+  it("is refused by the fake with a token of another audience", async () => {
+    const client = createSecretProviderClient({
+      address: provider.address,
+      token: ({ tenantId }) => token({ tenantId, audience: "platform" }),
+    });
+    await expect(client.resolve(REFERENCE, { tenantId: "ten_a" })).rejects.toMatchObject({
+      code: "secret_provider_auth_failed",
+    });
   });
 
   it("is refused by the fake without a token of a tenant", async () => {

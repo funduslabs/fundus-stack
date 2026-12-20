@@ -15,7 +15,9 @@ import { z } from "zod";
  * `invalid_target`.
  *
  * **The receiver is named in `audience`**: the slug of the platform
- * (`platform`, the default) or of another service of the installation that
+ * (`platform`, the default), `gateway` for the way out of the gateway,
+ * `secret-provider` for the secret provider of the installation (only this
+ * grant issues a JWT for it), or another service of the installation that
  * the tenant has enabled. A service whose product the tenant disabled still
  * gets a JWT for `platform`, so that it can delete its data.
  *
