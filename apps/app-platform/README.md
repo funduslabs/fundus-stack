@@ -75,8 +75,9 @@ image is `node /app/serve.mjs health`.
    its pages (`platform.routes`, mounted below `/<slug>` with
    `createModulePagesRoute`), its sidebar entries
    (`platform.navigation.items`), its commands
-   (`platform.command-menu.commands`) and its cards on the home page
-   (`platform.home.widgets`). The host reads them with `usePlugin`; it reads
+   (`platform.command-menu.commands`), its cards on the home page
+   (`platform.home.widgets`) and its sections of the organization settings
+   (`platform.organization-settings.sections`). The host reads them with `usePlugin`; it reads
    nothing about navigation, commands or slots from a service manifest. A
    module with an enabled plugin of `platform.routes` is listed in the
    product switcher and on the home page. A `component` plugin loads lazily

@@ -61,12 +61,13 @@ const navigationModule = (slug: string, orders: readonly number[]) =>
   });
 
 describe("plugins and extension points", () => {
-  it("the host offers platform.routes, platform.navigation.items, the command menu and the home widgets", () => {
+  it("the host offers platform.routes, platform.navigation.items, the command menu, the home widgets and the organization settings sections", () => {
     expect(PLATFORM_EXTENSION_POINTS.map(({ id, kind, isMultiple }) => ({ id, kind, isMultiple }))).toEqual([
       { id: "platform.routes", kind: "value", isMultiple: true },
       { id: "platform.navigation.items", kind: "meta", isMultiple: true },
       { id: "platform.command-menu.commands", kind: "meta", isMultiple: true },
       { id: "platform.home.widgets", kind: "component", isMultiple: true },
+      { id: "platform.organization-settings.sections", kind: "component", isMultiple: true },
     ]);
   });
 

@@ -13,8 +13,8 @@ import { DevHostSettings } from "./DevHostSettings.tsx";
 /**
  * The page of the development host: the settings of the test user, every
  * problem the checks of the host found, the module's navigation, its pages
- * and its plugins for the command menu, the home page and the extension
- * points of other modules.
+ * and its plugins for the command menu, the home page, the organization
+ * settings and the extension points of other modules.
  * @param props The loaded module and why its pages could not be mounted.
  * @returns The layout around the current page.
  */
@@ -105,6 +105,9 @@ function DevHostNavigation({ slug }: { readonly slug: string }): JSX.Element {
 /** The extension points of the host that the layout shows apart from pages and navigation. */
 function shownHostExtensionPoints(): (typeof PLATFORM_EXTENSION_POINTS)[number][] {
   return PLATFORM_EXTENSION_POINTS.filter(
-    ({ id }) => id === "platform.command-menu.commands" || id === "platform.home.widgets",
+    ({ id }) =>
+      id === "platform.command-menu.commands" ||
+      id === "platform.home.widgets" ||
+      id === "platform.organization-settings.sections",
   );
 }

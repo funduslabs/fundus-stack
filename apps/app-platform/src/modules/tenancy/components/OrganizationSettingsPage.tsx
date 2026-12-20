@@ -5,6 +5,7 @@ import { useTenancyText } from "../hooks/useTenancyText.ts";
 import { useHost } from "../../../hooks/useHost.ts";
 import { errorText } from "../../../services/errorText.ts";
 import { OrganizationSettingsForm } from "./OrganizationSettingsForm.tsx";
+import { OrganizationSettingsSections } from "./OrganizationSettingsSections.tsx";
 
 /**
  * The organisation's name, default language and sign-in: enforced single
@@ -12,7 +13,8 @@ import { OrganizationSettingsForm } from "./OrganizationSettingsForm.tsx";
  * everyone who signs in with an email code needs an authenticator app. Every member
  * reads them; only `platform.manage_organization` changes them, else the
  * form is read-only. Saving sends the `ETag` read, so a change made
- * meanwhile is reported instead of overwritten.
+ * meanwhile is reported instead of overwritten. Below them, the sections of
+ * modules (`platform.organization-settings.sections`).
  *
  * @returns The page.
  */
@@ -31,6 +33,7 @@ export function OrganizationSettingsPage(): JSX.Element {
         // A new answer (after saving or a conflict) starts the form again from it.
         <OrganizationSettingsForm key={organization.data.etag ?? ""} organization={organization.data} />
       )}
+      <OrganizationSettingsSections />
     </Page>
   );
 }

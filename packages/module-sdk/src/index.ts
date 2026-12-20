@@ -8,6 +8,7 @@ export { platformRoutes } from "./extensionPoints/platformRoutes.ts";
 export { platformNavigationItems } from "./extensionPoints/platformNavigationItems.ts";
 export { platformCommands } from "./extensionPoints/platformCommands.ts";
 export { platformHomeWidgets } from "./extensionPoints/platformHomeWidgets.ts";
+export { platformOrganizationSettingsSections } from "./extensionPoints/platformOrganizationSettingsSections.ts";
 export type { IModule } from "./interfaces/IModule.ts";
 export type { IModuleListener } from "./interfaces/IModuleListener.ts";
 export type { IExtensionPoint } from "./interfaces/IExtensionPoint.ts";
