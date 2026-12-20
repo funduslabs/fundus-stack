@@ -47,27 +47,25 @@ to npm under the scope `@fundusstack` (`https://registry.npmjs.org/`) with
 restricted access: to install them, be a member of the npm organisation
 `fundusstack` and run `npm login`, or give CI a read token for the scope.
 
-| Package                                                         | What it gives every product                                                                 |
-| --------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| [`core`](./packages/core)                                       | Errors, results, IDs, logging and the event envelope                                        |
-| [`config`](./packages/config)                                   | Loads and validates a deployable's section of `fundus.config.yaml`                          |
-| [`server`](./packages/server)                                   | The HTTP layer of a service on Nitro: request fields, errors, telemetry                     |
-| [`authz`](./packages/authz)                                     | A client for SpiceDB's HTTP API                                                             |
-| [`events-server`](./packages/events-server)                     | The transactional outbox and the delivery of events and webhooks                            |
-| [`manifest`](./packages/manifest)                               | Schema and validation of the manifest every product serves                                  |
-| [`platform-sdk`](./packages/platform-sdk)                       | The client of the platform API                                                              |
-| [`api-client`](./packages/api-client)                           | The JSON:API client core of every SDK                                                       |
-| [`module-sdk`](./packages/module-sdk)                           | The contract between the host and the module of a product                                   |
-| [`ui`](./packages/ui)                                           | The design system: components, layouts, the sign-in screen (Storybook: `pnpm storybook`)    |
-| [`secrets`](./packages/secrets)                                 | Envelope encryption of stored secrets, secret references, log redaction                     |
-| [`secrets-vault`](./packages/secrets-vault)                     | Deprecated: HashiCorp Vault provider, removed once its last user is gone                    |
-| [`secrets-azure-key-vault`](./packages/secrets-azure-key-vault) | Deprecated: Azure Key Vault provider, removed once its last user is gone                    |
-| [`approvals`](./packages/approvals)                             | Approval requests with four-eyes decisions                                                  |
-| [`mtls`](./packages/mtls)                                       | Mutual TLS: certificate authorities and certificates, servers and clients with rotation     |
-| [`static-server`](./packages/static-server)                     | Static files of a build over mutual TLS with renewed files: the images of hosts and modules |
-| [`pseudonymization`](./packages/pseudonymization)               | Pseudonyms for people in records and events                                                 |
-| [`testing`](./packages/testing)                                 | The black-box test setup of a service, the fake platform and the contract tests             |
-| [`tsconfig`](./packages/tsconfig)                               | The shared TypeScript configurations                                                        |
+| Package                                           | What it gives every product                                                                 |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| [`core`](./packages/core)                         | Errors, results, IDs, logging and the event envelope                                        |
+| [`config`](./packages/config)                     | Loads and validates a deployable's section of `fundus.config.yaml`                          |
+| [`server`](./packages/server)                     | The HTTP layer of a service on Nitro: request fields, errors, telemetry                     |
+| [`authz`](./packages/authz)                       | A client for SpiceDB's HTTP API                                                             |
+| [`events-server`](./packages/events-server)       | The transactional outbox and the delivery of events and webhooks                            |
+| [`manifest`](./packages/manifest)                 | Schema and validation of the manifest every product serves                                  |
+| [`platform-sdk`](./packages/platform-sdk)         | The client of the platform API                                                              |
+| [`api-client`](./packages/api-client)             | The JSON:API client core of every SDK                                                       |
+| [`module-sdk`](./packages/module-sdk)             | The contract between the host and the module of a product                                   |
+| [`ui`](./packages/ui)                             | The design system: components, layouts, the sign-in screen (Storybook: `pnpm storybook`)    |
+| [`secrets`](./packages/secrets)                   | Envelope encryption of stored secrets, secret references, log redaction                     |
+| [`approvals`](./packages/approvals)               | Approval requests with four-eyes decisions                                                  |
+| [`mtls`](./packages/mtls)                         | Mutual TLS: certificate authorities and certificates, servers and clients with rotation     |
+| [`static-server`](./packages/static-server)       | Static files of a build over mutual TLS with renewed files: the images of hosts and modules |
+| [`pseudonymization`](./packages/pseudonymization) | Pseudonyms for people in records and events                                                 |
+| [`testing`](./packages/testing)                   | The black-box test setup of a service, the fake platform and the contract tests             |
+| [`tsconfig`](./packages/tsconfig)                 | The shared TypeScript configurations                                                        |
 
 Development packages in [`tooling/`](./tooling), private and used only here: [`build`](./tooling/build)
 (the Rsbuild and Module Federation preset of the host). Modules take their test and Storybook setup from

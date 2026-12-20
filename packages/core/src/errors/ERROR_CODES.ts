@@ -18,7 +18,6 @@ export const ERROR_CODES = {
   oauth_callback_invalid: { status: 400, title: "Invalid OAuth callback" },
   oauth_state_invalid: { status: 400, title: "Invalid OAuth state" },
   parse_error: { status: 400, title: "Parse error" },
-  secret_lease_invalid: { status: 400, title: "Invalid secret lease" },
   unauthorized_client: { status: 400, title: "Unauthorized client" },
   unsupported_grant_type: { status: 400, title: "Unsupported grant type" },
   unsupported_protocol_version: { status: 400, title: "Unsupported protocol version" },
