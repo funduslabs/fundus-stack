@@ -1,5 +1,11 @@
 # @fundusstack/platform-sdk
 
+## 0.30.0
+
+### Minor Changes
+
+- 13a96b0: Regenerate the types of the platform API: single sign-on with `POST /auth/sign-ins` (`method`, `identityProviderId`, `returnTo`, `meta.redirectUri`), `GET /auth/sso/callback` and `GET /auth/sign-in-methods`.
+
 ## 0.29.0
 
 ### Minor Changes
