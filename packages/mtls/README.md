@@ -26,6 +26,13 @@ serialising one shows no key.
 | `createClientAgent`          | A `node:https` agent with such a certificate that trusts the given authorities, or the public ones              |
 | Types                        | `ICertificateAuthority`, `IIssuedCertificate`, `IPrivateKey`, `ITlsFiles`, `ITlsIdentity`, `IMtlsAgent`, …      |
 
+The agents and `createMtlsFetch` close a kept-alive connection after
+`IDLE_CONNECTION_TIMEOUT_MS` (1 s) unused, before a server closes it.
+`createMtlsFetch` also sends a request once more on a new connection when its
+connection breaks before the answer (`ECONNRESET`, closed by the server), if
+the request can be replayed: an idempotent method (`GET`, `HEAD`, `OPTIONS`,
+`PUT`, `DELETE`) or an `Idempotency-Key`, and a body that is not a stream.
+
 ## Files
 
 ```yaml
