@@ -14,6 +14,7 @@ import type { IRolesResource } from "./IRolesResource.ts";
 import type { IServiceAccountsResource } from "./IServiceAccountsResource.ts";
 import type { ITeamsResource } from "./ITeamsResource.ts";
 import type { IUsersResource } from "./IUsersResource.ts";
+import type { IIdentityProvidersResource } from "./IIdentityProvidersResource.ts";
 import type { IWebhookDeliveriesResource } from "./IWebhookDeliveriesResource.ts";
 import type { IWebhookSubscriptionsResource } from "./IWebhookSubscriptionsResource.ts";
 
@@ -51,6 +52,8 @@ export interface IPlatformClient {
   readonly notifications: INotificationsResource;
   /** The modules of the user interface in their fixed order, `/organization/modules`. */
   readonly modules: IModulesResource;
+  /** OIDC identity providers of the organisation, `/identity-providers`. */
+  readonly identityProviders: IIdentityProvidersResource;
   /** Webhook subscriptions of the organisation, `/webhook-subscriptions`. */
   readonly webhookSubscriptions: IWebhookSubscriptionsResource;
   /** The delivery log of the organisation's webhooks, `/webhook-deliveries`. */

@@ -52,4 +52,13 @@ export const HOST_ACTIONS = [
     action: "create",
     permission: "platform.manage_webhooks",
   },
+  {
+    id: "create-identity-provider",
+    label: "commandMenu.actions.createIdentityProvider",
+    keywords: "commandMenu.keywords.create",
+    icon: "lock",
+    path: "/organization/identity-providers",
+    action: "create",
+    permission: "platform.manage_identity_providers",
+  },
 ] as const;

@@ -38,7 +38,8 @@
       "createTeam": "Create team",
       "createRole": "Create role",
       "createServiceAccount": "Create service account",
-      "createWebhook": "Create webhook"
+      "createWebhook": "Create webhook",
+      "createIdentityProvider": "Create identity provider"
     },
     "keywords": {
       "invite": "add new member email",
@@ -147,7 +148,9 @@
     "rate_limited": "Too many requests. Wait a moment and try again.",
     "unavailable": "The platform could not be reached. Try again in a moment.",
     "name_taken": "This name is already taken.",
-    "credential_limit_reached": "The account already has two credentials. Revoke one first."
+    "credential_limit_reached": "The account already has two credentials. Revoke one first.",
+    "identity_provider_required": "Single sign-on is enforced, so the organization needs at least one active identity provider. Stop enforcing it in the organization settings first.",
+    "break_glass_user_required": "Single sign-on is enforced, so the organization needs at least one active emergency account."
   },
   "users": {
     "title": "Users"
@@ -189,5 +192,8 @@
   },
   "plugin": {
     "failed": "This part could not be shown."
+  },
+  "identityProviders": {
+    "title": "Identity providers"
   }
 }

@@ -386,6 +386,10 @@ export function platformHandlers(options: PlatformHandlersOptions = {}): Request
   const applications = new Store(copyOf(fixtures.applications), "app");
   const subscriptions = new Store(copyOf(fixtures.webhookSubscriptions), "01900000-000f-7000-8001-");
   const customerServices = new Store(copyOf(fixtures.customerServices), "01900000-0013-7000-8001-");
+  const identityProviders = new Store(copyOf(fixtures.identityProviders), "01900000-0010-7000-8001-");
+  const isSsoEnforced = (): boolean =>
+    (organization.attributes?.["settings"] as { security?: { isSsoEnforced?: boolean } } | undefined)
+      ?.security?.isSsoEnforced === true;
   const deliveries = new Store(copyOf(fixtures.webhookDeliveries), "01900000-000e-7000-8001-");
   const members = structuredClone(fixtures.teamMembers) as Record<string, Linkage[]>;
   const assignments: Assignment[] = structuredClone(fixtures.assignments);
@@ -488,7 +492,13 @@ export function platformHandlers(options: PlatformHandlersOptions = {}): Request
         data: {
           type: "sign-in-methods",
           id: organization.id,
-          attributes: { isEmailCodeAvailable: true, isSsoEnforced: false, identityProviders: [] },
+          attributes: {
+            isEmailCodeAvailable: true,
+            isSsoEnforced: isSsoEnforced(),
+            identityProviders: identityProviders.items
+              .filter((provider) => provider.attributes?.["status"] === "active")
+              .map((provider) => ({ id: provider.id, name: provider.attributes?.["name"] })),
+          },
         },
       }),
     ),
@@ -724,6 +734,8 @@ export function platformHandlers(options: PlatformHandlersOptions = {}): Request
       );
     }),
 
+    ...identityProviderHandlers(identityProviders, isSsoEnforced),
+
     // Webhooks.
     http.post(`${API}/webhook-subscriptions/:id/rotate-secret`, ({ params }) => {
       const found = subscriptions.find(String(params["id"]));
@@ -767,5 +779,65 @@ export function platformHandlers(options: PlatformHandlersOptions = {}): Request
       return document({ data: redelivery }, { status: 201, etag: deliveries.etagOf(redelivery.id) });
     }),
     ...collection(`${API}/webhook-deliveries`, deliveries),
+  ];
+}
+
+/**
+ * The organization's identity providers: never an answer with the client secret, `409` `conflict` for a
+ * second provider with the same issuer and client id, and `409` `identity_provider_required` when the last
+ * active provider would go while single sign-on is enforced.
+ */
+function identityProviderHandlers(store: Store, isSsoEnforced: () => boolean): RequestHandler[] {
+  const path = `${API}/identity-providers`;
+  const isLastActive = (id: string): boolean => {
+    const active = store.items.filter((item) => item.attributes?.["status"] === "active");
+    return isSsoEnforced() && active.length === 1 && active[0]?.id === id;
+  };
+  const lockedOut = () =>
+    refuse(409, "identity_provider_required", "Single sign-on is enforced and needs an active provider.");
+  const taken = (attributes: Record<string, unknown>, id?: string): boolean =>
+    store.items.some(
+      (item) =>
+        item.id !== id &&
+        item.attributes?.["issuer"] === attributes["issuer"] &&
+        item.attributes?.["clientId"] === attributes["clientId"],
+    );
+  const conflict = () => refuse(409, "conflict", "A provider with this issuer and client id exists.");
+  return [
+    http.patch(`${path}/:id`, async ({ request, params }) => {
+      const found = store.find(String(params["id"]));
+      if (found === undefined) return notFound();
+      if (!store.current(request, found.id))
+        return refuse(412, "precondition_failed", "It changed meanwhile.");
+      const { clientSecret, ...attributes } = (await bodyOf(request)).data?.attributes ?? {};
+      if (attributes.status === "disabled" && isLastActive(found.id)) return lockedOut();
+      if (taken({ ...found.attributes, ...attributes }, found.id)) return conflict();
+      const replaced = clientSecret === undefined ? {} : { clientSecretUpdatedAt: new Date().toISOString() };
+      store.update(found, { attributes: { ...attributes, ...replaced } });
+      return document({ data: found }, { etag: store.etagOf(found.id) });
+    }),
+    http.delete(`${path}/:id`, ({ params }) =>
+      isLastActive(String(params["id"])) ? lockedOut() : undefined,
+    ),
+    ...collection(path, store, ({ data }) => {
+      const { clientSecret: _secret, ...attributes } = data?.attributes ?? {};
+      if (taken(attributes)) return conflict();
+      const now = new Date().toISOString();
+      return {
+        resource: {
+          type: "identity-providers",
+          attributes: {
+            scopes: ["openid", "email", "profile"],
+            emailDomains: [],
+            status: "active",
+            ...attributes,
+            redirectUri: fixtures.SSO_REDIRECT_URI,
+            clientSecretUpdatedAt: now,
+            createdAt: now,
+            updatedAt: now,
+          },
+        },
+      };
+    }),
   ];
 }

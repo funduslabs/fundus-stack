@@ -2633,6 +2633,91 @@ function notification(id: string, attributes: Record<string, unknown>) {
   return { type: "notifications", id, attributes, links: { self: `${NOTIFICATIONS}/${id}` } };
 }
 
+describe("identity providers", () => {
+  const PROVIDERS = "/api/platform/v1/identity-providers";
+  const ID = "01900000-000f-7330-8000-000000000000";
+
+  it("creates a provider with its secret and never reads the secret back", async () => {
+    platform.answer(PROVIDERS, () => ({
+      status: 201,
+      headers: { etag: '"v1"' },
+      body: {
+        data: {
+          type: "identity-providers",
+          id: ID,
+          attributes: {
+            name: "Kestrel ID",
+            issuer: "https://id.kestrel.test",
+            clientId: "fundus",
+            clientSecretUpdatedAt: "2026-12-20T10:00:00Z",
+            clientSecret: "leaked",
+          },
+        },
+      },
+    }));
+
+    const created = await bearerClient().identityProviders.create({
+      name: "Kestrel ID",
+      issuer: "https://id.kestrel.test",
+      clientId: "fundus",
+      clientSecret: "s3cret",
+      emailDomains: ["kestrel.test"],
+    });
+
+    expect(created).toEqual({
+      id: ID,
+      name: "Kestrel ID",
+      issuer: "https://id.kestrel.test",
+      clientId: "fundus",
+      clientSecretUpdatedAt: "2026-12-20T10:00:00Z",
+      etag: '"v1"',
+    });
+    const [sent] = requestsTo(PROVIDERS);
+    expect(sent?.method).toBe("POST");
+    expect(JSON.parse(sent?.body ?? "")).toEqual({
+      data: {
+        type: "identity-providers",
+        attributes: {
+          name: "Kestrel ID",
+          issuer: "https://id.kestrel.test",
+          clientId: "fundus",
+          clientSecret: "s3cret",
+          scopes: ["openid", "email", "profile"],
+          emailDomains: ["kestrel.test"],
+        },
+      },
+    });
+  });
+
+  it("changes and deletes a provider with If-Match", async () => {
+    platform.answer(`${PROVIDERS}/${ID}`, (request) =>
+      request.method === "DELETE"
+        ? { status: 204 }
+        : {
+            status: 200,
+            headers: { etag: '"v2"' },
+            body: { data: { type: "identity-providers", id: ID, attributes: { status: "disabled" } } },
+          },
+    );
+    const client = bearerClient();
+
+    const updated = await client.identityProviders.update(ID, {
+      etag: '"v1"',
+      status: "disabled",
+      scopes: ["openid"],
+    });
+    await client.identityProviders.delete(ID, { etag: '"v2"' });
+
+    expect(updated).toEqual({ id: ID, status: "disabled", etag: '"v2"' });
+    const [patch, remove] = requestsTo(`${PROVIDERS}/${ID}`);
+    expect([patch?.method, patch?.headers["if-match"]]).toEqual(["PATCH", '"v1"']);
+    expect(JSON.parse(patch?.body ?? "")).toEqual({
+      data: { type: "identity-providers", id: ID, attributes: { status: "disabled", scopes: ["openid"] } },
+    });
+    expect([remove?.method, remove?.headers["if-match"]]).toEqual(["DELETE", '"v2"']);
+  });
+});
+
 describe("notifications", () => {
   const first = "01900000-0011-7310-8000-000000000000";
   const second = "01900000-0011-7320-8000-000000000000";

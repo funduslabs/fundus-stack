@@ -1,0 +1,45 @@
+import { FundusError } from "@fundusstack/core";
+import { useIdentityProvider } from "@fundusstack/platform-sdk/react";
+import { Alert, Button, EmptyState, Skeleton } from "@fundusstack/ui";
+import { Lock } from "lucide-react";
+import type { JSX } from "react";
+import { useHost } from "../../../hooks/useHost.ts";
+import { errorText } from "../../../services/errorText.ts";
+import { useIdentityProvidersText } from "../hooks/useIdentityProvidersText.ts";
+import type { IIdentityProviderDetailProps } from "../interfaces/IIdentityProviderDetailProps.ts";
+import { IdentityProviderOverview } from "./IdentityProviderOverview.tsx";
+import { IdentityProviderShell } from "./IdentityProviderShell.tsx";
+
+/**
+ * One provider by its id: loading, missing, failed with a way to try
+ * again, or its overview.
+ *
+ * @param props The id of the provider.
+ * @returns The page.
+ */
+export function IdentityProviderDetail({ identityProviderId }: IIdentityProviderDetailProps): JSX.Element {
+  const t = useIdentityProvidersText();
+  const { i18n } = useHost();
+  const provider = useIdentityProvider(identityProviderId);
+  if (provider.data !== undefined) return <IdentityProviderOverview provider={provider.data} />;
+  if (!provider.isError) {
+    return (
+      <IdentityProviderShell current={identityProviderId} title={<Skeleton className="h-7 w-80" />} isBusy>
+        <Skeleton className="h-40 w-full" />
+      </IdentityProviderShell>
+    );
+  }
+  const isMissing = provider.error instanceof FundusError && provider.error.code === "not_found";
+  const retry = <Button onClick={() => void provider.refetch()}>{i18n.t("common.retry")}</Button>;
+  return (
+    <IdentityProviderShell current={identityProviderId} title={t("title")}>
+      {isMissing ? (
+        <EmptyState icon={<Lock />} title={t("detailNotFound")} />
+      ) : (
+        <Alert tone="danger" title={t("loadFailed")} actions={retry}>
+          {errorText(i18n, provider.error)}
+        </Alert>
+      )}
+    </IdentityProviderShell>
+  );
+}

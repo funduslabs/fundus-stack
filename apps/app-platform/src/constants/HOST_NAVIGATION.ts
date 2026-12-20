@@ -1,5 +1,6 @@
 import type { IHostNavigationEntry } from "../interfaces/IHostNavigationEntry.ts";
 import { CERTIFICATE_AUTHORITY_PATH } from "./CERTIFICATE_AUTHORITY_PATH.ts";
+import { IDENTITY_PROVIDERS_PATH } from "./IDENTITY_PROVIDERS_PATH.ts";
 import { WEBHOOKS_PATH } from "./WEBHOOKS_PATH.ts";
 
 /**
@@ -46,6 +47,15 @@ export const HOST_NAVIGATION = [
     icon: "key",
     label: "orgAccess.permissions.title",
     permission: "platform.view_access",
+  },
+  {
+    id: "identity-providers",
+    group: "organization",
+    section: "access",
+    path: IDENTITY_PROVIDERS_PATH,
+    icon: "lock",
+    label: "identityProviders.title",
+    permission: "platform.manage_identity_providers",
   },
   {
     id: "service-accounts",
