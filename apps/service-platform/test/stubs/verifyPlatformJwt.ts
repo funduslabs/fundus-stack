@@ -22,13 +22,17 @@ const verifiers = new Map<string, IPlatformJwtVerifier>();
  * `createPlatformJwtVerifier` of `@fundusstack/server`: the JWKS is
  * fetched from the local service on the operator address and cached for the
  * test's `jwksMaxAge`, the issuer must be the one of the tenant `tenantId`
- * names and `aud` the product slug.
+ * names, or the operator address for a token without one (the service of the
+ * operators `operator`), and `aud` the product slug.
  */
 export function verifyPlatformJwt(input: PlatformJwtInput): Promise<IPlatformJwtVerification> {
   let verifier = verifiers.get(input.product);
   if (verifier === undefined) {
     verifier = createPlatformJwtVerifier({
-      issuers: { issuerOf: testTenantIssuerOf },
+      issuers: {
+        issuerOf: testTenantIssuerOf,
+        operatorIssuer: `http://${testBaseHost}:${input.servicePort}/`,
+      },
       platformUrl: `http://${testBaseHost}:${input.servicePort}`,
       audience: input.product,
       jwksMaxAgeMs: TEST_JWKS_MAX_AGE_MS,

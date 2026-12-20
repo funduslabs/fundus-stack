@@ -14,7 +14,8 @@ import { testProducts } from "./testProducts.ts";
  * of the run, the harness operator and a pool of operator addresses for
  * scenarios, `X-Forwarded-For` trusted from the run's network (every test
  * client has its own address), the data stores by their names on that network, small rate limits, a longest token lifetime, the
- * test products (`testProducts`) served by the stub product, short
+ * test products (`testProducts`) and the service of the operators
+ * `operator` (`/api/operator/…` on the operator address) served by the stub product, short
  * durations so that expiry, key rotation
  * and retries can be tested by waiting (but the lifetimes of a sign-in, of a
  * recent sign-in, of an authorization code and of a pending authorization,
@@ -72,6 +73,7 @@ export function createTestConfig(input: TestConfigInput): Record<string, unknown
       webhooks: { maxAttempts: 3, disableAfterFailures: 5, isHttpAllowed: true },
       internalSubscribers: testInternalSubscribers(input.stubProduct.url),
       products: testProducts(input.stubProduct.url),
+      operatorServices: [{ slug: "operator", url: `${input.stubProduct.url}/operator` }],
       rateLimits: { signInsPerAddress: 3 },
       // The key servers of the scenarios run on a private address of this machine.
       // The key servers and identity providers of the scenarios run on a private address of this machine.
