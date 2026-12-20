@@ -11,6 +11,8 @@ export interface IRequestSpan {
   readonly trace: ITraceContext;
   /** `http.request.method`, normalised: one of the known methods or `_OTHER`. */
   readonly method: string;
+  /** `server.port`: the local port the request arrived on, `undefined` when no server received it. */
+  readonly serverPort: number | undefined;
   /** `performance.now()` at the start of the request. */
   readonly startedAt: number;
 }
