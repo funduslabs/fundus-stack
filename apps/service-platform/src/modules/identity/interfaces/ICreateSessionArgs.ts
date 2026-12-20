@@ -14,4 +14,6 @@ export interface ICreateSessionArgs extends IRealmTransactionStep {
   readonly method?: "email_code" | "sso";
   /** The identity provider of a single sign-on. */
   readonly identityProviderId?: string;
+  /** The user is a break-glass account; absent for others. */
+  readonly isBreakGlass?: boolean;
 }

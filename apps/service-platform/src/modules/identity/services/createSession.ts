@@ -37,6 +37,7 @@ export async function createSession(
     method: input.method ?? "email_code",
     identityProviderId: input.identityProviderId ?? null,
     hasMfa: input.hasMfa,
+    isBreakGlass: input.isBreakGlass ?? false,
     authenticatedAt: now,
     lastActiveAt: now,
     expiresAt: new Date(now.getTime() + usePlatformConfig().durations.session),
