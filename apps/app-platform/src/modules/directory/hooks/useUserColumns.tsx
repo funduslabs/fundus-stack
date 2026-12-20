@@ -4,12 +4,13 @@ import { Link } from "@tanstack/react-router";
 import { useHost } from "../../../hooks/useHost.ts";
 import { formatDateTime } from "../../../services/formatDateTime.ts";
 import { MfaStatus } from "../components/MfaStatus.tsx";
-import { UserStatusBadge } from "../components/UserStatusBadge.tsx";
+import { UserStatusCell } from "../components/UserStatusCell.tsx";
 import { useDirectoryText } from "./useDirectoryText.ts";
 
 /**
  * The columns of the users: the name as a link with the email address, the
- * status, the authenticator app and the last sign-in.
+ * status with a mark for a break-glass account, the authenticator app and
+ * the last sign-in.
  *
  * @returns The columns.
  */
@@ -35,7 +36,7 @@ export function useUserColumns(): IDataTableColumn<IUser>[] {
     {
       id: "status",
       header: t("usersStatus"),
-      cell: (user) => <UserStatusBadge status={user.status} />,
+      cell: (user) => <UserStatusCell user={user} />,
     },
     {
       id: "mfa",

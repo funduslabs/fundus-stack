@@ -8,7 +8,7 @@ import { useUserDocument } from "../hooks/useUserDocument.ts";
 /**
  * One user of the organisation (`platform.view_directory`): the profile,
  * and with `platform.manage_users` deactivating, reactivating and deleting
- * (GDPR erasure). Below it the user's authenticator apps, sessions and
+ * (GDPR erasure), and marking them as a break-glass account. Below it the user's authenticator apps, sessions and
  * tokens, as far as the platform shows them to the viewer. Writes send the
  * `ETag` of the answer shown, so a change made meanwhile is not overwritten.
  *

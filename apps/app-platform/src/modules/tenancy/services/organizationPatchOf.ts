@@ -15,7 +15,13 @@ export function organizationPatchOf(id: string, draft: IOrganizationSettingsDraf
       attributes: {
         name: draft.name,
         defaultLocale: draft.defaultLocale,
-        settings: { security: { isMfaRequired: draft.isMfaRequired } },
+        settings: {
+          security: {
+            isMfaRequired: draft.isMfaRequired,
+            isSsoEnforced: draft.isSsoEnforced,
+            isJustInTimeProvisioningEnabled: draft.isJustInTimeProvisioningEnabled,
+          },
+        },
       },
     },
   };

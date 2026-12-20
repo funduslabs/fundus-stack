@@ -54,3 +54,9 @@ export const UnknownUser = at({
   path: "/organization/users/01900000-0000-7780-8000-000000000000",
   heading: "User not found",
 });
+
+/** Bob is an emergency account; single sign-on is enforced, so he stays one while he is the only one. */
+export const EmergencyAccountUser = at(
+  { path: `/organization/users/${MEMBER.userId}`, heading: "Bob" },
+  { isSsoEnforced: true, breakGlassUserIds: [MEMBER.userId] },
+);

@@ -11,9 +11,16 @@
   "languageEn": "English",
   "languageDe": "German",
   "securityTitle": "Sign-in",
-  "securityDescription": "Applies to everyone who signs in with an email code.",
+  "securityDescription": "How members sign in. The authenticator app applies to everyone who signs in with an email code.",
   "mfaRequiredLabel": "Require an authenticator app",
   "mfaRequiredDescription": "Users without one set it up at their next sign-in. Single sign-on leaves this to the identity provider.",
+  "ssoEnforcedLabel": "Enforce single sign-on",
+  "ssoEnforcedDescription": "Members sign in with an identity provider of the organization. Only emergency accounts can still sign in with an email code.",
+  "breakGlassMissingTitle": "No emergency account yet",
+  "breakGlassMissing": "Mark at least one active user as an emergency account first, so nobody is locked out when the identity provider fails. Until then, enforcing single sign-on is refused.",
+  "breakGlassMissingAction": "Go to users",
+  "justInTimeLabel": "Create accounts at the first sign-in",
+  "justInTimeDescription": "Someone an identity provider signs in who has no account here gets one. When off, only invited users can sign in with single sign-on.",
   "save": "Save changes",
   "saved": "Settings saved"
 }

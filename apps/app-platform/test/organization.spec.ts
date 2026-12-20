@@ -73,6 +73,13 @@ test.describe("users", () => {
     expect(sent.some((request) => request.path.startsWith(`${API}/invitations`))).toBe(false);
   });
 
+  test("marks emergency accounts in the list", async ({ page }) => {
+    await openStory(page, "routes-users--users-with-emergency-account");
+    const bob = page.getByRole("row").filter({ has: page.getByRole("link", { name: "Bob", exact: true }) });
+    await expect(bob.getByText("Emergency account", { exact: true })).toBeVisible();
+    await expect(page.getByText("Emergency account", { exact: true })).toHaveCount(1);
+  });
+
   test("says so when the platform does not show the directory", async ({ page }) => {
     await openStory(page, "routes-users--users-hidden");
     await expect(page.getByText("No access to users")).toBeVisible();
@@ -188,6 +195,19 @@ test.describe("a user", () => {
     expect(patches[1]?.body).toEqual({ data: { type: "users", id: BOB, attributes: { status: "active" } } });
   });
 
+  test("keeps the last emergency account while single sign-on is enforced", async ({ page }) => {
+    await openStory(page, "routes-user--emergency-account-user");
+    const emergency = page.getByRole("switch", { name: /Emergency account/u });
+    await expect(emergency).toBeChecked();
+    await emergency.click();
+    await expect(
+      page.getByText(
+        "Single sign-on is enforced, so the organization needs at least one active emergency account.",
+      ),
+    ).toBeVisible();
+    await expect(emergency).toBeChecked();
+  });
+
   test("leaves out the authenticator apps the platform refuses on one's own page", async ({ page }) => {
     await openStory(page, "routes-user--own-user-without-authenticator-apps");
     await expect(page.getByText("Chrome on Windows")).toBeVisible();
@@ -244,6 +264,7 @@ test.describe("a user", () => {
     await expect(page.getByText("Loading…")).toHaveCount(0);
     await expect(page.getByRole("button", { name: "Deactivate" })).toHaveCount(0);
     await expect(page.getByRole("button", { name: "Delete user" })).toHaveCount(0);
+    await expect(page.getByRole("switch", { name: /Emergency account/u })).toBeDisabled();
     await expect(page.getByText("Sessions")).toHaveCount(0);
     await expect(page.getByText("Authenticator apps")).toHaveCount(0);
     // Nor are the credentials asked for, which the platform refuses a member.
@@ -299,7 +320,74 @@ test.describe("organization settings", () => {
         attributes: {
           name: "Kestrel Freight",
           defaultLocale: "de",
-          settings: { security: { isMfaRequired: true } },
+          settings: {
+            security: { isMfaRequired: true, isSsoEnforced: false, isJustInTimeProvisioningEnabled: false },
+          },
+        },
+      },
+    });
+  });
+
+  test("warns before enforcing single sign-on without an emergency account, and shows the refusal", async ({
+    page,
+  }) => {
+    const sent = recordRequests(page);
+    await openStory(page, "routes-organization-settings--organization-settings");
+    await page.getByRole("switch", { name: /Enforce single sign-on/u }).click();
+    await expect(page.getByText("No emergency account yet")).toBeVisible();
+    await expect(page.getByRole("link", { name: "Go to users" })).toHaveAttribute(
+      "href",
+      /\/organization\/users$/u,
+    );
+    await expectSettledAccessible(page);
+    await page.getByRole("button", { name: "Save changes" }).click();
+    await expect(
+      page.getByText(
+        "Single sign-on is enforced, so the organization needs at least one active emergency account.",
+      ),
+    ).toBeVisible();
+    await expect(page.getByText("Settings saved", { exact: true })).toHaveCount(0);
+    expect(find(sent, "PATCH", API)?.body).toMatchObject({
+      data: { attributes: { settings: { security: { isSsoEnforced: true } } } },
+    });
+    // The refusal belongs to the choice: switching it off again clears it.
+    await page.getByRole("switch", { name: /Enforce single sign-on/u }).click();
+    await expect(page.getByText("No emergency account yet")).toHaveCount(0);
+    await expect(
+      page.getByText(
+        "Single sign-on is enforced, so the organization needs at least one active emergency account.",
+      ),
+    ).toHaveCount(0);
+  });
+
+  test("an admin marks an emergency account, then enforces single sign-on and just-in-time accounts", async ({
+    page,
+  }) => {
+    const sent = recordRequests(page);
+    await openStory(page, "routes-user--user");
+    await page.getByRole("switch", { name: /Emergency account/u }).click();
+    await expect(page.getByText("Bob is now an emergency account", { exact: true })).toBeVisible();
+    expect(find(sent, "PATCH", `${API}/users/${BOB}`)?.body).toEqual({
+      data: { type: "users", id: BOB, attributes: { isBreakGlass: true } },
+    });
+    await expect(page.getByRole("switch", { name: /Emergency account/u })).toBeChecked();
+
+    await page
+      .getByRole("navigation", { name: "Main" })
+      .getByRole("link", { name: "Organization settings" })
+      .click();
+    await page.getByRole("switch", { name: /Enforce single sign-on/u }).click();
+    await page.getByRole("switch", { name: /Create accounts at the first sign-in/u }).click();
+    await expect(page.getByRole("switch", { name: /Create accounts at the first sign-in/u })).toBeChecked();
+    await page.getByRole("button", { name: "Save changes" }).click();
+    await expect(page.getByText("Settings saved", { exact: true })).toBeVisible();
+    await expect(page.getByText("No emergency account yet")).toHaveCount(0);
+    expect(find(sent, "PATCH", API)?.body).toMatchObject({
+      data: {
+        attributes: {
+          settings: {
+            security: { isMfaRequired: false, isSsoEnforced: true, isJustInTimeProvisioningEnabled: true },
+          },
         },
       },
     });
