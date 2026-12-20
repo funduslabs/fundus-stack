@@ -1,5 +1,14 @@
 # @fundusstack/static-server
 
+## 0.1.14
+
+### Patch Changes
+
+- Updated dependencies [a728840]
+  - @fundusstack/core@0.13.0
+  - @fundusstack/config@0.4.6
+  - @fundusstack/mtls@0.6.2
+
 ## 0.1.13
 
 ### Patch Changes

@@ -1,5 +1,20 @@
 # @fundusstack/platform-sdk
 
+## 0.34.1
+
+### Patch Changes
+
+- a728840: No tenant gets an address the installation reserves for its own hosts. The new setting `platform.reservedHosts` lists
+  labels under `baseDomain` (`www` reserves `www.<baseDomain>`, any port) and full host names; its default is `www`,
+  `mail`, `smtp`, `api`, `admin`, `operator`, `mailpit` and `smoke`, and a list of its own replaces it.
+  `POST /tenants` answers such an address with `409` `host_reserved` and creates no tenant, and a `platform.setup.address`
+  that is reserved stops the start. The operator address stays reserved without being listed (`409` `host_taken`).
+  Installations that already use one of the default names for a new tenant set `reservedHosts` to a list of their own.
+  `@fundusstack/core` registers the error code `host_reserved` (409).
+- Updated dependencies [a728840]
+  - @fundusstack/core@0.13.0
+  - @fundusstack/api-client@0.5.3
+
 ## 0.34.0
 
 ### Minor Changes
