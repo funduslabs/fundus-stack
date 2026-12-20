@@ -101,11 +101,23 @@ spicedb:
     tag: v1.57.1
   resources: {}
 
+# No default user: the platform and the gateway sign in as the ACL user
+# `platform`, and every further service as an ACL user of its own that only
+# touches keys with its prefix (README: Valkey users).
 valkey:
   enabled: false
   image:
     repository: valkey/valkey
     tag: 9.2.1-alpine
+  # ACL users of further services, e.g. products:
+  #   - name: example
+  #     passwordSecret: { name: example-valkey, key: password }
+  #     keyPattern: "example:*"
+  #     commands: ["+@read", "+@write", "+@connection", "-@dangerous"]
+  users: []
+  # Labels of further pods that may connect, e.g. the pods of those
+  # services (NetworkPolicy).
+  clientPodLabels: {}
   resources: {}
 
 # Catches every mail (sign-in codes, invitations); its web UI on the pod's

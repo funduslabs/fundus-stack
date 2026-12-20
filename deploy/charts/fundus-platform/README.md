@@ -446,7 +446,7 @@ existing Secret lacks a key, instead of generating a replacement.
 | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | PostgreSQL | 18, the version the platform is tested with. A database `fundus` with the owner role `platform_owner` (may create schemas: `grant create on database fundus`) and the application role `platform_app` (no `BYPASSRLS`), as [`deploy/compose/postgres/init/10-platform.sh`](../../compose/postgres/init/10-platform.sh) creates them. The platform creates its schema `platform`, migrates it and grants `platform_app` its rights. |
 | SpiceDB    | Its HTTP API (`--http-enabled`) with a preshared key, on a datastore with high availability (e.g. PostgreSQL). Set `service-platform.config.platform.spiceDb.url`. The platform writes its schema at start.                                                                                                                                                                                                                        |
-| Valkey     | Or Redis: pub/sub only, nothing to keep, with a password. `valkey-url` in the Secret; the platform and the gateway use it.                                                                                                                                                                                                                                                                                                         |
+| Valkey     | Or Redis: one per installation. `valkey-url` in the Secret; the platform and the gateway use it (pub/sub, nothing to keep). Give every further service an ACL user of its own, limited to its key prefix, as the bundled Valkey does ([Valkey users](#valkey-users)).                                                                                                                                                              |
 | SMTP       | `service-platform.config.platform.mail`. Sign-in codes and invitations are sent by mail.                                                                                                                                                                                                                                                                                                                                           |
 
 ## Adding a product
@@ -525,7 +525,34 @@ The product's containers mount the ConfigMap `<release>-fundus-config` at `/etc/
 platform at `https://<release>-service-platform:3000` with a certificate of the internal authority, and carry the label
 `app.kubernetes.io/part-of: fundus`, which the NetworkPolicies of the platform and of the gateway's way out let in.
 `origin` is rendered, so it may name `{{ .Release.Name }}`. A product that keeps data in the bundled PostgreSQL labels
-its pods with `postgresql.clientPodLabels`, so the NetworkPolicy lets them in.
+its pods with `postgresql.clientPodLabels`, so the NetworkPolicy lets them in; one that keeps keys in the bundled
+Valkey gets an [ACL user](#valkey-users) and labels its pods with `valkey.clientPodLabels`.
+
+### Valkey users
+
+One Valkey per installation, an ACL user and a key prefix per service (note "Components and deployment", Data per
+service). The bundled Valkey has no default user: the platform and the gateway sign in as `platform` (the
+`valkey-url` of the generated Secret), and each entry of `valkey.users` is an ACL user that touches only keys of its
+`keyPattern` and no pub/sub channel. Its commands start from `-@all`; `commands` adds categories and commands back.
+The password comes from a Secret in the release's namespace, which must exist before Valkey starts.
+
+```yaml
+valkey:
+  users:
+    - name: example # not `default` or `platform`
+      passwordSecret: { name: example-valkey, key: password }
+      keyPattern: "example:*"
+      commands: ["+@read", "+@write", "+@connection", "+@transaction", "-@dangerous", "+info"]
+  clientPodLabels:
+    app.kubernetes.io/name: fundus-example
+```
+
+The product reaches it at `redis://example:<password>@<release>-fundus-platform-valkey:6379` and prefixes every key
+with `example:`.
+
+**Moving from 0.61 or earlier.** The `valkey-url` of a generated Secret now names the user `platform`. Pods of the
+platform and the gateway that still run with the old URL fail to sign in to the restarted Valkey; an upgrade that
+changes their images replaces them anyway, otherwise run `kubectl rollout restart` on both Deployments.
 
 **Moving from 0.22 or earlier.** The values of the platform moved under `service-platform:` (`image`, `replicaCount`,
 `config`, `products`, `internalSubscribers`, `extraEnv`, …). `secrets.existingSecret` is now
@@ -542,20 +569,20 @@ charts and the images with `GITHUB_TOKEN`: give the job `permissions: { packages
 
 **The platform chart:**
 
-| Key                                             | Default       | Description                                                                                                                    |
-| ----------------------------------------------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| `global.fundus.*`                               |               | [Global values](#global-values)                                                                                                |
-| `mtls.createAuthority`                          | `true`        | Create the internal authority and its Issuer ([Mutual TLS](#mutual-tls))                                                       |
-| `secrets.generate`                              | `false`       | Evaluation: generate the Secret; needs the bundled PostgreSQL, SpiceDB and Valkey                                              |
-| `ingress.enabled`                               | `false`       | One Ingress for the tenant addresses and the operator address, to the gateway ([Tenancy and Ingress](#tenancy-and-ingress))    |
-| `ingress.hosts`                                 | `[]`          | The addresses of the tenants; wildcards allowed                                                                                |
-| `ingress.className`, `ingress.annotations`      | `""`, `{}`    |                                                                                                                                |
-| `ingress.tls.enabled`, `ingress.tls.secretName` | `false`, `""` | One TLS Secret for every host                                                                                                  |
-| `networkPolicy.enabled`                         | `true`        | Only the platform and the gateway (and SpiceDB, for PostgreSQL) reach the bundled services                                     |
-| `postgresql.enabled`                            | `false`       | Evaluation: bundled PostgreSQL; `image`, `persistence` (`enabled`, `size` 8Gi, `storageClass`), `clientPodLabels`, `resources` |
-| `spicedb.enabled`                               | `false`       | Evaluation: bundled SpiceDB on that PostgreSQL; `image`, `resources`                                                           |
-| `valkey.enabled`                                | `false`       | Evaluation: bundled Valkey with a password; `image`, `resources`                                                               |
-| `mailpit.enabled`                               | `false`       | Evaluation: bundled Mailpit for every mail; `image`, `resources`                                                               |
+| Key                                             | Default       | Description                                                                                                                         |
+| ----------------------------------------------- | ------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `global.fundus.*`                               |               | [Global values](#global-values)                                                                                                     |
+| `mtls.createAuthority`                          | `true`        | Create the internal authority and its Issuer ([Mutual TLS](#mutual-tls))                                                            |
+| `secrets.generate`                              | `false`       | Evaluation: generate the Secret; needs the bundled PostgreSQL, SpiceDB and Valkey                                                   |
+| `ingress.enabled`                               | `false`       | One Ingress for the tenant addresses and the operator address, to the gateway ([Tenancy and Ingress](#tenancy-and-ingress))         |
+| `ingress.hosts`                                 | `[]`          | The addresses of the tenants; wildcards allowed                                                                                     |
+| `ingress.className`, `ingress.annotations`      | `""`, `{}`    |                                                                                                                                     |
+| `ingress.tls.enabled`, `ingress.tls.secretName` | `false`, `""` | One TLS Secret for every host                                                                                                       |
+| `networkPolicy.enabled`                         | `true`        | Only the platform and the gateway (and SpiceDB, for PostgreSQL) reach the bundled services                                          |
+| `postgresql.enabled`                            | `false`       | Evaluation: bundled PostgreSQL; `image`, `persistence` (`enabled`, `size` 8Gi, `storageClass`), `clientPodLabels`, `resources`      |
+| `spicedb.enabled`                               | `false`       | Evaluation: bundled SpiceDB on that PostgreSQL; `image`, `resources`                                                                |
+| `valkey.enabled`                                | `false`       | Evaluation: bundled Valkey without a default user; `image`, `users`, `clientPodLabels`, `resources` ([Valkey users](#valkey-users)) |
+| `mailpit.enabled`                               | `false`       | Evaluation: bundled Mailpit for every mail; `image`, `resources`                                                                    |
 
 **Every chart of a deployable**, under `service-platform:`, `service-gateway:` and `app-platform:`:
 

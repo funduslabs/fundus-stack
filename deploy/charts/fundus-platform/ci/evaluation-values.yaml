@@ -2,7 +2,8 @@
 # smoke-test.sh): everything in the cluster, generated secrets, mutual TLS
 # with the chart's own authority (cert-manager), a self-hosted installation
 # with its one tenant on http://localhost:3000 (a port-forward to the
-# gateway), Mailpit for the owner's invitation and sign-in codes.
+# gateway), Mailpit for the owner's invitation and sign-in codes, and a
+# product's ACL user in Valkey.
 global:
   fundus:
     # kind's pod and service networks, and the Docker network of its nodes.
@@ -34,5 +35,13 @@ spicedb:
   enabled: true
 valkey:
   enabled: true
+  # A product's ACL user; CI creates the Secret `example-valkey` first.
+  users:
+    - name: example
+      passwordSecret:
+        name: example-valkey
+        key: password
+      keyPattern: "example:*"
+      commands: ["+@read", "+@write", "+@connection", "-@dangerous"]
 mailpit:
   enabled: true
