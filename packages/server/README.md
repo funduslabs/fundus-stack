@@ -211,6 +211,7 @@ runs every request in a server span:
   `traceresponse` and `formatTraceparent` for outgoing calls all name it;
 - it is named after the `operationId` of `describeOperation` (the method
   when no route matched) and carries `http.request.method`, `url.scheme`,
+  `server.port` (the local port the request arrived on),
   `http.response.status_code`, `http.route` and, for statuses of
   500 and above, `error.type` and an error status. `http.route` is the
   path template of the operation as the OpenAPI document writes it
@@ -222,11 +223,12 @@ runs every request in a server span:
   body (an event stream, a proxied download) takes is not part of it.
 
 Every request is recorded in the histogram `http.server.request.duration`
-(seconds) with method, status, `http.route` and `error.type`. On
+(seconds) with method, status, `server.port`, `http.route` and `error.type`. On
 the Prometheus endpoint it is `http_server_request_duration_{count,sum,bucket}`
 with the labels `http_request_method`, `http_response_status_code`,
-`http_route` and `error_type`: request count, duration and server
-errors per route. Unknown methods are counted as `_OTHER`.
+`server_port`, `http_route` and `error_type`: request count, duration and server
+errors per route. `server_port` keeps the servers of one service apart, such
+as the public port and the way out of `service-gateway`. Unknown methods are counted as `_OTHER`.
 
 Work outside a request runs in a span of its own with `runInSpan`
 (policy § 10.7 (4)): a round of a background job, the handling of an event

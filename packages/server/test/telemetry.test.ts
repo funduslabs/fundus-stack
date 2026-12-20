@@ -4,7 +4,7 @@ import { syncBuiltinESMExports } from "node:module";
 import { type AddressInfo, connect } from "node:net";
 import { fileURLToPath } from "node:url";
 import { createLogger, FundusError, type ILogEntry } from "@fundusstack/core";
-import { defineHandler, H3, HTTPResponse } from "h3";
+import { defineHandler, H3, HTTPResponse, toNodeHandler } from "h3";
 import { http, HttpResponse } from "msw";
 import { setupServer } from "msw/node";
 import { afterEach, describe, expect, it } from "vitest";
@@ -306,6 +306,28 @@ describe("createTelemetry", () => {
       /^HTTP\/1\.1 404/u,
     );
     expect((await fetch(url)).status).toBe(200);
+  });
+
+  it("counts the requests of each server of a service under its own port", async () => {
+    const telemetry = startTelemetry(telemetryConfigSchema.parse({ prometheus: LOCAL_PROMETHEUS }));
+    const ports: number[] = [];
+    for (let index = 0; index < 2; index += 1) {
+      const server = createServer(toNodeHandler(createApp(telemetry).app));
+      await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+      cleanUps.push(() => new Promise<void>((resolve) => server.close(() => resolve())));
+      ports.push((server.address() as AddressInfo).port);
+    }
+    const [first, second] = ports;
+    expect((await fetch(`http://127.0.0.1:${first}/broken`)).status).toBe(500);
+    expect((await fetch(`http://127.0.0.1:${second}/broken`)).status).toBe(500);
+    expect((await fetch(`http://127.0.0.1:${second}/broken`)).status).toBe(500);
+    const metrics = await readMetrics(telemetry);
+    expect(metrics).toContain(
+      `http_server_request_duration_count{http_request_method="GET",http_response_status_code="500",server_port="${first}",http_route="/broken",error_type="500"} 1`,
+    );
+    expect(metrics).toContain(
+      `http_server_request_duration_count{http_request_method="GET",http_response_status_code="500",server_port="${second}",http_route="/broken",error_type="500"} 2`,
+    );
   });
 
   it("does not open the Prometheus endpoint after an immediate shutdown", async () => {
