@@ -16,4 +16,10 @@ export interface IUseSignInFlowArgs {
   readonly initial?: ISignInDocument;
   /** The session exists: go to the return target. */
   readonly onComplete: () => void;
+  /** Where a single sign-on returns to: the return target. */
+  readonly returnTo?: string;
+  /** The last single sign-on of this browser failed (`error=sso_failed`). */
+  readonly hasSsoFailed?: boolean;
+  /** Leaves for an identity provider's address. */
+  readonly onRedirect?: (url: string) => void;
 }

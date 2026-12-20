@@ -1,4 +1,4 @@
-import type { ILoginStep } from "@fundusstack/ui";
+import type { IAuthMethod, ILoginStep } from "@fundusstack/ui";
 import { useCallback, useRef, useState } from "react";
 import type { IPendingSignIn } from "../interfaces/IPendingSignIn.ts";
 import type { ISignInFlowContext } from "../interfaces/ISignInFlowContext.ts";
@@ -22,7 +22,11 @@ export function useSignInFlowContext(
   const t = useAuthText(args.language);
   const signIn = useRef<IPendingSignIn | undefined>(undefined);
   const [step, setStep] = useState<ILoginStep | undefined>(undefined);
-  const [error, setError] = useState<string | undefined>(undefined);
+  const [methods, setMethods] = useState<readonly IAuthMethod[] | undefined>(undefined);
+  // The platform names no reason, so neither does the screen.
+  const [error, setError] = useState<string | undefined>(
+    args.hasSsoFailed === true ? t("signInSsoFailed") : undefined,
+  );
   const [isPending, setIsPending] = useState(false);
   const [hasLostRecoveryCodes, setHasLostRecoveryCodes] = useState(false);
   const [isStalled, setIsStalled] = useState(false);
@@ -36,6 +40,9 @@ export function useSignInFlowContext(
     t,
     retryAfter: args.retryAfter,
     onComplete: args.onComplete,
+    returnTo: args.returnTo ?? "/",
+    onRedirect: args.onRedirect ?? leaveFor,
+    setMethods,
     signIn: () => signIn.current,
     remember,
     setStep,
@@ -45,5 +52,14 @@ export function useSignInFlowContext(
     setHasLostRecoveryCodes,
     disableFor,
   };
-  return [flow, { step, hasLostRecoveryCodes, isStalled, error, isPending, disabledActions }];
+  return [flow, { methods, step, hasLostRecoveryCodes, isStalled, error, isPending, disabledActions }];
+}
+
+/**
+ * Leaves the page for an address with a full navigation.
+ *
+ * @param url The address.
+ */
+function leaveFor(url: string): void {
+  location.assign(url);
 }

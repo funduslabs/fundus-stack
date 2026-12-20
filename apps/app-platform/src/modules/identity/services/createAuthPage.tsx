@@ -6,6 +6,7 @@ import { SignInPage } from "../components/SignInPage.tsx";
 import { AUTH_PAGE_TITLES } from "../constants/AUTH_PAGE_TITLES.ts";
 import type { ICreateAuthPageArgs } from "../interfaces/ICreateAuthPageArgs.ts";
 import type { ICreatedAuthPage } from "../interfaces/ICreatedAuthPage.ts";
+import type { ISignInPageProps } from "../interfaces/ISignInPageProps.ts";
 import { createAuthFetch } from "./createAuthFetch.ts";
 import { createIdentityTranslate } from "./createIdentityTranslate.ts";
 import { createSignInApi } from "./createSignInApi.ts";
@@ -59,17 +60,38 @@ function authPageElementOf(args: ICreateAuthPageArgs): ReactElement {
       />
     );
   }
+  return signInElementOf(args, parameters, { api, retryAfter });
+}
+
+/**
+ * The sign-in, which returns to `returnTo` and starts single sign-on there too.
+ *
+ * @param args See {@link ICreateAuthPageArgs}.
+ * @param parameters The query of the address.
+ * @param platform The sign-in API and the last `Retry-After`.
+ * @returns The screen.
+ */
+function signInElementOf(
+  args: ICreateAuthPageArgs,
+  parameters: URLSearchParams,
+  { api, retryAfter }: Pick<ISignInPageProps, "api" | "retryAfter">,
+): ReactElement {
+  const { language, leave } = args;
+  const returnTo = returnTargetOf(parameters.get("returnTo"));
   function handleSignedIn(): void {
-    leave(returnTargetOf(parameters.get("returnTo")));
+    leave(returnTo);
   }
   const forceSignIn = parameters.get("prompt") === "login";
   return (
     <SignInPage
-      i18n={i18n}
+      i18n={{ language }}
       api={api}
       retryAfter={retryAfter}
       forceSignIn={forceSignIn}
+      returnTo={returnTo}
+      hasSsoFailed={parameters.get("error") === "sso_failed"}
       onComplete={handleSignedIn}
+      onRedirect={leave}
     />
   );
 }

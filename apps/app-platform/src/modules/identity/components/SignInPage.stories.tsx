@@ -5,6 +5,8 @@ import {
   SIGN_IN_RECOVERY_CODES,
   signInIn,
   signingIn,
+  signInMethods,
+  ssoStarted,
   wrongCode,
 } from "../../../../test/fixtures/authPageHandlers.ts";
 import { at, routeMeta, signedOut } from "../../../../test/fixtures/routeStories.tsx";
@@ -29,6 +31,41 @@ export const SignInFromConsole = at({ path: "/notes?a=1&b=2", heading: "Sign in 
 export const SignInAgain = at({
   path: "/sign-in?prompt=login&returnTo=%2Fteams",
   heading: "Sign in to Fundus",
+});
+
+/** The organization has one identity provider: its button, then the email code. */
+export const SignInWithOneProvider = signingIn(SIGN_IN, {
+  methods: [signInMethods(["Kestrel Entra ID"])],
+  start: ssoStarted,
+});
+
+/** The organization has two identity providers, in the order they were added. */
+export const SignInWithProviders = signingIn(SIGN_IN, {
+  methods: [signInMethods(["Kestrel Entra ID", "Kestrel Okta"])],
+  start: ssoStarted,
+});
+
+/** Single sign-on is enforced: the providers lead, the email code is for emergency (break-glass) accounts. */
+export const SignInWithSsoEnforced = signingIn(SIGN_IN, {
+  methods: [signInMethods(["Kestrel Entra ID", "Kestrel Okta"], true)],
+});
+
+/** The identity provider sent the browser back with `error=sso_failed`. */
+export const SignInAfterFailedSso = signingIn(
+  { ...SIGN_IN, path: `${SIGN_IN.path}&error=sso_failed` },
+  { methods: [signInMethods(["Kestrel Entra ID"])] },
+);
+
+/** The platform cannot reach the identity provider (`502`). */
+export const SignInWithUnreachableProvider = signingIn(SIGN_IN, {
+  methods: [signInMethods(["Kestrel Entra ID"])],
+  start: refusal(502, "oauth_discovery_failed"),
+});
+
+/** The identity provider was removed meanwhile (`404`); then only the email code is left. */
+export const SignInWithRemovedProvider = signingIn(SIGN_IN, {
+  methods: [signInMethods(["Kestrel Entra ID"]), signInMethods([])],
+  start: refusal(404, "not_found"),
 });
 
 /** The platform refuses to start a sign-in for 20 seconds (`429`, `Retry-After: 20`). */

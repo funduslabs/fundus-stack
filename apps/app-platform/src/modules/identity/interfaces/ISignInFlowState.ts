@@ -1,7 +1,9 @@
-import type { ILoginAction, ILoginStep } from "@fundusstack/ui";
+import type { IAuthMethod, ILoginAction, ILoginStep } from "@fundusstack/ui";
 
 /** The state of the sign-in flow that the sign-in screen shows. */
 export interface ISignInFlowState {
+  /** The sign-in methods of the address; `undefined` until they are read. */
+  readonly methods: readonly IAuthMethod[] | undefined;
   /** The step of the `LoginScreen`; `undefined` while the flow resumes or completes. */
   readonly step: ILoginStep | undefined;
   /**

@@ -501,3 +501,93 @@ test("my applications lists the applications the user allowed and revokes one", 
     `DELETE ${applications}/01900000-0011-7636-8c61-756465000000`,
   ]);
 });
+
+test.describe("single sign-on", () => {
+  const ENTRA = "01900000-0009-7737-846f-727900000001";
+  const REDIRECT = "https://login.kestrel.example/authorize?client_id=fundus&state=s";
+
+  test("offers only the email code without an identity provider", async ({ page }) => {
+    await openStory(page, "routes-sign-in--sign-in");
+    await expect(page.getByLabel("Email")).toBeVisible();
+    await expect(page.getByRole("button", { name: /^Continue with (?!email)/ })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Sign in with an emergency account" })).toHaveCount(0);
+  });
+
+  test("sends the browser to the one identity provider and returns to the target", async ({ page }) => {
+    await openStory(page, "routes-sign-in--sign-in-with-one-provider");
+    const sent = recordAuthRequests(page);
+    await expect(page.getByRole("button", { name: "Continue with Kestrel Entra ID" })).toBeVisible();
+    // Without enforcement, the email code stays next to it.
+    await expect(page.getByLabel("Email")).toBeVisible();
+    await expectSettledAccessible(page);
+
+    await page.getByRole("button", { name: "Continue with Kestrel Entra ID" }).click();
+    await expect(page.getByRole("heading", { level: 1, name: `Left for ${REDIRECT}` })).toBeVisible();
+    expect(await leaves(page)).toEqual([REDIRECT]);
+    const posts = sent.filter((request) => request.method === "POST");
+    expect(posts.map(({ path, body }) => ({ path, body }))).toEqual([
+      {
+        path: SIGN_INS,
+        body: {
+          data: {
+            type: "sign-ins",
+            attributes: { method: "sso", identityProviderId: ENTRA, returnTo: "/organization/users" },
+          },
+        },
+      },
+    ]);
+    expect(posts[0]?.idempotencyKey ?? "").not.toBe("");
+  });
+
+  test("offers every identity provider in the platform's order", async ({ page }) => {
+    await openStory(page, "routes-sign-in--sign-in-with-providers");
+    const buttons = page.getByRole("button", { name: /^Continue with Kestrel/ });
+    await expect(buttons).toHaveText(["Continue with Kestrel Entra ID", "Continue with Kestrel Okta"]);
+    await expect(page.getByLabel("Email")).toBeVisible();
+    await expectSettledAccessible(page);
+  });
+
+  test("leads with the providers when it is enforced, the email code only for emergency accounts", async ({
+    page,
+  }) => {
+    await openStory(page, "routes-sign-in--sign-in-with-sso-enforced");
+    await expect(page.getByRole("button", { name: /^Continue with Kestrel/ })).toHaveCount(2);
+    await expect(page.getByLabel("Email")).toHaveCount(0);
+    await expectSettledAccessible(page);
+
+    await page.getByRole("button", { name: "Sign in with an emergency account" }).click();
+    await expect(page.getByLabel("Email")).toBeFocused();
+    // The same answer for every address: whether it is a break-glass account is not shown.
+    await startSignIn(page, "nobody@kestrel.example");
+    await expect(page.getByText("If nobody@kestrel.example can sign in here")).toBeVisible();
+  });
+
+  test("says that the last single sign-on failed, without a reason", async ({ page }) => {
+    await openStory(page, "routes-sign-in--sign-in-after-failed-sso");
+    await expect(page.getByRole("alert")).toHaveText(
+      "Single sign-on did not work. Try again, or ask an administrator of your organization.",
+    );
+    await expect(page.getByRole("button", { name: "Continue with Kestrel Entra ID" })).toBeVisible();
+    await expectSettledAccessible(page);
+  });
+
+  test("says when the identity provider cannot be reached, and stays", async ({ page }) => {
+    await openStory(page, "routes-sign-in--sign-in-with-unreachable-provider");
+    await page.getByRole("button", { name: "Continue with Kestrel Entra ID" }).click();
+    await expect(page.getByRole("alert")).toHaveText(
+      "The identity provider could not be reached. Try again in a moment, or ask an administrator of your organization.",
+    );
+    expect(await leaves(page)).toEqual([]);
+    await expect(page.getByRole("button", { name: "Continue with Kestrel Entra ID" })).toBeEnabled();
+  });
+
+  test("drops a provider that was removed meanwhile", async ({ page }) => {
+    await openStory(page, "routes-sign-in--sign-in-with-removed-provider");
+    await page.getByRole("button", { name: "Continue with Kestrel Entra ID" }).click();
+    await expect(page.getByRole("alert")).toHaveText(
+      "This identity provider is no longer available. Choose another way to sign in.",
+    );
+    await expect(page.getByRole("button", { name: "Continue with Kestrel Entra ID" })).toHaveCount(0);
+    await expect(page.getByLabel("Email")).toBeVisible();
+  });
+});

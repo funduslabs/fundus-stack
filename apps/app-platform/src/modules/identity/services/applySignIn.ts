@@ -27,6 +27,9 @@ export function applySignIn(
       return showEnrollment(flow, document, email);
     case "completed":
       return completeSignIn(flow, document, { email, isRead: options.isRead === true });
+    // Single sign-on finishes at the provider; this page never resumes one.
+    case "sso_pending":
+      return restartSignIn(flow);
     case "failed":
       return restartSignIn(flow, flow.t("signInFailed"));
     case "expired":

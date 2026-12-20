@@ -1,4 +1,4 @@
-import type { ILoginAction, ILoginStep } from "@fundusstack/ui";
+import type { IAuthMethod, ILoginAction, ILoginStep } from "@fundusstack/ui";
 import type { Dispatch, SetStateAction } from "react";
 import type { IIdentityTranslate } from "./IIdentityTranslate.ts";
 import type { IPendingSignIn } from "./IPendingSignIn.ts";
@@ -14,6 +14,12 @@ export interface ISignInFlowContext {
   readonly retryAfter: () => number | undefined;
   /** The session exists: go to the return target. */
   readonly onComplete: () => void;
+  /** Where a single sign-on returns to. */
+  readonly returnTo: string;
+  /** Leaves for an identity provider's address. */
+  readonly onRedirect: (url: string) => void;
+  /** Shows the sign-in methods of the address. */
+  readonly setMethods: (methods: readonly IAuthMethod[]) => void;
   /** The sign-in in progress. */
   readonly signIn: () => IPendingSignIn | undefined;
   /** Keeps the sign-in in progress, in memory and in the history entry, or drops it. */

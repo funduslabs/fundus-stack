@@ -5,6 +5,7 @@ import type { ISignInDocument } from "../interfaces/ISignInDocument.ts";
 import { hasSessionAt } from "./hasSessionAt.ts";
 import { sendSignInRequest } from "./sendSignInRequest.ts";
 import { sessionEmailAt } from "./sessionEmailAt.ts";
+import { signInMethodsAt } from "./signInMethodsAt.ts";
 import { signInPathOf } from "./signInPathOf.ts";
 
 /**
@@ -21,6 +22,9 @@ export function createSignInApi(fetch: PlatformFetch): ISignInApi {
     sendSignInRequest(fetch, path, { method: "POST", body: { data: { type, attributes } } });
   return {
     start: (email) => post(SIGN_INS_PATH, "sign-ins", { email }),
+    methods: () => signInMethodsAt(fetch),
+    startSso: (identityProviderId, returnTo) =>
+      post(SIGN_INS_PATH, "sign-ins", { method: "sso", identityProviderId, returnTo }),
     read: (id) => sendSignInRequest(fetch, signInPathOf(id), { method: "GET" }),
     verifyEmailCode: (id, code) => post(signInPathOf(id, "verify-email-code"), "sign-in-codes", { code }),
     resendCode: (id) => sendSignInRequest(fetch, signInPathOf(id, "resend-code"), { method: "POST" }),

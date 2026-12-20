@@ -74,6 +74,38 @@ export function signInIn(
     });
 }
 
+/** The identity providers of the stories' organization, by name. */
+const IDENTITY_PROVIDER_IDS: Readonly<Record<string, string>> = {
+  "Kestrel Entra ID": "01900000-0009-7737-846f-727900000001",
+  "Kestrel Okta": "01900000-0009-7737-846f-727900000002",
+};
+
+/** `GET /auth/sign-in-methods` with the identity providers `names`, single sign-on enforced if `isSsoEnforced`. */
+export function signInMethods(names: readonly string[], isSsoEnforced = false): Answer {
+  return () =>
+    document({
+      data: {
+        type: "sign-in-methods",
+        id: "01900000-0001-76b6-8573-7472656c0000",
+        attributes: {
+          isEmailCodeAvailable: true,
+          isSsoEnforced,
+          identityProviders: names.map((name) => ({ id: IDENTITY_PROVIDER_IDS[name], name })),
+        },
+      },
+    });
+}
+
+/** The address of the identity provider a single sign-on of the stories is sent to. */
+export const SSO_REDIRECT_URI = "https://login.kestrel.example/authorize?client_id=fundus&state=s";
+
+/** A single sign-on that started: the browser goes to the identity provider. */
+export const ssoStarted: Answer = signInIn(
+  "sso_pending",
+  { email: undefined, method: "sso" },
+  { redirectUri: SSO_REDIRECT_URI },
+);
+
 /** The answers in turn, the last one for every later request. */
 function inTurn(answers: readonly Answer[]): Answer {
   let next = 0;
@@ -87,6 +119,9 @@ function inTurn(answers: readonly Answer[]): Answer {
 
 /** What the sign-in API of a story answers instead of `platformHandlers.ts`. */
 export interface SignInAnswers {
+  /** `GET /auth/sign-in-methods`, in turn. */
+  readonly methods?: readonly Answer[];
+  /** `POST /auth/sign-ins`, with an email or for a single sign-on. */
   readonly start?: Answer;
   /** `GET /auth/sign-ins/{id}`, in turn. */
   readonly read?: readonly Answer[];
@@ -100,8 +135,10 @@ export interface SignInAnswers {
 
 /** The handlers of `answers`, before those of the platform without a session. */
 function signInHandlers(answers: SignInAnswers): RequestHandler[] {
-  const { start, read, verifyEmailCode, enrollMfa, verifyMfa, acceptInvitation, sessionEmail } = answers;
+  const { methods, start, read, verifyEmailCode, enrollMfa, verifyMfa, acceptInvitation, sessionEmail } =
+    answers;
   const handlers: [string, "get" | "post", Answer | undefined][] = [
+    ["/sign-in-methods", "get", methods === undefined ? undefined : inTurn(methods)],
     ["/sign-ins", "post", start],
     ["/sign-ins/:id", "get", read === undefined ? undefined : inTurn(read)],
     ["/sign-ins/:id/verify-email-code", "post", verifyEmailCode],
