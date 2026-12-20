@@ -36,6 +36,7 @@ export async function createSession(
     email: input.email,
     method: input.method ?? "email_code",
     identityProviderId: input.identityProviderId ?? null,
+    amr: input.amr ?? null,
     hasMfa: input.hasMfa,
     isBreakGlass: input.isBreakGlass ?? false,
     authenticatedAt: now,

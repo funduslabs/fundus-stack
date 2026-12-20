@@ -41,6 +41,41 @@ Feature: Sign in with an identity provider
     And the response sets the cookie "__Host-fundus_session" with "Path=/; HttpOnly; Secure; SameSite=Lax"
 
   @operation:getSsoCallback:302
+  Scenario Outline: The ID tokens of a single sign-on carry the authentication methods the provider reported <case>
+    Given the application "mcp" is registered in "acme"
+    And I start a single sign-on with "Okta" to tenant "acme"
+    And I come back from the identity provider as "okta-alice" with the claims:
+      | email          | {alice.email} |
+      | email_verified | true          |
+      | <claim>        | <value>       |
+    And the response redirects to "http://{acme.host}/"
+    And I remember a PKCE verifier as "v"
+    And I send GET "/api/platform/v1/auth/oauth/authorize?response_type=code&client_id={mcp.clientId}&redirect_uri={mcp.redirectUri}&code_challenge={v.challenge}&code_challenge_method=S256&scope=openid&nonce=n-1" to tenant "acme"
+    And I remember the redirect parameter "authorization" as "authorization"
+    And the request body is:
+      """
+      { "data": { "type": "authorization-decisions", "attributes": { "isApproved": true } } }
+      """
+    And the request header "Content-Type" is "application/vnd.api+json"
+    And I send POST "/api/platform/v1/auth/authorizations/{authorization}/decide" to tenant "acme"
+    And I remember the redirect parameter "code" as "code"
+    And the request header "Content-Type" is "application/x-www-form-urlencoded"
+    And the request body is:
+      """
+      grant_type=authorization_code&client_id={mcp.clientId}&code={code}&redirect_uri={mcp.redirectUri}&code_verifier={v}
+      """
+    When I send POST "/api/platform/v1/auth/oauth/token" to tenant "acme"
+    Then the response status is 200
+    And the ID token claim "amr" is "<amr>"
+
+    Examples:
+      | case                         | claim | value                                                                          | amr               |
+      | as it reported them          | amr   | ["pwd", "mfa"]                                                                 | [\"pwd\",\"mfa\"] |
+      | without unusable values      | amr   | ["pwd", "not a method", 7, "mfa", "pwd", "x-method-name-longer-than-32-chars"] | [\"pwd\",\"mfa\"] |
+      | as none if they are no array | amr   | mfa                                                                            | []                |
+      | as none if it reported none  | name  | Alice                                                                          | []                |
+
+  @operation:getSsoCallback:302
   Scenario: Each identity provider has subjects of its own
     Given the organization "acme" has the member "bob"
     And "alice" added the test identity provider "Entra" to "acme" for the email domain "mail.test"

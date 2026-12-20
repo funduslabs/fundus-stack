@@ -10,4 +10,6 @@ export interface IProviderIdentity {
   readonly isEmailVerified: boolean;
   /** `name`, if the token has one. */
   readonly name?: string;
+  /** `amr`: the authentication methods the provider reported, as far as they are usable (`providerAmrOf`). */
+  readonly amr: readonly string[];
 }

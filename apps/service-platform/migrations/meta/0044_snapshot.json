@@ -1,5 +1,5 @@
 {
-  "id": "0062c913-0cbb-4229-8d6b-06aee642df55",
+  "id": "f219c256-2799-49c9-8107-81752825e450",
   "prevId": "1cb6fc2d-e47a-4ca7-9c38-a49b21a4370b",
   "version": "7",
   "dialect": "postgresql",
@@ -2791,6 +2791,12 @@
         "identity_provider_id": {
           "name": "identity_provider_id",
           "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "amr": {
+          "name": "amr",
+          "type": "jsonb",
           "primaryKey": false,
           "notNull": false
         },
