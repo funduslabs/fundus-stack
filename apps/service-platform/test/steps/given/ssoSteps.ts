@@ -88,6 +88,30 @@ Given(
 );
 
 Given(
+  "{string} added the test identity provider {string} to {string} whose discovery document cannot be fetched",
+  async function (this: PlatformWorld, principal: string, name: string, tenant: string) {
+    const path = `down-${name.toLowerCase()}`;
+    await addTestProvider(this, { principal, name, tenant, emailDomains: [], path });
+  },
+);
+
+Given(
+  "{string} added the test identity provider {string} to {string} whose discovery names a token endpoint with a user name",
+  async function (this: PlatformWorld, principal: string, name: string, tenant: string) {
+    const path = `unusable-${name.toLowerCase()}`;
+    await addTestProvider(this, { principal, name, tenant, emailDomains: [], path });
+  },
+);
+
+Given(
+  "{string} added the test identity provider {string} to {string} whose key set has no signing key",
+  async function (this: PlatformWorld, principal: string, name: string, tenant: string) {
+    const path = `keyless-${name.toLowerCase()}`;
+    await addTestProvider(this, { principal, name, tenant, emailDomains: [], path });
+  },
+);
+
+Given(
   "{string} disabled the identity provider {string} in {string}",
   async function (this: PlatformWorld, principal: string, name: string, tenant: string) {
     const id = this.values.get(name) ?? name;
