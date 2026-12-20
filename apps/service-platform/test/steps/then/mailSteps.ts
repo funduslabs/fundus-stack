@@ -16,6 +16,18 @@ Then(
   },
 );
 
+// Absence can only be checked at a moment: wait for a mail sent later first.
+Then(
+  "{string} has received no mail with the subject {string}",
+  async function (this: PlatformWorld, alias: string, subject: string) {
+    const to = this.principals.get(alias)?.email ?? mailAddressOf(alias, this.scenarioId);
+    const mails = (await searchMails(this.environment.mailpit, to)).filter(
+      (mail) => mail.Subject === subject,
+    );
+    ok(mails.length === 0, `${to} received ${mails.length} mails with the subject "${subject}".`);
+  },
+);
+
 Then("the mail contains {string}", function (this: PlatformWorld, template: string) {
   ok(this.lastMail, "No mail was read yet.");
   const text = interpolate(template, this.values);

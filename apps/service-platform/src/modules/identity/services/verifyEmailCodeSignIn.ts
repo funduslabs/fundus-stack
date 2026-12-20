@@ -11,6 +11,7 @@ import { assertSignInStatus } from "./assertSignInStatus.ts";
 import { completeSignIn } from "./completeSignIn.ts";
 import { decideMfaStep } from "./decideMfaStep.ts";
 import { loadSignIn } from "./loadSignIn.ts";
+import { mayCompleteEmailCode } from "./mayCompleteEmailCode.ts";
 import { recordSignInFailure } from "./recordSignInFailure.ts";
 import { signInRealmOfHost } from "./signInRealmOfHost.ts";
 import { unwrapVerification } from "./unwrapVerification.ts";
@@ -57,7 +58,9 @@ async function verifyInTransaction(
   // The hash check runs for every address, so the answer takes as long whether or not it can sign in.
   const isMatch = await verifyCode({ code: input.code, hash: signIn.value.codeHash });
   const subjectId = signIn.value.subjectId;
-  if (subjectId === null || !isMatch) return recordSignInFailure(context, { ...step, pointer: CODE_POINTER });
+  // A subject that may no longer use an email code fails like a wrong code, so the answer reveals nothing.
+  if (subjectId === null || !isMatch || !(await mayCompleteEmailCode({ transaction, realm, subjectId })))
+    return recordSignInFailure(context, { ...step, pointer: CODE_POINTER });
   const mfaStep = await decideMfaStep(context, { transaction, realm, subjectId });
   if (mfaStep === "none") {
     const outcome = await completeSignIn(context, { ...step, hasMfa: false });
