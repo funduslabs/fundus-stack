@@ -1,5 +1,11 @@
 # @fundusstack/testing
 
+## 0.31.0
+
+### Minor Changes
+
+- e06a376: The fake platform serves the service accounts of the platform API (create, read, delete, give permissions, create and revoke client secrets), lets such an account sign in with its secret, and serves the organisation's certificate authority. `serviceAccountsOf` and `certificateAuthorityOf` read them in steps.
+
 ## 0.30.3
 
 ### Patch Changes
