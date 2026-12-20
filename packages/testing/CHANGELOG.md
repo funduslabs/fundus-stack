@@ -1,5 +1,16 @@
 # @fundusstack/testing
 
+## 0.32.0
+
+### Minor Changes
+
+- 43d08ef: `startOtelCollector` takes `shouldKeepRecords`. With `false` it keeps none of the spans and metric points it receives. A run that shares the collector between workers, which each follow their own receiver with `followOtelCollector`, passes it: the process that started the collector kept every record of the run and ran out of heap on long runs.
+
+### Patch Changes
+
+- Updated dependencies [ca9686a]
+  - @fundusstack/mtls@0.6.0
+
 ## 0.31.0
 
 ### Minor Changes

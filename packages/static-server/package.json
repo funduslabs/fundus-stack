@@ -1,6 +1,6 @@
 {
   "name": "@fundusstack/static-server",
-  "version": "0.1.11",
+  "version": "0.1.12",
   "description": "A server of static files for the images of Fundus frontends and modules, over mutual TLS with renewed files.",
   "license": "Apache-2.0",
   "repository": {
