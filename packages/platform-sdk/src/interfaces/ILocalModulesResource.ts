@@ -12,6 +12,11 @@ import type { IVersionedLocalModule } from "./IVersionedLocalModule.ts";
  * `platform.develop_modules` and sees only the user's own modules.
  */
 export interface ILocalModulesResource extends IListOperations<ISortedListSelection<object>, ILocalModule> {
+  /** `GET /auth/local-modules/{id}`: one local module, with the `etag` a change or a deletion needs. */
+  readonly get: (
+    id: string,
+    options?: IRequestSettings,
+  ) => Promise<IResult<IVersionedLocalModule, IApiError>>;
   /**
    * `POST /auth/local-modules`: enters a module. A slug the user has is a
    * `409` `local_module_slug_taken`, an address that is not `localhost` or

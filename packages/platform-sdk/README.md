@@ -283,6 +283,7 @@ The user interface modules of the organisation (`IModule federation` in the vaul
 | `customerModules.update(id, { etag, ...changes })` | `PATCH /organization/customer-modules/{id}` with `If-Match`; `status` switches the module off or on            |
 | `customerModules.delete(id, { etag })`             | `DELETE /organization/customer-modules/{id}` with `If-Match`                                                   |
 | `localModules.list`, `.page`                       | `GET /auth/local-modules`: the signed-in user's own; needs `platform.develop_modules`                          |
+| `localModules.get(id)`                             | `GET /auth/local-modules/{id}`, with the `etag` a change or a deletion needs                                   |
 | `localModules.create(input)`                       | `POST /auth/local-modules`; `409` `local_module_slug_taken`, `422`                                             |
 | `localModules.update(id, { etag, ...changes })`    | `PATCH /auth/local-modules/{id}` with `If-Match`; `isEnabled` switches the module on or off                    |
 | `localModules.delete(id, { etag })`                | `DELETE /auth/local-modules/{id}` with `If-Match`                                                              |

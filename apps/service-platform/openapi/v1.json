@@ -927,6 +927,69 @@
         "x-fundus-permission": "platform.develop_modules",
         "x-fundus-events": []
       },
+      "get": {
+        "tags": ["local-modules"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          },
+          {
+            "name": "fields[local-modules]",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/vnd.api+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocalModulesDocument"
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        },
+        "operationId": "getLocalModule",
+        "summary": "Get a local module",
+        "description": "One local module of the signed-in user, with the `ETag` a change or a deletion needs. Another user's module is 404. Needs `platform.develop_modules`.",
+        "servers": [
+          {
+            "url": "https://{tenantHost}",
+            "variables": {
+              "tenantHost": {
+                "default": "acme.example.com"
+              }
+            }
+          }
+        ],
+        "security": [
+          {
+            "productJwt": []
+          }
+        ],
+        "x-fundus-permission": "platform.develop_modules"
+      },
       "patch": {
         "tags": ["local-modules"],
         "parameters": [
