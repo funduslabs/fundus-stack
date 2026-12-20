@@ -26,7 +26,8 @@ export async function startSharedInfrastructure(workers: number): Promise<{
     startPostgres({ database: "platform", network, maxConnections: MAX_CONNECTIONS }),
     startValkey({ network }),
     startMailpit({ network }),
-    startOtelCollector({ network, receivers: workers }),
+    // Each worker follows its own receiver; this process never reads the records.
+    startOtelCollector({ network, receivers: workers, shouldKeepRecords: false }),
     startWebhookReceiver(network),
     startMcpServer(network),
   ]);
