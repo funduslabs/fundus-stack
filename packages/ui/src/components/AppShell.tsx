@@ -47,12 +47,13 @@ function AppShellMain({ hasSidebar, children }: IAppShellMainProps): JSX.Element
 /**
  * The frame of a product: navigation on the canvas, content on a panel
  * that fills the rest of the window, edge to edge, and optionally a
- * `topBar` across both. Compose the content with `AppShellHeader` and `AppShellBody`.
+ * `topBar` across both and a `banner` above it. Compose the content with `AppShellHeader` and `AppShellBody`.
  *
  * @param props See {@link IAppShellProps}.
  * @returns The frame, with the sidebar, the drawer for small screens and the content panel.
  */
 export function AppShell({
+  banner,
   sidebar,
   topBar,
   navigationTitle,
@@ -73,6 +74,7 @@ export function AppShell({
         className={cn("surface-chassis flex h-dvh w-full flex-col overflow-hidden text-fg", className)}
         {...props}
       >
+        {banner}
         {topBar}
         <div className="flex min-h-0 flex-1">
           {hasSidebar && <div className="hidden w-64 shrink-0 md:flex">{sidebar}</div>}

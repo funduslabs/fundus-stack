@@ -196,5 +196,11 @@
   },
   "identityProviders": {
     "title": "Identitätsanbieter"
+  },
+  "localModules": {
+    "banner": "Lokale Module nur für dich:",
+    "from": "von {{url}}",
+    "switchOff": "Ausschalten",
+    "unavailableDescription": "Das lokale Modul antwortet nicht unter seiner Adresse. Starte seinen Entwicklungsserver, erlaube dieser Seite den Zugriff auf dein lokales Netzwerk, wenn der Browser fragt, und lade neu. In deinem Profil steht, was du sonst prüfen kannst."
   }
 }

@@ -10,7 +10,8 @@ import type { IModuleStatusPageProps } from "../interfaces/IModuleStatusPageProp
  * a loading state while it loads, and a page that says so when it is
  * unavailable (it did not arrive in time, or a file of it is gone, which a
  * reload may fix) or defective (it failed a check of the platform). The
- * reason is for the administration, not for every user.
+ * reason is for the administration, not for every user. A local module
+ * that does not answer says what the developer can check.
  *
  * @param props The module and how far the host got with it.
  * @returns The page.
@@ -37,7 +38,7 @@ export function ModuleStatusPage({ module, status }: IModuleStatusPageProps): JS
       <EmptyState
         icon={isDefective ? <TriangleAlert /> : <CircleOff />}
         title={title}
-        description={i18n.t(isDefective ? "module.defectiveDescription" : "module.unavailableDescription")}
+        description={i18n.t(descriptionKeyOf(module, isDefective))}
         actions={
           <>
             {!isDefective && (
@@ -53,4 +54,12 @@ export function ModuleStatusPage({ module, status }: IModuleStatusPageProps): JS
       />
     </Page>
   );
+}
+
+/** The text under the title: what failed, and for an unavailable local module what to check. */
+function descriptionKeyOf(module: IModuleStatusPageProps["module"], isDefective: boolean): string {
+  if (isDefective) return "module.defectiveDescription";
+  return module.localUrl === undefined
+    ? "module.unavailableDescription"
+    : "localModules.unavailableDescription";
 }

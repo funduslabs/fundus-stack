@@ -1,6 +1,7 @@
 import type { PlatformFetch } from "@fundusstack/module-sdk";
 import type { IServerEventSource } from "@fundusstack/module-sdk/host";
 import type { IHostI18n } from "./IHostI18n.ts";
+import type { IHostLocalModule } from "./IHostLocalModule.ts";
 import type { IHostPreferences } from "./IHostPreferences.ts";
 import type { IHostState } from "./IHostState.ts";
 
@@ -20,6 +21,10 @@ export interface IHostContextValue extends IHostState {
   readonly fetch: PlatformFetch;
   /** The realtime channel of the page, for the host's own components; it may lose events. */
   readonly events: IServerEventSource;
+  /** The user's local modules the page loaded, for the banner that names them. */
+  readonly localModules: readonly IHostLocalModule[];
+  /** Loads the page again, after a change to a local module. */
+  readonly reload: () => void;
   /** Ends the session and leaves the console. */
   readonly signOut: () => void;
 }

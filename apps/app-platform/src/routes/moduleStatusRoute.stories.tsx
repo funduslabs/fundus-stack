@@ -1,5 +1,5 @@
 import type { Meta } from "@storybook/react-vite";
-import { moduleOf, modules } from "../../test/fixtures/platformFixtures.ts";
+import { DEVELOPER, localModuleOf, moduleOf, modules } from "../../test/fixtures/platformFixtures.ts";
 import { at, routeMeta } from "../../test/fixtures/routeStories.tsx";
 
 const meta = { ...routeMeta, title: "Routes/Module status" } satisfies Meta;
@@ -19,4 +19,10 @@ export const ModuleNeverAnswersOpened = at(
 export const DefectiveModule = at(
   { path: "/x-broken", heading: "Broken cannot be shown" },
   { modules: [...modules, moduleOf("x-broken", "Broken", 4)] },
+);
+
+/** A developer's local module whose development server does not answer: the page says what to check. */
+export const LocalModuleDoesNotAnswer = at(
+  { path: "/x-offline", heading: "x-offline is unavailable" },
+  { persona: DEVELOPER, localModules: [localModuleOf(5, "x-offline", "http://localhost:5199")] },
 );

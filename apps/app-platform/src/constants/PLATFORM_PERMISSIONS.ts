@@ -10,6 +10,7 @@ export const PLATFORM_PERMISSIONS = {
   manageApplications: "platform.manage_applications",
   manageServices: "platform.manage_services",
   manageModules: "platform.manage_modules",
+  developModules: "platform.develop_modules",
   manageWebhooks: "platform.manage_webhooks",
   manageIdentityProviders: "platform.manage_identity_providers",
   manageOrganization: "platform.manage_organization",

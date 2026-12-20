@@ -42,6 +42,26 @@ export const ADMIN: Persona = {
   ],
 };
 
+/** The owner, who may also run modules from their own machine. */
+export const DEVELOPER: Persona = {
+  ...ADMIN,
+  permissions: [...ADMIN.permissions, "platform.develop_modules"],
+};
+
+/** A local module of the signed-in user (`GET /auth/local-modules`). */
+export function localModuleOf(
+  n: number,
+  slug: string,
+  url: string,
+  isEnabled = true,
+): Schema<"LocalModules"> {
+  return {
+    type: "local-modules",
+    id: testId(0x15, n),
+    attributes: { slug, url, isEnabled, createdAt: CREATED, updatedAt: UPDATED },
+  };
+}
+
 /** A member: the directory and the sample product, nothing to manage. */
 export const MEMBER: Persona = {
   userId: "01900000-0000-7626-8f62-000000000000",

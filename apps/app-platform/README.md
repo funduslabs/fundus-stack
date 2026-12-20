@@ -468,18 +468,46 @@ outside `src/`, since § 7.3 (1) allows no HTML file there.
 pnpm build                                   # dist/, in both images
 pnpm test:modules                            # (from the root) builds Storybook, runs test/*.spec.ts in Chromium
 pnpm storybook                               # every route as a story on http://localhost:6008
-FUNDUS_DEV_REMOTES=mcp-gateway=http://localhost:3001 pnpm dev
+pnpm dev                                     # the host on http://localhost:3100
 ```
 
-`pnpm dev` serves the host on `http://localhost:3100`, proxies `/api/` to a
-running platform (`FUNDUS_PLATFORM_URL`, default `http://localhost:3000`, the
-compose setup of `deploy/compose/`) and `/_modules/<slug>/` to the dev servers of modules (the
-preset of `@fundusstack/build` strips cookies and credentials, as the
-platform does). The host has no Vitest tests: its behaviour is tested by the
+`pnpm dev` serves the host on `http://localhost:3100` and proxies `/api/` and
+`/_modules/` to a running platform (`FUNDUS_PLATFORM_URL`, default
+`http://localhost:3000`, the compose setup of `deploy/compose/`). A module
+under development runs as a local module (below), in the development host as
+in any tenant. The host has no Vitest tests: its behaviour is tested by the
 module tests below. The service tests of `apps/service-platform` check how the
 service serves the host page (`features/flows/hostPage.feature`,
 `hostPageLocalModules.feature`) and, in `features/flows/moduleHost.feature`,
 that the built host loads the sample module `notes` through the module proxy.
+
+## Local modules
+
+A user with `platform.develop_modules` runs a module from their own machine
+inside the tenant, only for themselves (note _Module federation_, Local
+modules for development):
+
+- The development section of the profile (`LocalModulesSection`, registry
+  domain) enters a slug and an address, `http` or `https` with the host
+  exactly `localhost` or `127.0.0.1`, a port and nothing else
+  (`isLocalModuleUrl`, the platform's rule). A slug the user has gets the new
+  address and is switched on. Rows switch a module on or off and remove it.
+  It explains what to check when the module does not answer: the dev
+  server's `hostOrigins`, the browser's permission for local network access,
+  and `https://localhost` in Safari, which blocks `http://localhost` on an
+  HTTPS page.
+- At boot the host reads `GET /auth/local-modules` only with the permission
+  (`readLocalModules`), checks every address again and loads each switched-on
+  one directly from `<url>/mf-manifest.json` (`withLocalModules`,
+  `moduleEntryOf`): in place of the registered module with its slug, or last
+  with a new slug. It runs the same checks as every module.
+- The banner of the layout (`LocalModuleBanner`, `AppShellBanner`) names every
+  local module the page loaded and switches them all off.
+- Every change loads the page again (`IBootedHost.reload`), because the
+  modules and the Content Security Policy of the page change with it. Stories
+  count it on the page (`storyReloads`) instead.
+- Without a local module, every module loads from the module proxy of the
+  tenant's origin: the page loads no script from another origin.
 
 ## Storybook
 

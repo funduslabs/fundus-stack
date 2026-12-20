@@ -7,13 +7,15 @@ import { useUnavailableModule } from "../hooks/useUnavailableModule.ts";
 import { ProductFocusProvider } from "../providers/ProductFocusProvider.tsx";
 import { AreaName } from "./AreaName.tsx";
 import { HostCommandMenu } from "./HostCommandMenu.tsx";
+import { LocalModuleBanner } from "./LocalModuleBanner.tsx";
 import { OrganizationMenu } from "./OrganizationMenu.tsx";
 import { ProductSwitcher } from "./ProductSwitcher.tsx";
 import { ShellSidebar } from "./ShellSidebar.tsx";
 import { UserMenu } from "./UserMenu.tsx";
 
 /**
- * The frame of the console (`AppShell` of `@fundusstack/ui`): a bar across
+ * The frame of the console (`AppShell` of `@fundusstack/ui`): the banner of
+ * the developer's local modules, if the page loaded any; a bar across
  * the whole window with the organization menu and the product switcher
  * on the left, the command menu (⌘K) in its middle and the actions of the
  * layout route (the notifications) and the user menu on the right; the sidebar with the navigation of what the switcher selected,
@@ -29,6 +31,7 @@ export function Shell({ actions }: IShellProps): JSX.Element {
   return (
     <ProductFocusProvider>
       <AppShell
+        banner={<LocalModuleBanner />}
         sidebar={unavailable ? undefined : <ShellSidebar />}
         navigationTitle={<AreaName />}
         topBar={
