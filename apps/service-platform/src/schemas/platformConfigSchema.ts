@@ -2,6 +2,8 @@ import { keyManagementSchema } from "@fundusstack/secrets";
 import { telemetryConfigSchema } from "@fundusstack/server";
 import { z } from "zod";
 import { hostAddressSchema } from "./hostAddressSchema.ts";
+import { reservedHostsSchema } from "./reservedHostsSchema.ts";
+import { refineSetupAddress } from "./refineSetupAddress.ts";
 import { setupConfigSchema } from "./setupConfigSchema.ts";
 import { databaseConfigSchema } from "./databaseConfigSchema.ts";
 import { spiceDbConfigSchema } from "./spiceDbConfigSchema.ts";
@@ -57,6 +59,14 @@ const platformSettingsSchema = z.object({
    * `acme` becomes `acme.<baseDomain>`. Without it, an operator enters the full `host`.
    */
   baseDomain: hostAddressSchema.optional(),
+  /**
+   * The host names no tenant may have, because the installation uses them for
+   * its own hosts: a label under `baseDomain` (`www` reserves
+   * `www.<baseDomain>`) or a full host name. The list replaces the default
+   * (`www`, `mail`, `smtp`, `api`, `admin`, `operator`, `mailpit`, `smoke`);
+   * the operator address is reserved without being listed.
+   */
+  reservedHosts: reservedHostsSchema,
   /**
    * The address of the platform inside the installation (`host:port`, e.g.
    * `fundus-platform:3000`), where the other services call it instead of a
@@ -150,7 +160,7 @@ const platformSettingsSchema = z.object({
  */
 export const platformConfigSchema = platformSettingsSchema.superRefine((config, context) => {
   refineInternalAddress(config, context);
-  refineOperatorHost(config, context);
+  refineSetupAddress(config, context);
 });
 
 /** The rules of `platform.internalAddress`: it needs mutual TLS and is no other address of the installation. */
@@ -178,22 +188,6 @@ function refineInternalAddress(
         code: "custom",
         path: [path],
         message: `platform.${path === "setup" ? "setup.address" : path} may not be platform.internalAddress.`,
-      });
-    }
-  }
-}
-
-/** The rule of the operator address: no tenant shares its host name. */
-function refineOperatorHost(config: z.output<typeof platformSettingsSchema>, context: z.RefinementCtx): void {
-  const { setup, operatorAddress } = config;
-  // Cookies do not stop at a port: no tenant may share the host name of the operators.
-  if (setup !== undefined && operatorAddress !== undefined) {
-    if (setup.address.split(":")[0] === operatorAddress.split(":")[0]) {
-      context.addIssue({
-        code: "custom",
-        path: ["setup", "address"],
-        message:
-          "platform.setup.address may not have the host name of platform.operatorAddress: the operator address belongs to no tenant.",
       });
     }
   }

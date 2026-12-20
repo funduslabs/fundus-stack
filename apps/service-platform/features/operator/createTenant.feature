@@ -1,7 +1,8 @@
 Feature: Create a tenant
   `POST /tenants` creates a tenant on the operator address with an operator
   session and mails the owner invitation. The slug is the subdomain of the
-  tenant's origin and unique. The tenant is served at its address as soon as
+  tenant's origin and unique. An address the installation reserves for its own
+  hosts (`platform.reservedHosts`) is refused. The tenant is served at its address as soon as
   the answer comes, however busy the outbox dispatcher is.
 
   Background:
@@ -58,6 +59,37 @@ Feature: Create a tenant
     And the response is the error "slug_taken"
     And the error source pointer is "/data/attributes/slug"
     And the response matches the documented schema
+
+  @operation:createTenant:409 @operation:listTenants:200
+  Scenario Outline: An address the installation reserves for its own hosts is refused and no tenant is created
+    Given the request body is:
+      """
+      { "data": { "type": "tenants", "attributes": { "name": "Reserved", "slug": "<slug>", <host> "ownerEmail": "peter.{scenario}@mail.test" } } }
+      """
+    When "olga" sends POST "/api/platform/v1/tenants"
+    Then the response status is 409
+    And the response is the error "host_reserved"
+    And the error source pointer is "/data/attributes/host"
+    And the response matches the documented schema
+    When "olga" sends GET "/api/platform/v1/tenants?filter[slug]=<slug>"
+    Then the response status is 200
+    And the response value "/data" is "[]"
+
+    Examples:
+      | slug              | host                                       |
+      | mailpit           |                                            |
+      | www-{scenario}    | "host": "www.platform.test:{servicePort}", |
+      | status-{scenario} | "host": "status.reserved.test:1234",       |
+
+  @operation:createTenant:201
+  Scenario: A reserved label is reserved only under the base domain
+    Given the request body is:
+      """
+      { "data": { "type": "tenants", "attributes": { "name": "Smoke", "slug": "smoke-{scenario}", "host": "smoke.acme-{scenario}.example:{servicePort}", "ownerEmail": "peter.{scenario}@mail.test" } } }
+      """
+    When "olga" sends POST "/api/platform/v1/tenants"
+    Then the response status is 201
+    And the response value "/data/attributes/host" is "smoke.acme-{scenario}.example:{servicePort}"
 
   @operation:createTenant:409
   Scenario: A new tenant cannot enforce single sign-on, for it has no identity provider yet

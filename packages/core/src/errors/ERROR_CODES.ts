@@ -66,6 +66,7 @@ export const ERROR_CODES = {
   external_id_taken: { status: 409, title: "External ID taken" },
   gateway_exists: { status: 409, title: "Gateway exists" },
   gateway_not_provisioned: { status: 409, title: "Gateway not provisioned" },
+  host_reserved: { status: 409, title: "Host reserved" },
   host_taken: { status: 409, title: "Host taken" },
   idempotency_key_in_use: { status: 409, title: "Idempotency key in use" },
   identity_provider_required: { status: 409, title: "Identity provider required" },

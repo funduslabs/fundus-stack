@@ -161,6 +161,11 @@
             "baseDomain": {
               "type": "string"
             },
+            "reservedHosts": {
+              "type": "array",
+              "items": { "type": "string" },
+              "description": "Host names no tenant may have: labels under baseDomain or full host names. Replaces the default (www, mail, smtp, api, admin, operator, mailpit, smoke)."
+            },
             "products": {
               "not": {},
               "description": "Set products at the top level of the values (README: Adding a product)."

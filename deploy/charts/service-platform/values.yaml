@@ -36,6 +36,10 @@ config:
     # The domain an operator completes the first part of a tenant's address
     # with: `acme` becomes `acme.<baseDomain>`.
     # baseDomain: fundus.example.com
+    # The host names no tenant may have, because the installation uses them for
+    # its own hosts: a label under `baseDomain` (`www` reserves
+    # `www.<baseDomain>`) or a full host name. The list replaces the default:
+    # reservedHosts: [www, mail, smtp, api, admin, operator, mailpit, smoke]
     # Email addresses that sign in on the operator address to create tenants.
     operators: []
     # Self-hosted, without operators: the one tenant of the installation,
