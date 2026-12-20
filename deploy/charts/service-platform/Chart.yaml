@@ -6,8 +6,8 @@ description: >-
   behind service-gateway. Installed through the platform chart fundus-platform.
 type: application
 # Both follow apps/service-platform/package.json (scripts/syncChartVersion.ts).
-version: 0.65.0
-appVersion: "0.65.0"
+version: 0.66.0
+appVersion: "0.66.0"
 kubeVersion: ">=1.29.0-0"
 home: https://github.com/funduslabs/fundusstack/tree/main/deploy/charts/service-platform
 sources:
