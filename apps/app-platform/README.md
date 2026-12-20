@@ -274,7 +274,10 @@ image is `node /app/serve.mjs health`.
    - `/organization/identity-providers/<id>`: the redirect URI to register at the provider (to copy),
      when the client secret was last set, editing, enabling, disabling and deleting it. Disabling or
      deleting the last active provider while single sign-on is enforced is refused
-     (`409` `identity_provider_required`) and said so.
+     (`409` `identity_provider_required`) and said so. "Test" asks the platform to test the provider
+     (`useTestIdentityProvider`, `POST /identity-providers/{id}/test`) and shows each check (discovery
+     document, issuer, endpoints, signing keys) as passed, failed with its reason, or not checked; the
+     result stays on the page only, and a test that cannot run says so in a toast.
 
    The client secret is write-only: a password field when a provider is added, and an empty "Replace
    secret" field when it is edited, sent only when filled. No answer of the platform holds it, the

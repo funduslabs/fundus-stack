@@ -872,7 +872,7 @@ export function platformHandlers(options: PlatformHandlersOptions = {}): Request
 /**
  * The organization's identity providers: never an answer with the client secret, `409` `conflict` for a
  * second provider with the same issuer and client id, and `409` `identity_provider_required` when the last
- * active provider would go while single sign-on is enforced.
+ * active provider would go while single sign-on is enforced. Testing a provider passes every check.
  */
 function identityProviderHandlers(store: Store, isSsoEnforced: () => boolean): RequestHandler[] {
   const path = `${API}/identity-providers`;
@@ -902,6 +902,18 @@ function identityProviderHandlers(store: Store, isSsoEnforced: () => boolean): R
       const replaced = clientSecret === undefined ? {} : { clientSecretUpdatedAt: new Date().toISOString() };
       store.update(found, { attributes: { ...attributes, ...replaced } });
       return document({ data: found }, { etag: store.etagOf(found.id) });
+    }),
+    http.post(`${path}/:id/test`, ({ params }) => {
+      const found = store.find(String(params["id"]));
+      if (found === undefined) return notFound();
+      const checks = ["discovery", "issuer", "endpoints", "signing_keys"].map((name) => ({
+        name,
+        isPassed: true,
+        reason: null,
+      }));
+      return document({
+        data: { type: "identity-provider-tests", id: found.id, attributes: { isPassed: true, checks } },
+      });
     }),
     http.delete(`${path}/:id`, ({ params }) =>
       isLastActive(String(params["id"])) ? lockedOut() : undefined,
