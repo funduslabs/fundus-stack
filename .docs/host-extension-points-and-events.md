@@ -25,12 +25,13 @@ is `@fundusstack/module-sdk` ([README](../packages/module-sdk/README.md)).
 
 ## Extension points the host owns
 
-| ID                               | Version | Kind        | Multiple | A plugin provides                                                                   |
-| -------------------------------- | ------- | ----------- | -------- | ----------------------------------------------------------------------------------- |
-| `platform.routes`                | 1       | `value`     | yes      | `load` with `(parentRoute) => routes`: the module's pages, mounted below `/<slug>`  |
-| `platform.navigation.items`      | 1       | `meta`      | yes      | `label` (`en`, `de`), `icon` of the UI kit, `path` below `/<slug>`: a sidebar entry |
-| `platform.command-menu.commands` | 1       | `meta`      | yes      | `label`, `icon`, `path` below `/<slug>`, optional `action` and `keywords`           |
-| `platform.home.widgets`          | 1       | `component` | yes      | `load` with a card on the home page, without props                                  |
+| ID                                        | Version | Kind        | Multiple | A plugin provides                                                                          |
+| ----------------------------------------- | ------- | ----------- | -------- | ------------------------------------------------------------------------------------------ |
+| `platform.routes`                         | 1       | `value`     | yes      | `load` with `(parentRoute) => routes`: the module's pages, mounted below `/<slug>`         |
+| `platform.navigation.items`               | 1       | `meta`      | yes      | `label` (`en`, `de`), `icon` of the UI kit, `path` below `/<slug>`: a sidebar entry        |
+| `platform.command-menu.commands`          | 1       | `meta`      | yes      | `label`, `icon`, `path` below `/<slug>`, optional `action` and `keywords`                  |
+| `platform.home.widgets`                   | 1       | `component` | yes      | `load` with a card on the home page, without props                                         |
+| `platform.organization-settings.sections` | 1       | `component` | yes      | `title` (`en`, `de`) and `load` with a section of the organization settings, without props |
 
 - A module that has an enabled plugin of `platform.routes` is listed in the product switcher and on the home page,
   under the name of its registration. Its navigation items are its sidebar group and its pages in the command
@@ -39,7 +40,10 @@ is `@fundusstack/module-sdk` ([README](../packages/module-sdk/README.md)).
   `useRequestedAction(action, onRequest)`.
 - A page of a module that is not enabled for the user is not found. An address below `/<slug>` that none of its
   pages has is not found either.
-- A home widget that fails to load or crashes shows a message with a button to reload in its own place.
+- A home widget or an organization settings section that fails to load or crashes shows a message with a button to
+  reload in its own place.
+- The organization settings page shows the sections below its own settings, each under its `title`. A section that
+  needs a permission sets `isEnabled`; the module's service still checks it.
 
 The host provides no plugins for extension points of other owners.
 

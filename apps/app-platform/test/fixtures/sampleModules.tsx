@@ -6,6 +6,7 @@ import {
   platformCommands,
   platformHomeWidgets,
   platformNavigationItems,
+  platformOrganizationSettingsSections,
   platformRoutes,
   type,
   useLanguage,
@@ -22,12 +23,14 @@ import { connectorPages, mcpGatewayPages, MockListPage, mockRoutes, notesPages }
 const TEXTS = {
   en: {
     recent: "Recent notes",
+    retention: "Deleted notebooks are kept for 30 days.",
     create: "Create notebook",
     createDescription: "The sample module opened this dialog for its command.",
     close: "Close",
   },
   de: {
     recent: "Neueste Notizen",
+    retention: "Gelöschte Notizbücher werden 30 Tage aufbewahrt.",
     create: "Notizbuch anlegen",
     createDescription: "Das Beispielmodul hat diesen Dialog für seinen Befehl geöffnet.",
     close: "Schließen",
@@ -75,12 +78,20 @@ function RecentNotes() {
   return <p>{TEXTS[useLanguage()].recent}</p>;
 }
 
+function NotesSettings() {
+  return <p>{TEXTS[useLanguage()].retention}</p>;
+}
+
 /** A navigation entry of a module, at the path of one of its pages. */
 function entryOf(path: string, label: { en: string; de: string }, icon: string) {
   return definePlugin(platformNavigationItems, { meta: { label, icon, path } });
 }
 
-/** The sample module `notes`: pages, navigation, a command, a home widget and an extension point. */
+/**
+ * The sample module `notes`: pages, navigation, a command, a home widget, a
+ * section of the organization settings for administrators and an extension
+ * point.
+ */
 const notes = defineModule({
   slug: "notes",
   version: "1.0.0",
@@ -104,6 +115,11 @@ const notes = defineModule({
       },
     }),
     definePlugin(platformHomeWidgets, { load: async () => RecentNotes }),
+    definePlugin(platformOrganizationSettingsSections, {
+      meta: { title: { en: "Notes", de: "Notizen" } },
+      isEnabled: ({ permissions }) => permissions.has("platform.manage_organization"),
+      load: async () => NotesSettings,
+    }),
   ],
 });
 

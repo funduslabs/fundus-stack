@@ -402,6 +402,20 @@ test.describe("organization settings", () => {
     await expect(page.getByRole("textbox", { name: /Name/u })).toBeDisabled();
     await expect(page.getByRole("button", { name: "Save changes" })).toHaveCount(0);
     await expect(page.locator('a[href$="/organization/settings"]')).toHaveCount(0);
+    await expect(page.getByRole("region", { name: "Notes" })).toHaveCount(0);
+  });
+
+  test("shows the sections of modules below the settings, each under its title", async ({ page }) => {
+    await openStory(page, "routes-organization-settings--organization-settings");
+    const section = page.getByRole("region", { name: "Notes" });
+    await expect(section.getByRole("heading", { level: 2, name: "Notes" })).toBeVisible();
+    await expect(section.getByText("Deleted notebooks are kept for 30 days.")).toBeVisible();
+  });
+
+  test("shows the sections of modules in German", async ({ page }) => {
+    await openStory(page, "routes-organization-settings--organization-settings-in-german");
+    const section = page.getByRole("region", { name: "Notizen" });
+    await expect(section.getByText("Gelöschte Notizbücher werden 30 Tage aufbewahrt.")).toBeVisible();
   });
 
   test("is read-only without platform.manage_organization, in German", async ({ page }) => {

@@ -82,7 +82,7 @@ export const routes: ICreateModuleRoutes = (parentRoute) => [
 | `definePlugin(extensionPoint, plugin)`, `IPlugin`, `IPluginInput`                                                                                                                           | A plugin, typed from its extension point                                                                    |
 | `usePlugin(extensionPoint)`, `IUsedPlugin`, `IUsePluginResult`, `IPluginModule`                                                                                                             | The enabled plugins of an extension point                                                                   |
 | `localizedText`, `type<T>()`, `IType`, `IStandardSchema`                                                                                                                                    | Helpers of extension points: a text in every language, a type for TypeScript only, the Standard Schema type |
-| `platformRoutes`, `platformNavigationItems`, `platformCommands`, `platformHomeWidgets`, `ICreateModuleRoutes`                                                                               | The extension points of the host                                                                            |
+| `platformRoutes`, `platformNavigationItems`, `platformCommands`, `platformHomeWidgets`, `platformOrganizationSettingsSections`, `ICreateModuleRoutes`                                       | The extension points of the host                                                                            |
 | `IIsEnabled`, `IIsEnabledContext`, `IMetaInputOf`, `IMetaOutputOf`, `IPropsOf`, `IValueOf`                                                                                                  | Types of `isEnabled` and of extension points                                                                |
 | `usePlatform()`                                                                                                                                                                             | The platform object in components                                                                           |
 | `defineEvent(definition)`, `serverEvent<Data>(type)`, `on(event, load)`, `IEvent`, `IEventDirection`, `IServerEvent`, `IServerEventEnvelope`, `IBusEvent`, `IPayloadOf`, `IListenerHandler` | Events: a browser event, an event type of the realtime channel, a listener of a module                      |
@@ -253,12 +253,13 @@ registration order.
 
 The extension points of the host:
 
-| Export                    | Id                               | Kind        | A plugin provides                                                |
-| ------------------------- | -------------------------------- | ----------- | ---------------------------------------------------------------- |
-| `platformRoutes`          | `platform.routes`                | `value`     | `load` with `(parentRoute) => routes`, mounted below `/<slug>`   |
-| `platformNavigationItems` | `platform.navigation.items`      | `meta`      | `{ label, icon, path }`, `path` relative to `/<slug>`            |
-| `platformCommands`        | `platform.command-menu.commands` | `meta`      | `{ label, icon, path, action?, keywords? }` for the command menu |
-| `platformHomeWidgets`     | `platform.home.widgets`          | `component` | `load` with a card on the home page, without props               |
+| Export                                 | Id                                        | Kind        | A plugin provides                                                                 |
+| -------------------------------------- | ----------------------------------------- | ----------- | --------------------------------------------------------------------------------- |
+| `platformRoutes`                       | `platform.routes`                         | `value`     | `load` with `(parentRoute) => routes`, mounted below `/<slug>`                    |
+| `platformNavigationItems`              | `platform.navigation.items`               | `meta`      | `{ label, icon, path }`, `path` relative to `/<slug>`                             |
+| `platformCommands`                     | `platform.command-menu.commands`          | `meta`      | `{ label, icon, path, action?, keywords? }` for the command menu                  |
+| `platformHomeWidgets`                  | `platform.home.widgets`                   | `component` | `load` with a card on the home page, without props                                |
+| `platformOrganizationSettingsSections` | `platform.organization-settings.sections` | `component` | `{ title }` and `load` with a section of the organization settings, without props |
 
 The pages of `platformRoutes` are created below the route the host passes:
 

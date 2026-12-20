@@ -1,6 +1,7 @@
 import { platformCommands } from "../extensionPoints/platformCommands.ts";
 import { platformHomeWidgets } from "../extensionPoints/platformHomeWidgets.ts";
 import { platformNavigationItems } from "../extensionPoints/platformNavigationItems.ts";
+import { platformOrganizationSettingsSections } from "../extensionPoints/platformOrganizationSettingsSections.ts";
 import { platformRoutes } from "../extensionPoints/platformRoutes.ts";
 
 /** The extension points the host offers. */
@@ -9,4 +10,11 @@ export const PLATFORM_EXTENSION_POINTS: readonly [
   typeof platformNavigationItems,
   typeof platformCommands,
   typeof platformHomeWidgets,
-] = [platformRoutes, platformNavigationItems, platformCommands, platformHomeWidgets] as const;
+  typeof platformOrganizationSettingsSections,
+] = [
+  platformRoutes,
+  platformNavigationItems,
+  platformCommands,
+  platformHomeWidgets,
+  platformOrganizationSettingsSections,
+] as const;
