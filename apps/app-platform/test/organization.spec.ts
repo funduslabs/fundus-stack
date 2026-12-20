@@ -1,6 +1,7 @@
 import { expect, openStory, test } from "@fundusstack/module-sdk/playwright";
 import type { Page, Request } from "playwright/test";
 import { expectSettledAccessible } from "./support/expectSettledAccessible.ts";
+import { toasts } from "./support/toasts.ts";
 
 /**
  * The organisation's own screens: the users with their invitations, one
@@ -201,7 +202,7 @@ test.describe("a user", () => {
     await expect(emergency).toBeChecked();
     await emergency.click();
     await expect(
-      page.getByText(
+      toasts(page).getByText(
         "Single sign-on is enforced, so the organization needs at least one active emergency account.",
       ),
     ).toBeVisible();
