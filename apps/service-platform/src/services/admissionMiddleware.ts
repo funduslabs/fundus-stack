@@ -12,6 +12,7 @@ import { findRegisteredProduct } from "./findRegisteredProduct.ts";
 import { readOperationsContext } from "./readOperationsContext.ts";
 import { admitCustomerService } from "./admitCustomerService.ts";
 import { admitGatewayRoute } from "./admitGatewayRoute.ts";
+import { admitOperatorService } from "./admitOperatorService.ts";
 import { tenantOfAddress } from "./tenantOfAddress.ts";
 import { tenantOfJwt } from "./tenantOfJwt.ts";
 
@@ -55,6 +56,10 @@ const ROUTE_PATH = /^\/api\/[a-z][a-z0-9-]*\/v1\/proxy\/([^/]*)(\/.*)?$/u;
  * names the target's address, the tenant and, when the route has one, the
  * authority of its server certificate.
  *
+ * On the operator address a call to `/api/<slug>/…` is one to a service of
+ * the operators (`admitOperatorService`): its JWT is an operator's for the
+ * slug, and no product, customer service or gateway route is reached there.
+ *
  * Only `service-gateway` may reach this service. The header is no secret:
  * whoever sends it gets what the call would have been allowed anyway.
  *
@@ -69,7 +74,10 @@ export const admissionMiddleware: Middleware = async (event, next) => {
   if (slug === undefined || slug === "platform") return next();
   const context = readOperationsContext(event);
   if (!context.isOk) return toHttpError(context.error);
-  const admitted = await admit(context.value, { slug, rest: match?.[2] ?? "/" });
+  const rest = match?.[2] ?? "/";
+  const admitted = context.value.httpOperations.servesOperators(context.value)
+    ? await admitOperatorService(context.value, { slug, rest })
+    : await admit(context.value, { slug, rest });
   return admitted.isOk ? admitted.value : toHttpError(admitted.error);
 };
 
