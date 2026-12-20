@@ -5,7 +5,8 @@
 # PLATFORM_MASTER_KEY_FILE (the path of the master key file).
 # Products are listed under `products` (slug, origin), the services the
 # platform delivers its events to under `internalSubscribers` (name, url,
-# eventTypes, secret); none locally.
+# eventTypes, secret); none locally. The services operators reach on their
+# address besides the platform go under `operatorServices` (slug, url).
 platform:
   logLevel: debug
   # The operators sign in at their own address; a tenant created with just a

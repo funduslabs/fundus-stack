@@ -10,6 +10,7 @@ import { spiceDbConfigSchema } from "./spiceDbConfigSchema.ts";
 import { outboxConfigSchema } from "./outboxConfigSchema.ts";
 import { httpConfigSchema } from "./httpConfigSchema.ts";
 import { operatorsConfigSchema } from "./operatorsConfigSchema.ts";
+import { operatorServicesConfigSchema } from "./operatorServicesConfigSchema.ts";
 import { mailConfigSchema } from "./mailConfigSchema.ts";
 import { mfaConfigSchema } from "./mfaConfigSchema.ts";
 import { valkeyConfigSchema } from "./valkeyConfigSchema.ts";
@@ -23,6 +24,7 @@ import { sessionsConfigSchema } from "./sessionsConfigSchema.ts";
 import { rateLimitsConfigSchema } from "./rateLimitsConfigSchema.ts";
 import { durationsConfigSchema } from "./durationsConfigSchema.ts";
 import { listsConfigSchema } from "./listsConfigSchema.ts";
+import { refineOperatorServices } from "./refineOperatorServices.ts";
 
 /**
  * The keys of the `platform` section of `fundus.config.yaml`. Every key
@@ -104,6 +106,8 @@ const platformSettingsSchema = z.object({
   telemetry: telemetryConfigSchema,
   /** The operators of the installation: email addresses that sign in on the operator address. */
   operators: operatorsConfigSchema,
+  /** The services operators reach on the operator address besides the platform, such as `service-operator`. */
+  operatorServices: operatorServicesConfigSchema,
   /** Outgoing mail: sign-in codes and invitations. */
   mail: mailConfigSchema,
   /** Authenticator apps (TOTP). */
@@ -161,6 +165,7 @@ const platformSettingsSchema = z.object({
 export const platformConfigSchema = platformSettingsSchema.superRefine((config, context) => {
   refineInternalAddress(config, context);
   refineSetupAddress(config, context);
+  refineOperatorServices(config, context);
 });
 
 /** The rules of `platform.internalAddress`: it needs mutual TLS and is no other address of the installation. */

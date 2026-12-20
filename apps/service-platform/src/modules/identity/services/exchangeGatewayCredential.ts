@@ -21,6 +21,7 @@ import { invalidSubjectTokenError } from "./invalidSubjectTokenError.ts";
 import { oauthError } from "../../../errors/oauthError.ts";
 import { readClientAuthentication } from "./readClientAuthentication.ts";
 import { servesOperators } from "./servesOperators.ts";
+import { isOperatorAudience } from "./isOperatorAudience.ts";
 /** The `subject_token_type` of a session ID, which only the gateway presents. */
 const SESSION_ID_TOKEN_TYPE = "urn:fundus:params:oauth:token-type:session_id";
 /** Prefix of the access tokens of service accounts. */
@@ -79,7 +80,8 @@ export async function exchangeGatewayCredential(
 
 /**
  * The exchange of an operator session on the operator address: the JWT of
- * the operator (policy § 9.6 (1)) for the platform alone, with the operator
+ * the operator (policy § 9.6 (1)) for the platform or a service of the
+ * operator address (`isOperatorAudience`: `aud` its slug), with the operator
  * address as `iss` and no `tenantId`. Anywhere else, and for any other
  * credential, `invalid_grant`; for another receiver `invalid_target`.
  */
@@ -101,13 +103,13 @@ async function exchangeOperatorSession(
   });
   if (!principal.isOk) return principal;
   if (principal.value?.type !== "operator") return err(invalidSubjectTokenError());
-  if (body.audience !== "platform") {
+  if (!isOperatorAudience(body.audience)) {
     return err(oauthError("invalid_target", "audience is not a service the caller may reach."));
   }
   context.identifyCaller({ sub: principal.value.id });
   const signed = await signServiceJwt({
     issuer,
-    audience: "platform",
+    audience: body.audience,
     subject: principal.value.id,
     clientId: SESSION_CLIENT_ID,
   });
