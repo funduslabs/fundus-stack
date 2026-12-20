@@ -14,4 +14,6 @@ export interface IBootHostArgs {
   readonly history?: RouterHistory;
   /** How long a module may take to arrive; 10 s by default. */
   readonly moduleTimeoutMs?: number;
+  /** Loads the page again, e.g. after a local module changed; `location.reload` by default, stories count it. */
+  readonly reload?: () => void;
 }

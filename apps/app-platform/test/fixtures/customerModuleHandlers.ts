@@ -38,3 +38,25 @@ export function moduleRefusalOf(
   }
   return undefined;
 }
+
+/**
+ * What the platform refuses of a new local module: a slug the user has
+ * (`409` `local_module_slug_taken`) and an address that is not `localhost`
+ * or `127.0.0.1` with a port and nothing else (`422`); `undefined` when it
+ * is entered.
+ */
+export function localModuleRefusalOf(
+  attributes: Record<string, unknown>,
+  taken: readonly string[],
+): Response | undefined {
+  const slug = textOf(attributes["slug"]);
+  const url = URL.parse(textOf(attributes["url"]));
+  if (taken.includes(slug)) return refuse(409, "local_module_slug_taken", "/data/attributes/slug");
+  const isLocal =
+    url !== null &&
+    ["localhost", "127.0.0.1"].includes(url.hostname) &&
+    url.port !== "" &&
+    url.pathname === "/" &&
+    [url.username, url.password, url.search, url.hash].every((part) => part === "");
+  return isLocal ? undefined : refuse(422, "validation_failed", "/data/attributes/url");
+}

@@ -5,6 +5,7 @@ import type { QueryClient } from "@tanstack/react-query";
 import type { IAccess } from "./IAccess.ts";
 import type { ICreatedHostRouter } from "./ICreatedHostRouter.ts";
 import type { IHostI18n } from "./IHostI18n.ts";
+import type { IHostLocalModule } from "./IHostLocalModule.ts";
 import type { IHostModule } from "./IHostModule.ts";
 import type { IHostPreferencesStore } from "./IHostPreferencesStore.ts";
 import type { IModuleHost } from "./IModuleHost.ts";
@@ -15,6 +16,10 @@ export interface IBootedHost {
   readonly access: IAccess;
   /** The modules the platform listed, as the access check compares them. */
   readonly moduleList: readonly IHostModule[];
+  /** The user's local modules the page loads instead of a registered module, or in addition. */
+  readonly localModules: readonly IHostLocalModule[];
+  /** Loads the page again: a changed local module changes the page's Content Security Policy. */
+  readonly reload: () => void;
   /** The modules of the page and the registry of their plugins. */
   readonly modules: IModuleHost;
   /** The address the page was opened at: it waits only for its own module. */

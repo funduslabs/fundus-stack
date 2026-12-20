@@ -31,7 +31,7 @@ export function createModuleHost(input: ICreateModuleHostArgs): IModuleHost {
   const store = createModuleStates(input.modules);
   if (input.modules.length > 0) {
     federation.registerRemotes(
-      input.modules.map(({ slug }) => ({ name: remoteNameOf(slug), entry: moduleEntryOf(slug) })),
+      input.modules.map((module) => ({ name: remoteNameOf(module.slug), entry: moduleEntryOf(module) })),
     );
   }
   const settled = Promise.all(

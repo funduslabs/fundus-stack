@@ -196,5 +196,11 @@
   },
   "identityProviders": {
     "title": "Identity providers"
+  },
+  "localModules": {
+    "banner": "Local modules for you only:",
+    "from": "from {{url}}",
+    "switchOff": "Switch off",
+    "unavailableDescription": "The local module does not answer at its address. Start its development server, allow this page to reach your local network if the browser asks, and reload. Your profile explains what else to check."
   }
 }

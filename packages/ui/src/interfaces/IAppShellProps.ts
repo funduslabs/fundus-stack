@@ -8,6 +8,8 @@ export interface IAppShellProps extends ComponentProps<"div"> {
    * the whole width and there is no drawer to open.
    */
   readonly sidebar?: ReactNode;
+  /** Usually an `AppShellBanner`: a state of the app above the top bar, on every page. */
+  readonly banner?: ReactNode;
   /** Usually an `AppShellTopBar`: one bar across the whole window, above sidebar and content. */
   readonly topBar?: ReactNode;
   /** Title at the top of the mobile drawer, e.g. the current area; "Navigation" in the page's language by default. */

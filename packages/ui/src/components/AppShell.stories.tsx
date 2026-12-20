@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { FileText, Inbox, LayoutDashboard, Server, Settings, Shield } from "lucide-react";
 import type { JSX } from "react";
 import { AppShell, AppShellBody, AppShellHeader, AppShellTopBar } from "./AppShell.tsx";
+import { AppShellBanner } from "./AppShellBanner.tsx";
 import { AppShellTopBarItem } from "./AppShellTopBarItem.tsx";
 import { Breadcrumb, BreadcrumbItem, BreadcrumbList, BreadcrumbPage } from "./Breadcrumb.tsx";
 import { Button } from "./Button.tsx";
@@ -88,6 +89,24 @@ export const Default: IStory = {
           </Page>
         </AppShellBody>
       </>
+    ),
+  },
+};
+
+/** A state that holds on every page until the user ends it: a banner above the top bar. */
+export const WithBanner: IStory = {
+  args: {
+    ...Default.args,
+    banner: (
+      <AppShellBanner
+        actions={
+          <Button size="sm" variant="secondary">
+            Switch off
+          </Button>
+        }
+      >
+        The module <code>invoices</code> loads from http://localhost:5173, only for you.
+      </AppShellBanner>
     ),
   },
 };

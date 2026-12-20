@@ -6,13 +6,12 @@ import { defineConfig } from "@rsbuild/core";
  * singletons and registers no remotes; the host registers the modules of
  * the tenant at runtime. `pnpm dev` serves it on port 3100 and proxies
  * `/api/` to a running platform (`FUNDUS_PLATFORM_URL`, default
- * `http://localhost:3000`, the compose setup in `deploy/compose/`),
- * `/_modules/<slug>/` to the dev servers of `FUNDUS_DEV_REMOTES`
- * (`mcp-gateway=http://localhost:3001,…`) and the files of every other
- * module to the platform, which serves them as in production.
+ * `http://localhost:3000`, the compose setup in `deploy/compose/`) and
+ * `/_modules/` to the platform, which serves the files of every module as
+ * in production. A module on the developer's machine is a local module of
+ * their profile, loaded directly from its development server.
  */
 const platformUrl = process.env["FUNDUS_PLATFORM_URL"] ?? "http://localhost:3000";
-const devRemotes = devRemotesOf(process.env["FUNDUS_DEV_REMOTES"]);
 
 /** The fonts the build ships. Their licence, OFL-1.1, asks for its text next to every copy. */
 const fontLicences = [
@@ -26,7 +25,7 @@ const fontLicences = [
 }));
 
 const host = defineHostConfig(
-  { port: 3100, devRemotes },
+  { port: 3100 },
   {
     root: import.meta.dirname,
     // The nonce of the page first: it must be set before any module adds a style element.
@@ -37,12 +36,7 @@ const host = defineHostConfig(
       proxy: {
         "/api": { target: platformUrl, on: { proxyReq: nameTargetOrigin } },
         // With the session cookie: the platform serves module files only to a user of the tenant.
-        "/_modules": {
-          target: platformUrl,
-          pathFilter: (path) =>
-            path.startsWith("/_modules/") &&
-            !Object.keys(devRemotes).some((slug) => path.startsWith(`/_modules/${slug}/`)),
-        },
+        "/_modules": { target: platformUrl },
       },
     },
   },
@@ -63,14 +57,4 @@ function nameTargetOrigin(
 ): void {
   if (request.headers.origin !== `http://${request.headers.host}`) return;
   proxied.setHeader("origin", new URL(platformUrl).origin);
-}
-
-/** `slug=url,slug=url` as the preset's `devRemotes`. */
-function devRemotesOf(value: string | undefined): Record<string, string> {
-  return Object.fromEntries(
-    (value ?? "")
-      .split(",")
-      .filter((pair) => pair.includes("="))
-      .map((pair) => pair.split("=", 2) as [string, string]),
-  );
 }

@@ -53,6 +53,11 @@ export async function routeLoader({ parameters }: { readonly parameters: Record<
       federation: sampleFederation,
       browserLanguage: language,
       history: createMemoryHistory({ initialEntries: [path] }),
+      // Loading the page again would start the story anew: counted on the page instead (`storyReloads`), for the module tests.
+      reload: () => {
+        Reflect.set(window, "storyReloads", Number(Reflect.get(window, "storyReloads") ?? 0) + 1);
+        action("reload")();
+      },
     });
     // As `startHost` does; starting again is counted on the page instead (`storyRestarts`), for the module tests.
     watchHostAccess(host, () => {

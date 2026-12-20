@@ -256,6 +256,7 @@ export type { IToastVariant } from "./interfaces/IToastVariant.ts";
 
 // Layouts
 export { AppShell, AppShellBody, AppShellHeader, AppShellTopBar } from "./components/AppShell.tsx";
+export { AppShellBanner } from "./components/AppShellBanner.tsx";
 export { AppShellTopBarItem } from "./components/AppShellTopBarItem.tsx";
 export { AuthLayout } from "./components/AuthLayout.tsx";
 export { Page, PageHeader, PageSection } from "./components/Page.tsx";
@@ -264,6 +265,7 @@ export { SidebarGroup } from "./components/SidebarGroup.tsx";
 export { SidebarItem } from "./components/SidebarItem.tsx";
 export { SidebarStack } from "./components/SidebarStack.tsx";
 export { useInAppShellDrawer } from "./hooks/useInAppShellDrawer.ts";
+export type { IAppShellBannerProps } from "./interfaces/IAppShellBannerProps.ts";
 export type { IAppShellProps } from "./interfaces/IAppShellProps.ts";
 export type { IAppShellTopBarItemProps } from "./interfaces/IAppShellTopBarItemProps.ts";
 export type { IAppShellTopBarProps } from "./interfaces/IAppShellTopBarProps.ts";

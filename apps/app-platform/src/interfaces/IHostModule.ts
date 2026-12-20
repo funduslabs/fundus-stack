@@ -6,4 +6,10 @@ export interface IHostModule {
   readonly name: string;
   /** Its place in the list: the registration order, which decides conflicts. */
   readonly position: number;
+  /**
+   * The origin of the developer's local module that takes this module's
+   * place, only for this user: the host loads it directly from there
+   * instead of from the module proxy.
+   */
+  readonly localUrl?: string;
 }

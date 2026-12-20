@@ -18,9 +18,7 @@ Packages until the modules of other repositories move to `@fundusstack/module-sd
 // apps/app-platform/rsbuild.config.ts
 import { defineHostConfig } from "@fundusstack/build";
 
-const host = defineHostConfig({
-  devRemotes: { "mcp-gateway": "http://localhost:3001" },
-});
+const host = defineHostConfig({ port: 3100 });
 if (!host.isOk) throw new Error(host.error.detail);
 
 export default host.value;
@@ -46,21 +44,15 @@ It provides every singleton in the exact version it is built with
 load instead of running against the wrong React. Its entry may import the
 singletons directly (`experiments.asyncStartup`). `defineHostConfig` returns
 `invalid_config` when a singleton is not installed, except those in
-`optionalSingletons`, or a dev remote is not a module slug and URL; the
-config file throws it. A plugin that changes the federation plugin fails the
+`optionalSingletons`; the config file throws it. A plugin that changes the federation plugin fails the
 build when the compiler is created, from an Rsbuild hook (§ 7.10 (2)).
 Module Federation provides only the singletons the host's build imports, so
 the host imports the root entry `@fundusstack/module-sdk` itself, not only
 its host helpers in `@fundusstack/module-sdk/host`.
 
-In development it proxies `/_modules/<slug>/` to each dev server in
-`devRemotes`, so the browser stays on one origin as in production. Like the
-platform, it forwards only `GET` and `HEAD` (others get `405`) of normalized
-paths (no `.` or `..` segments, `//`, `\` or encoded `/`, `\`, `.`; others get
-`400`). A middleware that runs before the proxy removes `Cookie`,
-`Authorization` and `Proxy-Authorization`; the proxy follows no redirects and
-drops `Set-Cookie` of the remote. Proxy rules of `config` are kept.
-Port 3000 or `port`.
+In development the host loads a module the developer runs on their own
+machine as every user does in a tenant: as a local module of their profile
+(`apps/app-platform`), directly from its development server. Port 3000 or `port`.
 
 ## Shared singletons
 

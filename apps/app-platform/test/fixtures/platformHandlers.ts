@@ -1,5 +1,5 @@
 import { http, HttpResponse, type RequestHandler } from "msw";
-import { moduleRefusalOf } from "./customerModuleHandlers.ts";
+import { localModuleRefusalOf, moduleRefusalOf } from "./customerModuleHandlers.ts";
 import { certificateAuthorityHandler, refusalOf } from "./customerServiceHandlers.ts";
 import { type NotificationHandlersOptions, notificationHandlers } from "./notificationHandlers.ts";
 import * as fixtures from "./platformFixtures.ts";
@@ -33,6 +33,8 @@ export interface PlatformHandlersOptions extends NotificationHandlersOptions {
   readonly signedOut?: boolean;
   /** The modules of the tenant, in their order; `modules` of the fixtures by default. */
   readonly modules?: typeof fixtures.modules;
+  /** The signed-in user's local modules (`/auth/local-modules`); none by default. */
+  readonly localModules?: ReturnType<typeof fixtures.localModuleOf>[];
   /** The organization enforces single sign-on; it does not by default. */
   readonly isSsoEnforced?: boolean;
   /** Users who are break-glass accounts; none by default. */
@@ -404,6 +406,7 @@ export function platformHandlers(options: PlatformHandlersOptions = {}): Request
     (organization.attributes?.["settings"] as { security?: { isSsoEnforced?: boolean } } | undefined)
       ?.security?.isSsoEnforced === true;
   const customerModules = new Store(copyOf(fixtures.customerModules), "01900000-0014-7000-8001-");
+  const localModules = new Store(copyOf(options.localModules ?? []), "01900000-0015-7000-8001-");
   for (const id of options.breakGlassUserIds ?? []) {
     const user = users.find(id);
     if (user !== undefined) user.attributes = { ...user.attributes, isBreakGlass: true };
@@ -793,6 +796,25 @@ export function platformHandlers(options: PlatformHandlersOptions = {}): Request
               description: "",
               ...attributes,
               status: attributes.status ?? "active",
+              createdAt: new Date().toISOString(),
+              updatedAt: new Date().toISOString(),
+            },
+          },
+        }
+      );
+    }),
+
+    // Local modules of the signed-in user.
+    ...collection(`${API}/auth/local-modules`, localModules, ({ data }) => {
+      const attributes = data?.attributes ?? {};
+      const taken = localModules.items.map((item) => String(item.attributes?.["slug"]));
+      return (
+        localModuleRefusalOf(attributes, taken) ?? {
+          resource: {
+            type: "local-modules",
+            attributes: {
+              isEnabled: true,
+              ...attributes,
               createdAt: new Date().toISOString(),
               updatedAt: new Date().toISOString(),
             },

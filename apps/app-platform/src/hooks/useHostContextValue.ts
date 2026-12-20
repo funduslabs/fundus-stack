@@ -30,6 +30,8 @@ export function useHostContextValue({ host, onSignedOut }: IHostConsoleProps): I
     setPreferences: host.preferences.set,
     fetch,
     events,
+    localModules: host.localModules,
+    reload: host.reload,
     signOut,
   };
 }
