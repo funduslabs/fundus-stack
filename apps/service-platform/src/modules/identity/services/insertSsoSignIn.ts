@@ -9,8 +9,9 @@ import { insertSignIn } from "../repositories/insertSignIn.ts";
 
 /**
  * Stores a single sign-on in `sso_pending` until `durations.signInCode`:
- * the hashes of its `state` and interaction cookie, its `nonce` and PKCE
- * verifier, which the callback reads once.
+ * the hashes of its `state` and interaction cookie. Its `nonce` and PKCE
+ * verifier are not stored: the callback derives them again from the
+ * cookie (`ssoProofsOf`).
  *
  * @param transaction - The transaction of the tenant.
  * @param input - The provider, the return path and the secrets.
@@ -32,8 +33,6 @@ export function insertSsoSignIn(
     interactionHash: hashToken(secrets.interactionSecret),
     identityProviderId: input.identityProviderId,
     stateHash: hashToken(secrets.state),
-    nonce: secrets.nonce,
-    codeVerifier: secrets.codeVerifier,
     returnTo: input.returnTo ?? null,
   });
 }

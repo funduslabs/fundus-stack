@@ -9,8 +9,9 @@ import { uuidColumn } from "../../../tables/uuidColumn.ts";
  * tenant or of an operator in the operator partition
  * (`OPERATOR_PARTITION`). An email-code sign-in has a row also for an
  * address that cannot sign in (`subject_id` null), so the answers look the
- * same. A single sign-on keeps the hash of its `state`, its `nonce` and its
- * PKCE verifier until the browser comes back from the identity provider.
+ * same. A single sign-on keeps the hash of its `state` until the browser
+ * comes back from the identity provider; its `nonce` and PKCE verifier are
+ * derived from the interaction cookie and never stored (`ssoProofsOf`).
  */
 export const identitySignIn = platformSchema
   .table(
@@ -60,10 +61,6 @@ export const identitySignIn = platformSchema
       identityProviderId: uuidColumn("identity_provider_id"),
       /** SHA-256 of the `state` of a single sign-on; null once the browser came back. */
       stateHash: text("state_hash"),
-      /** The `nonce` the ID token of a single sign-on must carry; null once the browser came back. */
-      nonce: text("nonce"),
-      /** The PKCE verifier of a single sign-on; null once the browser came back. */
-      codeVerifier: text("code_verifier"),
       /** Where the browser goes after a single sign-on, a path of the tenant's origin. */
       returnTo: text("return_to"),
       /** The session the completed sign-in created. */

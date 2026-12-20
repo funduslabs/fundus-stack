@@ -15,6 +15,7 @@ import { identifyAtProvider } from "./identifyAtProvider.ts";
 import { signInSsoUser } from "./signInSsoUser.ts";
 import { ssoCallbackProblemOf } from "./ssoCallbackProblemOf.ts";
 import { ssoFailureUrlOf } from "./ssoFailureUrlOf.ts";
+import { ssoProofsOf } from "./ssoProofsOf.ts";
 import { ssoRefusal } from "./ssoRefusal.ts";
 import { takeSsoSignIn } from "./takeSsoSignIn.ts";
 
@@ -22,8 +23,10 @@ import { takeSsoSignIn } from "./takeSsoSignIn.ts";
  * Completes a single sign-on when the browser comes back from the identity
  * provider: takes the sign-in of the `state` once, checks the callback
  * (`ssoCallbackProblemOf`), redeems the code and verifies the ID token
- * (`identifyAtProvider`), and signs the user in (`signInSsoUser`); then
- * the browser goes to the return path of the sign-in. Every refusal sends
+ * with the PKCE verifier and `nonce` derived from the browser's
+ * interaction cookie (`ssoProofsOf`, `identifyAtProvider`), and signs the
+ * user in (`signInSsoUser`); then the browser goes to the return path of
+ * the sign-in. Every refusal sends
  * the browser to the sign-in screen with `error=sso_failed`, whatever the
  * reason, which is only logged; a sign-in it found ends `failed`
  * (`platform.sign_in.failed`). Only a host without a tenant is `404`.
@@ -62,16 +65,16 @@ async function finishSsoSignIn(
   const { tenant, realm, signIn, input } = step;
   const problem = ssoCallbackProblemOf({ signIn, ...input });
   if (problem !== undefined) return err(ssoRefusal(problem));
-  const { identityProviderId, codeVerifier, nonce } = signIn;
+  const { identityProviderId } = signIn;
+  const { interactionSecret } = input;
   const { code = "", iss } = input.query;
-  if (identityProviderId === null || codeVerifier === null || nonce === null)
+  if (identityProviderId === null || interactionSecret === undefined)
     return err(ssoRefusal("sign_in_incomplete"));
   const providerSignIn = await identifyAtProvider(context, {
     tenant,
     identityProviderId,
     code,
-    codeVerifier,
-    nonce,
+    ...ssoProofsOf({ interactionSecret, signInId: signIn.id }),
     ...(iss === undefined ? {} : { iss }),
   });
   if (!providerSignIn.isOk) return providerSignIn;
