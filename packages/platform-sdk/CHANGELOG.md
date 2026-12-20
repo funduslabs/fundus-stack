@@ -1,5 +1,15 @@
 # @fundusstack/platform-sdk
 
+## 0.33.0
+
+### Minor Changes
+
+- bda5b07: Add `identityProviders.test(id)` (`POST /identity-providers/{id}/test`), the `IIdentityProviderTest` type and the `useTestIdentityProvider` hook. The result lists each check of the provider (discovery, issuer, endpoints, signing keys), whether it passed and why not.
+
+### Patch Changes
+
+- 7605188: Deleting a user no longer suspends the service accounts it owns: they pass to the longest-standing active owner of the organization and keep working (`platform.service_account.updated` with `changed: ["owner"]`). Deactivating a user still follows `settings.serviceAccounts.onOwnerDeactivated`.
+
 ## 0.32.0
 
 ### Minor Changes
