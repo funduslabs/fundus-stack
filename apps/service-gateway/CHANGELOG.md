@@ -1,5 +1,16 @@
 # @fundusstack/service-gateway
 
+## 0.60.1
+
+### Patch Changes
+
+- Updated dependencies [9e3c5cb]
+  - @fundusstack/core@0.12.0
+  - @fundusstack/config@0.4.5
+  - @fundusstack/manifest@0.10.3
+  - @fundusstack/mtls@0.6.1
+  - @fundusstack/server@0.27.1
+
 ## 0.60.0
 
 No changes in this release.
