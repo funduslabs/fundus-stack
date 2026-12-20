@@ -33,6 +33,10 @@ export interface PlatformHandlersOptions extends NotificationHandlersOptions {
   readonly signedOut?: boolean;
   /** The modules of the tenant, in their order; `modules` of the fixtures by default. */
   readonly modules?: typeof fixtures.modules;
+  /** The organization enforces single sign-on; it does not by default. */
+  readonly isSsoEnforced?: boolean;
+  /** Users who are break-glass accounts; none by default. */
+  readonly breakGlassUserIds?: readonly string[];
 }
 
 /** A JSON:API document, with the `ETag` of a single resource. */
@@ -376,6 +380,14 @@ export function platformHandlers(options: PlatformHandlersOptions = {}): Request
   const access = storyAccess(persona, options.modules ?? fixtures.modules);
   const channels: Channels = new Set();
   const organization = structuredClone(fixtures.organization) as Resource;
+  if (options.isSsoEnforced === true) {
+    organization.attributes = {
+      ...organization.attributes,
+      settings: {
+        security: { isMfaRequired: false, isSsoEnforced: true, isJustInTimeProvisioningEnabled: false },
+      },
+    };
+  }
   const organizationVersion = { value: 1 };
   const users = new Store(copyOf(fixtures.users), "usr");
   const invitations = new Store(copyOf(fixtures.invitations), "inv");
@@ -392,6 +404,12 @@ export function platformHandlers(options: PlatformHandlersOptions = {}): Request
     (organization.attributes?.["settings"] as { security?: { isSsoEnforced?: boolean } } | undefined)
       ?.security?.isSsoEnforced === true;
   const customerModules = new Store(copyOf(fixtures.customerModules), "01900000-0014-7000-8001-");
+  for (const id of options.breakGlassUserIds ?? []) {
+    const user = users.find(id);
+    if (user !== undefined) user.attributes = { ...user.attributes, isBreakGlass: true };
+  }
+  const isActiveBreakGlass = (user: Resource): boolean =>
+    user.attributes?.["status"] === "active" && user.attributes?.["isBreakGlass"] === true;
   const deliveries = new Store(copyOf(fixtures.webhookDeliveries), "01900000-000e-7000-8001-");
   const members = structuredClone(fixtures.teamMembers) as Record<string, Linkage[]>;
   const assignments: Assignment[] = structuredClone(fixtures.assignments);
@@ -535,6 +553,22 @@ export function platformHandlers(options: PlatformHandlersOptions = {}): Request
         return refuse(412, "precondition_failed", "It changed meanwhile.");
       }
       const { attributes } = (await bodyOf(request)).data ?? {};
+      if (attributes?.settings?.security?.isSsoEnforced === true && !isSsoEnforced()) {
+        if (!identityProviders.items.some((item) => item.attributes?.["status"] === "active")) {
+          return refuse(
+            409,
+            "identity_provider_required",
+            "Enforcing single sign-on needs an active provider.",
+          );
+        }
+        if (!users.items.some(isActiveBreakGlass)) {
+          return refuse(
+            409,
+            "break_glass_user_required",
+            "Enforcing single sign-on needs a break-glass user.",
+          );
+        }
+      }
       organization.attributes = { ...organization.attributes, ...attributes };
       organizationVersion.value += 1;
       return document({ data: organization }, { etag: `"${organizationVersion.value}"` });
@@ -566,6 +600,16 @@ export function platformHandlers(options: PlatformHandlersOptions = {}): Request
     http.delete(`${ORGANIZATION}/users/:id/sessions`, ({ params }) => {
       credentials[String(params["id"])]?.sessions.splice(0);
       return noContent();
+    }),
+    // While single sign-on is enforced, the last active break-glass user stays one.
+    http.patch(`${ORGANIZATION}/users/:id`, async ({ request, params }) => {
+      const found = users.find(String(params["id"]));
+      if (found === undefined || !isSsoEnforced() || !isActiveBreakGlass(found)) return undefined;
+      const { attributes } = (await bodyOf(request.clone())).data ?? {};
+      const isLast = users.items.filter(isActiveBreakGlass).length === 1;
+      return isLast && (attributes?.isBreakGlass === false || attributes?.status === "deactivated")
+        ? refuse(409, "break_glass_user_required", "The last break-glass user stays one.")
+        : undefined;
     }),
     ...collection(`${ORGANIZATION}/users`, users),
     ...collection(`${ORGANIZATION}/invitations`, invitations, ({ data }) => ({

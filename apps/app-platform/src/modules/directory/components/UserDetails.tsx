@@ -7,14 +7,16 @@ import type { IUserDetailsProps } from "../interfaces/IUserDetailsProps.ts";
 import { MANAGE_USERS } from "../constants/MANAGE_USERS.ts";
 import { UserActions } from "./UserActions.tsx";
 import { UserBreadcrumb } from "./UserBreadcrumb.tsx";
+import { UserBreakGlassSection } from "./UserBreakGlassSection.tsx";
 import { UserCredentials } from "./UserCredentials.tsx";
 import { UserProfileSection } from "./UserProfileSection.tsx";
 import { useDirectoryText } from "../hooks/useDirectoryText.ts";
 
 /**
- * A user as read: the header with the admin's actions, the profile and the
- * credentials the platform shows to the viewer. A user a connector
- * maintains has no actions.
+ * A user as read: the header with the admin's actions, the profile, whether
+ * they are a break-glass account and the credentials the platform shows to
+ * the viewer. A user a connector maintains has no actions, but admins can
+ * still mark them as a break-glass account.
  *
  * @param props The user's id and the user as read.
  * @returns The page.
@@ -46,6 +48,7 @@ export function UserDetails({ userId, document }: IUserDetailsProps): JSX.Elemen
         </Alert>
       )}
       <UserProfileSection userId={userId} attributes={attributes} />
+      <UserBreakGlassSection userId={userId} document={document} name={name} canManage={canManage} />
       {/* `user#view_credentials` is the user and admins; for anyone else the API answers 403. */}
       {(canManage || isSelf) && (
         <UserCredentials userId={userId} name={name} canManage={canManage} isSelf={isSelf} />

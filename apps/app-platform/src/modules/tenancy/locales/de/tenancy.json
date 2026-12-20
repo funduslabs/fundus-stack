@@ -11,9 +11,16 @@
   "languageEn": "Englisch",
   "languageDe": "Deutsch",
   "securityTitle": "Anmeldung",
-  "securityDescription": "Gilt für alle, die sich mit einem E-Mail-Code anmelden.",
+  "securityDescription": "Wie sich Mitglieder anmelden. Die Authenticator-App gilt für alle, die sich mit einem E-Mail-Code anmelden.",
   "mfaRequiredLabel": "Authenticator-App verlangen",
-  "mfaRequiredDescription": "Wer noch keine hat, richtet sie bei der nächsten Anmeldung ein. Bei Single Sign-on entscheidet der Identity Provider.",
+  "mfaRequiredDescription": "Wer noch keine hat, richtet sie bei der nächsten Anmeldung ein. Bei Single Sign-on entscheidet der Identitätsanbieter.",
+  "ssoEnforcedLabel": "Single Sign-on erzwingen",
+  "ssoEnforcedDescription": "Mitglieder melden sich über einen Identitätsanbieter der Organisation an. Nur Notfallkonten können sich noch mit einem E-Mail-Code anmelden.",
+  "breakGlassMissingTitle": "Noch kein Notfallkonto",
+  "breakGlassMissing": "Markieren Sie zuerst mindestens einen aktiven Benutzer als Notfallkonto, damit niemand ausgesperrt ist, wenn der Identitätsanbieter ausfällt. Bis dahin wird das Erzwingen von Single Sign-on abgelehnt.",
+  "breakGlassMissingAction": "Zu den Benutzern",
+  "justInTimeLabel": "Konten bei der ersten Anmeldung anlegen",
+  "justInTimeDescription": "Wer sich über einen Identitätsanbieter anmeldet und hier noch kein Konto hat, bekommt eines. Wenn aus, können sich nur eingeladene Benutzer mit Single Sign-on anmelden.",
   "save": "Änderungen speichern",
   "saved": "Einstellungen gespeichert"
 }

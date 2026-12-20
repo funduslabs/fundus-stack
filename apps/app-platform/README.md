@@ -103,15 +103,25 @@ image is `node /app/serve.mjs health`.
 7. **Organisation screens**, pages of the host itself:
    - `/organization/users` (`platform.view_directory`): the users with
      search, status filter and sorting (hooks of
-     `@fundusstack/platform-sdk/react`); with `platform.manage_users` also
+     `@fundusstack/platform-sdk/react`), and a badge for emergency
+     (break-glass) accounts; with `platform.manage_users` also
      inviting by email and the pending invitations (resend, revoke).
    - `/organization/users/<id>`: the profile; with `platform.manage_users`
-     deactivating, reactivating and deleting (GDPR erasure). The user and
+     deactivating, reactivating and deleting (GDPR erasure), and marking
+     them as an emergency account (`isBreakGlass`), also when a connector
+     maintains them. Unmarking or deactivating the last one while single
+     sign-on is enforced is refused (`409` `break_glass_user_required`) and
+     said so. The user and
      admins also see the authenticator apps (admins reset one), browser
      sessions, and end them.
    - `/organization/settings` (`platform.manage_organization` in the
-     sidebar): name, default language and whether an authenticator app is
-     required; read-only for everyone else. The host domain
+     sidebar): name, default language, enforced single sign-on, accounts
+     created at the first single sign-on (just-in-time provisioning) and
+     whether an authenticator app is required; read-only for everyone else.
+     Choosing to enforce single sign-on reads the active users and warns
+     when none is an emergency account. The platform's refusals that would
+     lock members out (`409` `identity_provider_required`,
+     `break_glass_user_required`) show at the switch. The host domain
      [`src/modules/tenancy/`](./src/modules/tenancy/) (named after the
      `tenancy` module of `service-platform`), with its own texts
      (`useTenancyText`); `useOrganizationSettings` reads the organisation

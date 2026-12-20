@@ -7,8 +7,9 @@ import { errorText } from "../../../services/errorText.ts";
 import { OrganizationSettingsForm } from "./OrganizationSettingsForm.tsx";
 
 /**
- * The organisation's name, default language and whether everyone who
- * signs in with an email code needs an authenticator app. Every member
+ * The organisation's name, default language and sign-in: enforced single
+ * sign-on, accounts created at the first single sign-on, and whether
+ * everyone who signs in with an email code needs an authenticator app. Every member
  * reads them; only `platform.manage_organization` changes them, else the
  * form is read-only. Saving sends the `ETag` read, so a change made
  * meanwhile is reported instead of overwritten.

@@ -17,6 +17,8 @@ export function isDraftChanged(
   return (
     draft.name !== read.name ||
     draft.defaultLocale !== read.defaultLocale ||
-    draft.isMfaRequired !== read.isMfaRequired
+    draft.isMfaRequired !== read.isMfaRequired ||
+    draft.isSsoEnforced !== read.isSsoEnforced ||
+    draft.isJustInTimeProvisioningEnabled !== read.isJustInTimeProvisioningEnabled
   );
 }

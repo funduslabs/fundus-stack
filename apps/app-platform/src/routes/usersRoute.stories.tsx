@@ -89,3 +89,6 @@ export const InvitationsInPages: RouteStoryObj = {
     },
   },
 };
+
+/** Bob is an emergency account, marked in the list. */
+export const UsersWithEmergencyAccount = at(users, { breakGlassUserIds: [MEMBER.userId] });

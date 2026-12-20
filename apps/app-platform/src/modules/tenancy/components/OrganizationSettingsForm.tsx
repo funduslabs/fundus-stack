@@ -34,7 +34,13 @@ export function OrganizationSettingsForm({ organization }: IOrganizationSettings
         canEdit={canEdit}
         onChange={form.change}
       />
-      <OrganizationSecuritySection draft={form.draft} canEdit={canEdit} onChange={form.change} />
+      <OrganizationSecuritySection
+        draft={form.draft}
+        canEdit={canEdit}
+        isBreakGlassMissing={form.isBreakGlassMissing}
+        ssoRefusal={form.ssoRefusal}
+        onChange={form.change}
+      />
       {canEdit && (
         <div className="flex justify-end gap-2">
           <Button type="submit" variant="primary" disabled={!form.canSave}>

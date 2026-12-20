@@ -12,5 +12,7 @@ export function draftOf(attributes: IOrganizationAttributes): IOrganizationSetti
     name: attributes.name,
     defaultLocale: attributes.defaultLocale,
     isMfaRequired: attributes.settings?.security?.isMfaRequired ?? false,
+    isSsoEnforced: attributes.settings?.security?.isSsoEnforced ?? false,
+    isJustInTimeProvisioningEnabled: attributes.settings?.security?.isJustInTimeProvisioningEnabled ?? false,
   };
 }
