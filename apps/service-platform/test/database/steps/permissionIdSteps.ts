@@ -1,10 +1,11 @@
 /**
  * @file `Then` steps that inspect what a role and a direct assignment hold
- * after the service migrated its database: the stored permission ids and
- * the permission SpiceDB derives from the relationships.
+ * after the service migrated its database: the stored permission ids, the
+ * relationship writes queued in the outbox and the permission SpiceDB
+ * derives from the relationships.
  */
 import { spiceDbPermissionNameOf } from "@fundusstack/authz";
-import { useDatabase } from "@fundusstack/testing";
+import { useDatabase, waitUntil } from "@fundusstack/testing";
 import { deepStrictEqual, equal } from "node:assert/strict";
 import { Then } from "@cucumber/cucumber";
 import { superuserUrl } from "../../support/database/superuserUrl.ts";
@@ -60,15 +61,54 @@ Then(
 Then(
   "{string} holds the permission {string} in tenant {string}",
   async function (this: PlatformWorld, subject: string, permission: string, alias: string) {
-    const answer = await callTestSpiceDb(this.environment.spiceDb, {
-      path: "/v1/permissions/check",
-      body: {
-        consistency: { fullyConsistent: true },
-        resource: { objectType: "tenant", objectId: requireTenant(this, alias).id },
-        permission: spiceDbPermissionNameOf(permission),
-        subject: { object: { objectType: "user", objectId: rememberedIdOf(this, subject) } },
+    const check = {
+      consistency: { fullyConsistent: true },
+      resource: { objectType: "tenant", objectId: requireTenant(this, alias).id },
+      permission: spiceDbPermissionNameOf(permission),
+      subject: { object: { objectType: "user", objectId: rememberedIdOf(this, subject) } },
+    };
+    // Relationships queued in the outbox reach SpiceDB once the dispatcher wrote them.
+    await waitUntil(
+      async () => {
+        const answer = await callTestSpiceDb(this.environment.spiceDb, {
+          path: "/v1/permissions/check",
+          body: check,
+        });
+        return answer["permissionship"] === "PERMISSIONSHIP_HAS_PERMISSION" ? true : undefined;
       },
-    });
-    equal(answer["permissionship"], "PERMISSIONSHIP_HAS_PERMISSION", `${subject} lacks ${permission}.`);
+      { timeoutMs: 10_000, intervalMs: 200, description: `${subject} to hold ${permission}` },
+    );
+  },
+);
+
+Then(
+  "the built-in admin role of tenant {string} holds the permissions {string}",
+  async function (this: PlatformWorld, alias: string, permissions: string) {
+    const tenantId = requireTenant(this, alias).id;
+    const rows = await useDatabase(
+      superuserUrl(this),
+      (sql) =>
+        sql<
+          { permissionId: string }[]
+        >`select permission.permission_id as "permissionId" from platform.access_role_permission as permission join platform.access_role as role on role.tenant_id = permission.tenant_id and role.id = permission.role_id where role.tenant_id = ${tenantId} and role.built_in = 'admin' order by permission.permission_id`,
+    );
+    deepStrictEqual(
+      rows.map((row) => row.permissionId),
+      permissions.split(",").map((permission) => permission.trim()),
+    );
+  },
+);
+
+Then(
+  "the outbox of tenant {string} holds no relationship write of the permission {string}",
+  async function (this: PlatformWorld, alias: string, permission: string) {
+    const tenantId = requireTenant(this, alias).id;
+    const relation = `%"relation": "${spiceDbPermissionNameOf(permission)}"%`;
+    const rows = await useDatabase(
+      superuserUrl(this),
+      (sql) =>
+        sql`select 1 from platform.outbox_message where tenant_id = ${tenantId} and payload->>'kind' = 'relationshipWrite' and payload::text like ${relation}`,
+    );
+    equal(rows.length, 0, `The outbox of ${alias} holds relationship writes of ${permission}.`);
   },
 );
