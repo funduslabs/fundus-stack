@@ -1,3 +1,4 @@
+import type { ISecretProviderFetch } from "./ISecretProviderFetch.ts";
 import type { ISecretProviderTokenRequest } from "./ISecretProviderTokenRequest.ts";
 
 /**
@@ -17,6 +18,13 @@ export interface ISecretProviderClientConfig {
    * its `tenantId`.
    */
   readonly token: (request: ISecretProviderTokenRequest) => Promise<string>;
+  /**
+   * `fetch` to use instead of the global one. In an installation with mutual
+   * TLS between its services the provider requires the service's client
+   * certificate, so pass `createMtlsFetch(identity).fetch` of
+   * `@fundusstack/mtls` there.
+   */
+  readonly fetch?: ISecretProviderFetch | undefined;
   /** Timeout of each request, in milliseconds. Default 10 000. */
   readonly timeout?: number | undefined;
 }

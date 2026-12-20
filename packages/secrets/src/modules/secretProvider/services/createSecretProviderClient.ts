@@ -32,7 +32,10 @@ const answerSchema = z.object({ meta: z.object({ secret: z.string().min(1) }) })
  * const { value } = await resolver.resolve("vault://kv/jira#token", { tenantId });
  * ```
  *
- * @param config - The provider's address, if any, and the token the client authenticates with, for the audience `secret-provider`.
+ * In an installation with mutual TLS, pass `fetch: createMtlsFetch(identity).fetch`
+ * of `@fundusstack/mtls`, so the request presents the service's client certificate.
+ *
+ * @param config - The provider's address, if any, the token the client authenticates with, for the audience `secret-provider`, and the `fetch` to send with.
  * @returns The resolver, or `invalid_config` for an unusable address.
  */
 export function createSecretProviderClient(
@@ -76,7 +79,8 @@ async function requestOf({
   const timeout = AbortSignal.timeout(config.timeout ?? TIMEOUT_MS);
   const response = await attempt(async () => {
     const token = await config.token({ ...context, audience: SECRET_PROVIDER_AUDIENCE });
-    return fetch(url, {
+    const send = config.fetch ?? fetch;
+    return send(url, {
       method: "POST",
       headers: { authorization: `Bearer ${token}`, accept: MEDIA_TYPE, "content-type": MEDIA_TYPE },
       body: JSON.stringify({ data: { type: "secret-resolutions", attributes: { reference } } }),
