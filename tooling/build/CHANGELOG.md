@@ -1,5 +1,11 @@
 # @fundusstack/build
 
+## 0.3.5
+
+### Patch Changes
+
+- @fundusstack/module-sdk@0.62.0
+
 ## 0.3.4
 
 ### Patch Changes
