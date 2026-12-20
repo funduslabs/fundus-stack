@@ -20,7 +20,7 @@ export async function settleModule(
   module: IHostModule,
 ): Promise<Omit<IHostModuleState, "module">> {
   const { session, federation } = input;
-  const loaded = await loadModule(federation, module.slug, input.timeoutMs ?? MODULE_TIMEOUT_MS);
+  const loaded = await loadModule(federation, { slug: module.slug }, input.timeoutMs ?? MODULE_TIMEOUT_MS);
   if (!loaded.isOk) return { status: "unavailable", reason: loaded.error };
   const platform = createPlatform({
     principal: session.principal,
@@ -32,5 +32,5 @@ export async function settleModule(
   });
   const registered = await registry.register({ ...module, module: loaded.value, platform });
   if (!registered.isOk) return { status: "defective", reason: registered.error.reason };
-  return { status: "ready", platform };
+  return { status: "ready", platform, configuration: loaded.value };
 }

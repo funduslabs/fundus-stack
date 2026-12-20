@@ -214,6 +214,27 @@ image is `node /app/serve.mjs health`.
      its name, description and URL (a new URL asks to confirm the risk
      again), switching it off and on and removing it. Every change takes
      effect on the next page load.
+   - **Checks before switching on** (note "Module federation", Registration
+     and Checks). A registered module, and one whose URL changed, is saved
+     switched off (`status: disabled`). The browser of the admin then loads
+     it from the module proxy's path for checks
+     (`/_modules/_check/<slug>/mf-manifest.json`, served switched on or off
+     and only to `platform.manage_modules`), under a Module Federation
+     remote of its own for every check, and runs the host's checks
+     (`checkCustomerModule`, `host.modules.check`, `checkModule` of the
+     host's context): a registry of plugins of its own, with the modules
+     that are ready on this page registered first in the order of the list,
+     then the module under its registered slug, within the time limit of
+     the host (10 s). Only if it passed is it switched on (`PATCH status:
+     active` with `If-Match`); a defective module, or one that cannot be
+     loaded, stays off. Its page shows the result of each step (loaded, the
+     checks of the configuration, its plugins), the reason of a failure,
+     and the plugins that would be ignored or lose a conflict with a module
+     on the page. "Switch on" runs the same checks first. The result is
+     kept in this browser's query cache only and never sent to a service;
+     stories and module tests pass the fake federation of
+     `test/fixtures/sampleModules.tsx`, which serves a remote of a check
+     from memory.
    - `/organization/certificate-authority` (sidebar for
      `platform.manage_services` or `platform.manage_modules`, read with
      `platform.view_directory`): what the servers of customer services and

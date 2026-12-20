@@ -33,5 +33,6 @@ export function useHostContextValue({ host, onSignedOut }: IHostConsoleProps): I
     localModules: host.localModules,
     reload: host.reload,
     signOut,
+    checkModule: host.modules.check,
   };
 }

@@ -12,4 +12,6 @@ export interface IHostModuleState {
   readonly reason?: string;
   /** The module's platform object, which its plugins and pages get; once it is `ready`. */
   readonly platform?: Platform;
+  /** The module's configuration as it arrived, once it is `ready`: the checks of the administration register it again. */
+  readonly configuration?: unknown;
 }

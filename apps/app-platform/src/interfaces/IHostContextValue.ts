@@ -1,7 +1,9 @@
 import type { PlatformFetch } from "@fundusstack/module-sdk";
 import type { IServerEventSource } from "@fundusstack/module-sdk/host";
+import type { ICheckedModule } from "./ICheckedModule.ts";
 import type { IHostI18n } from "./IHostI18n.ts";
 import type { IHostLocalModule } from "./IHostLocalModule.ts";
+import type { IModuleCheck } from "./IModuleCheck.ts";
 import type { IHostPreferences } from "./IHostPreferences.ts";
 import type { IHostState } from "./IHostState.ts";
 
@@ -27,4 +29,6 @@ export interface IHostContextValue extends IHostState {
   readonly reload: () => void;
   /** Ends the session and leaves the console. */
   readonly signOut: () => void;
+  /** Runs the checks of a customer module before it is switched on, in this browser only. */
+  readonly checkModule: (module: ICheckedModule) => Promise<IModuleCheck>;
 }

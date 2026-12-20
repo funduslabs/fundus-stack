@@ -17,11 +17,21 @@ export const Modules = at(
   { modules: modulesWithCustomerModules },
 );
 
-export const RegisterModule = at({
-  path: "/organization/modules?action=register",
-  heading: "Modules",
-  dialog: "Register a customer module",
-});
+/**
+ * Registering a customer module beside the modules on the page: it is saved
+ * switched off, checked in the browser and switched on once it passed. The
+ * sample modules include `x-invoices` (passes), `x-renamed` (names another
+ * slug), `x-faulty` (defective) and `x-banner-c` (wants the banner of Banner
+ * A and Banner B); any other slug cannot be loaded.
+ */
+export const RegisterModule = at(
+  {
+    path: "/organization/modules?action=register",
+    heading: "Modules",
+    dialog: "Register a customer module",
+  },
+  { modules: modulesWithCustomerModules },
+);
 
 /** A member without `platform.manage_modules`: the page is not found, and nothing is read. */
 export const WithoutPermission = at(

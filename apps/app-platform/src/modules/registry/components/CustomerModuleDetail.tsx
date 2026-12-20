@@ -6,6 +6,7 @@ import { CustomerModuleFailure } from "./CustomerModuleFailure.tsx";
 import { CustomerModuleOverview } from "./CustomerModuleOverview.tsx";
 import { CustomerModuleSettings } from "./CustomerModuleSettings.tsx";
 import { CustomerModuleShell } from "./CustomerModuleShell.tsx";
+import { ModuleCheckResult } from "./ModuleCheckResult.tsx";
 import { ModuleTrustNotice } from "./ModuleTrustNotice.tsx";
 import { RemoveCustomerModuleButton } from "./RemoveCustomerModuleButton.tsx";
 import { ToggleCustomerModuleButton } from "./ToggleCustomerModuleButton.tsx";
@@ -37,6 +38,7 @@ export function CustomerModuleDetail({ id }: ICustomerModuleDetailProps): JSX.El
   return (
     <CustomerModuleShell title={module.data.name ?? module.data.slug} actions={actions}>
       <CustomerModuleOverview module={module.data} />
+      <ModuleCheckResult module={module.data} />
       <ModuleTrustNotice />
       <CustomerModuleSettings key={module.data.etag} module={module.data} />
     </CustomerModuleShell>

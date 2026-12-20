@@ -1,5 +1,7 @@
 import type { IPluginRegistry } from "@fundusstack/module-sdk/host";
+import type { ICheckedModule } from "./ICheckedModule.ts";
 import type { IHostModuleState } from "./IHostModuleState.ts";
+import type { IModuleCheck } from "./IModuleCheck.ts";
 
 /** The modules of the page: the registry of their plugins and how far the host got with each. */
 export interface IModuleHost {
@@ -13,4 +15,6 @@ export interface IModuleHost {
   readonly settled: Promise<void>;
   /** Makes a ready module defective, e.g. when its pages break the route tree. */
   readonly refuse: (slug: string, reason: string) => void;
+  /** Runs the checks of a customer module before it is switched on, without changing the page. */
+  readonly check: (module: ICheckedModule) => Promise<IModuleCheck>;
 }
