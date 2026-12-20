@@ -46,6 +46,11 @@ Each request stores the `IApprovalPolicy` it was created with:
 | `already_decided`       | The principal has already approved or rejected this request                                                                                  |
 | `reason_required`       | The policy requires a reason for this decision                                                                                               |
 
+The requester is an `IActor`: a principal, or `{ type: "system" }` for a
+request the product raises itself. A system request has no requester id;
+under `four_eyes` any principal of the tenant may decide it, and no
+decision on it counts as `isByRequester`.
+
 Principals are compared by `IActor.type` and `IActor.id`. Pass the
 `tenantId` from the verified request JWT; the package refuses principals of
 another tenant as a second line of defence behind the product's

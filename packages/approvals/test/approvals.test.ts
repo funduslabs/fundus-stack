@@ -348,6 +348,54 @@ describe("stored requests", () => {
   });
 });
 
+describe("a request of the system", () => {
+  const system: IActor = { type: "system" };
+
+  /** Creates a pending four-eyes request whose requester is the system. */
+  function systemRequest(): IApprovalRequest {
+    return expectOk(
+      createApprovalRequest({
+        tenantId: TENANT,
+        subject: { type: "server", id: "srv_1" },
+        requester: system,
+        reason: "Raised by the product",
+        policy: fourEyes,
+        now: created,
+      }),
+    ).request;
+  }
+
+  it("records the system as requester, without an id", () => {
+    const request = systemRequest();
+    expect(request.requester).toEqual({ type: "system" });
+    expect(request.requester).not.toHaveProperty("id");
+    expect(Object.isFrozen(request.requester)).toBe(true);
+  });
+
+  it("lets a principal approve under four eyes, not as the requester", () => {
+    const change = expectOk(
+      approveApprovalRequest({ request: systemRequest(), approver: alice, tenantId: TENANT }),
+    );
+    expect(change.kind).toBe("approved");
+    expect(change.decision?.isByRequester).toBe(false);
+  });
+
+  it("lets a principal reject it", () => {
+    const change = expectOk(
+      rejectApprovalRequest({ request: systemRequest(), approver: bob, tenantId: TENANT }),
+    );
+    expect(change.kind).toBe("rejected");
+    expect(change.request.closedBy).toEqual(bob);
+  });
+
+  it("lets a principal withdraw it", () => {
+    const change = expectOk(
+      withdrawApprovalRequest({ request: systemRequest(), actor: alice, tenantId: TENANT }),
+    );
+    expect(change.request.status).toBe("withdrawn");
+  });
+});
+
 describe("rejectApprovalRequest", () => {
   it("rejects at once, even after earlier approvals", () => {
     const request = pending({ requiredApprovals: 2, separation: "four_eyes", decisionReason: "optional" });

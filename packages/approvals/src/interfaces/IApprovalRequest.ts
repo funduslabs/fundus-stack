@@ -1,4 +1,4 @@
-import type { IActor, IIdentifiedActor } from "@fundusstack/core";
+import type { IActor } from "@fundusstack/core";
 import type { IApprovalDecision } from "./IApprovalDecision.ts";
 import type { IApprovalPolicy } from "./IApprovalPolicy.ts";
 import type { IApprovalStatus } from "./IApprovalStatus.ts";
@@ -16,8 +16,8 @@ export interface IApprovalRequest {
   readonly tenantId: string;
   /** The resource that needs approval. */
   readonly subject: IApprovalSubject;
-  /** Who asked for approval. */
-  readonly requester: IIdentifiedActor;
+  /** Who asked for approval: a principal, or `system` for a request the product raised itself. */
+  readonly requester: IActor;
   /** Why the requester asks. */
   readonly reason: string;
   /** The rules this request follows, fixed when it was created. */
