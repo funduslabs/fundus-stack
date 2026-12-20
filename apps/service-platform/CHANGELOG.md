@@ -1,5 +1,16 @@
 # @fundusstack/service-platform
 
+## 0.59.1
+
+### Patch Changes
+
+- ca9686a: From `@fundusstack/mtls`: a call of the platform through the way out (for example the manifest of a customer service) is sent once more when the gateway closed its kept-alive connection at the same moment, instead of failing with "The way out cannot be reached.". From `@fundusstack/server`: request metrics carry `server_port`, so the gateway's way out is counted apart from its public port.
+- Updated dependencies [ca9686a]
+- Updated dependencies [24975f3]
+  - @fundusstack/mtls@0.6.0
+  - @fundusstack/server@0.27.0
+  - @fundusstack/events-server@0.10.20
+
 ## 0.59.0
 
 ### Minor Changes

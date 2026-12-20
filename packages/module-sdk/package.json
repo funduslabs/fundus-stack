@@ -1,6 +1,6 @@
 {
   "name": "@fundusstack/module-sdk",
-  "version": "0.59.0",
+  "version": "0.59.1",
   "description": "The module contract of the Fundus platform: defineModule, extension points, plugins, usePlugin, the event bus, usePlatform, useLanguage and useTheme, the host side of it in /host, the Rsbuild preset of a module in /build, a fake platform with story helpers and the MSW loader in /testing, MSW's worker for Storybook in /storybook, the Vitest setup in /vitest and the Playwright module tests in /playwright.",
   "license": "Apache-2.0",
   "repository": {

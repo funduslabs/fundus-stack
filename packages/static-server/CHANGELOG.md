@@ -1,5 +1,12 @@
 # @fundusstack/static-server
 
+## 0.1.12
+
+### Patch Changes
+
+- Updated dependencies [ca9686a]
+  - @fundusstack/mtls@0.6.0
+
 ## 0.1.11
 
 ### Patch Changes
