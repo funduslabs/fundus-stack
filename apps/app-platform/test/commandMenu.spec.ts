@@ -60,6 +60,7 @@ test("the command menu opens from the header and with Ctrl+K, with actions, page
     "ProductsOrganization",
     "ApplicationsOrganization",
     "Customer servicesOrganization",
+    "ModulesOrganization",
     "Certificate authorityOrganization",
     "WebhooksOrganization",
   ]);
