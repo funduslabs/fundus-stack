@@ -1,10 +1,2 @@
 [extend]
 useDefault = true
-
-# A test cuts a generated PEM at its header: the marker is no key.
-[[allowlists]]
-targetRules = ["private-key"]
-condition = "AND"
-paths = ['''^packages/secrets-azure-key-vault/test/secretsAzureKeyVault\.test\.ts$''']
-regexTarget = "line"
-regexes = ['''indexOf\("-----BEGIN PRIVATE KEY-----"\)''']
