@@ -12,6 +12,7 @@ import { isReturnPath } from "./isReturnPath.ts";
 import { providerMetadataOf } from "./providerMetadataOf.ts";
 import { readActiveIdentityProvider } from "./readActiveIdentityProvider.ts";
 import { ssoCallbackUriOf } from "./ssoCallbackUriOf.ts";
+import { ssoProofsOf } from "./ssoProofsOf.ts";
 
 /** The `422` of single sign-on where no organization is served. */
 const NOT_FOR_OPERATORS: IRequestError = {
@@ -32,8 +33,10 @@ const RETURN_TO_INVALID: IRequestError = {
  * (`404` otherwise; `502` `oauth_discovery_failed` when its discovery
  * document cannot be used): stores the sign-in in `sso_pending`
  * (`insertSsoSignIn`), bound to a new interaction cookie, with a new
- * `state`, `nonce` and PKCE verifier of 256 random bits each, and returns
- * the authorization request at the provider that the browser is sent to.
+ * `state` of 256 random bits, and returns the authorization request at the
+ * provider that the browser is sent to, with the `nonce` and PKCE
+ * challenge derived from the cookie's secret and the sign-in
+ * (`ssoProofsOf`).
  *
  * @param context - The context of the request.
  * @param input - The provider and where the browser goes afterwards.
@@ -53,8 +56,6 @@ export async function startSsoSignIn(
   const realm: ISignInRealm = { kind: "user", tenant };
   const secrets = {
     state: createOpaqueToken(),
-    nonce: createOpaqueToken(),
-    codeVerifier: createOpaqueToken(),
     interactionSecret: createOpaqueToken(),
   };
   const signIn = await runRealmTransaction(context, {
@@ -71,7 +72,8 @@ export async function startSsoSignIn(
     endpoint: entry.value.metadata.authorization_endpoint,
     provider: provider.value,
     redirectUri: ssoCallbackUriOf(tenant),
-    ...secrets,
+    state: secrets.state,
+    ...ssoProofsOf({ interactionSecret: secrets.interactionSecret, signInId: signIn.value.id }),
   });
   return ok({ signIn: signIn.value, realm, interactionSecret: secrets.interactionSecret, redirectUri });
 }

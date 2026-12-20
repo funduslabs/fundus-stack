@@ -13,8 +13,8 @@ export interface IIdentifyAtProviderArgs {
   readonly code: string;
   /** `iss` of the callback (RFC 9207), if the provider sent it. */
   readonly iss?: string;
-  /** The PKCE verifier of the sign-in. */
+  /** The PKCE verifier of the sign-in, derived from its interaction secret. */
   readonly codeVerifier: string;
-  /** The `nonce` of the sign-in. */
+  /** The `nonce` of the sign-in, derived from its interaction secret. */
   readonly nonce: string;
 }

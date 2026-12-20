@@ -22,7 +22,8 @@
  *   ID token, which override the provider's own; with `badSignature` the
  *   token is signed by a key the provider does not publish. The token
  *   endpoint checks `client_secret_basic`, the `redirect_uri` and the PKCE
- *   verifier, like a real provider.
+ *   verifier (its form, RFC 7636 § 4.1, and its challenge), like a real
+ *   provider.
  * - `closing`: closes every connection at once.
  *
  * It appends what it received as JSON lines to `RECORDS`, which the test
@@ -176,11 +177,11 @@ function tokensOf(name, form, credentials) {
   }
   if (credentials?.id !== code.clientId || credentials?.secret !== code.clientSecret)
     return { status: 401, body: { error: "invalid_client" } };
-  const challenge = createHash("sha256")
-    .update(form.get("code_verifier") ?? "")
-    .digest("base64url");
+  const verifier = form.get("code_verifier") ?? "";
+  const challenge = createHash("sha256").update(verifier).digest("base64url");
   const isValid =
     form.get("grant_type") === "authorization_code" &&
+    /^[A-Za-z0-9._~-]{43,128}$/u.test(verifier) &&
     form.get("redirect_uri") === code.redirectUri &&
     challenge === code.codeChallenge;
   if (!isValid) return { status: 400, body: { error: "invalid_grant" } };

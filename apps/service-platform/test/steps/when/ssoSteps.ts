@@ -8,7 +8,7 @@
  */
 import { type DataTable, When } from "@cucumber/cucumber";
 import { interpolate } from "@fundusstack/testing";
-import { ok } from "node:assert/strict";
+import { equal, ok } from "node:assert/strict";
 import { createTestClient } from "../../support/createTestClient.ts";
 import { sendClientRequest } from "../../support/http/sendClientRequest.ts";
 import { sendScenarioRequest } from "../../support/http/sendScenarioRequest.ts";
@@ -108,13 +108,17 @@ When(
   },
 );
 
+/** The claims of a data table. */
+function claimsOf(world: PlatformWorld, table: DataTable): Readonly<Record<string, unknown>> {
+  return Object.fromEntries(
+    Object.entries(table.rowsHash()).map(([name, value]) => [name, claimValueOf(world, value)]),
+  );
+}
+
 When(
   "I come back from the identity provider as {string} with the claims:",
   async function (this: PlatformWorld, subject: string, table: DataTable) {
-    const claims = Object.fromEntries(
-      Object.entries(table.rowsHash()).map(([name, value]) => [name, claimValueOf(this, value)]),
-    );
-    await comeBack(this, { subject, claims });
+    await comeBack(this, { subject, claims: claimsOf(this, table) });
   },
 );
 
@@ -155,6 +159,40 @@ When(
         method: "GET",
         host: requireTenant(this, this.values.get("sso.tenant") ?? "").host,
         path: callbackPathOf(this, { subject }),
+        headers: {},
+      },
+    });
+    this.exchanges.push(exchange);
+  },
+);
+
+When(
+  "another browser that started a single sign-on with {string} comes back from the identity provider as {string} with the claims:",
+  async function (this: PlatformWorld, provider: string, subject: string, table: DataTable) {
+    const client = createTestClient();
+    const host = requireTenant(this, this.values.get("sso.tenant") ?? "").host;
+    const port = this.environment.service.port;
+    const attributes = { method: "sso", identityProviderId: this.values.get(provider) ?? provider };
+    const started = await sendClientRequest({
+      port,
+      client,
+      request: {
+        method: "POST",
+        host,
+        path: "/api/platform/v1/auth/sign-ins",
+        headers: { "content-type": "application/vnd.api+json" },
+        body: JSON.stringify({ data: { type: "sign-ins", attributes } }),
+      },
+    });
+    equal(started.response.status, 201, "The other browser could not start a single sign-on.");
+    // It sends its own interaction cookie with the code and state of the scenario's browser.
+    const exchange = await sendClientRequest({
+      port,
+      client,
+      request: {
+        method: "GET",
+        host,
+        path: callbackPathOf(this, { subject, claims: claimsOf(this, table) }),
         headers: {},
       },
     });

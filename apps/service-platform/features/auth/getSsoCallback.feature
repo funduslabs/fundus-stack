@@ -235,6 +235,16 @@ Feature: Sign in with an identity provider
     Then the redirect parameter "error" is "sso_failed"
 
   @operation:getSsoCallback:302
+  Scenario: A browser with an interaction cookie of its own cannot complete another browser's sign-in
+    Given I start a single sign-on with "Okta" to tenant "acme"
+    When another browser that started a single sign-on with "Okta" comes back from the identity provider as "okta-alice" with the claims:
+      | email          | {alice.email} |
+      | email_verified | true          |
+    Then the response redirects to "http://{acme.host}/sign-in"
+    And the redirect parameter "error" is "sso_failed"
+    And the response sets no cookie "__Host-fundus_session"
+
+  @operation:getSsoCallback:302
   Scenario: An error of the provider is refused like every other failure
     Given I start a single sign-on with "Okta" to tenant "acme" returning to "/teams"
     When I come back from the identity provider with the error "access_denied"
