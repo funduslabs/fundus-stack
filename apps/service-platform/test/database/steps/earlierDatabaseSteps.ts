@@ -102,3 +102,33 @@ Given(
     });
   },
 );
+
+Given(
+  "the database has the tenant {string} whose built-in admin role holds {string} and is given to {string}",
+  async function (this: PlatformWorld, alias: string, permission: string, assignee: string) {
+    const tenantId = createUuidV7();
+    const slug = `${alias}-${this.scenarioId}`;
+    const host = `${slug}.platform.test`;
+    this.tenants.set(alias, { id: tenantId, alias, slug, host });
+    this.values.set(`${alias}.id`, tenantId);
+    const roleId = createUuidV7();
+    const assigneeId = subjectIdOf(this, assignee);
+    await useDatabase(superuserUrl(this), async (sql) => {
+      await sql`insert into platform.tenancy_tenant (id, slug, host, name) values (${tenantId}, ${slug}, ${host}, ${alias})`;
+      await sql`insert into platform.access_role (tenant_id, id, name, built_in) values (${tenantId}, ${roleId}, 'Admin', 'admin')`;
+      await sql`insert into platform.access_role_permission (tenant_id, role_id, permission_id) values (${tenantId}, ${roleId}, ${permission})`;
+      await sql`insert into platform.access_assignment (tenant_id, kind, target_id, subject_type, subject_id) values (${tenantId}, 'role', ${roleId}, 'user', ${assigneeId})`;
+    });
+    await writeTestRelationships(this.environment.spiceDb, {
+      operation: "touch",
+      relationships: [
+        `tenant:${tenantId}#member@user:${assigneeId}`,
+        `role:${roleId}#tenant@tenant:${tenantId}`,
+        `tenant:${tenantId}#role@role:${roleId}`,
+        `role:${roleId}#${spiceDbPermissionNameOf(permission)}@user:*`,
+        `role:${roleId}#${spiceDbPermissionNameOf(permission)}@service_account:*`,
+        `role:${roleId}#assignee@user:${assigneeId}`,
+      ],
+    });
+  },
+);
