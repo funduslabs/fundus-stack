@@ -1,5 +1,17 @@
 # @fundusstack/service-platform
 
+## 0.57.0
+
+### Minor Changes
+
+- 024bc41: While an organization enforces single sign-on, `POST /auth/sign-ins` mails an email code only to break-glass users and answers everyone else the same `201`; a code sent before enforcement no longer verifies for a user who is not break-glass (`422` like a wrong code). Sessions of break-glass users have `isBreakGlass: true`.
+- 3d6af72: The ID tokens of a single sign-on session carry the `amr` the identity provider reported in its ID token instead of an empty one: only an array, only short tokens (`[A-Za-z0-9_.:-]{1,32}`), without repeats, at most 10; anything else gives none. It is stored with the session (`identity_session.amr`, migration `0044_sso_proofs_amr_admin_permission`). Sessions of an email code keep their `amr`.
+
+### Patch Changes
+
+- 83267c0: The built-in `admin` role of every organization created before `platform.manage_identity_providers` existed gets it (migration `0044_sso_proofs_amr_admin_permission`): in the database and, queued in the outbox, in SpiceDB. Admin roles that hold it already are left alone.
+- 2c772c0: The `nonce` and PKCE verifier of a single sign-on are no longer stored: they are derived from the secret of the browser's interaction cookie and the sign-in's id (HMAC-SHA256 with distinct labels) when the sign-in starts and again at the callback. Migration `0044_sso_proofs_amr_admin_permission` drops the columns `nonce` and `code_verifier` of `identity_sign_in`.
+
 ## 0.56.0
 
 ### Minor Changes
