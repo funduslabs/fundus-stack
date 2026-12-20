@@ -1,5 +1,13 @@
 # @fundusstack/module-platform
 
+## 0.24.1
+
+### Patch Changes
+
+- Updated dependencies [cdc3089]
+  - @fundusstack/platform-sdk@0.34.0
+  - @fundusstack/module-sdk@0.64.0
+
 ## 0.24.0
 
 ### Minor Changes
