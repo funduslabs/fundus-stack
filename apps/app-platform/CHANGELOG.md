@@ -1,5 +1,16 @@
 # @fundusstack/module-platform
 
+## 0.24.0
+
+### Minor Changes
+
+- 85ea3bd: The host offers the extension point `platform.organization-settings.sections` (`platformOrganizationSettingsSections`): a module adds a section with a `title` to the organization settings page, below the host's own settings. A section that needs a permission sets `isEnabled`. The development host shows these plugins too.
+
+### Patch Changes
+
+- Updated dependencies [85ea3bd]
+  - @fundusstack/module-sdk@0.63.0
+
 ## 0.23.3
 
 ### Patch Changes
