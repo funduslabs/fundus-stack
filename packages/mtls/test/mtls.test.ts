@@ -346,4 +346,97 @@ describe("fetch over mutual TLS", () => {
     await expect(client?.fetch("http://localhost:1/")).rejects.toThrow(TypeError);
     await client?.close();
   });
+
+  it("closes a kept connection before the server does, whatever the server announces", async () => {
+    const internal = await authorityNamed("Internal");
+    const { server, url } = await startServer(
+      identityOf(
+        await writeTlsFiles({
+          authority: internal,
+          trusted: internal,
+          commonName: "server",
+          usages: ["server"],
+        }),
+      ),
+    );
+    closers.push(() => server.close());
+    // A server that keeps connections much longer, and announces it in `Keep-Alive: timeout=60`.
+    server.keepAliveTimeout = 60_000;
+    server.removeAllListeners("request");
+    server.on("request", (request, response) => response.end(String(request.socket.remotePort)));
+    const client = createMtlsFetch(
+      identityOf(
+        await writeTlsFiles({
+          authority: internal,
+          trusted: internal,
+          commonName: "fetcher",
+          usages: ["client"],
+        }),
+      ),
+    );
+    closers.push(() => void client?.close());
+    const first = await (await client?.fetch(url))?.text();
+    // undici puts the connection back once the answer has ended, just after `text()` resolves.
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    expect(await (await client?.fetch(url))?.text()).toBe(first);
+    await new Promise((resolve) => setTimeout(resolve, IDLE_CONNECTION_TIMEOUT_MS + 200));
+    expect(await (await client?.fetch(url))?.text()).not.toBe(first);
+  });
+
+  it("sends a request that can be replayed once more when its connection breaks before the answer", async () => {
+    const internal = await authorityNamed("Internal");
+    const { server, url } = await startServer(
+      identityOf(
+        await writeTlsFiles({
+          authority: internal,
+          trusted: internal,
+          commonName: "server",
+          usages: ["server"],
+        }),
+      ),
+    );
+    closers.push(() => server.close());
+    // The server breaks the connection of every first attempt, as a server closing a kept connection just then.
+    const attempts = new Map<string, number>();
+    server.removeAllListeners("request");
+    server.on("request", (request, response) => {
+      const name = String(request.headers["x-name"]);
+      const attempt = (attempts.get(name) ?? 0) + 1;
+      attempts.set(name, attempt);
+      if (attempt === 1) request.socket.destroy();
+      else response.end(`attempt ${attempt}`);
+    });
+    const client = createMtlsFetch(
+      identityOf(
+        await writeTlsFiles({
+          authority: internal,
+          trusted: internal,
+          commonName: "fetcher",
+          usages: ["client"],
+        }),
+      ),
+    );
+    closers.push(() => void client?.close());
+    const send = (
+      name: string,
+      init: {
+        method?: string;
+        body?: string | ReadableStream<Uint8Array>;
+        duplex?: "half";
+        key?: string;
+      } = {},
+    ) =>
+      client?.fetch(url, {
+        ...init,
+        headers: { "x-name": name, ...(init.key === undefined ? {} : { "idempotency-key": init.key }) },
+      });
+    expect(await (await send("get"))?.text()).toBe("attempt 2");
+    expect(await (await send("put", { method: "PUT", body: "x" }))?.text()).toBe("attempt 2");
+    const keyed = { method: "POST", body: "x", key: "k1" };
+    expect(await (await send("keyed", keyed))?.text()).toBe("attempt 2");
+    await expect(send("post", { method: "POST", body: "x" })).rejects.toThrow("fetch failed");
+    const streamed = { method: "PUT", body: new Blob(["x"]).stream(), duplex: "half" as const };
+    await expect(send("streamed", streamed)).rejects.toThrow("fetch failed");
+    expect(Object.fromEntries(attempts)).toEqual({ get: 2, put: 2, keyed: 2, post: 1, streamed: 1 });
+  });
 });

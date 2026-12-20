@@ -5,6 +5,9 @@ import type { ITlsIdentity } from "../interfaces/ITlsIdentity.ts";
 import type { ITlsMaterial } from "../interfaces/ITlsMaterial.ts";
 import { useTlsMaterial } from "../clients/useTlsMaterial.ts";
 import { toResponseBody } from "./toResponseBody.ts";
+import { IDLE_CONNECTION_TIMEOUT_MS } from "../constants/IDLE_CONNECTION_TIMEOUT_MS.ts";
+import { isConnectionReset } from "./isConnectionReset.ts";
+import { isReplayableRequest } from "./isReplayableRequest.ts";
 
 /**
  * A `fetch` over mutual TLS, built on undici: it presents the identity's
@@ -12,7 +15,11 @@ import { toResponseBody } from "./toResponseBody.ts";
  * identity's authority for the host name of the URL. A URL that is not
  * `https:` is refused; there is no fallback to plain HTTP. When the files
  * change, the next request uses new connections, and the old ones close
- * once their requests have finished.
+ * once their requests have finished. A kept-alive connection closes after
+ * `IDLE_CONNECTION_TIMEOUT_MS` unused. A request whose connection breaks
+ * before the answer, as when the server closes it just as the request is
+ * sent, is sent once more on a new connection if it can be replayed: an
+ * idempotent method or an `Idempotency-Key`, and no stream as its body.
  *
  * @param identity - The TLS identity of the client.
  * @returns The `fetch`, or `undefined` for an identity this package did not make.
@@ -35,7 +42,13 @@ export function createMtlsFetch(identity: ITlsIdentity): IMtlsFetch | undefined 
       if (new URL(input).protocol !== "https:") {
         return Promise.reject(new TypeError("Only https: URLs are fetched over mutual TLS."));
       }
-      const response = await undiciFetch(input, { ...undiciInitOf(init), dispatcher: currentDispatcher() });
+      const send = (): ReturnType<typeof undiciFetch> =>
+        undiciFetch(input, { ...undiciInitOf(init), dispatcher: currentDispatcher() });
+      const response = await send().catch((error: unknown) => {
+        const isRetried =
+          isConnectionReset(error) && isReplayableRequest(init) && init?.signal?.aborted !== true;
+        return isRetried ? send() : Promise.reject(error);
+      });
       return new Response(toResponseBody(response.body), {
         status: response.status,
         statusText: response.statusText,
@@ -73,6 +86,9 @@ function optionalInitOf(init: IMtlsRequestInit | undefined): Parameters<typeof u
 /** An undici agent with the certificate, key and authority of the files. */
 function dispatcherOf(material: ITlsMaterial): Agent {
   return new Agent({
+    // Also caps the `Keep-Alive: timeout` a server announces.
+    keepAliveTimeout: IDLE_CONNECTION_TIMEOUT_MS,
+    keepAliveMaxTimeout: IDLE_CONNECTION_TIMEOUT_MS,
     connect: {
       cert: material.certificate,
       key: material.privateKey,
