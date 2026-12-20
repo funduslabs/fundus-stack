@@ -1209,6 +1209,26 @@ export interface paths {
     patch: operations["updateIdentityProvider"];
     trace?: never;
   };
+  "/api/platform/v1/identity-providers/{id}/test": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Test an identity provider
+     * @description Fetches the provider's discovery document and key set through the way out, as a sign-in does, and checks that the document names the configured issuer exactly and usable endpoints, and that the key set holds a public key that can verify an ID token. Works for active and disabled providers. Starts no sign-in and stores nothing, so the answer is `200` with every check, also when one failed; a failed check has a `reason` (`unreachable`, `invalid_document`, `issuer_mismatch`, `missing_endpoints`, `unusable_endpoints`, `invalid_key_set`, `no_signing_keys`, or `not_checked` when a check it needs failed). Needs `platform.manage_identity_providers` (403); a provider of another organization is 404.
+     */
+    post: operations["testIdentityProvider"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/platform/v1/organization": {
     parameters: {
       query?: never;
@@ -3258,6 +3278,39 @@ export interface components {
        * @enum {string}
        */
       locale?: "en" | "de";
+    };
+    IdentityProviderTests: {
+      /** @constant */
+      type: "identity-provider-tests";
+      id: components["schemas"]["Id"];
+      attributes: components["schemas"]["IdentityProviderTestsAttributes"];
+      links?: {
+        self?: string;
+      };
+    };
+    IdentityProviderTestsAttributes: {
+      /** @description Whether every check passed. */
+      readonly isPassed: boolean;
+      /** @description Every check, in this order: `discovery`, `issuer`, `endpoints`, `signing_keys`. */
+      readonly checks: {
+        /** @enum {string} */
+        name: "discovery" | "issuer" | "endpoints" | "signing_keys";
+        isPassed: boolean;
+        /** @enum {string|null} */
+        reason:
+          | "unreachable"
+          | "invalid_document"
+          | "issuer_mismatch"
+          | "missing_endpoints"
+          | "unusable_endpoints"
+          | "invalid_key_set"
+          | "no_signing_keys"
+          | "not_checked"
+          | null;
+      }[];
+    };
+    IdentityProviderTestsDocument: {
+      data: components["schemas"]["IdentityProviderTests"];
     };
     IdentityProviders: {
       /** @constant */
@@ -7617,6 +7670,32 @@ export interface operations {
       412: components["responses"]["PreconditionFailed"];
       422: components["responses"]["Unprocessable"];
       428: components["responses"]["PreconditionRequired"];
+      429: components["responses"]["TooManyRequests"];
+    };
+  };
+  testIdentityProvider: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components["parameters"]["Id"];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/vnd.api+json": components["schemas"]["IdentityProviderTestsDocument"];
+        };
+      };
+      401: components["responses"]["Unauthorized"];
+      403: components["responses"]["Forbidden"];
+      404: components["responses"]["NotFound"];
       429: components["responses"]["TooManyRequests"];
     };
   };

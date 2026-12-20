@@ -15,11 +15,13 @@ import { requireId } from "./requireId.ts";
 import { sendWithoutContent } from "./sendWithoutContent.ts";
 import type { IChangeRequest } from "../interfaces/IChangeRequest.ts";
 import type { ICreateIdentityProviderArgs } from "../interfaces/ICreateIdentityProviderArgs.ts";
+import type { IIdentityProviderTest } from "../interfaces/IIdentityProviderTest.ts";
 import type { IIdentityProvidersResource } from "../interfaces/IIdentityProvidersResource.ts";
 import type { IPlatformApi } from "../interfaces/IPlatformApi.ts";
 import type { IUpdateIdentityProviderArgs } from "../interfaces/IUpdateIdentityProviderArgs.ts";
 import type { IVersionedIdentityProvider } from "../interfaces/IVersionedIdentityProvider.ts";
 import { identityProviderSchema } from "../schemas/identityProviderSchema.ts";
+import { identityProviderTestSchema } from "../schemas/identityProviderTestSchema.ts";
 
 /** The JSON:API type of a provider. */
 const TYPE = "identity-providers";
@@ -31,7 +33,7 @@ const DEFAULT_SCOPES = ["openid", "email", "profile"] as const;
 const JSON_API_WRITE = { ...jsonApiAccept, "content-type": "application/vnd.api+json" } as const;
 
 /**
- * The OIDC identity providers of the organisation (`/identity-providers`): read, create, change, delete.
+ * The OIDC identity providers of the organisation (`/identity-providers`): read, create, change, delete, test.
  * @param api - The platform API the requests go through.
  * @returns The resource; its reads and changes return the `etag` the next change needs.
  */
@@ -56,6 +58,7 @@ export function createIdentityProvidersResource(api: IPlatformApi): IIdentityPro
     create: (input, options) => createIdentityProvider(api, input, options),
     update: (id, input, options) => updateIdentityProvider(api, { id, input, options }),
     delete: (id, input, options) => deleteIdentityProvider(api, { id, input, options }),
+    test: (id, options) => testIdentityProvider(api, id, options),
   };
 }
 
@@ -166,4 +169,30 @@ async function deleteIdentityProvider(
       ...signalOption(request.options?.signal),
     }),
   );
+}
+
+/** `POST /identity-providers/{id}/test`: every check of the provider, passed or failed. */
+async function testIdentityProvider(
+  api: IPlatformApi,
+  id: string,
+  options: IRequestSettings | undefined,
+): Promise<IResult<IIdentityProviderTest, IApiError>> {
+  const checkedId = requireId(id, "identity provider");
+  if (!checkedId.isOk) return checkedId;
+  const of = "POST /identity-providers/{id}/test";
+  const answer = await readDocument(
+    () =>
+      api.POST("/api/platform/v1/identity-providers/{id}/test", {
+        params: { path: { id: checkedId.value } },
+        headers: jsonApiAccept,
+        ...signalOption(options?.signal),
+      }),
+    of,
+  );
+  if (!answer.isOk) return answer;
+  return toResource(answer.value.data, {
+    operation: of,
+    type: "identity-provider-tests",
+    schema: identityProviderTestSchema,
+  });
 }

@@ -341,13 +341,14 @@ out of caches (for example TanStack's mutation cache) once it was shown.
 The organisation's OIDC identity providers for single sign-on. Every call needs
 `platform.manage_identity_providers`; without it lists are empty and single resources `not_found`.
 
-| Call                                                 | Operation                                                                         |
-| ---------------------------------------------------- | --------------------------------------------------------------------------------- |
-| `identityProviders.list`, `.page`                    | `GET /identity-providers`                                                         |
-| `identityProviders.get(id)`                          | `GET /identity-providers/{id}`, with its `etag`                                   |
-| `identityProviders.create(input)`                    | `POST /identity-providers`; `409` `conflict` for the same issuer and client id    |
-| `identityProviders.update(id, { etag, ...changes })` | `PATCH /identity-providers/{id}` with `If-Match`; `clientSecret` replaces the old |
-| `identityProviders.delete(id, { etag })`             | `DELETE /identity-providers/{id}` with `If-Match`                                 |
+| Call                                                 | Operation                                                                                                                                        |
+| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `identityProviders.list`, `.page`                    | `GET /identity-providers`                                                                                                                        |
+| `identityProviders.get(id)`                          | `GET /identity-providers/{id}`, with its `etag`                                                                                                  |
+| `identityProviders.create(input)`                    | `POST /identity-providers`; `409` `conflict` for the same issuer and client id                                                                   |
+| `identityProviders.update(id, { etag, ...changes })` | `PATCH /identity-providers/{id}` with `If-Match`; `clientSecret` replaces the old                                                                |
+| `identityProviders.delete(id, { etag })`             | `DELETE /identity-providers/{id}` with `If-Match`                                                                                                |
+| `identityProviders.test(id)`                         | `POST /identity-providers/{id}/test`: each check (discovery, issuer, endpoints, signing keys), passed or failed with a `reason`; changes nothing |
 
 `clientSecret` is write-only: no answer contains it, only `clientSecretUpdatedAt`. Disabling or deleting the
 last active provider while single sign-on is enforced is `409` `identity_provider_required`. `redirectUri` is
@@ -443,25 +444,26 @@ function UserPicker() {
 }
 ```
 
-| Hook                                                              | Reads                                                      |
-| ----------------------------------------------------------------- | ---------------------------------------------------------- |
-| `useUsers`, `useTeams`, `useServiceAccounts`, `useApplications`   | A list as an infinite query, one page a fetch              |
-| `usePermissions`, `useRoles`                                      | The same                                                   |
-| `useServiceAccountCredentials`                                    | The credentials of a service account, the same             |
-| `useServiceAccountRoles`, `useServiceAccountPermissions`          | The direct assignments of a service account                |
-| `useUser`, `useTeam`, `useServiceAccount`, `useApplication`       | One resource by id                                         |
-| `usePermission`, `useRole`                                        | The same                                                   |
-| `useTeamMembers`, `usePermissionAssignees`, `useRoleAssignees`    | Members and assignees as infinite queries                  |
-| `useCustomerServices`                                             | Customer services, paged                                   |
-| `useCustomerService`                                              | One customer service with its `etag`                       |
-| `useCertificateAuthority`                                         | The certificate of the organisation's authority            |
-| `useCustomerModules`, `useLocalModules`, `useModules`             | Customer modules, local modules and the module list, paged |
-| `useCustomerModule`                                               | One customer module with its `etag`                        |
-| `useWebhookSubscriptions`, `useWebhookDeliveries`                 | Webhook subscriptions and deliveries, paged                |
-| `useIdentityProviders`                                            | OIDC identity providers, paged                             |
-| `useIdentityProvider`                                             | One identity provider with its `etag`                      |
-| `useWebhookSubscription`                                          | One subscription with its `etag`                           |
-| `PlatformClientProvider`, `usePlatformClient`, `platformQueryKey` | Client and tenant for the hooks, query keys                |
+| Hook                                                              | Reads                                                               |
+| ----------------------------------------------------------------- | ------------------------------------------------------------------- |
+| `useUsers`, `useTeams`, `useServiceAccounts`, `useApplications`   | A list as an infinite query, one page a fetch                       |
+| `usePermissions`, `useRoles`                                      | The same                                                            |
+| `useServiceAccountCredentials`                                    | The credentials of a service account, the same                      |
+| `useServiceAccountRoles`, `useServiceAccountPermissions`          | The direct assignments of a service account                         |
+| `useUser`, `useTeam`, `useServiceAccount`, `useApplication`       | One resource by id                                                  |
+| `usePermission`, `useRole`                                        | The same                                                            |
+| `useTeamMembers`, `usePermissionAssignees`, `useRoleAssignees`    | Members and assignees as infinite queries                           |
+| `useCustomerServices`                                             | Customer services, paged                                            |
+| `useCustomerService`                                              | One customer service with its `etag`                                |
+| `useCertificateAuthority`                                         | The certificate of the organisation's authority                     |
+| `useCustomerModules`, `useLocalModules`, `useModules`             | Customer modules, local modules and the module list, paged          |
+| `useCustomerModule`                                               | One customer module with its `etag`                                 |
+| `useWebhookSubscriptions`, `useWebhookDeliveries`                 | Webhook subscriptions and deliveries, paged                         |
+| `useIdentityProviders`                                            | OIDC identity providers, paged                                      |
+| `useIdentityProvider`                                             | One identity provider with its `etag`                               |
+| `useTestIdentityProvider`                                         | A mutation that tests an identity provider; its data are the checks |
+| `useWebhookSubscription`                                          | One subscription with its `etag`                                    |
+| `PlatformClientProvider`, `usePlatformClient`, `platformQueryKey` | Client and tenant for the hooks, query keys                         |
 
 Hooks with an id wait while it is `undefined`. Every query key starts with
 `["fundus-platform", tenantId, principalId]`: answers depend on the
