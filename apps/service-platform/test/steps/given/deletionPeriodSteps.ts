@@ -1,7 +1,8 @@
 /**
- * @file `Given` steps of a platform with a short deletion period on the
- * scenario's fresh installation, so a final deletion is reached through the
- * API alone, and of a tenant its operator created there.
+ * @file `Given` steps of a platform with a short deletion period (and
+ * reminder period) on the scenario's fresh installation, so a final deletion
+ * and the operators' reminder are reached through the API alone, and of a
+ * tenant its operator created there.
  */
 import { findFreePort, waitUntil } from "@fundusstack/testing";
 import { ok } from "node:assert/strict";
@@ -20,22 +21,43 @@ interface TenantDocument {
   };
 }
 
+/** Starts the scenario's own service on its fresh installation with these durations, and sends everything there from now on. */
+async function runWithDurations(
+  world: PlatformWorld,
+  durations: Readonly<Record<string, string>>,
+): Promise<void> {
+  ok(world.installation !== undefined, "Short durations need Given a fresh installation.");
+  await startReplicaBehindGateway(world, {
+    name: `deletion-${world.scenarioId}`,
+    config: {
+      settings: Object.entries(durations).map(([name, value]) => ({
+        path: ["platform", "durations", name],
+        value,
+      })),
+    },
+    readyTimeoutMs: 120_000,
+    // Its own addresses, so its operator address answers the requests sent to its gateway.
+    gatewayPort: await findFreePort(),
+  });
+  const gateway = world.replicas[0];
+  ok(gateway !== undefined, "The service has no gateway.");
+  // Sign-ins and the harness helpers go to this service from now on.
+  world.environment = { ...world.environment, service: gateway };
+}
+
 Given(
   "the service runs on that installation with the deletion period {string}",
   { timeout: 150_000 },
   async function (this: PlatformWorld, period: string) {
-    ok(this.installation !== undefined, "A short deletion period needs Given a fresh installation.");
-    await startReplicaBehindGateway(this, {
-      name: `deletion-${this.scenarioId}`,
-      config: { settings: [{ path: ["platform", "durations", "deletionPeriod"], value: period }] },
-      readyTimeoutMs: 120_000,
-      // Its own addresses, so its operator address answers the requests sent to its gateway.
-      gatewayPort: await findFreePort(),
-    });
-    const gateway = this.replicas[0];
-    ok(gateway !== undefined, "The service has no gateway.");
-    // Sign-ins and the harness helpers go to this service from now on.
-    this.environment = { ...this.environment, service: gateway };
+    await runWithDurations(this, { deletionPeriod: period });
+  },
+);
+
+Given(
+  "the service runs on that installation with the deletion period {string} and reminders every {string}",
+  { timeout: 150_000 },
+  async function (this: PlatformWorld, period: string, reminder: string) {
+    await runWithDurations(this, { deletionPeriod: period, deletionReminder: reminder });
   },
 );
 

@@ -56,6 +56,13 @@ export const durationsConfigSchema = z
      * waits.
      */
     tenantDeletionPoll: durationSchema.prefault("1m"),
+    /**
+     * How often operators are reminded by email of what waits to be deleted
+     * (`Data lifecycle`): the first reminder of a tenant or a product comes
+     * this long after the mark or the disabling, the next this long after
+     * the last one.
+     */
+    deletionReminder: durationSchema.prefault("7d"),
     /** How long a stored response is replayed for the same `Idempotency-Key`. */
     idempotencyKey: durationSchema.prefault("24h"),
     /** How long one readiness check may take before it counts as failed. */

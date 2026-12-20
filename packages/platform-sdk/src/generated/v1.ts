@@ -2168,6 +2168,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/platform/v1/tenant-product-deletions": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List the data of disabled products that waits to be deleted, across all tenants
+     * @description Every disabled product of every tenant whose data is not deleted yet, the longest disabled first: the tenant, the product, when it was disabled, from when the final deletion can start and, once it started, which services have not confirmed it. The operators' console lists every pending deletion in one place with it; the weekly reminder lists the same. A product enabled again, or whose data is deleted, is no longer listed. The `self` link of each is the product of the tenant, where an operator starts the final deletion.
+     */
+    get: operations["listTenantProductDeletions"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/platform/v1/tenants": {
     parameters: {
       query?: never;
@@ -4702,6 +4722,45 @@ export interface components {
           parent?: components["schemas"]["ToOne"];
         };
       };
+    };
+    TenantProductDeletions: {
+      /** @constant */
+      type: "tenant-product-deletions";
+      id: components["schemas"]["Id"];
+      attributes: components["schemas"]["TenantProductDeletionsAttributes"];
+      links?: {
+        /** @description The product of the tenant, `GET /tenants/{tenantId}/products/{id}`. */
+        self?: string;
+      };
+    };
+    /** @description The data of a disabled product of a tenant that waits to be deleted, as operators see it across all tenants. Gone once the product is enabled again or its data is deleted. */
+    TenantProductDeletionsAttributes: {
+      /** @description The tenant. */
+      tenantId: components["schemas"]["Id"];
+      /** @description The name of the tenant. */
+      tenantName: string;
+      /** @description The slug of the tenant. */
+      tenantSlug: string;
+      /** @description The slug of the product. */
+      product: string;
+      /** @description The English name of the product; its slug until its manifest was read. */
+      productName: string;
+      /**
+       * @description `kept`, or `being_deleted` once an operator started the final deletion (`PATCH /tenants/{tenantId}/products/{id}`).
+       * @enum {string}
+       */
+      dataStatus: "kept" | "being_deleted";
+      /** @description When the product was disabled. */
+      disabledAt: components["schemas"]["Timestamp"];
+      /** @description The earliest time the final deletion of the data can start. */
+      finalDeletionAllowedAt: components["schemas"]["Timestamp"];
+      /** @description While `being_deleted`: the services that have not confirmed that they deleted the data. */
+      unconfirmedServices?: string[];
+    };
+    TenantProductDeletionsListDocument: {
+      data: components["schemas"]["TenantProductDeletions"][];
+      links?: components["schemas"]["ListLinks"];
+      meta?: components["schemas"]["ListMeta"];
     };
     TenantProducts: {
       /** @constant */
@@ -10225,6 +10284,37 @@ export interface operations {
       403: components["responses"]["Forbidden"];
       404: components["responses"]["NotFound"];
       412: components["responses"]["PreconditionFailed"];
+      429: components["responses"]["TooManyRequests"];
+    };
+  };
+  listTenantProductDeletions: {
+    parameters: {
+      query?: {
+        "page[size]"?: components["parameters"]["PageSize"];
+        /** @description Cursor from `links.next`. */
+        "page[after]"?: components["parameters"]["PageAfter"];
+        /** @description Cursor from `links.prev`. */
+        "page[before]"?: components["parameters"]["PageBefore"];
+        "fields[tenant-product-deletions]"?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/vnd.api+json": components["schemas"]["TenantProductDeletionsListDocument"];
+        };
+      };
+      400: components["responses"]["BadRequest"];
+      401: components["responses"]["Unauthorized"];
+      403: components["responses"]["Forbidden"];
       429: components["responses"]["TooManyRequests"];
     };
   };

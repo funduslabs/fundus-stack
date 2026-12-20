@@ -11251,6 +11251,73 @@
         "x-fundus-permission": "user#view_credentials"
       }
     },
+    "/api/platform/v1/tenant-product-deletions": {
+      "get": {
+        "tags": ["operator"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/PageSize"
+          },
+          {
+            "$ref": "#/components/parameters/PageAfter"
+          },
+          {
+            "$ref": "#/components/parameters/PageBefore"
+          },
+          {
+            "name": "fields[tenant-product-deletions]",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/vnd.api+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TenantProductDeletionsListDocument"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        },
+        "operationId": "listTenantProductDeletions",
+        "summary": "List the data of disabled products that waits to be deleted, across all tenants",
+        "description": "Every disabled product of every tenant whose data is not deleted yet, the longest disabled first: the tenant, the product, when it was disabled, from when the final deletion can start and, once it started, which services have not confirmed it. The operators' console lists every pending deletion in one place with it; the weekly reminder lists the same. A product enabled again, or whose data is deleted, is no longer listed. The `self` link of each is the product of the tenant, where an operator starts the final deletion.",
+        "servers": [
+          {
+            "url": "https://{operatorHost}",
+            "description": "Operator address (`platform.operatorAddress`): no tenant; operators sign in and work here.",
+            "variables": {
+              "operatorHost": {
+                "default": "example.com"
+              }
+            }
+          }
+        ],
+        "security": [
+          {
+            "productJwt": []
+          }
+        ],
+        "x-fundus-permission": "operator"
+      }
+    },
     "/api/platform/v1/tenants": {
       "get": {
         "tags": ["operator"],
@@ -18735,6 +18802,104 @@
                 }
               }
             }
+          }
+        }
+      },
+      "TenantProductDeletions": {
+        "type": "object",
+        "required": ["type", "id", "attributes"],
+        "properties": {
+          "type": {
+            "const": "tenant-product-deletions"
+          },
+          "id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "attributes": {
+            "$ref": "#/components/schemas/TenantProductDeletionsAttributes"
+          },
+          "links": {
+            "type": "object",
+            "properties": {
+              "self": {
+                "type": "string",
+                "description": "The product of the tenant, `GET /tenants/{tenantId}/products/{id}`."
+              }
+            }
+          }
+        }
+      },
+      "TenantProductDeletionsAttributes": {
+        "type": "object",
+        "description": "The data of a disabled product of a tenant that waits to be deleted, as operators see it across all tenants. Gone once the product is enabled again or its data is deleted.",
+        "required": [
+          "tenantId",
+          "tenantName",
+          "tenantSlug",
+          "product",
+          "productName",
+          "dataStatus",
+          "disabledAt",
+          "finalDeletionAllowedAt"
+        ],
+        "properties": {
+          "tenantId": {
+            "$ref": "#/components/schemas/Id",
+            "description": "The tenant."
+          },
+          "tenantName": {
+            "type": "string",
+            "description": "The name of the tenant."
+          },
+          "tenantSlug": {
+            "type": "string",
+            "description": "The slug of the tenant."
+          },
+          "product": {
+            "type": "string",
+            "description": "The slug of the product."
+          },
+          "productName": {
+            "type": "string",
+            "description": "The English name of the product; its slug until its manifest was read."
+          },
+          "dataStatus": {
+            "type": "string",
+            "enum": ["kept", "being_deleted"],
+            "description": "`kept`, or `being_deleted` once an operator started the final deletion (`PATCH /tenants/{tenantId}/products/{id}`)."
+          },
+          "disabledAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "When the product was disabled."
+          },
+          "finalDeletionAllowedAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "The earliest time the final deletion of the data can start."
+          },
+          "unconfirmedServices": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "While `being_deleted`: the services that have not confirmed that they deleted the data."
+          }
+        }
+      },
+      "TenantProductDeletionsListDocument": {
+        "type": "object",
+        "required": ["data"],
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TenantProductDeletions"
+            }
+          },
+          "links": {
+            "$ref": "#/components/schemas/ListLinks"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ListMeta"
           }
         }
       },

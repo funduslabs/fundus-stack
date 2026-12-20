@@ -89,7 +89,7 @@ Feature: Services call the platform at its internal address
     When a service sends GET "/api/platform/v1/auth/sessions/current" to the internal address
     Then the response status is 401
 
-  @operation:listTenants:403 @operation:createTenant:403 @operation:getTenant:403 @operation:updateTenant:403 @operation:resendOwnerInvitationTenant:403 @operation:resetOwnerAccessTenant:403 @operation:listTenantProducts:403 @operation:getTenantProduct:403 @operation:updateTenantProduct:403
+  @operation:listTenants:403 @operation:createTenant:403 @operation:getTenant:403 @operation:updateTenant:403 @operation:resendOwnerInvitationTenant:403 @operation:resetOwnerAccessTenant:403 @operation:listTenantProducts:403 @operation:getTenantProduct:403 @operation:updateTenantProduct:403 @operation:listTenantProductDeletions:403
   Scenario: A service holds no permission operator, so the operations for operators refuse its JWT
     The platform checks the permission of every request, also of one that did
     not come through the gateway (policy § 9.8 (7)): the JWT of a service is
@@ -105,6 +105,11 @@ Feature: Services call the platform at its internal address
     And I remember the response value "/access_token" as "credential"
     Given the request header "Authorization" is "Bearer {credential}"
     When a service sends GET "/api/platform/v1/tenants" to the internal address
+    Then the response status is 403
+    And the response is the error "permission_missing"
+    And the response matches the documented schema
+    Given the request header "Authorization" is "Bearer {credential}"
+    When a service sends GET "/api/platform/v1/tenant-product-deletions" to the internal address
     Then the response status is 403
     And the response is the error "permission_missing"
     And the response matches the documented schema
