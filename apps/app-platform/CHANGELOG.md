@@ -1,5 +1,20 @@
 # @fundusstack/module-platform
 
+## 0.18.0
+
+### Minor Changes
+
+- 1f69ae0: Admins with `platform.manage_identity_providers` manage the organization's OIDC identity providers under
+  Organization › Identity providers: list, add, edit, enable, disable and delete them, and copy the redirect URI to
+  register at the provider. The client secret is write-only: it is typed when a provider is added, replaced only
+  when the "Replace secret" field is filled, and never shown again.
+
+### Patch Changes
+
+- Updated dependencies [1f69ae0]
+  - @fundusstack/platform-sdk@0.31.0
+  - @fundusstack/module-sdk@0.57.1
+
 ## 0.17.0
 
 ### Minor Changes

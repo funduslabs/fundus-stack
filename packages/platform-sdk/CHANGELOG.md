@@ -1,5 +1,13 @@
 # @fundusstack/platform-sdk
 
+## 0.31.0
+
+### Minor Changes
+
+- 1f69ae0: `identityProviders` reads, creates, changes and deletes the organization's OIDC identity providers
+  (`/identity-providers`), with `useIdentityProviders` and `useIdentityProvider` for React. The client secret is
+  write-only: `create` and `update` send it, and no answer contains it, only `clientSecretUpdatedAt`.
+
 ## 0.30.1
 
 ### Patch Changes

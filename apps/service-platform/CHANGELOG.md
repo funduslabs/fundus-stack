@@ -1,5 +1,12 @@
 # @fundusstack/service-platform
 
+## 0.57.1
+
+### Patch Changes
+
+- Bundles the new versions of `@fundusstack/events-server`, `@fundusstack/platform-sdk`.
+- @fundusstack/events-server@0.10.18
+
 ## 0.57.0
 
 ### Minor Changes
