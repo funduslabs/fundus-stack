@@ -16,6 +16,7 @@ existing proxy. The image is `ghcr.io/funduslabs/service-gateway`, published for
 | `/api/platform/…`, an operation outside the authorisation server                 | forwarded to `service-platform` with a platform JWT instead of the session cookie or opaque token ([below](#credentials))                                                |
 | `/api/<slug>/v1/proxy/<target>/…` of a service                                   | admitted by `service-platform`, then forwarded to the target of the [gateway route](#gateway-routes) over mutual TLS with the tenant's client certificate                |
 | `/_modules/<slug>/<path>`                                                        | a file of a module of the tenant, from the module's server ([below](#module-proxy))                                                                                      |
+| `/_modules/_check/<slug>/<path>`                                                 | a file of a customer module of the tenant, also a switched-off one, for its checks in the administration ([below](#module-proxy))                                        |
 | everything else: the authorisation server, `/.well-known/…`, the host page       | forwarded to `service-platform` unchanged                                                                                                                                |
 
 A write with a session cookie whose `Origin` is not the requested host is `403` `forbidden`, before anything else (policy § 9.4 (2)).
@@ -234,6 +235,12 @@ module's server (note "Module federation", Module proxy; `src/modules/moduleProx
   `private, max-age=31536000, immutable` and kept in the Valkey of `valkey.url` for a week, up to 8 MiB, under the
   tenant, the module and the hash of the path, once it arrived whole: a file served to one tenant is never served to
   another. Without `valkey.url`, or while Valkey does not answer, every file is fetched.
+- **For the checks.** At `/_modules/_check/<slug>/<path>` the proxy serves a customer module of the tenant whether it is
+  switched on or off, so that the administration loads it in the admin's browser and runs the checks before switching it
+  on (note "Module federation", Registration). The modules come from the lookup `X-Fundus-Lookup: module-checks`, which
+  `service-platform` answers only for a user who holds `platform.manage_modules` (`403` `forbidden` for anyone else); a
+  module that is not registered is `404`. Every file is fetched from the module's server every time, without a
+  conditional request, never kept in Valkey and answered with `Cache-Control: no-store`. Every other rule above holds.
 
 ## Host page
 

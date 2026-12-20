@@ -2,9 +2,12 @@ import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { recordAccessTarget } from "../../../accessLog/recordAccessTarget.ts";
 import { suspendedAnswer } from "../../../addressing/suspendedAnswer.ts";
+import { lookupModuleChecks } from "../../../services/lookupModuleChecks.ts";
 import { lookupModules } from "../../../services/lookupModules.ts";
+import { CACHE_CONTROL } from "../constants/CACHE_CONTROL.ts";
 import { HASHED_FILE_NAME } from "../constants/HASHED_FILE_NAME.ts";
-import type { IModuleLookup } from "../../../interfaces/IModuleLookup.ts";
+import type { IFetchAndAnswerArgs } from "../interfaces/IFetchAndAnswerArgs.ts";
+import type { IModuleFileRequest } from "../interfaces/IModuleFileRequest.ts";
 import type { IServeModuleFileArgs } from "../interfaces/IServeModuleFileArgs.ts";
 import { answerOfCachedFile } from "./answerOfCachedFile.ts";
 import { answerOfModuleFile } from "./answerOfModuleFile.ts";
@@ -33,6 +36,12 @@ const NOT_FOUND: IRequestError = { code: "not_found", detail: "No such module fi
  * fetched every time, so a new build is live on the next page load. A file
  * with one is kept in Valkey per tenant and module and served from there.
  *
+ * At `/_modules/_check/<slug>/<path>` it serves a customer module of the
+ * tenant whether it is switched on or off, for the checks the administration
+ * runs before switching it on: only to a user who holds
+ * `platform.manage_modules` (the platform's lookup `module-checks`, else
+ * `403`), every file fetched afresh, never kept and `no-store`.
+ *
  * @param args - The application, the event and the request.
  * @returns The answer, or why there is none.
  */
@@ -45,41 +54,82 @@ export async function serveModuleFile(args: IServeModuleFileArgs): Promise<IResu
   if (address?.address !== "tenant") return err(NOT_FOUND);
   recordAccessTarget(args.event, { tenantId: address.tenantId });
   if (address.isSuspended) return ok(suspendedAnswer({ method, path: args.event.url.pathname }));
-  const lookup = await lookupModules(args);
-  if (!lookup.isOk) return lookup;
-  return serveFileOfLookup(args, file.value, lookup.value);
+  return file.value.isCheck ? serveFileForCheck(args, file.value) : serveFileOfModuleList(args, file.value);
 }
 
-/** The file of a module of the tenant's lookup: from the cache, else from the module's server. */
-async function serveFileOfLookup(
+/** A file of a module of the tenant's module list: from the cache, else from the module's server. */
+async function serveFileOfModuleList(
   args: IServeModuleFileArgs,
-  file: { readonly slug: string; readonly path: string },
-  lookup: IModuleLookup,
+  file: IModuleFileRequest,
 ): Promise<IResult<Response, IRequestError>> {
   const method = args.fields.request.method;
-  const { tenantId } = lookup;
-  const module = lookup.modules.find((candidate) => candidate.slug === file.slug);
+  const lookup = await lookupModules(args);
+  if (!lookup.isOk) return lookup;
+  const { tenantId } = lookup.value;
+  const module = lookup.value.modules.find((candidate) => candidate.slug === file.slug);
   const contentType = contentTypeOfModuleFile(file.path);
   if (module === undefined || contentType === undefined) return err(NOT_FOUND);
   const key = { tenantId, slug: module.slug, path: file.path };
   const isHashed = HASHED_FILE_NAME.test(file.path);
   const cached = isHashed ? await useModuleFileCache().read(key) : undefined;
   if (cached !== undefined) return ok(answerOfCachedFile(cached, { method, contentType }));
+  const cache = isHashed ? useModuleFileCache() : undefined;
+  return fetchAndAnswer(args, {
+    module,
+    tenantId,
+    file,
+    contentType,
+    isHashed,
+    cache,
+    cacheControl: isHashed ? CACHE_CONTROL.hashed : CACHE_CONTROL.revalidated,
+  });
+}
+
+/** A file of a customer module of the tenant, switched on or off, for its checks: always from the module's server. */
+async function serveFileForCheck(
+  args: IServeModuleFileArgs,
+  file: IModuleFileRequest,
+): Promise<IResult<Response, IRequestError>> {
+  const lookup = await lookupModuleChecks(args);
+  if (!lookup.isOk) return lookup;
+  const found = lookup.value.modules.find((candidate) => candidate.slug === file.slug);
+  const contentType = contentTypeOfModuleFile(file.path);
+  if (found === undefined || contentType === undefined) return err(NOT_FOUND);
+  return fetchAndAnswer(args, {
+    module: { ...found, source: "tenant" },
+    tenantId: lookup.value.tenantId,
+    file,
+    contentType,
+    // Nothing is revalidated: no conditional request goes to the module's server.
+    isHashed: true,
+    cache: undefined,
+    cacheControl: CACHE_CONTROL.checked,
+  });
+}
+
+/** Fetches the file from the module's server and answers with it. */
+async function fetchAndAnswer(
+  args: IServeModuleFileArgs,
+  input: IFetchAndAnswerArgs,
+): Promise<IResult<Response, IRequestError>> {
+  const method = args.fields.request.method;
+  const { module, tenantId, file } = input;
   const upstream = await fetchModuleFile({
     ...args,
     module,
     tenantId,
     path: file.path,
     method,
-    isHashed,
+    isHashed: input.isHashed,
   });
   if (!upstream.isOk) return upstream;
   return answerOfModuleFile({
     upstream: upstream.value,
     method,
-    contentType,
-    key,
-    cache: isHashed ? useModuleFileCache() : undefined,
+    contentType: input.contentType,
+    key: { tenantId, slug: module.slug, path: file.path },
+    cache: input.cache,
+    cacheControl: input.cacheControl,
     idleTimeoutMs: useGatewayConfig().durations.forwardIdleTimeout,
   });
 }
