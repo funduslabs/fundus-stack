@@ -38,7 +38,8 @@
       "createTeam": "Team anlegen",
       "createRole": "Rolle anlegen",
       "createServiceAccount": "Servicekonto anlegen",
-      "createWebhook": "Webhook anlegen"
+      "createWebhook": "Webhook anlegen",
+      "createIdentityProvider": "Identitätsanbieter anlegen"
     },
     "keywords": {
       "invite": "hinzufügen neu mitglied e-mail",
@@ -147,7 +148,9 @@
     "rate_limited": "Zu viele Anfragen. Warten Sie kurz und versuchen Sie es erneut.",
     "unavailable": "Die Plattform ist nicht erreichbar. Versuchen Sie es gleich noch einmal.",
     "name_taken": "Dieser Name ist bereits vergeben.",
-    "credential_limit_reached": "Das Konto hat bereits zwei Zugangsdaten. Widerrufen Sie zuerst eines."
+    "credential_limit_reached": "Das Konto hat bereits zwei Zugangsdaten. Widerrufen Sie zuerst eines.",
+    "identity_provider_required": "Single Sign-on ist erzwungen, daher braucht die Organisation mindestens einen aktiven Identitätsanbieter. Heben Sie die Pflicht zuerst in den Organisationseinstellungen auf.",
+    "break_glass_user_required": "Single Sign-on ist erzwungen, daher braucht die Organisation mindestens ein aktives Notfallkonto."
   },
   "users": {
     "title": "Benutzer"
@@ -189,5 +192,8 @@
   },
   "plugin": {
     "failed": "Dieser Teil konnte nicht angezeigt werden."
+  },
+  "identityProviders": {
+    "title": "Identitätsanbieter"
   }
 }

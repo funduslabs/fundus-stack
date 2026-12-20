@@ -335,6 +335,23 @@ between is `412`. Deliveries carry `subscriptionId` and `redeliveryOf`
 keep the answer, secret included, to replay it. Keep the returned secret
 out of caches (for example TanStack's mutation cache) once it was shown.
 
+### Identity providers
+
+The organisation's OIDC identity providers for single sign-on. Every call needs
+`platform.manage_identity_providers`; without it lists are empty and single resources `not_found`.
+
+| Call                                                 | Operation                                                                         |
+| ---------------------------------------------------- | --------------------------------------------------------------------------------- |
+| `identityProviders.list`, `.page`                    | `GET /identity-providers`                                                         |
+| `identityProviders.get(id)`                          | `GET /identity-providers/{id}`, with its `etag`                                   |
+| `identityProviders.create(input)`                    | `POST /identity-providers`; `409` `conflict` for the same issuer and client id    |
+| `identityProviders.update(id, { etag, ...changes })` | `PATCH /identity-providers/{id}` with `If-Match`; `clientSecret` replaces the old |
+| `identityProviders.delete(id, { etag })`             | `DELETE /identity-providers/{id}` with `If-Match`                                 |
+
+`clientSecret` is write-only: no answer contains it, only `clientSecretUpdatedAt`. Disabling or deleting the
+last active provider while single sign-on is enforced is `409` `identity_provider_required`. `redirectUri` is
+the URL to register at the provider.
+
 ### Events
 
 `events.publish(event, { idempotencyKey? })` takes a `IDeliverableEvent`: an `IEventEnvelope` with object
@@ -404,7 +421,7 @@ the snapshot, and `pnpm openapi:check` fails when it is out of date.
 
 ## React hooks
 
-`@fundusstack/platform-sdk/react` wraps the organisation and webhook resources in
+`@fundusstack/platform-sdk/react` wraps the organisation, identity-provider and webhook resources in
 TanStack Query hooks. `react` and `@tanstack/react-query` are optional peer
 dependencies, shared singletons of the platform.
 
@@ -440,6 +457,8 @@ function UserPicker() {
 | `useCustomerModules`, `useLocalModules`, `useModules`             | Customer modules, local modules and the module list, paged |
 | `useCustomerModule`                                               | One customer module with its `etag`                        |
 | `useWebhookSubscriptions`, `useWebhookDeliveries`                 | Webhook subscriptions and deliveries, paged                |
+| `useIdentityProviders`                                            | OIDC identity providers, paged                             |
+| `useIdentityProvider`                                             | One identity provider with its `etag`                      |
 | `useWebhookSubscription`                                          | One subscription with its `etag`                           |
 | `PlatformClientProvider`, `usePlatformClient`, `platformQueryKey` | Client and tenant for the hooks, query keys                |
 

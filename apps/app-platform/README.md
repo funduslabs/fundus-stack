@@ -204,10 +204,29 @@ image is `node /app/serve.mjs health`.
      create and rotate send no `Idempotency-Key`, so the platform keeps no
      copy of the secret.
 
+   Identity providers belong to the host domain [`src/modules/identity/`](./src/modules/identity/), as
+   they do in `service-platform`, with texts of their own (`useIdentityProvidersText`). The path of the list
+   (`IDENTITY_PROVIDERS_PATH`) and `platform.manage_identity_providers` (in `PLATFORM_PERMISSIONS`) are
+   shared with the navigation and the command menu (`?action=create`).
+   - `/organization/identity-providers` (`platform.manage_identity_providers`): the OIDC providers with
+     name (a link), issuer, client ID and status, and adding one: name, issuer, client ID, client
+     secret, scopes (with `openid`) and email domains. The platform's refusals show at their field,
+     including a second provider with the same issuer and client ID (`409` `conflict`).
+   - `/organization/identity-providers/<id>`: the redirect URI to register at the provider (to copy),
+     when the client secret was last set, editing, enabling, disabling and deleting it. Disabling or
+     deleting the last active provider while single sign-on is enforced is refused
+     (`409` `identity_provider_required`) and said so.
+
+   The client secret is write-only: a password field when a provider is added, and an empty "Replace
+   secret" field when it is edited, sent only when filled. No answer of the platform holds it, the
+   save mutation leaves the cache as soon as its form is gone, and the form starts afresh each time it
+   opens. These pages read and write through `@fundusstack/platform-sdk` (`identityProviders`,
+   `useIdentityProviders`, `useIdentityProvider`). Testing a provider is not offered yet.
+
    Permissions only hide controls; the platform decides (an unknown resource
    is a 404 and a denied one a 403). Writes send the `ETag` of the answer shown
-   in `If-Match`, `POST`s an `Idempotency-Key` (webhook create and rotate
-   excepted).
+   in `If-Match`, `POST`s an `Idempotency-Key` (webhook create and rotate and
+   identity-provider create excepted: the platform would keep a copy of the secret for replays).
    Application changes read the resource again with its `ETag`
    (`useReadApplication`, a query fetched afresh on each click)
    just before they ask, so the question describes that state (when access

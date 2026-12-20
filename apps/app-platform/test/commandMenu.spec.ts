@@ -7,6 +7,7 @@ const ALL_ACTIONS = [
   "Create role",
   "Create service account",
   "Create webhook",
+  "Create identity provider",
   "Create notebookNotes",
 ];
 
@@ -53,6 +54,7 @@ test("the command menu opens from the header and with Ctrl+K, with actions, page
     "TeamsOrganization",
     "RolesOrganization",
     "PermissionsOrganization",
+    "Identity providersOrganization",
     "Service accountsOrganization",
     "Organization settingsOrganization",
     "ProductsOrganization",

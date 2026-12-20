@@ -19,6 +19,7 @@ import { createRolesResource } from "./createRolesResource.ts";
 import { createServiceAccountsResource } from "./createServiceAccountsResource.ts";
 import { createTeamsResource } from "./createTeamsResource.ts";
 import { createUsersResource } from "./createUsersResource.ts";
+import { createIdentityProvidersResource } from "./createIdentityProvidersResource.ts";
 import { createWebhookDeliveriesResource } from "./createWebhookDeliveriesResource.ts";
 import { createWebhookSubscriptionsResource } from "./createWebhookSubscriptionsResource.ts";
 
@@ -59,6 +60,7 @@ export function createPlatformClient(input: ICreatePlatformClientArgs): IPlatfor
     localModules: createLocalModulesResource(api),
     notifications: createNotificationsResource(api),
     modules: createModulesResource(api),
+    identityProviders: createIdentityProvidersResource(api),
     webhookSubscriptions: createWebhookSubscriptionsResource(api),
     webhookDeliveries: createWebhookDeliveriesResource(api),
   };

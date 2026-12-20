@@ -36,6 +36,8 @@ import {
   useUser,
   useUsers,
   useWebhookDeliveries,
+  useIdentityProvider,
+  useIdentityProviders,
   useWebhookSubscription,
   useWebhookSubscriptions,
 } from "@fundusstack/platform-sdk/react";
@@ -66,6 +68,24 @@ const LOCAL_MODULE = { type: "local-modules", id: "01900000-0008-7310-8000-00000
 
 /** The JSON:API answer of the platform to one request. */
 function answerTo(url: URL): unknown {
+  if (url.pathname === "/api/platform/v1/identity-providers")
+    return {
+      data: [
+        {
+          type: "identity-providers",
+          id: "01900000-000f-7330-8000-000000000000",
+          attributes: { name: "Kestrel ID" },
+        },
+      ],
+    };
+  if (url.pathname === "/api/platform/v1/identity-providers/01900000-000f-7330-8000-000000000000")
+    return {
+      data: {
+        type: "identity-providers",
+        id: "01900000-000f-7330-8000-000000000000",
+        attributes: { name: "Kestrel ID" },
+      },
+    };
   if (url.pathname === "/api/platform/v1/webhook-subscriptions")
     return {
       data: [
@@ -531,6 +551,29 @@ describe("@fundusstack/platform-sdk/react", () => {
     expect(requests.map((url) => url.searchParams.get("filter[subscription]"))).toContain(
       "01900000-000f-7310-8000-000000000000",
     );
+  });
+
+  it("reads identity providers and one with its etag", async () => {
+    const { wrapper } = setup();
+    const { result } = renderHook(
+      () => ({
+        list: useIdentityProviders(),
+        one: useIdentityProvider("01900000-000f-7330-8000-000000000000"),
+      }),
+      { wrapper },
+    );
+
+    await waitFor(() => expect(result.current.list.isSuccess).toBe(true));
+    await waitFor(() => expect(result.current.one.isSuccess).toBe(true));
+
+    expect(result.current.list.data?.pages[0]?.items).toEqual([
+      { id: "01900000-000f-7330-8000-000000000000", name: "Kestrel ID" },
+    ]);
+    expect(result.current.one.data).toEqual({
+      id: "01900000-000f-7330-8000-000000000000",
+      name: "Kestrel ID",
+      etag: '"e1"',
+    });
   });
 
   it("refuses a platform URL of another origin than the page", async () => {

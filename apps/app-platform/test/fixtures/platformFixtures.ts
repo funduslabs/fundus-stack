@@ -25,6 +25,7 @@ const PLATFORM_PERMISSIONS = [
   ["platform.manage_service_accounts", "Manage service accounts"],
   ["platform.manage_applications", "Manage applications"],
   ["platform.manage_webhooks", "Manage webhooks"],
+  ["platform.manage_identity_providers", "Manage identity providers"],
   ["platform.manage_modules", "Manage modules"],
   ["platform.manage_services", "Manage services"],
 ] as const;
@@ -780,6 +781,45 @@ export const authorization: Schema<"Authorizations"> = {
     expiresAt: "2026-12-05T10:10:00Z",
   },
 };
+
+/** The redirect URI the platform names for every identity provider of the organization. */
+export const SSO_REDIRECT_URI = "https://kestrel.fundus.example/api/platform/v1/auth/sso/callback";
+
+/** OIDC identity providers of the organization: one in use, one switched off. */
+export const identityProviders: Schema<"IdentityProviders">[] = [
+  {
+    type: "identity-providers",
+    id: "01900000-0010-7656-8e74-726100000000",
+    attributes: {
+      name: "Kestrel Entra ID",
+      issuer: "https://login.microsoftonline.com/kestrel/v2.0",
+      clientId: "6731de76-14a6-49ae-97bc-6eba6914391e",
+      scopes: ["openid", "email", "profile"],
+      emailDomains: ["kestrel.example"],
+      status: "active",
+      redirectUri: SSO_REDIRECT_URI,
+      clientSecretUpdatedAt: CREATED,
+      createdAt: CREATED,
+      updatedAt: UPDATED,
+    },
+  },
+  {
+    type: "identity-providers",
+    id: "01900000-0010-7666-8f6b-746100000000",
+    attributes: {
+      name: "Partner Okta",
+      issuer: "https://partner.okta.example",
+      clientId: "0oa1fundus",
+      scopes: ["openid", "email"],
+      emailDomains: [],
+      status: "disabled",
+      redirectUri: SSO_REDIRECT_URI,
+      clientSecretUpdatedAt: CREATED,
+      createdAt: CREATED,
+      updatedAt: CREATED,
+    },
+  },
+];
 
 export const webhookSubscriptions: Schema<"WebhookSubscriptions">[] = [
   {

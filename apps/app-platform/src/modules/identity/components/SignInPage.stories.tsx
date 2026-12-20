@@ -17,7 +17,8 @@ export default meta;
 
 const SIGN_IN = { path: "/sign-in?returnTo=%2Forganization%2Fusers", heading: "Sign in to Fundus" };
 
-export const SignIn = at(SIGN_IN, signedOut);
+/** An organization without an identity provider: the email code alone. */
+export const SignIn = signingIn(SIGN_IN, { methods: [signInMethods([])] });
 
 export const SignInInGerman = at(
   { path: "/sign-in", heading: "Bei Fundus anmelden", language: "de" },
