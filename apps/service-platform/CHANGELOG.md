@@ -1,5 +1,15 @@
 # @fundusstack/service-platform
 
+## 0.56.0
+
+### Minor Changes
+
+- 13a96b0: Sign in with an identity provider of the tenant (single sign-on, OpenID Connect authorization code flow with PKCE). `POST /auth/sign-ins` with `method: sso` and `identityProviderId` starts it (`sso_pending`, `meta.redirectUri` is the authorization request; `404` for a provider that is not active, `422` for a `returnTo` off the tenant's origin, `502` `oauth_discovery_failed` for an unusable discovery document); `GET /auth/sso/callback` (`getSsoCallback`) redeems the code with `client_secret_basic`, verifies the ID token and redirects with the session cookie (`method: sso`), or to the sign-in screen with `error=sso_failed` for every refusal. Accounts are linked to users by provider and `sub` only (table `identity_external_identity`, migration `0043_sso_sign_in`); an account is linked once by an address the provider verified in one of its `emailDomains`, never to a break-glass user, or creates a user while `security.isJustInTimeProvisioningEnabled`. `GET /auth/sign-in-methods` (`getSignInMethods`) tells the sign-in screen the active providers and whether single sign-on is enforced. Every call to a provider leaves through the way out of the gateway; `platform.oauth.identityProviders.maxAge` (5 minutes) is how long its discovery document and keys are cached. `platform.session.created` carries the `method` of the sign-in, and the `amr` of ID tokens of a single sign-on session is empty.
+
+### Patch Changes
+
+- @fundusstack/events-server@0.10.17
+
 ## 0.55.0
 
 ### Minor Changes
