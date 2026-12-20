@@ -80,6 +80,7 @@ Feature: Organizations stay apart
       | /api/platform/v1/identity-providers/{garyIdp}                            |
       | /api/platform/v1/organization/customer-services/{garyService}            |
       | /api/platform/v1/organization/customer-modules/{garyModule}              |
+      | /api/platform/v1/auth/local-modules/{garyLocalModule}                    |
 
   @operation:updateInvitation:404 @operation:updateRole:404 @operation:updateServiceAccount:404 @operation:updateTeam:404
   Scenario Outline: Changing a resource of another organization is not found
@@ -115,6 +116,7 @@ Feature: Organizations stay apart
     Examples:
       | method | path                                                                 |
       | DELETE | /api/platform/v1/identity-providers/{garyIdp}                        |
+      | POST   | /api/platform/v1/identity-providers/{garyIdp}/test                   |
       | DELETE | /api/platform/v1/organization/teams/{garyTeam.id}                    |
       | DELETE | /api/platform/v1/organization/users/{gary.id}                        |
       | POST   | /api/platform/v1/organization/invitations/{garyInvitation}/resend    |
