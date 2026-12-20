@@ -50,7 +50,8 @@ const INTERNAL_PATH = /^\/(?:_|%5f)internal(?:\/|%2f|$)/iu;
  * product after parsing. Otherwise it is admitted by `service-platform` and
  * goes to the product, the customer service (`/api/x-<name>/…`) or the
  * target of the gateway route (`/api/<slug>/v1/proxy/<target>/…`) it names
- * (`forwardProductCall`).
+ * (`forwardProductCall`); on the operator address to the service of the
+ * operators it names (`platform.operatorServices`).
  *
  * `/_internal/…`, where the platform signs the gateway's client
  * certificates, answers `404`: no client reaches it through the gateway.
@@ -59,7 +60,8 @@ const INTERNAL_PATH = /^\/(?:_|%5f)internal(?:\/|%2f|$)/iu;
  * (`addressBook`, note "Tenancy", Addressing). A host that is no address of
  * the installation answers `404` like an unknown path, and the address of a
  * suspended tenant `403` (`suspendedAnswer`). The operator address reaches
- * only the operations of the platform whose `servers` name it; the address
+ * only the operations of the platform whose `servers` name it and the
+ * services of the operators, which the platform admits; the address
  * of a tenant reaches no operation that only the operator address serves.
  * Both are `404` like an unknown path. A JWT a client sends must be of the
  * address (`assertJwtOfAddress`, `401`): the services take the tenant from
@@ -120,7 +122,13 @@ async function forwardToService(request: IAddressedRequest): Promise<Response> {
       throw new FundusError("invalid_request", "The path is not in normalized form.", { status: 400 });
     }
     const service = (isProduct(slug) ? slug : rawSlug) ?? "";
-    return forwardProductCall({ event, fields: request.fields, rawPath, service });
+    return forwardProductCall({
+      event,
+      fields: request.fields,
+      rawPath,
+      service,
+      isOperatorAddress: address.address === "operator",
+    });
   }
   return forwardToPlatform(request);
 }
