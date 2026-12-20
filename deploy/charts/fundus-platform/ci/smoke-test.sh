@@ -4,7 +4,9 @@
 # deployable runs at least two ready replicas, the platform is ready through
 # the gateway and serves /metrics, the tenant of `setup` answers at its
 # address and serves the sign-in page through the gateway, its owner's
-# invitation arrived in Mailpit and the server command sends it again.
+# invitation arrived in Mailpit and the server command sends it again, and
+# Valkey refuses unauthenticated clients and keeps the ACL user `example`
+# (ci/evaluation-values.yaml) to its prefix.
 # Arguments: the release name (default `fundus`); KUBECTL_NAMESPACE sets the
 # namespace.
 set -eu
@@ -40,6 +42,19 @@ for deployment in "$platform" "$gateway" "$release-app-platform"; do
     exit 1
   fi
 done
+
+# Valkey has no default user, and the product's ACL user touches only its
+# own keys (the password stays in the container's environment).
+valkey() {
+  kubectl --namespace "$namespace" exec "deployment/$bundled-valkey" -- sh -c "$1"
+}
+valkey "valkey-cli get example:smoke" | grep -q NOAUTH || { echo "Valkey answers without a password." >&2; exit 1; }
+as_example="REDISCLI_AUTH=\"\$VALKEY_PASSWORD_0\" valkey-cli --user example"
+valkey "$as_example set example:smoke 1" | grep -q OK ||
+  { echo "The product's ACL user cannot write its own keys." >&2; exit 1; }
+valkey "$as_example get smoke" | grep -q NOPERM ||
+  { echo "The product's ACL user reaches keys outside its prefix." >&2; exit 1; }
+echo "Valkey: no default user; the product's ACL user is limited to its prefix."
 
 # Every request from outside passes the gateway, as through the Ingress.
 kubectl --namespace "$namespace" port-forward "service/$gateway" 3000:3000 > /dev/null &

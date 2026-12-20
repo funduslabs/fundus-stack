@@ -5,7 +5,7 @@
 The bundled services accept connections only from the pods that need them,
 on clusters whose network plugin enforces NetworkPolicy: Mailpit holds
 sign-in codes, PostgreSQL and SpiceDB are the platform's, and Valkey is the
-platform's and the gateway's.
+platform's, the gateway's and that of the pods with valkey.clientPodLabels.
 */}}
 {{- range $service := list "spicedb" "valkey" "mailpit" }}
 {{- if (get $.Values $service).enabled }}
@@ -31,6 +31,11 @@ spec:
         - podSelector:
             matchLabels:
               {{- toYaml $gateway | nindent 14 }}
+        {{- with $.Values.valkey.clientPodLabels }}
+        - podSelector:
+            matchLabels:
+              {{- toYaml . | nindent 14 }}
+        {{- end }}
         {{- end }}
 {{- end }}
 {{- end }}

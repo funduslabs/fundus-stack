@@ -192,6 +192,7 @@ jobs:
         run: helm template fundus "$CHART" --values "$CHART/ci/production-values.yaml" | kubectl apply --dry-run=server -f -
       - name: Install
         run: |
+          kubectl create secret generic example-valkey --from-literal=password="$(openssl rand -hex 24)"
           helm install fundus "$CHART" --values "$CHART/ci/evaluation-values.yaml" --values "$CHART/ci/kind-images.yaml" \
             --wait --timeout 8m
       - run: '"$CHART/ci/smoke-test.sh" fundus'

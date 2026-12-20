@@ -121,7 +121,69 @@
       "$ref": "#/definitions/bundled"
     },
     "valkey": {
-      "$ref": "#/definitions/bundled"
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["enabled", "image"],
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "image": {
+          "$ref": "#/definitions/image"
+        },
+        "users": {
+          "type": "array",
+          "description": "ACL users of further services; each touches only keys of its pattern and no pub/sub channel.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "passwordSecret", "keyPattern", "commands"],
+            "properties": {
+              "name": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]{0,62}$"
+              },
+              "passwordSecret": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["name", "key"],
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "key": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              },
+              "keyPattern": {
+                "type": "string",
+                "description": "The keys the user may touch, e.g. `example:*`.",
+                "pattern": "^[a-z][a-z0-9-]*:\\*$"
+              },
+              "commands": {
+                "type": "array",
+                "description": "Allowed (`+`) and denied (`-`) commands and categories, after `-@all`.",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[+-]@?[a-z][a-z0-9|-]*$"
+                }
+              }
+            }
+          }
+        },
+        "clientPodLabels": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "resources": {
+          "type": "object"
+        }
+      }
     },
     "mailpit": {
       "$ref": "#/definitions/bundled"

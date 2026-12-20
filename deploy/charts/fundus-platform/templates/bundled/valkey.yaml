@@ -1,9 +1,16 @@
 {{- if .Values.valkey.enabled }}
 {{- $ctx := dict "root" . "service" "valkey" }}
 {{- $name := include "fundus-platform.bundledName" $ctx }}
+{{- range $user := .Values.valkey.users }}
+{{- if has $user.name (list "default" "platform") }}
+{{- fail (printf "valkey.users: %s is a reserved name" $user.name) }}
+{{- end }}
+{{- end }}
 # Evaluation only: realtime fan-out between the replicas (pub/sub only,
-# nothing to keep). Every pod in the cluster can reach it, so it has a
-# password.
+# nothing to keep) and the keys of further services. No default user: the
+# platform and the gateway sign in as `platform`, every entry of
+# valkey.users as an ACL user that only touches keys of its pattern and no
+# pub/sub channel.
 apiVersion: v1
 kind: Service
 metadata:
@@ -45,7 +52,34 @@ spec:
       containers:
         - name: valkey
           image: {{ printf "%s:%s" .Values.valkey.image.repository .Values.valkey.image.tag }}
-          args: ["valkey-server", "--save", "", "--appendonly", "no", "--requirepass", "$(VALKEY_PASSWORD)"]
+          args:
+            - valkey-server
+            - --save
+            - ""
+            - --appendonly
+            - "no"
+            - --user
+            - default
+            - "off"
+            - --user
+            - platform
+            - "on"
+            - ">$(VALKEY_PASSWORD)"
+            - "~*"
+            - "&*"
+            - "+@all"
+            {{- range $index, $user := .Values.valkey.users }}
+            - --user
+            - {{ $user.name | quote }}
+            - "on"
+            - {{ printf ">$(VALKEY_PASSWORD_%d)" $index | quote }}
+            - resetchannels
+            - {{ printf "~%s" $user.keyPattern | quote }}
+            - "-@all"
+            {{- range $user.commands }}
+            - {{ . | quote }}
+            {{- end }}
+            {{- end }}
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
@@ -55,6 +89,11 @@ spec:
             - name: VALKEY_PASSWORD
               valueFrom:
                 secretKeyRef: { name: {{ include "fundus-platform.secretName" . | quote }}, key: valkey-password }
+            {{- range $index, $user := .Values.valkey.users }}
+            - name: {{ printf "VALKEY_PASSWORD_%d" $index }}
+              valueFrom:
+                secretKeyRef: { name: {{ $user.passwordSecret.name | quote }}, key: {{ $user.passwordSecret.key | quote }} }
+            {{- end }}
           ports:
             - name: valkey
               containerPort: 6379
