@@ -9,7 +9,8 @@ import { insertTenant } from "../repositories/insertTenant.ts";
 /**
  * Writes a new tenant with its built-in roles, the permissions of services
  * (`queueServiceGrants`) and the invitation of its
- * owner in one transaction and emits `platform.tenant.created`. Returns
+ * owner in one transaction and emits `platform.tenant.created` with the
+ * tenant's `name` and `host`. Returns
  * `undefined` when the slug or the address is taken, and the error of a
  * step of another module, which rolls the transaction back. The caller ends the
  * setup (`completeTenantSetup`) and mails the invitation after the commit;
@@ -39,7 +40,12 @@ export async function insertTenantWithOwner(
   await emitEvent(transaction, {
     type: "platform.tenant.created",
     actor,
-    data: { tenantId: tenant.id, invitationId: invited.value.invitation.id },
+    data: {
+      tenantId: tenant.id,
+      invitationId: invited.value.invitation.id,
+      name: tenant.name,
+      host: tenant.host,
+    },
   });
   await reserveQueuedRelationships(transaction);
   return ok({ tenant, invitationToken: invited.value.token });
