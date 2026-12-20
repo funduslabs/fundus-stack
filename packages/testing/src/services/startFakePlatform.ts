@@ -100,7 +100,14 @@ function checkedManifestOf(input: unknown): {
 /** The empty records of a new fake platform: organisations, principals, tokens, writes and events. */
 function emptyRecords(): Pick<
   IFakePlatformState,
-  "tenants" | "principals" | "tokens" | "idempotentWrites" | "writeQueue" | "events"
+  | "tenants"
+  | "principals"
+  | "tokens"
+  | "idempotentWrites"
+  | "writeQueue"
+  | "events"
+  | "serviceAccounts"
+  | "certificateAuthorities"
 > {
   return {
     tenants: new Map(),
@@ -109,5 +116,7 @@ function emptyRecords(): Pick<
     idempotentWrites: new Map(),
     writeQueue: createWriteQueue(),
     events: new Map(),
+    serviceAccounts: new Map(),
+    certificateAuthorities: new Map(),
   };
 }

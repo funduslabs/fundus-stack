@@ -7,6 +7,7 @@ import { hasEnabledProduct } from "./hasEnabledProduct.ts";
 import { isProductClient } from "./isProductClient.ts";
 import { readBody } from "./readBody.ts";
 import { sendJson } from "./sendJson.ts";
+import { answerServiceAccountToken } from "./answerServiceAccountToken.ts";
 
 /** Lifetime of a JWT of the product in seconds (policy § 9.6 (2)). */
 const CREDENTIAL_SECONDS = 60;
@@ -49,6 +50,10 @@ const RECEIVERS: readonly string[] = [PLATFORM, "gateway"] as const;
  *   of the platform that keeps `sub` and `tenantId` and names the product in
  *   `act` (`400` `invalid_grant` otherwise).
  *
+ * A service account created through the API signs in with its id and a
+ * secret with `client_credentials` and gets an opaque access token, which
+ * the proxy accepts until its credential is revoked or the account deleted.
+ *
  * `audience` may only be `platform`, the receiver the fake platform plays,
  * or `gateway` (`400` `invalid_target` otherwise), and becomes the JWT's
  * `aud`. Errors follow RFC 6749 §5.2.
@@ -59,6 +64,7 @@ const RECEIVERS: readonly string[] = [PLATFORM, "gateway"] as const;
 export async function postToken(input: IFakeRequest): Promise<IResult<void, IFakeError>> {
   const { state, response } = input;
   const form = new URLSearchParams(await readBody(input.request));
+  if (answerServiceAccountToken(input, form)) return ok(undefined);
   if (!isProductClient(state, input.request.headers.authorization)) {
     sendJson(response, {
       status: 401,

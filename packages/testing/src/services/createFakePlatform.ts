@@ -14,6 +14,7 @@ import { deletionEventOf } from "./deletionEventOf.ts";
 import { fakeTenantRelationships } from "./fakeTenantRelationships.ts";
 import { hasEnabledProduct } from "./hasEnabledProduct.ts";
 import { issueFakeToken } from "./issueFakeToken.ts";
+import { certificateAuthorityOf } from "./certificateAuthorityOf.ts";
 import { mintProductJwt } from "./mintProductJwt.ts";
 import { setFakeProductEnabled } from "./setFakeProductEnabled.ts";
 import { touchRelationships } from "./touchRelationships.ts";
@@ -57,6 +58,9 @@ export function createFakePlatform(context: IFakePlatformContext): IFakePlatform
     productPathOf: (path) => productPathOf(state, path),
     mintProductJwt: async (jwt) => valueOrThrow(await mintProductJwt(state, jwt)),
     receivedEvents: () => [...state.events.values()],
+    serviceAccountsOf: (tenantId) =>
+      [...state.serviceAccounts.values()].filter((serviceAccount) => serviceAccount.tenantId === tenantId),
+    certificateAuthorityOf: (tenantId) => certificateAuthorityOf(state, tenantId),
     reset: () => reset(context),
     stop: () => stop(context),
   };
@@ -145,6 +149,8 @@ async function reset(context: IFakePlatformContext): Promise<void> {
   state.tokens.clear();
   state.idempotentWrites.clear();
   state.events.clear();
+  state.serviceAccounts.clear();
+  state.certificateAuthorities.clear();
 }
 
 /** Closes the server and stops the SpiceDB the fake platform started itself. */
