@@ -483,6 +483,15 @@ export function platformHandlers(options: PlatformHandlersOptions = {}): Request
         (organization.attributes?.["settings"] as { security?: { isMfaRequired?: boolean } } | undefined)
           ?.security?.isMfaRequired === true,
     ),
+    http.get(`${API}/auth/sign-in-methods`, () =>
+      document({
+        data: {
+          type: "sign-in-methods",
+          id: organization.id,
+          attributes: { isEmailCodeAvailable: true, isSsoEnforced: false, identityProviders: [] },
+        },
+      }),
+    ),
     http.post(`${API}/auth/sign-ins`, () => signIn("code_sent")),
     http.get(`${API}/auth/sign-ins/:id`, () => signIn("code_sent")),
     http.post(`${API}/auth/sign-ins/:id/resend-code`, () => signIn("code_sent")),

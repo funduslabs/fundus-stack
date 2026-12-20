@@ -1,4 +1,4 @@
-import type { IMfaSubmission } from "@fundusstack/ui";
+import type { IMfaSubmission, ISsoMethod } from "@fundusstack/ui";
 import type { ISignInFlowState } from "./ISignInFlowState.ts";
 
 /** What the sign-in screen shows and what its `LoginScreen` calls. */
@@ -7,6 +7,8 @@ export interface ISignInFlow extends ISignInFlowState {
   readonly handleRetry: () => Promise<void>;
   /** Goes on after `hasLostRecoveryCodes`. */
   readonly handleContinue: () => void;
+  /** Starts a single sign-on with an identity provider. */
+  readonly handleSsoSignIn: (method: ISsoMethod) => Promise<void>;
   /** Starts a sign-in with an email address. */
   readonly handleEmailSubmit: (email: string) => Promise<void>;
   /** Checks the code of the email. */

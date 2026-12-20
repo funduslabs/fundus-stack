@@ -16,4 +16,10 @@ export interface ISignInPageProps {
   readonly initial?: ISignInDocument;
   /** Leaves for the return target once the session exists. */
   readonly onComplete: () => void;
+  /** Where a single sign-on returns to: the return target. Defaults to the start page. */
+  readonly returnTo?: string;
+  /** The last single sign-on of this browser failed (`error=sso_failed`). */
+  readonly hasSsoFailed?: boolean;
+  /** Leaves for an identity provider's address. */
+  readonly onRedirect?: (url: string) => void;
 }

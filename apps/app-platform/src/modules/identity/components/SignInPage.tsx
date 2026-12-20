@@ -5,7 +5,8 @@ import { SignInScreen } from "./SignInScreen.tsx";
 
 /**
  * The platform's sign-in (`/sign-in?returnTo=…`):
- * the `LoginScreen` of `@fundusstack/ui` with the email, the 6-digit code,
+ * the `LoginScreen` of `@fundusstack/ui` with the organization's identity
+ * providers, the email, the 6-digit code,
  * the authenticator code or its first enrolment and the recovery codes,
  * then back to the return target. It never says whether an address
  * exists. It runs without the console, with a query client of its own.

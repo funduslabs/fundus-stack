@@ -14,6 +14,10 @@ import type { ISignInRequests } from "../interfaces/ISignInRequests.ts";
 export function useSignInRequests(api: ISignInApi): ISignInRequests {
   const queryClient = useQueryClient();
   const { mutateAsync: start } = useMutation({ mutationFn: (email: string) => api.start(email) });
+  const { mutateAsync: startSso } = useMutation({
+    mutationFn: ([identityProviderId, returnTo]: readonly [string, string]) =>
+      api.startSso(identityProviderId, returnTo),
+  });
   const { mutateAsync: verifyEmailCode } = useMutation({
     mutationFn: ([id, code]: readonly [string, string]) => api.verifyEmailCode(id, code),
   });
@@ -29,13 +33,15 @@ export function useSignInRequests(api: ISignInApi): ISignInRequests {
       queryClient.fetchQuery({ queryKey: ["identity", "signIn", key], queryFn, staleTime: 0 });
     return {
       start: (email) => start(email),
+      startSso: (identityProviderId, returnTo) => startSso([identityProviderId, returnTo]),
       verifyEmailCode: (id, code) => verifyEmailCode([id, code]),
       resendCode: (id) => resendCode(id),
       enrollMfa: (id, name) => enrollMfa([id, name]),
       verifyMfa: (id, submission) => verifyMfa([id, submission]),
       read: (id) => read(id, () => api.read(id)),
+      methods: () => read("methods", () => api.methods()),
       hasSession: () => read("hasSession", () => api.hasSession()),
       sessionEmail: () => read("sessionEmail", () => api.sessionEmail()),
     };
-  }, [api, queryClient, start, verifyEmailCode, resendCode, enrollMfa, verifyMfa]);
+  }, [api, queryClient, start, startSso, verifyEmailCode, resendCode, enrollMfa, verifyMfa]);
 }

@@ -1,7 +1,7 @@
 import type { IAuthMethod } from "@fundusstack/ui";
 
 /**
- * The sign-in methods of a tenant origin. Login connectors (SSO) are not
- * part of the open-source platform yet, so it is the email code only.
+ * The sign-in methods when the platform cannot say which it offers: the
+ * email code, which the platform refuses on its own where it is not allowed.
  */
 export const SIGN_IN_METHODS: readonly IAuthMethod[] = [{ type: "email-code" }] as const;

@@ -1,10 +1,17 @@
-import type { IMfaSubmission } from "@fundusstack/ui";
+import type { IAuthMethod, IMfaSubmission } from "@fundusstack/ui";
 import type { ISignInDocument } from "./ISignInDocument.ts";
 
 /** The platform's sign-in interaction API, as the sign-in and invitation screens call it. */
 export interface ISignInApi {
   /** Starts a sign-in with an email address (`POST /auth/sign-ins`). */
   readonly start: (email: string) => Promise<ISignInDocument>;
+  /** The sign-in methods of the address (`GET /auth/sign-in-methods`); the email code alone when they cannot be read. */
+  readonly methods: () => Promise<readonly IAuthMethod[]>;
+  /**
+   * Starts a single sign-on with an identity provider (`POST /auth/sign-ins` with `method: sso`); its
+   * `meta.redirectUri` is the provider's address, and the browser comes back to `returnTo`.
+   */
+  readonly startSso: (identityProviderId: string, returnTo: string) => Promise<ISignInDocument>;
   /** Reads a sign-in (`GET /auth/sign-ins/{id}`). */
   readonly read: (id: string) => Promise<ISignInDocument>;
   /** Checks the code of the email. */
