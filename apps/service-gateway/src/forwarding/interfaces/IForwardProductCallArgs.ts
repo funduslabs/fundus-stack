@@ -11,4 +11,6 @@ export interface IForwardProductCallArgs {
   readonly rawPath: string;
   /** The slug of the product, customer service or service of the route. */
   readonly service: string;
+  /** Whether the call came to the operator address, where only the services of the operators are reached. */
+  readonly isOperatorAddress: boolean;
 }

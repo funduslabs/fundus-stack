@@ -24,8 +24,10 @@ const ADMISSION_HEADER = "x-fundus-admission";
 
 /**
  * Asks `service-platform` whether a call to a product or customer service
- * may go on. First the gateway gets the receiver's JWT for the client's
- * session cookie or opaque token by token exchange (`exchangeCredential`,
+ * may go on, or on the operator address to a service of the operators.
+ * First the gateway gets the receiver's JWT for the client's
+ * session cookie or opaque token, on the operator address for the
+ * operator's session alone, by token exchange (`exchangeCredential`,
  * policy § 9.2 (6)): a receiver that is no service the caller may reach is
  * `404`, with the body of an unknown path, as a product that does not exist. Then it sends the request as it
  * came (method, host, path and query, but without the body, the cookie and
@@ -57,7 +59,8 @@ async function firstExchange(
   input: IAdmitProductCallArgs,
 ): Promise<{ readonly exchange: IExchange; readonly credentialHash: string } | undefined> {
   const { fields } = input;
-  for (const credential of presentedCredentialsOf(fields.request, "product")) {
+  const receiver = input.isOperatorAddress ? "operatorService" : "product";
+  for (const credential of presentedCredentialsOf(fields.request, receiver)) {
     const exchange = await exchangeCredential({ ...input, credential, receiver: input.receiver });
     if (exchange.kind === "unknownReceiver") {
       throw new FundusError("not_found", `No operation has the path ${fields.url.pathname}.`, {

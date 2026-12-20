@@ -29,7 +29,10 @@ const ROUTE_TARGET = /^[a-z][a-z0-9-]{0,62}$/u;
 
 /**
  * A call to a product, a customer service (`x-<name>`) or a gateway route of
- * a service (`/api/<slug>/v1/proxy/<target>/…`), in normalized form. The
+ * a service (`/api/<slug>/v1/proxy/<target>/…`), in normalized form; on the
+ * operator address a call to a service of the operators
+ * (`platform.operatorServices`), with the operator's JWT for its slug, and
+ * nothing else. The
  * gateway gets the receiver's JWT for the client's credential by token
  * exchange, `aud` the slug or, for a route, `<slug>/<target>`, and asks
  * `service-platform` with it whether the call may go on and where to
@@ -53,11 +56,15 @@ const ROUTE_TARGET = /^[a-z][a-z0-9-]{0,62}$/u;
  * @returns The answer of the receiver, or the platform's answer to a call that may not go on.
  */
 export async function forwardProductCall(input: IForwardProductCallArgs): Promise<Response> {
-  const { event, fields, rawPath, service } = input;
-  const target = service.startsWith("x-") ? undefined : ROUTE_PATH.exec(rawPath)?.[1];
-  if (target !== undefined && !ROUTE_TARGET.test(target)) throw notFound(event.url.pathname);
+  const { fields, rawPath, service } = input;
+  const target = routeTargetOf(input);
   const receiver = target === undefined ? service : `${service}/${target}`;
-  const admission = await admitProductCall({ fields, rawPath, receiver });
+  const admission = await admitProductCall({
+    fields,
+    rawPath,
+    receiver,
+    isOperatorAddress: input.isOperatorAddress,
+  });
   if (!admission.isGranted) {
     const answer = admission.answer;
     return forwardWithinRateLimits(
@@ -78,6 +85,21 @@ export async function forwardProductCall(input: IForwardProductCallArgs): Promis
     return forwardWithinRateLimits(limited, () => throughRoute(input, admission, caller));
   }
   return forwardWithinRateLimits(limited, () => toProduct(input, admission, caller));
+}
+
+/**
+ * The target of a gateway route the call names, `undefined` for none; `404`
+ * for a target of no valid name, and on the operator address for a customer
+ * service or a route, since it reaches only the services of the operators.
+ */
+function routeTargetOf(input: IForwardProductCallArgs): string | undefined {
+  const { event, rawPath, service } = input;
+  const isCustomerService = service.startsWith("x-");
+  const target = isCustomerService ? undefined : ROUTE_PATH.exec(rawPath)?.[1];
+  if (target !== undefined && !ROUTE_TARGET.test(target)) throw notFound(event.url.pathname);
+  if (input.isOperatorAddress && (isCustomerService || target !== undefined))
+    throw notFound(event.url.pathname);
+  return target;
 }
 
 /** A call through a gateway route, recorded with the route's path for the access log. */

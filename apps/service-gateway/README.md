@@ -12,6 +12,7 @@ existing proxy. The image is `ghcr.io/funduslabs/service-gateway`, published for
 | any other request to a host that is no address of the installation               | `404` `not_found`, the same as for an unknown path ([below](#addresses))                                                                                                 |
 | any other request to the address of a suspended tenant                           | `403`: below `/api/` the error `tenant_suspended`, everywhere else a page that asks people to contact us                                                                 |
 | on the operator address, anything but an operation of the platform for operators | `404` `not_found`, as is an operation for operators only on the address of a tenant                                                                                      |
+| on the operator address, `/api/<slug>/…` of a service of the operators           | admitted by `service-platform` (`platform.operatorServices`), then forwarded to the service with the operator's JWT for its slug as bearer token ([below](#addresses))   |
 | `/api/<slug>/…` of a product (every slug but `platform`)                         | refused with `400` when the path as sent is not in normalized form; otherwise admitted by `service-platform`, then forwarded to the product with its JWT as bearer token |
 | `/api/platform/…`, an operation outside the authorisation server                 | forwarded to `service-platform` with a platform JWT instead of the session cookie or opaque token ([below](#credentials))                                                |
 | `/api/<slug>/v1/proxy/<target>/…` of a service                                   | admitted by `service-platform`, then forwarded to the target of the [gateway route](#gateway-routes) over mutual TLS with the tenant's client certificate                |
@@ -36,9 +37,14 @@ platform checks the tenant on every request anyway.
 - **A suspended tenant** (also one marked for deletion): `403`, below `/api/` the error `tenant_suspended`, everywhere
   else a page that asks people to contact us. A tenant that is still being set up has no address yet; one being deleted
   still reaches the platform, which serves only the services that confirm the deletion.
-- **The operator address** reaches only the operations of the platform whose `servers` in its OpenAPI document name
-  `operatorHost`; every other request there, a product, the host page or the files of modules included, is `404`. The
-  operator console comes with `FUN-124`.
+- **The operator address** reaches the operations of the platform whose `servers` in its OpenAPI document name
+  `operatorHost`, and the services of the operators that the platform lists in `platform.operatorServices`, such as
+  `service-operator` at `/api/operator/…`. For such a call the gateway exchanges the operator's session, and nothing
+  else, for the operator's JWT with `aud` the slug (no `tenantId`, the operator address as `iss`), asks the platform to
+  admit it like a call to a product and forwards it to the address the admission names. A slug the platform does not
+  list is `404` like an unknown path; without an operator session the platform's `401` is the answer. Every other
+  request there, a product, a customer service, a gateway route, the host page or the files of modules included, is
+  `404`.
 - **The address of a tenant** reaches no operation whose `servers` name only `operatorHost` (`404`).
 - **A product or extension that is not enabled** answers exactly as one that does not exist and as an unknown path.
 - **A JWT of another address.** The services take the tenant from the JWT alone, never from `Host`. So a bearer JWT
