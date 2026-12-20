@@ -4,6 +4,7 @@
  */
 import { Given } from "@cucumber/cucumber";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";
+import { publicPortLabels } from "../../support/telemetry/publicPortLabels.ts";
 import { readPrometheusMetric } from "../../support/telemetry/readPrometheusMetric.ts";
 
 Given(
@@ -15,9 +16,13 @@ Given(
 );
 
 Given(
-  "I remember the gateway's Prometheus metric {string} with the labels {string} as {string}",
+  "I remember the gateway's Prometheus metric {string} of its public port with the labels {string} as {string}",
   async function (this: PlatformWorld, name: string, labelList: string, valueName: string) {
-    const value = await readPrometheusMetric(this.environment.gatewayMetricsUrl, name, labelList);
+    const value = await readPrometheusMetric(
+      this.environment.gatewayMetricsUrl,
+      name,
+      publicPortLabels(this, labelList),
+    );
     this.values.set(valueName, String(value));
   },
 );
