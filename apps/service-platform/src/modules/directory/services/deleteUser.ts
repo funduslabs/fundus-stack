@@ -29,8 +29,8 @@ import { removeMemberships } from "./removeMemberships.ts";
  * the personal data of sessions and tokens), removes its roles and permissions (`*.unassigned`), team memberships
  * (`platform.team.member_removed`) and SpiceDB relationships, and emits
  * `platform.user.deleted`; the identity module revokes its sessions and tokens and
- * the tenancy module applies `onOwnerDeactivated` to its service accounts
- * on that event. Needs `platform.manage_users` (`403`) and the current
+ * its service accounts pass to the longest-standing active owner of the
+ * tenant on that event (`transferServiceAccountsOfDeletedOwner`). Needs `platform.manage_users` (`403`) and the current
  * `ETag` in `If-Match` (`412`). A user its connector maintains, the last
  * active owner, and the last active break-glass user while single sign-on is
  * enforced, are `409`.
