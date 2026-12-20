@@ -1,0 +1,45 @@
+import type { IPluginProblem } from "@fundusstack/module-sdk/host";
+import type { IHostModuleState } from "../../../interfaces/IHostModuleState.ts";
+import type { IModuleWarning } from "../interfaces/IModuleWarning.ts";
+
+/**
+ * The warnings of the administration of modules, from what the host found
+ * on this page and nothing else: every problem of its checks (a defective
+ * module, a plugin for a version that is not offered, an extension point
+ * for one plugin that several modules want), and every module that is
+ * unavailable or that the host made defective without a check. Nothing is
+ * sent to a service.
+ *
+ * @param problems The problems of the host's checks.
+ * @param states How far the host got with each module.
+ * @returns The warnings, the modules named by their registration.
+ */
+export function moduleWarningsOf(
+  problems: readonly IPluginProblem[],
+  states: readonly IHostModuleState[],
+): IModuleWarning[] {
+  const nameOf = (slug: string): string =>
+    states.find((state) => state.module.slug === slug)?.module.name ?? slug;
+  const fromChecks = problems.map((problem): IModuleWarning => ({
+    key: `${problem.kind}:${problem.modules.join(",")}:${problem.extensionPoint?.id ?? ""}:${problem.extensionPoint?.version ?? ""}`,
+    kind: problem.kind,
+    modules: problem.modules.map(nameOf),
+    ...(problem.extensionPoint === undefined ? {} : { extensionPoint: problem.extensionPoint.id }),
+    reason: problem.reason,
+  }));
+  const checked = new Set(
+    problems.filter(({ kind }) => kind === "module_defective").flatMap(({ modules }) => modules),
+  );
+  const fromStates = states
+    .filter(
+      ({ module, status }) =>
+        status === "unavailable" || (status === "defective" && !checked.has(module.slug)),
+    )
+    .map(({ module, status, reason }): IModuleWarning => ({
+      key: `${status}:${module.slug}`,
+      kind: status === "unavailable" ? "module_unavailable" : "module_defective",
+      modules: [module.name],
+      reason: reason ?? "",
+    }));
+  return [...fromChecks, ...fromStates];
+}

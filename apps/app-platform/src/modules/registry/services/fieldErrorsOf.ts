@@ -2,6 +2,7 @@ import { FundusError } from "@fundusstack/core";
 import type { ICustomerServiceFieldErrors } from "../interfaces/ICustomerServiceFieldErrors.ts";
 import type { IRegistryTranslate } from "../interfaces/IRegistryTranslate.ts";
 import { hasFieldErrors } from "./hasFieldErrors.ts";
+import { pointersOf } from "./pointersOf.ts";
 
 /** The pointers of the platform's refusals, and the field and text each stands for. */
 const FIELDS = [
@@ -34,22 +35,4 @@ export function fieldErrorsOf(
   const errors: Record<string, string> = {};
   for (const { pointer, field, text } of FIELDS) if (pointers.includes(pointer)) errors[field] = t(text);
   return hasFieldErrors(errors) ? errors : undefined;
-}
-
-/**
- * The `source.pointer` of every error of an answer.
- *
- * @param details The details of the `FundusError`.
- * @returns The pointers.
- */
-function pointersOf(details: unknown): string[] {
-  if (typeof details !== "object" || details === null || !("errors" in details)) return [];
-  const { errors } = details;
-  if (!Array.isArray(errors)) return [];
-  return errors.flatMap((entry: unknown) => {
-    if (typeof entry !== "object" || entry === null || !("source" in entry)) return [];
-    const { source } = entry;
-    if (typeof source !== "object" || source === null || !("pointer" in source)) return [];
-    return typeof source.pointer === "string" ? [source.pointer] : [];
-  });
 }

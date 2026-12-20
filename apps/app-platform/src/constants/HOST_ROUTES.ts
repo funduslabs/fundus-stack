@@ -1,10 +1,12 @@
 import { applicationsRoute } from "../routes/applicationsRoute.tsx";
 import { certificateAuthorityRoute } from "../routes/certificateAuthorityRoute.tsx";
+import { customerModuleRoute } from "../routes/customerModuleRoute.tsx";
 import { customerServiceRoute } from "../routes/customerServiceRoute.tsx";
 import { customerServicesRoute } from "../routes/customerServicesRoute.tsx";
 import { homeRoute } from "../routes/homeRoute.tsx";
 import { identityProviderRoute } from "../routes/identityProviderRoute.tsx";
 import { identityProvidersRoute } from "../routes/identityProvidersRoute.tsx";
+import { modulesRoute } from "../routes/modulesRoute.tsx";
 import { myApplicationsRoute } from "../routes/myApplicationsRoute.tsx";
 import { organizationSettingsRoute } from "../routes/organizationSettingsRoute.tsx";
 import { permissionRoute } from "../routes/permissionRoute.tsx";
@@ -46,6 +48,8 @@ export const HOST_ROUTES = [
   applicationsRoute,
   customerServicesRoute,
   customerServiceRoute,
+  modulesRoute,
+  customerModuleRoute,
   certificateAuthorityRoute,
   profileRoute,
   myApplicationsRoute,

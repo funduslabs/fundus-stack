@@ -138,7 +138,7 @@ image is `node /app/serve.mjs health`.
    query hook of its `hooks/`. The client secret is created by a mutation on
    a query client of the dialog's own, dropped with the dialog.
 
-   Products, applications, customer services and the certificate authority
+   Products, applications, customer services, modules and the certificate authority
    are the host domain [`src/modules/registry/`](./src/modules/registry/)
    (named after the `registry` module of `service-platform`, which holds the
    organisation's customer services and their certificate authority). Its
@@ -176,6 +176,34 @@ image is `node /app/serve.mjs health`.
    - `/organization/customer-services/<id>`: its address in the gateway
      (`/api/<slug>`), changing its name, URL and authority, disabling,
      enabling and removing it.
+   - `/organization/modules` (`platform.manage_modules`; without it the
+     page is not found, nothing is read and no warning is shown): every
+     module of the organization in registration order (`GET
+     /organization/modules`, then the customer modules of `GET
+     /organization/customer-modules` it does not hold, such as switched-off
+     ones), with its name (a link for a customer module), source
+     (installation or customer), slug, the version of the configuration this
+     page loaded, and its state (active, off, loading, unavailable,
+     defective, or on the next page load). Above the list the warnings of
+     the host's own checks on this page, live (`problems` of the host's
+     context, from `host.modules.registry.problems()`, and the states of
+     the modules): a defective module with its reason, a module that could
+     not be loaded, a plugin for a version of an extension point that is
+     not offered, and an extension point for one plugin that several
+     modules want, with the names of the modules. They stay in the browser
+     and are never sent to a service. Registering a customer module (slug
+     `x-…`, name, description, `https` URL, also `?action=register`)
+     checks the slug and URL first and shows the platform's refusals at
+     their field (a taken slug, `customer_module_slug_taken`; a URL it does
+     not accept); before it sends, it points out the risk (the module runs
+     with the session of every user, and its server can change its code at
+     any time) and asks for a confirmation. A link leads to the certificate
+     authority the module's server must trust.
+   - `/organization/modules/<id>`: one customer module with its state on
+     this page and the reason when it is unavailable or defective; changing
+     its name, description and URL (a new URL asks to confirm the risk
+     again), switching it off and on and removing it. Every change takes
+     effect on the next page load.
    - `/organization/certificate-authority` (sidebar for
      `platform.manage_services` or `platform.manage_modules`, read with
      `platform.view_directory`): what the servers of customer services and

@@ -1,4 +1,5 @@
 import { http, HttpResponse, type RequestHandler } from "msw";
+import { moduleRefusalOf } from "./customerModuleHandlers.ts";
 import { certificateAuthorityHandler, refusalOf } from "./customerServiceHandlers.ts";
 import { type NotificationHandlersOptions, notificationHandlers } from "./notificationHandlers.ts";
 import * as fixtures from "./platformFixtures.ts";
@@ -390,6 +391,7 @@ export function platformHandlers(options: PlatformHandlersOptions = {}): Request
   const isSsoEnforced = (): boolean =>
     (organization.attributes?.["settings"] as { security?: { isSsoEnforced?: boolean } } | undefined)
       ?.security?.isSsoEnforced === true;
+  const customerModules = new Store(copyOf(fixtures.customerModules), "01900000-0014-7000-8001-");
   const deliveries = new Store(copyOf(fixtures.webhookDeliveries), "01900000-000e-7000-8001-");
   const members = structuredClone(fixtures.teamMembers) as Record<string, Linkage[]>;
   const assignments: Assignment[] = structuredClone(fixtures.assignments);
@@ -735,6 +737,25 @@ export function platformHandlers(options: PlatformHandlersOptions = {}): Request
     }),
 
     ...identityProviderHandlers(identityProviders, isSsoEnforced),
+    // Customer modules.
+    ...collection(`${ORGANIZATION}/customer-modules`, customerModules, ({ data }) => {
+      const attributes = data?.attributes ?? {};
+      const taken = customerModules.items.map((item) => String(item.attributes?.["slug"]));
+      return (
+        moduleRefusalOf(attributes, taken) ?? {
+          resource: {
+            type: "customer-modules",
+            attributes: {
+              description: "",
+              ...attributes,
+              status: attributes.status ?? "active",
+              createdAt: new Date().toISOString(),
+              updatedAt: new Date().toISOString(),
+            },
+          },
+        }
+      );
+    }),
 
     // Webhooks.
     http.post(`${API}/webhook-subscriptions/:id/rotate-secret`, ({ params }) => {

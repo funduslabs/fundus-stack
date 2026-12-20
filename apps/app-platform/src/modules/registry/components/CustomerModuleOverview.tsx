@@ -1,0 +1,35 @@
+import { Code, DescriptionList, PageSection } from "@fundusstack/ui";
+import type { JSX } from "react";
+import { useHost } from "../../../hooks/useHost.ts";
+import { formatDateTime } from "../../../services/formatDateTime.ts";
+import { useRegistryText } from "../hooks/useRegistryText.ts";
+import type { ICustomerModuleProps } from "../interfaces/ICustomerModuleProps.ts";
+import { customerModuleStateOf } from "../services/customerModuleStateOf.ts";
+import { ModuleStateBadge } from "./ModuleStateBadge.tsx";
+
+/**
+ * The slug of a customer module, where its pages are, its state on this
+ * page and when it was registered and changed.
+ *
+ * @param props The module.
+ * @returns The section.
+ */
+export function CustomerModuleOverview({ module }: ICustomerModuleProps): JSX.Element {
+  const t = useRegistryText();
+  const { i18n, modules } = useHost();
+  const { state, reason } = customerModuleStateOf(module, modules);
+  return (
+    <PageSection title={t("overviewTitle")}>
+      <DescriptionList
+        items={[
+          { term: t("columnSlug"), details: <Code>{module.slug}</Code> },
+          { term: t("modulesAddress"), details: <Code>{`/${module.slug ?? ""}`}</Code> },
+          { term: t("columnStatus"), details: <ModuleStateBadge state={state} /> },
+          ...(reason === undefined ? [] : [{ term: t("statusReason"), details: reason }]),
+          { term: t("registeredAt"), details: formatDateTime(i18n.language, module.createdAt) },
+          { term: t("changedAt"), details: formatDateTime(i18n.language, module.updatedAt) },
+        ]}
+      />
+    </PageSection>
+  );
+}

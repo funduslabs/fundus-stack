@@ -1042,6 +1042,52 @@ export const customerServices: Schema<"CustomerServices">[] = [
   },
 ];
 
+/** A customer module of the organization (`GET /organization/customer-modules`). */
+function customerModuleOf(
+  index: number,
+  slug: string,
+  name: string,
+  status: "active" | "disabled" = "active",
+): Schema<"CustomerModules"> {
+  return {
+    type: "customer-modules",
+    id: `01900000-0014-7000-8000-${String(index).padStart(12, "0")}`,
+    attributes: {
+      slug,
+      name,
+      description: "",
+      url: `https://${slug.slice(2)}.kestrel.example/module`,
+      status,
+      createdAt: daysAgo(30 - index),
+      updatedAt: daysAgo(20 - index),
+    },
+  };
+}
+
+/**
+ * The customer modules of the organization, served by `sampleModules.tsx`:
+ * `x-banner-a` and `x-banner-b` want the one banner of `notes`, `x-broken`
+ * is defective, `x-outdated` has a plugin for a version that is not
+ * offered, and `x-archive` is switched off.
+ */
+export const customerModules: Schema<"CustomerModules">[] = [
+  customerModuleOf(1, "x-banner-a", "Banner A"),
+  customerModuleOf(2, "x-banner-b", "Banner B"),
+  customerModuleOf(3, "x-broken", "Broken"),
+  customerModuleOf(4, "x-outdated", "Outdated"),
+  customerModuleOf(5, "x-archive", "Archive", "disabled"),
+];
+
+/** The module list of a tenant with every active customer module of `customerModules` after `modules`. */
+export const modulesWithCustomerModules: Schema<"Modules">[] = [
+  ...modules,
+  ...customerModules
+    .filter(({ attributes }) => attributes.status === "active")
+    .map(({ attributes }, index) =>
+      moduleOf(attributes.slug ?? "", attributes.name ?? "", modules.length + index),
+    ),
+];
+
 /** The certificate of the organization's own authority (`GET /organization/certificate-authority`). */
 export const certificateAuthority: Schema<"CertificateAuthorities"> = {
   type: "certificate-authorities",
