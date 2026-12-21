@@ -71,6 +71,43 @@
     "label": "Notification",
     "list": "Notifications ({hotkey})"
   },
+  "secretReference": {
+    "internal": "Internal",
+    "missing": "Missing",
+    "sourceUnavailable": "Source unavailable",
+    "noAccess": "No access"
+  },
+  "secretPicker": {
+    "label": "Secrets",
+    "search": "Search secrets…",
+    "recent": "Recently used",
+    "folder": "In this folder",
+    "results": "Results",
+    "actions": "Actions",
+    "up": "Parent folder",
+    "keyBackspace": "⌫",
+    "create": "Create new secret here",
+    "notBindable": "Not bindable",
+    "loading": "Loading…",
+    "empty": "No secrets in this folder",
+    "noResults": "No secrets found",
+    "sourceUnavailable": "The source of this folder is not available."
+  },
+  "secretCreateForm": {
+    "folder": "In folder",
+    "name": "Name",
+    "nameDescription": "Capital letters, digits and underscores, e.g. DATABASE_PASSWORD.",
+    "nameMissing": "Enter a name.",
+    "nameInvalid": "Use only capital letters, digits and underscores, and do not start with a digit.",
+    "value": "Value",
+    "valueDescription": "Stored encrypted. Up to 64 KiB of text.",
+    "valueMissing": "Enter a value.",
+    "valueTooLong": "The value is longer than 64 KiB.",
+    "showValue": "Show value",
+    "hideValue": "Hide value",
+    "cancel": "Cancel",
+    "submit": "Create secret"
+  },
   "loginScreen": {
     "title": "Sign in to {{productName}}",
     "continueWith": "Continue with {{method}}",

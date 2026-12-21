@@ -71,6 +71,43 @@
     "label": "Benachrichtigung",
     "list": "Benachrichtigungen ({hotkey})"
   },
+  "secretReference": {
+    "internal": "Intern",
+    "missing": "Fehlt",
+    "sourceUnavailable": "Quelle nicht erreichbar",
+    "noAccess": "Kein Zugriff"
+  },
+  "secretPicker": {
+    "label": "Secrets",
+    "search": "Secrets suchen…",
+    "recent": "Zuletzt verwendet",
+    "folder": "In diesem Ordner",
+    "results": "Ergebnisse",
+    "actions": "Aktionen",
+    "up": "Übergeordneter Ordner",
+    "keyBackspace": "⌫",
+    "create": "Neues Secret hier anlegen",
+    "notBindable": "Nicht bindbar",
+    "loading": "Wird geladen…",
+    "empty": "Keine Secrets in diesem Ordner",
+    "noResults": "Keine Secrets gefunden",
+    "sourceUnavailable": "Die Quelle dieses Ordners ist nicht erreichbar."
+  },
+  "secretCreateForm": {
+    "folder": "Im Ordner",
+    "name": "Name",
+    "nameDescription": "Großbuchstaben, Ziffern und Unterstriche, z. B. DATABASE_PASSWORD.",
+    "nameMissing": "Geben Sie einen Namen ein.",
+    "nameInvalid": "Verwenden Sie nur Großbuchstaben, Ziffern und Unterstriche, und beginnen Sie nicht mit einer Ziffer.",
+    "value": "Wert",
+    "valueDescription": "Wird verschlüsselt gespeichert. Bis zu 64 KiB Text.",
+    "valueMissing": "Geben Sie einen Wert ein.",
+    "valueTooLong": "Der Wert ist länger als 64 KiB.",
+    "showValue": "Wert anzeigen",
+    "hideValue": "Wert verbergen",
+    "cancel": "Abbrechen",
+    "submit": "Secret anlegen"
+  },
   "loginScreen": {
     "title": "Bei {{productName}} anmelden",
     "continueWith": "Weiter mit {{method}}",
