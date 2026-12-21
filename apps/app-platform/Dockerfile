@@ -45,6 +45,8 @@ LABEL org.opencontainers.image.title="app-platform" \
       org.opencontainers.image.version="${VERSION}" \
       org.opencontainers.image.revision="${REVISION}" \
       org.opencontainers.image.created="${CREATED}"
+# Security fixes of Alpine reach its packages before a new node image; take them.
+RUN apk upgrade --no-cache
 # The runtime needs node only: no package managers in the image.
 RUN rm -rf /usr/local/lib/node_modules /usr/local/bin/npm /usr/local/bin/npx \
       /usr/local/bin/corepack /usr/local/bin/yarn /usr/local/bin/yarnpkg /opt/yarn-* \
