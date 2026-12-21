@@ -1,0 +1,46 @@
+import type { JSX } from "react";
+import { CommandList } from "../../../components/Command.tsx";
+import { useUiTranslation } from "../../../hooks/useUiTranslation.ts";
+import type { ISecretPickerListProps } from "../interfaces/ISecretPickerListProps.ts";
+import { SecretPickerActions } from "./SecretPickerActions.tsx";
+import { SecretPickerGroup } from "./SecretPickerGroup.tsx";
+
+/**
+ * The list of a `SecretPicker`: the recently used secrets, the entries of the
+ * open folder or the results of the search, and the actions.
+ *
+ * @param props See {@link ISecretPickerListProps}.
+ * @returns The list.
+ */
+export function SecretPickerList(props: ISecretPickerListProps): JSX.Element {
+  const { path, isSearching, onEntrySelect } = props;
+  const t = useUiTranslation();
+  const value = props.value ?? null;
+  return (
+    <CommandList>
+      <SecretPickerGroup
+        group="recent"
+        heading={t("secretPicker.recent")}
+        entries={isSearching ? [] : (props.recent ?? [])}
+        isPathShown
+        value={value}
+        onSelect={onEntrySelect}
+      />
+      <SecretPickerGroup
+        group="entries"
+        heading={isSearching ? t("secretPicker.results") : t("secretPicker.folder")}
+        entries={props.entries}
+        isPathShown={isSearching}
+        value={value}
+        onSelect={onEntrySelect}
+      />
+      <SecretPickerActions
+        path={path}
+        canGoUp={!isSearching && path !== "/"}
+        canCreate={props.canCreate ?? false}
+        onPathChange={props.onPathChange}
+        {...(props.onCreate && { onCreate: props.onCreate })}
+      />
+    </CommandList>
+  );
+}

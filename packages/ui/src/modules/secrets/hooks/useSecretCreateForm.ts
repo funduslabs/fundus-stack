@@ -1,0 +1,34 @@
+import { type ChangeEvent, type FormEvent, useState } from "react";
+import type { ISecretCreateFormProps } from "../interfaces/ISecretCreateFormProps.ts";
+import type { ISecretCreateFormState } from "../interfaces/ISecretCreateFormState.ts";
+import { secretDraftErrors } from "../services/secretDraftErrors.ts";
+
+/**
+ * The name and value of a `SecretCreateForm`, checked once the user first submits.
+ *
+ * @param props The props of the form.
+ * @returns What the form holds, its problems and its handlers.
+ */
+export function useSecretCreateForm({
+  suggestedName,
+  isSubmitting = false,
+  onSubmit,
+}: ISecretCreateFormProps): ISecretCreateFormState {
+  const [name, setName] = useState(suggestedName ?? "");
+  const [value, setValue] = useState("");
+  const [hasSubmitted, setHasSubmitted] = useState(false);
+  function handleNameChange(event: ChangeEvent<HTMLInputElement>): void {
+    setName(event.target.value);
+  }
+  function handleValueChange(event: ChangeEvent<HTMLInputElement>): void {
+    setValue(event.target.value);
+  }
+  function handleSubmit(event: FormEvent<HTMLFormElement>): void {
+    event.preventDefault();
+    setHasSubmitted(true);
+    const isValid = Object.keys(secretDraftErrors({ name, value })).length === 0;
+    if (isValid && !isSubmitting) onSubmit({ name, value });
+  }
+  const errors = hasSubmitted ? secretDraftErrors({ name, value }) : {};
+  return { name, value, errors, handleNameChange, handleValueChange, handleSubmit };
+}

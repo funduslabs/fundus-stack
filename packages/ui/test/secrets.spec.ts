@@ -1,0 +1,140 @@
+import type { Page } from "playwright/test";
+import { expect, openStory, storyArgCalls, test } from "@fundusstack/module-sdk/playwright";
+
+/** The texts of the options on screen, as screen readers read them. */
+const options = (page: Page) => page.getByRole("option");
+
+test.describe("SecretReference", () => {
+  test("shows path, name and source, and the status unless the secret resolves", async ({ page }) => {
+    await openStory(page, "secrets-secretreference--statuses");
+    const chips = page.locator("[data-slot=secret-reference]");
+    await expect(chips).toHaveText([
+      "/payments/db/DATABASE_PASSWORDInternal",
+      "/payments/db/DATABASE_PASSWORDOps vault",
+      "/payments/db/DATABASE_PASSWORDInternalMissing",
+      "/payments/db/DATABASE_PASSWORDOps vaultSource unavailable",
+      "/payments/db/DATABASE_PASSWORDNo access",
+    ]);
+  });
+
+  test("speaks German", async ({ page }) => {
+    await openStory(page, "secrets-secretreference--in-german");
+    await expect(page.getByText("Quelle nicht erreichbar")).toBeVisible();
+    await expect(page.getByText("Kein Zugriff")).toBeVisible();
+  });
+});
+
+test.describe("SecretPicker", () => {
+  test("lists the recently used secrets above the open folder", async ({ page }) => {
+    await openStory(page, "secrets-secretpicker--default");
+    await expect(page.getByRole("group", { name: "Recently used" })).toBeVisible();
+    await expect(options(page)).toHaveText([
+      "/payments/STRIPE_API_KEY",
+      "/mcp/GITHUB_TOKEN",
+      "mcp",
+      "payments",
+      "SLACK_BOT_TOKEN",
+    ]);
+  });
+
+  test("opens a folder on Enter and goes up on Backspace in the empty search", async ({ page }) => {
+    await openStory(page, "secrets-secretpicker--default");
+    const input = page.getByRole("combobox");
+    await input.focus();
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("Enter");
+    await expect(page.getByText("/payments", { exact: true })).toBeVisible();
+    await expect(page.getByRole("option", { name: "STRIPE_API_KEY", exact: true })).toBeVisible();
+    expect(await storyArgCalls(page, "onPathChange")).toEqual([["/payments"]]);
+    await page.keyboard.press("Backspace");
+    await expect(page.getByText("SLACK_BOT_TOKEN", { exact: true })).toBeVisible();
+    expect(await storyArgCalls(page, "onPathChange")).toEqual([["/payments"], ["/"]]);
+  });
+
+  test("goes up with the parent folder item too", async ({ page }) => {
+    await openStory(page, "secrets-secretpicker--in-folder");
+    await page.getByRole("option", { name: /Parent folder/u }).click();
+    expect(await storyArgCalls(page, "onPathChange")).toEqual([["/payments"]]);
+  });
+
+  test("reports the chosen secret, but not one that cannot be bound", async ({ page }) => {
+    await openStory(page, "secrets-secretpicker--in-folder");
+    await expect(page.getByRole("option", { name: /db-replica/u })).toHaveAttribute("aria-disabled", "true");
+    await page.getByRole("option", { name: /DATABASE_URL/u }).click();
+    expect(await storyArgCalls(page, "onSelect")).toEqual([
+      [{ kind: "secret", path: "/payments/db", name: "DATABASE_URL", sourceLabel: "Ops vault" }],
+    ]);
+  });
+
+  test("shows search results as path and name", async ({ page }) => {
+    await openStory(page, "secrets-secretpicker--searching");
+    await expect(page.getByRole("group", { name: "Results" })).toBeVisible();
+    await expect(options(page)).toHaveText(["/SLACK_BOT_TOKEN", "/mcp/GITHUB_TOKEN"]);
+  });
+
+  test("offers to create a secret in the open folder", async ({ page }) => {
+    await openStory(page, "secrets-secretpicker--with-create");
+    await page.getByRole("option", { name: "Create new secret here" }).click();
+    expect(await storyArgCalls(page, "onCreate")).toEqual([["/payments"]]);
+  });
+
+  test("says why it shows nothing", async ({ page }) => {
+    await openStory(page, "secrets-secretpicker--loading");
+    await expect(page.getByRole("status")).toHaveText("Loading…");
+    await openStory(page, "secrets-secretpicker--empty-folder");
+    await expect(page.getByRole("status")).toHaveText("No secrets in this folder");
+    await openStory(page, "secrets-secretpicker--no-results");
+    await expect(page.getByRole("status")).toHaveText("No secrets found");
+    await openStory(page, "secrets-secretpicker--source-unavailable");
+    await expect(page.getByRole("status")).toHaveText("The source of this folder is not available.");
+  });
+
+  test("speaks German", async ({ page }) => {
+    await openStory(page, "secrets-secretpicker--in-german");
+    await expect(page.getByPlaceholder("Secrets suchen…")).toBeVisible();
+    await expect(page.getByRole("option", { name: "Neues Secret hier anlegen" })).toBeVisible();
+  });
+});
+
+test.describe("SecretCreateForm", () => {
+  test("starts with the suggested name and masks the value until shown", async ({ page }) => {
+    await openStory(page, "secrets-secretcreateform--default");
+    await expect(page.getByLabel("Name")).toHaveValue("DATABASE_PASSWORD");
+    const value = page.getByLabel(/^Value/u);
+    await expect(value).toHaveAttribute("type", "password");
+    await page.getByRole("button", { name: "Show value" }).click();
+    await expect(value).toHaveAttribute("type", "text");
+    await page.getByRole("button", { name: "Hide value" }).click();
+    await expect(value).toHaveAttribute("type", "password");
+  });
+
+  test("checks name and value before it submits them", async ({ page }) => {
+    await openStory(page, "secrets-secretcreateform--empty");
+    await page.getByRole("button", { name: "Create secret" }).click();
+    await expect(page.getByText("Enter a name.")).toBeVisible();
+    await expect(page.getByText("Enter a value.")).toBeVisible();
+    await page.getByLabel("Name").fill("1st-key");
+    await expect(page.getByText(/Use only capital letters/u)).toBeVisible();
+    expect(await storyArgCalls(page, "onSubmit")).toEqual([]);
+    await page.getByLabel("Name").fill("API_KEY");
+    await page.getByLabel(/^Value/u).fill("fake-value");
+    await page.getByRole("button", { name: "Create secret" }).click();
+    expect(await storyArgCalls(page, "onSubmit")).toEqual([[{ name: "API_KEY", value: "fake-value" }]]);
+  });
+
+  test("rejects a value longer than 64 KiB", async ({ page }) => {
+    await openStory(page, "secrets-secretcreateform--default");
+    await page.getByLabel(/^Value/u).fill("x".repeat(65_537));
+    await page.getByRole("button", { name: "Create secret" }).click();
+    await expect(page.getByText("The value is longer than 64 KiB.")).toBeVisible();
+    expect(await storyArgCalls(page, "onSubmit")).toEqual([]);
+  });
+
+  test("speaks German", async ({ page }) => {
+    await openStory(page, "secrets-secretcreateform--in-german");
+    await expect(page.getByRole("button", { name: "Secret anlegen" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Wert anzeigen" })).toBeVisible();
+  });
+});

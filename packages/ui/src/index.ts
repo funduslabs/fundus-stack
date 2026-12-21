@@ -288,3 +288,15 @@ export type { ILoginAction } from "./modules/login/interfaces/ILoginAction.ts";
 export type { ILoginScreenProps } from "./modules/login/interfaces/ILoginScreenProps.ts";
 export type { ILoginStep } from "./modules/login/interfaces/ILoginStep.ts";
 export type { IMfaSubmission } from "./modules/login/interfaces/IMfaSubmission.ts";
+
+// Secrets
+export { SecretCreateForm } from "./modules/secrets/components/SecretCreateForm.tsx";
+export { SecretPicker } from "./modules/secrets/components/SecretPicker.tsx";
+export { SecretReference } from "./modules/secrets/components/SecretReference.tsx";
+export type { ISecretAddress } from "./modules/secrets/interfaces/ISecretAddress.ts";
+export type { ISecretCreateFormProps } from "./modules/secrets/interfaces/ISecretCreateFormProps.ts";
+export type { ISecretDraft } from "./modules/secrets/interfaces/ISecretDraft.ts";
+export type { ISecretPickerEntry } from "./modules/secrets/interfaces/ISecretPickerEntry.ts";
+export type { ISecretPickerProps } from "./modules/secrets/interfaces/ISecretPickerProps.ts";
+export type { ISecretReferenceProps } from "./modules/secrets/interfaces/ISecretReferenceProps.ts";
+export type { ISecretStatus } from "./modules/secrets/interfaces/ISecretStatus.ts";

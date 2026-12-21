@@ -72,6 +72,7 @@ Missing faces fall back to Inter and then the system font.
 | Data display | `Card`, `Table`, `DataTable`, `EmptyState`, `Alert`, `Progress`, `ScrollArea`, `DescriptionList`, `Timeline`, `StatusIndicator`, `Readout`                                                                                                                                                                                     |
 | Layouts      | `AppShell`, `AppShellBanner`, `AppShellTopBar`, `AppShellHeader`, `AppShellBody`, `Sidebar` (+ `SidebarHeader`, `SidebarContent`, `SidebarGroup`, `SidebarItem`, `SidebarFooter`), `Page`, `PageHeader`, `PageSection`, `AuthLayout`                                                                                           |
 | Screens      | `LoginScreen`                                                                                                                                                                                                                                                                                                                  |
+| Secrets      | `SecretReference`, `SecretPicker`, `SecretCreateForm`                                                                                                                                                                                                                                                                          |
 | Utilities    | `cn`, `buttonVariants`, `badgeVariants`, `useCommandMenuShortcut`, `commandMenuShortcutKeys`                                                                                                                                                                                                                                   |
 
 Compound components export their parts:
@@ -99,8 +100,8 @@ Compound components export their parts:
 Every interface and type is named `I<Name>` (policy 07 § 7.6): components with props of their own export
 them as `I<Name>Props` (`IButtonProps`, `IDialogContentProps`, …). Further types: `IComboboxOption`,
 `IDataTableColumn`, `IDataTableSort`, `ISortDirection`, `IDescriptionListItem`, `ITimelineItem`, `ILoginStep`, `ILoginAction`,
-`IMfaSubmission`, `ILoginScreenProps`, `IAuthMethod`, `IEmailCodeMethod`, `ISsoMethod`, `ICommandMenuGroup`, `ICommandMenuItem` and
-`IUiTranslationProviderProps`.
+`IMfaSubmission`, `ILoginScreenProps`, `IAuthMethod`, `IEmailCodeMethod`, `ISsoMethod`, `ICommandMenuGroup`, `ICommandMenuItem`,
+`ISecretStatus`, `ISecretAddress`, `ISecretPickerEntry`, `ISecretDraft` and `IUiTranslationProviderProps`.
 
 A control that shows more text than its label, such as the keys of a
 shortcut, keeps that text out of its visible label (WCAG 2.5.3, Label in
@@ -250,6 +251,47 @@ in `src/modules/console/` is held to the same rule: its texts are the English
 resources `src/modules/console/locales/en/console.json`, read through `useConsoleText()`, and
 are not part of the published package.
 
+## Secrets
+
+The presentational parts of a secret field; the data-bound field that loads
+and binds secrets is in `@fundusstack/module-sdk`. None of them ever receives
+the value of a stored secret, and none of them calls a server.
+
+- `SecretReference` shows a reference `secret://<path>/<NAME>` as a chip: a
+  lock, the folder path in grey, the name in bold, the source
+  (`sourceLabel`, "Internal" without it) and a `status` other than `ok`:
+  `missing`, `sourceUnavailable` or `noAccess` (only the path shows).
+- `SecretPicker` is a command list (cmdk) over one folder at a time. The
+  product passes the `entries` of the open `path`, or, while `search` is not
+  empty, the secrets it found anywhere, which show as path and name; it
+  filters nothing itself. `recent` secrets are on top while the search is
+  empty. Enter opens a folder (`onPathChange`) or chooses a secret
+  (`onSelect`); Backspace in the empty search and "Parent folder" go up a
+  level. `canCreate` offers "Create new secret here" (`onCreate`), and
+  `isLoading` and `isSourceUnavailable` say why the list is empty. A secret
+  with `isBindable: false` shows "Not bindable" and cannot be chosen.
+- `SecretCreateForm` asks for a name, pre-filled from `suggestedName`, and a
+  masked value with a button that shows it. On submit it checks both as the
+  platform does (a name of `[A-Z_][A-Z0-9_]*`, a value of at most 64 KiB) and
+  calls `onSubmit` with `{ name, value }`; `isSubmitting` and `error` show
+  the product's progress and failure.
+
+```tsx
+<SecretPicker
+  path={path}
+  onPathChange={setPath}
+  search={search}
+  onSearchChange={setSearch}
+  entries={search === "" ? folder.data : results.data}
+  recent={recent}
+  value={current}
+  onSelect={handleSelect}
+  canCreate={canWrite}
+  onCreate={handleCreate}
+  isLoading={folder.isFetching}
+/>
+```
+
 ## Branding
 
 Override the brand colours (or any `--fui-*` token) after the stylesheet. The
@@ -298,7 +340,7 @@ The folders of `src/` follow policy 07 § 7.2: the kit's components (layouts
 such as `AppShell` and `Page` included) are in `components/`, its hooks,
 interfaces, services and constants in folders of those names. Code of one
 domain is in `modules/<domain>/`: `login` holds the `LoginScreen` and its
-sign-in methods, `console` the example console and `foundations` the pages
+sign-in methods, `secrets` the secret components, `console` the example console and `foundations` the pages
 about tokens, materials and type, with the introduction next to them. Only
 `src/index.ts` decides what the package exports; `console` and
 `foundations` are shown in Storybook only.
