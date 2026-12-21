@@ -163,7 +163,6 @@ Feature: Service accounts sign in with client credentials
       | case                                 | audience |
       | a product that is not installed      | crm      |
       | a product the tenant has not enabled | wiki     |
-      | the secret provider                  | secret-provider |
 
   Scenario: A resource of another tenant is refused
     Given an organization "globex" with the owner "gary"

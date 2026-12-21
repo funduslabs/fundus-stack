@@ -4,7 +4,7 @@ Feature: Tokens from the token endpoint
   `client_id` is the slug, it authenticates with the secret configured for
   it or a signed assertion with the keys configured for it, the tenant is
   named in `resource` (on a tenant host it defaults to that tenant) and the
-  receiver in `audience` (`platform` by default, `gateway`, `secret-provider`,
+  receiver in `audience` (`platform` by default, `gateway`,
   else another service that the tenant has enabled). The JWT has the slug as `sub` and `client_id`
   and is valid 60 seconds. The product must be enabled for the tenant; a
   product that is not still gets a JWT for the platform, with which it
@@ -129,22 +129,6 @@ Feature: Tokens from the token endpoint
     Then the response status is 200
     And the response value "/expires_in" is "60"
     And the access token claim "aud" is "wiki"
-    And the access token claim "sub" is "notes"
-    And the access token claim "client_id" is "notes"
-    And the access token claim "tenantId" is "{acme.id}"
-    And the response matches the documented schema
-
-  @operation:token:200
-  Scenario: A product gets a JWT for the secret provider
-    Given the request header "Authorization" is "Basic bm90ZXM6bm90ZXMtdGVzdC1zZWNyZXQ="
-    And the request body is:
-      """
-      grant_type=client_credentials&resource=urn:fundus:tenant:{acme.id}&audience=secret-provider
-      """
-    When I send POST "/api/platform/v1/auth/oauth/token"
-    Then the response status is 200
-    And the response value "/expires_in" is "60"
-    And the access token claim "aud" is "secret-provider"
     And the access token claim "sub" is "notes"
     And the access token claim "client_id" is "notes"
     And the access token claim "tenantId" is "{acme.id}"

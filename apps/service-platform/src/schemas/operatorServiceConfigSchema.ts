@@ -1,4 +1,3 @@
-import { SECRET_PROVIDER_AUDIENCE } from "@fundusstack/secrets";
 import { WAY_OUT_AUDIENCE } from "@fundusstack/server";
 import { isUuid } from "@fundusstack/core";
 import { z } from "zod";
@@ -21,7 +20,6 @@ export const operatorServiceConfigSchema = z.object({
     .regex(SLUG_PATTERN)
     .refine((slug) => slug !== "platform", "The slug platform is the platform's own.")
     .refine((slug) => slug !== WAY_OUT_AUDIENCE, "The slug gateway is the way out of service-gateway.")
-    .refine((slug) => slug !== SECRET_PROVIDER_AUDIENCE, "The slug secret-provider is the secret provider's.")
     .refine(
       (slug) => !isCustomerServiceSlug(slug),
       "Slugs that start with x- are those of customer services.",
