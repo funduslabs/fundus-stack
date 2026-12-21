@@ -5,7 +5,7 @@
  * tenant, HTTP exchanges with an explicit `Host`, Mailpit, the generic
  * Cucumber steps on responses, the API coverage gate, and the fake
  * platform a product's features run against, with its steps, a fake secret
- * provider, and the
+ * source, and the
  * contract test suite every service runs.
  */
 export { checkApiCoverage } from "./services/checkApiCoverage.ts";
@@ -60,10 +60,11 @@ export type { IStartedContainer } from "./interfaces/IStartedContainer.ts";
 export type { IValkeyEndpoint } from "./interfaces/IValkeyEndpoint.ts";
 export type { IVaultEndpoint } from "./interfaces/IVaultEndpoint.ts";
 
-export { startFakeSecretProvider } from "./services/startFakeSecretProvider.ts";
+export { startFakeSecretSource } from "./services/startFakeSecretSource.ts";
 export type { IRemoveSecretArgs } from "./interfaces/IRemoveSecretArgs.ts";
-export type { IFakeSecretProvider } from "./interfaces/IFakeSecretProvider.ts";
-export type { IStartFakeSecretProviderArgs } from "./interfaces/IStartFakeSecretProviderArgs.ts";
+export type { ISetSecretArgs } from "./interfaces/ISetSecretArgs.ts";
+export type { IFakeSecretSource } from "./interfaces/IFakeSecretSource.ts";
+export type { IStartFakeSecretSourceArgs } from "./interfaces/IStartFakeSecretSourceArgs.ts";
 export type { IFakeSecretResolution } from "./interfaces/IFakeSecretResolution.ts";
 
 export { startFakePlatform } from "./services/startFakePlatform.ts";

@@ -9,7 +9,7 @@ import { describe, expect, it } from "vitest";
 import {
   CONTAINER_IMAGES,
   findFreePort,
-  startFakeSecretProvider,
+  startFakeSecretSource,
   startServiceProcess,
   stopProcess,
   toReceivedResponse,
@@ -157,46 +157,153 @@ describe("CONTAINER_IMAGES", () => {
   });
 });
 
-describe("startFakeSecretProvider", () => {
-  /** An unsigned service token of a tenant; the fake does not verify its signature. */
-  const token = (tenantId: string, audience = "secret-provider"): string => {
+describe("startFakeSecretSource", () => {
+  /** An unsigned JWT of the platform; the fake does not verify its signature. */
+  const token = (claims: Readonly<Record<string, unknown>>): string => {
     const part = (value: object): string => Buffer.from(JSON.stringify(value)).toString("base64url");
-    return `${part({ alg: "RS256" })}.${part({ tenantId, aud: audience })}.signature`;
+    return `${part({ alg: "RS256" })}.${part(claims)}.signature`;
   };
+  const now = (): number => Math.floor(Date.now() / 1000);
 
-  /** Asks the fake for a reference as a tenant. */
-  const resolve = (address: string, tenantId: string, reference: string, audience?: string) =>
-    fetch(`${address}/secret-resolutions`, {
-      method: "POST",
+  /** Calls the fake as a tenant, with a fresh token for its URL unless `claims` replace it. */
+  const call = (
+    url: string,
+    path: string,
+    {
+      tenantId = "ten_a",
+      body,
+      claims,
+    }: { tenantId?: string; body?: unknown; claims?: Readonly<Record<string, unknown>> } = {},
+  ) =>
+    fetch(`${url}${path}`, {
+      method: body === undefined ? "GET" : "POST",
       headers: {
-        authorization: `Bearer ${token(tenantId, audience)}`,
+        authorization: `Bearer ${token(claims ?? { aud: url, tenantId, iat: now(), exp: now() + 60 })}`,
         "content-type": "application/vnd.api+json",
       },
-      body: JSON.stringify({ data: { type: "secret-resolutions", attributes: { reference } } }),
+      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
     });
+  const resolution = (entries: ReadonlyArray<{ path: string; name: string }>) => ({
+    data: { type: "secret-resolutions", attributes: { entries } },
+  });
 
-  it("answers the secrets of each tenant and records what it was asked", async () => {
-    const provider = await startFakeSecretProvider({
-      secrets: { ten_a: { "vault://kv/jira#token": "s3cret" } },
+  it("serves the operations of the contract for the tenant of the token", async () => {
+    const source = await startFakeSecretSource({
+      secrets: {
+        ten_a: { "/payments/db/DB_PASSWORD": "s3cret", "/payments/API_KEY": "k", "/TOP": "t" },
+      },
     });
     try {
-      const found = await resolve(provider.address, "ten_a", "vault://kv/jira#token");
-      expect(await found.json()).toEqual({ meta: { secret: "s3cret" } });
-      expect((await resolve(provider.address, "ten_b", "vault://kv/jira#token")).status).toBe(404);
-      provider.setSecret({ tenantId: "ten_b", reference: "vault://kv/jira#token", secret: "other" });
-      expect(await (await resolve(provider.address, "ten_b", "vault://kv/jira#token")).json()).toEqual({
-        meta: { secret: "other" },
+      expect(await (await call(source.url, "/status")).json()).toEqual({
+        meta: { status: "ok", contractVersion: "1.0.0" },
       });
-      provider.removeSecret({ tenantId: "ten_a", reference: "vault://kv/jira#token" });
-      expect((await resolve(provider.address, "ten_a", "vault://kv/jira#token")).status).toBe(404);
-      expect((await resolve(provider.address, "ten_a", "other://kv/jira")).status).toBe(400);
-      expect(provider.resolutions).toHaveLength(4);
-      expect((await resolve(provider.address, "ten_b", "vault://kv/jira#token", "platform")).status).toBe(
-        401,
-      );
-      expect(provider.resolutions).toHaveLength(4);
+      const listed = await (await call(source.url, "/secret-entries?filter[path]=/payments")).json();
+      expect(listed).toMatchObject({
+        data: [
+          { type: "secret-entries", id: "/payments/db", attributes: { kind: "folder", name: "db" } },
+          { id: "/payments/API_KEY", attributes: { kind: "secret", name: "API_KEY", version: "1" } },
+        ],
+        links: { next: null },
+      });
+      const firstPage = await (await call(source.url, "/secret-entries?filter[path]=/&page[size]=1")).json();
+      expect(firstPage.data.map((entry: { id: string }) => entry.id)).toEqual(["/payments"]);
+      const second = await call(source.url, firstPage.links.next);
+      expect((await second.json()).data.map((entry: { id: string }) => entry.id)).toEqual(["/TOP"]);
+      expect((await call(source.url, "/secret-entries?filter[path]=/other")).status).toBe(404);
+      expect((await call(source.url, "/secret-entries?filter[path]=/a/../b")).status).toBe(400);
+      expect((await call(source.url, "/secret-entries?filter[path]=/&page[size]=201")).status).toBe(400);
+
+      const resolved = await call(source.url, "/secret-resolutions", {
+        body: resolution([
+          { path: "/payments/db", name: "DB_PASSWORD" },
+          { path: "/payments/db", name: "OTHER" },
+        ]),
+      });
+      expect(resolved.headers.get("cache-control")).toBe("no-store");
+      expect(await resolved.json()).toEqual({
+        meta: {
+          secret: [
+            { path: "/payments/db", name: "DB_PASSWORD", value: "s3cret" },
+            {
+              path: "/payments/db",
+              name: "OTHER",
+              error: expect.objectContaining({ status: "404", code: "secret_not_found" }),
+            },
+          ],
+        },
+      });
+      const otherTenant = await call(source.url, "/secret-resolutions", {
+        tenantId: "ten_b",
+        body: resolution([{ path: "/", name: "TOP" }]),
+      });
+      expect((await otherTenant.json()).meta.secret[0].error.code).toBe("secret_not_found");
+      expect(source.resolutions).toEqual([
+        { tenantId: "ten_a", path: "/payments/db", name: "DB_PASSWORD" },
+        { tenantId: "ten_a", path: "/payments/db", name: "OTHER" },
+        { tenantId: "ten_b", path: "/", name: "TOP" },
+      ]);
     } finally {
-      await provider.stop();
+      await source.stop();
+    }
+  });
+
+  it("changes, removes and withholds secrets", async () => {
+    const source = await startFakeSecretSource();
+    try {
+      const ask = async () =>
+        (
+          await (
+            await call(source.url, "/secret-resolutions", {
+              body: resolution([{ path: "/app", name: "KEY" }]),
+            })
+          ).json()
+        ).meta.secret[0];
+      source.setSecret({ tenantId: "ten_a", path: "/app", name: "KEY", value: "first" });
+      source.setSecret({ tenantId: "ten_a", path: "/app", name: "KEY", value: "second" });
+      expect(await ask()).toEqual({ path: "/app", name: "KEY", value: "second" });
+      const listed = await (await call(source.url, "/secret-entries?filter[path]=/app")).json();
+      expect(listed.data[0].attributes.version).toBe("2");
+      source.setAvailable(false);
+      expect((await call(source.url, "/status")).status).toBe(503);
+      source.setAvailable(true);
+      source.removeSecret({ tenantId: "ten_a", path: "/app", name: "KEY" });
+      expect((await ask()).error.code).toBe("secret_not_found");
+      expect(() => source.setSecret({ tenantId: "ten_a", path: "/app", name: "lower", value: "x" })).toThrow(
+        /full path/u,
+      );
+    } finally {
+      await source.stop();
+    }
+  });
+
+  it("refuses malformed resolutions and any token but a fresh one for its URL", async () => {
+    const source = await startFakeSecretSource();
+    try {
+      for (const body of [
+        resolution([]),
+        resolution(Array.from({ length: 101 }, () => ({ path: "/", name: "A" }))),
+        resolution([{ path: "app", name: "KEY" }]),
+        resolution([{ path: "/app", name: "key" }]),
+        { data: { type: "other", attributes: { entries: [{ path: "/", name: "A" }] } } },
+      ]) {
+        const refused = await call(source.url, "/secret-resolutions", { body });
+        expect(refused.status).toBe(400);
+        expect((await refused.json()).errors[0].code).toBe("invalid_params");
+      }
+      for (const claims of [
+        { aud: "https://other.example", tenantId: "ten_a", iat: now(), exp: now() + 60 },
+        { aud: source.url, iat: now(), exp: now() + 60 },
+        { aud: source.url, tenantId: "ten_a", iat: now(), exp: now() + 120 },
+        { aud: source.url, tenantId: "ten_a", iat: now() - 120, exp: now() - 60 },
+        { aud: source.url, tenantId: "ten_a" },
+      ]) {
+        const refused = await call(source.url, "/status", { claims });
+        expect(refused.status).toBe(401);
+        expect((await refused.json()).errors[0].code).toBe("unauthenticated");
+      }
+      expect(source.resolutions).toEqual([]);
+    } finally {
+      await source.stop();
     }
   });
 });
