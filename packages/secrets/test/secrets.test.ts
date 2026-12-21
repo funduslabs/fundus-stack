@@ -5,14 +5,16 @@ import {
   createKeyRing as createKeyRingResult,
   decryptSecret as decryptSecretResult,
   encryptSecret as encryptSecretResult,
-  formatSecretReference,
+  formatSecretUri,
   generateDataKey,
   keyRingSchema,
   needsReEncryption as needsReEncryptionResult,
-  parseSecretReference,
+  isSecretName,
+  isSecretPath,
+  parseSecretUri,
   reEncryptSecret as reEncryptSecretResult,
   redactSecrets,
-  secretReferenceSchema,
+  secretUriSchema,
 } from "@fundusstack/secrets";
 import { unwrapped } from "./support/unwrapped.ts";
 
@@ -201,56 +203,72 @@ describe("rotation", () => {
 
 describe("secret references", () => {
   it("parses references", () => {
-    expect(parseSecretReference("vault://secret/mcp/github#token")).toEqual({
-      scheme: "vault",
-      mount: "secret",
-      path: "mcp/github",
-      field: "token",
+    expect(parseSecretUri("secret://payments/db/DB_PASSWORD")).toEqual({
+      folder: "/payments/db",
+      name: "DB_PASSWORD",
     });
-    expect(parseSecretReference("vault://database/creds/readonly#password")).toMatchObject({
-      mount: "database",
-      path: "creds/readonly",
-    });
-    expect(parseSecretReference("vault://secret/mcp/github?version=3#token")).toEqual({
-      scheme: "vault",
-      mount: "secret",
-      path: "mcp/github",
-      field: "token",
-      version: 3,
-    });
+    expect(parseSecretUri("secret://_TOKEN")).toEqual({ folder: "/", name: "_TOKEN" });
+    expect(parseSecretUri("secret://a.b/c-d/e_f/KEY_2")).toEqual({ folder: "/a.b/c-d/e_f", name: "KEY_2" });
   });
 
   it("rejects anything else", () => {
     for (const text of [
       "",
-      "secret/mcp#token",
-      "https://vault/secret#token",
-      "vault://secret#token",
-      "vault://secret/mcp/github",
-      "vault://secret//github#token",
-      "vault://secret/../other#token",
-      "vault://secret/mcp/github#token?x=1",
-      "vault://secret/mcp/github?x=1#token",
-      "vault://secret/mcp/github?version=0#token",
-      "vault://secret/mcp/github?version=01#token",
-      "vault://secret/mcp/github#token?version=1",
-      "other://fundus-kv/github-token",
+      "payments/db/DB_PASSWORD",
+      "secret:payments/DB_PASSWORD",
+      "secret://",
+      "secret:///DB_PASSWORD",
+      "secret://payments/",
+      "secret://payments//DB_PASSWORD",
+      "secret://payments/../DB_PASSWORD",
+      "secret://./DB_PASSWORD",
+      "secret://payments/db_password",
+      "secret://payments/1PASSWORD",
+      "secret://payments/DB-PASSWORD",
+      "secret://pay ments/DB_PASSWORD",
+      "secret://payments/DB_PASSWORD?x=1",
+      "secret://payments/DB_PASSWORD#x",
+      `secret://${"a".repeat(512)}/KEY`,
+      `secret://payments/${"A".repeat(129)}`,
+      "other://secret/mcp/github#token",
       "${env:TOKEN}",
     ]) {
-      expect(parseSecretReference(text)).toBeUndefined();
+      expect(parseSecretUri(text)).toBeUndefined();
     }
   });
 
   it("formats references back to the same text", () => {
-    for (const text of ["vault://secret/mcp/github#token", "vault://secret/mcp/github?version=12#token"]) {
-      const reference = parseSecretReference(text);
-      expect(reference && formatSecretReference(reference)).toBe(text);
+    for (const text of ["secret://payments/db/DB_PASSWORD", "secret://TOKEN"]) {
+      const uri = parseSecretUri(text);
+      expect(uri && formatSecretUri(uri)).toBe(text);
     }
   });
 
   it("validates references in schemas", () => {
-    expect(secretReferenceSchema.parse("vault://kv/app#key")).toMatchObject({ scheme: "vault" });
-    expect(secretReferenceSchema.safeParse("plain-secret").error?.issues[0]?.message).toMatch(/vault:\/\//);
+    expect(secretUriSchema.parse("secret://app/KEY")).toEqual({ folder: "/app", name: "KEY" });
+    expect(secretUriSchema.safeParse("other://kv/app#key").error?.issues[0]?.message).toMatch(/secret:\/\//);
+  });
+
+  it("checks names and paths", () => {
+    expect(["A", "_", "DB_PASSWORD", "K2", "A".repeat(128)].every(isSecretName)).toBe(true);
+    expect(["", "a", "2A", "A-B", "A.B", "A".repeat(129)].some(isSecretName)).toBe(false);
+    expect(["/", "/a", "/a/b.c/d-e_f", `/${"a".repeat(511)}`].every(isSecretPath)).toBe(true);
+    expect(
+      [
+        "",
+        "a",
+        "a/b",
+        "/a/",
+        "//",
+        "/a//b",
+        "/.",
+        "/..",
+        "/a/../b",
+        "/a b",
+        "/ä",
+        `/${"a".repeat(512)}`,
+      ].some(isSecretPath),
+    ).toBe(false);
   });
 });
 
@@ -261,14 +279,14 @@ describe("redactSecrets", () => {
       password: "p",
       client_secret: "c",
       headers: { Authorization: "Bearer abc", accept: "json" },
-      connections: [{ refreshToken: "r", tokenCount: 3, secretReference: "vault://kv/app#key" }],
+      connections: [{ refreshToken: "r", tokenCount: 3, secretReference: "secret://app/KEY" }],
     };
     expect(redactSecrets(fields)).toEqual({
       user: "ada",
       password: "[REDACTED]",
       client_secret: "[REDACTED]",
       headers: { Authorization: "[REDACTED]", accept: "json" },
-      connections: [{ refreshToken: "[REDACTED]", tokenCount: 3, secretReference: "vault://kv/app#key" }],
+      connections: [{ refreshToken: "[REDACTED]", tokenCount: 3, secretReference: "secret://app/KEY" }],
     });
     expect(fields.password).toBe("p");
   });

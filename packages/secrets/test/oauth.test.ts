@@ -12,7 +12,7 @@ import {
   type IOAuthTarget,
   type IOAuthWayOut,
   type ISecretResolver,
-  parseSecretReference,
+  parseSecretUri,
 } from "@fundusstack/secrets";
 import type { StubOAuthCode } from "./interfaces/StubOAuthCode.ts";
 import type { StubOAuthOptions } from "./interfaces/StubOAuthOptions.ts";
@@ -1051,7 +1051,7 @@ describe("tokens", () => {
       issuer: stub.base,
       clientId: "gateway",
       tokenEndpointAuthMethod: "client_secret_post",
-      clientSecret: { reference: "vault://secret/oauth/jira#client_secret" },
+      clientSecret: { reference: "secret://oauth/jira/CLIENT_SECRET" },
     };
     const grant = await oauth.completeAuthorization(callbackOf(stub, oauth, target, client));
     expect(await oauth.revokeGrant({ target, client, grant, owner: OWNER, associatedData: ROW })).toEqual({
@@ -1082,8 +1082,8 @@ describe("pre-registered clients", () => {
   function recordingResolver(resolved: string[]): ISecretResolver {
     return {
       resolve: (input, { tenantId }) => {
-        const reference = typeof input === "string" ? parseSecretReference(input) : input;
-        resolved.push(`${tenantId}:${reference?.path ?? ""}`);
+        const reference = typeof input === "string" ? parseSecretUri(input) : input;
+        resolved.push(`${tenantId}:${reference?.folder ?? ""}`);
         return Promise.resolve(ok({ value: "pre-registered-secret" }));
       },
     };
@@ -1099,11 +1099,11 @@ describe("pre-registered clients", () => {
       issuer: stub.base,
       clientId: "gateway",
       tokenEndpointAuthMethod: "client_secret_post",
-      clientSecret: { reference: "vault://secret/oauth/jira#client_secret" },
+      clientSecret: { reference: "secret://oauth/jira/CLIENT_SECRET" },
     };
     const grant = await oauth.completeAuthorization(callbackOf(stub, oauth, target, client));
     expect(grant.clientId).toBe("gateway");
-    expect(resolved).toEqual(["ten_a:oauth/jira"]);
+    expect(resolved).toEqual(["ten_a:/oauth/jira"]);
     expect(stub.received.at(-1)?.form.get("client_secret")).toBe("pre-registered-secret");
   });
 
@@ -1116,7 +1116,7 @@ describe("pre-registered clients", () => {
       issuer: "https://auth.vendor.example",
       clientId: "gateway",
       tokenEndpointAuthMethod: "client_secret_post",
-      clientSecret: { reference: "vault://secret/oauth/jira#client_secret" },
+      clientSecret: { reference: "secret://oauth/jira/CLIENT_SECRET" },
     };
     expect(
       await errorOf(() =>

@@ -1,10 +1,9 @@
 /**
- * On whose behalf a secret reference is resolved. The client asks for a
- * token of this tenant, and the provider refuses references outside what
- * the tenant may read.
+ * On whose behalf a secret is read: the tenant it belongs to, for whom the
+ * caller asks a token.
  */
 export interface ISecretResolveContext {
-  /** The tenant the reference belongs to. */
+  /** The tenant the secret belongs to. */
   readonly tenantId: string;
   /** Cancels the lookup. */
   readonly signal?: AbortSignal;
