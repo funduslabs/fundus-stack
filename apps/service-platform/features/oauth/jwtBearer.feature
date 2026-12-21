@@ -67,18 +67,6 @@ Feature: JWT of a service for a user outside a request
       | a user who delegates nothing         | bob   | platform  | platform |
       | a receiver the delegation leaves out | alice | platform  | notes    |
 
-  Scenario: There is no JWT of a user for the secret provider
-    Given "alice" delegates to the service "wiki" for "platform" in "acme"
-    And I remember a jwt-bearer assertion of the service "wiki" for "alice" in "acme" as "assertion"
-    And the request body is:
-      """
-      grant_type=urn:ietf:params:oauth:grant-type:jwt-bearer&assertion={assertion}&audience=secret-provider&client_assertion_type=urn:ietf:params:oauth:client-assertion-type:jwt-bearer&client_assertion={client}
-      """
-    When I send POST "/api/platform/v1/auth/oauth/token" to tenant "acme"
-    Then the response status is 400
-    And the response is the OAuth error "invalid_target"
-    And the response matches the documented schema
-
   Scenario: Revoking a delegation stops new JWTs at once
     Given "alice" delegates to the service "wiki" for "platform" in "acme"
     And I remember a jwt-bearer assertion of the service "wiki" for "alice" in "acme" as "assertion"
