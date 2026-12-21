@@ -14,7 +14,7 @@ export interface IOAuthClientCredentials {
   /** How the client authenticates; anything but `none` needs `clientSecret`. */
   readonly tokenEndpointAuthMethod: IOAuthClientAuthMethod;
   /**
-   * The client secret: a reference such as `vault://secret/oauth/jira#client_secret`
+   * The client secret: a reference such as `secret://oauth/jira/CLIENT_SECRET`
    * resolved for the tenant, or the ciphertext `registerClient` or
    * `encryptClientSecret` returned.
    */

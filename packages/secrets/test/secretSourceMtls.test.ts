@@ -17,20 +17,21 @@ import {
 } from "@fundusstack/mtls";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
-  createSecretProviderClient as createSecretProviderClientResult,
-  type ISecretProviderFetchInit,
+  createSecretSourceClient as createSecretSourceClientResult,
+  type ISecretSourceFetchInit,
 } from "@fundusstack/secrets";
 import { unwrapped } from "./support/unwrapped.ts";
 
-/** `createSecretProviderClient` of the package, giving its value and throwing its error. */
-const createSecretProviderClient = unwrapped(createSecretProviderClientResult);
+/** `createSecretSourceClient` of the package, giving its value and throwing its error. */
+const createSecretSourceClient = unwrapped(createSecretSourceClientResult);
 
-const REFERENCE = "vault://kv/jira#token";
+const LOCATION = { path: "/jira", name: "TOKEN" };
 const SECRET = "s3cret-value";
+const ANSWER = { meta: { secret: [{ ...LOCATION, value: SECRET }] } };
 const DAY_MS = 86_400_000;
 
-/** A token the provider of this test does not check. */
-const token = (): Promise<string> => Promise.resolve("service-token");
+/** A token the source of this test does not check. */
+const token = (): Promise<string> => Promise.resolve("platform-token");
 
 /** Unwraps a result of `@fundusstack/mtls`, failing the test on an error. */
 function valueOf<TValue>(
@@ -76,18 +77,17 @@ let authority: ICertificateAuthority;
 let server: Server;
 let address: string;
 let mtlsFetch: IMtlsFetch;
-/** The common names of the client certificates the provider saw. */
+/** The common names of the client certificates the source saw. */
 const callers: string[] = [];
 
 /**
- * A secret provider of an installation with mutual TLS: it completes the
- * handshake without a client certificate and then refuses the request with
- * `403`, as the provider of Fundus Cloud does.
+ * A secret source that requires mutual TLS: it completes the handshake
+ * without a client certificate and then refuses the request with `403`.
  */
 beforeAll(async () => {
   authority = await createCertificateAuthority({ commonName: "Internal", validForMs: 365 * DAY_MS });
   const options = createMtlsServerOptions({
-    identity: await identityOf(authority, "secret-provider", ["server"]),
+    identity: await identityOf(authority, "secret-source", ["server"]),
     shouldRejectInHandshake: false,
   });
   if (options === undefined) throw new Error("No server options.");
@@ -100,13 +100,13 @@ beforeAll(async () => {
     }
     callers.push(String(socket.getPeerCertificate().subject?.CN ?? ""));
     response.writeHead(200, { "content-type": "application/vnd.api+json" });
-    response.end(JSON.stringify({ meta: { secret: SECRET } }));
+    response.end(JSON.stringify(ANSWER));
   });
   await new Promise<void>((resolve) => server.listen(0, resolve));
   const bound = server.address();
   if (bound === null || typeof bound === "string") throw new Error("No port.");
   address = `https://localhost:${bound.port}`;
-  const fetcher = createMtlsFetch(await identityOf(authority, "mcp-gateway", ["client"]));
+  const fetcher = createMtlsFetch(await identityOf(authority, "tenant-acme", ["client"]));
   if (fetcher === undefined) throw new Error("No mTLS fetch.");
   mtlsFetch = fetcher;
 });
@@ -117,22 +117,22 @@ afterAll(async () => {
   await new Promise<void>((resolve) => server.close(() => resolve()));
 });
 
-describe("createSecretProviderClient with an injected fetch", () => {
-  it("presents the service's client certificate with the mTLS fetch", async () => {
-    const client = createSecretProviderClient({ address, token, fetch: mtlsFetch.fetch });
-    await expect(client.resolve(REFERENCE, { tenantId: "ten_a" })).resolves.toEqual({ value: SECRET });
-    expect(callers.at(-1)).toBe("mcp-gateway");
+describe("createSecretSourceClient with an injected fetch", () => {
+  it("presents the client certificate of the tenant with the mTLS fetch", async () => {
+    const client = createSecretSourceClient({ url: address, token, fetch: mtlsFetch.fetch });
+    await expect(client.resolve([LOCATION], { tenantId: "ten_a" })).resolves.toEqual(ANSWER.meta.secret);
+    expect(callers.at(-1)).toBe("tenant-acme");
   });
 
-  it("is refused without a client certificate of the installation", async () => {
-    // Trusts the provider, as NODE_EXTRA_CA_CERTS does in the chart, but its certificate is of another authority.
+  it("is refused without a client certificate the source trusts", async () => {
+    // Trusts the source, but its own certificate is of another authority.
     const other = await createCertificateAuthority({ commonName: "Other", validForMs: DAY_MS });
     const foreign = createMtlsFetch(await identityOf(other, "other", ["client"], authority));
     if (foreign === undefined) throw new Error("No mTLS fetch.");
     try {
-      const client = createSecretProviderClient({ address, token, fetch: foreign.fetch });
-      await expect(client.resolve(REFERENCE, { tenantId: "ten_a" })).rejects.toMatchObject({
-        code: "secret_provider_auth_failed",
+      const client = createSecretSourceClient({ url: address, token, fetch: foreign.fetch });
+      await expect(client.resolve([LOCATION], { tenantId: "ten_a" })).rejects.toMatchObject({
+        code: "secret_source_auth_failed",
       });
     } finally {
       await foreign.close();
@@ -140,36 +140,36 @@ describe("createSecretProviderClient with an injected fetch", () => {
   });
 
   it("sends one POST through the injected fetch and follows no redirect", async () => {
-    const requests: Array<{ readonly input: string; readonly init: ISecretProviderFetchInit }> = [];
-    const client = createSecretProviderClient({
-      address,
+    const requests: Array<{ readonly input: string; readonly init: ISecretSourceFetchInit }> = [];
+    const client = createSecretSourceClient({
+      url: `${address}/`,
       token,
       fetch: (input, init) => {
         requests.push({ input, init });
-        return Promise.resolve(Response.json({ meta: { secret: SECRET } }));
+        return Promise.resolve(Response.json(ANSWER));
       },
     });
-    await expect(client.resolve(REFERENCE, { tenantId: "ten_a" })).resolves.toEqual({ value: SECRET });
+    await expect(client.resolve([LOCATION], { tenantId: "ten_a" })).resolves.toEqual(ANSWER.meta.secret);
     expect(requests).toHaveLength(1);
     expect(requests[0]?.input).toBe(`${address}/secret-resolutions`);
     expect(requests[0]?.init).toMatchObject({
       method: "POST",
       redirect: "manual",
-      headers: { authorization: "Bearer service-token" },
+      headers: { authorization: "Bearer platform-token", "content-type": "application/vnd.api+json" },
     });
     expect(JSON.parse(requests[0]?.init.body ?? "{}")).toEqual({
-      data: { type: "secret-resolutions", attributes: { reference: REFERENCE } },
+      data: { type: "secret-resolutions", attributes: { entries: [LOCATION] } },
     });
   });
 
-  it("reports a failing injected fetch as an unreachable provider", async () => {
-    const client = createSecretProviderClient({
-      address,
+  it("reports a failing injected fetch as an unreachable source", async () => {
+    const client = createSecretSourceClient({
+      url: address,
       token,
       fetch: () => Promise.reject(new TypeError("fetch failed")),
     });
-    await expect(client.resolve(REFERENCE, { tenantId: "ten_a" })).rejects.toMatchObject({
-      code: "secret_provider_unavailable",
+    await expect(client.status({ tenantId: "ten_a" })).rejects.toMatchObject({
+      code: "secret_source_unavailable",
     });
   });
 });

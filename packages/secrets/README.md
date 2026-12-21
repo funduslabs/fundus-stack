@@ -1,34 +1,38 @@
 # @fundusstack/secrets
 
 Secrets and credentials of every Fundus deployable: stored
-secrets are envelope encrypted with a data key per tenant, external secrets are kept only as
-references and resolved at runtime, and logs never show a secret, and people connect to target systems with OAuth.
+secrets are envelope encrypted with a data key per tenant, products keep only `secret://` references, the platform
+reads secrets of a customer's system through the contract of secret sources, logs never show a secret, and people
+connect to target systems with OAuth.
 
 Every function and every method of a returned object that can fail returns an `IResult` of `@fundusstack/core`
 (a `Promise` of one when it is asynchronous) and never throws: check `isOk` before using the value. The `cause`
 of an error holds what used to be its `details`, e.g. the OAuth error code; it is logged, never sent to a client.
 
-| Export                        | Purpose                                                                                                                                                                                                                                                          |
-| ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `keyRingSchema`               | zod schema of a key ring in `fundus.config.yaml` (`active`, `keys`); parses to a `IKeyRing`                                                                                                                                                                      |
-| `createKeyRing`               | The same from code; `invalid_config` for a bad key id, key or active key                                                                                                                                                                                         |
-| `createDataKeys`              | One data key per owner, wrapped by key management: `keyRingOf`, `rotate`, `rewrap`, `remove`                                                                                                                                                                     |
-| `keyManagementSchema`         | zod schema of a key management section (`type: file` or `transit`); `createKeyManagement` makes it                                                                                                                                                               |
-| `generateDataKey`             | A new key: base64 of 32 random bytes (like `openssl rand -base64 32`)                                                                                                                                                                                            |
-| `encryptSecret`               | `encryptSecret({ keyRing, plaintext, associatedData })` → `v1.<keyId>.<iv>.<tag>.<ciphertext>`                                                                                                                                                                   |
-| `decryptSecret`               | `decryptSecret({ keyRing, ciphertext, associatedData })`; `encryption_key_unknown`, `secret_decryption_failed`                                                                                                                                                   |
-| `needsReEncryption`           | Whether a ciphertext uses a key other than the active one                                                                                                                                                                                                        |
-| `reEncryptSecret`             | Rotation step: re-encrypts with the active key, returns an up-to-date ciphertext unchanged                                                                                                                                                                       |
-| `parseSecretReference`        | `vault://<mount>/<path>[?version=<n>]#<field>`; `undefined` for anything else                                                                                                                                                                                    |
-| `formatSecretReference`       | A `ISecretReference` back to its text                                                                                                                                                                                                                            |
-| `secretReferenceSchema`       | zod schema for a reference in configuration or API input                                                                                                                                                                                                         |
-| `createSecretProviderClient`  | `ISecretResolver` that reads a `vault://` reference from the secret provider of the installation; see below                                                                                                                                                      |
-| `secretProviderSchema`        | zod schema of its configuration: `address`, `timeout`; the client also takes a `fetch` (`ISecretProviderFetch`), for example the mTLS fetch                                                                                                                      |
-| `SECRET_PROVIDER_AUDIENCE`    | `secret-provider`, the `aud` of the service's JWT for the provider; `ISecretProviderTokenRequest` is what the client asks its `token` callback for                                                                                                               |
-| `redactSecrets`               | Copy of a log value without secrets: fields with secret names and known secret values become `[REDACTED]`                                                                                                                                                        |
-| `createOAuthConnectionClient` | OAuth per person to a target system: discovery, client registration, PKCE, refresh with rotation, revocation; tokens encrypted, per tenant with its data key; moves ciphertexts from previous key rings                                                          |
-| Types                         | `IKeyRing`, `IKeyRingConfig`, `IKeyManagement` (and its configs), `IDataKeys`, `IDataKeyStore`, `IStoredDataKey`, `IAssociatedData`, `ISecretReference`, `IResolvedSecret`, `ISecretResolver`, `ISecretResolveContext`, inputs                                   |
-| OAuth types                   | `IOAuthConnectionClient`, `IOAuthConnectionClientConfig`, `IOAuthTarget`, `IOAuthClientCredentials`, `IOAuthClientAuthMethod`, `IOAuthGrant`, `IOAuthGrantOwner`, `IConnectionRow`, `IAuthorizationRequest`, `IAuthorizationState`, `IRevokeGrantResult`, inputs |
+| Export                                                           | Purpose                                                                                                                                                                                                                                                          |
+| ---------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `keyRingSchema`                                                  | zod schema of a key ring in `fundus.config.yaml` (`active`, `keys`); parses to a `IKeyRing`                                                                                                                                                                      |
+| `createKeyRing`                                                  | The same from code; `invalid_config` for a bad key id, key or active key                                                                                                                                                                                         |
+| `createDataKeys`                                                 | One data key per owner, wrapped by key management: `keyRingOf`, `rotate`, `rewrap`, `remove`                                                                                                                                                                     |
+| `keyManagementSchema`                                            | zod schema of a key management section (`type: file` or `transit`); `createKeyManagement` makes it                                                                                                                                                               |
+| `generateDataKey`                                                | A new key: base64 of 32 random bytes (like `openssl rand -base64 32`)                                                                                                                                                                                            |
+| `encryptSecret`                                                  | `encryptSecret({ keyRing, plaintext, associatedData })` → `v1.<keyId>.<iv>.<tag>.<ciphertext>`                                                                                                                                                                   |
+| `decryptSecret`                                                  | `decryptSecret({ keyRing, ciphertext, associatedData })`; `encryption_key_unknown`, `secret_decryption_failed`                                                                                                                                                   |
+| `needsReEncryption`                                              | Whether a ciphertext uses a key other than the active one                                                                                                                                                                                                        |
+| `reEncryptSecret`                                                | Rotation step: re-encrypts with the active key, returns an up-to-date ciphertext unchanged                                                                                                                                                                       |
+| `parseSecretUri`                                                 | `secret://<folder>/<NAME>`, such as `secret://payments/db/DB_PASSWORD`, to an `ISecretUri`; `undefined` for anything else                                                                                                                                        |
+| `formatSecretUri`                                                | An `ISecretUri` back to its text                                                                                                                                                                                                                                 |
+| `secretUriSchema`                                                | zod schema for a reference in configuration or API input                                                                                                                                                                                                         |
+| `isSecretName`                                                   | Whether a name is bindable: a valid name of an environment variable, `[A-Z_][A-Z0-9_]*`, at most 128 characters                                                                                                                                                  |
+| `isSecretPath`                                                   | Whether a path of a folder or source is valid: `/` or `/`-separated segments of `[A-Za-z0-9_.-]`, never `.` or `..`, at most 512 characters                                                                                                                      |
+| `createSecretSourceClient`                                       | The client of one secret source for `service-platform`: `status`, `listSecretEntries`, `resolve`; see below                                                                                                                                                      |
+| `secretSourceUrlSchema`                                          | zod schema of the URL a source is registered with: HTTPS, or HTTP inside the cluster (`isInternalAddress`)                                                                                                                                                       |
+| `SECRET_SOURCE_CONTRACT_VERSION`, `SECRET_RESOLUTION_BATCH_SIZE` | `1.0.0`, the version of the contract; `100`, the most entries of one `POST /secret-resolutions`                                                                                                                                                                  |
+| `redactSecrets`                                                  | Copy of a log value without secrets: fields with secret names and known secret values become `[REDACTED]`                                                                                                                                                        |
+| `createOAuthConnectionClient`                                    | OAuth per person to a target system: discovery, client registration, PKCE, refresh with rotation, revocation; tokens encrypted, per tenant with its data key; moves ciphertexts from previous key rings                                                          |
+| Types                                                            | `IKeyRing`, `IKeyRingConfig`, `IKeyManagement` (and its configs), `IDataKeys`, `IDataKeyStore`, `IStoredDataKey`, `IAssociatedData`, `ISecretUri`, `IResolvedSecret`, `ISecretResolver`, `ISecretResolveContext`, inputs                                         |
+| Source types                                                     | `ISecretSourceClient`, `ISecretSourceClientConfig`, `ISecretSourceTokenRequest`, `ISecretSourceFetch`, `ISecretSourceFetchInit`, `ISecretSourceStatus`, `ISecretEntry`, `ISecretEntryPage`, `IListSecretEntriesArgs`, `ISecretLocation`, `ISecretSourceResult`   |
+| OAuth types                                                      | `IOAuthConnectionClient`, `IOAuthConnectionClientConfig`, `IOAuthTarget`, `IOAuthClientCredentials`, `IOAuthClientAuthMethod`, `IOAuthGrant`, `IOAuthGrantOwner`, `IConnectionRow`, `IAuthorizationRequest`, `IAuthorizationState`, `IRevokeGrantResult`, inputs |
 
 ## Envelope encryption
 
@@ -141,53 +145,58 @@ Rotate a key long before it has encrypted 2³² values (random IVs).
 
 ## Secret references
 
-Configuration and records hold references, never values. A reference names a field of a secret in the vault of
-the tenant, optionally pinned to a version: `vault://secret/mcp/github?version=3#token`. Only the secret provider
-resolves it at runtime (next section); this package reads no vault itself.
+Products and their records hold references, never values: `secret://<folder>/<NAME>`, such as
+`secret://payments/db/DB_PASSWORD`, or `secret://DB_PASSWORD` at the top level. The secrets feature of
+`service-platform` stores the secret and resolves it for the services it is bound to. `ISecretResolver` is what
+resolves a reference for a service, such as the client of the platform's SDK, and `createOAuthConnectionClient` takes
+one for the `clientSecret.reference` of a pre-registered client.
 
-## Secret provider
+## Secret sources
 
-A tenant's secret in its own vault is read through one small HTTP contract,
-the secret provider: a reference goes in, the secret comes out
-([`openapi/secretProvider.v1.json`](./openapi/secretProvider.v1.json), also
-exported as `@fundusstack/secrets/secretProvider.v1.json`). Its address is
-configuration of the installation; without one, every reference is refused.
+A secret source is a system of a customer, or a ready-made integration, that holds secrets the platform reads on
+demand. It implements one small open HTTP contract
+([`openapi/secretSource.v1.json`](./openapi/secretSource.v1.json), also exported as
+`@fundusstack/secrets/secretSource.v1.json`), relative to the URL it is registered with:
+
+| Operation                               | Answer                                                                                                                  |
+| --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `GET /status`                           | `200` with `meta.status` `ok` and `meta.contractVersion`, or `503 secret_source_unavailable`                            |
+| `GET /secret-entries?filter[path]=/a/b` | The secrets and folders one level below the path (`kind`, `name`, `version`, `updatedAt`), cursor pagination, no values |
+| `POST /secret-resolutions`              | For up to 100 `{ path, name }`, a result per entry in `meta.secret`: the value or an error; `Cache-Control: no-store`   |
+
+Only `service-platform` calls a source. Every call carries a JWT of the platform: `iss` the issuer of the tenant,
+`aud` the URL of the source, the claim `tenantId`, and an `exp` of at most 60 seconds. HTTPS is required, except
+for an address inside the cluster; mutual TLS is optional, with a client certificate of the tenant CA. Names must be
+valid names of environment variables; mapping the names of the system behind the source is the job of the source.
 
 ```ts
-const schema = z.object({ secretProvider: secretProviderSchema.optional() });
-
-const resolver = createSecretProviderClient({
-  ...config.secretProvider, // address, timeout
-  // the service's own JWT for the tenant, with the audience `secret-provider`
-  token: ({ tenantId, audience }) => serviceCredentials.forTenant(tenantId, { audience }).credential(),
-  // with mutual TLS between the services: present the service's client certificate
-  fetch: createMtlsFetch(identity)?.fetch,
+const source = createSecretSourceClient({
+  url: registered.url, // secretSourceUrlSchema checked it on registration
+  token: ({ tenantId, audience }) => signSourceJwt({ tenantId, audience }), // exp at most 60 s
+  fetch: mtls ? createMtlsFetch(tenantIdentity)?.fetch : wayOutFetch, // optional
 });
-if (!resolver.isOk) return resolver; // invalid_config: an unusable address
-const resolved = await resolver.value.resolve("vault://kv/jira#token", { tenantId });
+if (!source.isOk) return source; // invalid_config: an unusable URL
+const status = await source.value.status({ tenantId }); // "Test connection"
+const page = await source.value.listSecretEntries({ path: "/payments", size: 50 }, { tenantId });
+const results = await source.value.resolve([{ path: "/payments/db", name: "DB_PASSWORD" }], { tenantId });
+// results.value: [{ path, name, value }] or [{ path, name, error }], in the order asked
 ```
 
-The client asks on every call and never caches, logs or stores a secret. It
-asks `token` for a JWT with the audience `SECRET_PROVIDER_AUDIENCE`
-(`secret-provider`), which the platform issues to a service for the client
-credentials grant only; the provider accepts no other token. The provider
-takes the tenant from the `tenantId` of the token, so the token must be one
-for the tenant of the reference. `fetch` replaces the global `fetch`
-(`ISecretProviderFetch`); in an installation with mutual TLS between its
-services the provider refuses a request without a client certificate of the
-installation, so pass `createMtlsFetch(identity).fetch` of `@fundusstack/mtls`
-there. It is a `ISecretResolver`, so it also
-serves `createOAuthConnectionClient`. For service tests,
-`startFakeSecretProvider` of `@fundusstack/testing` plays the provider.
+The client asks on every call and never caches, logs or stores a value; caching is the job of its caller. A redirect
+is never followed. `resolve` sends batches of 100 and answers a malformed location with `invalid_secret_path`
+without sending it; an answer that does not hold one result per entry, in order, is `secret_source_rejected` as a
+whole. For tests, and as a reference for people who build a source, `startFakeSecretSource` of
+`@fundusstack/testing` is a source with fixed secrets in memory.
 
-| Error code                    | Meaning                                                  |
-| ----------------------------- | -------------------------------------------------------- |
-| `secret_provider_missing`     | No address is configured                                 |
-| `invalid_secret_reference`    | Not a `vault://` reference; nothing was sent (400)       |
-| `secret_not_found`            | The provider has no secret at the reference (404)        |
-| `secret_provider_auth_failed` | The provider refused the service or the tenant (502)     |
-| `secret_provider_rejected`    | Another refusal, or an answer without a secret (502)     |
-| `secret_provider_unavailable` | Not reachable, timed out, redirect, `429` or `5xx` (503) |
+| Error code                  | Meaning                                                                                 |
+| --------------------------- | --------------------------------------------------------------------------------------- |
+| `invalid_secret_path`       | A malformed path or name, nothing was sent; or the source cannot address the path (400) |
+| `invalid_params`            | A page size outside 1 to 200 or an empty cursor, nothing was sent (400)                 |
+| `secret_not_found`          | No folder at the listed path, or no secret for one result (404)                         |
+| `secret_forbidden`          | For one result: the source refused the tenant this secret (403)                         |
+| `secret_source_auth_failed` | The source refused the token or the client certificate (502)                            |
+| `secret_source_rejected`    | Another refusal, an answer outside the contract, or a value larger than 64 KiB (502)    |
+| `secret_source_unavailable` | Not reachable, timed out, redirect, `429` (with `cause.retryAfter`) or `5xx` (503)      |
 
 ## Redaction
 
@@ -344,4 +353,5 @@ customer's vault are not part of this module.
 
 `pnpm test` runs the tests in `test/`. They import the package only by its name
 `@fundusstack/secrets`, as its consumers do. MSW plays the OAuth servers and the
-failing secret providers; `startFakeSecretProvider` of `@fundusstack/testing` plays a working one.
+failing secret sources; the contract tests of the client run against `startFakeSecretSource` of `@fundusstack/testing`
+and check its answers against `openapi/secretSource.v1.json`.

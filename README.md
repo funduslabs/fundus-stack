@@ -59,7 +59,7 @@ restricted access: to install them, be a member of the npm organisation
 | [`api-client`](./packages/api-client)             | The JSON:API client core of every SDK                                                       |
 | [`module-sdk`](./packages/module-sdk)             | The contract between the host and the module of a product                                   |
 | [`ui`](./packages/ui)                             | The design system: components, layouts, the sign-in screen (Storybook: `pnpm storybook`)    |
-| [`secrets`](./packages/secrets)                   | Envelope encryption of stored secrets, secret references, log redaction                     |
+| [`secrets`](./packages/secrets)                   | Envelope encryption, `secret://` references, the contract of secret sources, log redaction  |
 | [`approvals`](./packages/approvals)               | Approval requests with four-eyes decisions                                                  |
 | [`mtls`](./packages/mtls)                         | Mutual TLS: certificate authorities and certificates, servers and clients with rotation     |
 | [`static-server`](./packages/static-server)       | Static files of a build over mutual TLS with renewed files: the images of hosts and modules |
