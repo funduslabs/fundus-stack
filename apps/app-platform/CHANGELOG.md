@@ -1,5 +1,12 @@
 # @fundusstack/module-platform
 
+## 0.24.6
+
+### Patch Changes
+
+- ef781a5: The images upgrade their Alpine packages, so they ship security fixes such as busybox 1.38.0-r12 (CVE-2026-124747) before a new node image does.
+- @fundusstack/module-sdk@0.67.1
+
 ## 0.24.5
 
 ### Patch Changes
