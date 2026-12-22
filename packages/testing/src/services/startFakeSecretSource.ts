@@ -23,7 +23,7 @@ import { valueOrThrow } from "./valueOrThrow.ts";
  * // register source.url; sign its tokens with aud source.url
  * ```
  *
- * @param input - The secrets it starts with, by tenant and full path; none when absent.
+ * @param input - The secrets it starts with, by tenant and full path, none when absent, and the `aud` it expects.
  * @returns The running source with its URL, the entries it resolved, and ways to change it and stop it.
  */
 export async function startFakeSecretSource(
@@ -40,7 +40,7 @@ export async function startFakeSecretSource(
     serve(request, response, (exchange) =>
       answerSecretSource({
         ...exchange,
-        audience: state.url,
+        audience: input.url ?? state.url,
         isAvailable: state.isAvailable,
         secrets: store.secrets,
         recordResolution: (resolution) => resolutions.push(resolution),
