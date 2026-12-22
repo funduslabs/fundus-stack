@@ -15,5 +15,5 @@ export interface IErrorObject {
   /** Where in the request the problem is. */
   readonly source?: IErrorSource;
   /** The trace id of the request. */
-  readonly meta?: { readonly traceId?: string };
+  readonly meta?: { readonly traceId?: string; readonly [name: string]: unknown };
 }

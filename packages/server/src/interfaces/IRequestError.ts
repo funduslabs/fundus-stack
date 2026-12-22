@@ -15,6 +15,8 @@ export interface IRequestError {
   readonly detail: string;
   /** Where the single problem is; becomes `source` of the error object. */
   readonly source?: IErrorSource | undefined;
+  /** Facts for a program beyond the code, shown in `meta` of the error; never a secret. */
+  readonly meta?: Readonly<Record<string, unknown>> | undefined;
   /** Several problems, one error object each, in place of `detail` and `source`. */
   readonly errors?: readonly IErrorDetail[] | undefined;
   /** Response headers that belong to the error, e.g. `Allow` or `WWW-Authenticate`. */

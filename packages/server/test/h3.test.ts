@@ -10,6 +10,7 @@ import {
   describeOperation,
   type IHttpApplication,
   readRequestFields,
+  toHttpError,
 } from "@fundusstack/server";
 import { orThrow } from "./support/orThrow.ts";
 
@@ -35,6 +36,9 @@ function createApp(): { readonly app: H3; readonly entries: ILogEntry[] } {
     defineHandler({
       middleware: [describeOperation({ operationId: "getThing" })],
       handler: (event) => {
+        if (event.context.params?.["id"] === "used") {
+          throw toHttpError({ code: "conflict", detail: "It is in use.", meta: { users: ["thg_2"] } });
+        }
         if (event.context.params?.["id"] === "missing") {
           throw new FundusError("not_found", "No such thing.", { status: 404 });
         }
@@ -133,6 +137,17 @@ describe("Nitro middlewares and error handler", () => {
     expect(response.headers.get("traceresponse")).toMatch(/^00-[0-9a-f]{32}-[0-9a-f]{16}-01$/u);
     const document = (await response.json()) as { readonly errors: readonly Record<string, unknown>[] };
     expect(document.errors[0]).toMatchObject({ status: "404", code: "not_found", detail: "No such thing." });
+  });
+
+  it("shows the facts of an error in its meta, beside the trace", async () => {
+    const { app } = createApp();
+    const response = await app.fetch(new Request("http://localhost/things/used"));
+    expect(response.status).toBe(409);
+    expect(await response.json()).toMatchObject({
+      errors: [
+        { code: "conflict", meta: { users: ["thg_2"], traceId: expect.stringMatching(/^[0-9a-f]{32}$/u) } },
+      ],
+    });
   });
 
   it("answers unknown paths with a JSON:API not_found", async () => {
