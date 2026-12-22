@@ -12,7 +12,7 @@
 # forwards the page.
 
 # Tag and digest; Renovate updates both.
-ARG NODE_IMAGE=node:24.24.0-alpine3.25@sha256:0b019592717d952c939500c73f855a8441f7b6d0b9ad4b4cdcaf086c7de477c4
+ARG NODE_IMAGE=node:24.24.0-alpine3.25@sha256:deb5d6677935319519001805859a80efb24b45a7e9e291f574809f3b938eba6f
 
 # The build output is static files, so it is built once on the build
 # machine's platform for every target platform.
