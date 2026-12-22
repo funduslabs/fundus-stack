@@ -96,7 +96,8 @@
     "loading": "Wird geladen…",
     "empty": "Keine Secrets in diesem Ordner",
     "noResults": "Keine Secrets gefunden",
-    "sourceUnavailable": "Die Quelle dieses Ordners ist nicht erreichbar."
+    "sourceUnavailable": "Die Quelle dieses Ordners ist nicht erreichbar.",
+    "sourceRefused": "Die Quelle dieses Ordners lehnt die Verbindung ab."
   },
   "secretCreateForm": {
     "folder": "Im Ordner",

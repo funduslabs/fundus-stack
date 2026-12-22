@@ -23,7 +23,7 @@ export function SecretPickerItem({
 }: ISecretPickerItemProps): JSX.Element {
   const t = useUiTranslation();
   const isFolder = entry.kind === "folder";
-  const isBindable = isFolder || entry.isBindable !== false;
+  const isBindable = entry.isBindable !== false;
   const Icon = isFolder ? Folder : LockKeyhole;
   function handleSelect(): void {
     onSelect(entry);
