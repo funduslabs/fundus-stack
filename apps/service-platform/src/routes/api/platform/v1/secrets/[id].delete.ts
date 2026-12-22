@@ -18,7 +18,8 @@ defineRouteMeta({
     operationId: "deleteSecret",
     tags: ["secrets"],
     summary: "Delete a secret",
-    description: "Needs the right `write` on its folder. The value cannot be restored.",
+    description:
+      "Needs the right `write` on its folder. The value cannot be restored. While a service uses the secret, it is 409 `secret_in_use`, with the consumers in `meta.consumers` of the error.",
     servers: [{ url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } }],
     parameters: [{ $ref: "#/components/parameters/Id" }, { $ref: "#/components/parameters/IfMatch" }],
     responses: {
@@ -26,6 +27,7 @@ defineRouteMeta({
       "401": { $ref: "#/components/responses/Unauthorized" },
       "403": { $ref: "#/components/responses/Forbidden" },
       "404": { $ref: "#/components/responses/NotFound" },
+      "409": { $ref: "#/components/responses/Conflict" },
       "412": { $ref: "#/components/responses/PreconditionFailed" },
       "428": { $ref: "#/components/responses/PreconditionRequired" },
       "429": { $ref: "#/components/responses/TooManyRequests" },

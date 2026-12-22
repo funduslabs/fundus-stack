@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { declaredSecretSchema } from "./declaredSecretSchema.ts";
 import { localizedTextSchema } from "./localizedTextSchema.ts";
 
 /**
@@ -41,4 +42,6 @@ export const productsAttributesSchema = z.object({
    * Read-only: set by the server, ignored in requests.
    */
   localizedName: localizedTextSchema.optional(),
+  /** The secrets the manifest of the service declares, for an admin to bind. */
+  declaredSecrets: z.array(declaredSecretSchema).optional(),
 });

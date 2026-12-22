@@ -1,0 +1,28 @@
+import { formatSecretUri } from "@fundusstack/secrets";
+import type { IJsonApiResource } from "@fundusstack/server";
+import type { ISecretBinding } from "../interfaces/ISecretBinding.ts";
+
+/**
+ * The JSON:API resource of a binding.
+ *
+ * @param binding - The binding.
+ * @returns The resource.
+ */
+export function toSecretBindingResource(binding: ISecretBinding): IJsonApiResource {
+  return {
+    type: "secret-bindings",
+    id: binding.id,
+    attributes: {
+      reference: formatSecretUri({ folder: binding.folderPath, name: binding.name }),
+      object: binding.object === "" ? null : binding.object,
+      declaredName: binding.declaredName === "" ? null : binding.declaredName,
+      createdAt: binding.createdAt.toISOString(),
+    },
+    relationships: {
+      consumer: { data: { type: "service-accounts", id: binding.consumer } },
+      folder: { data: { type: "secret-folders", id: binding.folderId } },
+      secret: { data: { type: "secrets", id: binding.secretId } },
+    },
+    links: { self: `/api/platform/v1/secret-bindings/${binding.id}` },
+  };
+}

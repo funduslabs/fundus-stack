@@ -17,7 +17,7 @@ const base = { requiredPlatformVersion: platformRange };
 /**
  * The manifests the stub product serves (see `startStubProduct`), in the
  * current format. `notes` declares `notes.notebook.shared` as a
- * notification; `legacy` needs a platform major version that does not
+ * notification and the secret `SMTP_PASSWORD`; `legacy` needs a platform major version that does not
  * exist; `wonky` is invalid (a misspelled `apiRoute`, and it declares the
  * implicit `use`); `ungated` has a permission that does not end with
  * `& tenant->member`; `copycat` keeps `eventPrefix`, a member of the
@@ -68,6 +68,7 @@ export const stubManifests: Readonly<Record<string, unknown>> = {
       },
     ],
     oauthResources: ["/mcp", "/mcp/{virtualServer}"],
+    secrets: [{ name: "SMTP_PASSWORD", description: text("Password of the mail server.") }],
   },
   wiki: {
     ...base,

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { declaredSecretSchema } from "./declaredSecretSchema.ts";
 import { timestampSchema } from "../../../schemas/timestampSchema.ts";
 import { customerServiceSlugSchema } from "./customerServiceSlugSchema.ts";
 
@@ -37,4 +38,6 @@ export const customerServicesAttributesSchema = z.object({
    * Read-only: set by the server, ignored in requests.
    */
   updatedAt: timestampSchema.optional(),
+  /** The secrets the manifest of the service declares, for an admin to bind. */
+  declaredSecrets: z.array(declaredSecretSchema).optional(),
 });

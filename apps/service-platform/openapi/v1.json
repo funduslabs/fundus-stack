@@ -11251,6 +11251,291 @@
         "x-fundus-permission": "user#view_credentials"
       }
     },
+    "/api/platform/v1/secret-bindings": {
+      "get": {
+        "tags": ["secrets"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/PageSize"
+          },
+          {
+            "$ref": "#/components/parameters/PageAfter"
+          },
+          {
+            "$ref": "#/components/parameters/PageBefore"
+          },
+          {
+            "name": "filter[secret]",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Ids of secrets, comma-separated."
+          },
+          {
+            "name": "filter[consumer]",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Service accounts, comma-separated: the slug of a service, or the id of a customer service's account."
+          },
+          {
+            "name": "filter[object]",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Objects of the service, comma-separated, such as `mcp_gateway/server:123`."
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Comma-separated, `-` for descending. Fields: `createdAt`."
+          },
+          {
+            "name": "fields[secret-bindings]",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/vnd.api+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SecretBindingsListDocument"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        },
+        "operationId": "listSecretBindings",
+        "summary": "List which service uses which secret",
+        "description": "A service sees its own bindings, everybody else those of the secrets they hold a right on. Default order: oldest first.",
+        "servers": [
+          {
+            "url": "https://{tenantHost}",
+            "variables": {
+              "tenantHost": {
+                "default": "acme.example.com"
+              }
+            }
+          }
+        ],
+        "security": [
+          {
+            "productJwt": []
+          }
+        ],
+        "x-fundus-permission": "secrets/binding#view"
+      },
+      "post": {
+        "tags": ["secrets"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/vnd.api+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SecretBindingsDocument"
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "422": {
+            "$ref": "#/components/responses/Unprocessable"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        },
+        "operationId": "createSecretBinding",
+        "summary": "Bind a secret to a service",
+        "description": "Lets a service resolve the secret that `reference` names. Needs the right `use` on that secret. A service binds secrets to itself when an object that needs one is saved, with a JWT that acts for the user (`object`), and the right is that of the user; another `consumer` is 403. A person names the service in `consumer` and binds what its manifest declares (`declaredName`, 422 if it does not). A reference to a secret that does not exist, or that the caller may not see, is 422; a service account that belongs to no service of the organization is 422 `grantee_unknown`; the same binding again, or a second secret for a declared name, is 409 `secret_binding_exists`.",
+        "servers": [
+          {
+            "url": "https://{tenantHost}",
+            "variables": {
+              "tenantHost": {
+                "default": "acme.example.com"
+              }
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/vnd.api+json": {
+              "schema": {
+                "$ref": "#/components/schemas/SecretBindingsCreateDocument"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "productJwt": []
+          }
+        ],
+        "x-fundus-permission": "secrets/secret#use",
+        "x-fundus-events": ["platform.secret_binding.created"]
+      }
+    },
+    "/api/platform/v1/secret-bindings/{id}": {
+      "delete": {
+        "tags": ["secrets"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          },
+          {
+            "$ref": "#/components/parameters/IfMatchWhenSent"
+          }
+        ],
+        "responses": {
+          "204": {
+            "$ref": "#/components/responses/NoContent"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "412": {
+            "$ref": "#/components/responses/PreconditionFailed"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        },
+        "operationId": "deleteSecretBinding",
+        "summary": "End a binding",
+        "description": "The service no longer resolves the secret through it. For the service itself, with its own JWT, when the object is deleted or names another secret, and for whoever holds `use` or `manage` on the folder of the secret.",
+        "servers": [
+          {
+            "url": "https://{tenantHost}",
+            "variables": {
+              "tenantHost": {
+                "default": "acme.example.com"
+              }
+            }
+          }
+        ],
+        "security": [
+          {
+            "productJwt": []
+          }
+        ],
+        "x-fundus-ends-access": true,
+        "x-fundus-permission": "secrets/binding#manage",
+        "x-fundus-events": ["platform.secret_binding.deleted"]
+      },
+      "get": {
+        "tags": ["secrets"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          },
+          {
+            "name": "fields[secret-bindings]",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/vnd.api+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SecretBindingsDocument"
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        },
+        "operationId": "getSecretBinding",
+        "summary": "Read a binding",
+        "description": "For the service itself and whoever holds a right on the folder of the secret.",
+        "servers": [
+          {
+            "url": "https://{tenantHost}",
+            "variables": {
+              "tenantHost": {
+                "default": "acme.example.com"
+              }
+            }
+          }
+        ],
+        "security": [
+          {
+            "productJwt": []
+          }
+        ],
+        "x-fundus-permission": "secrets/binding#view"
+      }
+    },
     "/api/platform/v1/secret-folders": {
       "get": {
         "tags": ["secrets"],
@@ -11391,7 +11676,7 @@
         },
         "operationId": "deleteSecretFolder",
         "summary": "Delete an empty folder",
-        "description": "Needs the right `manage` on the folder. A folder with folders or secrets in it is 409 `secret_folder_not_empty`, the root folder 409 `conflict`. The rights given on the folder go with it.",
+        "description": "Needs the right `manage` on the folder. While a service uses a secret in the folder or below, it is 409 `secret_in_use`, with the consumers in `meta.consumers` of the error; a folder with folders or secrets in it is 409 `secret_folder_not_empty`, the root folder 409 `conflict`. The rights given on the folder go with it.",
         "servers": [
           {
             "url": "https://{tenantHost}",
@@ -12119,6 +12404,71 @@
         "x-fundus-events": ["platform.secret.created"]
       }
     },
+    "/api/platform/v1/secret-resolutions": {
+      "post": {
+        "tags": ["secrets"],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/vnd.api+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SecretResolutionDocument"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/NoStore"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        },
+        "operationId": "createSecretResolution",
+        "summary": "Resolve the secrets bound to the calling service",
+        "description": "Only for a service account, with a JWT of its own: a person, and a service that acts for one, is 403 `forbidden`. Up to 100 entries, each a `reference` or a `declaredName` of the service's manifest. `meta.secret` holds one result per entry, in their order: the value, or an `error`. A secret that is not bound to the service, one that does not exist and one the service may no longer use are all `secret_not_bound`. Keep values in memory only, and only for a short time.",
+        "servers": [
+          {
+            "url": "https://{tenantHost}",
+            "variables": {
+              "tenantHost": {
+                "default": "acme.example.com"
+              }
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/vnd.api+json": {
+              "schema": {
+                "$ref": "#/components/schemas/SecretResolutionsCreateDocument"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "productJwt": []
+          }
+        ],
+        "x-fundus-permission": "self",
+        "x-fundus-events": []
+      }
+    },
     "/api/platform/v1/secrets": {
       "get": {
         "tags": ["secrets"],
@@ -12252,6 +12602,9 @@
           "404": {
             "$ref": "#/components/responses/NotFound"
           },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
           "412": {
             "$ref": "#/components/responses/PreconditionFailed"
           },
@@ -12264,7 +12617,7 @@
         },
         "operationId": "deleteSecret",
         "summary": "Delete a secret",
-        "description": "Needs the right `write` on its folder. The value cannot be restored.",
+        "description": "Needs the right `write` on its folder. The value cannot be restored. While a service uses the secret, it is 409 `secret_in_use`, with the consumers in `meta.consumers` of the error.",
         "servers": [
           {
             "url": "https://{tenantHost}",
@@ -15629,6 +15982,14 @@
           "updatedAt": {
             "$ref": "#/components/schemas/Timestamp",
             "readOnly": true
+          },
+          "declaredSecrets": {
+            "type": "array",
+            "readOnly": true,
+            "description": "The secrets the manifest of the service declares, for an admin to bind.",
+            "items": {
+              "$ref": "#/components/schemas/DeclaredSecret"
+            }
           }
         }
       },
@@ -15792,6 +16153,21 @@
                 "$ref": "#/components/schemas/CustomerServicesRelationships"
               }
             }
+          }
+        }
+      },
+      "DeclaredSecret": {
+        "type": "object",
+        "required": ["name", "description"],
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[A-Z_][A-Z0-9_]*$",
+            "maxLength": 128,
+            "examples": ["DB_PASSWORD"]
+          },
+          "description": {
+            "$ref": "#/components/schemas/LocalizedText"
           }
         }
       },
@@ -16064,6 +16440,33 @@
             "properties": {
               "traceId": {
                 "type": "string"
+              },
+              "consumers": {
+                "type": "array",
+                "description": "With `secret_in_use`: up to 100 bindings that keep the secret or folder from being deleted.",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "secretBindingId": {
+                      "$ref": "#/components/schemas/Id"
+                    },
+                    "reference": {
+                      "type": "string"
+                    },
+                    "consumer": {
+                      "type": "string"
+                    },
+                    "object": {
+                      "type": "string"
+                    },
+                    "declaredName": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "hasMoreConsumers": {
+                "type": "boolean"
               }
             }
           }
@@ -18285,6 +18688,14 @@
             "$ref": "#/components/schemas/LocalizedText",
             "description": "The name in every language of the manifest; absent until a manifest was read.",
             "readOnly": true
+          },
+          "declaredSecrets": {
+            "type": "array",
+            "readOnly": true,
+            "description": "The secrets the manifest of the service declares, for an admin to bind.",
+            "items": {
+              "$ref": "#/components/schemas/DeclaredSecret"
+            }
           }
         }
       },
@@ -18911,6 +19322,172 @@
           }
         }
       },
+      "SecretBindings": {
+        "type": "object",
+        "required": ["type", "id", "attributes"],
+        "properties": {
+          "type": {
+            "const": "secret-bindings"
+          },
+          "id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "attributes": {
+            "$ref": "#/components/schemas/SecretBindingsAttributes"
+          },
+          "links": {
+            "type": "object",
+            "properties": {
+              "self": {
+                "type": "string"
+              }
+            }
+          },
+          "relationships": {
+            "type": "object",
+            "properties": {
+              "consumer": {
+                "$ref": "#/components/schemas/ToOne",
+                "description": "Links to `service-accounts`: who resolves the secret. The id is the slug of a service of the installation for its own service account."
+              },
+              "folder": {
+                "$ref": "#/components/schemas/ToOne",
+                "description": "Links to `secret-folders`."
+              },
+              "secret": {
+                "$ref": "#/components/schemas/ToOne",
+                "description": "Links to `secrets`."
+              }
+            }
+          }
+        }
+      },
+      "SecretBindingsAttributes": {
+        "type": "object",
+        "properties": {
+          "reference": {
+            "type": "string",
+            "maxLength": 700,
+            "examples": ["secret://payments/db/DB_PASSWORD"],
+            "description": "`secret://<folder>/<NAME>`."
+          },
+          "object": {
+            "type": ["string", "null"],
+            "maxLength": 300,
+            "examples": ["mcp_gateway/server:123"],
+            "description": "The object of the service that needs the secret, `<definition>:<id>`."
+          },
+          "declaredName": {
+            "type": ["string", "null"],
+            "pattern": "^[A-Z_][A-Z0-9_]*$",
+            "maxLength": 128,
+            "examples": ["DB_PASSWORD"],
+            "description": "The name under which the manifest of the service declares the secret."
+          },
+          "createdAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "readOnly": true
+          }
+        }
+      },
+      "SecretBindingsCreateDocument": {
+        "type": "object",
+        "required": ["data"],
+        "properties": {
+          "data": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["type", "attributes"],
+            "properties": {
+              "type": {
+                "const": "secret-bindings"
+              },
+              "attributes": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["reference"],
+                "description": "`object` or `declaredName`, not both.",
+                "properties": {
+                  "reference": {
+                    "type": "string",
+                    "maxLength": 700,
+                    "examples": ["secret://payments/db/DB_PASSWORD"],
+                    "description": "`secret://<folder>/<NAME>`."
+                  },
+                  "object": {
+                    "type": "string",
+                    "maxLength": 300,
+                    "examples": ["mcp_gateway/server:123"],
+                    "description": "The object of the service that needs the secret, `<definition>:<id>`."
+                  },
+                  "declaredName": {
+                    "type": "string",
+                    "pattern": "^[A-Z_][A-Z0-9_]*$",
+                    "maxLength": 128,
+                    "examples": ["DB_PASSWORD"],
+                    "description": "The name under which the manifest of the service declares the secret."
+                  }
+                }
+              },
+              "relationships": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["consumer"],
+                "properties": {
+                  "consumer": {
+                    "type": "object",
+                    "required": ["data"],
+                    "description": "Needed from a person; a service binds only to itself.",
+                    "properties": {
+                      "data": {
+                        "type": "object",
+                        "required": ["type", "id"],
+                        "properties": {
+                          "type": {
+                            "const": "service-accounts"
+                          },
+                          "id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 100
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "SecretBindingsDocument": {
+        "type": "object",
+        "required": ["data"],
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/SecretBindings"
+          }
+        }
+      },
+      "SecretBindingsListDocument": {
+        "type": "object",
+        "required": ["data"],
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SecretBindings"
+            }
+          },
+          "links": {
+            "$ref": "#/components/schemas/ListLinks"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ListMeta"
+          }
+        }
+      },
       "SecretDetailsDocument": {
         "type": "object",
         "required": ["data", "meta"],
@@ -19196,6 +19773,128 @@
           "secret": {
             "type": "string",
             "description": "Shown exactly once."
+          }
+        }
+      },
+      "SecretResolutionDocument": {
+        "type": "object",
+        "required": ["meta"],
+        "properties": {
+          "meta": {
+            "type": "object",
+            "required": ["secret"],
+            "properties": {
+              "secret": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/SecretResolutionResult"
+                }
+              }
+            }
+          }
+        }
+      },
+      "SecretResolutionResult": {
+        "type": "object",
+        "description": "The value of one entry, or why there is none.",
+        "properties": {
+          "reference": {
+            "type": "string",
+            "maxLength": 700,
+            "examples": ["secret://payments/db/DB_PASSWORD"],
+            "description": "The secret; absent for a declared name that is not bound."
+          },
+          "declaredName": {
+            "type": "string",
+            "pattern": "^[A-Z_][A-Z0-9_]*$",
+            "maxLength": 128,
+            "examples": ["DB_PASSWORD"],
+            "description": "The declared name the service asked by."
+          },
+          "value": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string",
+            "description": "Changes with every new value."
+          },
+          "error": {
+            "type": "object",
+            "required": ["status", "code", "title", "detail"],
+            "properties": {
+              "status": {
+                "type": "string"
+              },
+              "code": {
+                "type": "string",
+                "examples": ["secret_not_bound"]
+              },
+              "title": {
+                "type": "string"
+              },
+              "detail": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "SecretResolutionsCreateDocument": {
+        "type": "object",
+        "required": ["data"],
+        "properties": {
+          "data": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["type", "attributes"],
+            "properties": {
+              "type": {
+                "const": "secret-resolutions"
+              },
+              "attributes": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["entries"],
+                "properties": {
+                  "entries": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 100,
+                    "items": {
+                      "oneOf": [
+                        {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": ["reference"],
+                          "properties": {
+                            "reference": {
+                              "type": "string",
+                              "maxLength": 700,
+                              "examples": ["secret://payments/db/DB_PASSWORD"],
+                              "description": "`secret://<folder>/<NAME>`."
+                            }
+                          }
+                        },
+                        {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": ["declaredName"],
+                          "properties": {
+                            "declaredName": {
+                              "type": "string",
+                              "pattern": "^[A-Z_][A-Z0-9_]*$",
+                              "maxLength": 128,
+                              "examples": ["DB_PASSWORD"],
+                              "description": "The name under which the manifest of the service declares the secret."
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       },
@@ -21940,6 +22639,8 @@
     "platform.secret.deleted",
     "platform.secret.revealed",
     "platform.secret.updated",
+    "platform.secret_binding.created",
+    "platform.secret_binding.deleted",
     "platform.secret_folder.created",
     "platform.secret_folder.deleted",
     "platform.secret_folder.grant_created",

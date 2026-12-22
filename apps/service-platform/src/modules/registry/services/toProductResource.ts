@@ -1,4 +1,5 @@
 import type { IJsonApiResource } from "@fundusstack/server";
+import { declaredSecretsAttributeOf } from "./declaredSecretsAttributeOf.ts";
 import type { IRegisteredProduct } from "../../../interfaces/IRegisteredProduct.ts";
 
 /**
@@ -29,6 +30,7 @@ export function toProductResource(
       ...(isAdministrator && product.reason !== undefined ? { statusReason: product.reason } : {}),
       isEnabled,
       ...oauthAttributesOf(product),
+      declaredSecrets: declaredSecretsAttributeOf(manifest),
     },
     links: { self: `/api/platform/v1/organization/products/${product.slug}` },
   };

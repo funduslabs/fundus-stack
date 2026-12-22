@@ -149,3 +149,52 @@ Feature: The manifest of a customer service
     Then "alice" sends GET "/api/platform/v1/organization/roles/{role}" to tenant "acme" until the response value "/data/relationships/permissions/data" is '[{"type":"permissions","id":"x-orders.approve"}]'
     When "alice" sends GET "/api/platform/v1/organization/permissions?filter[namespace]=x-orders" to tenant "acme"
     Then the response lists the resources "x-orders.approve" in this order
+
+  @operation:createSecretBinding:201 @operation:createSecretResolution:200
+  Scenario: An admin binds a secret the manifest declares, and only the service account of the service gets it
+    Given the organization "acme" has the service account "orders-bot"
+    And "alice" signed in the service account "orders-bot" in "acme" with a new client secret
+    And the organization "acme" has the service account "other-bot"
+    And the customer server serves the manifest:
+      """
+      { "slug": "x-orders", "name": { "en": "Orders", "de": "Bestellungen" }, "requiredPlatformVersion": "{platformRange}", "secrets": [ { "name": "ERP_PASSWORD", "description": { "en": "Password of the ERP", "de": "Passwort des ERP" } } ] }
+      """
+    And the request body is:
+      """
+      { "data": { "type": "customer-services", "attributes": { "slug": "x-orders", "url": "{customerServerUrl}", "certificateAuthority": "{customerServerAuthority}" }, "relationships": { "serviceAccount": { "data": { "type": "service-accounts", "id": "{orders-bot.id}" } } } } }
+      """
+    And "alice" sends POST "/api/platform/v1/organization/customer-services" to tenant "acme"
+    And I remember the response value "/data/id" as "orders"
+    And "alice" waits until the manifest of the customer service "{orders}" in "acme" is "valid"
+    And the response value "/data/attributes/declaredSecrets/0/name" is "ERP_PASSWORD"
+    And "alice" created the secret folder "/erp" in "acme"
+    And "alice" stored the secret "PASSWORD" with the value "test-value" in the folder "/erp" of "acme"
+    And the request body is:
+      """
+      { "data": { "type": "secret-bindings", "attributes": { "reference": "secret://erp/PASSWORD", "declaredName": "ERP_PASSWORD" }, "relationships": { "consumer": { "data": { "type": "service-accounts", "id": "{orders-bot.id}" } } } } }
+      """
+    When "alice" sends POST "/api/platform/v1/secret-bindings" to tenant "acme"
+    Then the response status is 201
+    Given the request body is:
+      """
+      { "data": { "type": "secret-resolutions", "attributes": { "entries": [ { "declaredName": "ERP_PASSWORD" } ] } } }
+      """
+    When "orders-bot" sends POST "/api/platform/v1/secret-resolutions" to tenant "acme"
+    Then the response status is 200
+    And the response value "/meta/secret/0/value" is "test-value"
+    Given the request body is:
+      """
+      { "data": { "type": "secret-bindings", "attributes": { "reference": "secret://erp/PASSWORD" }, "relationships": { "consumer": { "data": { "type": "service-accounts", "id": "{other-bot.id}" } } } } }
+      """
+    When "alice" sends POST "/api/platform/v1/secret-bindings" to tenant "acme"
+    Then the response status is 422
+    And the response is the error "grantee_unknown"
+    Given the request header "If-Match" is "*"
+    When "alice" sends DELETE "/api/platform/v1/organization/customer-services/{orders}" to tenant "acme"
+    Then the response status is 204
+    Given the request body is:
+      """
+      { "data": { "type": "secret-resolutions", "attributes": { "entries": [ { "declaredName": "ERP_PASSWORD" } ] } } }
+      """
+    When "orders-bot" sends POST "/api/platform/v1/secret-resolutions" to tenant "acme"
+    Then the response value "/meta/secret/0/error/code" is "secret_not_bound"
