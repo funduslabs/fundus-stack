@@ -24,7 +24,9 @@
       "access": "Access",
       "integrations": "Integrations",
       "settings": "Settings"
-    }
+    },
+    "secrets": "Secrets",
+    "secretSources": "Secret sources"
   },
   "commandMenu": {
     "open": "Search or run a command",
@@ -40,11 +42,15 @@
       "createRole": "Create role",
       "createServiceAccount": "Create service account",
       "createWebhook": "Create webhook",
-      "createIdentityProvider": "Create identity provider"
+      "createIdentityProvider": "Create identity provider",
+      "createSecret": "New secret",
+      "createSecretSource": "New source"
     },
     "keywords": {
       "invite": "add new member email",
-      "create": "add new"
+      "create": "add new",
+      "createSecret": "create add secret password token key",
+      "createSecretSource": "create add secret source vault"
     }
   },
   "home": {

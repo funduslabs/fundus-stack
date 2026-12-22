@@ -6,6 +6,7 @@ export const KNOWN_SECRET_ERROR_CODES = [
   "secret_folder_read_only",
   "secret_folder_not_empty",
   "secret_not_found",
+  "secret_source_has_folders",
   "secret_source_unavailable",
   "secret_source_auth_failed",
   "secret_source_rejected",

@@ -1,0 +1,24 @@
+import { Badge, Skeleton } from "@fundusstack/ui";
+import type { JSX } from "react";
+import { SOURCE_STATE_TONES } from "../constants/SOURCE_STATE_TONES.ts";
+import { useSecretsText } from "../hooks/useSecretsText.ts";
+import { useSourceState } from "../hooks/useSourceState.ts";
+import type { ISourceStatusProps } from "../interfaces/ISourceStatusProps.ts";
+
+/**
+ * Whether a secret source answers, asked when the page shows it.
+ *
+ * @param props The id of the source.
+ * @returns The badge.
+ */
+export function SourceStatus({ sourceId }: ISourceStatusProps): JSX.Element {
+  const t = useSecretsText();
+  const { data, isPending } = useSourceState(sourceId);
+  if (isPending) return <Skeleton className="h-6 w-24" />;
+  if (data === undefined) return <Badge>{t("sourceState_unknown")}</Badge>;
+  return (
+    <Badge tone={SOURCE_STATE_TONES[data.status]} hasDot>
+      {t(`sourceState_${data.status}`)}
+    </Badge>
+  );
+}

@@ -61,4 +61,22 @@ export const HOST_ACTIONS = [
     action: "create",
     permission: "platform.manage_identity_providers",
   },
+  {
+    id: "create-secret",
+    label: "commandMenu.actions.createSecret",
+    keywords: "commandMenu.keywords.createSecret",
+    icon: "key",
+    path: "/secrets",
+    action: "create",
+    permission: "platform.manage_secrets",
+  },
+  {
+    id: "create-secret-source",
+    label: "commandMenu.actions.createSecretSource",
+    keywords: "commandMenu.keywords.createSecretSource",
+    icon: "database",
+    path: "/secrets/sources",
+    action: "create",
+    permission: "platform.manage_secrets",
+  },
 ] as const;

@@ -50,6 +50,12 @@ function keptByPage(page: Page): Promise<string> {
 
 const contents = (page: Page, path: string) => page.getByRole("table", { name: `Contents of ${path}` });
 
+/** Opens the question before the open folder is deleted. */
+async function askToDeleteFolder(page: Page): Promise<void> {
+  await page.getByRole("button", { name: "More actions" }).click();
+  await page.getByRole("menuitem", { name: "Delete folder" }).click();
+}
+
 test.describe("the browser", () => {
   test("lists folders first, then secrets, each a link", async ({ page }) => {
     await openStory(page, "routes-secrets--secrets");
@@ -179,7 +185,7 @@ test.describe("creating", () => {
 test.describe("deleting", () => {
   test("a folder in use lists the consumers and offers no way on", async ({ page }) => {
     await openStory(page, "routes-secrets--source-folder");
-    await page.getByRole("button", { name: "Delete folder" }).click();
+    await askToDeleteFolder(page);
     const dialog = page.getByRole("alertdialog", { name: "Delete the folder /payments/db?" });
     await dialog.getByRole("button", { name: "Delete folder" }).click();
     await expect(dialog.getByText("Services still use it")).toBeVisible();
@@ -187,12 +193,12 @@ test.describe("deleting", () => {
     await expect(dialog.getByRole("button", { name: "Delete folder" })).toHaveCount(0);
     await expectSettledAccessible(page);
     await dialog.getByRole("button", { name: "Close" }).click();
-    await expect(page.getByRole("button", { name: "Delete folder" })).toBeFocused();
+    await expect(page.getByRole("button", { name: "More actions" })).toBeFocused();
   });
 
   test("an empty folder leads back to the one above", async ({ page }) => {
     await openStory(page, "routes-secrets--folder-empty");
-    await page.getByRole("button", { name: "Delete folder" }).click();
+    await askToDeleteFolder(page);
     await page.getByRole("alertdialog").getByRole("button", { name: "Delete folder" }).click();
     await expect(contents(page, "/").getByRole("link", { name: "payments" })).toBeVisible();
     await expect(page.getByRole("link", { name: "staging" })).toHaveCount(0);
@@ -329,4 +335,63 @@ test("the pages speak German", async ({ page }) => {
   await expect(page.getByText("Die Secret-Quelle „Ops vault“ hält den Inhalt dieses Ordners")).toBeVisible();
   await openStory(page, "routes-secrets--secret-in-german");
   await expect(page.getByRole("heading", { name: "Verwendet von" })).toBeVisible();
+});
+
+test.describe("the way to the pages", () => {
+  test("the sidebar leads everybody to the secrets, and whoever manages them to the sources", async ({
+    page,
+  }) => {
+    await openStory(page, "routes-secrets--secrets");
+    const sidebar = page.getByRole("navigation", { name: "Main" });
+    await expect(sidebar.getByRole("link", { name: "Secrets", exact: true })).toBeVisible();
+    await sidebar.getByRole("link", { name: "Secret sources" }).click();
+    await expect(page.getByRole("heading", { level: 1, name: "Secret sources" })).toBeVisible();
+
+    await openStory(page, "routes-secrets--secrets-without-rights");
+    await expect(sidebar.getByRole("link", { name: "Secrets", exact: true })).toBeVisible();
+    await expect(sidebar.getByRole("link", { name: "Secret sources" })).toHaveCount(0);
+  });
+
+  test("the command New secret asks for the folder", async ({ page }) => {
+    await openStory(page, "routes-secrets--create-secret");
+    const dialog = page.getByRole("dialog", { name: "New secret" });
+    await dialog.getByRole("combobox", { name: "Folder" }).click();
+    // The folder a source backs is read-only, so it is not offered.
+    await expect(page.getByRole("option")).toHaveText(["/", "/mcp", "/payments", "/staging"]);
+    await page.getByRole("option", { name: "/mcp" }).click();
+    await dialog.getByLabel("Name").fill("NEW_TOKEN");
+    await dialog.getByRole("textbox", { name: "Value" }).fill("story-new-value");
+    await dialog.getByRole("button", { name: "Create secret" }).click();
+    await expect(dialog).toBeHidden();
+    await contents(page, "/").getByRole("link", { name: "mcp" }).click();
+    await expect(page.getByRole("link", { name: "NEW_TOKEN" })).toBeVisible();
+  });
+});
+
+test.describe("importing a .env file", () => {
+  test("says what became of each name and keeps no value", async ({ page }) => {
+    await openStory(page, "routes-secrets--folder");
+    await page.getByRole("button", { name: "More actions" }).click();
+    await page.getByRole("menuitem", { name: "Import .env" }).click();
+    const dialog = page.getByRole("dialog", { name: "Import a .env file into /payments" });
+    await dialog.getByRole("button", { name: "Import", exact: true }).click();
+    await expect(dialog.getByText("Paste the content or choose a file.")).toBeVisible();
+    await dialog.getByRole("textbox", { name: "Content" }).fill("lower=story-imported");
+    await dialog.getByRole("button", { name: "Import", exact: true }).click();
+    await expect(dialog.getByRole("alert")).toContainText("The name of entry 1 is not valid.");
+    await dialog.getByLabel("Choose file").setInputFiles({
+      name: ".env",
+      mimeType: "text/plain",
+      buffer: Buffer.from("STRIPE_API_KEY=story-imported\nPAYPAL_KEY=story-imported\n"),
+    });
+    await dialog.getByRole("button", { name: "Import", exact: true }).click();
+    await expect(dialog.getByText("Created (1)")).toBeVisible();
+    await expect(dialog.getByText("PAYPAL_KEY")).toBeVisible();
+    await expect(dialog.getByText("Left alone (1)")).toBeVisible();
+    await expectSettledAccessible(page);
+    await dialog.getByRole("button", { name: "Done" }).click();
+    await expect(page.getByRole("button", { name: "More actions" })).toBeFocused();
+    await expect(page.getByRole("link", { name: "PAYPAL_KEY" })).toBeVisible();
+    expect(await keptByPage(page)).not.toContain("story-imported");
+  });
 });

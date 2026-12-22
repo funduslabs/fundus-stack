@@ -1,15 +1,18 @@
+import { useRequestedAction } from "@fundusstack/module-sdk";
 import { Button } from "@fundusstack/ui";
-import { FolderPlus, Plus, Trash2 } from "lucide-react";
+import { FolderPlus, Plus } from "lucide-react";
 import { type JSX, useState } from "react";
 import { useSecretsText } from "../hooks/useSecretsText.ts";
 import type { IFolderDialog } from "../interfaces/IFolderDialog.ts";
 import type { IOpenFolderProps } from "../interfaces/IOpenFolderProps.ts";
 import { FolderDialogs } from "./FolderDialogs.tsx";
+import { FolderMenu } from "./FolderMenu.tsx";
 
 /**
  * What the user may do in the open folder: create a secret or a folder in
- * it, unless a secret source holds it, and delete it. The platform decides
- * every change.
+ * it or import a file, unless a secret source holds it, and delete it. The
+ * command menu opens the form of a new secret with `?action=create`. The
+ * platform decides every change.
  *
  * @param props The open folder.
  * @returns The buttons and their dialogs.
@@ -17,15 +20,10 @@ import { FolderDialogs } from "./FolderDialogs.tsx";
 export function FolderActions({ open }: IOpenFolderProps): JSX.Element {
   const t = useSecretsText();
   const [dialog, setDialog] = useState<IFolderDialog>();
-  const { path, folder, entryPath, rights } = open;
-  const isInternal = entryPath === undefined;
-  const canManage = rights.includes("manage");
-  const canDelete = canManage && path !== "/" && folder?.attributes.path === path;
+  const isInternal = open.entryPath === undefined;
+  const canWrite = isInternal && open.rights.includes("write");
   function handleClose(): void {
     setDialog(undefined);
-  }
-  function handleDelete(): void {
-    setDialog("delete");
   }
   function handleCreateFolder(): void {
     setDialog("folder");
@@ -33,19 +31,16 @@ export function FolderActions({ open }: IOpenFolderProps): JSX.Element {
   function handleCreateSecret(): void {
     setDialog("secret");
   }
+  useRequestedAction("create", () => setDialog("secretAnywhere"));
   return (
     <>
-      {canDelete && (
-        <Button onClick={handleDelete}>
-          <Trash2 aria-hidden /> {t("deleteFolder")}
-        </Button>
-      )}
-      {isInternal && canManage && (
+      <FolderMenu open={open} onAsk={setDialog} />
+      {isInternal && open.rights.includes("manage") && (
         <Button onClick={handleCreateFolder}>
           <FolderPlus aria-hidden /> {t("createFolder")}
         </Button>
       )}
-      {isInternal && rights.includes("write") && (
+      {canWrite && (
         <Button variant="primary" onClick={handleCreateSecret}>
           <Plus aria-hidden /> {t("createSecret")}
         </Button>

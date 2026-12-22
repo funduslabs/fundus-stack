@@ -24,6 +24,11 @@ export function useSecretColumns(isPathShown: boolean): IDataTableColumn<ISecret
       header: t("columnsSource"),
       cell: (row) => <Badge>{row.sourceName ?? t("internal")}</Badge>,
     },
-    { id: "updated", header: t("columnsUpdated"), cell: (row) => formatTime(row.updatedAt) },
+    {
+      id: "updated",
+      header: t("columnsUpdated"),
+      cell: (row) => formatTime(row.updatedAt),
+      className: "whitespace-nowrap",
+    },
   ];
 }

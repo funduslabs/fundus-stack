@@ -8,6 +8,8 @@ const ALL_ACTIONS = [
   "Create service account",
   "Create webhook",
   "Create identity provider",
+  "New secret",
+  "New source",
   "Create notebookNotes",
 ];
 
@@ -41,6 +43,8 @@ test("the command menu opens from the header and with Ctrl+K, with actions, page
   await expect(optionsOf(page, "Actions")).toHaveText(ALL_ACTIONS);
   await expect(optionsOf(page, "Go to")).toHaveText([
     "Overview",
+    "Secrets",
+    "Secret sources",
     "NotebooksNotes",
     "Shared with meNotes",
     "TemplatesNotes",
@@ -76,6 +80,7 @@ test("the command menu offers a member only what their permissions allow", async
   await expect(optionsOf(page, "Actions")).toHaveText(["Create notebookNotes"]);
   await expect(optionsOf(page, "Go to")).toHaveText([
     "Overview",
+    "Secrets",
     "NotebooksNotes",
     "Shared with meNotes",
     "TemplatesNotes",
