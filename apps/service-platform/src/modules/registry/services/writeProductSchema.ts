@@ -11,6 +11,7 @@ import { deleteNonPersonGrants } from "./deleteNonPersonGrants.ts";
 import { deleteRemovedProducts } from "./deleteRemovedProducts.ts";
 import { deleteRetiredRelationships } from "./deleteRetiredRelationships.ts";
 import { schemaOf } from "./schemaOf.ts";
+import { retryQueuedRelationships } from "../../../repositories/retryQueuedRelationships.ts";
 import { spiceDbFailure } from "../../../services/spiceDbFailure.ts";
 import { useProductRegistry } from "../../../clients/useProductRegistry.ts";
 import { useProductRegistryStore } from "../../../clients/useProductRegistryStore.ts";
@@ -21,7 +22,9 @@ import { useSpiceDb } from "../../../clients/useSpiceDb.ts";
  * from the one this replica wrote last, after deleting what is left of
  * removed products and the grants a people-only permission no longer
  * accepts, then the products' `principal` and `person`
- * relationships and the `writer` of each product's namespace. When SpiceDB
+ * relationships and the `writer` of each product's namespace, and makes
+ * queued relationship changes that wait in backoff due
+ * (`retryQueuedRelationships`). When SpiceDB
  * refuses it, a product whose manifest just
  * changed is the likely cause: such products fall back, one after the
  * other, to their stored manifest and count as `incompatible` until a
@@ -70,6 +73,7 @@ async function writeChanged(
   const updates = [...toProductPrincipalUpdates(products), ...toNamespaceWriterUpdates(products)];
   const relationships = updates.length > 0 ? await writeRelationships(useSpiceDb(), { updates }) : ok("");
   if (!relationships.isOk) return err(spiceDbFailure(relationships.error));
+  await retryQueuedRelationships();
   useProductRegistryStore().write({ ...useProductRegistry(), schema });
   return ok(undefined);
 }

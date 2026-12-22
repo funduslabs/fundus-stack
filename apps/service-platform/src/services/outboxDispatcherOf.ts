@@ -12,6 +12,7 @@ import { CONSUMERS_TARGET } from "../constants/CONSUMERS_TARGET.ts";
 import { relationshipTargetOf } from "./relationshipTargetOf.ts";
 import { tracedContextOf } from "./tracedContextOf.ts";
 import { internalError } from "./internalError.ts";
+import { useProductRegistry } from "../clients/useProductRegistry.ts";
 import { usePlatformOutbox } from "../clients/usePlatformOutbox.ts";
 import { useTelemetry } from "../clients/useTelemetry.ts";
 import { usePlatformConfig } from "../clients/usePlatformConfig.ts";
@@ -22,7 +23,9 @@ import type { IOutboxConsumers } from "../interfaces/IOutboxConsumers.ts";
  * transaction under the `outbox_dispatcher` policy; events go to the
  * modules' event consumers (`consumers`) in order, in the span of the message, which
  * continues the trace of the span that published the event, relationship changes straight to
- * SpiceDB (`relationshipTargetOf`). Settings from `outbox` and `durations` of the configuration.
+ * SpiceDB (`relationshipTargetOf`), once this replica has written its
+ * schema: before that SpiceDB may not know their relations, so they wait
+ * without using up attempts. Settings from `outbox` and `durations` of the configuration.
  *
  * @param context - The work context with the database, SpiceDB and the logger.
  * @param consumers - The event consumers of the modules, by event type.
@@ -43,6 +46,7 @@ export function outboxDispatcherOf(
       },
       relationships: relationshipTargetOf(),
     },
+    isRelationshipTargetReady: () => useProductRegistry().schema !== undefined,
     logger: context.logger,
     telemetry: useTelemetry(),
     batchSize: config.outbox.batchSize,

@@ -14,4 +14,6 @@ export interface ISyncEnabledProductsArgs {
   readonly isTenantChangeable: (transaction: ITenantTransaction) => Promise<boolean>;
   /** Takes people-only permissions from the service accounts and teams of the tenant (access). */
   readonly dropNonPersonAssignments: (input: ITransaction) => Promise<void>;
+  /** Queues again the role permissions of the tenant that the outbox gave up (access). */
+  readonly restoreRolePermissions: (input: ITransaction) => Promise<void>;
 }

@@ -36,7 +36,8 @@ const TENANT_CONCURRENCY = 6;
  * were not removed). It also queues the permissions of services of every
  * installed product, enabled or not (`queueServiceGrants`), so a tenant that
  * existed before has them, and takes the people-only permissions from the
- * service accounts and teams given them before they became people-only. What the tenants hold of a product that
+ * service accounts and teams given them before they became people-only, and
+ * restores the role permissions whose changes the outbox gave up. What the tenants hold of a product that
  * is no longer installed goes in `refreshProducts`.
  *
  * It never writes to SpiceDB directly. Per tenant it holds
@@ -92,6 +93,7 @@ async function syncTenant(
   const enabled = rows.map((row) => row.product).filter((slug) => installed.includes(slug));
   const disabled = installed.filter((slug) => !enabled.includes(slug) && input.held?.has(slug) === true);
   await input.dropNonPersonAssignments({ transaction });
+  await input.restoreRolePermissions({ transaction });
   await queueServiceGrants(transaction);
   await queueEnabledRelationships(transaction, { enabled, disabled });
   await reserveQueuedRelationships(transaction);
