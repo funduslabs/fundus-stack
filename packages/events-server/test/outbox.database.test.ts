@@ -460,6 +460,70 @@ describe("createOutboxDispatcher", () => {
     expect(await dispatcher.applyQueuedRelationships({ tenantId: TENANT_A })).toEqual({ isApplied: true });
   });
 
+  it("keeps relationship changes without an attempt while their target is not ready, and delivers events", async () => {
+    const outbox = defineOutbox<string, string>({ table: TABLE, eventTargets: ["platform"] });
+    const platform = recordingTarget();
+    const written: string[] = [];
+    let isReady = false;
+    const dispatcher = dispatcherOf<string, string>({
+      outbox,
+      maxAttempts: 1,
+      isRelationshipTargetReady: () => isReady,
+      targets: {
+        events: { platform: platform.target },
+        relationships: {
+          write: async ({ updates }) => {
+            if (!isReady) throw new Error("The schema lacks the relation.");
+            written.push(...updates);
+            return ok(undefined);
+          },
+          delete: async () => ok(undefined),
+        },
+      },
+    });
+    await inTenantTransaction(TENANT_A, async (transaction) => {
+      await outbox.enqueueRelationshipWrite(transaction, { updates: ["grant"] });
+      await outbox.emitEvent(transaction, { type: "product.server_created", actor: ACTOR, data: {} });
+    });
+
+    expect(await dispatcher.dispatchBatch()).toBe(1);
+    expect(await dispatcher.dispatchBatch()).toBe(0);
+    expect(await dispatcher.applyQueuedRelationships({ tenantId: TENANT_A })).toEqual({ isApplied: false });
+    expect(platform.delivered).toHaveLength(1);
+    expect(await storedMessages()).toMatchObject([
+      { status: "pending", attempts: 0 },
+      { status: "processed", attempts: 1 },
+    ]);
+    isReady = true;
+    expect(await dispatcher.applyQueuedRelationships({ tenantId: TENANT_A })).toEqual({ isApplied: true });
+    expect(written).toEqual(["grant"]);
+  });
+
+  it("lets nobody queue a tenant's relationship changes while a transaction holds the queue", async () => {
+    const outbox = defineOutbox<string, string>({ table: TABLE, eventTargets: ["platform"] });
+    const locked = deferred();
+    const reading = deferred();
+    const holder = inTenantTransaction(TENANT_A, async (transaction) => {
+      await outbox.lockQueuedRelationships(transaction);
+      locked.resolve();
+      await reading.promise;
+      await outbox.enqueueRelationshipWrite(transaction, { updates: ["restored"] });
+    });
+    await locked.promise;
+    const revoke = inTenantTransaction(TENANT_A, (transaction) =>
+      outbox.enqueueRelationshipDelete(transaction, { filter: "revoked" }),
+    );
+    await sleep(200);
+    expect(await storedMessages()).toEqual([]);
+    reading.resolve();
+    await Promise.all([holder, revoke]);
+
+    expect((await storedMessages()).map(({ payload }) => payload.kind)).toEqual([
+      "relationshipWrite",
+      "relationshipDelete",
+    ]);
+  });
+
   it("leaves reserved relationship changes to the caller and their event until the caller applied them", async () => {
     const outbox = defineOutbox<string, string>({
       table: TABLE,

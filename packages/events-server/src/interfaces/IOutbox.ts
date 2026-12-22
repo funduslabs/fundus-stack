@@ -38,6 +38,12 @@ export interface IOutbox<TUpdate, TFilter> {
     input: IEnqueueRelationshipDeleteArgs<TFilter>,
   ) => Promise<string>;
   /**
+   * Holds the tenant's relationship lock until the transaction ends, as
+   * queuing a change does. Rows read afterwards are never older than the
+   * queue: a change that is not committed yet is queued after the caller's.
+   */
+  readonly lockQueuedRelationships: (transaction: IOutboxTransaction) => Promise<void>;
+  /**
    * Reserves the relationship changes of the transaction's tenant that no
    * replica holds for the caller, for `reservationMs` (default one minute):
    * the dispatcher's batches leave them alone, so `applyQueuedRelationships`

@@ -59,6 +59,7 @@ export function defineOutbox<TUpdate = IRelationshipUpdate, TFilter = IRelations
         filter: deletion.filter,
         ...(deletion.resource === undefined ? {} : { resource: deletion.resource }),
       }),
+    lockQueuedRelationships: (transaction) => lockRelationships(table, transaction),
     reserveQueuedRelationships: async (transaction) => {
       await transaction.execute(
         reserveTenantRelationshipsStatement(table, transaction.tenantId, reservationMs),
@@ -114,13 +115,18 @@ async function insert<TUpdate, TFilter>(
   return id;
 }
 
+/** Takes the tenant's relationship lock until the transaction ends. */
+async function lockRelationships(table: string, transaction: IOutboxTransaction): Promise<void> {
+  await transaction.execute(lockTenantRelationshipsStatement(table, transaction.tenantId));
+}
+
 /** Writes a relationship message after taking the tenant's relationship lock (`lockTenantRelationshipsStatement`). */
 async function insertRelationship<TUpdate, TFilter>(
   table: string,
   transaction: IOutboxTransaction,
   payload: IOutboxPayload<TUpdate, TFilter>,
 ): Promise<string> {
-  await transaction.execute(lockTenantRelationshipsStatement(table, transaction.tenantId));
+  await lockRelationships(table, transaction);
   return insert(table, transaction, payload);
 }
 
