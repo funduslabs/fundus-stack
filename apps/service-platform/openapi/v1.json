@@ -11759,6 +11759,100 @@
         "x-fundus-permission": "secrets/folder#view"
       }
     },
+    "/api/platform/v1/secret-folders/{id}/import": {
+      "post": {
+        "tags": ["secrets"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/vnd.api+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/SecretFoldersDocument"
+                    },
+                    {
+                      "type": "object",
+                      "required": ["meta"],
+                      "properties": {
+                        "meta": {
+                          "$ref": "#/components/schemas/SecretImportMeta"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "422": {
+            "$ref": "#/components/responses/Unprocessable"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        },
+        "operationId": "importSecretFolder",
+        "summary": "Import a .env file into a folder",
+        "description": "Creates a secret for each `NAME=value` of the file, all or none. Needs the right `write` on the folder. The file is read as Node.js reads one: comments, empty lines, `export`, quotes and values of several lines; the last of a repeated name counts. A secret the folder already has is left alone, or gets the new value with `shouldReplace`; `meta` says what became of each name. A file with an entry that cannot be a secret, with none or with more than 200 is 422, and the error names the position of the entry, never its text. More folders and secrets than `platform.secrets.maxEntriesPerTenant` are 409 `secret_limit_reached`, a folder that a source backs 409 `secret_folder_read_only`. Values are never returned, and there is no export.",
+        "servers": [
+          {
+            "url": "https://{tenantHost}",
+            "variables": {
+              "tenantHost": {
+                "default": "acme.example.com"
+              }
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/vnd.api+json": {
+              "schema": {
+                "$ref": "#/components/schemas/SecretFoldersImportDocument"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "productJwt": []
+          }
+        ],
+        "x-fundus-permission": "secrets/folder#write",
+        "x-fundus-events": ["platform.secret.created", "platform.secret.updated"]
+      }
+    },
     "/api/platform/v1/secret-folders/{id}/reveal": {
       "post": {
         "tags": ["secrets"],
@@ -20545,6 +20639,40 @@
           }
         }
       },
+      "SecretFoldersImportDocument": {
+        "type": "object",
+        "required": ["data"],
+        "properties": {
+          "data": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["type", "attributes"],
+            "properties": {
+              "type": {
+                "const": "secret-folders"
+              },
+              "attributes": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["content"],
+                "properties": {
+                  "content": {
+                    "type": "string",
+                    "maxLength": 1048576,
+                    "writeOnly": true,
+                    "description": "The content of the `.env` file, at most 1 MiB of UTF-8. Never returned."
+                  },
+                  "shouldReplace": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Whether a secret the folder already has gets the new value."
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
       "SecretFoldersListDocument": {
         "type": "object",
         "required": ["data"],
@@ -20560,6 +20688,34 @@
           },
           "meta": {
             "$ref": "#/components/schemas/ListMeta"
+          }
+        }
+      },
+      "SecretImportMeta": {
+        "type": "object",
+        "description": "What became of each name in the file.",
+        "required": ["created", "replaced", "skipped"],
+        "properties": {
+          "created": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "New secrets."
+          },
+          "replaced": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Secrets the folder had, with a new value."
+          },
+          "skipped": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Secrets the folder had, left alone."
           }
         }
       },

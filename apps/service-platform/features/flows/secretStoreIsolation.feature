@@ -56,6 +56,7 @@ Feature: Secret stores of organizations stay apart
       | POST | /api/platform/v1/secret-folders/{folder.vault}/reveal | { "data": { "type": "secret-entries", "attributes": { "path": "/", "name": "DB_PASSWORD" } } } |
       | PATCH | /api/platform/v1/secrets/{DB_PASSWORD} | { "data": { "type": "secrets", "id": "{DB_PASSWORD}", "attributes": { "value": "stolen" } } } |
       | POST | /api/platform/v1/secret-folders/{folder.payments}/secrets | { "data": { "type": "secrets", "attributes": { "name": "STOLEN", "value": "stolen" } } } |
+      | POST | /api/platform/v1/secret-folders/{folder.payments}/import | { "data": { "type": "secret-folders", "attributes": { "content": "STOLEN=stolen", "shouldReplace": true } } } |
       | POST | /api/platform/v1/secret-folders/{folder.payments}/secret-folders | { "data": { "type": "secret-folders", "attributes": { "name": "stolen" } } } |
       | POST | /api/platform/v1/secret-folders/{folder.payments}/secret-folder-grants | { "data": { "type": "secret-folder-grants", "attributes": { "right": "reveal" }, "relationships": { "principal": { "data": { "type": "users", "id": "{alice.id}" } } } } } |
 

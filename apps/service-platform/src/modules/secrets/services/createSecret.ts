@@ -9,6 +9,7 @@ import type { ICreateSecretArgs } from "../interfaces/ICreateSecretArgs.ts";
 import type { ISecret } from "../interfaces/ISecret.ts";
 import { assertEntryAllowed } from "./assertEntryAllowed.ts";
 import { readPermittedFolder } from "./readPermittedFolder.ts";
+import { readSealingKeys } from "./readSealingKeys.ts";
 import { sealValue } from "./sealValue.ts";
 import { secretEventDataOf } from "./secretEventDataOf.ts";
 import { storeSecret } from "./storeSecret.ts";
@@ -29,10 +30,10 @@ export async function createSecret(
   if (!folder.isOk) return folder;
   const { tenantId, id: folderId } = folder.value;
   const id = createUuidV7();
-  const sealed = await sealValue(context, {
-    place: { tenantId, folderId, secretId: id },
-    plaintext: input.value,
-  });
+  const keys = await readSealingKeys(context, tenantId);
+  if (!keys.isOk) return keys;
+  const place = { tenantId, folderId, secretId: id };
+  const sealed = sealValue(keys.value, { place, plaintext: input.value });
   if (!sealed.isOk) return sealed;
   const secret = await runTenantTransaction(context, {
     tenantId,

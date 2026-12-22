@@ -4,6 +4,7 @@ import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import type { ISecret } from "../interfaces/ISecret.ts";
 import type { ISecretChanges } from "../interfaces/ISecretChanges.ts";
 import type { IUpdateSecretArgs } from "../interfaces/IUpdateSecretArgs.ts";
+import { readSealingKeys } from "./readSealingKeys.ts";
 import { sealValue } from "./sealValue.ts";
 
 /**
@@ -24,6 +25,8 @@ export async function secretChangesOf(
   const described = description === undefined || description === secret.description ? {} : { description };
   if (value === undefined) return ok(described);
   const { tenantId, folderId, id: secretId } = secret;
-  const sealed = await sealValue(context, { place: { tenantId, folderId, secretId }, plaintext: value });
+  const keys = await readSealingKeys(context, tenantId);
+  if (!keys.isOk) return keys;
+  const sealed = sealValue(keys.value, { place: { tenantId, folderId, secretId }, plaintext: value });
   return sealed.isOk ? ok({ ...sealed.value, ...described }) : sealed;
 }
