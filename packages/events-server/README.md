@@ -7,22 +7,22 @@ authorisation API), background polling loops and
 Standard Webhooks. The service owns its outbox table and its data access;
 this package owns the statements, the order of the steps and the protocol.
 
-| Export                       | Purpose                                                                                                                                                                                              |
-| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `defineOutbox`               | The product's outbox (an `IResult`, `invalid_config` for a bad table or targets): `emitEvent`, `enqueueEvent`, `enqueueRelationshipWrite`, `enqueueRelationshipDelete`, `reserveQueuedRelationships` |
-| `createOutboxDispatcher`     | An `IResult` (`invalid_config` without a target of the outbox): `dispatchBatch`, `applyQueuedRelationships`, `purgeProcessed`, `start` (the replica's loop)                                          |
-| `outboxTableSql`             | The table and indexes the product copies into its migrations, as an `IResult`                                                                                                                        |
-| `platformEventTarget`        | Event target: `POST /events` with the product credential of the event's tenant, keyed by message                                                                                                     |
-| `platformRelationshipTarget` | Relationship target: `POST /authz/relationship-updates`, `DELETE /authz/relationships`; the ZedToken goes to `onZedToken`                                                                            |
-| `dispatchOutboxMessage`      | Works off one claimed message with the service's `process` (an `IResult`), `markProcessed`, `markFailed`; never throws                                                                               |
-| `startPollingWorker`         | A replica's background loop: rounds until idle, then `whenIdle` and a wait; a failed round is logged under `name`                                                                                    |
-| `exponentialBackoff`         | `baseMs` doubled with every further attempt                                                                                                                                                          |
-| `createWebhookSecret`        | `whsec_<base64>` signing secret                                                                                                                                                                      |
-| `signWebhook`                | `webhook-signature` `v1,<base64 HMAC-SHA256>` of `<id>.<timestamp>.<body>`                                                                                                                           |
-| `verifyWebhookSignature`     | The receiving side: id, timestamp within the tolerance and one matching `v1` signature                                                                                                               |
-| `postWebhook`                | Posts a delivery to a subscriber the operator configured, without following redirects, with a timeout; the status, or the error, as an `IResult`. Tenants' endpoints go through the way out          |
-| `isForbiddenAddress`         | Private, loopback, link-local and reserved addresses (server-side request forgery), unless allowed                                                                                                   |
-| Types                        | `IOutbox`, `IOutboxDispatcher`, `IOutboxMessage`, `IClaimedMessage`, `IEventTarget`, `IRelationshipTarget`, `IPollingWorker`, `IWebhookRequest`, payloads, inputs and results                        |
+| Export                       | Purpose                                                                                                                                                                                                                         |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `defineOutbox`               | The product's outbox (an `IResult`, `invalid_config` for a bad table or targets): `emitEvent`, `enqueueEvent`, `enqueueRelationshipWrite`, `enqueueRelationshipDelete`, `lockQueuedRelationships`, `reserveQueuedRelationships` |
+| `createOutboxDispatcher`     | An `IResult` (`invalid_config` without a target of the outbox): `dispatchBatch`, `applyQueuedRelationships`, `purgeProcessed`, `start` (the replica's loop)                                                                     |
+| `outboxTableSql`             | The table and indexes the product copies into its migrations, as an `IResult`                                                                                                                                                   |
+| `platformEventTarget`        | Event target: `POST /events` with the product credential of the event's tenant, keyed by message                                                                                                                                |
+| `platformRelationshipTarget` | Relationship target: `POST /authz/relationship-updates`, `DELETE /authz/relationships`; the ZedToken goes to `onZedToken`                                                                                                       |
+| `dispatchOutboxMessage`      | Works off one claimed message with the service's `process` (an `IResult`), `markProcessed`, `markFailed`; never throws                                                                                                          |
+| `startPollingWorker`         | A replica's background loop: rounds until idle, then `whenIdle` and a wait; a failed round is logged under `name`                                                                                                               |
+| `exponentialBackoff`         | `baseMs` doubled with every further attempt                                                                                                                                                                                     |
+| `createWebhookSecret`        | `whsec_<base64>` signing secret                                                                                                                                                                                                 |
+| `signWebhook`                | `webhook-signature` `v1,<base64 HMAC-SHA256>` of `<id>.<timestamp>.<body>`                                                                                                                                                      |
+| `verifyWebhookSignature`     | The receiving side: id, timestamp within the tolerance and one matching `v1` signature                                                                                                                                          |
+| `postWebhook`                | Posts a delivery to a subscriber the operator configured, without following redirects, with a timeout; the status, or the error, as an `IResult`. Tenants' endpoints go through the way out                                     |
+| `isForbiddenAddress`         | Private, loopback, link-local and reserved addresses (server-side request forgery), unless allowed                                                                                                                              |
+| Types                        | `IOutbox`, `IOutboxDispatcher`, `IOutboxMessage`, `IClaimedMessage`, `IEventTarget`, `IRelationshipTarget`, `IPollingWorker`, `IWebhookRequest`, payloads, inputs and results                                                   |
 
 Event and relationship targets return a `Promise` of an `IResult`: a failed result, or a rejection of the service's own
 code, makes the dispatcher retry the message with backoff. `enqueueEvent` fails with `invalid_request` for an event of
@@ -180,7 +180,13 @@ const { applied } = await dispatcher.applyQueuedRelationships({ tenantId, messag
   tenant's later changes until it is `dead`. Queuing a relationship change
   takes a transaction lock per tenant, so transactions that queue
   relationship changes of one tenant commit one after the other and the
-  queue order is their commit order.
+  queue order is their commit order. A transaction that derives changes from
+  rows calls `lockQueuedRelationships` before it reads them, so a change
+  committed or queued meanwhile is never undone by an older row.
+- **Target not ready:** while `isRelationshipTargetReady` returns `false`
+  (the service has not written its SpiceDB schema yet), relationship changes
+  stay queued without using up an attempt and `applyQueuedRelationships`
+  answers `isApplied: false`; events are delivered.
 - **Retries:** a failed delivery is due again after `retryMs` (default five
   seconds), doubled with every attempt; after `maxAttempts` (default 10) it
   is `dead` and stays for inspection with its `last_error`.

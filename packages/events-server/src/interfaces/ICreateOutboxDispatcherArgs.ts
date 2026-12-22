@@ -18,6 +18,13 @@ export interface ICreateOutboxDispatcherArgs<TUpdate, TFilter> {
   readonly execute: IOutboxExecute;
   /** Where messages are delivered. */
   readonly targets: IOutboxTargets<TUpdate, TFilter>;
+  /**
+   * Whether the relationship target can take changes yet, asked before every
+   * claim; always when absent. While it returns `false`, relationship
+   * changes stay queued without using up an attempt, and events are
+   * delivered.
+   */
+  readonly isRelationshipTargetReady?: () => boolean;
   /** Where failures are reported (`warn`). */
   readonly logger: ILogger;
   /**

@@ -79,17 +79,29 @@ async function dispatchBatch<TUpdate, TFilter>(
 ): Promise<number> {
   const { input, table, settings } = context;
   const messages = await input.execute<IOutboxMessage<TUpdate, TFilter>>(
-    claimMessagesStatement(table, { leaseMs: settings.leaseMs, limit: settings.batchSize }),
+    claimMessagesStatement(table, {
+      leaseMs: settings.leaseMs,
+      limit: settings.batchSize,
+      isWithoutRelationships: !isRelationshipTargetReady(context),
+    }),
   );
   for (const message of messages) await dispatchClaimedMessage(context, message, roundTraceparent);
   return messages.length;
 }
 
-/** Applies a tenant's queued relationship changes; a failure is logged and not applied. */
+/** Whether relationship changes may be claimed now (`isRelationshipTargetReady`). */
+function isRelationshipTargetReady<TUpdate, TFilter>({
+  input,
+}: IOutboxDispatcherContext<TUpdate, TFilter>): boolean {
+  return input.isRelationshipTargetReady?.() ?? true;
+}
+
+/** Applies a tenant's queued relationship changes; a failure is logged and not applied, nor is anything while the target is not ready. */
 async function applyQueuedRelationships<TUpdate, TFilter>(
   context: IOutboxDispatcherContext<TUpdate, TFilter>,
   { tenantId, messageIds = [] }: IApplyQueuedRelationshipsArgs,
 ): Promise<IQueuedRelationshipsOutcome> {
+  if (!isRelationshipTargetReady(context)) return { isApplied: false };
   const { input, table, settings } = context;
   const dispatch = (message: IOutboxMessage<TUpdate, TFilter>): Promise<boolean> =>
     dispatchClaimedMessage(context, message);
