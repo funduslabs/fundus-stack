@@ -4,6 +4,7 @@ export type { IFundusManifestSource } from "./interfaces/IFundusManifestSource.t
 export type { ILocalizedText } from "./interfaces/ILocalizedText.ts";
 export type { IManifestNotification } from "./interfaces/IManifestNotification.ts";
 export type { IManifestPermission } from "./interfaces/IManifestPermission.ts";
+export type { IManifestSecret } from "./interfaces/IManifestSecret.ts";
 export { isNormalizedPath } from "./services/isNormalizedPath.ts";
 export { MANIFEST_MAX_BYTES } from "./constants/MANIFEST_MAX_BYTES.ts";
 export { manifestSchema } from "./schemas/manifestSchema.ts";
