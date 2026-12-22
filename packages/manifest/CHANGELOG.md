@@ -1,5 +1,12 @@
 # @fundusstack/manifest
 
+## 0.10.5
+
+### Patch Changes
+
+- Updated dependencies [f7db930]
+  - @fundusstack/core@0.14.0
+
 ## 0.10.4
 
 ### Patch Changes

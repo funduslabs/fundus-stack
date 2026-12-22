@@ -1,5 +1,14 @@
 # @fundusstack/platform-sdk
 
+## 0.35.1
+
+### Patch Changes
+
+- 5b31372: The generated types describe the token endpoint without the audience `secret-provider`.
+- Updated dependencies [f7db930]
+  - @fundusstack/core@0.14.0
+  - @fundusstack/api-client@0.5.4
+
 ## 0.35.0
 
 ### Minor Changes

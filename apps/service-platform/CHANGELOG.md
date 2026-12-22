@@ -1,5 +1,24 @@
 # @fundusstack/service-platform
 
+## 0.68.0
+
+### Minor Changes
+
+- 5b31372: The token endpoint no longer issues a JWT for the audience `secret-provider`: the secret provider is replaced by secret sources, which only the platform calls. `secret-provider` is refused with `invalid_target` like any unknown receiver, and is no longer a reserved slug of a product or an operator service.
+
+### Patch Changes
+
+- Updated dependencies [f7db930]
+- Updated dependencies [e097c6e]
+  - @fundusstack/core@0.14.0
+  - @fundusstack/secrets@0.14.0
+  - @fundusstack/authz@0.11.4
+  - @fundusstack/config@0.4.7
+  - @fundusstack/events-server@0.10.26
+  - @fundusstack/manifest@0.10.5
+  - @fundusstack/mtls@0.6.3
+  - @fundusstack/server@0.27.3
+
 ## 0.67.1
 
 ### Patch Changes
