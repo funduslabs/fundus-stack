@@ -24,16 +24,16 @@ describe("logProcessErrors", () => {
   it("logs an unhandled rejection and an uncaught exception without their message", () => {
     const { entries } = setUp();
     // Called directly: emitting the events would reach the test runner's own handlers too.
-    process.listeners("unhandledRejection").at(-1)?.(new Error("secret in rejection"), Promise.resolve());
+    process.listeners("unhandledRejection").at(-1)?.(new Error("text of the rejection"), Promise.resolve());
     process.listeners("uncaughtException").at(-1)?.(
-      new TypeError("secret in exception"),
+      new TypeError("text of the exception"),
       "uncaughtException",
     );
     expect(entries).toMatchObject([
       { level: "error", msg: "unhandled rejection", error: { name: "Error" } },
       { level: "error", msg: "uncaught exception", error: { name: "TypeError" } },
     ]);
-    expect(JSON.stringify(entries)).not.toContain("secret");
+    expect(JSON.stringify(entries)).not.toContain("text of the");
   });
 
   it("keeps h3 from printing an error before the error handler gets it", async () => {
