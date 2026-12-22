@@ -2168,6 +2168,214 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/platform/v1/secret-folders": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List folders of the secret store
+     * @description The folders of the whole tree on which the caller holds the right of `filter[right]`: given on the folder or on one above. The first request of an organization makes its root folder `/`, whose id every other operation starts from. Default order: by `path`.
+     */
+    get: operations["listSecretFolders"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/platform/v1/secret-folders/{id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Read a folder
+     * @description Needs the right `list` on the folder. `meta.rights` holds the caller's rights on it.
+     */
+    get: operations["getSecretFolder"];
+    put?: never;
+    post?: never;
+    /**
+     * Delete an empty folder
+     * @description Needs the right `manage` on the folder. A folder with folders or secrets in it is 409 `secret_folder_not_empty`, the root folder 409 `conflict`. The rights given on the folder go with it.
+     */
+    delete: operations["deleteSecretFolder"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/platform/v1/secret-folders/{secretFolderId}/secret-folder-grants": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List who has which right on a folder
+     * @description The rights given on this folder and on the folders above, which it inherits; `path` says where each was given. Needs the right `manage` on the folder. Those who hold `platform.manage_secrets` have every right but `reveal` without a grant. Default order: oldest first.
+     */
+    get: operations["listSecretFolderGrants"];
+    put?: never;
+    /**
+     * Give a right on a folder
+     * @description Gives a user, team or service account a right on this folder and everything below. Needs the right `manage` on the folder, which includes giving rights one does not hold. `list` is included in every other right. `reveal` is for people only: for a service account it is 422 `people_only_permission`, and one in a team does not get it. An unknown principal is 422 `grantee_unknown`; a right the principal was already given on this folder is 409 `secret_folder_grant_exists`.
+     */
+    post: operations["createSecretFolderGrant"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/platform/v1/secret-folders/{secretFolderId}/secret-folder-grants/{id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Read a right given on a folder
+     * @description Needs the right `manage` on the folder. A right given on a folder above is 404 here.
+     */
+    get: operations["getSecretFolderGrant"];
+    put?: never;
+    post?: never;
+    /**
+     * Take a right on a folder away
+     * @description Needs the right `manage` on the folder. A right given on a folder above is 404 here: take it away there.
+     */
+    delete: operations["deleteSecretFolderGrant"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/platform/v1/secret-folders/{secretFolderId}/secret-folders": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List the folders in a folder
+     * @description The folders directly in this one. Needs the right `list` on it. Default order: by `path`.
+     */
+    get: operations["listSecretFolderSubfolders"];
+    put?: never;
+    /**
+     * Create a folder in a folder
+     * @description Needs the right `manage` on the folder above, from which the new folder inherits every right. Name and place never change, because references name the path. A name the folder already has is 409 `name_taken`; more folders and secrets than `platform.secrets.maxEntriesPerTenant` are 409 `secret_limit_reached`; a path of more than 20 folders or 512 characters is 422.
+     */
+    post: operations["createSecretFolder"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/platform/v1/secret-folders/{secretFolderId}/secrets": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List the secrets in a folder
+     * @description The secrets directly in this folder, never their values. Needs the right `list` on it. Default order: by `name`.
+     */
+    get: operations["listSecretFolderSecrets"];
+    put?: never;
+    /**
+     * Create a secret in a folder
+     * @description Needs the right `write` on the folder. The value is encrypted and never returned here; only `POST /secrets/{id}/reveal` shows it. Name and place never change, because references name them. A name the folder already has is 409 `name_taken`; more folders and secrets than `platform.secrets.maxEntriesPerTenant` are 409 `secret_limit_reached`.
+     */
+    post: operations["createSecret"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/platform/v1/secrets": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Search secrets
+     * @description The secrets of the whole tree on which the caller holds the right of `filter[right]`, never their values. `filter[right]=use` lists what the caller may bind to a service. Default order: by `name`.
+     */
+    get: operations["listSecrets"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/platform/v1/secrets/{id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Read a secret without its value
+     * @description Needs the right `list` on its folder. `meta.rights` holds the caller's rights on the secret.
+     */
+    get: operations["getSecret"];
+    put?: never;
+    post?: never;
+    /**
+     * Delete a secret
+     * @description Needs the right `write` on its folder. The value cannot be restored.
+     */
+    delete: operations["deleteSecret"];
+    options?: never;
+    head?: never;
+    /**
+     * Replace the value of a secret or change its description
+     * @description Needs the right `write` on its folder. A new `value` replaces the old one, which is kept nowhere, and changes `version`. The value is never returned here.
+     */
+    patch: operations["updateSecret"];
+    trace?: never;
+  };
+  "/api/platform/v1/secrets/{id}/reveal": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Show the value of a secret
+     * @description Needs the right `reveal` on its folder, which `platform.manage_secrets` does not include. For people only: a service account, and a service that acts for a user, is 403 `person_required`. The value is in `meta.secret`. Every call emits an event, stored before the value is sent.
+     */
+    post: operations["revealSecret"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/platform/v1/tenant-product-deletions": {
     parameters: {
       query?: never;
@@ -4284,9 +4492,190 @@ export interface components {
         };
       };
     };
+    SecretDetailsDocument: {
+      data: components["schemas"]["Secrets"];
+      meta: components["schemas"]["SecretRightsMeta"];
+    };
+    SecretFolderDetailsDocument: {
+      data: components["schemas"]["SecretFolders"];
+      meta: components["schemas"]["SecretRightsMeta"];
+    };
+    SecretFolderGrants: {
+      /** @constant */
+      type: "secret-folder-grants";
+      id: components["schemas"]["Id"];
+      attributes: components["schemas"]["SecretFolderGrantsAttributes"];
+      links?: {
+        self?: string;
+      };
+      relationships?: {
+        /** @description Links to `secret-folders`: where the right is given. */
+        folder?: components["schemas"]["ToOne"];
+        /** @description Links to `users`, `teams` or `service-accounts`: who holds it. */
+        principal?: components["schemas"]["ToOne"];
+      };
+    };
+    SecretFolderGrantsAttributes: {
+      right?: components["schemas"]["SecretRight"];
+      /** @description For a team: whether members of its subteams hold the right too. */
+      shouldIncludeSubteams?: boolean;
+      /** @description The path of the folder the right is given on. */
+      path?: string;
+      readonly createdAt?: components["schemas"]["Timestamp"];
+    };
+    SecretFolderGrantsCreateDocument: {
+      data: {
+        /** @constant */
+        type: "secret-folder-grants";
+        attributes: {
+          right: components["schemas"]["SecretRight"];
+          /** @description For teams only; `false` by default. */
+          shouldIncludeSubteams?: boolean;
+        };
+        relationships: {
+          principal: {
+            data: {
+              /** @enum {string} */
+              type: "users" | "teams" | "service-accounts";
+              /** @description The id of the user, team or service account, or the slug of a service of the installation for its own service account. */
+              id: string;
+            };
+          };
+        };
+      };
+    };
+    SecretFolderGrantsDocument: {
+      data: components["schemas"]["SecretFolderGrants"];
+    };
+    SecretFolderGrantsListDocument: {
+      data: components["schemas"]["SecretFolderGrants"][];
+      links?: components["schemas"]["ListLinks"];
+      meta?: components["schemas"]["ListMeta"];
+    };
+    SecretFolders: {
+      /** @constant */
+      type: "secret-folders";
+      id: components["schemas"]["Id"];
+      attributes: components["schemas"]["SecretFoldersAttributes"];
+      links?: {
+        self?: string;
+      };
+      relationships?: {
+        /** @description Links to `secret-folders`; null for the root. */
+        parent?: components["schemas"]["ToOne"];
+      };
+    };
+    SecretFoldersAttributes: {
+      /** @description The last segment of the path; empty for the root. */
+      name?: string;
+      /**
+       * @description The full path, `/` for the root.
+       * @example /payments/db
+       */
+      path?: string;
+      readonly createdAt?: components["schemas"]["Timestamp"];
+      readonly updatedAt?: components["schemas"]["Timestamp"];
+    };
+    SecretFoldersCreateDocument: {
+      data: {
+        /** @constant */
+        type: "secret-folders";
+        attributes: {
+          /**
+           * @description One segment of the path, neither `.` nor `..`.
+           * @example db
+           */
+          name: string;
+        };
+      };
+    };
+    SecretFoldersDocument: {
+      data: components["schemas"]["SecretFolders"];
+    };
+    SecretFoldersListDocument: {
+      data: components["schemas"]["SecretFolders"][];
+      links?: components["schemas"]["ListLinks"];
+      meta?: components["schemas"]["ListMeta"];
+    };
     SecretMeta: {
       /** @description Shown exactly once. */
       secret: string;
+    };
+    /**
+     * @description `list`: see names and metadata, included in every other right. `reveal`: see values, people only. `write`: create, replace and delete secrets. `manage`: rights and folders. `use`: bind secrets to a service.
+     * @enum {string}
+     */
+    SecretRight: "list" | "reveal" | "write" | "manage" | "use";
+    SecretRightsMeta: {
+      /** @description The rights the caller holds on the resource. */
+      rights: components["schemas"]["SecretRight"][];
+    };
+    SecretValueMeta: {
+      /** @description The value. */
+      secret: string;
+    };
+    Secrets: {
+      /** @constant */
+      type: "secrets";
+      id: components["schemas"]["Id"];
+      attributes: components["schemas"]["SecretsAttributes"];
+      links?: {
+        self?: string;
+      };
+      relationships?: {
+        /** @description Links to `secret-folders`. */
+        folder?: components["schemas"]["ToOne"];
+      };
+    };
+    /** @description Everything about a secret but its value. */
+    SecretsAttributes: {
+      /** @example DB_PASSWORD */
+      name?: string;
+      /** @description The path of the folder. */
+      path?: string;
+      /**
+       * @description What products store instead of the value.
+       * @example secret://payments/db/DB_PASSWORD
+       */
+      reference?: string;
+      description?: string;
+      /** @description Changes with every new value. */
+      version?: string;
+      readonly createdAt?: components["schemas"]["Timestamp"];
+      readonly updatedAt?: components["schemas"]["Timestamp"];
+    };
+    SecretsCreateDocument: {
+      data: {
+        /** @constant */
+        type: "secrets";
+        attributes: {
+          /** @example DB_PASSWORD */
+          name: string;
+          /** @description Text of at most 64 KiB of UTF-8. Never returned. */
+          value: string;
+          description?: string;
+        };
+      };
+    };
+    SecretsDocument: {
+      data: components["schemas"]["Secrets"];
+    };
+    SecretsListDocument: {
+      data: components["schemas"]["Secrets"][];
+      links?: components["schemas"]["ListLinks"];
+      meta?: components["schemas"]["ListMeta"];
+    };
+    SecretsUpdateDocument: {
+      data: {
+        /** @constant */
+        type: "secrets";
+        id: components["schemas"]["Id"];
+        attributes: {
+          /** @description Text of at most 64 KiB of UTF-8. Never returned. */
+          value?: string;
+          description?: string;
+        };
+      };
     };
     ServiceAccountCredentials: {
       /** @constant */
@@ -10283,6 +10672,527 @@ export interface operations {
       403: components["responses"]["Forbidden"];
       404: components["responses"]["NotFound"];
       412: components["responses"]["PreconditionFailed"];
+      429: components["responses"]["TooManyRequests"];
+    };
+  };
+  listSecretFolders: {
+    parameters: {
+      query?: {
+        "page[size]"?: components["parameters"]["PageSize"];
+        /** @description Cursor from `links.next`. */
+        "page[after]"?: components["parameters"]["PageAfter"];
+        /** @description Cursor from `links.prev`. */
+        "page[before]"?: components["parameters"]["PageBefore"];
+        /** @description Exact paths, comma-separated: `/` for the root, `/payments/db`. */
+        "filter[path]"?: string;
+        /** @description Folders whose path contains this text. */
+        "filter[search]"?: string;
+        /** @description Only those on which the caller holds this right; `list` by default. */
+        "filter[right]"?: components["schemas"]["SecretRight"];
+        /** @description Comma-separated, `-` for descending. Fields: `path`, `createdAt`. */
+        sort?: string;
+        "fields[secret-folders]"?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/vnd.api+json": components["schemas"]["SecretFoldersListDocument"];
+        };
+      };
+      400: components["responses"]["BadRequest"];
+      401: components["responses"]["Unauthorized"];
+      429: components["responses"]["TooManyRequests"];
+    };
+  };
+  getSecretFolder: {
+    parameters: {
+      query?: {
+        "fields[secret-folders]"?: string;
+      };
+      header?: never;
+      path: {
+        id: components["parameters"]["Id"];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          ETag: components["headers"]["ETag"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/vnd.api+json": components["schemas"]["SecretFolderDetailsDocument"];
+        };
+      };
+      401: components["responses"]["Unauthorized"];
+      403: components["responses"]["Forbidden"];
+      404: components["responses"]["NotFound"];
+      429: components["responses"]["TooManyRequests"];
+    };
+  };
+  deleteSecretFolder: {
+    parameters: {
+      query?: never;
+      header: {
+        /** @description Strong `ETag` of the resource. */
+        "If-Match": components["parameters"]["IfMatch"];
+      };
+      path: {
+        id: components["parameters"]["Id"];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      204: components["responses"]["NoContent"];
+      401: components["responses"]["Unauthorized"];
+      403: components["responses"]["Forbidden"];
+      404: components["responses"]["NotFound"];
+      409: components["responses"]["Conflict"];
+      412: components["responses"]["PreconditionFailed"];
+      428: components["responses"]["PreconditionRequired"];
+      429: components["responses"]["TooManyRequests"];
+    };
+  };
+  listSecretFolderGrants: {
+    parameters: {
+      query?: {
+        "page[size]"?: components["parameters"]["PageSize"];
+        /** @description Cursor from `links.next`. */
+        "page[after]"?: components["parameters"]["PageAfter"];
+        /** @description Cursor from `links.prev`. */
+        "page[before]"?: components["parameters"]["PageBefore"];
+        /** @description `false`: only rights given on this folder; `true`: only those given above. */
+        "filter[isInherited]"?: boolean;
+        /** @description Comma-separated, `-` for descending. Fields: `createdAt`. */
+        sort?: string;
+        "fields[secret-folder-grants]"?: string;
+      };
+      header?: never;
+      path: {
+        secretFolderId: components["schemas"]["Id"];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/vnd.api+json": components["schemas"]["SecretFolderGrantsListDocument"];
+        };
+      };
+      400: components["responses"]["BadRequest"];
+      401: components["responses"]["Unauthorized"];
+      403: components["responses"]["Forbidden"];
+      404: components["responses"]["NotFound"];
+      429: components["responses"]["TooManyRequests"];
+    };
+  };
+  createSecretFolderGrant: {
+    parameters: {
+      query?: never;
+      header?: {
+        "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+      };
+      path: {
+        secretFolderId: components["schemas"]["Id"];
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/vnd.api+json": components["schemas"]["SecretFolderGrantsCreateDocument"];
+      };
+    };
+    responses: {
+      /** @description Created */
+      201: {
+        headers: {
+          ETag: components["headers"]["ETag"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/vnd.api+json": components["schemas"]["SecretFolderGrantsDocument"];
+        };
+      };
+      400: components["responses"]["BadRequest"];
+      401: components["responses"]["Unauthorized"];
+      403: components["responses"]["Forbidden"];
+      404: components["responses"]["NotFound"];
+      409: components["responses"]["Conflict"];
+      422: components["responses"]["Unprocessable"];
+      429: components["responses"]["TooManyRequests"];
+    };
+  };
+  getSecretFolderGrant: {
+    parameters: {
+      query?: {
+        "fields[secret-folder-grants]"?: string;
+      };
+      header?: never;
+      path: {
+        secretFolderId: components["schemas"]["Id"];
+        id: components["parameters"]["Id"];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          ETag: components["headers"]["ETag"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/vnd.api+json": components["schemas"]["SecretFolderGrantsDocument"];
+        };
+      };
+      401: components["responses"]["Unauthorized"];
+      403: components["responses"]["Forbidden"];
+      404: components["responses"]["NotFound"];
+      429: components["responses"]["TooManyRequests"];
+    };
+  };
+  deleteSecretFolderGrant: {
+    parameters: {
+      query?: never;
+      header?: {
+        /** @description Strong `ETag` of the resource. A `DELETE` that ends access does not require it; when sent, a mismatch is 412. */
+        "If-Match"?: components["parameters"]["IfMatchWhenSent"];
+      };
+      path: {
+        secretFolderId: components["schemas"]["Id"];
+        id: components["parameters"]["Id"];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      204: components["responses"]["NoContent"];
+      401: components["responses"]["Unauthorized"];
+      403: components["responses"]["Forbidden"];
+      404: components["responses"]["NotFound"];
+      412: components["responses"]["PreconditionFailed"];
+      429: components["responses"]["TooManyRequests"];
+    };
+  };
+  listSecretFolderSubfolders: {
+    parameters: {
+      query?: {
+        "page[size]"?: components["parameters"]["PageSize"];
+        /** @description Cursor from `links.next`. */
+        "page[after]"?: components["parameters"]["PageAfter"];
+        /** @description Cursor from `links.prev`. */
+        "page[before]"?: components["parameters"]["PageBefore"];
+        /** @description Comma-separated, `-` for descending. Fields: `path`, `createdAt`. */
+        sort?: string;
+        "fields[secret-folders]"?: string;
+      };
+      header?: never;
+      path: {
+        secretFolderId: components["schemas"]["Id"];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/vnd.api+json": components["schemas"]["SecretFoldersListDocument"];
+        };
+      };
+      400: components["responses"]["BadRequest"];
+      401: components["responses"]["Unauthorized"];
+      403: components["responses"]["Forbidden"];
+      404: components["responses"]["NotFound"];
+      429: components["responses"]["TooManyRequests"];
+    };
+  };
+  createSecretFolder: {
+    parameters: {
+      query?: never;
+      header?: {
+        "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+      };
+      path: {
+        secretFolderId: components["schemas"]["Id"];
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/vnd.api+json": components["schemas"]["SecretFoldersCreateDocument"];
+      };
+    };
+    responses: {
+      /** @description Created */
+      201: {
+        headers: {
+          ETag: components["headers"]["ETag"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/vnd.api+json": components["schemas"]["SecretFoldersDocument"];
+        };
+      };
+      400: components["responses"]["BadRequest"];
+      401: components["responses"]["Unauthorized"];
+      403: components["responses"]["Forbidden"];
+      404: components["responses"]["NotFound"];
+      409: components["responses"]["Conflict"];
+      422: components["responses"]["Unprocessable"];
+      429: components["responses"]["TooManyRequests"];
+    };
+  };
+  listSecretFolderSecrets: {
+    parameters: {
+      query?: {
+        "page[size]"?: components["parameters"]["PageSize"];
+        /** @description Cursor from `links.next`. */
+        "page[after]"?: components["parameters"]["PageAfter"];
+        /** @description Cursor from `links.prev`. */
+        "page[before]"?: components["parameters"]["PageBefore"];
+        /** @description Comma-separated, `-` for descending. Fields: `name`, `createdAt`, `updatedAt`. */
+        sort?: string;
+        "fields[secrets]"?: string;
+      };
+      header?: never;
+      path: {
+        secretFolderId: components["schemas"]["Id"];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/vnd.api+json": components["schemas"]["SecretsListDocument"];
+        };
+      };
+      400: components["responses"]["BadRequest"];
+      401: components["responses"]["Unauthorized"];
+      403: components["responses"]["Forbidden"];
+      404: components["responses"]["NotFound"];
+      429: components["responses"]["TooManyRequests"];
+    };
+  };
+  createSecret: {
+    parameters: {
+      query?: never;
+      header?: {
+        "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+      };
+      path: {
+        secretFolderId: components["schemas"]["Id"];
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/vnd.api+json": components["schemas"]["SecretsCreateDocument"];
+      };
+    };
+    responses: {
+      /** @description Created */
+      201: {
+        headers: {
+          ETag: components["headers"]["ETag"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/vnd.api+json": components["schemas"]["SecretsDocument"];
+        };
+      };
+      400: components["responses"]["BadRequest"];
+      401: components["responses"]["Unauthorized"];
+      403: components["responses"]["Forbidden"];
+      404: components["responses"]["NotFound"];
+      409: components["responses"]["Conflict"];
+      429: components["responses"]["TooManyRequests"];
+    };
+  };
+  listSecrets: {
+    parameters: {
+      query?: {
+        "page[size]"?: components["parameters"]["PageSize"];
+        /** @description Cursor from `links.next`. */
+        "page[after]"?: components["parameters"]["PageAfter"];
+        /** @description Cursor from `links.prev`. */
+        "page[before]"?: components["parameters"]["PageBefore"];
+        /** @description Exact paths of folders, comma-separated. */
+        "filter[path]"?: string;
+        /** @description Exact names, comma-separated. */
+        "filter[name]"?: string;
+        /** @description Secrets whose name or path contains this text. */
+        "filter[search]"?: string;
+        /** @description Only those on which the caller holds this right; `list` by default. */
+        "filter[right]"?: components["schemas"]["SecretRight"];
+        /** @description Comma-separated, `-` for descending. Fields: `name`, `createdAt`, `updatedAt`. */
+        sort?: string;
+        "fields[secrets]"?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/vnd.api+json": components["schemas"]["SecretsListDocument"];
+        };
+      };
+      400: components["responses"]["BadRequest"];
+      401: components["responses"]["Unauthorized"];
+      429: components["responses"]["TooManyRequests"];
+    };
+  };
+  getSecret: {
+    parameters: {
+      query?: {
+        "fields[secrets]"?: string;
+      };
+      header?: never;
+      path: {
+        id: components["parameters"]["Id"];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          ETag: components["headers"]["ETag"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/vnd.api+json": components["schemas"]["SecretDetailsDocument"];
+        };
+      };
+      401: components["responses"]["Unauthorized"];
+      403: components["responses"]["Forbidden"];
+      404: components["responses"]["NotFound"];
+      429: components["responses"]["TooManyRequests"];
+    };
+  };
+  deleteSecret: {
+    parameters: {
+      query?: never;
+      header: {
+        /** @description Strong `ETag` of the resource. */
+        "If-Match": components["parameters"]["IfMatch"];
+      };
+      path: {
+        id: components["parameters"]["Id"];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      204: components["responses"]["NoContent"];
+      401: components["responses"]["Unauthorized"];
+      403: components["responses"]["Forbidden"];
+      404: components["responses"]["NotFound"];
+      412: components["responses"]["PreconditionFailed"];
+      428: components["responses"]["PreconditionRequired"];
+      429: components["responses"]["TooManyRequests"];
+    };
+  };
+  updateSecret: {
+    parameters: {
+      query?: never;
+      header: {
+        /** @description Strong `ETag` of the resource. */
+        "If-Match": components["parameters"]["IfMatch"];
+      };
+      path: {
+        id: components["parameters"]["Id"];
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/vnd.api+json": components["schemas"]["SecretsUpdateDocument"];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          ETag: components["headers"]["ETag"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/vnd.api+json": components["schemas"]["SecretsDocument"];
+        };
+      };
+      400: components["responses"]["BadRequest"];
+      401: components["responses"]["Unauthorized"];
+      403: components["responses"]["Forbidden"];
+      404: components["responses"]["NotFound"];
+      412: components["responses"]["PreconditionFailed"];
+      422: components["responses"]["Unprocessable"];
+      428: components["responses"]["PreconditionRequired"];
+      429: components["responses"]["TooManyRequests"];
+    };
+  };
+  revealSecret: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components["parameters"]["Id"];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          ETag: components["headers"]["ETag"];
+          "Cache-Control": components["headers"]["NoStore"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/vnd.api+json": components["schemas"]["SecretsDocument"] & {
+            meta: components["schemas"]["SecretValueMeta"];
+          };
+        };
+      };
+      401: components["responses"]["Unauthorized"];
+      403: components["responses"]["Forbidden"];
+      404: components["responses"]["NotFound"];
       429: components["responses"]["TooManyRequests"];
     };
   };
