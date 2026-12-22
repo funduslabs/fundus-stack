@@ -151,3 +151,7 @@ export { hashOfCredential } from "./modules/exchange/services/hashOfCredential.t
 export { EXCHANGE_CACHE_MS } from "./modules/exchange/constants/EXCHANGE_CACHE_MS.ts";
 export { EXCHANGE_REVOCATION_MS } from "./modules/exchange/constants/EXCHANGE_REVOCATION_MS.ts";
 export type { IExchangeKeys } from "./modules/exchange/interfaces/IExchangeKeys.ts";
+export { addressAuthorityKeysOf } from "./modules/egress/services/addressAuthorityKeysOf.ts";
+export { ADDRESS_AUTHORITY_CACHE_MS } from "./modules/egress/constants/ADDRESS_AUTHORITY_CACHE_MS.ts";
+export { ADDRESS_AUTHORITY_CHANGE_MS } from "./modules/egress/constants/ADDRESS_AUTHORITY_CHANGE_MS.ts";
+export type { IAddressAuthorityKeys } from "./modules/egress/interfaces/IAddressAuthorityKeys.ts";
