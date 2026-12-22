@@ -178,6 +178,7 @@ function startModules(serviceContext: IWorkContext): IRunningApplication {
         tenantIds: await listTenantIds(),
         isTenantChangeable,
         dropNonPersonAssignments: ACCESS_OPERATIONS.dropNonPersonAssignments,
+        restoreRolePermissions: ACCESS_OPERATIONS.restoreRolePermissions,
       }),
     syncOperators,
     rewrapDataKeys,

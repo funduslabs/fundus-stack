@@ -58,26 +58,40 @@ Then(
   },
 );
 
+/** Whether SpiceDB derives the permission in the tenant for the user now. */
+async function holdsPermission(
+  world: PlatformWorld,
+  input: { readonly subject: string; readonly permission: string; readonly alias: string },
+): Promise<boolean> {
+  const answer = await callTestSpiceDb(world.environment.spiceDb, {
+    path: "/v1/permissions/check",
+    body: {
+      consistency: { fullyConsistent: true },
+      resource: { objectType: "tenant", objectId: requireTenant(world, input.alias).id },
+      permission: spiceDbPermissionNameOf(input.permission),
+      subject: { object: { objectType: "user", objectId: rememberedIdOf(world, input.subject) } },
+    },
+  });
+  return answer["permissionship"] === "PERMISSIONSHIP_HAS_PERMISSION";
+}
+
 Then(
   "{string} holds the permission {string} in tenant {string}",
   async function (this: PlatformWorld, subject: string, permission: string, alias: string) {
-    const check = {
-      consistency: { fullyConsistent: true },
-      resource: { objectType: "tenant", objectId: requireTenant(this, alias).id },
-      permission: spiceDbPermissionNameOf(permission),
-      subject: { object: { objectType: "user", objectId: rememberedIdOf(this, subject) } },
-    };
     // Relationships queued in the outbox reach SpiceDB once the dispatcher wrote them.
-    await waitUntil(
-      async () => {
-        const answer = await callTestSpiceDb(this.environment.spiceDb, {
-          path: "/v1/permissions/check",
-          body: check,
-        });
-        return answer["permissionship"] === "PERMISSIONSHIP_HAS_PERMISSION" ? true : undefined;
-      },
-      { timeoutMs: 10_000, intervalMs: 200, description: `${subject} to hold ${permission}` },
-    );
+    await waitUntil(async () => (await holdsPermission(this, { subject, permission, alias })) || undefined, {
+      timeoutMs: 10_000,
+      intervalMs: 200,
+      description: `${subject} to hold ${permission}`,
+    });
+  },
+);
+
+Then(
+  "{string} does not hold the permission {string} in tenant {string}",
+  async function (this: PlatformWorld, subject: string, permission: string, alias: string) {
+    // A replica is ready only once the queued relationships are written.
+    equal(await holdsPermission(this, { subject, permission, alias }), false);
   },
 );
 

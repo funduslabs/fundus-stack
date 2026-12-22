@@ -78,4 +78,6 @@ export interface IAccessOperations {
   readonly changeCustomerServicePermissions: (input: IChangeCustomerServicePermissionsArgs) => Promise<void>;
   /** Takes people-only permissions from the service accounts and teams they were given to before. */
   readonly dropNonPersonAssignments: (input: ITransaction) => Promise<void>;
+  /** Queues again the permissions of roles whose relationship changes the outbox gave up, as the roles hold them now. */
+  readonly restoreRolePermissions: (input: ITransaction) => Promise<void>;
 }
