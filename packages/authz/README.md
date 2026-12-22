@@ -2,8 +2,9 @@
 
 Authorisation for Fundus services: a `fetch` client for SpiceDB's HTTP API. No gRPC.
 Every function takes a context with `spiceDb: { url, presharedKey }`. Every function that calls SpiceDB returns
-an `IResult` whose error is a `ISpiceDbError` value (`spiceDbStatus`, `detail`, `cause`): `spiceDbStatus` is SpiceDB's
-HTTP status, or `undefined` when SpiceDB could not be reached or its answer could not be read.
+an `IResult` whose error is a `ISpiceDbError` value (`spiceDbStatus`, `code`, `detail`, `cause`): `spiceDbStatus` is SpiceDB's
+HTTP status, or `undefined` when SpiceDB could not be reached or its answer could not be read. `code` says what SpiceDB
+refused without the ids `detail` may hold, so it may be logged, e.g. `ERROR_REASON_SCHEMA_TYPE_ERROR delete_relation role#notes_use`.
 
 | Export                              | Purpose                                                                                                                                                 |
 | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
