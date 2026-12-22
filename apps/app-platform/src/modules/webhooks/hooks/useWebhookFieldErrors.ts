@@ -11,10 +11,10 @@ import type { IWebhookFieldErrors } from "../interfaces/IWebhookFieldErrors.ts";
  */
 export function useWebhookFieldErrors(): IWebhookFieldErrorState {
   const [errors, setErrors] = useState<IWebhookFieldErrors>({});
-  const urlInput = useRef<HTMLInputElement>(null);
+  const urlInput = useRef<HTMLElement>(null);
   const eventTypesInput = useRef<HTMLTextAreaElement>(null);
   // The first invalid field, focused after the render that attaches its error.
-  const pendingFocus = useRef<HTMLInputElement | HTMLTextAreaElement | null>(null);
+  const pendingFocus = useRef<HTMLElement | null>(null);
   useEffect(() => {
     pendingFocus.current?.focus();
     pendingFocus.current = null;

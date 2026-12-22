@@ -10,7 +10,6 @@ import type { ISourceInputProps } from "../interfaces/ISourceInputProps.ts";
  */
 export function SourceInput(props: ISourceInputProps): JSX.Element {
   const { form, field, label, description, required = false, disabled = false } = props;
-  const isUrl = field === "url" || field === "configurationUrl";
   function handleChange(event: ChangeEvent<HTMLInputElement>): void {
     form.change({ [field]: event.target.value });
   }
@@ -23,7 +22,7 @@ export function SourceInput(props: ISourceInputProps): JSX.Element {
       disabled={disabled}
     >
       <Input
-        type={isUrl ? "url" : "text"}
+        type={field === "configurationUrl" ? "url" : "text"}
         autoComplete="off"
         spellCheck={false}
         value={form.draft[field]}

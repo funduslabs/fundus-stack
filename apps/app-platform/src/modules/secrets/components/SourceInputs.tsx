@@ -3,6 +3,7 @@ import { useSecretsText } from "../hooks/useSecretsText.ts";
 import type { ISourceInputsProps } from "../interfaces/ISourceInputsProps.ts";
 import { MtlsField } from "./MtlsField.tsx";
 import { SourceInput } from "./SourceInput.tsx";
+import { SourceUrlField } from "./SourceUrlField.tsx";
 
 /**
  * The fields of a secret source: name, slug (fixed once it exists), URL,
@@ -30,7 +31,7 @@ export function SourceInputs({ form, isExisting }: ISourceInputsProps): JSX.Elem
         required={!isExisting}
         disabled={isExisting}
       />
-      <SourceInput form={form} field="url" label={t("sourceUrl")} description={t("sourceUrlHint")} required />
+      <SourceUrlField form={form} />
       <MtlsField form={form} />
       <SourceInput
         form={form}

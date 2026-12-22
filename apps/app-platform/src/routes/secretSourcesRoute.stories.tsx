@@ -1,6 +1,6 @@
 import type { Meta } from "@storybook/react-vite";
 import { http, HttpResponse } from "msw";
-import { ADMIN, MEMBER } from "../../test/fixtures/platformFixtures.ts";
+import { ADMIN, MEMBER, modulesWithUrlSource } from "../../test/fixtures/platformFixtures.ts";
 import { platformHandlers } from "../../test/fixtures/platformHandlers.ts";
 import type { RouteParameter } from "../../test/fixtures/RouteStory.tsx";
 import { at, routeMeta, type RouteStoryObj } from "../../test/fixtures/routeStories.tsx";
@@ -49,3 +49,9 @@ export const SecretSourcesEmpty: RouteStoryObj = {
     },
   },
 };
+
+/** With a module that offers addresses for the URL. */
+export const CreateSecretSourceWithUrlSource = at(
+  { path: `${PATH}?action=create`, heading: "Secret sources", dialog: "New source" },
+  { modules: modulesWithUrlSource },
+);

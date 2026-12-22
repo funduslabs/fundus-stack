@@ -1,6 +1,6 @@
 import type { Meta } from "@storybook/react-vite";
 import { http, HttpResponse } from "msw";
-import { MEMBER } from "../../test/fixtures/platformFixtures.ts";
+import { MEMBER, modulesWithUrlSource } from "../../test/fixtures/platformFixtures.ts";
 import { platformHandlers } from "../../test/fixtures/platformHandlers.ts";
 import type { RouteParameter } from "../../test/fixtures/RouteStory.tsx";
 import { at, routeMeta, type RouteStoryObj } from "../../test/fixtures/routeStories.tsx";
@@ -77,3 +77,9 @@ export const CreateWebhookEventTypeRefused: RouteStoryObj = {
     },
   },
 };
+
+/** With a module that offers addresses for the URL. */
+export const CreateWebhookWithUrlSource = at(
+  { path: "/organization/webhooks?action=create", heading: "Webhooks", dialog: "Add webhook" },
+  { modules: modulesWithUrlSource },
+);

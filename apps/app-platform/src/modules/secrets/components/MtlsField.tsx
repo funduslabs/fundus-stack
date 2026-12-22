@@ -7,7 +7,7 @@ import type { IMtlsFieldProps } from "../interfaces/IMtlsFieldProps.ts";
 
 /**
  * Whether a secret source asks for a client certificate, with a note about
- * the authority that signs it.
+ * the authority that signs it. It is locked while the address needs one.
  *
  * @param props The state of the form.
  * @returns The switch and, while it is on, the note.
@@ -19,7 +19,12 @@ export function MtlsField({ form }: IMtlsFieldProps): JSX.Element {
   }
   return (
     <div className="flex flex-col gap-3">
-      <Field orientation="horizontal" label={t("sourceMtls")} description={t("sourceMtlsHint")}>
+      <Field
+        orientation="horizontal"
+        label={t("sourceMtls")}
+        description={t(form.isMtlsRequired ? "sourceMtlsLocked" : "sourceMtlsHint")}
+        disabled={form.isMtlsRequired}
+      >
         <Switch checked={form.draft.isMtlsEnabled} onCheckedChange={handleCheckedChange} />
       </Field>
       {form.draft.isMtlsEnabled && (

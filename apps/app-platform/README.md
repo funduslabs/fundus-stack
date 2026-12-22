@@ -76,8 +76,9 @@ image is `node /app/serve.mjs health`.
    `createModulePagesRoute`), its sidebar entries
    (`platform.navigation.items`), its commands
    (`platform.command-menu.commands`), its cards on the home page
-   (`platform.home.widgets`) and its sections of the organization settings
-   (`platform.organization-settings.sections`). The host reads them with `usePlugin`; it reads
+   (`platform.home.widgets`), its sections of the organization settings
+   (`platform.organization-settings.sections`) and the addresses it offers
+   in every `UrlField` (`platform.url-sources`). The host reads them with `usePlugin`; it reads
    nothing about navigation, commands or slots from a service manifest. A
    module with an enabled plugin of `platform.routes` is listed in the
    product switcher and on the home page. A `component` plugin loads lazily
@@ -86,7 +87,9 @@ image is `node /app/serve.mjs health`.
 5. **`usePlatform()`.** Each module's pages and plugins get the platform
    object of their module: principal, tenant, module (slug and name of the
    registration, version of the configuration), permissions, `fetch` with
-   the session cookie, toasts in the host's toaster. The event bus,
+   the session cookie, toasts in the host's toaster. The host's own pages
+   have one too (`useHostPlatform`, module `platform`), for the shared fields
+   of the module SDK. The event bus,
    language and theme are shared (`createPlatformRuntime`), with the
    realtime channel over `GET /api/platform/v1/events` (one stream per page).
 6. **Changes while the page is open.** The access check
@@ -289,7 +292,8 @@ image is `node /app/serve.mjs health`.
    - `/secrets/sources` (`platform.manage_secrets`): the secret sources with their status and the number of
      folders each backs, and registering one (also `?action=create`, command "New source"): slug, name, URL,
      client certificate, with a note about the organisation's certificate authority, and the page where
-     people configure it. The platform is asked for the status of a source (`POST /secret-sources/{id}/test`)
+     people configure it. A URL that leads to a source of addresses that asks for a client certificate switches
+     it on and locks it (`useUrlSource`). The platform is asked for the status of a source (`POST /secret-sources/{id}/test`)
      when a page shows it and with "Test connection", never in the background.
    - `/secrets/sources/<id>`: one source with its connection, "Configure connection", the folders it backs,
      changing everything but the slug, and removing it.

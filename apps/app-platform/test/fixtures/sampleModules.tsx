@@ -8,6 +8,7 @@ import {
   platformNavigationItems,
   platformOrganizationSettingsSections,
   platformRoutes,
+  platformUrlSources,
   type,
   useLanguage,
   usePlugin,
@@ -208,6 +209,31 @@ const renamed = defineModule({
   plugins: [],
 });
 
+/** A module that offers addresses wherever the URL of a customer's system is entered. */
+const partners = defineModule({
+  slug: "x-partners",
+  version: "1.0.0",
+  platform: PLATFORM,
+  plugins: [
+    definePlugin(platformUrlSources, {
+      meta: { title: { en: "Partner systems", de: "Partnersysteme" }, isClientCertificateRequired: true },
+      load: async () => async () => ({
+        addresses: [
+          {
+            name: "Orders",
+            description: "The order system in Hamburg",
+            url: "https://partners.kestrel.example/orders",
+            canBeChosen: true,
+            managePath: "/x-partners/orders",
+          },
+          { name: "Archive", url: "https://partners.kestrel.example/archive", canBeChosen: false },
+        ],
+        baseUrls: ["https://partners.kestrel.example"],
+      }),
+    }),
+  ],
+});
+
 /** What each remote's `./module` answers. */
 const exposed: Readonly<Record<string, () => Promise<unknown>>> = {
   "fundus_notes/module": async () => ({ default: notes }),
@@ -225,6 +251,7 @@ const exposed: Readonly<Record<string, () => Promise<unknown>>> = {
   "fundus_x_broken/module": async () => ({ default: { slug: "x-broken", version: "1.0.0" } }),
   "fundus_x_banner_a/module": async () => ({ default: bannerModule("x-banner-a", "Banner of Banner A") }),
   "fundus_x_banner_b/module": async () => ({ default: bannerModule("x-banner-b", "Banner of Banner B") }),
+  "fundus_x_partners/module": async () => ({ default: partners }),
   "fundus_x_stale/module": async () => ({ default: stale }),
   "fundus_x_outdated/module": async () => ({ default: outdated }),
   "fundus_x_duplicate/module": async () => ({ default: duplicate }),
@@ -248,7 +275,8 @@ const CHECK_REMOTE = /__check_[0-9a-f]+\//u;
  * `x-silent` (never answers), `x-broken` (defective), `x-banner-a` and
  * `x-banner-b` (both want the one banner), `x-outdated` (a plugin for a
  * version of the banner that is not offered), `x-stale` (a file of its old
- * version is gone), `x-duplicate` (two pages at one address),
+ * version is gone), `x-duplicate` (two pages at one address), `x-partners`
+ * (a source of addresses for the URL fields),
  * `x-draft` (a local module with a new slug, a banner of `notes`), and for
  * the checks of the administration `x-invoices` (passes), `x-renamed` (its
  * configuration names another slug), `x-faulty` (defective) and

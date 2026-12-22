@@ -1,10 +1,15 @@
-import { PlatformRuntimeProvider, PluginRegistryProvider } from "@fundusstack/module-sdk/host";
+import {
+  PlatformProvider,
+  PlatformRuntimeProvider,
+  PluginRegistryProvider,
+} from "@fundusstack/module-sdk/host";
 import { PlatformClientProvider } from "@fundusstack/platform-sdk/react";
 import { Toaster, TooltipProvider, UiTranslationProvider } from "@fundusstack/ui";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { RouterProvider } from "@tanstack/react-router";
 import type { JSX } from "react";
 import { useIsStarting } from "../hooks/useIsStarting.ts";
+import { useHostPlatform } from "../hooks/useHostPlatform.ts";
 import { useHostContextValue } from "../hooks/useHostContextValue.ts";
 import type { IHostConsoleProps } from "../interfaces/IHostConsoleProps.ts";
 import { StartupLoadingPage } from "./StartupLoadingPage.tsx";
@@ -24,6 +29,7 @@ export function HostConsole(props: IHostConsoleProps): JSX.Element {
   const { host } = props;
   const value = useHostContextValue(props);
   const { session, modules, i18n } = value;
+  const platform = useHostPlatform(value);
   const isStarting = useIsStarting(host.openedAt, modules);
   return (
     <HostProvider value={value}>
@@ -37,7 +43,13 @@ export function HostConsole(props: IHostConsoleProps): JSX.Element {
             <PlatformRuntimeProvider runtime={host.runtime}>
               <UiTranslationProvider language={i18n.language}>
                 <TooltipProvider>
-                  {isStarting ? <StartupLoadingPage i18n={i18n} /> : <RouterProvider router={host.router} />}
+                  {isStarting ? (
+                    <StartupLoadingPage i18n={i18n} />
+                  ) : (
+                    <PlatformProvider platform={platform}>
+                      <RouterProvider router={host.router} />
+                    </PlatformProvider>
+                  )}
                   <Toaster />
                 </TooltipProvider>
               </UiTranslationProvider>

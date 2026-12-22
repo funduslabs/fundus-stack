@@ -1,3 +1,4 @@
+import { UrlField } from "@fundusstack/module-sdk";
 import { Field, Input } from "@fundusstack/ui";
 import type { JSX } from "react";
 import { useWebhooksText } from "../hooks/useWebhooksText.ts";
@@ -13,17 +14,17 @@ import type { ICreateWebhookFieldsProps } from "../interfaces/ICreateWebhookFiel
  */
 export function CreateWebhookFields({ draft, fields, onChange }: ICreateWebhookFieldsProps): JSX.Element {
   const t = useWebhooksText();
+  function handleUrlChange(url: string): void {
+    onChange({ ...draft, url });
+  }
   return (
     <>
       <Field label={t("formUrl")} description={t("formUrlDescription")} error={fields.errors.url} required>
-        <Input
+        <UrlField
           ref={fields.urlInput}
-          type="url"
-          inputMode="url"
-          autoComplete="off"
           placeholder={t("formUrlPlaceholder")}
           value={draft.url}
-          onChange={(event) => onChange({ ...draft, url: event.target.value })}
+          onChange={handleUrlChange}
         />
       </Field>
       <Field label={t("formLabel")} description={t("formLabelDescription")}>

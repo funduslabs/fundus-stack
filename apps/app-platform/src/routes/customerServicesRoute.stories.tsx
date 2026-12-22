@@ -1,4 +1,5 @@
 import type { Meta } from "@storybook/react-vite";
+import { modulesWithUrlSource } from "../../test/fixtures/platformFixtures.ts";
 import { at, routeMeta } from "../../test/fixtures/routeStories.tsx";
 
 const meta = { ...routeMeta, title: "Routes/Customer services" } satisfies Meta;
@@ -13,3 +14,13 @@ export const RegisterCustomerService = at({
   heading: "Customer services",
   dialog: "Register a customer service",
 });
+
+/** With a module that offers addresses for the URL. */
+export const RegisterCustomerServiceWithUrlSource = at(
+  {
+    path: "/organization/customer-services?action=register",
+    heading: "Customer services",
+    dialog: "Register a customer service",
+  },
+  { modules: modulesWithUrlSource },
+);
