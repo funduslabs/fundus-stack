@@ -113,6 +113,10 @@
     "cancel": "Cancel",
     "submit": "Create secret"
   },
+  "secretReplaceForm": {
+    "value": "New value",
+    "submit": "Replace value"
+  },
   "loginScreen": {
     "title": "Sign in to {{productName}}",
     "continueWith": "Continue with {{method}}",

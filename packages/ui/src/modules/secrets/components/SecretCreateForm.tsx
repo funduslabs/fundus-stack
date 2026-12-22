@@ -49,6 +49,7 @@ export function SecretCreateForm(props: ISecretCreateFormProps): JSX.Element {
       </Field>
       <SecretCreateFormActions
         isSubmitting={isSubmitting}
+        submitLabel={t("secretCreateForm.submit")}
         {...(props.error !== undefined && { error: props.error })}
         {...(props.onCancel && { onCancel: props.onCancel })}
       />

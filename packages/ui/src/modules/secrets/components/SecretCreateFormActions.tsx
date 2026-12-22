@@ -5,14 +5,15 @@ import { useUiTranslation } from "../../../hooks/useUiTranslation.ts";
 import type { ISecretCreateFormActionsProps } from "../interfaces/ISecretCreateFormActionsProps.ts";
 
 /**
- * The end of a `SecretCreateForm`: the error of the product, if any, then
- * "Cancel", when the product offers it, and "Create secret".
+ * The end of a `SecretCreateForm` or `SecretReplaceForm`: the error of the product, if any, then
+ * "Cancel", when the product offers it, and the button that sends it.
  *
  * @param props See {@link ISecretCreateFormActionsProps}.
  * @returns The error and the buttons, on the right.
  */
 export function SecretCreateFormActions({
   isSubmitting,
+  submitLabel,
   error,
   onCancel,
 }: ISecretCreateFormActionsProps): JSX.Element {
@@ -34,7 +35,7 @@ export function SecretCreateFormActions({
           </Button>
         )}
         <Button type="submit" variant="primary" isLoading={isSubmitting}>
-          {t("secretCreateForm.submit")}
+          {submitLabel}
         </Button>
       </div>
     </>

@@ -180,3 +180,22 @@ test.describe("SecretCreateForm", () => {
     await expect(page.getByRole("button", { name: "Wert anzeigen" })).toBeVisible();
   });
 });
+
+test.describe("SecretReplaceForm", () => {
+  test("checks the new value on submit and reports it", async ({ page }) => {
+    await openStory(page, "secrets-secretreplaceform--default");
+    await page.getByRole("button", { name: "Replace value" }).click();
+    await expect(page.getByText("Enter a value.")).toBeVisible();
+    expect(await storyArgCalls(page, "onSubmit")).toEqual([]);
+    const value = page.getByLabel("New value");
+    await expect(value).toHaveAttribute("type", "password");
+    await value.fill("not-a-real-value");
+    await page.getByRole("button", { name: "Replace value" }).click();
+    expect(await storyArgCalls(page, "onSubmit")).toEqual([["not-a-real-value"]]);
+  });
+
+  test("announces why the value could not be replaced", async ({ page }) => {
+    await openStory(page, "secrets-secretreplaceform--with-error");
+    await expect(page.getByRole("alert")).toHaveText("Someone replaced the value in the meantime.");
+  });
+});

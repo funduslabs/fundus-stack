@@ -1,7 +1,7 @@
 import { SECRET_NAME_PATTERN } from "../constants/SECRET_NAME_PATTERN.ts";
-import { SECRET_VALUE_MAX_BYTES } from "../constants/SECRET_VALUE_MAX_BYTES.ts";
 import type { ISecretDraft } from "../interfaces/ISecretDraft.ts";
 import type { ISecretDraftErrors } from "../interfaces/ISecretDraftErrors.ts";
+import { secretValueError } from "./secretValueError.ts";
 
 /**
  * What keeps a new secret from being created: a missing or invalid name, a missing or too long value.
@@ -14,12 +14,7 @@ export function secretDraftErrors(secret: ISecretDraft): ISecretDraftErrors {
     if (secret.name === "") return "secretCreateForm.nameMissing";
     return SECRET_NAME_PATTERN.test(secret.name) ? undefined : "secretCreateForm.nameInvalid";
   }
-  function valueError(): ISecretDraftErrors["value"] {
-    if (secret.value === "") return "secretCreateForm.valueMissing";
-    const bytes = new TextEncoder().encode(secret.value).length;
-    return bytes > SECRET_VALUE_MAX_BYTES ? "secretCreateForm.valueTooLong" : undefined;
-  }
   const name = nameError();
-  const value = valueError();
+  const value = secretValueError(secret.value);
   return { ...(name && { name }), ...(value && { value }) };
 }
