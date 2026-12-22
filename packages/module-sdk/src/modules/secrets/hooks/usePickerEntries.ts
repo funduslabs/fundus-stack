@@ -5,21 +5,21 @@ import { useSecretSearch } from "./useSecretSearch.ts";
 
 /**
  * What the picker lists: the open folder or, while the user searches, the
- * results. A text too short for the platform's search finds the secrets of
- * the open folder.
+ * results. The platform searches neither for a single character nor in
+ * secret sources, so the secrets of the open folder are searched here then.
  *
  * @param path The path of the open folder.
  * @param search The text in the search field.
- * @returns The entries with their state, and whether the user may create secrets in the open folder.
+ * @returns The entries with their state, and what the user may do in the open folder.
  */
 export function usePickerEntries(path: string, search: string): IOpenSecretFolder {
   const text = search.trim();
   const folder = useOpenSecretFolder(path);
   const results = useSecretSearch(text);
   if (text === "") return folder;
-  if (text.length >= SECRET_SEARCH_MIN_LENGTH) return { ...results, canWrite: folder.canWrite };
   const found = folder.entries.filter(
     ({ kind, name }) => kind === "secret" && name.toUpperCase().includes(text.toUpperCase()),
   );
-  return { ...folder, entries: found };
+  if (text.length < SECRET_SEARCH_MIN_LENGTH) return { ...folder, entries: found };
+  return { ...folder, ...results, entries: [...(folder.isInSource ? found : []), ...results.entries] };
 }

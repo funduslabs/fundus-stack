@@ -1,6 +1,6 @@
 import type { IReadSecretsByUriArgs } from "../interfaces/IReadSecretsByUriArgs.ts";
 import type { ISecretResource } from "../interfaces/ISecretResource.ts";
-import { listSecretsOfSource } from "./listSecretsOfSource.ts";
+import { answerOfSource } from "./answerOfSource.ts";
 import { readSecrets } from "./readSecrets.ts";
 
 /**
@@ -22,8 +22,8 @@ export async function readSecretsByUri(args: IReadSecretsByUriArgs): Promise<rea
         "filter[name]": names.join(","),
         "filter[right]": "use",
       } as const;
-      return listSecretsOfSource(readSecrets({ client, query, signal }));
+      return answerOfSource(readSecrets({ client, query, signal }));
     }),
   );
-  return lists.flatMap((list) => list.secrets);
+  return lists.flatMap((list) => list.items);
 }

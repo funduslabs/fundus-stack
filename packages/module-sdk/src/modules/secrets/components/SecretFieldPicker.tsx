@@ -13,7 +13,7 @@ import type { ISecretFieldPickerProps } from "../interfaces/ISecretFieldPickerPr
 export function SecretFieldPicker(props: ISecretFieldPickerProps): JSX.Element {
   const [search, setSearch] = useState("");
   const recent = useRecentSecrets();
-  const { entries, canWrite, isLoading, isSourceUnavailable, error } = usePickerEntries(props.path, search);
+  const { entries, canWrite, isLoading, sourceProblem, error } = usePickerEntries(props.path, search);
   function handleSearchChange(text: string): void {
     setSearch(text);
   }
@@ -30,7 +30,8 @@ export function SecretFieldPicker(props: ISecretFieldPickerProps): JSX.Element {
       canCreate={canWrite}
       onCreate={props.onCreate}
       isLoading={isLoading}
-      isSourceUnavailable={isSourceUnavailable}
+      isSourceUnavailable={sourceProblem === "unavailable"}
+      isSourceRefused={sourceProblem === "refused"}
       {...(error !== null && { error: error.message })}
     />
   );

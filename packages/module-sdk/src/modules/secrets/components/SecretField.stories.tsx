@@ -3,17 +3,10 @@ import "@fundusstack/ui/styles.css";
 import { Button, Field, UiTranslationProvider } from "@fundusstack/ui";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import {
-  createMemoryHistory,
-  createRootRoute,
-  createRoute,
-  createRouter,
-  RouterProvider,
-  useSearch,
-} from "@tanstack/react-router";
 import { http, HttpResponse } from "msw";
 import { type FormEvent, type JSX, type ReactNode, useState } from "react";
 import { fn } from "storybook/test";
+import { InHost } from "../../../../test/fixtures/secretStore/InHost.tsx";
 import { secretStoreHandlers } from "../../../../test/fixtures/secretStore/secretStoreHandlers.ts";
 import type { Language } from "../../../languages.ts";
 import { TestPlatformProvider } from "../../../providers/TestPlatformProvider.tsx";
@@ -93,6 +86,32 @@ export const Default: IStory = {};
 /** A secret on a level inside a secret source, which the platform does not list as a folder. */
 export const InSource: IStory = { args: { value: "secret://payments/db/eu/REPLICA_TOKEN" } };
 
+/** Opens the picker of a story. */
+const openPicker: IStory["play"] = async ({ canvas, userEvent }) => {
+  await userEvent.click(canvas.getByRole("button", { name: /^GitHub token/u }));
+};
+
+/** The folder of a secret source: its folders and secrets; what no reference can name cannot be chosen. */
+export const SourceFolder: IStory = {
+  args: { value: null, defaultFolder: "/payments/db" },
+  play: openPicker,
+};
+
+/** The secret source of the folder does not answer. */
+export const SourceUnavailable: IStory = {
+  args: { value: null, defaultFolder: "/archive" },
+  play: openPicker,
+};
+
+/** The secret source of the folder refuses the platform. */
+export const SourceRefused: IStory = { args: { value: null, defaultFolder: "/locked" }, play: openPicker };
+
+/** A path the secret source does not have. */
+export const SourcePathMissing: IStory = {
+  args: { value: null, defaultFolder: "/payments/db/gone" },
+  play: openPicker,
+};
+
 /** No secret is chosen yet: the picker opens at `defaultFolder`. */
 export const Empty: IStory = { args: { value: null, defaultFolder: "/mcp" } };
 
@@ -115,6 +134,7 @@ export const Display: IStory = {
         <SecretField value="secret://payments/db/eu/REPLICA_TOKEN" />
         <SecretField value="secret://mcp/DELETED_TOKEN" />
         <SecretField value="secret://archive/OLD_TOKEN" />
+        <SecretField value="secret://locked/KEY" />
         <SecretField value="secret://people/PAYROLL_KEY" />
         <SecretField value="not a reference" />
         <SecretField value={null} />
@@ -122,32 +142,6 @@ export const Display: IStory = {
     </Page>
   ),
 };
-
-/** The page of a secret, in the place of the host's. */
-function SecretPage(): JSX.Element {
-  const search: Record<string, unknown> = useSearch({ strict: false });
-  return <h1>{`Secret ${String(search["reference"])}`}</h1>;
-}
-
-/** The page of a product with the field. */
-function ServerPage(): JSX.Element {
-  return <SecretField value="secret://mcp/GITHUB_TOKEN" />;
-}
-
-/** The host's router with a page that shows a secret. */
-function InHost(): JSX.Element {
-  const [router] = useState(() => {
-    const rootRoute = createRootRoute();
-    const getParentRoute = () => rootRoute;
-    const server = createRoute({ getParentRoute, path: "/mcp-gateway/servers", component: ServerPage });
-    const secret = createRoute({ getParentRoute, path: "/secrets", component: SecretPage });
-    return createRouter({
-      routeTree: rootRoute.addChildren([server, secret]),
-      history: createMemoryHistory({ initialEntries: ["/mcp-gateway/servers"] }),
-    });
-  });
-  return <RouterProvider router={router} />;
-}
 
 /** In the host, the chip opens the page of the secret without loading the host again. */
 export const LinkInHost: IStory = {

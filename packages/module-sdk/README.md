@@ -507,11 +507,13 @@ import { Field } from "@fundusstack/ui";
 - The picker lists only secrets the user may `use` and the folders that lead
   to them. The search goes over every folder of the internal store from two
   characters on; a single character finds the secrets of the open folder.
-- A folder that a secret source backs shows the secrets directly in it. The
-  levels inside the source are not among the folders yet; a reference to a
-  secret there works all the same.
-- "Create new secret here" shows only in a folder the user may also `write`
-  to. The new secret is selected at once. Its value goes to the platform and
+- Inside a folder that a secret source backs, the picker goes through the
+  source level by level, as it answers now (`secret-entries`). What no
+  reference can name shows as "Not bindable" and can be neither chosen nor
+  opened. When the source does not answer or refuses the platform, the picker
+  says so. The search covers the open level of a source, not the whole source.
+- "Create new secret here" shows only in a folder of the internal store the
+  user may also `write` to. The new secret is selected at once. Its value goes to the platform and
   is not kept in the page.
 - The last five references a user chose are kept in this browser
   (`localStorage`, per tenant and user) and offered again while the user may

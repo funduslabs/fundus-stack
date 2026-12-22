@@ -9,7 +9,8 @@ interface IFakeFolder {
   readonly rights: readonly IRight[];
   /** The display name of the secret source that backs it. */
   readonly sourceName?: string;
-  readonly isUnavailable?: boolean;
+  /** The error with which the platform says that the source gives nothing. */
+  readonly refusal?: readonly [status: number, code: string];
 }
 
 /** A secret of the fake store; its value is never kept. */
@@ -20,9 +21,20 @@ interface IFakeSecret {
 
 /** Folders the user has a right on. `/` and `/payments` are missing: rights were given only further down. */
 const FOLDERS: readonly IFakeFolder[] = [
-  { path: "/archive", rights: ["list", "use"], sourceName: "Old vault", isUnavailable: true },
+  {
+    path: "/archive",
+    rights: ["list", "use"],
+    sourceName: "Old vault",
+    refusal: [503, "secret_source_unavailable"],
+  },
+  {
+    path: "/locked",
+    rights: ["list", "use"],
+    sourceName: "Locked vault",
+    refusal: [502, "secret_source_auth_failed"],
+  },
   { path: "/mcp", rights: ["list", "write", "use"] },
-  { path: "/payments/db", rights: ["list", "use"], sourceName: "Ops vault" },
+  { path: "/payments/db", rights: ["list", "write", "use"], sourceName: "Ops vault" },
   { path: "/payments/legacy", rights: ["list"] },
 ];
 
@@ -34,6 +46,12 @@ const SECRETS: readonly IFakeSecret[] = [
   { path: "/payments/db/eu", name: "REPLICA_TOKEN" },
   { path: "/payments/legacy", name: "LEGACY_TOKEN" },
 ];
+
+/** The folders inside the source of `/payments/db`; no reference can name the second one. */
+const SOURCE_FOLDERS = [
+  { path: "/payments/db", name: "eu", isBindable: true },
+  { path: "/payments/db", name: "team keys", isBindable: false },
+] as const;
 
 const API = "*/api/platform/v1";
 
@@ -88,6 +106,41 @@ function listFolders({ request }: { readonly request: Request }): Response {
   });
 }
 
+/** The error answer for a path in a source that gives nothing. */
+function refusalAt(path: string): Response | undefined {
+  const refusal = folderAt(path)?.refusal;
+  return refusal && refuse(refusal[0], refusal[1], "The secret source gives nothing.");
+}
+
+/** One level of a source, two entries per page to exercise the cursor; it only goes forward. */
+function listEntries(folder: IFakeFolder, url: URL): Response {
+  const inner = url.searchParams.get("filter[path]") ?? "/";
+  const path = inner === "/" ? folder.path : `${folder.path}${inner}`;
+  const secrets = SECRETS.filter((secret) => secret.path === path).map(({ name }) => ({
+    kind: "secret",
+    name,
+    isBindable: /^[A-Z_][A-Z0-9_]*$/u.test(name),
+  }));
+  const folders = SOURCE_FOLDERS.filter((entry) => entry.path === path).map(({ name, isBindable }) => ({
+    kind: "folder",
+    name,
+    isBindable,
+  }));
+  const found = [...secrets, ...folders];
+  if (found.length === 0) return refuse(404, "secret_not_found", "The source has no such path.");
+  const start = Number(url.searchParams.get("page[after]") ?? 0);
+  const next = new URL(url);
+  next.searchParams.set("page[after]", String(start + 2));
+  return HttpResponse.json({
+    data: found.slice(start, start + 2).map((attributes) => ({
+      type: "secret-entries",
+      id: `entry-${attributes.kind}-${attributes.name}`,
+      attributes: { ...attributes, path: inner },
+    })),
+    links: start + 2 < found.length ? { next: `${next.pathname}${next.search}` } : {},
+  });
+}
+
 /** Whether a secret matches the filters of the request and the user holds the right on its folder. */
 function matches(url: URL, { path, name }: IFakeSecret): boolean {
   const right = url.searchParams.get("filter[right]") ?? "list";
@@ -106,8 +159,9 @@ function matches(url: URL, { path, name }: IFakeSecret): boolean {
 
 /**
  * The secrets API of the platform for one user: they may use `/mcp`,
- * `/payments/db` (backed by the source "Ops vault") and `/archive` (whose
- * source "Old vault" does not answer), write to `/mcp` and only list
+ * `/payments/db` (backed by the source "Ops vault", so read-only in spite of
+ * the right to write), `/archive` (whose source "Old vault" does not answer)
+ * and `/locked` (whose source refuses the platform), write to `/mcp` and only list
  * `/payments/legacy`.
  *
  * @returns The handlers, with a store of their own that keeps created secrets.
@@ -121,12 +175,15 @@ export function secretStoreHandlers(): readonly RequestHandler[] {
       if (folder === undefined) return refuse(404, "not_found", "There is no such folder.");
       return HttpResponse.json({ data: folderResource(folder), meta: { rights: folder.rights } });
     }),
+    http.get(`${API}/secret-folders/:id/secret-entries`, ({ params, request }) => {
+      const folder = FOLDERS.find(({ path }) => idOf(path) === params["id"]);
+      if (folder?.sourceName === undefined) return refuse(409, "conflict", "No source backs the folder.");
+      return refusalAt(folder.path) ?? listEntries(folder, new URL(request.url));
+    }),
     http.get(`${API}/secrets`, ({ request }) => {
       const url = new URL(request.url);
-      const paths = valuesOf(url, "path") ?? [];
-      if (FOLDERS.some(({ path, isUnavailable }) => isUnavailable && paths.includes(path))) {
-        return refuse(503, "secret_source_unavailable", "The secret source does not answer.");
-      }
+      const [refusal] = (valuesOf(url, "path") ?? []).flatMap((path) => refusalAt(path) ?? []);
+      if (refusal !== undefined) return refusal;
       if (url.searchParams.get("filter[search]")?.length === 1) {
         return refuse(400, "invalid_request", "The search needs at least 2 characters.");
       }
