@@ -10,16 +10,18 @@ JSON:API client core (error mapping, resources, pages, filters, `moduleFetch`)
 is [`@fundusstack/api-client`](../api-client/README.md); the types and
 `moduleFetch` it shares are re-exported here.
 
-| Export                                  | Purpose                                                                                   |
-| --------------------------------------- | ----------------------------------------------------------------------------------------- |
-| `createPlatformClient`                  | `createPlatformClient({ platformUrl, transport, fetch?, traceparent? })` → `{ authz, … }` |
-| `createServiceCredentials`              | The JWTs of a service: `.forTenant` for itself, `.exchange` for its caller, `.forUser`    |
-| `moduleFetch`                           | Transport of a product module in the browser: `moduleFetch(usePlatform().fetch)`          |
-| `operatorIdOf`                          | `await operatorIdOf(email)`: the id of an operator, its `actor.id` in events              |
-| `IClientTransport`                      | What `transport` takes: a `IPlatformTransport` (server) or a `IModuleFetchTransport`      |
-| `paths`, `components`, `operations`     | The generated OpenAPI types                                                               |
-| `IUser`, `ITeam`, `IRole`, ...          | Domain types of the resources: the `id` and the attributes, flat                          |
-| `IConsistency`, `IPermissionCheck`, ... | Input and result types of the resources                                                   |
+| Export                                  | Purpose                                                                                     |
+| --------------------------------------- | ------------------------------------------------------------------------------------------- |
+| `createPlatformClient`                  | `createPlatformClient({ platformUrl, transport, fetch?, traceparent? })` → `{ authz, … }`   |
+| `createServiceCredentials`              | The JWTs of a service: `.forTenant` for itself, `.exchange` for its caller, `.forUser`      |
+| `moduleFetch`                           | Transport of a product module in the browser: `moduleFetch(usePlatform().fetch)`            |
+| `createSecretClient`                    | Resolves the secrets bound to a service and caches them in memory (see [Secrets](#secrets)) |
+| `createSecretBinder`                    | Binds the secrets a service's objects reference, for the user who saves them                |
+| `operatorIdOf`                          | `await operatorIdOf(email)`: the id of an operator, its `actor.id` in events                |
+| `IClientTransport`                      | What `transport` takes: a `IPlatformTransport` (server) or a `IModuleFetchTransport`        |
+| `paths`, `components`, `operations`     | The generated OpenAPI types                                                                 |
+| `IUser`, `ITeam`, `IRole`, ...          | Domain types of the resources: the `id` and the attributes, flat                            |
+| `IConsistency`, `IPermissionCheck`, ... | Input and result types of the resources                                                     |
 
 The sub-path `@fundusstack/platform-sdk/react` holds the TanStack Query hooks
 (see [React hooks](#react-hooks)).
@@ -401,6 +403,135 @@ platform says that the deletion still runs: a delivery that arrives late or a
 second time, when the product may be enabled again, deletes nothing
 (`notPending`, `alreadyDone`). A `404` or `invalid_target` afterwards means that
 the platform waits for nothing any more.
+
+## Secrets
+
+A service stores only references, `secret://<folder>/<NAME>`. The platform
+gives it the value of a secret that is **bound** to it. Both helpers are for
+servers; create each once per process.
+
+```ts
+import { createSecretBinder, createSecretClient } from "@fundusstack/platform-sdk";
+
+// `connection`: platformUrl, and internalUrl, fetch and traceparent as above.
+const secrets = createSecretClient({ ...connection, credentials });
+const binder = createSecretBinder({
+  ...connection,
+  credentials,
+  serviceAccountId: "mcp-gateway", // the slug, or the account id of a customer service
+  // Every secret:// of the stored object, in all its fields; [] when there is no such object.
+  readReferences: ({ tenantId, object }) => referencesOfServer(tenantId, object),
+});
+```
+
+### Resolving
+
+```ts
+const secret = await secrets.resolve("secret://mcp/github/TOKEN", { tenantId, signal });
+if (!secret.isOk) return secret; // secret_not_bound, secret_source_unavailable, …
+use(secret.value.value);
+const smtp = await secrets.resolveDeclared("SMTP_PASSWORD", { tenantId }); // declared in the manifest
+```
+
+- **Requests:** the service resolves as itself (`forTenant`), never for a
+  user. Secrets asked for in the same turn of the event loop
+  (`Promise.all`) go out together, at most 100 in a request. Everyone who
+  asks for the same secret meanwhile shares one request; `signal` ends only
+  the wait of its caller.
+- **Cache:** in the memory of the process only, never in Valkey or on disk.
+  A value is used for `ttlMs` (60 s) without asking again. Failures are not
+  cached.
+- **Outage (stale-if-error):** when the platform or the source of the
+  secret cannot answer (unreachable, no answer within `timeoutMs` (15 s),
+  `5xx`, `429`), the earlier value is used until it is `staleIfErrorMs`
+  (15 min) old, counted from the request that read it. The platform is asked
+  again every 5 s, or after its `Retry-After`, at most `ttlMs`.
+- **Refusal:** every other error is an answer and drops the value at once:
+  not bound, gone, forbidden, the service's own credential refused, the tenant
+  suspended or being deleted, and also `secret_decryption_failed`,
+  `secret_source_auth_failed` and `secret_source_rejected`, although their
+  status is `5xx`.
+- **`version`** changes with every new value. It is absent for a secret of a
+  secret source, so do not rely on it.
+- **Secrecy:** `value` is not enumerable. `JSON.stringify`, a log entry, a
+  spread copy and `util.inspect` leave it out, and no error quotes an answer.
+  Once you copy the value into a header or a string, that is over: pass it to
+  `redactSecrets(entry, { secrets: [value] })` of `@fundusstack/secrets`
+  before you log anything that may hold it.
+
+The client fits `ISecretResolver` of `@fundusstack/secrets`.
+
+### Events and replicas
+
+Pass every verified delivery to `secrets.handleEvent(event)`. It drops the
+secret of `platform.secret.updated`, `platform.secret.deleted` and
+`platform.secret_binding.deleted`, and all secrets of the tenant on
+`platform.secret_source.updated`, `platform.product.disabled`,
+`platform.product.purge_due` and `platform.tenant.purge_due`; it ignores the rest. An answer that is still
+on its way when the event arrives is not cached. The service has to be an
+internal subscriber of these types (`platform.internalSubscribers`).
+
+The platform posts an event **once per service**, so only one replica
+receives it. That replica has to pass it on to the others, for example with
+Valkey pub/sub. The event holds no value, so it may travel this way:
+
+```ts
+await valkey.publish("notes:secret-events", JSON.stringify({ type, tenantId, data })); // the route
+subscriber.on("message", (_channel, text) => secrets.handleEvent(JSON.parse(text))); // every replica
+```
+
+Publish before the route answers `2xx`, so a failed publish is delivered
+again. A replica that misses an event, or a service that passes none on, uses
+the old value for at most `ttlMs` while the platform answers, and for at most
+`staleIfErrorMs` during an outage. A changed value in a secret source
+causes no event. The platform keeps such a value in memory as well, so its times
+(`durations.secretSourceCache`, `durations.secretSourceStale`) come on top.
+
+### Binding the secrets of an object
+
+```ts
+const saved = await binder.save({
+  tenantId,
+  object: `mcp_gateway/server:${server.id}`,
+  references: [server.tokenReference, server.headerReference], // of all fields, as they will be stored
+  user: credentials.exchange(receivedJwt),
+  save: () => updateServer(server), // an IResult, in one transaction
+});
+if (!saved.isOk) return saved; // nothing was saved
+if (!saved.value.settled.isOk) logger.warn("…"); // saved, but a binding too many may remain
+
+await deleteServer(server.id); // deleting: first the object, then its bindings
+await binder.settle({ tenantId, object: `mcp_gateway/server:${server.id}` });
+```
+
+An object has one binding per secret, however many of its fields name it. A
+new object needs its id before it is saved. `save` binds what is new for
+the user, who needs `use` on it (secrets that stay are not checked again),
+runs `save`, and ends the bindings that the stored object no longer needs as
+the service itself. A binding that exists (`secret_binding_exists`) is done.
+
+| What fails                              | What happens                                                                                                                                                           |
+| --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Binding a secret                        | Nothing is saved; what was bound before it is ended again; the error is returned                                                                                       |
+| `save`, after the secrets were bound    | The new bindings are ended, the old ones stay, the error of `save` is returned. `readReferences` decides, so a save that was committed all the same keeps its bindings |
+| Ending the bindings, after the save     | The object stays saved, `settled` holds the error. The old secret stays bound until `settle` or the next save succeeds                                                 |
+| The process, between binding and saving | The new bindings stay until `settleAll`                                                                                                                                |
+
+So a failure leaves a binding too many, never a stored reference without
+one. A binding too many keeps its secret from being deleted: run
+`binder.settleAll({ tenantId })` now and then for each tenant. It ends the
+bindings of objects that no longer reference the secret, except those younger
+than an hour (`minAgeMs`), whose object may just be being saved.
+
+`readReferences` has to read what is committed, from the primary database,
+and has to fail when it cannot read everything: what it leaves out is unbound.
+Two saves of one object at the same time are safe when they run in turn, for
+example under a lock. Without one, each save checks its bindings again after
+it was saved, which leaves only a short gap: a save that failed may end a
+binding just after the other one checked. The next save binds it again.
+
+`secretBindings` of the platform client (`list`, `page`, `create`, `delete`)
+is the resource itself, `/secret-bindings`.
 
 ## Operators
 

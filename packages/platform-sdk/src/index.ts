@@ -9,7 +9,8 @@
  * of a service, the deletion of a
  * service's data when the platform asks for it (`handleDeletionEvent`), and the in-app
  * notifications of the signed-in user, and the id of an operator
- * (`operatorIdOf`). React hooks:
+ * (`operatorIdOf`), and the secrets bound to a service with their cache
+ * (`createSecretClient`) and the bindings of its objects (`createSecretBinder`). React hooks:
  * `@fundusstack/platform-sdk/react`.
  */
 export {
@@ -141,3 +142,20 @@ export type { IVersionedCustomerModule } from "./interfaces/IVersionedCustomerMo
 export type { IVersionedLocalModule } from "./interfaces/IVersionedLocalModule.ts";
 export type { IVersionedNotification } from "./interfaces/IVersionedNotification.ts";
 export { createServiceCredentials } from "./services/createServiceCredentials.ts";
+export { createSecretBinder } from "./services/createSecretBinder.ts";
+export { createSecretClient } from "./services/createSecretClient.ts";
+export type { IBoundSecret } from "./interfaces/IBoundSecret.ts";
+export type { ICreateSecretBinderArgs } from "./interfaces/ICreateSecretBinderArgs.ts";
+export type { ICreateSecretBindingArgs } from "./interfaces/ICreateSecretBindingArgs.ts";
+export type { ICreateSecretClientArgs } from "./interfaces/ICreateSecretClientArgs.ts";
+export type { ISavedSecretObject } from "./interfaces/ISavedSecretObject.ts";
+export type { ISaveSecretObjectArgs } from "./interfaces/ISaveSecretObjectArgs.ts";
+export type { ISecretBinder } from "./interfaces/ISecretBinder.ts";
+export type { ISecretBinding } from "./interfaces/ISecretBinding.ts";
+export type { ISecretBindingFilter } from "./interfaces/ISecretBindingFilter.ts";
+export type { ISecretBindingsResource } from "./interfaces/ISecretBindingsResource.ts";
+export type { ISecretClient } from "./interfaces/ISecretClient.ts";
+export type { ISecretContext } from "./interfaces/ISecretContext.ts";
+export type { ISecretLocation } from "./interfaces/ISecretLocation.ts";
+export type { ISecretObject } from "./interfaces/ISecretObject.ts";
+export type { ISettleAllSecretObjectsArgs } from "./interfaces/ISettleAllSecretObjectsArgs.ts";

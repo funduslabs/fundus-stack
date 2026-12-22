@@ -11,6 +11,7 @@ import type { INotificationsResource } from "./INotificationsResource.ts";
 import type { IEventsResource } from "./IEventsResource.ts";
 import type { IPermissionsResource } from "./IPermissionsResource.ts";
 import type { IRolesResource } from "./IRolesResource.ts";
+import type { ISecretBindingsResource } from "./ISecretBindingsResource.ts";
 import type { IServiceAccountsResource } from "./IServiceAccountsResource.ts";
 import type { ITeamsResource } from "./ITeamsResource.ts";
 import type { IUsersResource } from "./IUsersResource.ts";
@@ -52,6 +53,8 @@ export interface IPlatformClient {
   readonly notifications: INotificationsResource;
   /** The modules of the user interface in their fixed order, `/organization/modules`. */
   readonly modules: IModulesResource;
+  /** Which service uses which secret, `/secret-bindings`. */
+  readonly secretBindings: ISecretBindingsResource;
   /** OIDC identity providers of the organisation, `/identity-providers`. */
   readonly identityProviders: IIdentityProvidersResource;
   /** Webhook subscriptions of the organisation, `/webhook-subscriptions`. */

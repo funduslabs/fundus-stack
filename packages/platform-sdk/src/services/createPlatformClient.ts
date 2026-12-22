@@ -1,11 +1,9 @@
-import createClient from "openapi-fetch";
 import { createAuthzResource } from "./createAuthzResource.ts";
 import { createDeletionConfirmationsResource } from "./createDeletionConfirmationsResource.ts";
 import { createEventsResource } from "./createEventsResource.ts";
-import { createTransportFetch } from "./createTransportFetch.ts";
+import { createPlatformApi } from "./createPlatformApi.ts";
 import type { IPlatformClient } from "../interfaces/IPlatformClient.ts";
 import type { ICreatePlatformClientArgs } from "../interfaces/ICreatePlatformClientArgs.ts";
-import type { paths } from "../generated/v1.ts";
 import { createApplicationsResource } from "./createApplicationsResource.ts";
 import { createCertificateAuthorityResource } from "./createCertificateAuthorityResource.ts";
 import { createCustomerModulesResource } from "./createCustomerModulesResource.ts";
@@ -15,6 +13,7 @@ import { createLocalModulesResource } from "./createLocalModulesResource.ts";
 import { createModulesResource } from "./createModulesResource.ts";
 import { createNotificationsResource } from "./createNotificationsResource.ts";
 import { createPermissionsResource } from "./createPermissionsResource.ts";
+import { createSecretBindingsResource } from "./createSecretBindingsResource.ts";
 import { createRolesResource } from "./createRolesResource.ts";
 import { createServiceAccountsResource } from "./createServiceAccountsResource.ts";
 import { createTeamsResource } from "./createTeamsResource.ts";
@@ -42,7 +41,7 @@ export function createPlatformClient(input: ICreatePlatformClientArgs): IPlatfor
     ...(input.fetch === undefined ? {} : { fetch: input.fetch }),
     ...(input.traceparent === undefined ? {} : { traceparent: input.traceparent }),
   };
-  const api = createClient<paths>({ baseUrl: input.platformUrl, fetch: createTransportFetch(transport) });
+  const api = createPlatformApi(transport);
   return {
     authz: createAuthzResource(api),
     events: createEventsResource({ api, transport }),
@@ -60,6 +59,7 @@ export function createPlatformClient(input: ICreatePlatformClientArgs): IPlatfor
     localModules: createLocalModulesResource(api),
     notifications: createNotificationsResource(api),
     modules: createModulesResource(api),
+    secretBindings: createSecretBindingsResource(api),
     identityProviders: createIdentityProvidersResource(api),
     webhookSubscriptions: createWebhookSubscriptionsResource(api),
     webhookDeliveries: createWebhookDeliveriesResource(api),
