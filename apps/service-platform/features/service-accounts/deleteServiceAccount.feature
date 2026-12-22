@@ -76,10 +76,3 @@ Feature: Delete a service account
     Given the request header "If-Match" is "{etag}"
     When I send DELETE "/api/platform/v1/organization/service-accounts/{robot.id}" to tenant "acme"
     Then the response status is 401
-
-  @operation:deleteServiceAccount:429
-  Scenario: Too many requests are limited
-    Given "alice" has used up the rate limit
-    And the request header "If-Match" is "{etag}"
-    When "alice" sends DELETE "/api/platform/v1/organization/service-accounts/{robot.id}" to tenant "acme"
-    Then the response status is 429

@@ -51,13 +51,3 @@ Feature: Take permissions from a service account
       """
     When I send DELETE "/api/platform/v1/organization/service-accounts/{robot.id}/relationships/permissions" to tenant "acme"
     Then the response status is 401
-
-  @operation:deleteServiceAccountPermissions:429
-  Scenario: Too many requests are limited
-    Given "alice" has used up the rate limit
-    And the request body is:
-      """
-      { "data": [ { "type": "permissions", "id": "platform.view_directory" } ] }
-      """
-    When "alice" sends DELETE "/api/platform/v1/organization/service-accounts/{robot.id}/relationships/permissions" to tenant "acme"
-    Then the response status is 429

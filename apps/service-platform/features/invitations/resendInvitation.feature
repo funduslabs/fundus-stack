@@ -53,9 +53,3 @@ Feature: Resend an invitation with a new expiry
   Scenario: Without a session nothing is resent
     When I send POST "/api/platform/v1/organization/invitations/{invitation}/resend" to tenant "acme"
     Then the response status is 401
-
-  @operation:resendInvitation:429
-  Scenario: Too many requests are limited
-    Given "alice" has used up the rate limit
-    When "alice" sends POST "/api/platform/v1/organization/invitations/{invitation}/resend" to tenant "acme"
-    Then the response status is 429

@@ -241,15 +241,3 @@ Feature: Update a user, deactivate or reactivate
     Then the response status is 401
     And the response is the error "unauthenticated"
     And the response matches the documented schema
-
-  @operation:updateUser:429
-  Scenario: Too many requests are limited
-    Given "alice" has used up the rate limit
-    And the request header "If-Match" is "{etag}"
-    And the request body is:
-      """
-      { "data": { "type": "users", "id": "{bob.id}", "attributes": { "displayName": "Again" } } }
-      """
-    When "alice" sends PATCH "/api/platform/v1/organization/users/{bob.id}" to tenant "acme"
-    Then the response status is 429
-    And the response is the error "rate_limited"

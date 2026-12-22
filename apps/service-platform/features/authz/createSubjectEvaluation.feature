@@ -177,13 +177,3 @@ Feature: Evaluate permissions of any subject
       """
     When I send POST "/api/platform/v1/authz/subject-evaluations" to tenant "acme"
     Then the response status is 401
-
-  @operation:createSubjectEvaluation:429
-  Scenario: Too many requests are limited
-    Given "alice" has used up the rate limit
-    And the request body is:
-      """
-      { "data": { "type": "subject-evaluations", "attributes": { "checks": [ { "resource": "tenant:{acme.id}", "permission": "member", "subject": "user:{bob.id}" } ] } } }
-      """
-    When "alice" sends POST "/api/platform/v1/authz/subject-evaluations" to tenant "acme"
-    Then the response status is 429

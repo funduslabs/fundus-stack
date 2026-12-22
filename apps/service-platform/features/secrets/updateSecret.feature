@@ -133,15 +133,3 @@ Feature: Replace the value of a secret
     Then the response status is 404
     And the response is the error "not_found"
     And the response matches the documented schema
-
-  @operation:updateSecret:429
-  Scenario: Too many requests are limited
-    Given "alice" has used up the rate limit
-    And the request header "If-Match" is "*"
-    And the request body is:
-      """
-      { "data": { "type": "secrets", "id": "{DB_PASSWORD}", "attributes": { "value": "new-value-{scenario}" } } }
-      """
-    When "alice" sends PATCH "/api/platform/v1/secrets/{DB_PASSWORD}" to tenant "acme"
-    Then the response status is 429
-    And the response is the error "rate_limited"

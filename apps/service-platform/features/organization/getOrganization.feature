@@ -55,11 +55,3 @@ Feature: Get your organization
     Then the response status is 404
     And the response is the error "not_found"
     And the response matches the documented schema
-
-  @operation:getOrganization:429
-  Scenario: Too many requests are limited
-    Given "alice" has used up the rate limit
-    When "alice" sends GET "/api/platform/v1/organization" to tenant "acme"
-    Then the response status is 429
-    And the response is the error "rate_limited"
-    And the response matches the documented schema

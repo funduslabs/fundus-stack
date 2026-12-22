@@ -56,10 +56,3 @@ Feature: Delete a gateway route
     Given the request header "If-Match" is "{etag}"
     When I send DELETE "/api/platform/v1/gateway-routes/{route}" to tenant "acme"
     Then the response status is 401
-
-  @operation:deleteGatewayRoute:429
-  Scenario: Too many requests are limited
-    Given "notes" has used up the rate limit
-    And the request header "If-Match" is "{etag}"
-    When "notes" sends DELETE "/api/platform/v1/gateway-routes/{route}" to tenant "acme"
-    Then the response status is 429

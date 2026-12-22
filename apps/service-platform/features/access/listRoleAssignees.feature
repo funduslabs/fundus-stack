@@ -56,9 +56,3 @@ Feature: List who holds a role
   Scenario: Without a session nothing is listed
     When I send GET "/api/platform/v1/organization/roles/{adminRole}/relationships/assignees" to tenant "acme"
     Then the response status is 401
-
-  @operation:listRoleAssignees:429
-  Scenario: Too many requests are limited
-    Given "alice" has used up the rate limit
-    When "alice" sends GET "/api/platform/v1/organization/roles/{adminRole}/relationships/assignees" to tenant "acme"
-    Then the response status is 429

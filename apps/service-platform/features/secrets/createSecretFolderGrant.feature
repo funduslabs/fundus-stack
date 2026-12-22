@@ -147,14 +147,3 @@ Feature: Give a right on a folder of the secret store
     Then the response status is 404
     And the response is the error "not_found"
     And the response matches the documented schema
-
-  @operation:createSecretFolderGrant:429
-  Scenario: Too many requests are limited
-    Given "alice" has used up the rate limit
-    And the request body is:
-      """
-      { "data": { "type": "secret-folder-grants", "attributes": { "right": "list" }, "relationships": { "principal": { "data": { "type": "users", "id": "{bob.id}" } } } } }
-      """
-    When "alice" sends POST "/api/platform/v1/secret-folders/{folder.payments}/secret-folder-grants" to tenant "acme"
-    Then the response status is 429
-    And the response is the error "rate_limited"

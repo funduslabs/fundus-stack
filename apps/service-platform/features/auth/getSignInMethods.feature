@@ -43,11 +43,3 @@ Feature: Sign-in methods of an address
     And the response value "/data/attributes/isEmailCodeAvailable" is "true"
     And the response value "/data/attributes/isSsoEnforced" is "false"
     And the response value "/data/attributes/identityProviders" is "[]"
-
-  @operation:getSignInMethods:429
-  Scenario: Requests per client are limited
-    Given I have used up my rate limit
-    When I send GET "/api/platform/v1/auth/sign-in-methods" to tenant "acme"
-    Then the response status is 429
-    And the response is the error "rate_limited"
-    And the response matches the documented schema

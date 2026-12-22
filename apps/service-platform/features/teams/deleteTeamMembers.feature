@@ -38,9 +38,3 @@ Feature: Remove members from a team
   Scenario: Without a session nothing is removed
     When I send DELETE "/api/platform/v1/organization/teams/{platform.id}/relationships/members" to tenant "acme"
     Then the response status is 401
-
-  @operation:deleteTeamMembers:429
-  Scenario: Too many requests are limited
-    Given "alice" has used up the rate limit
-    When "alice" sends DELETE "/api/platform/v1/organization/teams/{platform.id}/relationships/members" to tenant "acme"
-    Then the response status is 429

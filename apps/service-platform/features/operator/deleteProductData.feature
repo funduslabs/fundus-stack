@@ -81,11 +81,3 @@ Feature: Delete the data of a disabled product in two steps
     And the response matches the documented schema
     When "notes" sends GET "/api/platform/v1/deletion-confirmations/platform.user.deleted" to tenant "acme"
     Then the response status is 404
-
-  @operation:getDeletionConfirmation:429
-  Scenario: Reading what to confirm is rate limited
-    Given the product "notes" holds a credential for "acme"
-    And "notes" has used up the rate limit
-    When "notes" sends GET "/api/platform/v1/deletion-confirmations/platform.product.purge_due" to tenant "acme"
-    Then the response status is 429
-    And the response matches the documented schema

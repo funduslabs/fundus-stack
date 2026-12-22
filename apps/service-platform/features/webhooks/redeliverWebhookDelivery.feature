@@ -61,10 +61,3 @@ Feature: Deliver an event again
     When I send POST "/api/platform/v1/webhook-deliveries/{delivery}/redeliver" to tenant "acme"
     Then the response status is 401
     And the response is the error "unauthenticated"
-
-  @operation:redeliverWebhookDelivery:429
-  Scenario: Too many requests are limited
-    Given "alice" has used up the rate limit
-    When "alice" sends POST "/api/platform/v1/webhook-deliveries/{delivery}/redeliver" to tenant "acme"
-    Then the response status is 429
-    And the response is the error "rate_limited"

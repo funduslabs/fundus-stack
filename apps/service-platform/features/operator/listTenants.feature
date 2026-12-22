@@ -80,10 +80,3 @@ Feature: List tenants
     When I send GET "/api/platform/v1/tenants"
     Then the response status is 401
     And the response matches the documented schema
-
-  @operation:listTenants:429
-  Scenario: Requests per client are limited
-    Given "olga" has used up the rate limit
-    When "olga" sends GET "/api/platform/v1/tenants"
-    Then the response status is 429
-    And the response matches the documented schema

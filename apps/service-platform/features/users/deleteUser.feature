@@ -110,11 +110,3 @@ Feature: Delete a user (GDPR erasure)
     When I send DELETE "/api/platform/v1/organization/users/{bob.id}" to tenant "acme"
     Then the response status is 401
     And the response matches the documented schema
-
-  @operation:deleteUser:429
-  Scenario: Requests per client are limited
-    Given "alice" has used up the rate limit
-    And the request header "If-Match" is "{etag}"
-    When "alice" sends DELETE "/api/platform/v1/organization/users/{bob.id}" to tenant "acme"
-    Then the response status is 429
-    And the response matches the documented schema

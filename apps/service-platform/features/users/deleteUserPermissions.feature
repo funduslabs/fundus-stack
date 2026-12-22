@@ -66,9 +66,3 @@ Feature: Take permissions from a user
   Scenario: Without a session nothing is taken
     When I send DELETE "/api/platform/v1/organization/users/{bob.id}/relationships/permissions" to tenant "acme"
     Then the response status is 401
-
-  @operation:deleteUserPermissions:429
-  Scenario: Too many requests are limited
-    Given "alice" has used up the rate limit
-    When "alice" sends DELETE "/api/platform/v1/organization/users/{bob.id}/relationships/permissions" to tenant "acme"
-    Then the response status is 429

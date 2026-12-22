@@ -45,9 +45,3 @@ Feature: Get a product
   Scenario: Without a session nothing is read
     When I send GET "/api/platform/v1/organization/products/notes" to tenant "acme"
     Then the response status is 401
-
-  @operation:getProduct:429
-  Scenario: Too many requests are limited
-    Given "bob" has used up the rate limit
-    When "bob" sends GET "/api/platform/v1/organization/products/notes" to tenant "acme"
-    Then the response status is 429

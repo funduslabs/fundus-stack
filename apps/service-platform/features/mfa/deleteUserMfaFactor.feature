@@ -82,13 +82,6 @@ Feature: Remove an authenticator app
     When I send DELETE "/api/platform/v1/auth/mfa-factors/01900000-0012-7756-8e6b-6e6f776e0000" to tenant "acme"
     Then the response status is 401
 
-  @operation:deleteUserMfaFactor:429
-  Scenario: Too many requests are limited
-    Given an organization "acme" with the owner "alice"
-    And "alice" has used up the rate limit
-    When "alice" sends DELETE "/api/platform/v1/auth/mfa-factors/01900000-0012-7756-8e6b-6e6f776e0000" to tenant "acme"
-    Then the response status is 429
-
   @operation:deleteUserMfaFactor:412
   Scenario: Revoking needs no If-Match, but a stale one is refused
     Given an organization "acme" with the owner "alice"

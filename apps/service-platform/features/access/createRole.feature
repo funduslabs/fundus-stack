@@ -93,13 +93,3 @@ Feature: Create a role
       """
     When I send POST "/api/platform/v1/organization/roles" to tenant "acme"
     Then the response status is 401
-
-  @operation:createRole:429
-  Scenario: Too many requests are limited
-    Given "alice" has used up the rate limit
-    And the request body is:
-      """
-      { "data": { "type": "roles", "attributes": { "name": "Mine" } } }
-      """
-    When "alice" sends POST "/api/platform/v1/organization/roles" to tenant "acme"
-    Then the response status is 429

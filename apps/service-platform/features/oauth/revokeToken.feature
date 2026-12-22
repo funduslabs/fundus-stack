@@ -123,13 +123,3 @@ Feature: Revoke an access or refresh token
       """
     When I send POST "/api/platform/v1/auth/oauth/revoke" to tenant "acme"
     Then the response status is 200
-
-  @operation:revokeToken:429
-  Scenario: Too many requests are limited
-    Given I have used up my rate limit
-    And the request body is:
-      """
-      token=x&client_id={mcp.clientId}
-      """
-    When I send POST "/api/platform/v1/auth/oauth/revoke" to tenant "acme"
-    Then the response status is 429

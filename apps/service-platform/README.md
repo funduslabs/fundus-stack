@@ -30,7 +30,7 @@ in step.
 | Event declarations  | The export fails when the root `x-fundus-events` (in `openapi/components.json`) lacks a type an operation publishes, or `x-fundus-consumes` or `x-fundus-mcp-tools` is missing on the operation of its protocol or set on another                                                                                                                                                                                                                                                                                                                     |
 | Reads and writes    | The export fails on a list without `page[size]`, `page[after]` and `page[before]`, a single-resource `GET` without `ETag` (`scripts/findReadProblems.ts`), and a single-resource `PATCH` or `DELETE` without a required `If-Match` and `412`, unless it is a `DELETE` that ends access and declares `x-fundus-ends-access: true`: it accepts `If-Match` without requiring it, documents `412` and no `428` (`scripts/findWriteProblems.ts`, policy 08 § 8.5 (7), § 8.10 (4))                                                                          |
 | Paths and names     | The export fails on a path outside `/api/platform/v1/` and `/.well-known/`, a segment that is not lowercase kebab-case, a collection segment other than the resource `type`, a path parameter other than `{id}` for the addressed resource and `{<type>Id}` for a parent, and an `operationId` whose verb is not `list`, `get`, `create`, `update`, `delete`, `add` (a relationship) or the command of the path (`scripts/findPathProblems.ts`, policy 08 § 8.2 (1), § 8.5 (1), § 8.6 (1) and (4)). A creation is compared with the `type` it is sent |
-| API coverage gate   | Every documented status of every operation of the running service's `/_openapi.json` is hit by a scenario                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| API coverage gate   | Every documented status but `429` of every operation of the running service's `/_openapi.json` is hit by a scenario                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 
 The document is served at `/_openapi.json` (`experimental.openAPI`,
 `openAPI.production: "runtime"`); statuses every operation can answer are
@@ -735,7 +735,7 @@ Every scenario of a feature named after an operation is tagged with the
 statuses of that operation it shows (`@operation:<operationId>:<status>`),
 and the scenarios that show an event carry `@event:<name>`.
 `pnpm features:check` (`scripts/checkScenarioTags.ts`, in `check:push`) reads only
-the feature files and fails when a documented status of `openapi/v1.json` or
+the feature files and fails when a documented status of `openapi/v1.json` other than `429` or
 one of its `x-fundus-events` has no tagged scenario, or when a tag names
 nothing documented; `scripts/pendingScenarioTags.json` lists tags still
 missing, with the reason, and may only shrink.
@@ -817,8 +817,10 @@ addresses in the test configuration, so each signs in for the first time.
 Every client of a scenario (the scenario's own "I", each principal) has its
 own cookies and client address (`X-Forwarded-For`, trusted from the run's
 network and Docker's bridges, whose gateways forward the published ports),
-so the small test rate limits of the gateway apply per client. A step that uses
-up a principal's rate limit uses up both its credential and its client address at once, in bursts sized by
+so the small test rate limits of the gateway apply per client. No operation needs a scenario of the
+gateway's `429`: the gateway answers it in front of all of them, and
+`features/flows/gatewayRateLimits.feature` tests the limits (policy 06 § 6.3 (5)). The step that uses
+up the limit of a client address does so in bursts sized by
 the requests the gateway's `RateLimit` header says are left, so a window that ends while it runs is used up
 again; it measures the time left by its own clock and, with less than 4 s, waits for the next window, within a
 time limit of three windows. The end-to-end scenarios of
@@ -875,7 +877,7 @@ of the same document (`$ref` responses resolved; paths starting with `/_`
 left out). So the gate checks the build under test, not
 the committed snapshot, which `pnpm openapi:check` keeps in step. Tests
 import nothing from `src/`. Every documented status of every operation
-must be hit, or the run fails (`default` and ranges are not
+must be hit, or the run fails (`default`, ranges and `429` are not
 counted, there is no exception list). The report also lists statuses
 received that the document does not list. `coverage/api-coverage.json` has
 the details, `coverage/lines/` the line coverage report.
@@ -949,7 +951,7 @@ A new event type, published by an operation or without a request, also goes
 into the root `x-fundus-events` of `openapi/components.json`.
 
 Then write the operation's feature (`features/<tag>/<operationId>.feature`)
-with a scenario for every documented status, run the whole suite, and
+with a scenario for every documented status but `429`, run the whole suite, and
 `pnpm openapi:export` to update the snapshot.
 
 ## Structure

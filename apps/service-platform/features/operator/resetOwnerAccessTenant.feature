@@ -90,14 +90,3 @@ Feature: Break-glass reset of a tenant owner's access
     When I send POST "/api/platform/v1/tenants/{acme.id}/reset-owner-access"
     Then the response status is 401
     And the response matches the documented schema
-
-  @operation:resetOwnerAccessTenant:429
-  Scenario: Requests per client are limited
-    Given "olga" has used up the rate limit
-    And the request body is:
-      """
-      { "data": { "type": "owner-access-resets", "attributes": { "email": "{alice.email}", "reason": "Ticket 4711: phone lost" } } }
-      """
-    When "olga" sends POST "/api/platform/v1/tenants/{acme.id}/reset-owner-access"
-    Then the response status is 429
-    And the response matches the documented schema

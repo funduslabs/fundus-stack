@@ -79,10 +79,3 @@ Feature: Send the owner's invitation again
     When I send POST "/api/platform/v1/tenants/{acme.id}/resend-owner-invitation"
     Then the response status is 401
     And the response matches the documented schema
-
-  @operation:resendOwnerInvitationTenant:429
-  Scenario: Requests per client are limited
-    Given "olga" has used up the rate limit
-    When "olga" sends POST "/api/platform/v1/tenants/{acme.id}/resend-owner-invitation"
-    Then the response status is 429
-    And the response matches the documented schema

@@ -102,15 +102,3 @@ Feature: Confirm the current session with a second factor
     When I send POST "/api/platform/v1/auth/sessions/current/reauthenticate" to tenant "acme"
     Then the response status is 401
     And the response matches the documented schema
-
-  @operation:reauthenticateCurrentSession:429
-  Scenario: Requests per client are limited
-    Given an organization "acme" that requires MFA with the owner "alice"
-    And "alice" has used up the rate limit
-    And the request body is:
-      """
-      { "data": { "type": "mfa-codes", "attributes": { "code": "123456" } } }
-      """
-    When "alice" sends POST "/api/platform/v1/auth/sessions/current/reauthenticate" to tenant "acme"
-    Then the response status is 429
-    And the response matches the documented schema

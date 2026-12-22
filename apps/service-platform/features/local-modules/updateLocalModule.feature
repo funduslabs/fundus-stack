@@ -164,15 +164,3 @@ Feature: Change, switch on or switch off a local module
     When I send PATCH "/api/platform/v1/auth/local-modules/{module}" to tenant "acme"
     Then the response status is 401
     And the response is the error "unauthenticated"
-
-  @operation:updateLocalModule:429
-  Scenario: Too many requests are limited
-    Given "bob" has used up the rate limit
-    And the request header "If-Match" is "{etag}"
-    And the request body is:
-      """
-      { "data": { "type": "local-modules", "id": "{module}", "attributes": { "isEnabled": false } } }
-      """
-    When "bob" sends PATCH "/api/platform/v1/auth/local-modules/{module}" to tenant "acme"
-    Then the response status is 429
-    And the response is the error "rate_limited"

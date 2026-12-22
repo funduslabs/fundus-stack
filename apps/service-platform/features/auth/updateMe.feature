@@ -128,10 +128,3 @@ Feature: Change your own language and theme
     And the request header "Host" is "nobody-{scenario}.platform.test"
     When "bob" sends PATCH "/api/platform/v1/auth/me"
     Then the response status is 404
-
-  @operation:updateMe:429
-  Scenario: Too many requests are limited
-    Given "bob" has used up the rate limit
-    And the request header "If-Match" is "{etag}"
-    When "bob" sends PATCH "/api/platform/v1/auth/me" to tenant "acme"
-    Then the response status is 429

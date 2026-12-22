@@ -75,13 +75,3 @@ Feature: Take roles from a team
       """
     When I send DELETE "/api/platform/v1/organization/teams/{platform.id}/relationships/roles" to tenant "acme"
     Then the response status is 401
-
-  @operation:deleteTeamRoles:429
-  Scenario: Too many requests are limited
-    Given "alice" has used up the rate limit
-    And the request body is:
-      """
-      { "data": [ { "type": "roles", "id": "{adminRole}" } ] }
-      """
-    When "alice" sends DELETE "/api/platform/v1/organization/teams/{platform.id}/relationships/roles" to tenant "acme"
-    Then the response status is 429

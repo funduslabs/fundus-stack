@@ -56,11 +56,3 @@ Feature: Read the current session
     Then the response status is 404
     And the response is the error "not_found"
     And the response matches the documented schema
-
-  @operation:getCurrentSession:429
-  Scenario: Requests per client are limited
-    Given an organization "acme" with the owner "alice"
-    And "alice" has used up the rate limit
-    When "alice" sends GET "/api/platform/v1/auth/sessions/current" to tenant "acme"
-    Then the response status is 429
-    And the response matches the documented schema

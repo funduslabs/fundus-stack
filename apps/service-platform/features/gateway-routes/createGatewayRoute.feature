@@ -183,14 +183,3 @@ Feature: Register a gateway route
     When I send POST "/api/platform/v1/gateway-routes" to tenant "acme"
     Then the response status is 401
     And the response is the error "unauthenticated"
-
-  @operation:createGatewayRoute:429
-  Scenario: Too many requests are limited
-    Given "notes" has used up the rate limit
-    And the request body is:
-      """
-      { "data": { "type": "gateway-routes", "attributes": { "target": "orders", "url": "https://orders.acme.example.com" } } }
-      """
-    When "notes" sends POST "/api/platform/v1/gateway-routes" to tenant "acme"
-    Then the response status is 429
-    And the response is the error "rate_limited"

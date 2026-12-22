@@ -114,14 +114,3 @@ Feature: Change, switch on or switch off a gateway route
       """
     When I send PATCH "/api/platform/v1/gateway-routes/{route}" to tenant "acme"
     Then the response status is 401
-
-  @operation:updateGatewayRoute:429
-  Scenario: Too many requests are limited
-    Given "notes" has used up the rate limit
-    And the request header "If-Match" is "{etag}"
-    And the request body is:
-      """
-      { "data": { "type": "gateway-routes", "id": "{route}", "attributes": { "isEnabled": true } } }
-      """
-    When "notes" sends PATCH "/api/platform/v1/gateway-routes/{route}" to tenant "acme"
-    Then the response status is 429

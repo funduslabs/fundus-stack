@@ -184,15 +184,3 @@ Feature: Enable or disable a product of a tenant
     When I send PATCH "/api/platform/v1/tenants/{acme.id}/products/wiki"
     Then the response status is 401
     And the response matches the documented schema
-
-  @operation:updateTenantProduct:429
-  Scenario: Requests per client are limited
-    Given "olga" has used up the rate limit
-    And the request header "If-Match" is "{etag}"
-    And the request body is:
-      """
-      { "data": { "type": "products", "id": "wiki", "attributes": { "isEnabled": true } } }
-      """
-    When "olga" sends PATCH "/api/platform/v1/tenants/{acme.id}/products/wiki"
-    Then the response status is 429
-    And the response matches the documented schema

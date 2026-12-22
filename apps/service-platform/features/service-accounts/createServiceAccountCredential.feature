@@ -158,13 +158,3 @@ Feature: Create a client secret or register a public key for a service account
       """
     When I send POST "/api/platform/v1/organization/service-accounts/{robot.id}/service-account-credentials" to tenant "acme"
     Then the response status is 401
-
-  @operation:createServiceAccountCredential:201 @operation:createServiceAccountCredential:429
-  Scenario: Too many requests are limited
-    Given "alice" has used up the rate limit
-    And the request body is:
-      """
-      { "data": { "type": "service-account-credentials", "attributes": { "kind": "secret", "name": "again" } } }
-      """
-    When "alice" sends POST "/api/platform/v1/organization/service-accounts/{robot.id}/service-account-credentials" to tenant "acme"
-    Then the response status is 429

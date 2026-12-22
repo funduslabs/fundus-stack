@@ -62,10 +62,3 @@ Feature: Get a local module
     When I send GET "/api/platform/v1/auth/local-modules/{module}" to tenant "acme"
     Then the response status is 401
     And the response is the error "unauthenticated"
-
-  @operation:getLocalModule:429
-  Scenario: Too many requests are limited
-    Given "bob" has used up the rate limit
-    When "bob" sends GET "/api/platform/v1/auth/local-modules/{module}" to tenant "acme"
-    Then the response status is 429
-    And the response is the error "rate_limited"

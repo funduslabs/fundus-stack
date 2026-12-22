@@ -50,9 +50,3 @@ Feature: List the roles of a service account
   Scenario: Without a credential nothing is listed
     When I send GET "/api/platform/v1/organization/service-accounts/{robot.id}/relationships/roles" to tenant "acme"
     Then the response status is 401
-
-  @operation:listServiceAccountRoles:429
-  Scenario: Too many requests are limited
-    Given "alice" has used up the rate limit
-    When "alice" sends GET "/api/platform/v1/organization/service-accounts/{robot.id}/relationships/roles" to tenant "acme"
-    Then the response status is 429
