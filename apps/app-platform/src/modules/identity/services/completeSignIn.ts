@@ -18,7 +18,7 @@ export function completeSignIn(
   document: ISignInDocument,
   options: Required<IApplySignInOptions>,
 ): void {
-  const recoveryCodes = document.meta?.secret;
+  const recoveryCodes = document.meta?.credential;
   if (typeof recoveryCodes === "object" && recoveryCodes.length > 0) {
     // Kept until confirmed: a reload then says the codes are lost instead of going on silently.
     flow.remember({ id: document.data.id, email: options.email, enrolling: true });

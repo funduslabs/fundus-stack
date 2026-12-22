@@ -7,7 +7,7 @@ import { useInvalidateIdentity } from "./useInvalidateIdentity.ts";
 /** The answer of `POST /auth/mfa-factors/{id}/verify`. */
 interface IVerifiedDocument {
   /** The recovery codes of the app, shown once. */
-  readonly meta?: { readonly secret?: readonly string[] };
+  readonly meta?: { readonly credential?: readonly string[] };
 }
 
 /**
@@ -27,7 +27,7 @@ export function useConfirmMfaFactor(): UseMutationResult<readonly string[], Erro
         body: { data: { type: "mfa-codes", attributes: { code } } },
         isIdempotent: true,
       });
-      return document?.meta?.secret ?? [];
+      return document?.meta?.credential ?? [];
     },
     onSettled: () => invalidate("mfa-factors"),
   });

@@ -7,7 +7,7 @@ import { useSecretFocus } from "./useSecretFocus.ts";
 
 /**
  * The form that creates a client credential of a service account. A client
- * secret is shown this once (`meta.secret`); a public key is checked in the
+ * secret is shown this once (`meta.credential`); a public key is checked in the
  * browser first, has no secret to show and closes the dialog.
  *
  * @param args The account, the kind and how to close the dialog.

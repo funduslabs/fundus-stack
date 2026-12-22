@@ -8,7 +8,7 @@ import { useStepUp } from "./useStepUp.ts";
 /** The answer of `POST /auth/mfa-factors/{id}/regenerate-recovery-codes`. */
 interface ICodesDocument {
   /** The new codes, shown once. */
-  readonly meta?: { readonly secret?: readonly string[] };
+  readonly meta?: { readonly credential?: readonly string[] };
 }
 
 /**
@@ -32,7 +32,7 @@ export function useRenewRecoveryCodes(): UseMutationResult<
           method: "POST",
           path: `/auth/mfa-factors/${encodeURIComponent(id)}/regenerate-recovery-codes`,
         });
-        return document?.meta?.secret ?? [];
+        return document?.meta?.credential ?? [];
       }),
   });
 }

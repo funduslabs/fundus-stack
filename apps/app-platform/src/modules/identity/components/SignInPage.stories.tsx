@@ -84,9 +84,9 @@ export const SignInEnrollingMfa = signingIn(SIGN_IN, {
   enrollMfa: signInIn(
     "mfa_enrollment_required",
     {},
-    { secret: "otpauth://totp/Fundus:ada?secret=JBSWY3DPEHPK3PXP" },
+    { credential: "otpauth://totp/Fundus:ada?secret=JBSWY3DPEHPK3PXP" },
   ),
-  verifyMfa: signInIn("completed", {}, { secret: SIGN_IN_RECOVERY_CODES }),
+  verifyMfa: signInIn("completed", {}, { credential: SIGN_IN_RECOVERY_CODES }),
   read: [signInIn("completed")],
   sessionEmail: "ada@kestrel.example",
 });

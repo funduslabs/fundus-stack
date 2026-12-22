@@ -298,21 +298,21 @@ function ownMfaHandlers(factors: Resource[], isMfaRequired: () => boolean): Requ
       };
       factors.push(factor);
       const secret = `otpauth://totp/Fundus:${encodeURIComponent(name)}?secret=JBSWY3DPEHPK3PXP&issuer=Fundus`;
-      return document({ data: factor, meta: { secret } }, { status: 201 });
+      return document({ data: factor, meta: { credential: secret } }, { status: 201 });
     }),
     http.post(`${API}/auth/mfa-factors/:id/verify`, async ({ request, params }) => {
       const factor = find(params["id"]);
       if (factor === undefined) return notFound();
       if ((await bodyOf(request)).data?.attributes?.code === WRONG_CODE) return wrongCode();
       factor.attributes = { ...factor.attributes, status: "active" };
-      return document({ data: factor, meta: { secret: RECOVERY_CODES } });
+      return document({ data: factor, meta: { credential: RECOVERY_CODES } });
     }),
     http.post(`${API}/auth/mfa-factors/:id/regenerate-recovery-codes`, ({ params }) => {
       const factor = find(params["id"]);
       if (factor === undefined) return notFound();
       if (needsConfirmation()) return unconfirmed();
       const data = { type: "recovery-code-sets", id: factor.id, attributes: { remaining: 10 } };
-      return document({ data, meta: { secret: RECOVERY_CODES } }, { status: 201 });
+      return document({ data, meta: { credential: RECOVERY_CODES } }, { status: 201 });
     }),
     http.delete(`${API}/auth/mfa-factors/:id`, ({ params }) => {
       const factor = find(params["id"]);
@@ -531,7 +531,7 @@ export function platformHandlers(options: PlatformHandlersOptions = {}): Request
     http.post(`${API}/auth/sign-ins/:id/verify-email-code`, () => signIn("completed")),
     http.post(`${API}/auth/sign-ins/:id/enroll-mfa`, () =>
       signIn("mfa_enrollment_required", {
-        secret: "otpauth://totp/Fundus:ada@kestrel.example?secret=JBSWY3DPEHPK3PXP&issuer=Fundus",
+        credential: "otpauth://totp/Fundus:ada@kestrel.example?secret=JBSWY3DPEHPK3PXP&issuer=Fundus",
       }),
     ),
     http.post(`${API}/auth/sign-ins/:id/verify-mfa`, () => signIn("completed")),
@@ -734,7 +734,7 @@ export function platformHandlers(options: PlatformHandlersOptions = {}): Request
         return document(
           {
             data: credential,
-            ...(kind === "secret" ? { meta: { secret: "fcs_story_secret_shown_once" } } : {}),
+            ...(kind === "secret" ? { meta: { credential: "fcs_story_secret_shown_once" } } : {}),
           },
           { status: 201 },
         );
@@ -829,7 +829,7 @@ export function platformHandlers(options: PlatformHandlersOptions = {}): Request
       if (found === undefined) return notFound();
       subscriptions.update(found, {});
       return document(
-        { data: found, meta: { secret: "whsec_story_rotated" } },
+        { data: found, meta: { credential: "whsec_story_rotated" } },
         { etag: subscriptions.etagOf(found.id) },
       );
     }),
@@ -844,7 +844,7 @@ export function platformHandlers(options: PlatformHandlersOptions = {}): Request
           createdAt: new Date().toISOString(),
         },
       },
-      meta: { secret: "whsec_story_shown_once" },
+      meta: { credential: "whsec_story_shown_once" },
     })),
     http.post(`${API}/webhook-deliveries/:id/redeliver`, ({ params }) => {
       const original = deliveries.find(String(params["id"]));

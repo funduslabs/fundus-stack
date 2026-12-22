@@ -8,7 +8,7 @@ import { useClientCredentialIssue } from "../hooks/useClientCredentialIssue.ts";
 
 /**
  * Creates a client secret of a service account and then shows its secret,
- * this once (`meta.secret`): the secret lives only in this dialog's state
+ * this once (`meta.credential`): the secret lives only in this dialog's state
  * and is dropped when it closes, so it is never cached or shown again.
  * With `kind` `key` it registers a public key for `private_key_jwt`
  * instead, which has no secret to show.
