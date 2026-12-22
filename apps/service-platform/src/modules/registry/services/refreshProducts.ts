@@ -7,12 +7,14 @@ import { runTransaction } from "../../../repositories/runTransaction.ts";
 import type { IWorkContext } from "../../../interfaces/IWorkContext.ts";
 import type { IFundusManifest } from "@fundusstack/manifest";
 import type { IRegisteredProduct } from "../../../interfaces/IRegisteredProduct.ts";
+import type { IRefreshProductsArgs } from "../interfaces/IRefreshProductsArgs.ts";
 import type { IRegistryTransaction } from "../interfaces/IRegistryTransaction.ts";
 import type { IStoredProduct } from "../interfaces/IStoredProduct.ts";
 import { deleteUnlistedProducts } from "../repositories/deleteUnlistedProducts.ts";
 import { listStoredProducts } from "../repositories/listStoredProducts.ts";
 import { storeProduct } from "../repositories/storeProduct.ts";
 import { REGISTRY_REFRESH_LOCK_KEY } from "../constants/REGISTRY_REFRESH_LOCK_KEY.ts";
+import { leavingProductsOf } from "./leavingProductsOf.ts";
 import { readManifest } from "./readManifest.ts";
 import { registeredOutcomeOf } from "./registeredOutcomeOf.ts";
 import { writeProductSchema } from "./writeProductSchema.ts";
@@ -25,7 +27,8 @@ import { useProductRegistryStore } from "../../../clients/useProductRegistryStor
 /**
  * Registers the configured products,
  * one replica at a time under an advisory lock: forgets products no
- * longer configured, reads every manifest, keeps the last fitting
+ * replica registers any more (`leavingProductsOf`), with everything the
+ * platform stores about them, reads every manifest, keeps the last fitting
  * manifest of a product that is unreachable (it stays in use,
  * `registeredOutcomeOf`) or no longer fits (so its permissions and
  * definitions stay) unless it no longer validates or its SpiceDB
@@ -35,12 +38,16 @@ import { useProductRegistryStore } from "../../../clients/useProductRegistryStor
  * A failure rolls the rows back.
  *
  * @param context - The logger and span of the work.
+ * @param input - The writes of the other modules.
  * @returns Nothing, or why the products could not be registered.
  */
-export function refreshProducts(context: IWorkContext): Promise<IResult<void, IRequestError>> {
+export function refreshProducts(
+  context: IWorkContext,
+  input: IRefreshProductsArgs,
+): Promise<IResult<void, IRequestError>> {
   return runTransaction(useDatabase(), async (transaction) => {
     await transaction.execute(sql`select pg_advisory_xact_lock(${REGISTRY_REFRESH_LOCK_KEY})`);
-    return refreshLockedProducts(context, { database: transaction });
+    return refreshLockedProducts(context, { transaction: { database: transaction }, operations: input });
   });
 }
 
@@ -50,14 +57,37 @@ export function refreshProducts(context: IWorkContext): Promise<IResult<void, IR
  */
 async function refreshLockedProducts(
   context: IWorkContext,
-  transaction: IRegistryTransaction,
+  input: { readonly transaction: IRegistryTransaction; readonly operations: IRefreshProductsArgs },
 ): Promise<IResult<void, IRequestError>> {
-  const slugs = usePlatformConfig().products.map((product) => product.slug);
-  await deleteUnlistedProducts(transaction, slugs);
+  const { transaction, operations } = input;
   const rows = await listStoredProducts(transaction);
   const stored = new Map(rows.flatMap((row) => storedManifestOf(context, row)));
+  const leaving = leavingProductsOf(rows, stored);
+  const slugs = [...usePlatformConfig().products, ...leaving].map((product) => product.slug);
+  const read = await readProducts(context, { rows, stored });
+  const written = await writeProductSchema(context, {
+    products: read,
+    leaving,
+    removedSlugs: rows.map((row) => row.slug).filter((slug) => !slugs.includes(slug)),
+    operations,
+    stored,
+  });
+  if (!written.isOk) return written;
+  const products = written.value;
+  await deleteUnlistedProducts(transaction, slugs);
+  await storeProducts(transaction, products);
+  useProductRegistryStore().write({ ...useProductRegistry(), products });
+  return ok(undefined);
+}
+
+/** Reads the manifest of every configured product and decides what becomes of it (`registeredOutcomeOf`). */
+async function readProducts(
+  context: IWorkContext,
+  input: { readonly rows: readonly IStoredProduct[]; readonly stored: ReadonlyMap<string, IFundusManifest> },
+): Promise<IRegisteredProduct[]> {
+  const { rows, stored } = input;
   const readings = await Promise.all(usePlatformConfig().products.map((product) => readManifest(product)));
-  const read = usePlatformConfig().products.map((config, index): IRegisteredProduct => {
+  return usePlatformConfig().products.map((config, index): IRegisteredProduct => {
     const reading = readings[index] ?? { status: "unreachable" as const };
     if (reading.reason !== undefined) {
       // Neither the configured slug nor the reason, which quotes the manifest or an error's message, is
@@ -76,12 +106,6 @@ async function refreshLockedProducts(
     });
     return { slug: config.slug, namespace: namespaceOf(config.slug), config, ...outcome };
   });
-  const written = await writeProductSchema(context, { products: read, stored });
-  if (!written.isOk) return written;
-  const products = written.value;
-  await storeProducts(transaction, products);
-  useProductRegistryStore().write({ ...useProductRegistry(), products });
-  return ok(undefined);
 }
 
 /**

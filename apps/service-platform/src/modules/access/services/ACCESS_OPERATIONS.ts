@@ -4,6 +4,7 @@ import { checkInvitationRoles } from "./checkInvitationRoles.ts";
 import { createBuiltInRoles } from "./createBuiltInRoles.ts";
 import { deleteCustomerServiceAccess } from "./deleteCustomerServiceAccess.ts";
 import { deleteProductAccess } from "./deleteProductAccess.ts";
+import { deleteProductPermissionRows } from "../repositories/deleteProductPermissionRows.ts";
 import { deleteTenantRelationships } from "./deleteTenantRelationships.ts";
 import { dropNonPersonAssignments } from "./dropNonPersonAssignments.ts";
 import { giveAssignments } from "./giveAssignments.ts";
@@ -25,6 +26,7 @@ export const ACCESS_OPERATIONS: IAccessOperations = {
   createBuiltInRoles,
   deleteTenantRelationships,
   deleteProductAccess,
+  deleteProductPermissionRows,
   deleteCustomerServiceAccess,
   changeCustomerServicePermissions,
   dropNonPersonAssignments,

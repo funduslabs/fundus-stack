@@ -6,6 +6,7 @@ import { hostOf } from "./hostOf.ts";
 import { internalTlsOf } from "./internalTlsOf.ts";
 import { startGateway } from "./startGateway.ts";
 import { startReplica } from "./startReplica.ts";
+import { testProducts } from "./testProducts.ts";
 import { waitForReadiness } from "./waitForReadiness.ts";
 import { scenarioStoresOf } from "../installation/scenarioStoresOf.ts";
 import { writeTestConfig } from "./writeTestConfig.ts";
@@ -22,7 +23,8 @@ const OWNER_INVITATION_DURATION = "5m";
  * the platform without operators and with `platform.setup`, and a gateway in
  * front of the last one, over mutual TLS with the run's internal authority. The requests of the scenario and of its helpers go
  * to that gateway from now on. An earlier start of the scenario is stopped
- * first, so this is a restart with the new configuration.
+ * first, so this is a restart with the new configuration, unless it is a
+ * rollout.
  */
 export async function startInstallation(world: PlatformWorld, input: InstallationInput): Promise<void> {
   const { environment } = world;
@@ -30,7 +32,7 @@ export async function startInstallation(world: PlatformWorld, input: Installatio
     world.installation !== undefined,
     "A self-hosted installation starts on a fresh installation: add Given a fresh installation.",
   );
-  await Promise.all(world.replicas.splice(0).map((replica) => replica.stop()));
+  if (input.isRollout !== true) await Promise.all(world.replicas.splice(0).map((replica) => replica.stop()));
   const start = world.values.get("installationStarts") ?? "0";
   world.values.set("installationStarts", String(Number(start) + 1));
   const names = Array.from(
@@ -64,6 +66,16 @@ export async function startInstallation(world: PlatformWorld, input: Installatio
           ...(input.smtpPort === undefined
             ? []
             : [{ path: ["platform", "mail", "smtp", "port"], value: input.smtpPort }]),
+          ...(input.withoutProduct === undefined
+            ? []
+            : [
+                {
+                  path: ["platform", "products"],
+                  value: testProducts(environment.stubProduct.url).filter(
+                    (product) => product["slug"] !== input.withoutProduct,
+                  ),
+                },
+              ]),
         ],
       });
       world.installationConfigFile = configFile;

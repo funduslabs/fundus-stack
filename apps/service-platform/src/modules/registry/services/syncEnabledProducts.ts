@@ -36,8 +36,8 @@ const TENANT_CONCURRENCY = 6;
  * were not removed). It also queues the permissions of services of every
  * installed product, enabled or not (`queueServiceGrants`), so a tenant that
  * existed before has them, and takes the people-only permissions from the
- * service accounts and teams given them before they became people-only. A product that is no longer installed keeps its row,
- * so enabling it again restores its data.
+ * service accounts and teams given them before they became people-only. What the tenants hold of a product that
+ * is no longer installed goes in `refreshProducts`.
  *
  * It never writes to SpiceDB directly. Per tenant it holds
  * `lockTenantProducts` while it reads the rows and queues the changes, as an
