@@ -7,6 +7,7 @@ import {
   isNavigationIconName,
   NAVIGATION_ICONS,
   dismissToast,
+  principalKey,
   toast,
   toastPromise,
 } from "@fundusstack/ui";
@@ -39,6 +40,13 @@ describe("the kit's texts", () => {
       ([, text]) => typeof text !== "string" || text.trim() === "",
     );
     expect(empty).toEqual([]);
+  });
+});
+
+describe("principalKey", () => {
+  it("tells principals of different kinds with the same id apart", () => {
+    expect(principalKey({ type: "users", id: "a" })).toBe("users:a");
+    expect(principalKey({ type: "teams", id: "a" })).toBe("teams:a");
   });
 });
 

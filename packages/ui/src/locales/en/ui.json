@@ -157,5 +157,24 @@
     "recoveryCodesFileName": "recovery-codes.txt",
     "recoveryCodesSaved": "I have saved these codes",
     "continue": "Continue"
+  },
+  "principalPicker": {
+    "kind": "Kind",
+    "users": "Users",
+    "teams": "Teams",
+    "service-accounts": "Service accounts",
+    "search": "Search",
+    "searchHint": "At least two characters.",
+    "results": "Results",
+    "none": "Nothing found",
+    "loading": "Loading",
+    "loadMore": "Load more",
+    "failed": "This could not be loaded",
+    "retry": "Try again"
+  },
+  "assignmentEditor": {
+    "name": "Name",
+    "add": "Add",
+    "remove": "Remove {{name}}"
   }
 }

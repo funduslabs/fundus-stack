@@ -73,6 +73,7 @@ Missing faces fall back to Inter and then the system font.
 | Layouts      | `AppShell`, `AppShellBanner`, `AppShellTopBar`, `AppShellHeader`, `AppShellBody`, `Sidebar` (+ `SidebarHeader`, `SidebarContent`, `SidebarGroup`, `SidebarItem`, `SidebarFooter`), `Page`, `PageHeader`, `PageSection`, `AuthLayout`                                                                                           |
 | Screens      | `LoginScreen`                                                                                                                                                                                                                                                                                                                  |
 | Secrets      | `SecretReference`, `SecretControl`, `SecretPicker`, `SecretCreateForm`                                                                                                                                                                                                                                                         |
+| Access       | `PrincipalPicker`, `AssignmentEditor`, `principalKey`                                                                                                                                                                                                                                                                          |
 | Utilities    | `cn`, `buttonVariants`, `badgeVariants`, `useCommandMenuShortcut`, `commandMenuShortcutKeys`                                                                                                                                                                                                                                   |
 
 Compound components export their parts:
@@ -101,7 +102,8 @@ Every interface and type is named `I<Name>` (policy 07 § 7.6): components with 
 them as `I<Name>Props` (`IButtonProps`, `IDialogContentProps`, …). Further types: `IComboboxOption`,
 `IDataTableColumn`, `IDataTableSort`, `ISortDirection`, `IDescriptionListItem`, `ITimelineItem`, `ILoginStep`, `ILoginAction`,
 `IMfaSubmission`, `ILoginScreenProps`, `IAuthMethod`, `IEmailCodeMethod`, `ISsoMethod`, `ICommandMenuGroup`, `ICommandMenuItem`,
-`ISecretStatus`, `ISecretAddress`, `ISecretPickerEntry`, `ISecretDraft` and `IUiTranslationProviderProps`.
+`ISecretStatus`, `ISecretAddress`, `ISecretPickerEntry`, `ISecretDraft`, `IPrincipalReference`,
+`IPrincipalCandidate`, `IAssignedItem` and `IUiTranslationProviderProps`.
 
 A control that shows more text than its label, such as the keys of a
 shortcut, keeps that text out of its visible label (WCAG 2.5.3, Label in
@@ -251,6 +253,22 @@ in `src/modules/console/` is held to the same rule: its texts are the English
 resources `src/modules/console/locales/en/console.json`, read through `useConsoleText()`, and
 are not part of the published package.
 
+## Access
+
+Who may do what. Presentational: the product reads the principals and sends
+the changes.
+
+- `PrincipalPicker` chooses users, teams or service accounts: one kind at a
+  time (`type`), searched by name, with checkboxes. The product passes the
+  `candidates` of the open kind and search; `selected` and `excluded` hold
+  principals by `principalKey` (`<type>:<id>`), so the choice survives
+  switching the kind.
+- `AssignmentEditor` lists what is given: the roles or permissions of a
+  principal, with a picker for more (`options`, `onAdd`), or the principals
+  with a right on something, with `columns` for the right and `actions` for a
+  button that opens a dialog with a `PrincipalPicker`. An item with
+  `canRemove: false`, e.g. an inherited one, has no remove button.
+
 ## Secrets
 
 The presentational parts of a secret field; the data-bound field that loads
@@ -348,7 +366,7 @@ The folders of `src/` follow policy 07 § 7.2: the kit's components (layouts
 such as `AppShell` and `Page` included) are in `components/`, its hooks,
 interfaces, services and constants in folders of those names. Code of one
 domain is in `modules/<domain>/`: `login` holds the `LoginScreen` and its
-sign-in methods, `secrets` the secret components, `console` the example console and `foundations` the pages
+sign-in methods, `secrets` the secret components, `access` the principal picker and the assignment editor, `console` the example console and `foundations` the pages
 about tokens, materials and type, with the introduction next to them. Only
 `src/index.ts` decides what the package exports; `console` and
 `foundations` are shown in Storybook only.
