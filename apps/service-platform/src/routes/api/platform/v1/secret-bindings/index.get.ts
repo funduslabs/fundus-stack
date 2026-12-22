@@ -26,6 +26,13 @@ defineRouteMeta({
         description: "Ids of secrets, comma-separated.",
       },
       {
+        name: "filter[reference]",
+        in: "query",
+        schema: { type: "string", examples: ["secret://payments/DB_PASSWORD"] },
+        description:
+          "References of secrets, comma-separated, of the internal store and of sources. `filter[secret]` never matches a secret of a source, which has no stored id.",
+      },
+      {
         name: "filter[consumer]",
         in: "query",
         schema: { type: "string" },

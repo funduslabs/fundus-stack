@@ -20,6 +20,27 @@ Feature: Read a secret without its value
     And the response has the header "ETag"
     And the response matches the documented schema
 
+  @operation:getSecret:200
+  Scenario: It says who changed it last, until that user is deleted
+    When "alice" sends GET "/api/platform/v1/secrets/{DB_PASSWORD}" to tenant "acme"
+    Then the response value "/data/relationships/updatedBy/data/type" is "users"
+    And the response value "/data/relationships/updatedBy/data/id" is "{alice.id}"
+    Given "alice" gave the user "bob" the right "write" on the folder "/payments" of "acme"
+    And the request header "If-Match" is "*"
+    And the request body is:
+      """
+      { "data": { "type": "secrets", "id": "{DB_PASSWORD}", "attributes": { "description": "Changed" } } }
+      """
+    When "bob" sends PATCH "/api/platform/v1/secrets/{DB_PASSWORD}" to tenant "acme"
+    Then the response status is 200
+    And the response value "/data/relationships/updatedBy/data/id" is "{bob.id}"
+    And the response matches the documented schema
+    Given the request header "If-Match" is "*"
+    When "alice" sends DELETE "/api/platform/v1/organization/users/{bob.id}" to tenant "acme"
+    Then the response status is 204
+    And "alice" sends GET "/api/platform/v1/secrets/{DB_PASSWORD}" to tenant "acme" until the response value "/data/relationships/updatedBy/data" is "null"
+    And the response matches the documented schema
+
   @operation:getSecret:401
   Scenario: Without a session it is refused
     When I send GET "/api/platform/v1/secrets/{DB_PASSWORD}" to tenant "acme"

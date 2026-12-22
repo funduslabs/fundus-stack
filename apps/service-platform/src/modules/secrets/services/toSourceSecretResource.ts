@@ -17,7 +17,7 @@ export function toSourceSecretResource(place: ISourcePlace, entry: ISecretEntry)
   const path = pathInStoreOf(folder.path, entryPath);
   return {
     type: "secrets",
-    id: entryIdOf({ folder, entryPath, name, kind: "secret" }),
+    id: entryIdOf({ origin: folder, entryPath, name, kind: "secret" }),
     attributes: {
       name,
       path,

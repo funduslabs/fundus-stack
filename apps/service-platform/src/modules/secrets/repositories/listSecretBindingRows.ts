@@ -1,4 +1,4 @@
-import { and, eq, inArray, type SQL, sql } from "drizzle-orm";
+import { and, eq, inArray, or, type SQL, sql } from "drizzle-orm";
 import { sortConditionsOf } from "../../../repositories/sortConditionsOf.ts";
 import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
 import type { ISecretBinding } from "../interfaces/ISecretBinding.ts";
@@ -10,6 +10,7 @@ import { bindingFolderJoin } from "./bindingFolderJoin.ts";
 import { bindingSecretJoin } from "./bindingSecretJoin.ts";
 import { isBelowPath } from "./isBelowPath.ts";
 import { secretBindingColumns } from "./secretBindingColumns.ts";
+import { isBoundPlace } from "./isBoundPlace.ts";
 
 /** Sort fields whose cursor values are timestamps. */
 const TIMESTAMP_FIELDS: readonly string[] = ["createdAt"] as const;
@@ -44,10 +45,11 @@ export async function listSecretBindingRows(
 
 /** The conditions of the visible ids and the filters. */
 function filterConditions(input: ISecretBindingListQuery): (SQL | undefined)[] {
-  const { visibleIds, secretIds, consumers, objects, belowPath, sourceId } = input;
+  const { visibleIds, secretIds, places, consumers, objects, belowPath, sourceId } = input;
   return [
     visibleIds === undefined ? undefined : inArray(secretsBinding.id, [...visibleIds]),
     secretIds === undefined ? undefined : inArray(secretsBinding.secretId, [...secretIds]),
+    places === undefined ? undefined : or(...places.map((place) => isBoundPlace(place))),
     consumers === undefined ? undefined : inArray(secretsBinding.consumer, [...consumers]),
     objects === undefined ? undefined : inArray(secretsBinding.object, [...objects]),
     belowPath === undefined ? undefined : isBelowPath(belowPath),

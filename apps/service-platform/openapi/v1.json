@@ -11273,6 +11273,15 @@
             "description": "Ids of secrets, comma-separated."
           },
           {
+            "name": "filter[reference]",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "examples": ["secret://payments/DB_PASSWORD"]
+            },
+            "description": "References of secrets, comma-separated, of the internal store and of sources. `filter[secret]` never matches a secret of a source, which has no stored id."
+          },
+          {
             "name": "filter[consumer]",
             "in": "query",
             "schema": {
@@ -11823,7 +11832,7 @@
         },
         "operationId": "importSecretFolder",
         "summary": "Import a .env file into a folder",
-        "description": "Creates a secret for each `NAME=value` of the file, all or none. Needs the right `write` on the folder. The file is read as Node.js reads one: comments, empty lines, `export`, quotes and values of several lines; the last of a repeated name counts. A secret the folder already has is left alone, or gets the new value with `shouldReplace`; `meta` says what became of each name. A file with an entry that cannot be a secret, with none or with more than 200 is 422, and the error names the position of the entry, never its text. More folders and secrets than `platform.secrets.maxEntriesPerTenant` are 409 `secret_limit_reached`, a folder that a source backs 409 `secret_folder_read_only`. Values are never returned, and there is no export.",
+        "description": "Creates a secret for each `NAME=value` of the file, all or none. Needs the right `write` on the folder. The file is read as Node.js reads one: comments, empty lines, `export`, quotes and values of several lines; the last of a repeated name counts. A secret the folder already has is left alone, or gets the new value with `shouldReplace`; `meta` says what became of each name. A file with an entry that cannot be a secret, with none or with more than 200 is 422, and the error names the line of the entry, never its text. More folders and secrets than `platform.secrets.maxEntriesPerTenant` are 409 `secret_limit_reached`, a folder that a source backs 409 `secret_folder_read_only`. Values are never returned, and there is no export.",
         "servers": [
           {
             "url": "https://{tenantHost}",
@@ -13173,6 +13182,99 @@
         ],
         "x-fundus-permission": "platform.manage_secrets",
         "x-fundus-events": []
+      }
+    },
+    "/api/platform/v1/secret-sources/{secretSourceId}/secret-entries": {
+      "get": {
+        "tags": ["secrets"],
+        "parameters": [
+          {
+            "name": "secretSourceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/PageSize"
+          },
+          {
+            "$ref": "#/components/parameters/PageAfter"
+          },
+          {
+            "$ref": "#/components/parameters/PageBefore"
+          },
+          {
+            "name": "filter[path]",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "default": "/",
+              "examples": ["/kv"]
+            },
+            "description": "The path in the source."
+          },
+          {
+            "name": "fields[secret-entries]",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/vnd.api+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SecretEntriesListDocument"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "502": {
+            "$ref": "#/components/responses/SecretSourceFailed"
+          },
+          "503": {
+            "$ref": "#/components/responses/SecretSourceUnavailable"
+          }
+        },
+        "operationId": "listSecretSourceEntries",
+        "summary": "Browse a secret source",
+        "description": "What is directly at a path of the source, as it answers now, in its order: to choose the `sourcePath` of a folder before the folder exists. Needs `platform.manage_secrets`. The answer is that of `GET /secret-folders/{secretFolderId}/secret-entries`, but `path` is one of the source and an entry has no `reference`, which only a folder gives it. Pages go forward only: `page[before]` is 400. A path the source does not have is 404 `secret_not_found`. A source that refuses the platform or breaks the contract is 502 `secret_source_auth_failed` or `secret_source_rejected`, one that cannot be reached 503 `secret_source_unavailable`.",
+        "servers": [
+          {
+            "url": "https://{tenantHost}",
+            "variables": {
+              "tenantHost": {
+                "default": "acme.example.com"
+              }
+            }
+          }
+        ],
+        "security": [
+          {
+            "productJwt": []
+          }
+        ],
+        "x-fundus-permission": "platform.manage_secrets"
       }
     },
     "/api/platform/v1/secrets": {
@@ -20272,7 +20374,7 @@
             "type": "string",
             "maxLength": 512,
             "examples": ["/db"],
-            "description": "Where the entry is, below the folder the source backs. A folder named `x` at `/` is opened with `filter[path]=/x`."
+            "description": "Where the entry is: below the folder the source backs, or in the source when it is browsed directly. A folder named `x` at `/` is opened with `filter[path]=/x`."
           },
           "isBindable": {
             "type": "boolean",
@@ -20281,7 +20383,7 @@
           "reference": {
             "type": "string",
             "examples": ["secret://vault/db/DB_PASSWORD"],
-            "description": "For a bindable secret."
+            "description": "For a bindable secret of a folder; absent when the source is browsed directly."
           },
           "version": {
             "type": "string",
@@ -21111,6 +21213,10 @@
               "folder": {
                 "$ref": "#/components/schemas/ToOne",
                 "description": "Links to `secret-folders`."
+              },
+              "updatedBy": {
+                "$ref": "#/components/schemas/ToOne",
+                "description": "Links to `users` or `service-accounts`: who changed the value or the description last. Null when that is unknown or the principal was erased; absent for a secret of a source."
               }
             }
           }

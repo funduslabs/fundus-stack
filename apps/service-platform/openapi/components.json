@@ -7660,6 +7660,10 @@
               "folder": {
                 "$ref": "#/components/schemas/ToOne",
                 "description": "Links to `secret-folders`."
+              },
+              "updatedBy": {
+                "$ref": "#/components/schemas/ToOne",
+                "description": "Links to `users` or `service-accounts`: who changed the value or the description last. Null when that is unknown or the principal was erased; absent for a secret of a source."
               }
             }
           }
@@ -8464,7 +8468,7 @@
             "type": "string",
             "maxLength": 512,
             "examples": ["/db"],
-            "description": "Where the entry is, below the folder the source backs. A folder named `x` at `/` is opened with `filter[path]=/x`."
+            "description": "Where the entry is: below the folder the source backs, or in the source when it is browsed directly. A folder named `x` at `/` is opened with `filter[path]=/x`."
           },
           "isBindable": {
             "type": "boolean",
@@ -8473,7 +8477,7 @@
           "reference": {
             "type": "string",
             "examples": ["secret://vault/db/DB_PASSWORD"],
-            "description": "For a bindable secret."
+            "description": "For a bindable secret of a folder; absent when the source is browsed directly."
           },
           "version": {
             "type": "string",
