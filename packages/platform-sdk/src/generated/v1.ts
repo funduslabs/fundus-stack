@@ -100,6 +100,58 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/platform/v1/address-certificate-authorities": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List the certificate authorities of addresses, registered by the calling service
+     * @description The entries the calling service registered in the organization; those of other services are not listed. Only with the credential of a service (403). Default order: by origin.
+     */
+    get: operations["listAddressCertificateAuthorities"];
+    put?: never;
+    /**
+     * Register the certificate authority of an address
+     * @description Registers the certificate authority that issued the server certificate of an `https` origin (scheme, host and port) outside the installation. For calls of this organization to exactly this origin, whichever service makes them, the gateway then checks the certificate and the host name against this authority instead of the public ones; another port, another host, a redirect and another organization get nothing from it. The address guard of the gateway applies unchanged. The entry belongs to the service whose credential makes the call (client credentials grant, `audience` `platform`); any other credential is 403, and it counts only while the organization has the product of that service enabled. An origin has one entry per organization: a second one is 409 `conflict`, whichever service registered the first. `origin` must be an `https` URL without user name, password, path, query or fragment, and never changes; `certificateAuthority` must be the PEM of certificate authorities that have not expired. Otherwise 422 with `source.pointer`.
+     */
+    post: operations["createAddressCertificateAuthority"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/platform/v1/address-certificate-authorities/{id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get the certificate authority of an address, registered by the calling service
+     * @description Only with the credential of a service (403). An entry of another service or of another organization is 404.
+     */
+    get: operations["getAddressCertificateAuthority"];
+    put?: never;
+    post?: never;
+    /**
+     * Delete the certificate authority of an address, registered by the calling service
+     * @description The gateway trusts the authority no longer from the next call on; the server of the address then needs a certificate of a public authority. Only with the credential of a service (403); an entry of another service is 404.
+     */
+    delete: operations["deleteAddressCertificateAuthority"];
+    options?: never;
+    head?: never;
+    /**
+     * Change the certificate authority of an address, registered by the calling service
+     * @description Changes `certificateAuthority`; the origin never changes. The gateway takes the change with the next call. The authority follows the rules of registering one (422). Only with the credential of a service (403); an entry of another service is 404.
+     */
+    patch: operations["updateAddressCertificateAuthority"];
+    trace?: never;
+  };
   "/api/platform/v1/auth/authorizations/{id}": {
     parameters: {
       query?: never;
@@ -2896,6 +2948,60 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
   schemas: {
+    AddressCertificateAuthorities: {
+      /** @constant */
+      type: "address-certificate-authorities";
+      id: components["schemas"]["Id"];
+      attributes: components["schemas"]["AddressCertificateAuthoritiesAttributes"];
+      links?: {
+        self?: string;
+      };
+    };
+    AddressCertificateAuthoritiesAttributes: {
+      /** @description Slug of the service that registered the entry: always the calling service. */
+      readonly service?: string;
+      /**
+       * Format: uri
+       * @description The `https` origin the authority is trusted for: scheme, host and port, without port 443; unique in the organization, set when registering, never changes.
+       * @example https://service.acme.example.com:8443
+       */
+      origin?: string;
+      /** @description PEM of the certificate authority of the server certificate. */
+      certificateAuthority?: string;
+      readonly createdAt?: components["schemas"]["Timestamp"];
+      readonly updatedAt?: components["schemas"]["Timestamp"];
+    };
+    AddressCertificateAuthoritiesCreateDocument: {
+      data: {
+        /** @constant */
+        type: "address-certificate-authorities";
+        attributes: {
+          /** Format: uri */
+          origin: string;
+          certificateAuthority: string;
+        };
+      };
+    };
+    AddressCertificateAuthoritiesDocument: {
+      data: components["schemas"]["AddressCertificateAuthorities"];
+      included?: Record<string, unknown>[];
+    };
+    AddressCertificateAuthoritiesListDocument: {
+      data: components["schemas"]["AddressCertificateAuthorities"][];
+      included?: Record<string, unknown>[];
+      links?: components["schemas"]["ListLinks"];
+      meta?: components["schemas"]["ListMeta"];
+    };
+    AddressCertificateAuthoritiesUpdateDocument: {
+      data: {
+        /** @constant */
+        type: "address-certificate-authorities";
+        id: components["schemas"]["Id"];
+        attributes?: {
+          certificateAuthority?: string;
+        };
+      };
+    };
     Applications: {
       /** @constant */
       type: "applications";
@@ -6539,6 +6645,162 @@ export interface operations {
           "application/json": components["schemas"]["OpenIdConfiguration"];
         };
       };
+      429: components["responses"]["TooManyRequests"];
+    };
+  };
+  listAddressCertificateAuthorities: {
+    parameters: {
+      query?: {
+        "page[size]"?: components["parameters"]["PageSize"];
+        /** @description Cursor from `links.next`. */
+        "page[after]"?: components["parameters"]["PageAfter"];
+        /** @description Cursor from `links.prev`. */
+        "page[before]"?: components["parameters"]["PageBefore"];
+        /** @description Comma-separated, `-` for descending. Fields: `origin`, `createdAt`. */
+        sort?: string;
+        "fields[address-certificate-authorities]"?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/vnd.api+json": components["schemas"]["AddressCertificateAuthoritiesListDocument"];
+        };
+      };
+      400: components["responses"]["BadRequest"];
+      401: components["responses"]["Unauthorized"];
+      403: components["responses"]["Forbidden"];
+      429: components["responses"]["TooManyRequests"];
+    };
+  };
+  createAddressCertificateAuthority: {
+    parameters: {
+      query?: never;
+      header?: {
+        "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/vnd.api+json": components["schemas"]["AddressCertificateAuthoritiesCreateDocument"];
+      };
+    };
+    responses: {
+      /** @description Created */
+      201: {
+        headers: {
+          ETag: components["headers"]["ETag"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/vnd.api+json": components["schemas"]["AddressCertificateAuthoritiesDocument"];
+        };
+      };
+      400: components["responses"]["BadRequest"];
+      401: components["responses"]["Unauthorized"];
+      403: components["responses"]["Forbidden"];
+      409: components["responses"]["Conflict"];
+      422: components["responses"]["Unprocessable"];
+      429: components["responses"]["TooManyRequests"];
+    };
+  };
+  getAddressCertificateAuthority: {
+    parameters: {
+      query?: {
+        "fields[address-certificate-authorities]"?: string;
+      };
+      header?: never;
+      path: {
+        id: components["parameters"]["Id"];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          ETag: components["headers"]["ETag"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/vnd.api+json": components["schemas"]["AddressCertificateAuthoritiesDocument"];
+        };
+      };
+      401: components["responses"]["Unauthorized"];
+      403: components["responses"]["Forbidden"];
+      404: components["responses"]["NotFound"];
+      429: components["responses"]["TooManyRequests"];
+    };
+  };
+  deleteAddressCertificateAuthority: {
+    parameters: {
+      query?: never;
+      header: {
+        /** @description Strong `ETag` of the resource. */
+        "If-Match": components["parameters"]["IfMatch"];
+      };
+      path: {
+        id: components["parameters"]["Id"];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      204: components["responses"]["NoContent"];
+      401: components["responses"]["Unauthorized"];
+      403: components["responses"]["Forbidden"];
+      404: components["responses"]["NotFound"];
+      412: components["responses"]["PreconditionFailed"];
+      428: components["responses"]["PreconditionRequired"];
+      429: components["responses"]["TooManyRequests"];
+    };
+  };
+  updateAddressCertificateAuthority: {
+    parameters: {
+      query?: never;
+      header: {
+        /** @description Strong `ETag` of the resource. */
+        "If-Match": components["parameters"]["IfMatch"];
+      };
+      path: {
+        id: components["parameters"]["Id"];
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/vnd.api+json": components["schemas"]["AddressCertificateAuthoritiesUpdateDocument"];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          ETag: components["headers"]["ETag"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/vnd.api+json": components["schemas"]["AddressCertificateAuthoritiesDocument"];
+        };
+      };
+      400: components["responses"]["BadRequest"];
+      401: components["responses"]["Unauthorized"];
+      403: components["responses"]["Forbidden"];
+      404: components["responses"]["NotFound"];
+      412: components["responses"]["PreconditionFailed"];
+      422: components["responses"]["Unprocessable"];
+      428: components["responses"]["PreconditionRequired"];
       429: components["responses"]["TooManyRequests"];
     };
   };

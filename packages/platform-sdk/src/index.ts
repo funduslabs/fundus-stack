@@ -6,7 +6,7 @@
  * authorisation API, event delivery and the organisation's directory,
  * applications, permissions and roles, the management of
  * service accounts and their credentials, its customer services and its webhooks, the gateway routes
- * of a service, the deletion of a
+ * of a service and the certificate authorities it registers for addresses, the deletion of a
  * service's data when the platform asks for it (`handleDeletionEvent`), and the in-app
  * notifications of the signed-in user, and the id of an operator
  * (`operatorIdOf`), and the secrets bound to a service with their cache
@@ -50,6 +50,11 @@ export type { ICreateWebhookSubscriptionArgs } from "./interfaces/ICreateWebhook
 export type { ICustomerService } from "./interfaces/ICustomerService.ts";
 export type { ICustomerServiceFilter } from "./interfaces/ICustomerServiceFilter.ts";
 export type { ICustomerServicesResource } from "./interfaces/ICustomerServicesResource.ts";
+export type { ICreateAddressCertificateAuthorityArgs } from "./interfaces/ICreateAddressCertificateAuthorityArgs.ts";
+export type { IAddressCertificateAuthority } from "./interfaces/IAddressCertificateAuthority.ts";
+export type { IAddressCertificateAuthoritiesResource } from "./interfaces/IAddressCertificateAuthoritiesResource.ts";
+export type { IUpdateAddressCertificateAuthorityArgs } from "./interfaces/IUpdateAddressCertificateAuthorityArgs.ts";
+export type { IVersionedAddressCertificateAuthority } from "./interfaces/IVersionedAddressCertificateAuthority.ts";
 export type { ICreateGatewayRouteArgs } from "./interfaces/ICreateGatewayRouteArgs.ts";
 export type { IGatewayRoute } from "./interfaces/IGatewayRoute.ts";
 export type { IGatewayRoutesResource } from "./interfaces/IGatewayRoutesResource.ts";

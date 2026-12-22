@@ -4,6 +4,7 @@ import { createEventsResource } from "./createEventsResource.ts";
 import { createPlatformApi } from "./createPlatformApi.ts";
 import type { IPlatformClient } from "../interfaces/IPlatformClient.ts";
 import type { ICreatePlatformClientArgs } from "../interfaces/ICreatePlatformClientArgs.ts";
+import { createAddressCertificateAuthoritiesResource } from "./createAddressCertificateAuthoritiesResource.ts";
 import { createApplicationsResource } from "./createApplicationsResource.ts";
 import { createCertificateAuthorityResource } from "./createCertificateAuthorityResource.ts";
 import { createCustomerModulesResource } from "./createCustomerModulesResource.ts";
@@ -55,6 +56,7 @@ export function createPlatformClient(input: ICreatePlatformClientArgs): IPlatfor
     certificateAuthority: createCertificateAuthorityResource(api),
     customerServices: createCustomerServicesResource(api),
     gatewayRoutes: createGatewayRoutesResource(api),
+    addressCertificateAuthorities: createAddressCertificateAuthoritiesResource(api),
     customerModules: createCustomerModulesResource(api),
     localModules: createLocalModulesResource(api),
     notifications: createNotificationsResource(api),
