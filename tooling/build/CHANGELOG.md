@@ -1,5 +1,12 @@
 # @fundusstack/build
 
+## 0.3.21
+
+### Patch Changes
+
+- Updated dependencies [fb43099]
+  - @fundusstack/module-sdk@0.74.0
+
 ## 0.3.20
 
 ### Patch Changes
