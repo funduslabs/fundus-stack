@@ -302,3 +302,13 @@ export type { ISecretPickerEntry } from "./modules/secrets/interfaces/ISecretPic
 export type { ISecretPickerProps } from "./modules/secrets/interfaces/ISecretPickerProps.ts";
 export type { ISecretReferenceProps } from "./modules/secrets/interfaces/ISecretReferenceProps.ts";
 export type { ISecretStatus } from "./modules/secrets/interfaces/ISecretStatus.ts";
+
+// Access
+export { AssignmentEditor } from "./modules/access/components/AssignmentEditor.tsx";
+export { PrincipalPicker } from "./modules/access/components/PrincipalPicker.tsx";
+export { principalKey } from "./modules/access/services/principalKey.ts";
+export type { IAssignedItem } from "./modules/access/interfaces/IAssignedItem.ts";
+export type { IAssignmentEditorProps } from "./modules/access/interfaces/IAssignmentEditorProps.ts";
+export type { IPrincipalCandidate } from "./modules/access/interfaces/IPrincipalCandidate.ts";
+export type { IPrincipalPickerProps } from "./modules/access/interfaces/IPrincipalPickerProps.ts";
+export type { IPrincipalReference } from "./modules/access/interfaces/IPrincipalReference.ts";

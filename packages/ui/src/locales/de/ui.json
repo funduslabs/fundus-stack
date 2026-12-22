@@ -157,5 +157,24 @@
     "recoveryCodesFileName": "wiederherstellungscodes.txt",
     "recoveryCodesSaved": "Ich habe diese Codes gespeichert",
     "continue": "Weiter"
+  },
+  "principalPicker": {
+    "kind": "Art",
+    "users": "Benutzer",
+    "teams": "Teams",
+    "service-accounts": "Servicekonten",
+    "search": "Suchen",
+    "searchHint": "Mindestens zwei Zeichen.",
+    "results": "Ergebnisse",
+    "none": "Nichts gefunden",
+    "loading": "Wird geladen",
+    "loadMore": "Mehr laden",
+    "failed": "Das konnte nicht geladen werden",
+    "retry": "Erneut versuchen"
+  },
+  "assignmentEditor": {
+    "name": "Name",
+    "add": "Hinzufügen",
+    "remove": "{{name}} entfernen"
   }
 }
