@@ -1,5 +1,14 @@
 # @fundusstack/platform-sdk
 
+## 0.35.3
+
+### Patch Changes
+
+- 112a5b6: The generated types describe `secret-bindings`, `secret-resolutions` and the `declaredSecrets` of products and customer services.
+- Updated dependencies [c1f727c]
+  - @fundusstack/core@0.16.0
+  - @fundusstack/api-client@0.5.6
+
 ## 0.35.2
 
 ### Patch Changes

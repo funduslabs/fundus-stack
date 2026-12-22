@@ -1,5 +1,16 @@
 # @fundusstack/authz
 
+## 0.13.0
+
+### Minor Changes
+
+- 41099c9: The base schema of `composeSchema` has the definition `secrets/binding`, whose `consumer`, the service account of a service of the tenant, may `resolve` a secret.
+
+### Patch Changes
+
+- Updated dependencies [c1f727c]
+  - @fundusstack/core@0.16.0
+
 ## 0.12.0
 
 ### Minor Changes
