@@ -1,5 +1,11 @@
 # @fundusstack/core
 
+## 0.16.0
+
+### Minor Changes
+
+- c1f727c: The error code registry has the codes of secret bindings: `secret_not_bound` (403), `secret_binding_exists` and `secret_in_use` (409).
+
 ## 0.15.0
 
 ### Minor Changes

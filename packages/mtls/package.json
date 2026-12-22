@@ -1,6 +1,6 @@
 {
   "name": "@fundusstack/mtls",
-  "version": "0.6.4",
+  "version": "0.6.5",
   "description": "Mutual TLS for Fundus services: certificate authorities and certificates, server options that require a client certificate, and clients that present one, with rotation of the files.",
   "license": "Apache-2.0",
   "repository": {

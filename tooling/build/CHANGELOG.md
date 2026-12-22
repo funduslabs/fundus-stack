@@ -1,5 +1,13 @@
 # @fundusstack/build
 
+## 0.3.15
+
+### Patch Changes
+
+- Updated dependencies [c1f727c]
+  - @fundusstack/core@0.16.0
+  - @fundusstack/module-sdk@0.70.0
+
 ## 0.3.14
 
 ### Patch Changes

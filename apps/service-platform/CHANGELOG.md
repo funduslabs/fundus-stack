@@ -1,5 +1,26 @@
 # @fundusstack/service-platform
 
+## 0.70.0
+
+### Minor Changes
+
+- b0deb22: Services use the secrets of the secret store. `secret-bindings` binds a secret to a service, for an object of the service or for a secret its manifest declares (`declaredSecrets` of products and customer services lists them), and `POST /secret-resolutions` returns the values bound to the calling service account in `meta.secret`. A secret or folder in use cannot be deleted: 409 `secret_in_use` lists the consumers in `meta.consumers`. Events `platform.secret_binding.created` and `.deleted`.
+
+### Patch Changes
+
+- Updated dependencies [41099c9]
+- Updated dependencies [c1f727c]
+- Updated dependencies [f36aa37]
+- Updated dependencies [dd13c6c]
+  - @fundusstack/authz@0.13.0
+  - @fundusstack/core@0.16.0
+  - @fundusstack/manifest@0.11.0
+  - @fundusstack/server@0.29.0
+  - @fundusstack/config@0.4.9
+  - @fundusstack/events-server@0.10.28
+  - @fundusstack/mtls@0.6.5
+  - @fundusstack/secrets@0.14.2
+
 ## 0.69.0
 
 ### Minor Changes

@@ -1,5 +1,17 @@
 # @fundusstack/server
 
+## 0.29.0
+
+### Minor Changes
+
+- dd13c6c: `IRequestError` and `IErrorDetail` have `meta`: facts for a program beyond the code, shown in `meta` of the JSON:API error beside the trace id.
+
+### Patch Changes
+
+- Updated dependencies [c1f727c]
+  - @fundusstack/core@0.16.0
+  - @fundusstack/config@0.4.9
+
 ## 0.28.0
 
 ### Minor Changes

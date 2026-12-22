@@ -1,5 +1,16 @@
 # @fundusstack/manifest
 
+## 0.11.0
+
+### Minor Changes
+
+- f36aa37: A manifest declares the secrets the service needs from the secret store of the tenant: `secrets`, each with a `name` (a valid name of an environment variable) and a localized `description`. An admin binds them.
+
+### Patch Changes
+
+- Updated dependencies [c1f727c]
+  - @fundusstack/core@0.16.0
+
 ## 0.10.6
 
 ### Patch Changes
