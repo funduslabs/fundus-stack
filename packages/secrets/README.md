@@ -9,6 +9,9 @@ Every function and every method of a returned object that can fail returns an `I
 (a `Promise` of one when it is asynchronous) and never throws: check `isOk` before using the value. The `cause`
 of an error holds what used to be its `details`, e.g. the OAuth error code; it is logged, never sent to a client.
 
+The package runs in Node.js. Only `@fundusstack/secrets/reference` also runs in a browser: it holds the helpers of
+`secret://` references alone (`parseSecretUri`, `formatSecretUri`, `isSecretName`, `isSecretPath`, `ISecretUri`).
+
 | Export                                                           | Purpose                                                                                                                                                                                                                                                          |
 | ---------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `keyRingSchema`                                                  | zod schema of a key ring in `fundus.config.yaml` (`active`, `keys`); parses to a `IKeyRing`                                                                                                                                                                      |
