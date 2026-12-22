@@ -1,19 +1,12 @@
 import { ASSIGNEE_TYPES } from "../constants/ASSIGNEE_TYPES.ts";
+import { PRODUCT_NAMESPACE_DEFINITION } from "../constants/PRODUCT_NAMESPACE_DEFINITION.ts";
 import { assignedRelationOf } from "./assignedRelationOf.ts";
 import { customerServiceDefinitions } from "./customerServiceDefinitions.ts";
 import type { IComposeSchemaArgs } from "../interfaces/IComposeSchemaArgs.ts";
+import { secretDefinitions } from "./secretDefinitions.ts";
 import { rolePermissionRelationOf } from "./rolePermissionRelationOf.ts";
 import { spiceDbPermissionNameOf } from "./spiceDbPermissionNameOf.ts";
 import { tenantPermissionOf } from "./tenantPermissionOf.ts";
-
-/** The definition of the namespace of a product's definitions. */
-const PRODUCT_NAMESPACE_DEFINITION = `/** The namespace of a product's definitions (\`<namespace>/…\`); writer is the service account that writes them. */
-definition product_namespace {
-  relation writer: service_account
-
-  /** Write, read and delete the relationships of the definitions of the namespace. */
-  permission write = writer
-}`;
 
 /** The definitions of the directory, delegations, products, operators and the installation. */
 const INSTALLATION_DEFINITIONS = `/** A user of one tenant; self is the user itself, which may always see itself. */
@@ -151,6 +144,7 @@ export function composeSchema(input: IComposeSchemaArgs): string {
     PRODUCT_NAMESPACE_DEFINITION,
     roleDefinitionOf(input),
     customerServiceDefinitions(),
+    secretDefinitions(),
     INSTALLATION_DEFINITIONS,
   ].join("\n\n");
   const fragments = input.products.map((product) => product.fragment.trim()).filter((text) => text !== "");
