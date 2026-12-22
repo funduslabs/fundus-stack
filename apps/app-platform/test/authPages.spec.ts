@@ -98,24 +98,27 @@ test.describe("the return target", () => {
     }
   });
 
-  test("is the start page for no target, another origin or the sign-in itself", async ({ page }) => {
-    for (const story of [
-      "return-to-nothing",
-      "return-to-other-origin",
-      "return-to-scheme-relative",
-      "return-to-backslash",
-      "return-to-tab",
-      "return-to-sign-in",
-      "return-to-sign-in-with-slash",
-      "return-to-sign-in-by-dots",
-      "return-to-encoded-sign-in",
-      "return-to-broken-encoding",
-    ]) {
+  // A test for each story: together their page loads take longer than one test may on a busy runner.
+  for (const story of [
+    "return-to-nothing",
+    "return-to-other-origin",
+    "return-to-scheme-relative",
+    "return-to-backslash",
+    "return-to-tab",
+    "return-to-sign-in",
+    "return-to-sign-in-with-slash",
+    "return-to-sign-in-by-dots",
+    "return-to-encoded-sign-in",
+    "return-to-broken-encoding",
+  ]) {
+    test(`is the start page for no target, another origin or the sign-in itself: ${story}`, async ({
+      page,
+    }) => {
       await openStory(page, `routes-sign-in--${story}`);
-      await expect(page.getByRole("heading", { level: 1, name: "Left for /" }), story).toBeVisible();
-      expect(await leaves(page), story).toEqual(["/"]);
-    }
-  });
+      await expect(page.getByRole("heading", { level: 1, name: "Left for /" })).toBeVisible();
+      expect(await leaves(page)).toEqual(["/"]);
+    });
+  }
 
   test("is carried by the sign-in a page of the console asks for, with its whole query", async ({ page }) => {
     await openStory(page, "routes-sign-in--sign-in-from-console");
