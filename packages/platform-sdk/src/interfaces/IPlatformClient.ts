@@ -1,3 +1,4 @@
+import type { IAddressCertificateAuthoritiesResource } from "./IAddressCertificateAuthoritiesResource.ts";
 import type { IApplicationsResource } from "./IApplicationsResource.ts";
 import type { IAuthzResource } from "./IAuthzResource.ts";
 import type { ICustomerModulesResource } from "./ICustomerModulesResource.ts";
@@ -45,6 +46,8 @@ export interface IPlatformClient {
   readonly customerServices: ICustomerServicesResource;
   /** The gateway routes of the calling service, `/gateway-routes`; server transports only. */
   readonly gatewayRoutes: IGatewayRoutesResource;
+  /** The certificate authorities the calling service registered for addresses, `/address-certificate-authorities`; server transports only. */
+  readonly addressCertificateAuthorities: IAddressCertificateAuthoritiesResource;
   /** The customer modules of the organisation, `/organization/customer-modules`. */
   readonly customerModules: ICustomerModulesResource;
   /** The local modules of the signed-in user, `/auth/local-modules`. */

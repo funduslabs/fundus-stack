@@ -273,6 +273,22 @@ credentials); every other credential is `403`. A route is off until it is switch
 | `gatewayRoutes.update(id, { etag, ...changes })` | `PATCH /gateway-routes/{id}` with `If-Match`; `isEnabled` switches it on or off |
 | `gatewayRoutes.delete(id, { etag })`             | `DELETE /gateway-routes/{id}` with `If-Match`                                   |
 
+### Certificate authorities of addresses
+
+The certificate authorities the calling service registered for `https` origins outside the installation. For calls of
+the organisation to exactly that origin, through the way out and the module proxy, the gateway checks the server
+certificate against the registered authority instead of the public ones. Server transports only, with the service's own
+credential (client credentials); every other credential is `403`. An origin has one entry per organisation, whichever
+service registered it.
+
+| Call                                                             | Operation                                                                                        |
+| ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `addressCertificateAuthorities.list`, `.page`                    | `GET /address-certificate-authorities`, the service's own, by origin                             |
+| `addressCertificateAuthorities.get(id)`                          | `GET /address-certificate-authorities/{id}`, with its `etag`                                     |
+| `addressCertificateAuthorities.create(input)`                    | `POST /address-certificate-authorities`; `409` `conflict` for an origin that has an entry, `422` |
+| `addressCertificateAuthorities.update(id, { etag, ...changes })` | `PATCH /address-certificate-authorities/{id}` with `If-Match`; replaces the authority            |
+| `addressCertificateAuthorities.delete(id, { etag })`             | `DELETE /address-certificate-authorities/{id}` with `If-Match`                                   |
+
 ### Customer modules, local modules and the module list
 
 The user interface modules of the organisation (`IModule federation` in the vault).

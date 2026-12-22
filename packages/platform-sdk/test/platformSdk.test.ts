@@ -2241,6 +2241,100 @@ describe("gateway routes", () => {
   });
 });
 
+const ADDRESS_AUTHORITIES = "/api/platform/v1/address-certificate-authorities";
+
+describe("certificate authorities of addresses", () => {
+  const id = "01900000-0011-7310-8000-000000000000";
+  const attributes = { origin: "https://service.test:8443", certificateAuthority: "PEM" };
+
+  it("registers the authority of an origin and returns its etag", async () => {
+    platform.answer(ADDRESS_AUTHORITIES, () => ({
+      status: 201,
+      headers: { etag: '"v1"' },
+      body: {
+        data: {
+          type: "address-certificate-authorities",
+          id,
+          attributes: { ...attributes, service: "notes" },
+        },
+      },
+    }));
+
+    const created = await bearerClient().addressCertificateAuthorities.create(attributes);
+
+    expect(created).toEqual({ id, ...attributes, service: "notes", etag: '"v1"' });
+    const [sent] = requestsTo(ADDRESS_AUTHORITIES);
+    expect(sent?.method).toBe("POST");
+    expect(JSON.parse(sent?.body ?? "")).toEqual({
+      data: { type: "address-certificate-authorities", attributes },
+    });
+  });
+
+  it("rejects with the conflict of an origin that has an authority", async () => {
+    platform.answer(ADDRESS_AUTHORITIES, () => ({
+      status: 409,
+      body: { errors: [{ status: "409", code: "conflict", title: "Conflict" }] },
+    }));
+
+    const rejection = await rejectionOf(bearerClient().addressCertificateAuthorities.create(attributes));
+
+    expect(rejection.status).toBe(409);
+    expect(rejection.code).toBe("conflict");
+  });
+
+  it("replaces the authority and deletes the entry with If-Match", async () => {
+    platform.answer(`${ADDRESS_AUTHORITIES}/${id}`, (request) =>
+      request.method === "DELETE"
+        ? { status: 204 }
+        : {
+            status: 200,
+            headers: { etag: '"v2"' },
+            body: {
+              data: {
+                type: "address-certificate-authorities",
+                id,
+                attributes: { certificateAuthority: "NEW" },
+              },
+            },
+          },
+    );
+    const client = bearerClient();
+
+    const updated = await client.addressCertificateAuthorities.update(id, {
+      etag: '"v1"',
+      certificateAuthority: "NEW",
+    });
+    await client.addressCertificateAuthorities.delete(id, { etag: '"v2"' });
+
+    expect(updated).toEqual({ id, certificateAuthority: "NEW", etag: '"v2"' });
+    const [patch, removal] = requestsTo(`${ADDRESS_AUTHORITIES}/${id}`);
+    expect(patch?.headers["if-match"]).toBe('"v1"');
+    expect(JSON.parse(patch?.body ?? "")).toEqual({
+      data: { type: "address-certificate-authorities", id, attributes: { certificateAuthority: "NEW" } },
+    });
+    expect(removal?.method).toBe("DELETE");
+    expect(removal?.headers["if-match"]).toBe('"v2"');
+  });
+
+  it("lists the entries of the service, reads one and refuses an id that is no id", async () => {
+    const data = { type: "address-certificate-authorities", id, attributes };
+    platform.answer(ADDRESS_AUTHORITIES, () => ({ status: 200, body: { data: [data] } }));
+    platform.answer(`${ADDRESS_AUTHORITIES}/${id}`, () => ({
+      status: 200,
+      headers: { etag: '"v1"' },
+      body: { data },
+    }));
+    const { addressCertificateAuthorities } = bearerClient();
+
+    expect(await collect(addressCertificateAuthorities.list({ sort: "origin" }))).toEqual([
+      { id, ...attributes },
+    ]);
+    expect(requestsTo(ADDRESS_AUTHORITIES)[0]?.url.searchParams.get("sort")).toBe("origin");
+    expect(await addressCertificateAuthorities.get(id)).toEqual({ id, ...attributes, etag: '"v1"' });
+    expect((await rejectionOf(addressCertificateAuthorities.get("../x"))).code).toBe("bad_request");
+  });
+});
+
 const CERTIFICATE_AUTHORITY = "/api/platform/v1/organization/certificate-authority";
 
 describe("certificate authority", () => {
