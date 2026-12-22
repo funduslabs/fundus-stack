@@ -1,0 +1,25 @@
+import { type IResult, ok } from "@fundusstack/core";
+import { createResourceResult, type IOperationResult, type IRequestError } from "@fundusstack/server";
+import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { ICreateSecretFolderRequest } from "../interfaces/ICreateSecretFolderRequest.ts";
+import { createSecretFolder } from "./createSecretFolder.ts";
+import { toSecretFolderResource } from "./toSecretFolderResource.ts";
+
+/**
+ * `createSecretFolder`: a new folder in the folder of the path.
+ *
+ * @param context - The context of the request.
+ * @param input - The validated path and document.
+ * @returns `201` with the folder.
+ */
+export async function createSecretFolderHandler(
+  context: IRequestContext,
+  input: ICreateSecretFolderRequest,
+): Promise<IResult<IOperationResult, IRequestError>> {
+  const folder = await createSecretFolder(context, {
+    folderId: input.path.secretFolderId,
+    name: input.body.data.attributes.name,
+  });
+  if (!folder.isOk) return folder;
+  return ok(createResourceResult({ status: 201, resource: toSecretFolderResource(folder.value) }));
+}

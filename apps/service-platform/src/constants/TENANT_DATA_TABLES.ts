@@ -8,6 +8,10 @@ import type { ITenantDataTable } from "../interfaces/ITenantDataTable.ts";
  * (`assertDeletionCoversSchema`).
  */
 export const TENANT_DATA_TABLES: readonly ITenantDataTable[] = [
+  { table: "secrets_folder_grant" },
+  { table: "secrets_secret" },
+  { table: "secrets_folder" },
+  { table: "secrets_hmac_key" },
   { table: "webhooks_delivery" },
   { table: "webhooks_subscription" },
   { table: "notifications_notification" },

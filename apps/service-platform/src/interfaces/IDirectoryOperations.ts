@@ -1,5 +1,7 @@
 import type { IResult } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
+import type { IHolderExistsArgs } from "./IHolderExistsArgs.ts";
+import type { IRequestContext } from "./IRequestContext.ts";
 import type { IWorkContext } from "./IWorkContext.ts";
 import type { ISendInvitationMailArgs } from "./ISendInvitationMailArgs.ts";
 import type { IInvitedUser } from "./IInvitedUser.ts";
@@ -9,10 +11,11 @@ import type { IReissueOpenInvitationArgs } from "./IReissueOpenInvitationArgs.ts
 import type { IReissueOwnerInvitationArgs } from "./IReissueOwnerInvitationArgs.ts";
 
 /**
- * The steps of directory that tenancy runs for the owner of a tenant.
- * directory implements them (`DIRECTORY_OPERATIONS`); the routes, commands,
- * plugins and outbox consumers pass them to tenancy, which imports no other
- * module (07 Code style § 7.8 (4)).
+ * The steps of directory that tenancy runs for the owner of a tenant, and
+ * the lookup of a principal for secrets. directory implements them
+ * (`DIRECTORY_OPERATIONS`); the routes, commands, plugins and outbox
+ * consumers pass them on, since no module imports another (07 Code style
+ * § 7.8 (4)).
  */
 export interface IDirectoryOperations {
   /** Invites a user in the caller's transaction. */
@@ -32,4 +35,6 @@ export interface IDirectoryOperations {
     context: IWorkContext,
     input: IOwnedServiceAccounts,
   ) => Promise<IResult<void, IRequestError>>;
+  /** Whether the tenant has the user, team or service account; locks it for the transaction. */
+  readonly holderExists: (context: IRequestContext, input: IHolderExistsArgs) => Promise<boolean>;
 }

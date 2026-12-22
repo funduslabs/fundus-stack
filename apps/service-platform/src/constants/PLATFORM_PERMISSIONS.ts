@@ -71,6 +71,13 @@ export const PLATFORM_PERMISSIONS = [
     roles: ["admin"],
   },
   {
+    id: "platform.manage_secrets",
+    name: "Manage secrets",
+    description:
+      "Manage every folder of the secret store, its secrets and rights. Seeing values needs the right to reveal them.",
+    roles: ["admin"],
+  },
+  {
     id: "platform.manage_modules",
     name: "Manage modules",
     description: "Register, change and remove modules, which run code in the platform's user interface.",

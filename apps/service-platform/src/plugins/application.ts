@@ -47,6 +47,7 @@ import { publishRealtimeEvent } from "../modules/events/services/publishRealtime
 import { scheduleInternalDeliveries } from "../modules/webhooks/services/scheduleInternalDeliveries.ts";
 import { scheduleWebhookDeliveries } from "../modules/webhooks/services/scheduleWebhookDeliveries.ts";
 import { createNotifications } from "../modules/notifications/services/createNotifications.ts";
+import { removeGrantsOfDeletedPrincipal } from "../modules/secrets/services/removeGrantsOfDeletedPrincipal.ts";
 import { removeNotificationsOfDeletedUser } from "../modules/notifications/services/removeNotificationsOfDeletedUser.ts";
 import { createAuthorityOfCreatedTenant } from "../modules/trust/services/createAuthorityOfCreatedTenant.ts";
 import type { IOutboxConsumers } from "../interfaces/IOutboxConsumers.ts";
@@ -93,6 +94,7 @@ const outboxConsumers: IOutboxConsumers = {
     suspendServiceAccountsOfDeactivatedOwner,
     transferServiceAccountsOfDeletedOwner,
     removeNotificationsOfDeletedUser,
+    removeGrantsOfDeletedPrincipal,
     scheduleWebhookDeliveries,
     scheduleInternalDeliveries,
     publishRealtimeEvent,

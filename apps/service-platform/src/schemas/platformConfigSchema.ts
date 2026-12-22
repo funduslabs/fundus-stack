@@ -3,6 +3,7 @@ import { telemetryConfigSchema } from "@fundusstack/server";
 import { z } from "zod";
 import { hostAddressSchema } from "./hostAddressSchema.ts";
 import { reservedHostsSchema } from "./reservedHostsSchema.ts";
+import { refineInternalAddress } from "./refineInternalAddress.ts";
 import { refineSetupAddress } from "./refineSetupAddress.ts";
 import { setupConfigSchema } from "./setupConfigSchema.ts";
 import { databaseConfigSchema } from "./databaseConfigSchema.ts";
@@ -24,6 +25,7 @@ import { sessionsConfigSchema } from "./sessionsConfigSchema.ts";
 import { rateLimitsConfigSchema } from "./rateLimitsConfigSchema.ts";
 import { durationsConfigSchema } from "./durationsConfigSchema.ts";
 import { listsConfigSchema } from "./listsConfigSchema.ts";
+import { secretsConfigSchema } from "./secretsConfigSchema.ts";
 import { refineOperatorServices } from "./refineOperatorServices.ts";
 
 /**
@@ -156,6 +158,8 @@ const platformSettingsSchema = z.object({
   durations: durationsConfigSchema,
   /** How permission-filtered lists find the visible rows: `LookupResources` up to `lookupLimit`, else a bulk check. */
   lists: listsConfigSchema,
+  /** The secret store of the tenants. */
+  secrets: secretsConfigSchema,
 });
 
 /**
@@ -167,33 +171,3 @@ export const platformConfigSchema = platformSettingsSchema.superRefine((config, 
   refineSetupAddress(config, context);
   refineOperatorServices(config, context);
 });
-
-/** The rules of `platform.internalAddress`: it needs mutual TLS and is no other address of the installation. */
-function refineInternalAddress(
-  config: z.output<typeof platformSettingsSchema>,
-  context: z.RefinementCtx,
-): void {
-  const { setup, operatorAddress, internalAddress } = config;
-  // Only mutual TLS keeps callers from outside the installation away from the internal address.
-  if (internalAddress !== undefined && config.http.tls === undefined) {
-    context.addIssue({
-      code: "custom",
-      path: ["internalAddress"],
-      message:
-        "platform.internalAddress needs platform.http.tls: the internal address lets in only peers of the internal authority.",
-    });
-  }
-  // The internal address belongs to no tenant and is not the address of the operators.
-  for (const [path, address] of [
-    ["setup", setup?.address],
-    ["operatorAddress", operatorAddress],
-  ] as const) {
-    if (internalAddress !== undefined && address === internalAddress) {
-      context.addIssue({
-        code: "custom",
-        path: [path],
-        message: `platform.${path === "setup" ? "setup.address" : path} may not be platform.internalAddress.`,
-      });
-    }
-  }
-}
