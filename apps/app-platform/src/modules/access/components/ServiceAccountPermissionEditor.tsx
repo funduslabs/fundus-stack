@@ -1,9 +1,8 @@
 import type { IPermission } from "@fundusstack/platform-sdk";
 import type { JSX } from "react";
-import { AssignmentEditor } from "./AssignmentEditor.tsx";
-import type { IAssignedItem } from "../interfaces/IAssignedItem.ts";
+import { AssignmentEditor, type IAssignedItem } from "@fundusstack/ui";
 import type { IServiceAccountEditorProps } from "../interfaces/IServiceAccountEditorProps.ts";
-import { useAssignmentEditorLabels } from "../hooks/useAssignmentEditorLabels.ts";
+import { useAssignmentEditorTexts } from "../hooks/useAssignmentEditorTexts.ts";
 
 /**
  * The permissions given to a service account directly, with a picker of the others.
@@ -18,13 +17,9 @@ export function ServiceAccountPermissionEditor({
   isBusy,
   onChange,
 }: IServiceAccountEditorProps<IPermission>): JSX.Element {
-  const labels = useAssignmentEditorLabels("permission");
+  const texts = useAssignmentEditorTexts("permission");
   const permissionsById = new Map(permissions.map((permission) => [permission.id, permission]));
-  const items = assigned.map(({ id }): IAssignedItem => {
-    const permission = permissionsById.get(id);
-    const description = permission?.description;
-    return { id, label: permission?.name ?? id, ...(description === undefined ? {} : { description }) };
-  });
+  const items = assigned.map(({ id }) => ({ id, label: permissionsById.get(id)?.name ?? id, code: id }));
   const options = permissions
     .filter((permission) => !items.some((item) => item.id === permission.id))
     .map((permission) => ({
@@ -41,11 +36,11 @@ export function ServiceAccountPermissionEditor({
   }
   return (
     <AssignmentEditor
+      {...texts}
       items={items}
       options={options}
       canManage={canManage}
       isBusy={isBusy}
-      labels={labels}
       onAdd={handleAdd}
       onRemove={handleRemove}
     />

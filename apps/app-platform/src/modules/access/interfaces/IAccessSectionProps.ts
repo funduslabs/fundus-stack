@@ -1,4 +1,4 @@
-import type { IPrincipalReference } from "../../../interfaces/IPrincipalReference.ts";
+import type { IPrincipalReference } from "@fundusstack/ui";
 
 /** Props of `AccessSection`: the user, team or service account whose access it shows. */
 export interface IAccessSectionProps {

@@ -1,4 +1,4 @@
-import type { IPrincipalReference } from "../../../interfaces/IPrincipalReference.ts";
+import type { IPrincipalReference } from "@fundusstack/ui";
 import type { IAccessKind } from "./IAccessKind.ts";
 
 /** Props of `AssignAccessDialog` and `AssignAccessForm`. */

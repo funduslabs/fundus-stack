@@ -1,8 +1,6 @@
-import { DialogBody } from "@fundusstack/ui";
+import { DialogBody, type IPrincipalReference, principalKey } from "@fundusstack/ui";
 import { type FormEvent, type JSX, useState } from "react";
-import { PrincipalPicker } from "../../../components/PrincipalPicker.tsx";
-import type { IPrincipalReference } from "../../../interfaces/IPrincipalReference.ts";
-import { principalKey } from "../../../services/principalKey.ts";
+import { OrganizationPrincipalPicker } from "../../../components/OrganizationPrincipalPicker.tsx";
 import { ASSIGNEE_TYPES } from "../constants/ASSIGNEE_TYPES.ts";
 import { AssignFooter } from "./AssignFooter.tsx";
 import type { IAssignToDialogProps } from "../interfaces/IAssignToDialogProps.ts";
@@ -33,7 +31,7 @@ export function AssignToForm({ kind, target, assigned, onOpenChange }: IAssignTo
   return (
     <form className="contents" onSubmit={handleSubmit}>
       <DialogBody className="flex flex-col gap-6">
-        <PrincipalPicker
+        <OrganizationPrincipalPicker
           types={ASSIGNEE_TYPES}
           selected={selected}
           onSelectedChange={setSelected}
