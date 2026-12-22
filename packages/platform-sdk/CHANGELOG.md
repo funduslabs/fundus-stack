@@ -1,5 +1,11 @@
 # @fundusstack/platform-sdk
 
+## 0.36.1
+
+### Patch Changes
+
+- 76bdff4: `sourcePath` of a new secret folder is optional in the generated types: it is only allowed together with a source.
+
 ## 0.36.0
 
 ### Minor Changes

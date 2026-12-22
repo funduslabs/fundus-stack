@@ -1,5 +1,20 @@
 # @fundusstack/module-sdk
 
+## 0.72.0
+
+### Minor Changes
+
+- ce4de0c: `SecretField` goes into folders that a secret source backs, level by level, and says when the source does not answer or refuses the platform. Secrets and folders that no reference can name are shown but cannot be chosen, and "Create new secret here" does not show in such a folder, because it is read-only.
+- 9e55b88: Module tests of `defineModuleTestConfig` no longer use a server that already listens on their port, which may serve the Storybook of another checkout: they fail and say so. `FUNDUS_REUSE_TEST_SERVER=1` allows it.
+
+### Patch Changes
+
+- Updated dependencies [76bdff4]
+- Updated dependencies [c84e5a7]
+- Updated dependencies [729243e]
+  - @fundusstack/platform-sdk@0.36.1
+  - @fundusstack/ui@3.6.0
+
 ## 0.71.1
 
 ### Patch Changes
