@@ -834,6 +834,9 @@ test("the invoices page lists the invoices", async ({ page }) => {
   `test/**/*.spec.ts` (`MODULE_TESTS`); exclude them from Vitest with
   `exclude: [...configDefaults.exclude, "test/**/*.spec.ts"]`. Run
   `storybook build` first.
+- When something listens on the port already, the tests fail with "… is
+  already used": it may be the Storybook of another checkout. Stop it, or set
+  `FUNDUS_REUSE_TEST_SERVER=1` to test that server on purpose.
 - `openStory` waits until the story's loaders, render and `play` function
   have finished; a missing or failing story fails the test.
 - `expectAccessible` runs axe-core for WCAG 2.2 AA and best practices,

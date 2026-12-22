@@ -62,6 +62,7 @@
     },
     "test:modules": {
       "dependsOn": ["build-storybook"],
+      "passThroughEnv": ["FUNDUS_REUSE_TEST_SERVER"],
       "outputs": []
     },
     "dev": {
