@@ -5,7 +5,7 @@ export interface ISecretValueInputProps {
   /** The value typed so far. */
   readonly value: string;
   /** Called on every change of the value. */
-  readonly onChange: (event: ChangeEvent<HTMLInputElement>) => void;
+  readonly onChange: (event: ChangeEvent<HTMLTextAreaElement>) => void;
   /** Disables the input and its button. */
   readonly disabled: boolean;
 }

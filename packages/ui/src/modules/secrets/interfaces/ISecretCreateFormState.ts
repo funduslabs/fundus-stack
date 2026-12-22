@@ -12,7 +12,7 @@ export interface ISecretCreateFormState {
   /** Takes the new name. */
   readonly handleNameChange: (event: ChangeEvent<HTMLInputElement>) => void;
   /** Takes the new value. */
-  readonly handleValueChange: (event: ChangeEvent<HTMLInputElement>) => void;
+  readonly handleValueChange: (event: ChangeEvent<HTMLTextAreaElement>) => void;
   /** Shows the problems, or hands name and value to the product when there are none. */
   readonly handleSubmit: (event: FormEvent<HTMLFormElement>) => void;
 }

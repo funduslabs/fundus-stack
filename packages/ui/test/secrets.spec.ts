@@ -1,6 +1,16 @@
 import type { Page } from "playwright/test";
 import { expect, openStory, storyArgCalls, test } from "@fundusstack/module-sdk/playwright";
 
+/** A made-up key of several lines, as a PEM file ends: with a line break. */
+const KEY = "-----BEGIN FAKE KEY-----\nbm90IGEga2V5\n  bm90IGEga2V5\n-----END FAKE KEY-----\n";
+
+/** Pastes `text` into the element that has the focus. */
+async function paste(page: Page, text: string): Promise<void> {
+  await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.evaluate((content) => navigator.clipboard.writeText(content), text);
+  await page.keyboard.press("ControlOrMeta+V");
+}
+
 /** The texts of the options on screen, as screen readers read them. */
 const options = (page: Page) => page.getByRole("option");
 
@@ -145,11 +155,11 @@ test.describe("SecretCreateForm", () => {
     await openStory(page, "secrets-secretcreateform--default");
     await expect(page.getByLabel("Name")).toHaveValue("DATABASE_PASSWORD");
     const value = page.getByLabel(/^Value/u);
-    await expect(value).toHaveAttribute("type", "password");
+    await expect(value).toHaveCSS("-webkit-text-security", "disc");
     await page.getByRole("button", { name: "Show value" }).click();
-    await expect(value).toHaveAttribute("type", "text");
+    await expect(value).toHaveCSS("-webkit-text-security", "none");
     await page.getByRole("button", { name: "Hide value" }).click();
-    await expect(value).toHaveAttribute("type", "password");
+    await expect(value).toHaveCSS("-webkit-text-security", "disc");
   });
 
   test("checks name and value before it submits them", async ({ page }) => {
@@ -164,6 +174,30 @@ test.describe("SecretCreateForm", () => {
     await page.getByLabel(/^Value/u).fill("fake-value");
     await page.getByRole("button", { name: "Create secret" }).click();
     expect(await storyArgCalls(page, "onSubmit")).toEqual([[{ name: "API_KEY", value: "fake-value" }]]);
+  });
+
+  test("keeps every line of a pasted key, masked", async ({ page }) => {
+    await openStory(page, "secrets-secretcreateform--default");
+    const value = page.getByLabel(/^Value/u);
+    await value.focus();
+    await paste(page, KEY);
+    await expect(value).toHaveValue(KEY);
+    await expect(value).toHaveAttribute("rows", "5");
+    await expect(value).toHaveCSS("-webkit-text-security", "disc");
+    await page.getByRole("button", { name: "Create secret" }).click();
+    expect(await storyArgCalls(page, "onSubmit")).toEqual([[{ name: "DATABASE_PASSWORD", value: KEY }]]);
+  });
+
+  test("submits on Enter while the value is masked, and adds a line while it is shown", async ({ page }) => {
+    await openStory(page, "secrets-secretcreateform--default");
+    const value = page.getByLabel(/^Value/u);
+    await page.getByRole("button", { name: "Show value" }).click();
+    await value.fill("one");
+    await value.press("Enter");
+    await expect(value).toHaveValue("one\n");
+    await page.getByRole("button", { name: "Hide value" }).click();
+    await value.press("Enter");
+    expect(await storyArgCalls(page, "onSubmit")).toEqual([[{ name: "DATABASE_PASSWORD", value: "one\n" }]]);
   });
 
   test("rejects a value longer than 64 KiB", async ({ page }) => {
@@ -188,10 +222,18 @@ test.describe("SecretReplaceForm", () => {
     await expect(page.getByText("Enter a value.")).toBeVisible();
     expect(await storyArgCalls(page, "onSubmit")).toEqual([]);
     const value = page.getByLabel("New value");
-    await expect(value).toHaveAttribute("type", "password");
+    await expect(value).toHaveCSS("-webkit-text-security", "disc");
     await value.fill("not-a-real-value");
     await page.getByRole("button", { name: "Replace value" }).click();
     expect(await storyArgCalls(page, "onSubmit")).toEqual([["not-a-real-value"]]);
+  });
+
+  test("keeps every line of a pasted key", async ({ page }) => {
+    await openStory(page, "secrets-secretreplaceform--default");
+    await page.getByLabel("New value").focus();
+    await paste(page, KEY);
+    await page.getByRole("button", { name: "Replace value" }).click();
+    expect(await storyArgCalls(page, "onSubmit")).toEqual([[KEY]]);
   });
 
   test("announces why the value could not be replaced", async ({ page }) => {
