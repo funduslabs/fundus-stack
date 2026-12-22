@@ -1,5 +1,20 @@
 # @fundusstack/testing
 
+## 0.35.0
+
+### Minor Changes
+
+- 1ab5c6a: The fake platform knows the permission `platform.manage_secrets` and the definitions `secrets/folder` and `secrets/secret`.
+
+### Patch Changes
+
+- Updated dependencies [7ab27da]
+- Updated dependencies [3793c26]
+  - @fundusstack/authz@0.12.0
+  - @fundusstack/core@0.15.0
+  - @fundusstack/manifest@0.10.6
+  - @fundusstack/mtls@0.6.4
+
 ## 0.34.0
 
 ### Minor Changes

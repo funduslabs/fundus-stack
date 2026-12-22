@@ -1,5 +1,18 @@
 # @fundusstack/authz
 
+## 0.12.0
+
+### Minor Changes
+
+- 7ab27da: The base schema of `composeSchema` has the definitions of the platform's secret store, `secrets/folder` and `secrets/secret`, with `view`, `reveal`, `write`, `manage` and `use`, inherited from folder to folder.
+
+  Breaking: the catalogue passed to `composeSchema` must contain `platform.manage_secrets`, and no product may have the namespace `secrets`.
+
+### Patch Changes
+
+- Updated dependencies [3793c26]
+  - @fundusstack/core@0.15.0
+
 ## 0.11.4
 
 ### Patch Changes

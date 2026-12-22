@@ -1,5 +1,27 @@
 # @fundusstack/service-platform
 
+## 0.69.0
+
+### Minor Changes
+
+- e1a0474: The secret store: folders (`/secret-folders`), secrets (`/secrets`) and rights on folders (`/secret-folders/{secretFolderId}/secret-folder-grants`) that reach everything below. Values are encrypted with a data key each under the key of the tenant and never returned, except by `POST /secrets/{id}/reveal` to a person with the right `reveal`. The new permission `platform.manage_secrets`, which admins hold, includes every right but `reveal`; admins of existing organizations get it with a migration. Events `platform.secret.*` and `platform.secret_folder.*` carry an HMAC of the value, never the value. `platform.secrets.maxEntriesPerTenant` limits the folders and secrets of an organization (10 000).
+
+  The slugs `secret`, `secret-binding`, `secret-folder`, `secret-source` and `secrets` are reserved: a product cannot have them.
+
+### Patch Changes
+
+- Updated dependencies [7ab27da]
+- Updated dependencies [3793c26]
+- Updated dependencies [454d7eb]
+  - @fundusstack/authz@0.12.0
+  - @fundusstack/core@0.15.0
+  - @fundusstack/server@0.28.0
+  - @fundusstack/config@0.4.8
+  - @fundusstack/events-server@0.10.27
+  - @fundusstack/manifest@0.10.6
+  - @fundusstack/mtls@0.6.4
+  - @fundusstack/secrets@0.14.1
+
 ## 0.68.0
 
 ### Minor Changes
