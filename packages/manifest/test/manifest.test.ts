@@ -46,6 +46,7 @@ const full = {
     },
   ],
   oauthResources: ["/mcp", "/mcp/{virtualServer}"],
+  secrets: [{ name: "SMTP_PASSWORD", description: text("Password of the mail server") }],
 };
 
 /** The locations of the problems of a manifest that must be invalid. */
@@ -64,7 +65,18 @@ describe("manifestSchema", () => {
       schema: "",
       notifications: [],
       oauthResources: [],
+      secrets: [],
     });
+  });
+
+  it("takes the secrets a service needs, by unique names of environment variables", () => {
+    const secret = { name: "SMTP_PASSWORD", description: text("Password of the mail server") };
+    expect(manifestSchema.parse({ ...minimal, secrets: [secret] }).secrets).toEqual([secret]);
+    expect(problemsOf({ ...minimal, secrets: [{ ...secret, name: "smtp-password" }] })).toEqual([
+      "secrets.0.name",
+    ]);
+    expect(problemsOf({ ...minimal, secrets: [secret, secret] })).toEqual(["secrets.1.name"]);
+    expect(problemsOf({ ...minimal, secrets: [{ ...secret, value: "never" }] })).toEqual(["secrets.0"]);
   });
 
   it("marks a permission for services and people unless it is people-only", () => {

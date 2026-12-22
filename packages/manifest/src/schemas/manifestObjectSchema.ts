@@ -3,6 +3,7 @@ import { localizedTextSchema } from "./localizedTextSchema.ts";
 import { notificationSchema } from "./notificationSchema.ts";
 import { oauthResourceSchema } from "./oauthResourceSchema.ts";
 import { permissionSchema } from "./permissionSchema.ts";
+import { secretSchema } from "./secretSchema.ts";
 import { slugSchema } from "./slugSchema.ts";
 import { versionRangeSchema } from "./versionRangeSchema.ts";
 
@@ -83,6 +84,7 @@ export const manifestObjectSchema: z.ZodObject<
       >
     >;
     oauthResources: z.ZodDefault<z.ZodArray<z.ZodString>>;
+    secrets: z.ZodDefault<z.ZodArray<typeof secretSchema>>;
   },
   z.core.$strict
 > = z.strictObject({
@@ -102,4 +104,6 @@ export const manifestObjectSchema: z.ZodObject<
   notifications: z.array(notificationSchema).default([]),
   /** Paths below `/api/<slug>` served as OAuth protected resources. */
   oauthResources: z.array(oauthResourceSchema).default([]),
+  /** The secrets the service needs from the secret store of the tenant; an admin binds each one. */
+  secrets: z.array(secretSchema).max(100).default([]),
 });

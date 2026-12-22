@@ -17,19 +17,20 @@ it in its own build and tests.
 | `manifestMaxBytes`      | 256 KiB, the largest manifest the platform reads                                                             |
 | `IFundusManifest`       | Type of a validated manifest, every default applied                                                          |
 | `IFundusManifestSource` | Type of a manifest as a product writes it                                                                    |
-| `ILocalizedText`, …     | Types of the parts: `IManifestPermission`, `IManifestNotification`                                           |
+| `ILocalizedText`, …     | Types of the parts: `IManifestPermission`, `IManifestNotification`, `IManifestSecret`                        |
 
 ## Members
 
-| Member                    | Required | Content                                                                                                                                                                  |
-| ------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `slug`                    | yes      | The product slug (kebab-case, not `platform`)                                                                                                                            |
-| `name`, `description`     | yes, no  | Localized texts: `en` and `de` at least, plain text, up to 200 (`description`: 1000) characters                                                                          |
-| `requiredPlatformVersion` | yes      | `<major>.x` (from 1) or `^<major>.<minor>`; `^0.<minor>` is that minor alone                                                                                             |
-| `permissions`             | no       | `{ name, title, description, isPeopleOnly? }` besides `<slug>.use`; `name` snake_case, not `use`; `isPeopleOnly` (default `false`): no service account may hold it       |
-| `schema`                  | no       | SpiceDB schema fragment, definitions named `<namespace>/…` (the platform checks it)                                                                                      |
-| `notifications`           | no       | `{ event, title, body, link? }`: the event type `<slug>.<resource>.<event>`, templates with `{field}` of `data`, and the page it is about below `/<slug>` in the console |
-| `oauthResources`          | no       | Paths served as OAuth protected resources; a whole `{parameter}` segment makes one resource per value                                                                    |
+| Member                    | Required | Content                                                                                                                                                                                                                              |
+| ------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `slug`                    | yes      | The product slug (kebab-case, not `platform`)                                                                                                                                                                                        |
+| `name`, `description`     | yes, no  | Localized texts: `en` and `de` at least, plain text, up to 200 (`description`: 1000) characters                                                                                                                                      |
+| `requiredPlatformVersion` | yes      | `<major>.x` (from 1) or `^<major>.<minor>`; `^0.<minor>` is that minor alone                                                                                                                                                         |
+| `permissions`             | no       | `{ name, title, description, isPeopleOnly? }` besides `<slug>.use`; `name` snake_case, not `use`; `isPeopleOnly` (default `false`): no service account may hold it                                                                   |
+| `schema`                  | no       | SpiceDB schema fragment, definitions named `<namespace>/…` (the platform checks it)                                                                                                                                                  |
+| `notifications`           | no       | `{ event, title, body, link? }`: the event type `<slug>.<resource>.<event>`, templates with `{field}` of `data`, and the page it is about below `/<slug>` in the console                                                             |
+| `oauthResources`          | no       | Paths served as OAuth protected resources; a whole `{parameter}` segment makes one resource per value                                                                                                                                |
+| `secrets`                 | no       | `{ name, description }`: the secrets the service needs from the secret store of the tenant, up to 100; `name` is a valid name of an environment variable, by which the service asks for the value once an admin bound a secret to it |
 
 No other member is accepted. The members of the earlier format
 (`manifestVersion`, `id`, `version`, `eventPrefix`, `module`, `navigation`,
@@ -40,8 +41,8 @@ Navigation, commands and plugins belong to the module configuration of
 webhooks it receives and its MCP tools are declared in its OpenAPI documents
 (`x-fundus-events`, `x-fundus-consumes`, `x-fundus-mcp-tools`), not here.
 
-`validateManifest` also checks the rules across members: permission names are
-unique, a notification's event starts with `<slug>.`, and templates use `{`
+`validateManifest` also checks the rules across members: names of
+permissions and of secrets are unique, a notification's event starts with `<slug>.`, and templates use `{`
 and `}` only for `{field}` placeholders.
 
 What needs the installation is checked by the platform: that `slug` is the
