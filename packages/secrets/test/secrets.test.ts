@@ -16,6 +16,7 @@ import {
   redactSecrets,
   secretUriSchema,
 } from "@fundusstack/secrets";
+import * as reference from "@fundusstack/secrets/reference";
 import { unwrapped } from "./support/unwrapped.ts";
 
 /** `createKeyRing` of the package, giving its value and throwing its error. */
@@ -242,6 +243,10 @@ describe("secret references", () => {
       const uri = parseSecretUri(text);
       expect(uri && formatSecretUri(uri)).toBe(text);
     }
+  });
+
+  it("are the same helpers in the entry for browsers", () => {
+    expect({ ...reference }).toEqual({ formatSecretUri, isSecretName, isSecretPath, parseSecretUri });
   });
 
   it("validates references in schemas", () => {
