@@ -1,5 +1,11 @@
 # @fundusstack/platform-sdk
 
+## 0.37.0
+
+### Minor Changes
+
+- 762db2a: `addressCertificateAuthorities` on the platform client: a service registers, lists, reads, replaces and removes the certificate authority the gateway trusts for an `https` origin of an organization.
+
 ## 0.36.1
 
 ### Patch Changes
