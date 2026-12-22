@@ -1,5 +1,16 @@
 # @fundusstack/secrets
 
+## 0.15.0
+
+### Minor Changes
+
+- 2267af1: Add the entry `@fundusstack/secrets/reference` with the helpers of `secret://` references alone (`parseSecretUri`, `formatSecretUri`, `isSecretName`, `isSecretPath`, `ISecretUri`), which also runs in a browser.
+
+### Patch Changes
+
+- Updated dependencies [6fe8b99]
+  - @fundusstack/core@0.17.0
+
 ## 0.14.2
 
 ### Patch Changes

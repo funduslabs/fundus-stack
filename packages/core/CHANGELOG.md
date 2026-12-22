@@ -1,5 +1,11 @@
 # @fundusstack/core
 
+## 0.17.0
+
+### Minor Changes
+
+- 6fe8b99: The error code registry has the codes of folders backed by a secret source: `secret_folder_read_only` and `secret_source_has_folders` (409).
+
 ## 0.16.0
 
 ### Minor Changes
