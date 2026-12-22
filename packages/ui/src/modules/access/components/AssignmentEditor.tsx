@@ -1,9 +1,9 @@
 import type { JSX } from "react";
-import { Heading } from "../../../components/Heading.tsx";
 import { Text } from "../../../components/Text.tsx";
 import type { IAssignedItem } from "../interfaces/IAssignedItem.ts";
 import type { IAssignmentEditorProps } from "../interfaces/IAssignmentEditorProps.ts";
 import { AssignmentForm } from "./AssignmentForm.tsx";
+import { AssignmentHeader } from "./AssignmentHeader.tsx";
 import { AssignmentTable } from "./AssignmentTable.tsx";
 
 /**
@@ -18,18 +18,15 @@ import { AssignmentTable } from "./AssignmentTable.tsx";
 export function AssignmentEditor<TItem extends IAssignedItem>(
   props: IAssignmentEditorProps<TItem>,
 ): JSX.Element {
-  const { title, description, items, columns = [], canManage, isBusy, onRemove, onAdd } = props;
+  const { title, items, columns = [], canManage, isBusy, onRemove, onAdd } = props;
   return (
     <div data-slot="assignment-editor" className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div className="flex min-w-0 flex-col gap-1">
-          <Heading level={props.headingLevel ?? 3} size="sm">
-            {title}
-          </Heading>
-          {description !== undefined && <Text tone="muted">{description}</Text>}
-        </div>
-        {canManage && props.actions}
-      </div>
+      <AssignmentHeader
+        title={title}
+        level={props.headingLevel ?? 3}
+        description={props.description}
+        actions={canManage && props.actions}
+      />
       {items.length === 0 ? (
         <Text tone="muted">{props.empty}</Text>
       ) : (

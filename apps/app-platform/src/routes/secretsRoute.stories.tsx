@@ -1,0 +1,90 @@
+import type { Meta } from "@storybook/react-vite";
+import { ADMIN, MEMBER, type Persona } from "../../test/fixtures/platformFixtures.ts";
+import { at, routeMeta } from "../../test/fixtures/routeStories.tsx";
+
+const meta = { ...routeMeta, title: "Routes/Secrets" } satisfies Meta;
+
+export default meta;
+
+const GERMAN: Persona = { ...ADMIN, locale: "de" };
+
+/** The address of a secret, as `SecretField` links to it. */
+const secretAt = (reference: string): string => `/secrets?reference=${encodeURIComponent(reference)}`;
+
+/** The root folder: its folders, then its secrets. */
+export const Secrets = at({ path: "/secrets", heading: "Secrets" });
+
+/** A folder with a folder that a secret source backs. */
+export const Folder = at({ path: "/secrets?path=/payments", heading: "Secrets" });
+
+/** A folder without anything in it. */
+export const FolderEmpty = at({ path: "/secrets?path=/staging", heading: "Secrets" });
+
+/** A folder that a secret source backs, read live and read-only. */
+export const SourceFolder = at({ path: "/secrets?path=/payments/db", heading: "Secrets" });
+
+/** A level inside the source, which is no folder of the platform. */
+export const SourceSubfolder = at({ path: "/secrets?path=/payments/db/replica", heading: "Secrets" });
+
+/** The source does not answer. */
+export const SourceUnavailable = at(
+  { path: "/secrets?path=/payments/db", heading: "Secrets" },
+  { isSecretSourceDown: true },
+);
+
+/** Who has which right on a folder, given there or above. */
+export const FolderAccess = at({ path: "/secrets?path=/payments&tab=access", heading: "Secrets" });
+
+/** The folder does not exist, or the user may not see it. */
+export const FolderMissing = at({ path: "/secrets?path=/nowhere", heading: "Secrets" });
+
+/** A member who may list and use one folder: the ones above only lead there. */
+export const SecretsAsMember = at(
+  { path: "/secrets", heading: "Secrets" },
+  { persona: MEMBER, secretRights: ["list", "use"], secretPaths: ["/payments"] },
+);
+
+/** A member without a right on any folder. */
+export const SecretsWithoutRights = at({ path: "/secrets", heading: "Secrets" }, { persona: MEMBER });
+
+/** The browser in German. */
+export const SecretsInGerman = at(
+  { path: "/secrets?path=/payments/db", heading: "Secrets" },
+  { persona: GERMAN },
+);
+
+/** One secret, used by a product and by a customer service. */
+export const Secret = at({ path: secretAt("secret://payments/STRIPE_API_KEY"), heading: "STRIPE_API_KEY" });
+
+/** A secret no service uses. */
+export const SecretUnused = at({
+  path: secretAt("secret://payments/STRIPE_WEBHOOK_SECRET"),
+  heading: "STRIPE_WEBHOOK_SECRET",
+});
+
+/** A secret of a secret source: with the time it was read, and nothing to change here. */
+export const SecretOfSource = at({
+  path: secretAt("secret://payments/db/DATABASE_PASSWORD"),
+  heading: "DATABASE_PASSWORD",
+});
+
+/** The source of the secret does not answer. */
+export const SecretOfSourceUnavailable = at(
+  { path: secretAt("secret://payments/db/DATABASE_PASSWORD"), heading: "DATABASE_PASSWORD" },
+  { isSecretSourceDown: true },
+);
+
+/** For somebody who may see the secret, but neither its value nor change it. */
+export const SecretAsMember = at(
+  { path: secretAt("secret://payments/STRIPE_API_KEY"), heading: "STRIPE_API_KEY" },
+  { persona: MEMBER, secretRights: ["list", "use"], secretPaths: ["/payments"] },
+);
+
+/** The reference names no secret the user may see. */
+export const SecretMissing = at({ path: secretAt("secret://payments/GONE"), heading: "Secrets" });
+
+/** One secret in German. */
+export const SecretInGerman = at(
+  { path: secretAt("secret://payments/STRIPE_API_KEY"), heading: "STRIPE_API_KEY" },
+  { persona: GERMAN },
+);

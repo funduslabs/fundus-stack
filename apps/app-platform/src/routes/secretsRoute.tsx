@@ -1,0 +1,11 @@
+import { createRoute } from "@tanstack/react-router";
+import { SecretsPage } from "../modules/secrets/components/SecretsPage.tsx";
+import { SECRETS_PATH } from "../constants/SECRETS_PATH.ts";
+import { shellRoute } from "./shellRoute.tsx";
+
+/** The secrets of the organization: `/secrets?path=…` opens a folder, `/secrets?reference=secret://…` a secret. */
+export const secretsRoute = createRoute({
+  getParentRoute: () => shellRoute,
+  path: SECRETS_PATH,
+  component: SecretsPage,
+});

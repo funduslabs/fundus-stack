@@ -4,6 +4,7 @@ import { certificateAuthorityHandler, refusalOf } from "./customerServiceHandler
 import { type NotificationHandlersOptions, notificationHandlers } from "./notificationHandlers.ts";
 import * as fixtures from "./platformFixtures.ts";
 import { ADMIN, type Assignment, type Persona } from "./platformFixtures.ts";
+import { type SecretHandlersOptions, secretHandlers } from "./secretHandlers.ts";
 import { type Channels, storyAccess, storyAccessHandler } from "./storyAccess.ts";
 
 /** Any origin: Storybook's, jsdom's, or a static Storybook of an end-to-end run. */
@@ -26,7 +27,7 @@ interface Linkage {
   readonly meta?: Record<string, unknown>;
 }
 
-export interface PlatformHandlersOptions extends NotificationHandlersOptions {
+export interface PlatformHandlersOptions extends NotificationHandlersOptions, SecretHandlersOptions {
   /** Who is signed in; the owner `ADMIN` by default. */
   readonly persona?: Persona;
   /** No session: `/auth/me` and `/auth/sessions/current` answer `401`, as before the sign-in. */
@@ -369,7 +370,8 @@ function signIn(status: string, meta?: Record<string, unknown>) {
  * The platform API below `/api/platform/v1` as MSW handlers, in memory
  * from `platformFixtures.ts`: the session of a persona, the organisation's
  * directory, teams, roles, permissions and assignments, service accounts
- * and their client secrets, products, applications, webhooks, the user's
+ * and their client secrets, products, applications, webhooks, secrets
+ * (`secretHandlers.ts`), the user's
  * notifications and the realtime channel (`notificationHandlers.ts`), and the
  * screens before the console (sign-in, consent, invitation). Writes change
  * the lists they belong to, so each call starts from the fixtures again;
@@ -866,6 +868,7 @@ export function platformHandlers(options: PlatformHandlersOptions = {}): Request
       return document({ data: redelivery }, { status: 201, etag: deliveries.etagOf(redelivery.id) });
     }),
     ...collection(`${API}/webhook-deliveries`, deliveries),
+    ...secretHandlers(() => access.permissions, options),
   ];
 }
 
