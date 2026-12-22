@@ -1,0 +1,332 @@
+import type { Page, Request } from "playwright/test";
+import { expect, openStory, test } from "@fundusstack/module-sdk/playwright";
+import { expectSettledAccessible } from "./support/expectSettledAccessible.ts";
+import { toasts } from "./support/toasts.ts";
+
+const API = "/api/platform/v1";
+const VALUE = "story-value-of-stripe_api_key";
+
+/** Every request to the platform API the page sends from now on. */
+function platformRequests(page: Page): Request[] {
+  const requests: Request[] = [];
+  page.on("request", (request) => {
+    if (new URL(request.url()).pathname.startsWith(API)) requests.push(request);
+  });
+  return requests;
+}
+
+/** The address the console shows, in the memory history of a story. */
+function addressOf(page: Page): Promise<string> {
+  return page.evaluate(() => {
+    const host = Reflect.get(window, "storyHost") as { router: { state: { location: { href: string } } } };
+    return host.router.state.location.href;
+  });
+}
+
+/** What the caches of queries and mutations and the browser storage hold, as text. */
+function keptByPage(page: Page): Promise<string> {
+  return page.evaluate(() => {
+    interface ICache {
+      getAll(): { state: unknown; options?: { mutationKey?: unknown } }[];
+    }
+    const host = Reflect.get(window, "storyHost") as {
+      queryClient: { getQueryCache(): ICache; getMutationCache(): ICache };
+    };
+    return JSON.stringify([
+      host.queryClient
+        .getQueryCache()
+        .getAll()
+        .map(({ state }) => state),
+      host.queryClient
+        .getMutationCache()
+        .getAll()
+        .map(({ state }) => state),
+      Object.entries(localStorage),
+      Object.entries(sessionStorage),
+      location.href,
+    ]);
+  });
+}
+
+const contents = (page: Page, path: string) => page.getByRole("table", { name: `Contents of ${path}` });
+
+test.describe("the browser", () => {
+  test("lists folders first, then secrets, each a link", async ({ page }) => {
+    await openStory(page, "routes-secrets--secrets");
+    const links = contents(page, "/").getByRole("link");
+    await expect(links).toHaveText(["mcp", "payments", "staging", "SLACK_BOT_TOKEN"]);
+    await links.filter({ hasText: "payments" }).click();
+    await expect(contents(page, "/payments").getByRole("link")).toHaveText([
+      "db",
+      "STRIPE_API_KEY",
+      "STRIPE_WEBHOOK_SECRET",
+    ]);
+    expect(await addressOf(page)).toBe("/secrets?path=%2Fpayments");
+    await page.getByRole("navigation", { name: "Folder" }).getByRole("link", { name: "All secrets" }).click();
+    await expect(contents(page, "/")).toBeVisible();
+  });
+
+  test("reads a source live, says it is read-only and not searched", async ({ page }) => {
+    await openStory(page, "routes-secrets--source-folder");
+    await expect(page.getByText("The secret source “Ops vault” holds what is in this folder")).toBeVisible();
+    await expect(page.getByText("The search covers only the internal store", { exact: false })).toBeVisible();
+    const table = contents(page, "/payments/db");
+    await expect(table.getByRole("link")).toHaveText(["replica", "DATABASE_PASSWORD"]);
+    await expect(table.getByRole("row").filter({ hasText: "db-legacy" })).toContainText("Not bindable");
+    await expect(page.getByRole("button", { name: "New secret" })).toHaveCount(0);
+    await table.getByRole("link", { name: "replica" }).click();
+    await expect(contents(page, "/payments/db/replica").getByRole("link")).toHaveText(["REPLICA_PASSWORD"]);
+    await expect(page.getByRole("tab", { name: "Access" })).toHaveCount(0);
+  });
+
+  test("says at once that a source is down, and tries again", async ({ page }) => {
+    await openStory(page, "routes-secrets--source-unavailable");
+    const requests = platformRequests(page);
+    await expect(page.getByText("The secret source cannot be reached.", { exact: false })).toBeVisible();
+    await page.getByRole("button", { name: "Try again" }).click();
+    await expect.poll(() => requests.filter((r) => r.url().includes("secret-entries")).length).toBe(1);
+  });
+
+  test("searches folders and secrets in every folder", async ({ page }) => {
+    await openStory(page, "routes-secrets--secrets");
+    await page.getByRole("searchbox", { name: "Search secrets" }).fill("payments");
+    const results = page.getByRole("table", { name: "Search results" });
+    await expect(results.getByRole("link")).toHaveText([
+      "payments",
+      "db",
+      "STRIPE_API_KEY",
+      "STRIPE_WEBHOOK_SECRET",
+    ]);
+    await page.getByRole("searchbox", { name: "Search secrets" }).fill("nothing-like-it");
+    await expect(page.getByText("Nothing found")).toBeVisible();
+    await page.getByRole("searchbox", { name: "Search secrets" }).fill("");
+    await expect(contents(page, "/")).toBeVisible();
+  });
+
+  test("leads a member to the only folder they may list", async ({ page }) => {
+    await openStory(page, "routes-secrets--secrets-as-member");
+    await expect(contents(page, "/").getByRole("link")).toHaveText(["payments"]);
+    await expect(page.getByRole("button", { name: "New folder" })).toHaveCount(0);
+    await page.getByRole("link", { name: "payments" }).click();
+    await expect(contents(page, "/payments").getByRole("link", { name: "STRIPE_API_KEY" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "New secret" })).toHaveCount(0);
+    await expect(page.getByRole("tab")).toHaveCount(0);
+  });
+});
+
+test.describe("creating", () => {
+  test("a secret keeps its value out of every cache", async ({ page }) => {
+    await openStory(page, "routes-secrets--folder");
+    await page.getByRole("button", { name: "New secret" }).click();
+    const dialog = page.getByRole("dialog", { name: "New secret" });
+    await dialog.getByLabel("Name").fill("STRIPE_API_KEY");
+    await dialog.getByRole("textbox", { name: "Value" }).fill("story-new-value");
+    await dialog.getByRole("button", { name: "Create secret" }).click();
+    await expect(dialog.getByRole("alert")).toHaveText("The folder already has something with this name.");
+    await dialog.getByLabel("Name").fill("STRIPE_RESTRICTED_KEY");
+    await dialog.getByRole("button", { name: "Create secret" }).click();
+    await expect(toasts(page).getByText("STRIPE_RESTRICTED_KEY was created.")).toBeVisible();
+    await expect(dialog).toBeHidden();
+    await expect(page.getByRole("button", { name: "New secret" })).toBeFocused();
+    await expect(page.getByRole("link", { name: "STRIPE_RESTRICTED_KEY" })).toBeVisible();
+    expect(await keptByPage(page)).not.toContain("story-new-value");
+  });
+
+  test("a folder of the internal store opens it", async ({ page }) => {
+    await openStory(page, "routes-secrets--folder");
+    await page.getByRole("button", { name: "New folder" }).click();
+    const dialog = page.getByRole("dialog", { name: "New folder" });
+    await dialog.getByRole("button", { name: "Create folder" }).click();
+    await expect(dialog.getByText("Use only letters", { exact: false })).toBeVisible();
+    await dialog.getByLabel("Name").fill("refunds");
+    await dialog.getByRole("button", { name: "Create folder" }).click();
+    await expect(page.getByText("This folder is empty")).toBeVisible();
+    expect(await addressOf(page)).toBe("/secrets?path=%2Fpayments%2Frefunds");
+  });
+
+  test("a folder from a source navigates its paths live", async ({ page }) => {
+    const requests = platformRequests(page);
+    await openStory(page, "routes-secrets--secrets");
+    await page.getByRole("button", { name: "New folder" }).click();
+    const dialog = page.getByRole("dialog", { name: "New folder" });
+    await dialog.getByLabel("Name").fill("vault");
+    await dialog.getByRole("radio", { name: "From source" }).click();
+    await dialog.getByRole("button", { name: "Create folder" }).click();
+    await expect(dialog.getByText("Choose a source.")).toBeVisible();
+    await dialog.getByRole("combobox", { name: "Secret source" }).click();
+    await page.getByRole("option", { name: "Legacy vault" }).click();
+    await expect(dialog.getByText("The secret source cannot be reached.", { exact: false })).toBeVisible();
+    await dialog.getByRole("combobox", { name: "Secret source" }).click();
+    await page.getByRole("option", { name: "Ops vault" }).click();
+    await dialog.getByRole("button", { name: "kv" }).click();
+    await expect(dialog.getByText("ZONE")).toBeVisible();
+    await expectSettledAccessible(page);
+    await dialog.getByRole("button", { name: "payments" }).click();
+    await dialog.getByRole("button", { name: "kv" }).click();
+    await dialog.getByRole("button", { name: "Create folder" }).click();
+    await expect(dialog).toBeHidden();
+    const post = requests.find((request) => request.method() === "POST");
+    expect(post?.postDataJSON()).toMatchObject({
+      data: {
+        attributes: { name: "vault", sourcePath: "/kv" },
+        relationships: { source: { data: { type: "secret-sources" } } },
+      },
+    });
+    expect(await addressOf(page)).toBe("/secrets?path=%2Fvault");
+  });
+});
+
+test.describe("deleting", () => {
+  test("a folder in use lists the consumers and offers no way on", async ({ page }) => {
+    await openStory(page, "routes-secrets--source-folder");
+    await page.getByRole("button", { name: "Delete folder" }).click();
+    const dialog = page.getByRole("alertdialog", { name: "Delete the folder /payments/db?" });
+    await dialog.getByRole("button", { name: "Delete folder" }).click();
+    await expect(dialog.getByText("Services still use it")).toBeVisible();
+    await expect(dialog.getByText("mcp_gateway/server:123", { exact: false })).toBeVisible();
+    await expect(dialog.getByRole("button", { name: "Delete folder" })).toHaveCount(0);
+    await expectSettledAccessible(page);
+    await dialog.getByRole("button", { name: "Close" }).click();
+    await expect(page.getByRole("button", { name: "Delete folder" })).toBeFocused();
+  });
+
+  test("an empty folder leads back to the one above", async ({ page }) => {
+    await openStory(page, "routes-secrets--folder-empty");
+    await page.getByRole("button", { name: "Delete folder" }).click();
+    await page.getByRole("alertdialog").getByRole("button", { name: "Delete folder" }).click();
+    await expect(contents(page, "/").getByRole("link", { name: "payments" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "staging" })).toHaveCount(0);
+  });
+
+  test("a secret in use lists the consumers, one without any goes", async ({ page }) => {
+    await openStory(page, "routes-secrets--secret");
+    await page.getByRole("button", { name: "Delete" }).click();
+    const dialog = page.getByRole("alertdialog", { name: "Delete STRIPE_API_KEY?" });
+    await dialog.getByRole("button", { name: "Delete secret" }).click();
+    await expect(dialog.getByRole("listitem")).toHaveCount(2);
+    await expect(dialog.getByRole("link", { name: "ci" })).toBeVisible();
+
+    await openStory(page, "routes-secrets--secret-unused");
+    await page.getByRole("button", { name: "Delete" }).click();
+    await page.getByRole("alertdialog").getByRole("button", { name: "Delete secret" }).click();
+    await expect(contents(page, "/payments").getByRole("link")).toHaveText(["db", "STRIPE_API_KEY"]);
+  });
+});
+
+test.describe("a secret", () => {
+  test("shows its facts and who uses it", async ({ page }) => {
+    await openStory(page, "routes-secrets--secret");
+    await expect(page.getByText("secret://payments/STRIPE_API_KEY")).toBeVisible();
+    await expect(page.getByRole("link", { name: "Ada" })).toBeVisible();
+    const usedBy = page.getByRole("table", { name: "Used by" });
+    await expect(usedBy.getByRole("row")).toHaveCount(3);
+    await expect(usedBy.getByRole("link", { name: "ci" })).toBeVisible();
+    await expect(usedBy.getByText("connector/connection:7")).toBeVisible();
+  });
+
+  test("reveals the value for 30 seconds and keeps it nowhere else", async ({ page }) => {
+    await page.clock.install();
+    await openStory(page, "routes-secrets--secret");
+    await expect(page.getByText(VALUE)).toHaveCount(0);
+    await page.getByRole("button", { name: "Reveal" }).click();
+    await expect(page.getByText(VALUE)).toBeVisible();
+    expect(await keptByPage(page)).not.toContain(VALUE);
+    expect(await addressOf(page)).not.toContain("story-value");
+    await page.clock.runFor(29_000);
+    await expect(page.getByText(VALUE)).toBeVisible();
+    await page.clock.runFor(2_000);
+    await expect(page.getByText(VALUE)).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Reveal" })).toBeVisible();
+  });
+
+  test("drops the value when the page is left", async ({ page }) => {
+    await openStory(page, "routes-secrets--secret");
+    await page.getByRole("button", { name: "Reveal" }).click();
+    await expect(page.getByText(VALUE)).toBeVisible();
+    await page.getByRole("link", { name: "/payments" }).first().click();
+    await contents(page, "/payments").getByRole("link", { name: "STRIPE_API_KEY" }).click();
+    await expect(page.getByRole("button", { name: "Reveal" })).toBeVisible();
+    await expect(page.getByText(VALUE)).toHaveCount(0);
+
+    await page.getByRole("button", { name: "Reveal" }).click();
+    await expect(page.getByText(VALUE)).toBeVisible();
+    // The browser may keep the page for its Back button. The mocked API stops with this event, so it comes last.
+    await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent("pagehide")));
+    await expect(page.getByText(VALUE)).toHaveCount(0);
+  });
+
+  test("replaces the value with its ETag", async ({ page }) => {
+    const requests = platformRequests(page);
+    await openStory(page, "routes-secrets--secret");
+    await page.getByRole("button", { name: "Replace value" }).click();
+    const dialog = page.getByRole("dialog", { name: "Replace the value of STRIPE_API_KEY" });
+    await dialog.getByLabel("New value").fill("story-replaced-value");
+    await dialog.getByRole("button", { name: "Replace value" }).click();
+    await expect(toasts(page).getByText("The value of STRIPE_API_KEY was replaced.")).toBeVisible();
+    const patch = requests.find((request) => request.method() === "PATCH");
+    expect(patch?.headers()["if-match"]).toBeTruthy();
+    expect(await keptByPage(page)).not.toContain("story-replaced-value");
+    await page.getByRole("button", { name: "Reveal" }).click();
+    await expect(page.getByText("story-replaced-value")).toBeVisible();
+  });
+
+  test("of a source can be revealed but not changed here", async ({ page }) => {
+    const requests = platformRequests(page);
+    await openStory(page, "routes-secrets--secret-of-source");
+    await expect(page.getByText(/^Ops vault, retrieved /u)).toBeVisible();
+    await expect(page.getByRole("button", { name: "Replace value" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Delete" })).toHaveCount(0);
+    await page.getByRole("button", { name: "Reveal" }).click();
+    await expect(page.getByText("story-value-of-database_password")).toBeVisible();
+    const reveal = requests.find((request) => request.url().endsWith("/reveal"));
+    expect(reveal?.postDataJSON()).toEqual({
+      data: { type: "secret-entries", attributes: { path: "/", name: "DATABASE_PASSWORD" } },
+    });
+  });
+
+  test("offers a member without the rights neither the value nor a change", async ({ page }) => {
+    await openStory(page, "routes-secrets--secret-as-member");
+    await expect(page.getByText("You may not see the value.", { exact: false })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Reveal" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Replace value" })).toHaveCount(0);
+  });
+});
+
+test.describe("the Access tab", () => {
+  test("lists rights given here and above", async ({ page }) => {
+    await openStory(page, "routes-secrets--folder-access");
+    const table = page.getByRole("table", { name: "Who has access" });
+    await expect(table.getByRole("row")).toHaveCount(4);
+    const inherited = table.getByRole("row").filter({ hasText: "with subteams" });
+    await expect(inherited.getByRole("link", { name: "/", exact: true })).toBeVisible();
+    await expect(inherited.getByRole("button")).toHaveCount(0);
+    await table.getByRole("button", { name: "Remove ci" }).click();
+    await expect(table.getByRole("row")).toHaveCount(3);
+  });
+
+  test("gives a right; the one to see values is for people only", async ({ page }) => {
+    const requests = platformRequests(page);
+    await openStory(page, "routes-secrets--folder-access");
+    await page.getByRole("button", { name: "Give access" }).click();
+    const dialog = page.getByRole("dialog", { name: "Give access to /payments" });
+    await expect(dialog.getByRole("radio", { name: "Service accounts" })).toBeVisible();
+    await dialog.getByRole("combobox", { name: "Right" }).click();
+    await page.getByRole("option", { name: "Reveal" }).click();
+    await expect(dialog.getByRole("radio", { name: "Service accounts" })).toHaveCount(0);
+    await dialog.getByRole("radio", { name: "Teams" }).click();
+    await dialog.getByRole("checkbox", { name: "Operations", exact: true }).check();
+    await dialog.getByRole("switch", { name: "Include subteams" }).click();
+    await dialog.getByRole("button", { name: "Give access" }).click();
+    await expect(toasts(page).getByText("Access was given.")).toBeVisible();
+    await expect(page.getByRole("table", { name: "Who has access" })).toContainText("Operations");
+    const post = requests.find((request) => request.method() === "POST");
+    expect(post?.postDataJSON().data.attributes).toEqual({ right: "reveal", shouldIncludeSubteams: true });
+  });
+});
+
+test("the pages speak German", async ({ page }) => {
+  await openStory(page, "routes-secrets--secrets-in-german");
+  await expect(page.getByText("Die Secret-Quelle „Ops vault“ hält den Inhalt dieses Ordners")).toBeVisible();
+  await openStory(page, "routes-secrets--secret-in-german");
+  await expect(page.getByRole("heading", { name: "Verwendet von" })).toBeVisible();
+});

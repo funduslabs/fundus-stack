@@ -15,6 +15,7 @@ import { productsRoute } from "../routes/productsRoute.tsx";
 import { profileRoute } from "../routes/profileRoute.tsx";
 import { roleRoute } from "../routes/roleRoute.tsx";
 import { rolesRoute } from "../routes/rolesRoute.tsx";
+import { secretsRoute } from "../routes/secretsRoute.tsx";
 import { serviceAccountRoute } from "../routes/serviceAccountRoute.tsx";
 import { serviceAccountsRoute } from "../routes/serviceAccountsRoute.tsx";
 import { teamRoute } from "../routes/teamRoute.tsx";
@@ -28,8 +29,8 @@ import { webhooksRoute } from "../routes/webhooksRoute.tsx";
  * The routes of the host's own pages below the layout (home, the
  * organization's screens, the user's own pages). A new screen of the
  * platform is a route file in `routes/` and an entry here; its path must not
- * be a module slug, which the registry never configures for `organization`
- * or `account`.
+ * be a module slug, which the registry never configures for `organization`,
+ * `account` or `secrets`.
  */
 export const HOST_ROUTES = [
   homeRoute,
@@ -57,4 +58,5 @@ export const HOST_ROUTES = [
   webhookRoute,
   identityProvidersRoute,
   identityProviderRoute,
+  secretsRoute,
 ] as const;

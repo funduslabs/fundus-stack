@@ -264,6 +264,27 @@ image is `node /app/serve.mjs health`.
      create and rotate send no `Idempotency-Key`, so the platform keeps no
      copy of the secret.
 
+   Secrets are the host domain [`src/modules/secrets/`](./src/modules/secrets/) (named after the `secrets`
+   module of `service-platform`), with texts of their own (`useSecretsText`). Their path (`SECRETS_PATH`) lies
+   outside `/organization`, because everybody with a right on a folder uses them; what a page shows and
+   offers depends on `meta.rights` of the folder or secret. Requests go through a client typed by the
+   platform's OpenAPI document (`createSecretsClient`), under the query keys of `SecretField`.
+   - `/secrets?path=/payments/db`: a file browser. A breadcrumb above a table with the subfolders first and
+     then the secrets, and a search over the folders and the secrets of the internal store. A folder that a
+     secret source backs is read live, level by level (`secret-entries`), is read-only, and says that the
+     search does not cover it; a name no reference can hold is "Not bindable". A folder the user may not list
+     still shows when it leads to one they may. Creating a folder offers "Internal" or, with
+     `platform.manage_secrets`, "From source", whose paths are navigated live. `&tab=access` (right `manage`)
+     lists the rights on the folder, also those inherited from above, with the `AssignmentEditor` of
+     `@fundusstack/ui`, and gives new ones with the `OrganizationPrincipalPicker`.
+   - `/secrets?reference=<encoded secret:// reference>`: one secret of either store, looked up by path and
+     name; `SecretField` links here. Its source with the time it was read, version, last change, "Used by",
+     "Replace value" and deletion. A revealed value lives only in the state of `useRevealedValue`: never in
+     the address, a cache or storage; it goes after 30 seconds, with the component and on `pagehide`. The
+     mutations that carry a value have `gcTime: 0`.
+   - Deleting a folder or secret that services still use is refused (`409` `secret_in_use`); the dialog lists
+     the consumers from the `meta` of the error.
+
    Identity providers belong to the host domain [`src/modules/identity/`](./src/modules/identity/), as
    they do in `service-platform`, with texts of their own (`useIdentityProvidersText`). The path of the list
    (`IDENTITY_PROVIDERS_PATH`) and `platform.manage_identity_providers` (in `PLATFORM_PERMISSIONS`) are
@@ -402,8 +423,8 @@ role with its `ETag`, and one hook per change):
   their routes (`routes/teamRoute.tsx`, `routes/serviceAccountRoute.tsx`)
   fill from `src/modules/access/` (`TeamAccessSection`,
   `ServiceAccountAccessSection`), so the directory imports no other domain.
-  The principal picker and link that both use are shared
-  (`src/components/PrincipalPicker.tsx`, `PrincipalLink.tsx`). `member` is never given or taken. Before giving,
+  The principal picker (`PrincipalPicker` of `@fundusstack/ui` over the organisation) and link that the domains use are shared
+  (`src/components/OrganizationPrincipalPicker.tsx`, `PrincipalLink.tsx`). `member` is never given or taken. Before giving,
   the screens read the subject's own assignments and leave out what it
   holds already, since giving it again would replace a team assignment's
   reach.

@@ -28,6 +28,7 @@ const PLATFORM_PERMISSIONS = [
   ["platform.manage_identity_providers", "Manage identity providers"],
   ["platform.manage_modules", "Manage modules"],
   ["platform.manage_services", "Manage services"],
+  ["platform.manage_secrets", "Manage secrets"],
 ] as const;
 
 /** The owner of the organization: every `platform.*` permission and every product. */
