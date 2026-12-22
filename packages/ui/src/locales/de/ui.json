@@ -71,6 +71,15 @@
     "label": "Benachrichtigung",
     "list": "Benachrichtigungen ({hotkey})"
   },
+  "urlControl": {
+    "kind": "Art der URL",
+    "custom": "Eigene URL",
+    "choose": "Adresse auswählen…",
+    "url": "URL der Adresse",
+    "manage": "Verwalten",
+    "unavailable": "Diese Adresse ist abgeschaltet. Aufrufe werden fehlschlagen.",
+    "missing": "Das Ziel dieser Adresse gibt es nicht mehr. Aufrufe werden fehlschlagen."
+  },
   "secretReference": {
     "internal": "Intern",
     "missing": "Fehlt",

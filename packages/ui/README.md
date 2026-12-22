@@ -72,6 +72,7 @@ Missing faces fall back to Inter and then the system font.
 | Data display | `Card`, `Table`, `DataTable`, `EmptyState`, `Alert`, `Progress`, `ScrollArea`, `DescriptionList`, `Timeline`, `StatusIndicator`, `Readout`                                                                                                                                                                                     |
 | Layouts      | `AppShell`, `AppShellBanner`, `AppShellTopBar`, `AppShellHeader`, `AppShellBody`, `Sidebar` (+ `SidebarHeader`, `SidebarContent`, `SidebarGroup`, `SidebarItem`, `SidebarFooter`), `Page`, `PageHeader`, `PageSection`, `AuthLayout`                                                                                           |
 | Screens      | `LoginScreen`                                                                                                                                                                                                                                                                                                                  |
+| URLs         | `UrlControl`                                                                                                                                                                                                                                                                                                                   |
 | Secrets      | `SecretReference`, `SecretControl`, `SecretPicker`, `SecretCreateForm`, `SecretReplaceForm`                                                                                                                                                                                                                                    |
 | Access       | `PrincipalPicker`, `AssignmentEditor`, `principalKey`                                                                                                                                                                                                                                                                          |
 | Utilities    | `cn`, `buttonVariants`, `badgeVariants`, `useCommandMenuShortcut`, `commandMenuShortcutKeys`                                                                                                                                                                                                                                   |
@@ -102,7 +103,7 @@ Every interface and type is named `I<Name>` (policy 07 § 7.6): components with 
 them as `I<Name>Props` (`IButtonProps`, `IDialogContentProps`, …). Further types: `IComboboxOption`,
 `IDataTableColumn`, `IDataTableSort`, `ISortDirection`, `IDescriptionListItem`, `ITimelineItem`, `ILoginStep`, `ILoginAction`,
 `IMfaSubmission`, `ILoginScreenProps`, `IAuthMethod`, `IEmailCodeMethod`, `ISsoMethod`, `ICommandMenuGroup`, `ICommandMenuItem`,
-`ISecretStatus`, `ISecretAddress`, `ISecretPickerEntry`, `ISecretDraft`, `IPrincipalReference`,
+`IUrlControlAddress`, `IUrlControlSource`, `IUrlControlProblem`, `ISecretStatus`, `ISecretAddress`, `ISecretPickerEntry`, `ISecretDraft`, `IPrincipalReference`,
 `IPrincipalCandidate`, `IAssignedItem` and `IUiTranslationProviderProps`.
 
 A control that shows more text than its label, such as the keys of a
@@ -268,6 +269,18 @@ the changes.
   with a right on something, with `columns` for the right and `actions` for a
   button that opens a dialog with a `PrincipalPicker`. An item with
   `canRemove: false`, e.g. an inherited one, has no remove button.
+
+## URLs
+
+`UrlControl` is the presentational part of a URL field; the data-bound
+`UrlField`, which loads the sources, is in `@fundusstack/module-sdk`. Without
+`sources` it is a plain URL input. With them, a switch chooses between each
+source and "Custom URL": in a source (`sourceId`) the user picks one of its
+`addresses`, and the URL is shown read-only with a link to `manageHref`. An
+address with `canBeChosen: false` is greyed out. `problem` warns that the
+address cannot be chosen any more (`unavailable`) or that its target is gone
+(`missing`). Label, help text, error, `required` and `disabled` come from a
+surrounding `Field`, and `ref` points to what the user fills in.
 
 ## Secrets
 

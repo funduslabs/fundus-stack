@@ -289,6 +289,13 @@ export type { ILoginScreenProps } from "./modules/login/interfaces/ILoginScreenP
 export type { ILoginStep } from "./modules/login/interfaces/ILoginStep.ts";
 export type { IMfaSubmission } from "./modules/login/interfaces/IMfaSubmission.ts";
 
+// URLs
+export { UrlControl } from "./modules/urls/components/UrlControl.tsx";
+export type { IUrlControlAddress } from "./modules/urls/interfaces/IUrlControlAddress.ts";
+export type { IUrlControlProblem } from "./modules/urls/interfaces/IUrlControlProblem.ts";
+export type { IUrlControlProps } from "./modules/urls/interfaces/IUrlControlProps.ts";
+export type { IUrlControlSource } from "./modules/urls/interfaces/IUrlControlSource.ts";
+
 // Secrets
 export { SecretControl } from "./modules/secrets/components/SecretControl.tsx";
 export { SecretCreateForm } from "./modules/secrets/components/SecretCreateForm.tsx";

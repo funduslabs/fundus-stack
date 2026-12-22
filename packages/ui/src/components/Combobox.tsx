@@ -73,10 +73,15 @@ function ComboboxTrigger(props: IComboboxTriggerProps): JSX.Element {
     labelId,
     required: _required,
     ...control
-  } = useFieldControl({ id: props.id, disabled: props.disabled });
+  } = useFieldControl({
+    id: props.id,
+    disabled: props.disabled,
+    "aria-describedby": props["aria-describedby"],
+  });
   const selected = options.find((option) => option.value === value);
   return (
     <PopoverPrimitive.Trigger
+      ref={props.ref}
       type="button"
       // Select-only combobox (ARIA APG pattern); Radix sets aria-controls at runtime.
       // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role, jsx-a11y/role-has-required-aria-props
@@ -104,7 +109,8 @@ function ComboboxTrigger(props: IComboboxTriggerProps): JSX.Element {
  * @returns The button and, while open, the searchable list in a popover.
  */
 export function Combobox(props: IComboboxProps): JSX.Element {
-  const { value, onValueChange, isClearable = false } = props;
+  const { value, onValueChange, placeholder, isClearable = false, "aria-label": ariaLabel } = props;
+  const t = useUiTranslation();
   const [isOpen, setIsOpen] = useState(false);
   function handleOpenChange(isNowOpen: boolean): void {
     setIsOpen(isNowOpen);
@@ -118,6 +124,7 @@ export function Combobox(props: IComboboxProps): JSX.Element {
       <ComboboxTrigger {...props} isOpen={isOpen} />
       <PopoverPrimitive.Portal>
         <PopoverPrimitive.Content
+          aria-label={ariaLabel ?? placeholder ?? t("combobox.placeholder")}
           align="start"
           sideOffset={4}
           collisionPadding={8}
