@@ -1,6 +1,8 @@
 import type { IHostNavigationEntry } from "../interfaces/IHostNavigationEntry.ts";
 import { CERTIFICATE_AUTHORITY_PATH } from "./CERTIFICATE_AUTHORITY_PATH.ts";
 import { IDENTITY_PROVIDERS_PATH } from "./IDENTITY_PROVIDERS_PATH.ts";
+import { SECRET_SOURCES_PATH } from "./SECRET_SOURCES_PATH.ts";
+import { SECRETS_PATH } from "./SECRETS_PATH.ts";
 import { WEBHOOKS_PATH } from "./WEBHOOKS_PATH.ts";
 
 /**
@@ -12,6 +14,16 @@ import { WEBHOOKS_PATH } from "./WEBHOOKS_PATH.ts";
  */
 export const HOST_NAVIGATION = [
   { id: "home", group: "main", path: "/", icon: "layout-dashboard", label: "shell.home" },
+  // For everybody: who may see which secret is decided per folder, not by a tenant-wide permission.
+  { id: "secrets", group: "main", path: SECRETS_PATH, icon: "key", label: "shell.secrets" },
+  {
+    id: "secret-sources",
+    group: "main",
+    path: SECRET_SOURCES_PATH,
+    icon: "database",
+    label: "shell.secretSources",
+    permission: "platform.manage_secrets",
+  },
   {
     id: "users",
     group: "organization",

@@ -38,6 +38,20 @@ function refuse(status: number, code: string, detail: string, meta?: Record<stri
 
 const notFound = () => refuse(404, "not_found", "Not found.");
 const list = (data: readonly unknown[]) => document({ data, links: { next: null } });
+const refusedUrl = () =>
+  document(
+    {
+      errors: [
+        {
+          status: "422",
+          code: "validation_failed",
+          detail: "The URL must be https.",
+          source: { pointer: "/data/attributes/url" },
+        },
+      ],
+    },
+    { status: 422 },
+  );
 const sourceDown = () => refuse(503, "secret_source_unavailable", "The source cannot be reached.");
 
 /** The made-up value of a secret of the stories. */
@@ -65,6 +79,15 @@ export function secretHandlers(permissions: () => readonly string[], options: Se
   const grants = structuredClone(fixtures.secretFolderGrants);
   const bindings = structuredClone(fixtures.secretBindings);
   const values = new Map(secrets.map(({ id, attributes }) => [id, storyValueOf(attributes["name"])]));
+  const sources = structuredClone(fixtures.secretSources) as Resource[];
+  const sourceOf = (id: unknown) => sources.find((source) => source.id === id);
+  /** A source registered in a story was not configured yet, so it refuses the platform. */
+  const stateOf = ({ id }: Resource) => {
+    if (id === fixtures.DOWN_VAULT || options.isSecretSourceDown === true) return { status: "unavailable" };
+    return id === fixtures.OPS_VAULT
+      ? { status: "ok", contractVersion: "1.0.0" }
+      : { status: "unauthorized" };
+  };
   let created = 0;
   const nextId = () => `01900000-001b-7000-8001-${String((created += 1)).padStart(12, "0")}`;
   const etagOf = (resource: Resource) => `"${resource.attributes["updatedAt"]}"`;
@@ -315,7 +338,92 @@ export function secretHandlers(permissions: () => readonly string[], options: Se
       const reference = new URL(request.url).searchParams.get("filter[reference]");
       return list(bindings.filter(({ attributes }) => attributes.reference === reference));
     }),
-    http.get(`${API}/secret-sources`, () => list(fixtures.secretSources)),
+    http.post(`${API}/secret-folders/:id/import`, async ({ request, params }) => {
+      const folder = folderOf(params["id"]);
+      if (folder === undefined) return notFound();
+      const { data } = (await request.json()) as { data: Resource };
+      const lines = String(data.attributes["content"])
+        .split("\n")
+        .filter((line) => /\S/u.test(line));
+      const names = lines.map((line) => line.split("=")[0] ?? "");
+      const badName = names.findIndex((name) => !/^[A-Z_][A-Z0-9_]*$/u.test(name));
+      if (badName !== -1)
+        return refuse(422, "validation_failed", `The name of entry ${badName + 1} is not valid.`);
+      const path: string = folder.attributes["path"];
+      const isThere = (name: string) =>
+        secrets.some(({ attributes }) => attributes["path"] === path && attributes["name"] === name);
+      const existing = names.filter(isThere);
+      const added = names.filter((name) => !isThere(name));
+      const now = new Date().toISOString();
+      for (const name of added)
+        secrets.push({
+          type: "secrets",
+          id: nextId(),
+          attributes: { name, path, reference: `secret:/${path}/${name}`, createdAt: now, updatedAt: now },
+          relationships: { folder: { data: { type: "secret-folders", id: folder.id } } },
+        });
+      const isReplacing = data.attributes["shouldReplace"] === true;
+      return document({
+        data: folder,
+        meta: {
+          created: added,
+          replaced: isReplacing ? existing : [],
+          skipped: isReplacing ? [] : existing,
+        },
+      });
+    }),
+    http.get(`${API}/secret-sources`, () => list(sources)),
+    http.post(`${API}/secret-sources`, async ({ request }) => {
+      const { data } = (await request.json()) as { data: Resource };
+      if (sources.some(({ attributes }) => attributes["slug"] === data.attributes["slug"]))
+        return refuse(409, "slug_taken", "The slug is taken.");
+      if (!String(data.attributes["url"]).startsWith("https:")) return refusedUrl();
+      const now = new Date().toISOString();
+      const source: Resource = {
+        type: "secret-sources",
+        id: nextId(),
+        attributes: { ...data.attributes, createdAt: now, updatedAt: now },
+      };
+      sources.push(source);
+      return document(
+        { data: source, meta: { state: stateOf(source) } },
+        { status: 201, etag: etagOf(source) },
+      );
+    }),
+    http.get(`${API}/secret-sources/:id`, ({ params }) => {
+      const source = sourceOf(params["id"]);
+      return source === undefined ? notFound() : document({ data: source }, { etag: etagOf(source) });
+    }),
+    http.patch(`${API}/secret-sources/:id`, async ({ request, params }) => {
+      const source = sourceOf(params["id"]);
+      if (source === undefined) return notFound();
+      if (request.headers.get("if-match") !== etagOf(source))
+        return refuse(412, "precondition_failed", "It changed meanwhile.");
+      const { data } = (await request.json()) as { data: Resource };
+      if (!String(data.attributes["url"]).startsWith("https:")) return refusedUrl();
+      source.attributes = {
+        ...source.attributes,
+        ...data.attributes,
+        updatedAt: new Date().toISOString(),
+      };
+      return document({ data: source, meta: { state: stateOf(source) } }, { etag: etagOf(source) });
+    }),
+    http.delete(`${API}/secret-sources/:id`, ({ params }) => {
+      const source = sourceOf(params["id"]);
+      if (source === undefined) return notFound();
+      const backed = folders.filter(({ relationships }) => relationships?.["source"]?.data?.id === source.id);
+      const blocked = usedBy((reference) =>
+        backed.some(({ attributes }) => reference.startsWith(`secret:/${attributes["path"]}/`)),
+      );
+      if (blocked !== undefined) return blocked;
+      if (backed.length > 0) return refuse(409, "secret_source_has_folders", "Folders show it.");
+      sources.splice(sources.indexOf(source), 1);
+      return new HttpResponse(null, { status: 204 });
+    }),
+    http.post(`${API}/secret-sources/:id/test`, ({ params }) => {
+      const source = sourceOf(params["id"]);
+      return source === undefined ? notFound() : document({ data: source, meta: { state: stateOf(source) } });
+    }),
     http.get(`${API}/secret-sources/:id/secret-entries`, ({ request, params }) => {
       if (params["id"] !== fixtures.OPS_VAULT) return sourceDown();
       const path = new URL(request.url).searchParams.get("filter[path]") ?? "/";

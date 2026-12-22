@@ -24,6 +24,8 @@ test("the top bar has an organization menu with the organization's pages and a p
   await expect(page.getByRole("heading", { level: 1, name: "Welcome, Ada" })).toBeVisible();
   await expect(sidebar(page).getByRole("link")).toHaveText([
     "Overview",
+    "Secrets",
+    "Secret sources",
     "Notebooks",
     "Shared with me",
     "Templates",

@@ -14,6 +14,13 @@ const secretAt = (reference: string): string => `/secrets?reference=${encodeURIC
 /** The root folder: its folders, then its secrets. */
 export const Secrets = at({ path: "/secrets", heading: "Secrets" });
 
+/** The form of a new secret, as the command menu opens it: with a choice of the folder. */
+export const CreateSecret = at({
+  path: "/secrets?action=create",
+  heading: "Secrets",
+  dialog: "New secret",
+});
+
 /** A folder with a folder that a secret source backs. */
 export const Folder = at({ path: "/secrets?path=/payments", heading: "Secrets" });
 

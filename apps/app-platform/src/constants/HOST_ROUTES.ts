@@ -15,6 +15,8 @@ import { productsRoute } from "../routes/productsRoute.tsx";
 import { profileRoute } from "../routes/profileRoute.tsx";
 import { roleRoute } from "../routes/roleRoute.tsx";
 import { rolesRoute } from "../routes/rolesRoute.tsx";
+import { secretSourceRoute } from "../routes/secretSourceRoute.tsx";
+import { secretSourcesRoute } from "../routes/secretSourcesRoute.tsx";
 import { secretsRoute } from "../routes/secretsRoute.tsx";
 import { serviceAccountRoute } from "../routes/serviceAccountRoute.tsx";
 import { serviceAccountsRoute } from "../routes/serviceAccountsRoute.tsx";
@@ -59,4 +61,6 @@ export const HOST_ROUTES = [
   identityProvidersRoute,
   identityProviderRoute,
   secretsRoute,
+  secretSourcesRoute,
+  secretSourceRoute,
 ] as const;

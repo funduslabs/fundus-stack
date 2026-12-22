@@ -1,51 +1,48 @@
-import { DialogBody, type ISecretDraft, SecretCreateForm, toast } from "@fundusstack/ui";
+import { DialogBody, SecretCreateForm } from "@fundusstack/ui";
 import type { JSX } from "react";
-import { useCreateSecret } from "../hooks/useCreateSecret.ts";
+import { useNewSecretForm } from "../hooks/useNewSecretForm.ts";
 import { useSecretsErrorText } from "../hooks/useSecretsErrorText.ts";
 import { useSecretsText } from "../hooks/useSecretsText.ts";
-import type { IFolderDialogProps } from "../interfaces/IFolderDialogProps.ts";
+import type { ICreateSecretDialogProps } from "../interfaces/ICreateSecretDialogProps.ts";
 import { FormDialog } from "./FormDialog.tsx";
+import { SecretFolderField } from "./SecretFolderField.tsx";
 
 /**
- * Creates a secret in the open folder.
+ * Creates a secret in the open folder or, opened by the command menu, in one the user chooses.
  *
  * @param props The folder, and whether the dialog is shown.
  * @returns The dialog.
  */
-export function CreateSecretDialog({ open, isShown, onOpenChange }: IFolderDialogProps): JSX.Element {
+export function CreateSecretDialog(props: ICreateSecretDialogProps): JSX.Element {
+  const { open, isShown, isChoosingFolder, onOpenChange } = props;
   const t = useSecretsText();
   const describe = useSecretsErrorText();
-  const { mutate, reset, isPending, error } = useCreateSecret();
-  function handleOpenChange(next: boolean): void {
-    if (isPending) return;
-    reset();
-    onOpenChange(next);
+  function handleDone(): void {
+    onOpenChange(false);
   }
-  function handleCancel(): void {
-    handleOpenChange(false);
-  }
-  function handleSubmit({ name, value }: ISecretDraft): void {
-    const handleSuccess = (): void => {
-      toast(t("createSecretDone", { name }), { variant: "success" });
-      reset();
-      onOpenChange(false);
-    };
-    mutate({ folderId: open.folder?.id ?? "", name, value }, { onSuccess: handleSuccess });
+  const form = useNewSecretForm(open, handleDone);
+  function handleClose(): void {
+    if (form.isPending) return;
+    form.reset();
+    onOpenChange(false);
   }
   return (
     <FormDialog
       isShown={isShown}
-      onOpenChange={handleOpenChange}
+      onOpenChange={handleClose}
       title={t("createSecret")}
       description={t("createSecretDescription")}
     >
-      <DialogBody className="pb-6">
+      <DialogBody className="flex flex-col gap-4 pb-6">
+        {isChoosingFolder && (
+          <SecretFolderField paths={form.paths} value={form.path} onChange={form.setPath} />
+        )}
         <SecretCreateForm
-          path={open.path}
-          onSubmit={handleSubmit}
-          onCancel={handleCancel}
-          isSubmitting={isPending}
-          {...(error !== null && { error: describe(error) })}
+          {...(!isChoosingFolder && { path: form.path })}
+          onSubmit={form.submit}
+          onCancel={handleClose}
+          isSubmitting={form.isPending}
+          {...(form.error !== null && { error: describe(form.error) })}
         />
       </DialogBody>
     </FormDialog>

@@ -282,6 +282,19 @@ image is `node /app/serve.mjs health`.
      "Replace value" and deletion. A revealed value lives only in the state of `useRevealedValue`: never in
      the address, a cache or storage; it goes after 30 seconds, with the component and on `pagehide`. The
      mutations that carry a value have `gcTime: 0`.
+   - `/secrets?path=…`, menu "More actions": importing a `.env` file into the folder (right `write`), pasted or
+     read from a file in the browser, all of its secrets or none; the dialog then says which names were
+     created, replaced and left alone. `?action=create` opens the form of a new secret with a choice of the
+     folder (command "New secret").
+   - `/secrets/sources` (`platform.manage_secrets`): the secret sources with their status and the number of
+     folders each backs, and registering one (also `?action=create`, command "New source"): slug, name, URL,
+     client certificate, with a note about the organisation's certificate authority, and the page where
+     people configure it. The platform is asked for the status of a source (`POST /secret-sources/{id}/test`)
+     when a page shows it and with "Test connection", never in the background.
+   - `/secrets/sources/<id>`: one source with its connection, "Configure connection", the folders it backs,
+     changing everything but the slug, and removing it.
+   - "Secrets" is in the main navigation for everybody, since rights are given per folder and the host
+     cannot know them without asking; "Secret sources" needs `platform.manage_secrets`.
    - Deleting a folder or secret that services still use is refused (`409` `secret_in_use`); the dialog lists
      the consumers from the `meta` of the error.
 
