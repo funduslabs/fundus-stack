@@ -1,4 +1,5 @@
-import { createLogger } from "@fundusstack/core";
+import { createHash } from "node:crypto";
+import { createLogger, ok } from "@fundusstack/core";
 import { defineHandler, H3 } from "h3";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
@@ -11,6 +12,7 @@ import {
   respondToOperation,
   describeOperation,
   type IHttpApplication,
+  type IIdempotencyStore,
   JSON_API_MEDIA_TYPE,
   readRequestFields,
   readValidatedHeaders,
@@ -364,5 +366,59 @@ describe("response middleware", () => {
     const errors = await errorsOf(second);
     expect(JSON.stringify(errors)).not.toContain("shown-once");
     expect(errors).toMatchObject([{ code: "conflict" }]);
+  });
+
+  it("stores an HMAC of a request with a secret in its body, not a hash anybody could recompute", async () => {
+    const memory = createMemoryIdempotencyStore();
+    const fingerprints: string[] = [];
+    const store: IIdempotencyStore = {
+      ...memory,
+      claim: (key, record) => {
+        fingerprints.push(record.fingerprint);
+        return memory.claim(key, record);
+      },
+    };
+    const body = JSON.stringify({ value: "test-value" });
+    const keys = ["key-of-acme", "key-of-acme", "key-of-globex"];
+    for (const fingerprintKey of keys) {
+      const app = new H3();
+      const applicationOf = (): IHttpApplication => ({
+        logger: createLogger({
+          service: { name: "service-test", version: "0.0.0" },
+          level: "error",
+          sink: () => undefined,
+        }),
+        idempotencyStore: store,
+        server: { shouldValidateResponses: true, trustedProxies: [] },
+      });
+      app.use(createRequestFieldsMiddleware({ applicationOf }));
+      app.post(
+        "/secrets",
+        defineHandler({
+          middleware: [
+            describeOperation({ operationId: "createSecret" }),
+            async (event, next) =>
+              orThrow(
+                await runIdempotentRequest(event, next, {
+                  scopeOf: () => fingerprintKey,
+                  retentionOf: () => 60_000,
+                  storeOf: () => store,
+                  fingerprintKeyOf: async () => ok(fingerprintKey),
+                }),
+              ),
+          ],
+          handler: () => new Response("{}", { status: 201 }),
+        }),
+      );
+      const headers = { "idempotency-key": "key-1" };
+      const answer = await app.fetch(
+        new Request("http://localhost/secrets", { method: "POST", headers, body }),
+      );
+      expect(answer.status).toBe(201);
+    }
+    const [first, retry, other] = fingerprints;
+    expect(first).toBe(retry);
+    expect(first).not.toBe(other);
+    expect(first).not.toBe(createHash("sha256").update(`POST /secrets\n${body}`).digest("base64url"));
   });
 });

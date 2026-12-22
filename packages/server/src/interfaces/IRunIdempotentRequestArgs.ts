@@ -1,5 +1,7 @@
+import type { IResult } from "@fundusstack/core";
 import type { H3Event } from "h3";
 import type { IIdempotencyStore } from "./IIdempotencyStore.ts";
+import type { IRequestError } from "./IRequestError.ts";
 
 /**
  * What {@link runIdempotentRequest} needs from the service.
@@ -17,4 +19,10 @@ export interface IRunIdempotentRequestArgs {
    * a retry is `409` `conflict`, and the client reads the current state.
    */
   readonly replay?: "response" | "conflict";
+  /**
+   * A secret key for the fingerprint of the request, which is then an HMAC.
+   * For bodies that carry a secret: the plain hash of a short one in the
+   * store could be guessed. Read only for a request with a key.
+   */
+  readonly fingerprintKeyOf?: (event: H3Event) => Promise<IResult<string, IRequestError>>;
 }
