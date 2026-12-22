@@ -1,5 +1,19 @@
 # @fundusstack/module-platform
 
+## 0.26.1
+
+### Patch Changes
+
+- f96ac34: "New folder" on `/secrets` creates a folder of the internal store again; the platform refused it because the page named a path in a secret source without a source.
+- Updated dependencies [ce4de0c]
+- Updated dependencies [9e55b88]
+- Updated dependencies [76bdff4]
+- Updated dependencies [c84e5a7]
+- Updated dependencies [729243e]
+  - @fundusstack/module-sdk@0.72.0
+  - @fundusstack/platform-sdk@0.36.1
+  - @fundusstack/ui@3.6.0
+
 ## 0.26.0
 
 ### Minor Changes
