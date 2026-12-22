@@ -1,5 +1,6 @@
 import { defineConfig, devices, type PlaywrightTestConfig } from "playwright/test";
 import { MODULE_TESTS } from "../constants/MODULE_TESTS.ts";
+import { canReuseTestServer } from "../config/canReuseTestServer.ts";
 import type { IDefineModuleTestConfigArgs } from "../interfaces/IDefineModuleTestConfigArgs.ts";
 import { isContinuousIntegration } from "../config/isContinuousIntegration.ts";
 
@@ -8,6 +9,8 @@ import { isContinuousIntegration } from "../config/isContinuousIntegration.ts";
  * `test/**\/*.spec.ts` in Chromium against its built Storybook, served by
  * `vite preview` (so `vite` must be installed next to it), with the
  * story's API mocked by MSW (`mockApiLoader`). Run `storybook build` first.
+ * The tests fail when something listens on the port already, unless
+ * `FUNDUS_REUSE_TEST_SERVER=1` allows them to use it.
  *
  * ```ts
  * // playwright.config.ts
@@ -31,7 +34,7 @@ export function defineModuleTestConfig({
     webServer: {
       command: `vite preview --outDir ${storybookDir} --host 127.0.0.1 --port ${port} --strictPort`,
       url: baseURL,
-      reuseExistingServer: !isCi,
+      reuseExistingServer: canReuseTestServer(),
     },
   });
 }
