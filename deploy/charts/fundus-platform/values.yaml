@@ -98,7 +98,7 @@ spicedb:
   enabled: false
   image:
     repository: authzed/spicedb
-    tag: v1.57.1
+    tag: v1.58.0@sha256:feab2085c5ec158c80affc97e150f0a02342bf1a06a6acb7e50bd7bfb9e0d705
   resources: {}
 
 # No default user: the platform and the gateway sign in as the ACL user

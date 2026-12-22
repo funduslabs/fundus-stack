@@ -32,7 +32,7 @@ services:
     networks: [platform, database]
 
   spicedb-migrate:
-    image: authzed/spicedb:v1.57.1
+    image: authzed/spicedb:v1.58.0@sha256:feab2085c5ec158c80affc97e150f0a02342bf1a06a6acb7e50bd7bfb9e0d705
     command: ["datastore", "migrate", "head", "--skip-release-check"]
     environment:
       SPICEDB_DATASTORE_ENGINE: postgres
@@ -46,7 +46,7 @@ services:
   # Relationships are stored in PostgreSQL, so they survive a restart along
   # with the platform's tables. The platform writes its schema at start.
   spicedb:
-    image: authzed/spicedb:v1.57.1
+    image: authzed/spicedb:v1.58.0@sha256:feab2085c5ec158c80affc97e150f0a02342bf1a06a6acb7e50bd7bfb9e0d705
     command: ["serve", "--http-enabled", "--skip-release-check", "--telemetry-endpoint="]
     environment:
       SPICEDB_GRPC_PRESHARED_KEY: ${SPICEDB_PRESHARED_KEY:?run ./generate-env.sh first}
