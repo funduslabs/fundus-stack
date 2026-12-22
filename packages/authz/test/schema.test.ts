@@ -121,6 +121,14 @@ describe("composeSchema", () => {
     );
   });
 
+  it("lets only a service of the tenant resolve a secret, through a binding to its service account", () => {
+    const schema = composeSchema({ permissions, products: [] });
+    expect(schema).toMatch(/definition secrets\/binding \{[^}]*relation consumer: service_account\n/u);
+    expect(schema).toContain(
+      "permission resolve = consumer & (tenant->service + tenant->event_publisher) & tenant->member\n",
+    );
+  });
+
   it("lets a delegate act for its delegator only while both are members, until it expires", () => {
     const schema = composeSchema({ permissions, products: [] });
     expect(schema.startsWith("use expiration\n")).toBe(true);

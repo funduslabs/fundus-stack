@@ -30,7 +30,7 @@ API (`/authz/*`), with `platform.authz` of `@fundusstack/platform-sdk`.
 The platform owns the base schema (`tenant`, `role`, `user`,
 `service_account`, `team`, `product`, `product_namespace`, `operator`,
 `installation`, `delegation`, `customer_permission`, `customer_resource`,
-`secrets/folder`, `secrets/secret`). It starts with `use expiration`, so a
+`secrets/folder`, `secrets/secret`, `secrets/binding`). It starts with `use expiration`, so a
 relationship may carry `expiresAt`, which `writeRelationships` sends and
 `readRelationships` returns. The
 operators of an installation are `operator` objects that are a `member` of
@@ -60,13 +60,14 @@ the schema. Its resources are objects of `customer_resource`,
 `<tenant>/<slug>/<kind>/<id>`, with `owner`, `editor`, `viewer` and a
 `parent`: `manage`, `edit` and `view` follow the parent.
 
-The secret store of the platform has two definitions; `secrets` is therefore no
+The secret store of the platform has three definitions; `secrets` is therefore no
 namespace of a product. Rights are given on a `secrets/folder` (`lister`,
 `revealer`, `writer`, `manager`, `consumer`) and reach every folder below it
 through `parent`: `view`, `reveal`, `write`, `manage` and `use`. A
 `secrets/secret` has the permissions of its `folder`. `tenant#platform_manage_secrets`
 holds all of them except `reveal`, which has to be given and which, through
-`person` (`user:*`), no service account ever holds.
+`person` (`user:*`), no service account ever holds. A `secrets/binding` lets its
+`consumer`, the service account of a service of the tenant, `resolve` a secret.
 
 The base schema also holds the permissions of services, which are no
 permissions of the catalogue, so no tenant can give them to anyone. The
