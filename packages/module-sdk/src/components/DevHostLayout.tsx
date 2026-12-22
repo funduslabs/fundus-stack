@@ -108,6 +108,7 @@ function shownHostExtensionPoints(): (typeof PLATFORM_EXTENSION_POINTS)[number][
     ({ id }) =>
       id === "platform.command-menu.commands" ||
       id === "platform.home.widgets" ||
-      id === "platform.organization-settings.sections",
+      id === "platform.organization-settings.sections" ||
+      id === "platform.url-sources",
   );
 }

@@ -82,7 +82,7 @@ export const routes: ICreateModuleRoutes = (parentRoute) => [
 | `definePlugin(extensionPoint, plugin)`, `IPlugin`, `IPluginInput`                                                                                                                           | A plugin, typed from its extension point                                                                    |
 | `usePlugin(extensionPoint)`, `IUsedPlugin`, `IUsePluginResult`, `IPluginModule`                                                                                                             | The enabled plugins of an extension point                                                                   |
 | `localizedText`, `type<T>()`, `IType`, `IStandardSchema`                                                                                                                                    | Helpers of extension points: a text in every language, a type for TypeScript only, the Standard Schema type |
-| `platformRoutes`, `platformNavigationItems`, `platformCommands`, `platformHomeWidgets`, `platformOrganizationSettingsSections`, `ICreateModuleRoutes`                                       | The extension points of the host                                                                            |
+| `platformRoutes`, `platformNavigationItems`, `platformCommands`, `platformHomeWidgets`, `platformOrganizationSettingsSections`, `platformUrlSources`, `ICreateModuleRoutes`                 | The extension points of the host                                                                            |
 | `IIsEnabled`, `IIsEnabledContext`, `IMetaInputOf`, `IMetaOutputOf`, `IPropsOf`, `IValueOf`                                                                                                  | Types of `isEnabled` and of extension points                                                                |
 | `usePlatform()`                                                                                                                                                                             | The platform object in components                                                                           |
 | `defineEvent(definition)`, `serverEvent<Data>(type)`, `on(event, load)`, `IEvent`, `IEventDirection`, `IServerEvent`, `IServerEventEnvelope`, `IBusEvent`, `IPayloadOf`, `IListenerHandler` | Events: a browser event, an event type of the realtime channel, a listener of a module                      |
@@ -90,6 +90,8 @@ export const routes: ICreateModuleRoutes = (parentRoute) => [
 | `useLanguage()`, `useTheme()`, `ITheme`                                                                                                                                                     | The language and theme of the user, updated when they change                                                |
 | `useRequestedAction(action, onRequest)`                                                                                                                                                     | Answers a command of the command menu (`?action=<action>`) once                                             |
 | `SecretField`, `ISecretFieldProps`                                                                                                                                                          | The field for a reference to a secret of the platform, see [The secret field](#the-secret-field)            |
+| `UrlField`, `IUrlFieldProps`, `useUrlSource(url)`, `IUrlSourceSummary`                                                                                                                      | The field for the URL of a customer's system, see [The URL field](#the-url-field)                           |
+| `ILoadUrlSource`, `ILoadUrlSourceArgs`, `IUrlSourceContent`                                                                                                                                 | Types of a plugin of `platformUrlSources`                                                                   |
 | `SUPPORTED_LANGUAGES`, `isLanguage`, `Language`                                                                                                                                             | `en` and `de`                                                                                               |
 | `ModuleRouterContext`, `ModuleParentRoute`                                                                                                                                                  | `context.platform` and `context.queryClient` in loaders; the route the pages get                            |
 | `Platform`, `PlatformPrincipal`, `PlatformTenant`, `PlatformModule`, `PlatformPermissions`, `PlatformFetch`, `PlatformNotifications`, `PlatformToast`, `ToastTone`                          | Types of the platform object                                                                                |
@@ -254,13 +256,14 @@ registration order.
 
 The extension points of the host:
 
-| Export                                 | Id                                        | Kind        | A plugin provides                                                                 |
-| -------------------------------------- | ----------------------------------------- | ----------- | --------------------------------------------------------------------------------- |
-| `platformRoutes`                       | `platform.routes`                         | `value`     | `load` with `(parentRoute) => routes`, mounted below `/<slug>`                    |
-| `platformNavigationItems`              | `platform.navigation.items`               | `meta`      | `{ label, icon, path }`, `path` relative to `/<slug>`                             |
-| `platformCommands`                     | `platform.command-menu.commands`          | `meta`      | `{ label, icon, path, action?, keywords? }` for the command menu                  |
-| `platformHomeWidgets`                  | `platform.home.widgets`                   | `component` | `load` with a card on the home page, without props                                |
-| `platformOrganizationSettingsSections` | `platform.organization-settings.sections` | `component` | `{ title }` and `load` with a section of the organization settings, without props |
+| Export                                 | Id                                        | Kind        | A plugin provides                                                                                                              |
+| -------------------------------------- | ----------------------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `platformRoutes`                       | `platform.routes`                         | `value`     | `load` with `(parentRoute) => routes`, mounted below `/<slug>`                                                                 |
+| `platformNavigationItems`              | `platform.navigation.items`               | `meta`      | `{ label, icon, path }`, `path` relative to `/<slug>`                                                                          |
+| `platformCommands`                     | `platform.command-menu.commands`          | `meta`      | `{ label, icon, path, action?, keywords? }` for the command menu                                                               |
+| `platformHomeWidgets`                  | `platform.home.widgets`                   | `component` | `load` with a card on the home page, without props                                                                             |
+| `platformOrganizationSettingsSections` | `platform.organization-settings.sections` | `component` | `{ title }` and `load` with a section of the organization settings, without props                                              |
+| `platformUrlSources`                   | `platform.url-sources`                    | `value`     | `{ title, isClientCertificateRequired? }` and `load` with a function that loads addresses, see [The URL field](#the-url-field) |
 
 The pages of `platformRoutes` are created below the route the host passes:
 
@@ -524,6 +527,73 @@ import { Field } from "@fundusstack/ui";
 
 The field creates no binding: the service of the product does when it saves
 the object, acting for the user.
+
+## The URL field
+
+`UrlField` is the field wherever a product or the host needs the URL of a
+customer's system that the platform calls. People enter a custom URL or choose
+an address that another module offers. Its value is always the plain URL, so
+the API that stores it knows nothing about sources.
+
+```tsx
+import { UrlField, useUrlSource } from "@fundusstack/module-sdk";
+import { Field } from "@fundusstack/ui";
+
+<Field label={t("url")} error={errors.url} required>
+  <UrlField value={url} onChange={setUrl} />
+</Field>;
+
+// When another field depends on where the URL leads:
+const isCertificateRequired = useUrlSource(url)?.isClientCertificateRequired ?? false;
+```
+
+| Prop                   | Purpose                                                                            |
+| ---------------------- | ---------------------------------------------------------------------------------- |
+| `value`                | The URL, empty for none                                                            |
+| `onChange`             | Gets the URL the user typed or chose, empty when they switch to a source           |
+| `placeholder`          | Shown in the empty input of a custom URL                                           |
+| `disabled`, `required` | Cannot be changed; must be filled in. A `Field` around it sets both                |
+| `ref`                  | What the user fills in, the input or the list, to move the focus to an invalid URL |
+
+The addresses come from the plugins of `platformUrlSources`:
+
+```ts
+definePlugin(platformUrlSources, {
+  meta: { title: { en: "Partner systems", de: "Partnersysteme" }, isClientCertificateRequired: true },
+  load: () => import("./services/loadPartners.ts").then((file) => file.loadPartners),
+});
+
+// services/loadPartners.ts
+export const loadPartners: ILoadUrlSource = async ({ fetch, signal }) => {
+  const partners = await readPartners(fetch, signal);
+  return {
+    addresses: partners.map(({ id, name, url, isEnabled }) => ({
+      name,
+      url,
+      canBeChosen: isEnabled, // otherwise listed, but greyed out
+      managePath: `/partners/${id}`, // optional: a path of the host, opened in a new tab
+    })),
+    baseUrls: ["https://partners.example.com"], // optional
+  };
+};
+```
+
+- Without a source, while the sources load, or when one rejects or answers
+  something else than addresses, the field is a plain URL input that keeps its
+  value. A source without an address is not offered.
+- The field recognises a saved URL again, with or without a trailing slash,
+  and opens with its source. The address is read-only there; "Custom URL"
+  makes it editable. Every other URL opens as a custom one, also a URL below
+  an address, which leads to the same system.
+- A saved address with `canBeChosen: false` stays, with a warning that calls
+  will fail.
+- A URL at or below one of the `baseUrls` that is neither an address nor below
+  one belongs to the source: the field says that its target no longer exists.
+- `useUrlSource(url)` returns the `title` and `isClientCertificateRequired` of
+  the source a URL leads to, `undefined` for any other URL and until the
+  sources have loaded.
+- It needs a `QueryClientProvider` and the stylesheet of `@fundusstack/ui`,
+  which the host provides.
 
 ## The host
 
@@ -863,7 +933,7 @@ The tests are in `test/` (policy 06).
 
 Every exported React component (`PlatformProvider`, `PlatformRuntimeProvider`,
 `PluginRegistryProvider`, `TestPlatformProvider`, `ModuleRouteStory`,
-`PluginStory`, `DevHost`, `SecretField`) has stories in the `*.stories.tsx` next to the file
+`PluginStory`, `DevHost`, `SecretField`, `UrlField`) has stories in the `*.stories.tsx` next to the file
 that defines it; `test/stories.test.ts` fails for one without.
 `useRequestedAction` has stories too. The stories use the example
 configuration of the vault note _Module SDK_ in `test/fixtures/`, and mock
@@ -881,7 +951,8 @@ the API with MSW (`parameters.mockApi`).
   `ModuleRouteStory`, `PluginStory` and `useRequestedAction`
   (`moduleStories.spec.ts`); `SecretField` against a fake secret store with
   every status, search, folders, recently used secrets and a new secret
-  (`secretField.spec.ts`); the development host with the developer's
+  (`secretField.spec.ts`); `UrlField` with, without and with failing sources
+  (`urlField.spec.ts`); the development host with the developer's
   permissions, language and theme, a defective and an unavailable module
   (`devHost.spec.ts`).
 - **Package tests** (`*.test.ts`, Vitest) import the package only by its
