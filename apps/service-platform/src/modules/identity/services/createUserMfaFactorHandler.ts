@@ -8,7 +8,7 @@ import type { ICreateUserMfaFactorRequest } from "../interfaces/ICreateUserMfaFa
 
 /**
  * `POST /auth/mfa-factors`: adds a pending authenticator app;
- * its `otpauth://` URI is in `meta.secret`, once.
+ * its `otpauth://` URI is in `meta.credential`, once.
  *
  * @param context - The context of the request.
  * @param input - The validated request.
@@ -29,7 +29,7 @@ export async function createUserMfaFactorHandler(
     createResourceResult({
       status: 201,
       resource: toMfaFactorResource(context, created.value.factor),
-      meta: { secret: created.value.otpauthUri },
+      meta: { credential: created.value.otpauthUri },
     }),
   );
 }

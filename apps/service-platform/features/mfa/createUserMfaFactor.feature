@@ -19,7 +19,7 @@ Feature: Add an authenticator app for yourself
     Then the response status is 201
     And the response value "/data/attributes/status" is "pending"
     And the response value "/data/attributes/name" is "Work phone"
-    And the response has the value "/meta/secret"
+    And the response has the value "/meta/credential"
     And the response has the header "ETag"
     And the response matches the documented schema
     And the webhook receiver receives a delivery of "platform.mfa_factor.created"

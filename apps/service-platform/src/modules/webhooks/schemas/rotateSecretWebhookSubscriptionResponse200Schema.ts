@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { secretMetaSchema } from "../../../schemas/secretMetaSchema.ts";
+import { credentialMetaSchema } from "../../../schemas/credentialMetaSchema.ts";
 import { webhookSubscriptionsDocumentSchema } from "./webhookSubscriptionsDocumentSchema.ts";
 
 /**
@@ -8,6 +8,6 @@ import { webhookSubscriptionsDocumentSchema } from "./webhookSubscriptionsDocume
 export const rotateSecretWebhookSubscriptionResponse200Schema = z.intersection(
   webhookSubscriptionsDocumentSchema,
   z.object({
-    meta: secretMetaSchema,
+    meta: credentialMetaSchema,
   }),
 );

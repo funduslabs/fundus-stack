@@ -7,7 +7,7 @@ import type { ICreateWebhookSubscriptionRequest } from "../interfaces/ICreateWeb
 
 /**
  * `POST /webhook-subscriptions`: subscribes an endpoint; the signing secret
- * is returned once, in `meta.secret`.
+ * is returned once, in `meta.credential`.
  *
  * @param context - The request.
  * @param input - The validated request.
@@ -23,7 +23,7 @@ export async function createWebhookSubscriptionHandler(
     createResourceResult({
       status: 201,
       resource: toWebhookSubscriptionResource(context, created.value.subscription),
-      meta: { secret: created.value.secret },
+      meta: { credential: created.value.secret },
     }),
   );
 }

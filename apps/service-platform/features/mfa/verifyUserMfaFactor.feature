@@ -11,7 +11,7 @@ Feature: Activate an authenticator app with its first code
       """
     And "bob" sends POST "/api/platform/v1/auth/mfa-factors" to tenant "acme"
     And I remember the response value "/data/id" as "factor"
-    And I remember the response value "/meta/secret" as "secret"
+    And I remember the response value "/meta/credential" as "secret"
 
   @operation:verifyUserMfaFactor:200
   @event:platform.mfa_factor.activated
@@ -25,7 +25,7 @@ Feature: Activate an authenticator app with its first code
     When "bob" sends POST "/api/platform/v1/auth/mfa-factors/{factor}/verify" to tenant "acme"
     Then the response status is 200
     And the response value "/data/attributes/status" is "active"
-    And the response has the value "/meta/secret/9"
+    And the response has the value "/meta/credential/9"
     And the response has the header "ETag"
     And the response matches the documented schema
     And the webhook receiver receives a delivery of "platform.mfa_factor.activated"

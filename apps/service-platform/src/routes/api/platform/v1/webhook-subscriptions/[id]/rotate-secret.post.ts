@@ -36,7 +36,7 @@ defineRouteMeta({
                 {
                   type: "object",
                   required: ["meta"],
-                  properties: { meta: { $ref: "#/components/schemas/SecretMeta" } },
+                  properties: { meta: { $ref: "#/components/schemas/CredentialMeta" } },
                 },
               ],
             },

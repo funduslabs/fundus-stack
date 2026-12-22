@@ -14,7 +14,7 @@ Feature: Verify the second factor of a sign-in
       { "data": { "type": "mfa-factors", "attributes": { "name": "Phone" } } }
       """
     And I send POST "/api/platform/v1/auth/sign-ins/{signIn}/enroll-mfa"
-    And I remember the response value "/meta/secret" as "secret"
+    And I remember the response value "/meta/credential" as "secret"
     And I remember the authenticator code for "{secret}" as "code"
     And the request body is:
       """
@@ -24,7 +24,7 @@ Feature: Verify the second factor of a sign-in
     Then the response status is 200
     And the response matches the documented schema
     And the response value "/data/attributes/status" is "completed"
-    And the response has the value "/meta/secret/9"
+    And the response has the value "/meta/credential/9"
     And the response sets the cookie "__Host-fundus_operator_session" with "Path=/; HttpOnly; Secure; SameSite=Lax"
     When I send GET "/api/platform/v1/auth/sessions/current"
     Then the response status is 200

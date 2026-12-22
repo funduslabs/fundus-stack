@@ -28,7 +28,7 @@ export async function createClientSecretThroughApi(
       },
     },
     expectedStatus: 201,
-  })) as { readonly data: { readonly id: string }; readonly meta: { readonly secret: string } };
-  world.values.set(`${input.alias}.secret`, created.meta.secret);
+  })) as { readonly data: { readonly id: string }; readonly meta: { readonly credential: string } };
+  world.values.set(`${input.alias}.secret`, created.meta.credential);
   world.values.set(`${input.alias}.credentialId`, created.data.id);
 }

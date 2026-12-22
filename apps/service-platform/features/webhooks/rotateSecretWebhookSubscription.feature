@@ -14,10 +14,10 @@ Feature: Rotate the signing secret of a webhook subscription
     When "alice" sends POST "/api/platform/v1/webhook-subscriptions/{webhookSubscription}/rotate-secret" to tenant "acme"
     Then the response status is 200
     And the response value "/data/id" is "{webhookSubscription}"
-    And the response value "/meta/secret" matches "^whsec_"
+    And the response value "/meta/credential" matches "^whsec_"
     And the response has the header "ETag"
     And the response matches the documented schema
-    And I remember the response value "/meta/secret" as "newSecret"
+    And I remember the response value "/meta/credential" as "newSecret"
     And the value "newSecret" differs from the value "webhookSecret"
     And the webhook receiver receives a delivery of "platform.webhook_subscription.secret_rotated"
     And the delivery value "/data/webhookSubscriptionId" is "{webhookSubscription}"

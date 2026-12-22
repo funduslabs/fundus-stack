@@ -112,7 +112,7 @@ Feature: Events about the work of operators reach only internal subscribers
       { "data": { "type": "mfa-factors", "attributes": { "name": "Phone" } } }
       """
     And I send POST "/api/platform/v1/auth/sign-ins/{signIn}/enroll-mfa"
-    And I remember the response value "/meta/secret" as "secret"
+    And I remember the response value "/meta/credential" as "secret"
     And I remember the authenticator code for "{secret}" as "code"
     And the request body is:
       """

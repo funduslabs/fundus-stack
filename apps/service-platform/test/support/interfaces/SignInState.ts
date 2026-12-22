@@ -12,6 +12,6 @@ export interface SignInState {
       readonly status: string;
     };
   };
-  /** `secret`: the `otpauth` URI after `enroll-mfa`, the recovery codes after the first `verify-mfa`. */
-  readonly meta?: { readonly secret?: string | string[] };
+  /** `credential`: the `otpauth` URI after `enroll-mfa`, the recovery codes after the first `verify-mfa`. */
+  readonly meta?: { readonly credential?: string | string[] };
 }

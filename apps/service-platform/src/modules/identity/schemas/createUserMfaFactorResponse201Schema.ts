@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { mfaFactorsDocumentSchema } from "./mfaFactorsDocumentSchema.ts";
-import { secretMetaSchema } from "../../../schemas/secretMetaSchema.ts";
+import { credentialMetaSchema } from "../../../schemas/credentialMetaSchema.ts";
 
 /**
  * Response 201 of `createUserMfaFactor`.
@@ -8,6 +8,6 @@ import { secretMetaSchema } from "../../../schemas/secretMetaSchema.ts";
 export const createUserMfaFactorResponse201Schema = z.intersection(
   mfaFactorsDocumentSchema,
   z.object({
-    meta: secretMetaSchema,
+    meta: credentialMetaSchema,
   }),
 );

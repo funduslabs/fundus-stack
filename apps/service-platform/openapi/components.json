@@ -4515,9 +4515,9 @@
       },
       "RecoveryCodesMeta": {
         "type": "object",
-        "required": ["secret"],
+        "required": ["credential"],
         "properties": {
-          "secret": {
+          "credential": {
             "type": "array",
             "items": {
               "type": "string"
@@ -4956,11 +4956,11 @@
           }
         }
       },
-      "SecretMeta": {
+      "CredentialMeta": {
         "type": "object",
-        "required": ["secret"],
+        "required": ["credential"],
         "properties": {
-          "secret": {
+          "credential": {
             "type": "string",
             "description": "Shown exactly once."
           }

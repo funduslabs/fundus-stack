@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { secretMetaSchema } from "../../../schemas/secretMetaSchema.ts";
+import { credentialMetaSchema } from "../../../schemas/credentialMetaSchema.ts";
 import { signInsDocumentSchema } from "./signInsDocumentSchema.ts";
 
 /**
@@ -8,6 +8,6 @@ import { signInsDocumentSchema } from "./signInsDocumentSchema.ts";
 export const enrollMfaSignInResponse200Schema = z.intersection(
   signInsDocumentSchema,
   z.object({
-    meta: secretMetaSchema,
+    meta: credentialMetaSchema,
   }),
 );
