@@ -296,7 +296,9 @@ the value of a stored secret, and none of them calls a server.
   `isLoading`, `isSourceUnavailable` and `error` say why the list is empty. A secret
   with `isBindable: false` shows "Not bindable" and cannot be chosen.
 - `SecretCreateForm` asks for a name, pre-filled from `suggestedName`, and a
-  masked value with a button that shows it. On submit it checks both as the
+  masked value with a button that shows it. The value keeps its line breaks,
+  so a pasted PEM key arrives as it is; the input grows with its lines. Enter
+  submits while the value is masked and adds a line while it is shown. On submit it checks both as the
   platform does (a name of `[A-Z_][A-Z0-9_]*`, a value of at most 64 KiB) and
   calls `onSubmit` with `{ name, value }`; `isSubmitting` and `error` show
   the product's progress and failure. Its submit event stays in the form, so

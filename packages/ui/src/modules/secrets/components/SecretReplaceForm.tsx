@@ -21,7 +21,7 @@ export function SecretReplaceForm(props: ISecretReplaceFormProps): JSX.Element {
   const [value, setValue] = useState("");
   const [hasSubmitted, setHasSubmitted] = useState(false);
   const problem = hasSubmitted ? secretValueError(value) : undefined;
-  function handleValueChange(event: ChangeEvent<HTMLInputElement>): void {
+  function handleValueChange(event: ChangeEvent<HTMLTextAreaElement>): void {
     setValue(event.target.value);
   }
   function handleSubmit(event: FormEvent<HTMLFormElement>): void {

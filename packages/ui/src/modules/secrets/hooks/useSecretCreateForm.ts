@@ -20,7 +20,7 @@ export function useSecretCreateForm({
   function handleNameChange(event: ChangeEvent<HTMLInputElement>): void {
     setName(event.target.value);
   }
-  function handleValueChange(event: ChangeEvent<HTMLInputElement>): void {
+  function handleValueChange(event: ChangeEvent<HTMLTextAreaElement>): void {
     setValue(event.target.value);
   }
   function handleSubmit(event: FormEvent<HTMLFormElement>): void {
