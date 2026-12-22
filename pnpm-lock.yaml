@@ -500,6 +500,9 @@ importers:
       '@fundusstack/module-sdk':
         specifier: workspace:*
         version: link:../../packages/module-sdk
+      '@fundusstack/platform-sdk':
+        specifier: workspace:*
+        version: link:../../packages/platform-sdk
       '@fundusstack/testing':
         specifier: workspace:*
         version: link:../../packages/testing
