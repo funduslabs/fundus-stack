@@ -187,6 +187,18 @@ describe("startFakeSecretSource", () => {
     data: { type: "secret-resolutions", attributes: { entries } },
   });
 
+  it("expects the URL it is registered with as audience when another server passes requests on", async () => {
+    const url = "https://vault.example.com";
+    const source = await startFakeSecretSource({ url });
+    try {
+      const claims = { tenantId: "ten_a", iat: now(), exp: now() + 60 };
+      expect((await call(source.url, "/status", { claims: { ...claims, aud: url } })).status).toBe(200);
+      expect((await call(source.url, "/status")).status).toBe(401);
+    } finally {
+      await source.stop();
+    }
+  });
+
   it("serves the operations of the contract for the tenant of the token", async () => {
     const source = await startFakeSecretSource({
       secrets: {

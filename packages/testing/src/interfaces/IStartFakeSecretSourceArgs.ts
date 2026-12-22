@@ -6,4 +6,9 @@ export interface IStartFakeSecretSourceArgs {
    * Default: none.
    */
   readonly secrets?: Readonly<Record<string, Readonly<Record<string, string>>>>;
+  /**
+   * The URL the source is registered with, when it is reached through
+   * another server: the `aud` its tokens must have. Default: its own.
+   */
+  readonly url?: string;
 }
