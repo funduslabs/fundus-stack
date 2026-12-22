@@ -89,11 +89,11 @@ proxy) are h3 `Middleware`s (`import type { Middleware } from "nitro/h3"`).
 
 ## Route middleware of an operation
 
-| Export                 | Order | Purpose                                                                                                                                                                           |
-| ---------------------- | ----- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `describeOperation`    | first | Records the `operationId` of `defineRouteMeta` and the `IErrorFormat` for the error log, the error handler and idempotency                                                        |
-| `runIdempotentRequest` | later | `Idempotency-Key`: replay, `422` reused, `409` in use; scoped by `scopeOf` and the `operationId`; `replay: "conflict"` keeps no response (secrets) and answers a retry with `409` |
-| `respondToOperation`   | last  | `406` for `Accept`; writes the handler's `IOperationResult` (media type, headers, cookies, `ETag`); validates it if on                                                            |
+| Export                 | Order | Purpose                                                                                                                                                                                                                                                                    |
+| ---------------------- | ----- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `describeOperation`    | first | Records the `operationId` of `defineRouteMeta` and the `IErrorFormat` for the error log, the error handler and idempotency                                                                                                                                                 |
+| `runIdempotentRequest` | later | `Idempotency-Key`: replay, `422` reused, `409` in use; scoped by `scopeOf` and the `operationId`; `replay: "conflict"` keeps no response (secrets) and answers a retry with `409`; `fingerprintKeyOf` makes the stored fingerprint an HMAC, for bodies that carry a secret |
+| `respondToOperation`   | last  | `406` for `Accept`; writes the handler's `IOperationResult` (media type, headers, cookies, `ETag`); validates it if on                                                                                                                                                     |
 
 `describeOperation` is a middleware. `runIdempotentRequest(event, next, input)` and `respondToOperation(event, next,
 input)` return an `IResult`, so a route runs them in a middleware of its own that throws the failure with

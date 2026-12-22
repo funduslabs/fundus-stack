@@ -33,6 +33,8 @@ export async function runIdempotentRequest(
   if (state === undefined) {
     return err({ code: "internal", detail: "The request fields middleware did not run for this request." });
   }
+  const fingerprintKey = await input.fingerprintKeyOf?.(event);
+  if (fingerprintKey?.isOk === false) return fingerprintKey;
   const store = input.storeOf(event);
   const storeKey = `${input.scopeOf(event)}:${state.operationId}:${key}`;
   const releaseOnError = onError(async () => {
@@ -41,7 +43,7 @@ export async function runIdempotentRequest(
   return runIdempotently({
     store,
     storeKey,
-    fingerprint: await fingerprintRequest(state.fields),
+    fingerprint: await fingerprintRequest(state.fields, fingerprintKey?.value),
     retentionMs: input.retentionOf(event),
     ...(input.replay === undefined ? {} : { replay: input.replay }),
     run: async () => {

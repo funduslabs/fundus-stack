@@ -1,4 +1,4 @@
-import { createHash } from "node:crypto";
+import { createHash, createHmac } from "node:crypto";
 import type { IRequestFields } from "../interfaces/IRequestFields.ts";
 
 /**
@@ -7,11 +7,15 @@ import type { IRequestFields } from "../interfaces/IRequestFields.ts";
  * Reads a copy of the body; the handler still reads the original.
  *
  * @param fields - The request and its URL.
- * @returns The hash as a hexadecimal string.
+ * @param key - A secret key: the fingerprint is then an HMAC, which says nothing about a secret in the body.
+ * @returns The hash, base64url encoded.
  */
-export async function fingerprintRequest(fields: Pick<IRequestFields, "request" | "url">): Promise<string> {
+export async function fingerprintRequest(
+  fields: Pick<IRequestFields, "request" | "url">,
+  key?: string,
+): Promise<string> {
   const body = await fields.request.clone().text();
-  return createHash("sha256")
+  return (key === undefined ? createHash("sha256") : createHmac("sha256", key))
     .update(`${fields.request.method} ${fields.url.pathname}${fields.url.search}\n${body}`)
     .digest("base64url");
 }
