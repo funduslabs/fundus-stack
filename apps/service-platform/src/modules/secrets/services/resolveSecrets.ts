@@ -1,17 +1,17 @@
 import { type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
-import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
 import { keyRingOf } from "../../../services/keyRingOf.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import type { IBoundSecret } from "../interfaces/IBoundSecret.ts";
 import type { ISecretAnswer } from "../interfaces/ISecretAnswer.ts";
 import type { ISecretQuestion } from "../interfaces/ISecretQuestion.ts";
-import { findBoundSecrets } from "../repositories/findBoundSecrets.ts";
 import { boundSecretAnswerOf } from "./boundSecretAnswerOf.ts";
 import { callingServiceAccountOf } from "./callingServiceAccountOf.ts";
+import { findAskedSecrets } from "./findAskedSecrets.ts";
 import { permittedBindingIdsOf } from "./permittedBindingIdsOf.ts";
 import { refusedSecretAnswerOf } from "./refusedSecretAnswerOf.ts";
+import { resolveSourceSecrets } from "./resolveSourceSecrets.ts";
 
 /**
  * The values of secrets bound to the calling service. A secret that is not
@@ -32,28 +32,24 @@ export async function resolveSecrets(
   const tenantId = tenant.value.id;
   const keyRing = await keyRingOf(tenantId);
   if (!keyRing.isOk) return keyRing;
-  const bound = await withTenantTransaction(context, {
-    tenantId,
-    work: (transaction) =>
-      findBoundSecrets(transaction, {
-        consumer: consumer.value,
-        places: questions.flatMap((question) => ("reference" in question ? [question.place] : [])),
-        declaredNames: questions.flatMap((question) =>
-          "declaredName" in question ? [question.declaredName] : [],
-        ),
-      }),
-  });
+  const bound = await findAskedSecrets(context, { tenantId, consumer: consumer.value, questions });
   const permitted = await permittedBindingIdsOf(
     context,
     bound.map((secret) => secret.bindingId),
   );
   if (!permitted.isOk) return permitted;
   const usable = bound.filter((secret) => permitted.value.has(secret.bindingId));
+  const sourced = await resolveSourceSecrets(tenant.value, usable);
   return ok(
     questions.map((question) => {
       const secret = usable.find((candidate) => isAskedFor(candidate, question));
       if (secret !== undefined) {
-        return boundSecretAnswerOf(question, { secret, tenantId, keyRing: keyRing.value });
+        return boundSecretAnswerOf(question, {
+          secret,
+          tenantId,
+          keyRing: keyRing.value,
+          sourced: sourced.get(secret.bindingId),
+        });
       }
       return refusedSecretAnswerOf(question, "secret_not_bound", "No such secret is bound to this service.");
     }),
@@ -63,5 +59,5 @@ export async function resolveSecrets(
 /** Whether this is the secret a question asks for. */
 function isAskedFor(secret: IBoundSecret, question: ISecretQuestion): boolean {
   if ("declaredName" in question) return secret.declaredName === question.declaredName;
-  return secret.folderPath === question.place.folder && secret.name === question.place.name;
+  return secret.path === question.place.folder && secret.name === question.place.name;
 }

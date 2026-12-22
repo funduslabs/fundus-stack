@@ -55,6 +55,9 @@
     "platform.secret_folder.deleted",
     "platform.secret_folder.grant_created",
     "platform.secret_folder.grant_deleted",
+    "platform.secret_source.created",
+    "platform.secret_source.deleted",
+    "platform.secret_source.updated",
     "platform.service_account.created",
     "platform.service_account.deleted",
     "platform.service_account.reactivated",
@@ -424,6 +427,26 @@
       },
       "Unprocessable": {
         "description": "Validation failed; `source.pointer` names the field (`code`: `validation_failed`).",
+        "content": {
+          "application/vnd.api+json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorDocument"
+            }
+          }
+        }
+      },
+      "SecretSourceFailed": {
+        "description": "The secret source refused the platform (`secret_source_auth_failed`) or answered outside its contract (`secret_source_rejected`).",
+        "content": {
+          "application/vnd.api+json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorDocument"
+            }
+          }
+        }
+      },
+      "SecretSourceUnavailable": {
+        "description": "The secret source cannot be reached (`secret_source_unavailable`).",
         "content": {
           "application/vnd.api+json": {
             "schema": {
@@ -7431,6 +7454,15 @@
           "updatedAt": {
             "$ref": "#/components/schemas/Timestamp",
             "readOnly": true
+          },
+          "sourceName": {
+            "type": "string",
+            "description": "The name of the secret source; absent for the internal store."
+          },
+          "sourcePath": {
+            "type": ["string", "null"],
+            "examples": ["/kv/payments"],
+            "description": "The path in the source the folder stands for; absent for the internal store."
           }
         }
       },
@@ -7461,6 +7493,10 @@
               "parent": {
                 "$ref": "#/components/schemas/ToOne",
                 "description": "Links to `secret-folders`; null for the root."
+              },
+              "source": {
+                "$ref": "#/components/schemas/ToOne",
+                "description": "Links to `secret-sources`; absent for the internal store."
               }
             }
           }
@@ -7517,6 +7553,38 @@
                     "pattern": "^[A-Za-z0-9_.-]+$",
                     "examples": ["db"],
                     "description": "One segment of the path, neither `.` nor `..`."
+                  },
+                  "sourcePath": {
+                    "type": "string",
+                    "maxLength": 512,
+                    "default": "/",
+                    "description": "With `source`: the path in it the folder stands for."
+                  }
+                }
+              },
+              "relationships": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["source"],
+                "properties": {
+                  "source": {
+                    "type": "object",
+                    "required": ["data"],
+                    "description": "The secret source that backs the folder.",
+                    "properties": {
+                      "data": {
+                        "type": "object",
+                        "required": ["type", "id"],
+                        "properties": {
+                          "type": {
+                            "const": "secret-sources"
+                          },
+                          "id": {
+                            "$ref": "#/components/schemas/Id"
+                          }
+                        }
+                      }
+                    }
                   }
                 }
               }
@@ -7558,6 +7626,10 @@
           "updatedAt": {
             "$ref": "#/components/schemas/Timestamp",
             "readOnly": true
+          },
+          "sourceName": {
+            "type": "string",
+            "description": "The name of the secret source; absent for the internal store."
           }
         }
       },
@@ -7922,7 +7994,7 @@
               },
               "secret": {
                 "$ref": "#/components/schemas/ToOne",
-                "description": "Links to `secrets`."
+                "description": "Links to `secrets`; null for a secret of a source, which only `reference` names."
               }
             }
           }
@@ -8160,6 +8232,325 @@
           },
           "description": {
             "$ref": "#/components/schemas/LocalizedText"
+          }
+        }
+      },
+      "SecretSourceState": {
+        "type": "object",
+        "required": ["status"],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": ["ok", "unavailable", "unauthorized", "incompatible"]
+          },
+          "contractVersion": {
+            "type": "string",
+            "examples": ["1.0.0"]
+          }
+        }
+      },
+      "SecretSourcesAttributes": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string",
+            "maxLength": 63,
+            "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+            "examples": ["vault"],
+            "description": "Never changes."
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "maxLength": 2048,
+            "examples": ["https://vault.example.com/fundus"],
+            "description": "The URL below which the source serves the contract."
+          },
+          "isMtlsEnabled": {
+            "type": "boolean",
+            "description": "Whether the source asks for the client certificate of the organization."
+          },
+          "configurationUrl": {
+            "type": ["string", "null"],
+            "format": "uri",
+            "maxLength": 2048,
+            "description": "Where people configure the source, an `https` link."
+          },
+          "createdAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "readOnly": true
+          },
+          "updatedAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "readOnly": true
+          }
+        }
+      },
+      "SecretSources": {
+        "type": "object",
+        "required": ["type", "id", "attributes"],
+        "properties": {
+          "type": {
+            "const": "secret-sources"
+          },
+          "id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "attributes": {
+            "$ref": "#/components/schemas/SecretSourcesAttributes"
+          },
+          "links": {
+            "type": "object",
+            "properties": {
+              "self": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "SecretSourcesDocument": {
+        "type": "object",
+        "required": ["data"],
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/SecretSources"
+          },
+          "meta": {
+            "type": "object",
+            "description": "Present when the operation asked the source.",
+            "required": ["state"],
+            "properties": {
+              "state": {
+                "$ref": "#/components/schemas/SecretSourceState"
+              }
+            }
+          }
+        }
+      },
+      "SecretSourcesListDocument": {
+        "type": "object",
+        "required": ["data"],
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SecretSources"
+            }
+          },
+          "links": {
+            "$ref": "#/components/schemas/ListLinks"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ListMeta"
+          }
+        }
+      },
+      "SecretSourcesCreateDocument": {
+        "type": "object",
+        "required": ["data"],
+        "properties": {
+          "data": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["type", "attributes"],
+            "properties": {
+              "type": {
+                "const": "secret-sources"
+              },
+              "attributes": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["slug", "name", "url"],
+                "properties": {
+                  "slug": {
+                    "type": "string",
+                    "maxLength": 63,
+                    "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+                    "examples": ["vault"],
+                    "description": "Never changes."
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  },
+                  "url": {
+                    "type": "string",
+                    "format": "uri",
+                    "maxLength": 2048,
+                    "examples": ["https://vault.example.com/fundus"],
+                    "description": "The URL below which the source serves the contract."
+                  },
+                  "isMtlsEnabled": {
+                    "type": "boolean",
+                    "description": "Whether the source asks for the client certificate of the organization."
+                  },
+                  "configurationUrl": {
+                    "type": ["string", "null"],
+                    "format": "uri",
+                    "maxLength": 2048,
+                    "description": "Where people configure the source, an `https` link."
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "SecretSourcesUpdateDocument": {
+        "type": "object",
+        "required": ["data"],
+        "properties": {
+          "data": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["type", "id", "attributes"],
+            "properties": {
+              "type": {
+                "const": "secret-sources"
+              },
+              "id": {
+                "$ref": "#/components/schemas/Id"
+              },
+              "attributes": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  },
+                  "url": {
+                    "type": "string",
+                    "format": "uri",
+                    "maxLength": 2048,
+                    "examples": ["https://vault.example.com/fundus"],
+                    "description": "The URL below which the source serves the contract."
+                  },
+                  "isMtlsEnabled": {
+                    "type": "boolean",
+                    "description": "Whether the source asks for the client certificate of the organization."
+                  },
+                  "configurationUrl": {
+                    "type": ["string", "null"],
+                    "format": "uri",
+                    "maxLength": 2048,
+                    "description": "Where people configure the source, an `https` link."
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "SecretEntriesAttributes": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["secret", "folder"]
+          },
+          "name": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string",
+            "maxLength": 512,
+            "examples": ["/db"],
+            "description": "Where the entry is, below the folder the source backs. A folder named `x` at `/` is opened with `filter[path]=/x`."
+          },
+          "isBindable": {
+            "type": "boolean",
+            "description": "`false` when no reference can name the entry: a secret whose name is no valid name of an environment variable, or a folder that cannot be opened."
+          },
+          "reference": {
+            "type": "string",
+            "examples": ["secret://vault/db/DB_PASSWORD"],
+            "description": "For a bindable secret."
+          },
+          "version": {
+            "type": "string",
+            "description": "The version the source gives it."
+          },
+          "updatedAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "readOnly": true
+          }
+        }
+      },
+      "SecretEntries": {
+        "type": "object",
+        "required": ["type", "id", "attributes"],
+        "properties": {
+          "type": {
+            "const": "secret-entries"
+          },
+          "id": {
+            "$ref": "#/components/schemas/Id",
+            "description": "Stable, but derived: nothing can be read by it."
+          },
+          "attributes": {
+            "$ref": "#/components/schemas/SecretEntriesAttributes"
+          }
+        }
+      },
+      "SecretEntriesListDocument": {
+        "type": "object",
+        "required": ["data"],
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SecretEntries"
+            }
+          },
+          "links": {
+            "$ref": "#/components/schemas/ListLinks"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ListMeta"
+          }
+        }
+      },
+      "SecretEntriesRevealDocument": {
+        "type": "object",
+        "required": ["data"],
+        "properties": {
+          "data": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["type", "attributes"],
+            "properties": {
+              "type": {
+                "const": "secret-entries"
+              },
+              "attributes": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["path", "name"],
+                "properties": {
+                  "path": {
+                    "type": "string",
+                    "maxLength": 512,
+                    "examples": ["/db"],
+                    "description": "The path below the folder, `/` for the folder itself."
+                  },
+                  "name": {
+                    "type": "string",
+                    "pattern": "^[A-Z_][A-Z0-9_]*$",
+                    "maxLength": 128,
+                    "examples": ["DB_PASSWORD"]
+                  }
+                }
+              }
+            }
           }
         }
       }

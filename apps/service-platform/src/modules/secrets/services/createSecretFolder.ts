@@ -9,6 +9,8 @@ import { nameTakenError } from "../errors/nameTakenError.ts";
 import type { ICreateSecretFolderArgs } from "../interfaces/ICreateSecretFolderArgs.ts";
 import type { ISecretFolder } from "../interfaces/ISecretFolder.ts";
 import { assertEntryAllowed } from "./assertEntryAllowed.ts";
+import { assertSourceUsable } from "./assertSourceUsable.ts";
+import { folderEventDataOf } from "./folderEventDataOf.ts";
 import { newFolderPathOf } from "./newFolderPathOf.ts";
 import { readPermittedFolder } from "./readPermittedFolder.ts";
 import { storeSecretFolder } from "./storeSecretFolder.ts";
@@ -16,7 +18,8 @@ import { storeSecretFolder } from "./storeSecretFolder.ts";
 /**
  * Creates a folder in another one and emits `platform.secret_folder.created`.
  * Needs `manage` on the folder above, from which the new one inherits every
- * right.
+ * right. One backed by a source needs `platform.manage_secrets` as well: it
+ * opens the source to whoever gets rights on the folder.
  *
  * @param context - The context of the request.
  * @param input - The folder above and the name.
@@ -28,6 +31,8 @@ export async function createSecretFolder(
 ): Promise<IResult<ISecretFolder, IRequestError>> {
   const parent = await readPermittedFolder(context, { ...input, permission: "manage" });
   if (!parent.isOk) return parent;
+  const backed = await assertSourceUsable(context, input);
+  if (!backed.isOk) return backed;
   const { tenantId, id: parentId } = parent.value;
   const path = newFolderPathOf(parent.value.path, input.name);
   if (!path.isOk) return path;
@@ -40,12 +45,13 @@ export async function createSecretFolder(
         id: createUuidV7(),
         parentId,
         path: path.value,
+        ...backed.value,
       });
       if (stored === undefined) return err(nameTakenError("folder"));
       await emitEvent(transaction, {
         type: "platform.secret_folder.created",
         actor: principalActorOf(context),
-        data: { secretFolderId: stored.id, path: stored.path },
+        data: folderEventDataOf(stored),
       });
       return ok(stored);
     },

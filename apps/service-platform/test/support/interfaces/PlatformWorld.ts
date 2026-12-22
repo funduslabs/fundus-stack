@@ -17,6 +17,7 @@ import type { TenantFixture } from "./TenantFixture.ts";
 import type { TestClient } from "./TestClient.ts";
 import type { TestEnvironment } from "./TestEnvironment.ts";
 import type { InternalCertificates } from "./InternalCertificates.ts";
+import type { SecretSourceServer } from "./SecretSourceServer.ts";
 import type { ServiceTls } from "./ServiceTls.ts";
 import type { CustomerServer } from "./CustomerServer.ts";
 import type { TargetServer } from "./TargetServer.ts";
@@ -112,6 +113,8 @@ export interface PlatformWorld extends IWorld {
   targetServer?: TargetServer;
   /** The OpenID Connect identity providers of the scenario, stopped after it. */
   identityProviderServer?: IdentityProviderServer;
+  /** The secret source of the scenario, stopped after it. */
+  secretSourceServer?: SecretSourceServer;
   /** The way out and the transport of a scenario with a gateway of its own; the run's gateway when absent. */
   wayOut?: { readonly url: string; readonly fetch?: ICreateWayOutFetchArgs["fetch"] };
   /** The authority that issued the certificate of the customer's server, which the scenario's gateway trusts. */

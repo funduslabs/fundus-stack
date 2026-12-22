@@ -13,7 +13,7 @@ defineRouteMeta({
     tags: ["secrets"],
     summary: "Search secrets",
     description:
-      "The secrets of the whole tree on which the caller holds the right of `filter[right]`, never their values. `filter[right]=use` lists what the caller may bind to a service. Default order: by `name`.",
+      "The secrets on which the caller holds the right of `filter[right]`, never their values. `filter[right]=use` lists what the caller may bind to a service. Default order: by `name`. Lists and `filter[search]` cover the internal store. When `filter[path]` names one path at or below a folder that a secret source backs, the source answers, in its order: `filter[name]` works with it, `filter[search]`, a second path and `page[before]` are 400, and the `id` of such a secret is stable but cannot be read by. A source that refuses the platform or breaks the contract is 502 `secret_source_auth_failed` or `secret_source_rejected`, one that cannot be reached 503 `secret_source_unavailable`.",
     servers: [{ url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } }],
     parameters: [
       { $ref: "#/components/parameters/PageSize" },
@@ -61,6 +61,8 @@ defineRouteMeta({
       "400": { $ref: "#/components/responses/BadRequest" },
       "401": { $ref: "#/components/responses/Unauthorized" },
       "429": { $ref: "#/components/responses/TooManyRequests" },
+      "502": { $ref: "#/components/responses/SecretSourceFailed" },
+      "503": { $ref: "#/components/responses/SecretSourceUnavailable" },
     },
     security: [{ productJwt: [] }],
     "x-fundus-permission": "secrets/secret#view",

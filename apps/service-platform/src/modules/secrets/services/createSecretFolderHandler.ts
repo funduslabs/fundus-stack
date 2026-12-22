@@ -18,7 +18,8 @@ export async function createSecretFolderHandler(
 ): Promise<IResult<IOperationResult, IRequestError>> {
   const folder = await createSecretFolder(context, {
     folderId: input.path.secretFolderId,
-    name: input.body.data.attributes.name,
+    ...input.body.data.attributes,
+    sourceId: input.body.data.relationships?.source.data.id,
   });
   if (!folder.isOk) return folder;
   return ok(createResourceResult({ status: 201, resource: toSecretFolderResource(folder.value) }));

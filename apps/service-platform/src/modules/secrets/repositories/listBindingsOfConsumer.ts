@@ -23,6 +23,6 @@ export async function listBindingsOfConsumer(
     .select(secretBindingColumns())
     .from(secretsBinding)
     .innerJoin(secretsFolder, bindingFolderJoin())
-    .innerJoin(secretsSecret, bindingSecretJoin())
+    .leftJoin(secretsSecret, bindingSecretJoin())
     .where(and(eq(secretsBinding.tenantId, transaction.tenantId), eq(secretsBinding.consumer, consumer)));
 }

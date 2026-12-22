@@ -10,4 +10,6 @@ export interface ISecretBindingFilters {
   readonly objects?: readonly string[];
   /** Only bindings of secrets in the folder at this path or below. */
   readonly belowPath?: string;
+  /** Only bindings of secrets of this source. */
+  readonly sourceId?: string;
 }

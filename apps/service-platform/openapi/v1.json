@@ -11759,6 +11759,199 @@
         "x-fundus-permission": "secrets/folder#view"
       }
     },
+    "/api/platform/v1/secret-folders/{id}/reveal": {
+      "post": {
+        "tags": ["secrets"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/vnd.api+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/SecretFoldersDocument"
+                    },
+                    {
+                      "type": "object",
+                      "required": ["meta"],
+                      "properties": {
+                        "meta": {
+                          "$ref": "#/components/schemas/SecretValueMeta"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              },
+              "Cache-Control": {
+                "$ref": "#/components/headers/NoStore"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "502": {
+            "$ref": "#/components/responses/SecretSourceFailed"
+          },
+          "503": {
+            "$ref": "#/components/responses/SecretSourceUnavailable"
+          }
+        },
+        "operationId": "revealSecretFolder",
+        "summary": "Show the value of a secret of a source",
+        "description": "Like `POST /secrets/{id}/reveal`, for a secret of the source that backs the folder, named by path and name because nothing of a source has an id to look up. Needs the right `reveal` on the folder; for people only (403 `person_required`). The value is in `meta.secret`, read from the source now. Every call that shows one emits an event, stored before the value is sent. A folder of the internal store is 409 `conflict`; a secret the source does not have 404 `secret_not_found`. A source that refuses the platform or breaks the contract is 502 `secret_source_auth_failed` or `secret_source_rejected`, one that cannot be reached 503 `secret_source_unavailable`.",
+        "servers": [
+          {
+            "url": "https://{tenantHost}",
+            "variables": {
+              "tenantHost": {
+                "default": "acme.example.com"
+              }
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/vnd.api+json": {
+              "schema": {
+                "$ref": "#/components/schemas/SecretEntriesRevealDocument"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "productJwt": []
+          }
+        ],
+        "x-fundus-permission": "secrets/folder#reveal",
+        "x-fundus-events": ["platform.secret.revealed"]
+      }
+    },
+    "/api/platform/v1/secret-folders/{secretFolderId}/secret-entries": {
+      "get": {
+        "tags": ["secrets"],
+        "parameters": [
+          {
+            "name": "secretFolderId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/PageSize"
+          },
+          {
+            "$ref": "#/components/parameters/PageAfter"
+          },
+          {
+            "$ref": "#/components/parameters/PageBefore"
+          },
+          {
+            "name": "filter[path]",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "default": "/",
+              "examples": ["/db"]
+            },
+            "description": "The path below the folder, `/` for the folder itself."
+          },
+          {
+            "name": "fields[secret-entries]",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/vnd.api+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SecretEntriesListDocument"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "502": {
+            "$ref": "#/components/responses/SecretSourceFailed"
+          },
+          "503": {
+            "$ref": "#/components/responses/SecretSourceUnavailable"
+          }
+        },
+        "operationId": "listSecretFolderEntries",
+        "summary": "Browse the source of a folder",
+        "description": "What is directly at a path of the source that backs the folder, as the source answers now, in its order; the platform stores nothing of it. Needs the right `list` on the folder. An entry whose name no reference can hold has `isBindable` `false`. Pages go forward only: `page[before]` is 400. A folder of the internal store is 409 `conflict`; a path the source does not have 404 `secret_not_found`. A source that refuses the platform or breaks the contract is 502 `secret_source_auth_failed` or `secret_source_rejected`, one that cannot be reached 503 `secret_source_unavailable`.",
+        "servers": [
+          {
+            "url": "https://{tenantHost}",
+            "variables": {
+              "tenantHost": {
+                "default": "acme.example.com"
+              }
+            }
+          }
+        ],
+        "security": [
+          {
+            "productJwt": []
+          }
+        ],
+        "x-fundus-permission": "secrets/folder#view"
+      }
+    },
     "/api/platform/v1/secret-folders/{secretFolderId}/secret-folder-grants": {
       "get": {
         "tags": ["secrets"],
@@ -12208,7 +12401,7 @@
         },
         "operationId": "createSecretFolder",
         "summary": "Create a folder in a folder",
-        "description": "Needs the right `manage` on the folder above, from which the new folder inherits every right. Name and place never change, because references name the path. A name the folder already has is 409 `name_taken`; more folders and secrets than `platform.secrets.maxEntriesPerTenant` are 409 `secret_limit_reached`; a path of more than 20 folders or 512 characters is 422.",
+        "description": "Needs the right `manage` on the folder above, from which the new folder inherits every right. With the relationship `source`, a secret source backs the folder and everything below it, from `sourcePath` of the source on; that needs `platform.manage_secrets` as well, and an unknown source is 422. Name, place and source never change, because references name the path. A folder that a source backs is read-only here: 409 `secret_folder_read_only`. A name the folder already has is 409 `name_taken`; more folders and secrets than `platform.secrets.maxEntriesPerTenant` are 409 `secret_limit_reached`; a path of more than 20 folders or 512 characters is 422.",
         "servers": [
           {
             "url": "https://{tenantHost}",
@@ -12374,7 +12567,7 @@
         },
         "operationId": "createSecret",
         "summary": "Create a secret in a folder",
-        "description": "Needs the right `write` on the folder. The value is encrypted and never returned here; only `POST /secrets/{id}/reveal` shows it. Name and place never change, because references name them. A name the folder already has is 409 `name_taken`; more folders and secrets than `platform.secrets.maxEntriesPerTenant` are 409 `secret_limit_reached`.",
+        "description": "Needs the right `write` on the folder. The value is encrypted and never returned here; only `POST /secrets/{id}/reveal` shows it. Name and place never change, because references name them. A name the folder already has is 409 `name_taken`; more folders and secrets than `platform.secrets.maxEntriesPerTenant` are 409 `secret_limit_reached`. A folder that a source backs is read-only here: 409 `secret_folder_read_only`.",
         "servers": [
           {
             "url": "https://{tenantHost}",
@@ -12469,6 +12662,425 @@
         "x-fundus-events": []
       }
     },
+    "/api/platform/v1/secret-sources": {
+      "get": {
+        "tags": ["secrets"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/PageSize"
+          },
+          {
+            "$ref": "#/components/parameters/PageAfter"
+          },
+          {
+            "$ref": "#/components/parameters/PageBefore"
+          },
+          {
+            "name": "filter[search]",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "minLength": 2
+            },
+            "description": "Sources whose name contains this text."
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Comma-separated, `-` for descending. Fields: `name`, `createdAt`."
+          },
+          {
+            "name": "fields[secret-sources]",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/vnd.api+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SecretSourcesListDocument"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        },
+        "operationId": "listSecretSources",
+        "summary": "List the secret sources",
+        "description": "The systems from which the organization reads secrets on demand. The sources are not asked here; test one for its state. Default order: by `name`.",
+        "servers": [
+          {
+            "url": "https://{tenantHost}",
+            "variables": {
+              "tenantHost": {
+                "default": "acme.example.com"
+              }
+            }
+          }
+        ],
+        "security": [
+          {
+            "productJwt": []
+          }
+        ],
+        "x-fundus-permission": "platform.manage_secrets"
+      },
+      "post": {
+        "tags": ["secrets"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/vnd.api+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SecretSourcesDocument"
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "422": {
+            "$ref": "#/components/responses/Unprocessable"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        },
+        "operationId": "createSecretSource",
+        "summary": "Register a secret source",
+        "description": "A source serves the contract `secretSource.v1.json` of `@fundusstack/secrets` below its `url`, which must be `https` and must not name a loopback, link-local or metadata address, nor one inside the cluster of the installation; the installation may allow certain hosts only (422). With `isMtlsEnabled`, the source asks for the client certificate that the certificate authority of the organization signs. The platform asks the source for its status first. `meta.state` says what the source answered just now: `ok` with the version of the contract, `unavailable`, `unauthorized` (it refused the platform) or `incompatible`. One that is not usable yet is registered all the same, so that it can be configured; an `incompatible` one is 422. A slug the organization already uses is 409 `slug_taken`.",
+        "servers": [
+          {
+            "url": "https://{tenantHost}",
+            "variables": {
+              "tenantHost": {
+                "default": "acme.example.com"
+              }
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/vnd.api+json": {
+              "schema": {
+                "$ref": "#/components/schemas/SecretSourcesCreateDocument"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "productJwt": []
+          }
+        ],
+        "x-fundus-permission": "platform.manage_secrets",
+        "x-fundus-events": ["platform.secret_source.created"]
+      }
+    },
+    "/api/platform/v1/secret-sources/{id}": {
+      "delete": {
+        "tags": ["secrets"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          },
+          {
+            "$ref": "#/components/parameters/IfMatch"
+          }
+        ],
+        "responses": {
+          "204": {
+            "$ref": "#/components/responses/NoContent"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "412": {
+            "$ref": "#/components/responses/PreconditionFailed"
+          },
+          "428": {
+            "$ref": "#/components/responses/PreconditionRequired"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        },
+        "operationId": "deleteSecretSource",
+        "summary": "Remove a secret source",
+        "description": "While a service uses a secret of the source, it is 409 `secret_in_use`, with the consumers in `meta.consumers` of the error; while a folder is backed by it, 409 `secret_source_has_folders`. Nothing changes in the source.",
+        "servers": [
+          {
+            "url": "https://{tenantHost}",
+            "variables": {
+              "tenantHost": {
+                "default": "acme.example.com"
+              }
+            }
+          }
+        ],
+        "security": [
+          {
+            "productJwt": []
+          }
+        ],
+        "x-fundus-permission": "platform.manage_secrets",
+        "x-fundus-events": ["platform.secret_source.deleted"]
+      },
+      "get": {
+        "tags": ["secrets"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          },
+          {
+            "name": "fields[secret-sources]",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/vnd.api+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SecretSourcesDocument"
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        },
+        "operationId": "getSecretSource",
+        "summary": "Read a secret source",
+        "description": "The source is not asked here.",
+        "servers": [
+          {
+            "url": "https://{tenantHost}",
+            "variables": {
+              "tenantHost": {
+                "default": "acme.example.com"
+              }
+            }
+          }
+        ],
+        "security": [
+          {
+            "productJwt": []
+          }
+        ],
+        "x-fundus-permission": "platform.manage_secrets"
+      },
+      "patch": {
+        "tags": ["secrets"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          },
+          {
+            "$ref": "#/components/parameters/IfMatch"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/vnd.api+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SecretSourcesDocument"
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "412": {
+            "$ref": "#/components/responses/PreconditionFailed"
+          },
+          "422": {
+            "$ref": "#/components/responses/Unprocessable"
+          },
+          "428": {
+            "$ref": "#/components/responses/PreconditionRequired"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        },
+        "operationId": "updateSecretSource",
+        "summary": "Change a secret source",
+        "description": "Everything but the slug. A new `url` follows the rules of registering a source and is asked for its status first. `meta.state` says what the source answered just now: `ok` with the version of the contract, `unavailable`, `unauthorized` (it refused the platform) or `incompatible`.",
+        "servers": [
+          {
+            "url": "https://{tenantHost}",
+            "variables": {
+              "tenantHost": {
+                "default": "acme.example.com"
+              }
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/vnd.api+json": {
+              "schema": {
+                "$ref": "#/components/schemas/SecretSourcesUpdateDocument"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "productJwt": []
+          }
+        ],
+        "x-fundus-permission": "platform.manage_secrets",
+        "x-fundus-events": ["platform.secret_source.updated"]
+      }
+    },
+    "/api/platform/v1/secret-sources/{id}/test": {
+      "post": {
+        "tags": ["secrets"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/vnd.api+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SecretSourcesDocument"
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        },
+        "operationId": "testSecretSource",
+        "summary": "Test the connection to a secret source",
+        "description": "Asks the source for its status with a JWT of the platform, as every read does. `meta.state` says what the source answered just now: `ok` with the version of the contract, `unavailable`, `unauthorized` (it refused the platform) or `incompatible`. The answer is 200 whatever the source says.",
+        "servers": [
+          {
+            "url": "https://{tenantHost}",
+            "variables": {
+              "tenantHost": {
+                "default": "acme.example.com"
+              }
+            }
+          }
+        ],
+        "security": [
+          {
+            "productJwt": []
+          }
+        ],
+        "x-fundus-permission": "platform.manage_secrets",
+        "x-fundus-events": []
+      }
+    },
     "/api/platform/v1/secrets": {
       "get": {
         "tags": ["secrets"],
@@ -12555,11 +13167,17 @@
           },
           "429": {
             "$ref": "#/components/responses/TooManyRequests"
+          },
+          "502": {
+            "$ref": "#/components/responses/SecretSourceFailed"
+          },
+          "503": {
+            "$ref": "#/components/responses/SecretSourceUnavailable"
           }
         },
         "operationId": "listSecrets",
         "summary": "Search secrets",
-        "description": "The secrets of the whole tree on which the caller holds the right of `filter[right]`, never their values. `filter[right]=use` lists what the caller may bind to a service. Default order: by `name`.",
+        "description": "The secrets on which the caller holds the right of `filter[right]`, never their values. `filter[right]=use` lists what the caller may bind to a service. Default order: by `name`. Lists and `filter[search]` cover the internal store. When `filter[path]` names one path at or below a folder that a secret source backs, the source answers, in its order: `filter[name]` works with it, `filter[search]`, a second path and `page[before]` are 400, and the `id` of such a secret is stable but cannot be read by. A source that refuses the platform or breaks the contract is 502 `secret_source_auth_failed` or `secret_source_rejected`, one that cannot be reached 503 `secret_source_unavailable`.",
         "servers": [
           {
             "url": "https://{tenantHost}",
@@ -14756,6 +15374,26 @@
         "headers": {
           "Fundus-ZedToken": {
             "$ref": "#/components/headers/FundusZedToken"
+          }
+        }
+      },
+      "SecretSourceFailed": {
+        "description": "The secret source refused the platform (`secret_source_auth_failed`) or answered outside its contract (`secret_source_rejected`).",
+        "content": {
+          "application/vnd.api+json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorDocument"
+            }
+          }
+        }
+      },
+      "SecretSourceUnavailable": {
+        "description": "The secret source cannot be reached (`secret_source_unavailable`).",
+        "content": {
+          "application/vnd.api+json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorDocument"
+            }
           }
         }
       },
@@ -19356,7 +19994,7 @@
               },
               "secret": {
                 "$ref": "#/components/schemas/ToOne",
-                "description": "Links to `secrets`."
+                "description": "Links to `secrets`; null for a secret of a source, which only `reference` names."
               }
             }
           }
@@ -19497,6 +20135,110 @@
           },
           "meta": {
             "$ref": "#/components/schemas/SecretRightsMeta"
+          }
+        }
+      },
+      "SecretEntries": {
+        "type": "object",
+        "required": ["type", "id", "attributes"],
+        "properties": {
+          "type": {
+            "const": "secret-entries"
+          },
+          "id": {
+            "$ref": "#/components/schemas/Id",
+            "description": "Stable, but derived: nothing can be read by it."
+          },
+          "attributes": {
+            "$ref": "#/components/schemas/SecretEntriesAttributes"
+          }
+        }
+      },
+      "SecretEntriesAttributes": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["secret", "folder"]
+          },
+          "name": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string",
+            "maxLength": 512,
+            "examples": ["/db"],
+            "description": "Where the entry is, below the folder the source backs. A folder named `x` at `/` is opened with `filter[path]=/x`."
+          },
+          "isBindable": {
+            "type": "boolean",
+            "description": "`false` when no reference can name the entry: a secret whose name is no valid name of an environment variable, or a folder that cannot be opened."
+          },
+          "reference": {
+            "type": "string",
+            "examples": ["secret://vault/db/DB_PASSWORD"],
+            "description": "For a bindable secret."
+          },
+          "version": {
+            "type": "string",
+            "description": "The version the source gives it."
+          },
+          "updatedAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "readOnly": true
+          }
+        }
+      },
+      "SecretEntriesListDocument": {
+        "type": "object",
+        "required": ["data"],
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SecretEntries"
+            }
+          },
+          "links": {
+            "$ref": "#/components/schemas/ListLinks"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ListMeta"
+          }
+        }
+      },
+      "SecretEntriesRevealDocument": {
+        "type": "object",
+        "required": ["data"],
+        "properties": {
+          "data": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["type", "attributes"],
+            "properties": {
+              "type": {
+                "const": "secret-entries"
+              },
+              "attributes": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["path", "name"],
+                "properties": {
+                  "path": {
+                    "type": "string",
+                    "maxLength": 512,
+                    "examples": ["/db"],
+                    "description": "The path below the folder, `/` for the folder itself."
+                  },
+                  "name": {
+                    "type": "string",
+                    "pattern": "^[A-Z_][A-Z0-9_]*$",
+                    "maxLength": 128,
+                    "examples": ["DB_PASSWORD"]
+                  }
+                }
+              }
+            }
           }
         }
       },
@@ -19681,6 +20423,10 @@
               "parent": {
                 "$ref": "#/components/schemas/ToOne",
                 "description": "Links to `secret-folders`; null for the root."
+              },
+              "source": {
+                "$ref": "#/components/schemas/ToOne",
+                "description": "Links to `secret-sources`; absent for the internal store."
               }
             }
           }
@@ -19705,6 +20451,15 @@
           "updatedAt": {
             "$ref": "#/components/schemas/Timestamp",
             "readOnly": true
+          },
+          "sourceName": {
+            "type": "string",
+            "description": "The name of the secret source; absent for the internal store."
+          },
+          "sourcePath": {
+            "type": ["string", "null"],
+            "examples": ["/kv/payments"],
+            "description": "The path in the source the folder stands for; absent for the internal store."
           }
         }
       },
@@ -19732,6 +20487,38 @@
                     "pattern": "^[A-Za-z0-9_.-]+$",
                     "examples": ["db"],
                     "description": "One segment of the path, neither `.` nor `..`."
+                  },
+                  "sourcePath": {
+                    "type": "string",
+                    "maxLength": 512,
+                    "default": "/",
+                    "description": "With `source`: the path in it the folder stands for."
+                  }
+                }
+              },
+              "relationships": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["source"],
+                "properties": {
+                  "source": {
+                    "type": "object",
+                    "required": ["data"],
+                    "description": "The secret source that backs the folder.",
+                    "properties": {
+                      "data": {
+                        "type": "object",
+                        "required": ["type", "id"],
+                        "properties": {
+                          "type": {
+                            "const": "secret-sources"
+                          },
+                          "id": {
+                            "$ref": "#/components/schemas/Id"
+                          }
+                        }
+                      }
+                    }
                   }
                 }
               }
@@ -19916,6 +20703,221 @@
           }
         }
       },
+      "SecretSourceState": {
+        "type": "object",
+        "required": ["status"],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": ["ok", "unavailable", "unauthorized", "incompatible"]
+          },
+          "contractVersion": {
+            "type": "string",
+            "examples": ["1.0.0"]
+          }
+        }
+      },
+      "SecretSources": {
+        "type": "object",
+        "required": ["type", "id", "attributes"],
+        "properties": {
+          "type": {
+            "const": "secret-sources"
+          },
+          "id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "attributes": {
+            "$ref": "#/components/schemas/SecretSourcesAttributes"
+          },
+          "links": {
+            "type": "object",
+            "properties": {
+              "self": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "SecretSourcesAttributes": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string",
+            "maxLength": 63,
+            "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+            "examples": ["vault"],
+            "description": "Never changes."
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "maxLength": 2048,
+            "examples": ["https://vault.example.com/fundus"],
+            "description": "The URL below which the source serves the contract."
+          },
+          "isMtlsEnabled": {
+            "type": "boolean",
+            "description": "Whether the source asks for the client certificate of the organization."
+          },
+          "configurationUrl": {
+            "type": ["string", "null"],
+            "format": "uri",
+            "maxLength": 2048,
+            "description": "Where people configure the source, an `https` link."
+          },
+          "createdAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "readOnly": true
+          },
+          "updatedAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "readOnly": true
+          }
+        }
+      },
+      "SecretSourcesCreateDocument": {
+        "type": "object",
+        "required": ["data"],
+        "properties": {
+          "data": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["type", "attributes"],
+            "properties": {
+              "type": {
+                "const": "secret-sources"
+              },
+              "attributes": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["slug", "name", "url"],
+                "properties": {
+                  "slug": {
+                    "type": "string",
+                    "maxLength": 63,
+                    "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+                    "examples": ["vault"],
+                    "description": "Never changes."
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  },
+                  "url": {
+                    "type": "string",
+                    "format": "uri",
+                    "maxLength": 2048,
+                    "examples": ["https://vault.example.com/fundus"],
+                    "description": "The URL below which the source serves the contract."
+                  },
+                  "isMtlsEnabled": {
+                    "type": "boolean",
+                    "description": "Whether the source asks for the client certificate of the organization."
+                  },
+                  "configurationUrl": {
+                    "type": ["string", "null"],
+                    "format": "uri",
+                    "maxLength": 2048,
+                    "description": "Where people configure the source, an `https` link."
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "SecretSourcesDocument": {
+        "type": "object",
+        "required": ["data"],
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/SecretSources"
+          },
+          "meta": {
+            "type": "object",
+            "description": "Present when the operation asked the source.",
+            "required": ["state"],
+            "properties": {
+              "state": {
+                "$ref": "#/components/schemas/SecretSourceState"
+              }
+            }
+          }
+        }
+      },
+      "SecretSourcesListDocument": {
+        "type": "object",
+        "required": ["data"],
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SecretSources"
+            }
+          },
+          "links": {
+            "$ref": "#/components/schemas/ListLinks"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ListMeta"
+          }
+        }
+      },
+      "SecretSourcesUpdateDocument": {
+        "type": "object",
+        "required": ["data"],
+        "properties": {
+          "data": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["type", "id", "attributes"],
+            "properties": {
+              "type": {
+                "const": "secret-sources"
+              },
+              "id": {
+                "$ref": "#/components/schemas/Id"
+              },
+              "attributes": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  },
+                  "url": {
+                    "type": "string",
+                    "format": "uri",
+                    "maxLength": 2048,
+                    "examples": ["https://vault.example.com/fundus"],
+                    "description": "The URL below which the source serves the contract."
+                  },
+                  "isMtlsEnabled": {
+                    "type": "boolean",
+                    "description": "Whether the source asks for the client certificate of the organization."
+                  },
+                  "configurationUrl": {
+                    "type": ["string", "null"],
+                    "format": "uri",
+                    "maxLength": 2048,
+                    "description": "Where people configure the source, an `https` link."
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
       "SecretValueMeta": {
         "type": "object",
         "required": ["secret"],
@@ -19992,6 +20994,10 @@
           "updatedAt": {
             "$ref": "#/components/schemas/Timestamp",
             "readOnly": true
+          },
+          "sourceName": {
+            "type": "string",
+            "description": "The name of the secret source; absent for the internal store."
           }
         }
       },
@@ -22645,6 +23651,9 @@
     "platform.secret_folder.deleted",
     "platform.secret_folder.grant_created",
     "platform.secret_folder.grant_deleted",
+    "platform.secret_source.created",
+    "platform.secret_source.deleted",
+    "platform.secret_source.updated",
     "platform.service_account.created",
     "platform.service_account.deleted",
     "platform.service_account.reactivated",

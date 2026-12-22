@@ -6,9 +6,9 @@ import { runTenantTransaction } from "../../../repositories/runTenantTransaction
 import { unknownReferenceError } from "../errors/unknownReferenceError.ts";
 import type { ICreateSecretBindingArgs } from "../interfaces/ICreateSecretBindingArgs.ts";
 import type { ISecretBinding } from "../interfaces/ISecretBinding.ts";
-import { lockSecret } from "../repositories/lockSecret.ts";
 import { assertConsumerFits } from "./assertConsumerFits.ts";
 import { bindingConsumerOf } from "./bindingConsumerOf.ts";
+import { isSecretKept } from "./isSecretKept.ts";
 import { readUsableSecret } from "./readUsableSecret.ts";
 import { storeSecretBinding } from "./storeSecretBinding.ts";
 
@@ -29,18 +29,16 @@ export async function createSecretBinding(
   if (!secret.isOk) return secret;
   const consumer = bindingConsumerOf(context, input.consumer);
   if (!consumer.isOk) return consumer;
-  const { tenantId, folderId, id: secretId } = secret.value;
+  const { tenantId, ...place } = secret.value;
   const binding = await runTenantTransaction(context, {
     tenantId,
     work: async (transaction): Promise<IResult<ISecretBinding, IRequestError>> => {
       const fits = await assertConsumerFits(transaction, consumer.value, input);
       if (!fits.isOk) return fits;
-      // The lock keeps the secret from being deleted until the binding protects it.
-      if ((await lockSecret(transaction, { secretId })) === undefined) return err(unknownReferenceError());
+      if (!(await isSecretKept(transaction, secret.value))) return err(unknownReferenceError());
       return storeSecretBinding(context, transaction, {
         id: createUuidV7(),
-        folderId,
-        secretId,
+        ...place,
         consumer: consumer.value,
         object: input.object ?? "",
         declaredName: input.declaredName ?? "",

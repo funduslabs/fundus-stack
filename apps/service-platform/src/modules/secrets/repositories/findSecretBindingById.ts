@@ -24,7 +24,7 @@ export async function findSecretBindingById(
     .select(secretBindingColumns())
     .from(secretsBinding)
     .innerJoin(secretsFolder, bindingFolderJoin())
-    .innerJoin(secretsSecret, bindingSecretJoin())
+    .leftJoin(secretsSecret, bindingSecretJoin())
     .where(and(eq(secretsBinding.tenantId, transaction.tenantId), eq(secretsBinding.id, input.bindingId)))
     .limit(1);
   return binding;

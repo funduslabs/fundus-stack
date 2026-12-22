@@ -77,6 +77,7 @@ export function createTestConfig(input: TestConfigInput): Record<string, unknown
       rateLimits: { signInsPerAddress: 3 },
       // Few enough that a scenario can fill a secret store, enough for a path of the 20 folders allowed.
       secrets: { maxEntriesPerTenant: 25 },
+      secretSources: { isHttpAllowed: true },
       // The key servers of the scenarios run on a private address of this machine.
       // The key servers and identity providers of the scenarios run on a private address of this machine.
       oauth: {
@@ -117,6 +118,9 @@ export function createTestConfig(input: TestConfigInput): Record<string, unknown
         manifestRefresh: "1s",
         // The default: on a loaded machine a read through the gateway's way out can take longer than 1 s.
         manifestTimeout: "5s",
+        secretSourceTimeout: "5s",
+        secretSourceCache: "1s",
+        secretSourceStale: "6s",
       },
     },
   };

@@ -67,6 +67,7 @@ export function initializeWorld(
   delete world.installation;
   delete world.targetServer;
   delete world.identityProviderServer;
+  delete world.secretSourceServer;
   delete world.wayOut;
   delete world.publicAuthorityFile;
 }
