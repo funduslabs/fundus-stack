@@ -6,10 +6,10 @@ import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import type { IGatewayRoute } from "../../../interfaces/IGatewayRoute.ts";
 import { findGatewayRoute } from "../repositories/findGatewayRoute.ts";
-import { routingServiceOf } from "./routingServiceOf.ts";
+import { callingServiceOf } from "./callingServiceOf.ts";
 
 /**
- * Reads one gateway route of the calling service (`routingServiceOf`, else
+ * Reads one gateway route of the calling service (`callingServiceOf`, else
  * `403`); a missing one, one of another service or of another organization,
  * is `404`.
  *
@@ -23,7 +23,7 @@ export async function readGatewayRoute(
 ): Promise<IResult<IGatewayRoute, IRequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
-  const service = routingServiceOf(context);
+  const service = callingServiceOf(context);
   if (!service.isOk) return service;
   const gatewayRoute = await withTenantTransaction(context, {
     tenantId: tenant.value.id,

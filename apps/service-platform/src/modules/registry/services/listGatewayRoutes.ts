@@ -7,12 +7,12 @@ import type { IGatewayRoute } from "../../../interfaces/IGatewayRoute.ts";
 import type { IListGatewayRoutesQuery } from "../interfaces/IListGatewayRoutesQuery.ts";
 import { gatewayRouteSortValueOf } from "./gatewayRouteSortValueOf.ts";
 import { listGatewayRouteRows } from "../repositories/listGatewayRouteRows.ts";
-import { routingServiceOf } from "./routingServiceOf.ts";
+import { callingServiceOf } from "./callingServiceOf.ts";
 
 /**
  * Lists the gateway routes the calling service registered in the
  * organization, sorted and paged; by default by target. Only with the
- * credential of a service (`routingServiceOf`, else `403`); the routes of
+ * credential of a service (`callingServiceOf`, else `403`); the routes of
  * other services are not listed.
  *
  * @param context - The request context.
@@ -25,7 +25,7 @@ export async function listGatewayRoutes(
 ): Promise<IResult<IListPage<IGatewayRoute>, IRequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
-  const service = routingServiceOf(context);
+  const service = callingServiceOf(context);
   if (!service.isOk) return service;
   return withTenantTransaction(context, {
     tenantId: tenant.value.id,

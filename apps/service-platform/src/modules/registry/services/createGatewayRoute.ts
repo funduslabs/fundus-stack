@@ -10,11 +10,11 @@ import type { ICreateGatewayRouteArgs } from "../interfaces/ICreateGatewayRouteA
 import { insertGatewayRoute } from "../repositories/insertGatewayRoute.ts";
 import { assertCustomerServiceTarget } from "./assertCustomerServiceTarget.ts";
 import { gatewayRouteTargetTakenError } from "./gatewayRouteTargetTakenError.ts";
-import { routingServiceOf } from "./routingServiceOf.ts";
+import { callingServiceOf } from "./callingServiceOf.ts";
 
 /**
  * Registers a gateway route of the calling service in the organization,
- * always below the slug of its own credential (`routingServiceOf`, else
+ * always below the slug of its own credential (`callingServiceOf`, else
  * `403`), off unless `isEnabled` says otherwise, and emits
  * `platform.gateway_route.created`. A URL or certificate authority that
  * cannot be used is `422` (checked as for a customer service), a target the
@@ -30,7 +30,7 @@ export async function createGatewayRoute(
 ): Promise<IResult<IGatewayRoute, IRequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
-  const service = routingServiceOf(context);
+  const service = callingServiceOf(context);
   if (!service.isOk) return service;
   const target = assertCustomerServiceTarget(input);
   if (!target.isOk) return target;
