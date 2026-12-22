@@ -2260,6 +2260,46 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/platform/v1/secret-folders/{id}/reveal": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Show the value of a secret of a source
+     * @description Like `POST /secrets/{id}/reveal`, for a secret of the source that backs the folder, named by path and name because nothing of a source has an id to look up. Needs the right `reveal` on the folder; for people only (403 `person_required`). The value is in `meta.secret`, read from the source now. Every call that shows one emits an event, stored before the value is sent. A folder of the internal store is 409 `conflict`; a secret the source does not have 404 `secret_not_found`. A source that refuses the platform or breaks the contract is 502 `secret_source_auth_failed` or `secret_source_rejected`, one that cannot be reached 503 `secret_source_unavailable`.
+     */
+    post: operations["revealSecretFolder"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/platform/v1/secret-folders/{secretFolderId}/secret-entries": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Browse the source of a folder
+     * @description What is directly at a path of the source that backs the folder, as the source answers now, in its order; the platform stores nothing of it. Needs the right `list` on the folder. An entry whose name no reference can hold has `isBindable` `false`. Pages go forward only: `page[before]` is 400. A folder of the internal store is 409 `conflict`; a path the source does not have 404 `secret_not_found`. A source that refuses the platform or breaks the contract is 502 `secret_source_auth_failed` or `secret_source_rejected`, one that cannot be reached 503 `secret_source_unavailable`.
+     */
+    get: operations["listSecretFolderEntries"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/platform/v1/secret-folders/{secretFolderId}/secret-folder-grants": {
     parameters: {
       query?: never;
@@ -2323,7 +2363,7 @@ export interface paths {
     put?: never;
     /**
      * Create a folder in a folder
-     * @description Needs the right `manage` on the folder above, from which the new folder inherits every right. Name and place never change, because references name the path. A name the folder already has is 409 `name_taken`; more folders and secrets than `platform.secrets.maxEntriesPerTenant` are 409 `secret_limit_reached`; a path of more than 20 folders or 512 characters is 422.
+     * @description Needs the right `manage` on the folder above, from which the new folder inherits every right. With the relationship `source`, a secret source backs the folder and everything below it, from `sourcePath` of the source on; that needs `platform.manage_secrets` as well, and an unknown source is 422. Name, place and source never change, because references name the path. A folder that a source backs is read-only here: 409 `secret_folder_read_only`. A name the folder already has is 409 `name_taken`; more folders and secrets than `platform.secrets.maxEntriesPerTenant` are 409 `secret_limit_reached`; a path of more than 20 folders or 512 characters is 422.
      */
     post: operations["createSecretFolder"];
     delete?: never;
@@ -2347,7 +2387,7 @@ export interface paths {
     put?: never;
     /**
      * Create a secret in a folder
-     * @description Needs the right `write` on the folder. The value is encrypted and never returned here; only `POST /secrets/{id}/reveal` shows it. Name and place never change, because references name them. A name the folder already has is 409 `name_taken`; more folders and secrets than `platform.secrets.maxEntriesPerTenant` are 409 `secret_limit_reached`.
+     * @description Needs the right `write` on the folder. The value is encrypted and never returned here; only `POST /secrets/{id}/reveal` shows it. Name and place never change, because references name them. A name the folder already has is 409 `name_taken`; more folders and secrets than `platform.secrets.maxEntriesPerTenant` are 409 `secret_limit_reached`. A folder that a source backs is read-only here: 409 `secret_folder_read_only`.
      */
     post: operations["createSecret"];
     delete?: never;
@@ -2376,6 +2416,78 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/platform/v1/secret-sources": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List the secret sources
+     * @description The systems from which the organization reads secrets on demand. The sources are not asked here; test one for its state. Default order: by `name`.
+     */
+    get: operations["listSecretSources"];
+    put?: never;
+    /**
+     * Register a secret source
+     * @description A source serves the contract `secretSource.v1.json` of `@fundusstack/secrets` below its `url`, which must be `https` and must not name a loopback, link-local or metadata address, nor one inside the cluster of the installation; the installation may allow certain hosts only (422). With `isMtlsEnabled`, the source asks for the client certificate that the certificate authority of the organization signs. The platform asks the source for its status first. `meta.state` says what the source answered just now: `ok` with the version of the contract, `unavailable`, `unauthorized` (it refused the platform) or `incompatible`. One that is not usable yet is registered all the same, so that it can be configured; an `incompatible` one is 422. A slug the organization already uses is 409 `slug_taken`.
+     */
+    post: operations["createSecretSource"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/platform/v1/secret-sources/{id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Read a secret source
+     * @description The source is not asked here.
+     */
+    get: operations["getSecretSource"];
+    put?: never;
+    post?: never;
+    /**
+     * Remove a secret source
+     * @description While a service uses a secret of the source, it is 409 `secret_in_use`, with the consumers in `meta.consumers` of the error; while a folder is backed by it, 409 `secret_source_has_folders`. Nothing changes in the source.
+     */
+    delete: operations["deleteSecretSource"];
+    options?: never;
+    head?: never;
+    /**
+     * Change a secret source
+     * @description Everything but the slug. A new `url` follows the rules of registering a source and is asked for its status first. `meta.state` says what the source answered just now: `ok` with the version of the contract, `unavailable`, `unauthorized` (it refused the platform) or `incompatible`.
+     */
+    patch: operations["updateSecretSource"];
+    trace?: never;
+  };
+  "/api/platform/v1/secret-sources/{id}/test": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Test the connection to a secret source
+     * @description Asks the source for its status with a JWT of the platform, as every read does. `meta.state` says what the source answered just now: `ok` with the version of the contract, `unavailable`, `unauthorized` (it refused the platform) or `incompatible`. The answer is 200 whatever the source says.
+     */
+    post: operations["testSecretSource"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/platform/v1/secrets": {
     parameters: {
       query?: never;
@@ -2385,7 +2497,7 @@ export interface paths {
     };
     /**
      * Search secrets
-     * @description The secrets of the whole tree on which the caller holds the right of `filter[right]`, never their values. `filter[right]=use` lists what the caller may bind to a service. Default order: by `name`.
+     * @description The secrets on which the caller holds the right of `filter[right]`, never their values. `filter[right]=use` lists what the caller may bind to a service. Default order: by `name`. Lists and `filter[search]` cover the internal store. When `filter[path]` names one path at or below a folder that a secret source backs, the source answers, in its order: `filter[name]` works with it, `filter[search]`, a second path and `page[before]` are 400, and the `id` of such a secret is stable but cannot be read by. A source that refuses the platform or breaks the contract is 502 `secret_source_auth_failed` or `secret_source_rejected`, one that cannot be reached 503 `secret_source_unavailable`.
      */
     get: operations["listSecrets"];
     put?: never;
@@ -4591,7 +4703,7 @@ export interface components {
         consumer?: components["schemas"]["ToOne"];
         /** @description Links to `secret-folders`. */
         folder?: components["schemas"]["ToOne"];
-        /** @description Links to `secrets`. */
+        /** @description Links to `secrets`; null for a secret of a source, which only `reference` names. */
         secret?: components["schemas"]["ToOne"];
       };
     };
@@ -4658,6 +4770,53 @@ export interface components {
     SecretDetailsDocument: {
       data: components["schemas"]["Secrets"];
       meta: components["schemas"]["SecretRightsMeta"];
+    };
+    SecretEntries: {
+      /** @constant */
+      type: "secret-entries";
+      /** @description Stable, but derived: nothing can be read by it. */
+      id: components["schemas"]["Id"];
+      attributes: components["schemas"]["SecretEntriesAttributes"];
+    };
+    SecretEntriesAttributes: {
+      /** @enum {string} */
+      kind?: "secret" | "folder";
+      name?: string;
+      /**
+       * @description Where the entry is, below the folder the source backs. A folder named `x` at `/` is opened with `filter[path]=/x`.
+       * @example /db
+       */
+      path?: string;
+      /** @description `false` when no reference can name the entry: a secret whose name is no valid name of an environment variable, or a folder that cannot be opened. */
+      isBindable?: boolean;
+      /**
+       * @description For a bindable secret.
+       * @example secret://vault/db/DB_PASSWORD
+       */
+      reference?: string;
+      /** @description The version the source gives it. */
+      version?: string;
+      readonly updatedAt?: components["schemas"]["Timestamp"];
+    };
+    SecretEntriesListDocument: {
+      data: components["schemas"]["SecretEntries"][];
+      links?: components["schemas"]["ListLinks"];
+      meta?: components["schemas"]["ListMeta"];
+    };
+    SecretEntriesRevealDocument: {
+      data: {
+        /** @constant */
+        type: "secret-entries";
+        attributes: {
+          /**
+           * @description The path below the folder, `/` for the folder itself.
+           * @example /db
+           */
+          path: string;
+          /** @example DB_PASSWORD */
+          name: string;
+        };
+      };
     };
     SecretFolderDetailsDocument: {
       data: components["schemas"]["SecretFolders"];
@@ -4726,6 +4885,8 @@ export interface components {
       relationships?: {
         /** @description Links to `secret-folders`; null for the root. */
         parent?: components["schemas"]["ToOne"];
+        /** @description Links to `secret-sources`; absent for the internal store. */
+        source?: components["schemas"]["ToOne"];
       };
     };
     SecretFoldersAttributes: {
@@ -4738,6 +4899,13 @@ export interface components {
       path?: string;
       readonly createdAt?: components["schemas"]["Timestamp"];
       readonly updatedAt?: components["schemas"]["Timestamp"];
+      /** @description The name of the secret source; absent for the internal store. */
+      sourceName?: string;
+      /**
+       * @description The path in the source the folder stands for; absent for the internal store.
+       * @example /kv/payments
+       */
+      sourcePath?: string | null;
     };
     SecretFoldersCreateDocument: {
       data: {
@@ -4749,6 +4917,21 @@ export interface components {
            * @example db
            */
           name: string;
+          /**
+           * @description With `source`: the path in it the folder stands for.
+           * @default /
+           */
+          sourcePath: string;
+        };
+        relationships?: {
+          /** @description The secret source that backs the folder. */
+          source: {
+            data: {
+              /** @constant */
+              type: "secret-sources";
+              id: components["schemas"]["Id"];
+            };
+          };
         };
       };
     };
@@ -4825,6 +5008,106 @@ export interface components {
       /** @description The rights the caller holds on the resource. */
       rights: components["schemas"]["SecretRight"][];
     };
+    SecretSourceState: {
+      /** @enum {string} */
+      status: "ok" | "unavailable" | "unauthorized" | "incompatible";
+      /** @example 1.0.0 */
+      contractVersion?: string;
+    };
+    SecretSources: {
+      /** @constant */
+      type: "secret-sources";
+      id: components["schemas"]["Id"];
+      attributes: components["schemas"]["SecretSourcesAttributes"];
+      links?: {
+        self?: string;
+      };
+    };
+    SecretSourcesAttributes: {
+      /**
+       * @description Never changes.
+       * @example vault
+       */
+      slug?: string;
+      name?: string;
+      /**
+       * Format: uri
+       * @description The URL below which the source serves the contract.
+       * @example https://vault.example.com/fundus
+       */
+      url?: string;
+      /** @description Whether the source asks for the client certificate of the organization. */
+      isMtlsEnabled?: boolean;
+      /**
+       * Format: uri
+       * @description Where people configure the source, an `https` link.
+       */
+      configurationUrl?: string | null;
+      readonly createdAt?: components["schemas"]["Timestamp"];
+      readonly updatedAt?: components["schemas"]["Timestamp"];
+    };
+    SecretSourcesCreateDocument: {
+      data: {
+        /** @constant */
+        type: "secret-sources";
+        attributes: {
+          /**
+           * @description Never changes.
+           * @example vault
+           */
+          slug: string;
+          name: string;
+          /**
+           * Format: uri
+           * @description The URL below which the source serves the contract.
+           * @example https://vault.example.com/fundus
+           */
+          url: string;
+          /** @description Whether the source asks for the client certificate of the organization. */
+          isMtlsEnabled?: boolean;
+          /**
+           * Format: uri
+           * @description Where people configure the source, an `https` link.
+           */
+          configurationUrl?: string | null;
+        };
+      };
+    };
+    SecretSourcesDocument: {
+      data: components["schemas"]["SecretSources"];
+      /** @description Present when the operation asked the source. */
+      meta?: {
+        state: components["schemas"]["SecretSourceState"];
+      };
+    };
+    SecretSourcesListDocument: {
+      data: components["schemas"]["SecretSources"][];
+      links?: components["schemas"]["ListLinks"];
+      meta?: components["schemas"]["ListMeta"];
+    };
+    SecretSourcesUpdateDocument: {
+      data: {
+        /** @constant */
+        type: "secret-sources";
+        id: components["schemas"]["Id"];
+        attributes: {
+          name?: string;
+          /**
+           * Format: uri
+           * @description The URL below which the source serves the contract.
+           * @example https://vault.example.com/fundus
+           */
+          url?: string;
+          /** @description Whether the source asks for the client certificate of the organization. */
+          isMtlsEnabled?: boolean;
+          /**
+           * Format: uri
+           * @description Where people configure the source, an `https` link.
+           */
+          configurationUrl?: string | null;
+        };
+      };
+    };
     SecretValueMeta: {
       /** @description The value. */
       secret: string;
@@ -4858,6 +5141,8 @@ export interface components {
       version?: string;
       readonly createdAt?: components["schemas"]["Timestamp"];
       readonly updatedAt?: components["schemas"]["Timestamp"];
+      /** @description The name of the secret source; absent for the internal store. */
+      sourceName?: string;
     };
     SecretsCreateDocument: {
       data: {
@@ -6008,6 +6293,24 @@ export interface components {
         [name: string]: unknown;
       };
       content?: never;
+    };
+    /** @description The secret source refused the platform (`secret_source_auth_failed`) or answered outside its contract (`secret_source_rejected`). */
+    SecretSourceFailed: {
+      headers: {
+        [name: string]: unknown;
+      };
+      content: {
+        "application/vnd.api+json": components["schemas"]["ErrorDocument"];
+      };
+    };
+    /** @description The secret source cannot be reached (`secret_source_unavailable`). */
+    SecretSourceUnavailable: {
+      headers: {
+        [name: string]: unknown;
+      };
+      content: {
+        "application/vnd.api+json": components["schemas"]["ErrorDocument"];
+      };
     };
     /** @description Rate limit exceeded (`code`: `rate_limited`). */
     TooManyRequests: {
@@ -11103,6 +11406,83 @@ export interface operations {
       429: components["responses"]["TooManyRequests"];
     };
   };
+  revealSecretFolder: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components["parameters"]["Id"];
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/vnd.api+json": components["schemas"]["SecretEntriesRevealDocument"];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          ETag: components["headers"]["ETag"];
+          "Cache-Control": components["headers"]["NoStore"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/vnd.api+json": components["schemas"]["SecretFoldersDocument"] & {
+            meta: components["schemas"]["SecretValueMeta"];
+          };
+        };
+      };
+      400: components["responses"]["BadRequest"];
+      401: components["responses"]["Unauthorized"];
+      403: components["responses"]["Forbidden"];
+      404: components["responses"]["NotFound"];
+      409: components["responses"]["Conflict"];
+      429: components["responses"]["TooManyRequests"];
+      502: components["responses"]["SecretSourceFailed"];
+      503: components["responses"]["SecretSourceUnavailable"];
+    };
+  };
+  listSecretFolderEntries: {
+    parameters: {
+      query?: {
+        "page[size]"?: components["parameters"]["PageSize"];
+        /** @description Cursor from `links.next`. */
+        "page[after]"?: components["parameters"]["PageAfter"];
+        /** @description Cursor from `links.prev`. */
+        "page[before]"?: components["parameters"]["PageBefore"];
+        /** @description The path below the folder, `/` for the folder itself. */
+        "filter[path]"?: string;
+        "fields[secret-entries]"?: string;
+      };
+      header?: never;
+      path: {
+        secretFolderId: components["schemas"]["Id"];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/vnd.api+json": components["schemas"]["SecretEntriesListDocument"];
+        };
+      };
+      400: components["responses"]["BadRequest"];
+      401: components["responses"]["Unauthorized"];
+      403: components["responses"]["Forbidden"];
+      404: components["responses"]["NotFound"];
+      409: components["responses"]["Conflict"];
+      429: components["responses"]["TooManyRequests"];
+      502: components["responses"]["SecretSourceFailed"];
+      503: components["responses"]["SecretSourceUnavailable"];
+    };
+  };
   listSecretFolderGrants: {
     parameters: {
       query?: {
@@ -11402,6 +11782,192 @@ export interface operations {
       429: components["responses"]["TooManyRequests"];
     };
   };
+  listSecretSources: {
+    parameters: {
+      query?: {
+        "page[size]"?: components["parameters"]["PageSize"];
+        /** @description Cursor from `links.next`. */
+        "page[after]"?: components["parameters"]["PageAfter"];
+        /** @description Cursor from `links.prev`. */
+        "page[before]"?: components["parameters"]["PageBefore"];
+        /** @description Sources whose name contains this text. */
+        "filter[search]"?: string;
+        /** @description Comma-separated, `-` for descending. Fields: `name`, `createdAt`. */
+        sort?: string;
+        "fields[secret-sources]"?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/vnd.api+json": components["schemas"]["SecretSourcesListDocument"];
+        };
+      };
+      400: components["responses"]["BadRequest"];
+      401: components["responses"]["Unauthorized"];
+      403: components["responses"]["Forbidden"];
+      429: components["responses"]["TooManyRequests"];
+    };
+  };
+  createSecretSource: {
+    parameters: {
+      query?: never;
+      header?: {
+        "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/vnd.api+json": components["schemas"]["SecretSourcesCreateDocument"];
+      };
+    };
+    responses: {
+      /** @description Created */
+      201: {
+        headers: {
+          ETag: components["headers"]["ETag"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/vnd.api+json": components["schemas"]["SecretSourcesDocument"];
+        };
+      };
+      400: components["responses"]["BadRequest"];
+      401: components["responses"]["Unauthorized"];
+      403: components["responses"]["Forbidden"];
+      409: components["responses"]["Conflict"];
+      422: components["responses"]["Unprocessable"];
+      429: components["responses"]["TooManyRequests"];
+    };
+  };
+  getSecretSource: {
+    parameters: {
+      query?: {
+        "fields[secret-sources]"?: string;
+      };
+      header?: never;
+      path: {
+        id: components["parameters"]["Id"];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          ETag: components["headers"]["ETag"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/vnd.api+json": components["schemas"]["SecretSourcesDocument"];
+        };
+      };
+      401: components["responses"]["Unauthorized"];
+      403: components["responses"]["Forbidden"];
+      404: components["responses"]["NotFound"];
+      429: components["responses"]["TooManyRequests"];
+    };
+  };
+  deleteSecretSource: {
+    parameters: {
+      query?: never;
+      header: {
+        /** @description Strong `ETag` of the resource. */
+        "If-Match": components["parameters"]["IfMatch"];
+      };
+      path: {
+        id: components["parameters"]["Id"];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      204: components["responses"]["NoContent"];
+      401: components["responses"]["Unauthorized"];
+      403: components["responses"]["Forbidden"];
+      404: components["responses"]["NotFound"];
+      409: components["responses"]["Conflict"];
+      412: components["responses"]["PreconditionFailed"];
+      428: components["responses"]["PreconditionRequired"];
+      429: components["responses"]["TooManyRequests"];
+    };
+  };
+  updateSecretSource: {
+    parameters: {
+      query?: never;
+      header: {
+        /** @description Strong `ETag` of the resource. */
+        "If-Match": components["parameters"]["IfMatch"];
+      };
+      path: {
+        id: components["parameters"]["Id"];
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/vnd.api+json": components["schemas"]["SecretSourcesUpdateDocument"];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          ETag: components["headers"]["ETag"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/vnd.api+json": components["schemas"]["SecretSourcesDocument"];
+        };
+      };
+      400: components["responses"]["BadRequest"];
+      401: components["responses"]["Unauthorized"];
+      403: components["responses"]["Forbidden"];
+      404: components["responses"]["NotFound"];
+      412: components["responses"]["PreconditionFailed"];
+      422: components["responses"]["Unprocessable"];
+      428: components["responses"]["PreconditionRequired"];
+      429: components["responses"]["TooManyRequests"];
+    };
+  };
+  testSecretSource: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components["parameters"]["Id"];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          ETag: components["headers"]["ETag"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/vnd.api+json": components["schemas"]["SecretSourcesDocument"];
+        };
+      };
+      401: components["responses"]["Unauthorized"];
+      403: components["responses"]["Forbidden"];
+      404: components["responses"]["NotFound"];
+      429: components["responses"]["TooManyRequests"];
+    };
+  };
   listSecrets: {
     parameters: {
       query?: {
@@ -11440,6 +12006,8 @@ export interface operations {
       400: components["responses"]["BadRequest"];
       401: components["responses"]["Unauthorized"];
       429: components["responses"]["TooManyRequests"];
+      502: components["responses"]["SecretSourceFailed"];
+      503: components["responses"]["SecretSourceUnavailable"];
     };
   };
   getSecret: {
