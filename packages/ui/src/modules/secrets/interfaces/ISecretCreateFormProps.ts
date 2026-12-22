@@ -2,8 +2,8 @@ import type { ISecretDraft } from "./ISecretDraft.ts";
 
 /** Props of {@link SecretCreateForm}. */
 export interface ISecretCreateFormProps {
-  /** The path of the folder the secret is created in, e.g. `/payments/db`. */
-  readonly path: string;
+  /** The path of the folder the secret is created in, e.g. `/payments/db`; left out when the product asks for it. */
+  readonly path?: string;
   /** The name the form starts with, e.g. what the consumer calls the secret. */
   readonly suggestedName?: string;
   /** Called with the name and value once both are valid and the user submits. */

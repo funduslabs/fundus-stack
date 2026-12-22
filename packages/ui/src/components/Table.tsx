@@ -51,7 +51,8 @@ export function TableHeader({ className, ...props }: ComponentProps<"thead">): J
       data-slot="table-header"
       className={cn(
         // 1px lower than the toolbar's edge: the top border drawn below sits 1px above the header.
-        "sticky top-[calc(var(--data-table-toolbar-height,0px)+1px)] z-10",
+        // On narrow screens the box scrolls, not the page, so the toolbar is not above the header there.
+        "sticky top-px z-10 md:top-[calc(var(--data-table-toolbar-height,0px)+1px)]",
         // The card's top edge, on the card's border: background, border and rounded corners.
         "before:absolute before:-inset-x-px before:-top-px before:bottom-0 before:-z-10 before:rounded-t-xl before:border before:border-b-0 before:border-border before:bg-[color-mix(in_oklab,var(--color-surface-sunken)_70%,var(--color-surface))]",
         // Behind it, the page colour hides rows scrolling past the rounded corners.
