@@ -1,5 +1,18 @@
 # @fundusstack/module-platform
 
+## 0.27.0
+
+### Minor Changes
+
+- 3d89b8c: The URL of a secret source, a customer service, a customer module and a webhook can be chosen from the addresses that a module offers. An address that needs a client certificate switches it on for a secret source. Without such a module the forms stay as they are.
+
+### Patch Changes
+
+- Updated dependencies [fb43099]
+- Updated dependencies [20445b6]
+  - @fundusstack/module-sdk@0.74.0
+  - @fundusstack/ui@3.7.0
+
 ## 0.26.3
 
 ### Patch Changes

@@ -1,5 +1,11 @@
 # @fundusstack/ui
 
+## 3.7.0
+
+### Minor Changes
+
+- 20445b6: `UrlControl` is the form control of a URL: a custom one, or an address of a source, shown read-only with a link to where it is managed. `Combobox` takes a `ref` and `aria-describedby`, and its open list has an accessible name.
+
 ## 3.6.0
 
 ### Minor Changes
