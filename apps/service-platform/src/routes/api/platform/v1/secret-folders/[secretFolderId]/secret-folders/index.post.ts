@@ -24,7 +24,7 @@ defineRouteMeta({
     tags: ["secrets"],
     summary: "Create a folder in a folder",
     description:
-      "Needs the right `manage` on the folder above, from which the new folder inherits every right. Name and place never change, because references name the path. A name the folder already has is 409 `name_taken`; more folders and secrets than `platform.secrets.maxEntriesPerTenant` are 409 `secret_limit_reached`; a path of more than 20 folders or 512 characters is 422.",
+      "Needs the right `manage` on the folder above, from which the new folder inherits every right. With the relationship `source`, a secret source backs the folder and everything below it, from `sourcePath` of the source on; that needs `platform.manage_secrets` as well, and an unknown source is 422. Name, place and source never change, because references name the path. A folder that a source backs is read-only here: 409 `secret_folder_read_only`. A name the folder already has is 409 `name_taken`; more folders and secrets than `platform.secrets.maxEntriesPerTenant` are 409 `secret_limit_reached`; a path of more than 20 folders or 512 characters is 422.",
     servers: [{ url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } }],
     parameters: [
       { name: "secretFolderId", in: "path", required: true, schema: { $ref: "#/components/schemas/Id" } },

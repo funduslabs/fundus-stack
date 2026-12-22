@@ -8,4 +8,6 @@ export interface IWayOutAnswer {
   readonly contentType: string;
   /** The body as UTF-8 text. */
   readonly body: string;
+  /** The `Retry-After` of the answer, if it has one. */
+  readonly retryAfter: string | null;
 }

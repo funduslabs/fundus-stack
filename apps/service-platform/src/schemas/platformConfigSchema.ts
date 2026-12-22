@@ -25,6 +25,7 @@ import { sessionsConfigSchema } from "./sessionsConfigSchema.ts";
 import { rateLimitsConfigSchema } from "./rateLimitsConfigSchema.ts";
 import { durationsConfigSchema } from "./durationsConfigSchema.ts";
 import { listsConfigSchema } from "./listsConfigSchema.ts";
+import { secretSourcesConfigSchema } from "./secretSourcesConfigSchema.ts";
 import { secretsConfigSchema } from "./secretsConfigSchema.ts";
 import { refineOperatorServices } from "./refineOperatorServices.ts";
 
@@ -160,6 +161,8 @@ const platformSettingsSchema = z.object({
   lists: listsConfigSchema,
   /** The secret store of the tenants. */
   secrets: secretsConfigSchema,
+  /** The secret sources tenants register. */
+  secretSources: secretSourcesConfigSchema,
 });
 
 /**

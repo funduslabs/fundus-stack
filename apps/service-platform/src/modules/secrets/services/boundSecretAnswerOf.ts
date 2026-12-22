@@ -6,26 +6,49 @@ import { decryptValue } from "./decryptValue.ts";
 import { refusedSecretAnswerOf } from "./refusedSecretAnswerOf.ts";
 
 /**
- * The value of a secret bound to the service, for one of its questions.
+ * The value of a secret bound to the service, for one of its questions: the
+ * stored one, or what its source answered.
  *
  * @param question - What the service asked for.
- * @param input - The secret, its tenant and the key ring.
- * @returns The answer; an error when the stored value cannot be decrypted, which fails no other answer.
+ * @param input - The secret, its tenant, the key ring and the answer of the source.
+ * @returns The answer; an error for this secret alone when it has no value now.
  */
 export function boundSecretAnswerOf(
   question: ISecretQuestion,
   input: IBoundSecretAnswerOfArgs,
 ): ISecretAnswer {
-  const { secret, tenantId, keyRing } = input;
-  const { folderId, secretId } = secret;
-  const value = decryptValue({ keyRing, place: { tenantId, folderId, secretId }, encrypted: secret });
-  if (!value.isOk) {
+  const { secret, sourced } = input;
+  const named = {
+    reference: formatSecretUri({ folder: secret.path, name: secret.name }),
+    ...("declaredName" in question ? { declaredName: question.declaredName } : {}),
+  };
+  if (secret.stored !== null) return storedAnswerOf(question, named, input);
+  if (sourced !== undefined && "value" in sourced) return { ...named, value: sourced.value };
+  const { code, detail } = sourced?.error ?? {
+    code: "secret_source_rejected" as const,
+    detail: "The secret source gave no answer.",
+  };
+  return refusedSecretAnswerOf(question, code, detail);
+}
+
+/** The value of a secret of the internal store. */
+function storedAnswerOf(
+  question: ISecretQuestion,
+  named: ISecretAnswer,
+  input: IBoundSecretAnswerOfArgs,
+): ISecretAnswer {
+  const { tenantId, keyRing, secret } = input;
+  const { folderId, stored } = secret;
+  const value =
+    stored === null
+      ? undefined
+      : decryptValue({
+          keyRing,
+          place: { tenantId, folderId, secretId: stored.secretId },
+          encrypted: stored,
+        });
+  if (stored === null || value?.isOk !== true) {
     return refusedSecretAnswerOf(question, "secret_decryption_failed", "The secret cannot be decrypted.");
   }
-  return {
-    reference: formatSecretUri({ folder: secret.folderPath, name: secret.name }),
-    ...("declaredName" in question ? { declaredName: question.declaredName } : {}),
-    value: value.value,
-    version: String(secret.version),
-  };
+  return { ...named, value: value.value, version: String(stored.version) };
 }

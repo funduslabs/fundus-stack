@@ -21,7 +21,7 @@ export function toSecretBindingResource(binding: ISecretBinding): IJsonApiResour
     relationships: {
       consumer: { data: { type: "service-accounts", id: binding.consumer } },
       folder: { data: { type: "secret-folders", id: binding.folderId } },
-      secret: { data: { type: "secrets", id: binding.secretId } },
+      secret: { data: binding.secretId === null ? null : { type: "secrets", id: binding.secretId } },
     },
     links: { self: `/api/platform/v1/secret-bindings/${binding.id}` },
   };

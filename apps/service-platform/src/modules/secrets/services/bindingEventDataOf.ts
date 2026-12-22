@@ -10,7 +10,7 @@ import type { ISecretBinding } from "../interfaces/ISecretBinding.ts";
 export function bindingEventDataOf(binding: ISecretBinding): Record<string, unknown> {
   return {
     secretBindingId: binding.id,
-    secretId: binding.secretId,
+    ...(binding.secretId === null ? {} : { secretId: binding.secretId }),
     secretFolderId: binding.folderId,
     reference: formatSecretUri({ folder: binding.folderPath, name: binding.name }),
     consumer: binding.consumer,

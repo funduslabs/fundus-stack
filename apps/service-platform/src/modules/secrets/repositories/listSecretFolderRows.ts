@@ -4,7 +4,10 @@ import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.
 import type { ISecretFolder } from "../interfaces/ISecretFolder.ts";
 import type { ISecretFolderListQuery } from "../interfaces/ISecretFolderListQuery.ts";
 import { secretsFolder } from "../tables/secretsFolder.ts";
+import { secretsSource } from "../tables/secretsSource.ts";
 import { containsText } from "./containsText.ts";
+import { folderSourceJoin } from "./folderSourceJoin.ts";
+import { secretFolderColumns } from "./secretFolderColumns.ts";
 import { secretFolderSortColumns } from "./secretFolderSortColumns.ts";
 
 /** Sort fields whose cursor values are timestamps. */
@@ -25,8 +28,9 @@ export async function listSecretFolderRows(
   if (input.visibleIds?.length === 0) return [];
   const { after, orderBy } = sortConditionsOf(input, secretFolderSortColumns(), TIMESTAMP_FIELDS);
   return transaction.database
-    .select()
+    .select(secretFolderColumns())
     .from(secretsFolder)
+    .leftJoin(secretsSource, folderSourceJoin())
     .where(
       and(
         eq(secretsFolder.tenantId, transaction.tenantId),

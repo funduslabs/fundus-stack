@@ -15,14 +15,21 @@ import { lockSecretEntries } from "../repositories/lockSecretEntries.ts";
  *
  * @param transaction - The transaction that will store the entry.
  * @param input - The folder the entry goes into.
- * @returns Nothing, `404` when the folder was deleted, or `409` `secret_limit_reached`.
+ * @returns Nothing, `404` when the folder was deleted, or `409`: `secret_folder_read_only` for a folder a source backs, or `secret_limit_reached`.
  */
 export async function assertEntryAllowed(
   transaction: ITenantTransaction,
   input: IFolderId,
 ): Promise<IResult<void, IRequestError>> {
   await lockSecretEntries(transaction);
-  if ((await findSecretFolderById(transaction, input)) === undefined) return err(notFoundError("The folder"));
+  const folder = await findSecretFolderById(transaction, input);
+  if (folder === undefined) return err(notFoundError("The folder"));
+  if (folder.sourceId !== null) {
+    return err({
+      code: "secret_folder_read_only",
+      detail: "A secret source backs this folder: change its content there.",
+    });
+  }
   const { maxEntriesPerTenant } = usePlatformConfig().secrets;
   if ((await countSecretEntries(transaction)) < maxEntriesPerTenant) return ok(undefined);
   return err({

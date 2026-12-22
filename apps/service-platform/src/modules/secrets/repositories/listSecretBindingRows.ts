@@ -36,7 +36,7 @@ export async function listSecretBindingRows(
     .select(secretBindingColumns())
     .from(secretsBinding)
     .innerJoin(secretsFolder, bindingFolderJoin())
-    .innerJoin(secretsSecret, bindingSecretJoin())
+    .leftJoin(secretsSecret, bindingSecretJoin())
     .where(and(eq(secretsBinding.tenantId, transaction.tenantId), ...filterConditions(input), after))
     .orderBy(...orderBy)
     .limit(input.limit);
@@ -44,12 +44,13 @@ export async function listSecretBindingRows(
 
 /** The conditions of the visible ids and the filters. */
 function filterConditions(input: ISecretBindingListQuery): (SQL | undefined)[] {
-  const { visibleIds, secretIds, consumers, objects, belowPath } = input;
+  const { visibleIds, secretIds, consumers, objects, belowPath, sourceId } = input;
   return [
     visibleIds === undefined ? undefined : inArray(secretsBinding.id, [...visibleIds]),
     secretIds === undefined ? undefined : inArray(secretsBinding.secretId, [...secretIds]),
     consumers === undefined ? undefined : inArray(secretsBinding.consumer, [...consumers]),
     objects === undefined ? undefined : inArray(secretsBinding.object, [...objects]),
     belowPath === undefined ? undefined : isBelowPath(belowPath),
+    sourceId === undefined ? undefined : eq(secretsFolder.sourceId, sourceId),
   ];
 }

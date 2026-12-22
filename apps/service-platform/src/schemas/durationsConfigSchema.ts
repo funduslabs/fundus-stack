@@ -106,5 +106,11 @@ export const durationsConfigSchema = z
     manifestRefresh: durationSchema.prefault("1m"),
     /** How long fetching one product manifest may take. */
     manifestTimeout: durationSchema.prefault("5s"),
+    /** How long a secret source has to answer. */
+    secretSourceTimeout: durationSchema.prefault("10s"),
+    /** How long a value read from a secret source is used from memory. */
+    secretSourceCache: durationSchema.prefault("60s"),
+    /** How long it is still used while the source cannot be reached. */
+    secretSourceStale: durationSchema.prefault("15m"),
   })
   .prefault({});

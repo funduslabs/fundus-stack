@@ -13,6 +13,7 @@ import { deleteSecretFolderRow } from "../repositories/deleteSecretFolderRow.ts"
 import { findSecretFolderById } from "../repositories/findSecretFolderById.ts";
 import { lockSecretEntries } from "../repositories/lockSecretEntries.ts";
 import { assertFolderDeletable } from "./assertFolderDeletable.ts";
+import { folderEventDataOf } from "./folderEventDataOf.ts";
 import { readPermittedFolder } from "./readPermittedFolder.ts";
 import { toSecretFolderResource } from "./toSecretFolderResource.ts";
 
@@ -50,7 +51,7 @@ export async function deleteSecretFolder(
       await emitEvent(transaction, {
         type: "platform.secret_folder.deleted",
         actor: principalActorOf(context),
-        data: { secretFolderId: folder.id, path: folder.path },
+        data: folderEventDataOf(folder),
       });
       return ok(undefined);
     },

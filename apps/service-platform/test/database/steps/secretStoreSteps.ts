@@ -52,9 +52,11 @@ Given(
   "the database of that installation holds a folder, a secret, and a right and a binding of the service {string} of tenant {string}",
   async function (this: PlatformWorld, service: string, alias: string) {
     const tenantId = requireTenant(this, alias).id;
-    const [root, folder, secret] = [createUuidV7(), createUuidV7(), createUuidV7()];
+    const [root, folder, secret, source] = [createUuidV7(), createUuidV7(), createUuidV7(), createUuidV7()];
     await useDatabase(installationUrl(this), async (sql) => {
       await sql`insert into platform.secrets_folder (tenant_id, id, parent_id, path) values (${tenantId}, ${root}, null, '/'), (${tenantId}, ${folder}, ${root}, '/payments')`;
+      await sql`insert into platform.secrets_source (tenant_id, id, slug, name, url) values (${tenantId}, ${source}, 'vault', 'Vault', 'https://vault.example.com')`;
+      await sql`insert into platform.secrets_folder (tenant_id, id, parent_id, path, source_id, source_path) values (${tenantId}, ${createUuidV7()}, ${root}, '/vault', ${source}, '/')`;
       await sql`insert into platform.secrets_folder_grant (tenant_id, id, folder_id, "right", subject_type, subject_id) values (${tenantId}, ${createUuidV7()}, ${folder}, 'list', 'service_account', ${service})`;
       await sql`insert into platform.secrets_secret (tenant_id, id, folder_id, name, value, data_key, value_hmac) values (${tenantId}, ${secret}, ${folder}, 'DB_PASSWORD', 'ciphertext', 'ciphertext', 'hmac')`;
       await sql`insert into platform.secrets_binding (tenant_id, id, folder_id, secret_id, consumer) values (${tenantId}, ${createUuidV7()}, ${folder}, ${secret}, ${service})`;

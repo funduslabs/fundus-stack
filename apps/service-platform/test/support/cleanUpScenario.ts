@@ -21,6 +21,7 @@ export async function cleanUpScenario(world: PlatformWorld): Promise<void> {
   await Promise.all(world.hostServers.map((server) => server.stop()));
   await world.targetServer?.close();
   await world.identityProviderServer?.container.stop();
+  await world.secretSourceServer?.container.stop();
   await Promise.all(world.jwksServers.map((jwks) => jwks.container.stop()));
   await Promise.all(world.mailServers.map((server) => server.stop()));
   await Promise.all((world.installation?.containers ?? []).map((container) => container.stop()));

@@ -13,6 +13,8 @@ Feature: Secret stores of organizations stay apart
     And "gary" created the secret folder "/payments" in "globex"
     And "gary" stored the secret "DB_PASSWORD" with the value "test-value" in the folder "/payments" of "globex"
     And "gary" gave the user "gary" the right "reveal" on the folder "/payments" of "globex"
+    And "gary" registered the secret source "vault" in "globex"
+    And "gary" opened the path "/kv" of the secret source "vault" as the folder "/vault" of "globex"
     And the product "notes" is enabled for the organization "globex"
     And the request body is:
       """
@@ -35,6 +37,8 @@ Feature: Secret stores of organizations stay apart
       | /api/platform/v1/secret-folders/{folder.payments}/secret-folder-grants/{grant} |
       | /api/platform/v1/secrets/{DB_PASSWORD} |
       | /api/platform/v1/secret-bindings/{binding} |
+      | /api/platform/v1/secret-sources/{vault} |
+      | /api/platform/v1/secret-folders/{folder.vault}/secret-entries |
 
   Scenario Outline: Changing the secret store of another organization is not found
     Given the request header "If-Match" is "*"
@@ -48,6 +52,8 @@ Feature: Secret stores of organizations stay apart
 
     Examples:
       | method | path | body |
+      | PATCH | /api/platform/v1/secret-sources/{vault} | { "data": { "type": "secret-sources", "id": "{vault}", "attributes": { "name": "stolen" } } } |
+      | POST | /api/platform/v1/secret-folders/{folder.vault}/reveal | { "data": { "type": "secret-entries", "attributes": { "path": "/", "name": "DB_PASSWORD" } } } |
       | PATCH | /api/platform/v1/secrets/{DB_PASSWORD} | { "data": { "type": "secrets", "id": "{DB_PASSWORD}", "attributes": { "value": "stolen" } } } |
       | POST | /api/platform/v1/secret-folders/{folder.payments}/secrets | { "data": { "type": "secrets", "attributes": { "name": "STOLEN", "value": "stolen" } } } |
       | POST | /api/platform/v1/secret-folders/{folder.payments}/secret-folders | { "data": { "type": "secret-folders", "attributes": { "name": "stolen" } } } |
@@ -66,11 +72,15 @@ Feature: Secret stores of organizations stay apart
       | POST | /api/platform/v1/secrets/{DB_PASSWORD}/reveal |
       | DELETE | /api/platform/v1/secrets/{DB_PASSWORD} |
       | DELETE | /api/platform/v1/secret-bindings/{binding} |
+      | DELETE | /api/platform/v1/secret-sources/{vault} |
+      | POST | /api/platform/v1/secret-sources/{vault}/test |
       | DELETE | /api/platform/v1/secret-folders/{folder.payments} |
       | DELETE | /api/platform/v1/secret-folders/{folder.payments}/secret-folder-grants/{grant} |
 
   Scenario: Lists leave out the other organization, and its people get no right here
     When "alice" sends GET "/api/platform/v1/secrets" to tenant "acme"
+    Then the response lists nothing of the other organization
+    When "alice" sends GET "/api/platform/v1/secret-sources" to tenant "acme"
     Then the response lists nothing of the other organization
     When "alice" sends GET "/api/platform/v1/secret-bindings" to tenant "acme"
     Then the response lists nothing of the other organization

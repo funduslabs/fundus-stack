@@ -20,10 +20,14 @@ export const secretsBinding = platformSchema
       tenantId: uuidColumn("tenant_id").notNull(),
       /** The id, a UUIDv7. */
       id: uuidColumn("id").notNull(),
-      /** The folder the secret is in. */
+      /** The folder the secret is in, or the one its source backs. */
       folderId: uuidColumn("folder_id").notNull(),
-      /** The secret. */
-      secretId: uuidColumn("secret_id").notNull(),
+      /** The secret of the internal store; `null` for one of a source. */
+      secretId: uuidColumn("secret_id"),
+      /** For a secret of a source: its path below the folder. A binding names what somebody chose, as products do. */
+      entryPath: text("entry_path"),
+      /** For a secret of a source: its name. */
+      entryName: text("entry_name"),
       /** The service account that uses it: the slug of a service, or the UUID of a customer service's account. */
       consumer: text("consumer").notNull(),
       /** The object of the service that needs it, such as `mcp_gateway/server:123`; empty for none. */
@@ -42,6 +46,17 @@ export const secretsBinding = platformSchema
         table.declaredName,
         table.secretId,
       ),
+      uniqueIndex("secrets_binding_source_use")
+        .on(
+          table.tenantId,
+          table.consumer,
+          table.object,
+          table.declaredName,
+          table.folderId,
+          table.entryPath,
+          table.entryName,
+        )
+        .where(sql`${table.secretId} is null`),
       uniqueIndex("secrets_binding_declared_name")
         .on(table.tenantId, table.consumer, table.declaredName)
         .where(sql`${table.declaredName} <> ''`),

@@ -37,7 +37,8 @@ export async function fetchThroughWayOut(
   const body = await readLimited(answer.value, input.maxBytes);
   if (!body.isOk) return body;
   const contentType = answer.value.headers.get("content-type") ?? "";
-  return ok({ status: answer.value.status, contentType, body: body.value });
+  const retryAfter = answer.value.headers.get("retry-after");
+  return ok({ status: answer.value.status, contentType, retryAfter, body: body.value });
 }
 
 /** The body of an answer of at most `maxBytes`. */

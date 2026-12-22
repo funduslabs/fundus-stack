@@ -3,6 +3,9 @@ import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.
 import type { IFolderId } from "../interfaces/IFolderId.ts";
 import type { ISecretFolder } from "../interfaces/ISecretFolder.ts";
 import { secretsFolder } from "../tables/secretsFolder.ts";
+import { secretsSource } from "../tables/secretsSource.ts";
+import { folderSourceJoin } from "./folderSourceJoin.ts";
+import { secretFolderColumns } from "./secretFolderColumns.ts";
 
 /**
  * Reads a folder of the transaction's tenant.
@@ -16,8 +19,9 @@ export async function findSecretFolderById(
   input: IFolderId,
 ): Promise<ISecretFolder | undefined> {
   const [folder] = await transaction.database
-    .select()
+    .select(secretFolderColumns())
     .from(secretsFolder)
+    .leftJoin(secretsSource, folderSourceJoin())
     .where(and(eq(secretsFolder.tenantId, transaction.tenantId), eq(secretsFolder.id, input.folderId)))
     .limit(1);
   return folder;

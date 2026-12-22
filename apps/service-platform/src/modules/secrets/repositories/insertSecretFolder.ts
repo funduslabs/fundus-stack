@@ -2,6 +2,7 @@ import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.
 import type { INewSecretFolder } from "../interfaces/INewSecretFolder.ts";
 import type { ISecretFolder } from "../interfaces/ISecretFolder.ts";
 import { secretsFolder } from "../tables/secretsFolder.ts";
+import { findSecretFolderById } from "./findSecretFolderById.ts";
 
 /**
  * Inserts a folder for the transaction's tenant.
@@ -14,10 +15,10 @@ export async function insertSecretFolder(
   transaction: ITenantTransaction,
   input: INewSecretFolder,
 ): Promise<ISecretFolder | undefined> {
-  const [folder] = await transaction.database
+  const rows = await transaction.database
     .insert(secretsFolder)
     .values({ ...input, tenantId: transaction.tenantId })
     .onConflictDoNothing()
-    .returning();
-  return folder;
+    .returning({ id: secretsFolder.id });
+  return rows.length === 0 ? undefined : findSecretFolderById(transaction, { folderId: input.id });
 }
