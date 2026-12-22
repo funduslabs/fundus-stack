@@ -1,8 +1,10 @@
 /** Props of {@link SecretCreateFormActions}. */
 export interface ISecretCreateFormActionsProps {
-  /** The secret is being created. */
+  /** The form is being sent. */
   readonly isSubmitting: boolean;
-  /** Why the product could not create the secret. */
+  /** The text of the button that sends the form. */
+  readonly submitLabel: string;
+  /** Why the product could not save the secret. */
   readonly error?: string;
   /** Shows a "Cancel" button that calls it. */
   readonly onCancel?: () => void;

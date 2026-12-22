@@ -72,7 +72,7 @@ Missing faces fall back to Inter and then the system font.
 | Data display | `Card`, `Table`, `DataTable`, `EmptyState`, `Alert`, `Progress`, `ScrollArea`, `DescriptionList`, `Timeline`, `StatusIndicator`, `Readout`                                                                                                                                                                                     |
 | Layouts      | `AppShell`, `AppShellBanner`, `AppShellTopBar`, `AppShellHeader`, `AppShellBody`, `Sidebar` (+ `SidebarHeader`, `SidebarContent`, `SidebarGroup`, `SidebarItem`, `SidebarFooter`), `Page`, `PageHeader`, `PageSection`, `AuthLayout`                                                                                           |
 | Screens      | `LoginScreen`                                                                                                                                                                                                                                                                                                                  |
-| Secrets      | `SecretReference`, `SecretControl`, `SecretPicker`, `SecretCreateForm`                                                                                                                                                                                                                                                         |
+| Secrets      | `SecretReference`, `SecretControl`, `SecretPicker`, `SecretCreateForm`, `SecretReplaceForm`                                                                                                                                                                                                                                    |
 | Access       | `PrincipalPicker`, `AssignmentEditor`, `principalKey`                                                                                                                                                                                                                                                                          |
 | Utilities    | `cn`, `buttonVariants`, `badgeVariants`, `useCommandMenuShortcut`, `commandMenuShortcutKeys`                                                                                                                                                                                                                                   |
 
@@ -301,6 +301,7 @@ the value of a stored secret, and none of them calls a server.
   calls `onSubmit` with `{ name, value }`; `isSubmitting` and `error` show
   the product's progress and failure. Its submit event stays in the form, so
   a form around the field does not submit too.
+- `SecretReplaceForm` asks for a new value alone; it starts empty.
 
 ```tsx
 <SecretPicker

@@ -294,6 +294,7 @@ export { SecretControl } from "./modules/secrets/components/SecretControl.tsx";
 export { SecretCreateForm } from "./modules/secrets/components/SecretCreateForm.tsx";
 export { SecretPicker } from "./modules/secrets/components/SecretPicker.tsx";
 export { SecretReference } from "./modules/secrets/components/SecretReference.tsx";
+export { SecretReplaceForm } from "./modules/secrets/components/SecretReplaceForm.tsx";
 export type { ISecretAddress } from "./modules/secrets/interfaces/ISecretAddress.ts";
 export type { ISecretControlProps } from "./modules/secrets/interfaces/ISecretControlProps.ts";
 export type { ISecretCreateFormProps } from "./modules/secrets/interfaces/ISecretCreateFormProps.ts";
@@ -301,6 +302,7 @@ export type { ISecretDraft } from "./modules/secrets/interfaces/ISecretDraft.ts"
 export type { ISecretPickerEntry } from "./modules/secrets/interfaces/ISecretPickerEntry.ts";
 export type { ISecretPickerProps } from "./modules/secrets/interfaces/ISecretPickerProps.ts";
 export type { ISecretReferenceProps } from "./modules/secrets/interfaces/ISecretReferenceProps.ts";
+export type { ISecretReplaceFormProps } from "./modules/secrets/interfaces/ISecretReplaceFormProps.ts";
 export type { ISecretStatus } from "./modules/secrets/interfaces/ISecretStatus.ts";
 
 // Access
