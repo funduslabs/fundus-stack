@@ -209,6 +209,37 @@ describe("isSpiceDbInvalidArgument", () => {
     expect(isSpiceDbInvalidArgument(new Error("network"))).toBe(false);
   });
 
+  it("names what SpiceDB refused without the ids of its message", async () => {
+    const relationship = "role:rol_1#notes_use@user:*";
+    server.use(
+      http.post(`${SPICEDB_URL}/v1/schema/write`, () =>
+        HttpResponse.json(
+          {
+            code: 3,
+            message: `cannot delete relation \`notes_use\`, as at least one relationship exists under it: ${relationship}`,
+            details: [
+              {
+                reason: "ERROR_REASON_SCHEMA_TYPE_ERROR",
+                metadata: {
+                  operation: "delete_relation",
+                  relation: "notes_use",
+                  relationship,
+                  resource_type: "role",
+                },
+              },
+            ],
+          },
+          { status: 400 },
+        ),
+      ),
+    );
+    const result = await writeSchema(context, "definition role {}");
+    expect(result).toMatchObject({
+      isOk: false,
+      error: { code: "ERROR_REASON_SCHEMA_TYPE_ERROR delete_relation role#notes_use" },
+    });
+  });
+
   it("tells SpiceDB being unreachable apart", async () => {
     server.use(http.post(`${SPICEDB_URL}/v1/permissions/check`, () => HttpResponse.error()));
     const result = await checkPermission(context, {

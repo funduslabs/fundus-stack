@@ -2,6 +2,7 @@ import { err, type IResult, ok } from "@fundusstack/core";
 import type { ISpiceDbContext } from "../interfaces/ISpiceDbContext.ts";
 import type { ISpiceDbError } from "../interfaces/ISpiceDbError.ts";
 import type { ISpiceDbRequest } from "../interfaces/ISpiceDbRequest.ts";
+import { spiceDbErrorCodeOf } from "../services/spiceDbErrorCodeOf.ts";
 
 /**
  * Calls one endpoint of SpiceDB's HTTP API with the preshared key.
@@ -27,8 +28,10 @@ export async function callSpiceDb(
     });
     const text = await response.text();
     if (response.status === 200) return ok(text);
+    const code = spiceDbErrorCodeOf(text);
     return err({
       spiceDbStatus: response.status,
+      ...(code === undefined ? {} : { code }),
       detail: `SpiceDB ${input.path} answered ${response.status}: ${text}`,
     });
   } catch (error) {
