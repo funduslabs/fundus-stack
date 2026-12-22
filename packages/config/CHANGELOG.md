@@ -1,5 +1,12 @@
 # @fundusstack/config
 
+## 0.4.7
+
+### Patch Changes
+
+- Updated dependencies [f7db930]
+  - @fundusstack/core@0.14.0
+
 ## 0.4.6
 
 ### Patch Changes

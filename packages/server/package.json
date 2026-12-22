@@ -1,6 +1,6 @@
 {
   "name": "@fundusstack/server",
-  "version": "0.27.2",
+  "version": "0.27.3",
   "description": "The HTTP layer of a Fundus service on Nitro file routing: request fields, error handler, route middleware for operations and Idempotency-Key, input readers, JSON:API, health and version, product authentication with the platform JWT, Idempotency-Key store in Valkey.",
   "license": "Apache-2.0",
   "repository": {

@@ -1,5 +1,12 @@
 # @fundusstack/approvals
 
+## 0.6.3
+
+### Patch Changes
+
+- Updated dependencies [f7db930]
+  - @fundusstack/core@0.14.0
+
 ## 0.6.2
 
 ### Patch Changes

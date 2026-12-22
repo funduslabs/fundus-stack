@@ -1,5 +1,12 @@
 # @fundusstack/module-sdk
 
+## 0.68.0
+
+### Patch Changes
+
+- Updated dependencies [f7db930]
+  - @fundusstack/core@0.14.0
+
 ## 0.67.1
 
 No changes in this release.
