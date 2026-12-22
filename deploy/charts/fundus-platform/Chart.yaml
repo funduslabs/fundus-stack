@@ -33,5 +33,5 @@ dependencies:
     version: 0.67.1
     repository: file://../service-gateway
   - name: app-platform
-    version: 0.24.6
+    version: 0.24.7
     repository: file://../app-platform
