@@ -401,6 +401,13 @@ is an error with its code (`outbound_address_forbidden`, `unauthenticated`,
 `bad_gateway`, `gateway_timeout`), so an error answer of the target stays a
 `Response`.
 
+## Certificate authorities of addresses
+
+`addressAuthorityKeysOf({ tenantId })` gives the Valkey keys that `service-gateway` and `service-platform` share for the
+certificate authorities services register for addresses (`IAddressAuthorityKeys`): `cacheOf(origin)` holds the
+platform's answer for `ADDRESS_AUTHORITY_CACHE_MS` from when it was asked for, and `changed` is set for
+`ADDRESS_AUTHORITY_CHANGE_MS` before a change is committed. While it is set, nothing cached for the tenant is used.
+
 ## Idempotency stores
 
 | Export                         | Purpose                                                                                                                                                                                                         |
