@@ -14,6 +14,6 @@ export interface ICreateResourceResultArgs {
   readonly includedRelationships?: Readonly<Record<string, unknown>>;
   /** Related resources requested with `include`. */
   readonly included?: readonly IJsonApiResource[];
-  /** Document-level `meta`, e.g. `meta.secret` of a `201`. */
+  /** Document-level `meta`, e.g. `meta.credential` of a `201`. */
   readonly meta?: Readonly<Record<string, unknown>>;
 }
