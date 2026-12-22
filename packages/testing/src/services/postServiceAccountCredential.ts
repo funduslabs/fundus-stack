@@ -23,7 +23,7 @@ const createDocumentSchema = z.object({
 /**
  * `POST /api/platform/v1/organization/service-accounts/{serviceAccountId}/service-account-credentials`:
  * creates a client secret of a service account, returned once in
- * `meta.secret`. Needs `platform.manage_service_accounts` (`403`); at most two
+ * `meta.credential`. Needs `platform.manage_service_accounts` (`403`); at most two
  * are open at a time (`409` `credential_limit_reached`), their names are
  * unique (`409` `name_taken`), and an unknown account is `404`. Only `secret`
  * credentials are offered here. Answers `201`.
@@ -77,7 +77,7 @@ async function readCredentialName(input: IFakeRequest): Promise<IResult<string, 
   });
 }
 
-/** The answer to the creation of a secret: the credential, and the secret in `meta.secret`, shown only here. */
+/** The answer to the creation of a secret: the credential, and the secret in `meta.credential`, shown only here. */
 function credentialDocumentOf(credential: IFakeCredential): Record<string, unknown> {
   return {
     data: {
@@ -91,6 +91,6 @@ function credentialDocumentOf(credential: IFakeCredential): Record<string, unkno
         createdAt: credential.createdAt,
       },
     },
-    meta: { secret: credential.secret },
+    meta: { credential: credential.secret },
   };
 }
