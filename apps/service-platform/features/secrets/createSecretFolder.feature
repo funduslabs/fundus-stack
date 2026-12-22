@@ -43,6 +43,18 @@ Feature: Create a folder in the secret store
     Then the response status is 403
 
   @operation:createSecretFolder:400
+  Scenario: A path in a source without the source is refused
+    Given the request body is:
+      """
+      { "data": { "type": "secret-folders", "attributes": { "name": "db", "sourcePath": "/" } } }
+      """
+    When "alice" sends POST "/api/platform/v1/secret-folders/{folder.payments}/secret-folders" to tenant "acme"
+    Then the response status is 400
+    And the response is the error "invalid_request"
+    And the error source pointer is "/data/relationships"
+    And the response matches the documented schema
+
+  @operation:createSecretFolder:400
   Scenario: A name that is no segment of a path is refused
     Given the request body is:
       """

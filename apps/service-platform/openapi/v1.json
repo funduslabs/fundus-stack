@@ -20697,8 +20697,7 @@
                   "sourcePath": {
                     "type": "string",
                     "maxLength": 512,
-                    "default": "/",
-                    "description": "With `source`: the path in it the folder stands for."
+                    "description": "Only with `source`: the path in it the folder stands for, `/` when it is left out. Without `source` it is 400."
                   }
                 }
               },
