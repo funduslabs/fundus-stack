@@ -6,6 +6,16 @@ import { toasts } from "./support/toasts.ts";
 const API = "/api/platform/v1";
 const VALUE = "story-value-of-stripe_api_key";
 
+/** A made-up key of several lines, as a PEM file ends: with a line break. */
+const KEY = "-----BEGIN FAKE KEY-----\nbm90IGEga2V5\n-----END FAKE KEY-----\n";
+
+/** Pastes `text` into the element that has the focus. */
+async function paste(page: Page, text: string): Promise<void> {
+  await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.evaluate((content) => navigator.clipboard.writeText(content), text);
+  await page.keyboard.press("ControlOrMeta+V");
+}
+
 /** Every request to the platform API the page sends from now on. */
 function platformRequests(page: Page): Request[] {
   const requests: Request[] = [];
@@ -136,6 +146,20 @@ test.describe("creating", () => {
     await expect(page.getByRole("button", { name: "New secret" })).toBeFocused();
     await expect(page.getByRole("link", { name: "STRIPE_RESTRICTED_KEY" })).toBeVisible();
     expect(await keptByPage(page)).not.toContain("story-new-value");
+  });
+
+  test("a secret with a key of several lines keeps every line", async ({ page }) => {
+    const requests = platformRequests(page);
+    await openStory(page, "routes-secrets--folder");
+    await page.getByRole("button", { name: "New secret" }).click();
+    const dialog = page.getByRole("dialog", { name: "New secret" });
+    await dialog.getByLabel("Name").fill("TLS_KEY");
+    await dialog.getByRole("textbox", { name: "Value" }).focus();
+    await paste(page, KEY);
+    await dialog.getByRole("button", { name: "Create secret" }).click();
+    await expect(dialog).toBeHidden();
+    const post = requests.find((request) => request.method() === "POST");
+    expect(post?.postDataJSON().data.attributes).toMatchObject({ name: "TLS_KEY", value: KEY });
   });
 
   test("a folder of the internal store opens it", async ({ page }) => {
@@ -274,6 +298,21 @@ test.describe("a secret", () => {
     expect(await keptByPage(page)).not.toContain("story-replaced-value");
     await page.getByRole("button", { name: "Reveal" }).click();
     await expect(page.getByText("story-replaced-value")).toBeVisible();
+  });
+
+  test("reveals a key of several lines as it was pasted", async ({ page }) => {
+    const requests = platformRequests(page);
+    await openStory(page, "routes-secrets--secret");
+    await page.getByRole("button", { name: "Replace value" }).click();
+    const dialog = page.getByRole("dialog", { name: "Replace the value of STRIPE_API_KEY" });
+    await dialog.getByLabel("New value").focus();
+    await paste(page, KEY);
+    await dialog.getByRole("button", { name: "Replace value" }).click();
+    await expect(dialog).toBeHidden();
+    const patch = requests.find((request) => request.method() === "PATCH");
+    expect(patch?.postDataJSON().data.attributes.value).toBe(KEY);
+    await page.getByRole("button", { name: "Reveal" }).click();
+    expect(await page.locator("pre", { hasText: "BEGIN FAKE KEY" }).textContent()).toBe(KEY);
   });
 
   test("of a source can be revealed but not changed here", async ({ page }) => {
