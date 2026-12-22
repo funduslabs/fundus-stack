@@ -301,7 +301,7 @@ export interface paths {
     put?: never;
     /**
      * Add an authenticator app for yourself
-     * @description `meta.secret` is the `otpauth://` URI (shown as a QR code). The factor stays `pending` until verified; while one is pending, adding another is 409 (verify or remove it first). A blank `name` is 422. Another user's id is 404: users add apps only for themselves. If the user already has an active factor, the session must be confirmed within the last 10 minutes (403 `reauthentication_required`, see `POST /auth/sessions/current/reauthenticate`), so a hijacked session cannot add the attacker's app.
+     * @description `meta.credential` is the `otpauth://` URI (shown as a QR code). The factor stays `pending` until verified; while one is pending, adding another is 409 (verify or remove it first). A blank `name` is 422. Another user's id is 404: users add apps only for themselves. If the user already has an active factor, the session must be confirmed within the last 10 minutes (403 `reauthentication_required`, see `POST /auth/sessions/current/reauthenticate`), so a hijacked session cannot add the attacker's app.
      */
     post: operations["createUserMfaFactor"];
     delete?: never;
@@ -382,7 +382,7 @@ export interface paths {
     put?: never;
     /**
      * Activate an authenticator app with its first code
-     * @description Activating an authenticator app generates its recovery codes, returned once in `meta.secret`. An app that is already active is 409; a code that is not the app's current one is 422.
+     * @description Activating an authenticator app generates its recovery codes, returned once in `meta.credential`. An app that is already active is 409; a code that is not the app's current one is 422.
      */
     post: operations["verifyUserMfaFactor"];
     delete?: never;
@@ -788,7 +788,7 @@ export interface paths {
     put?: never;
     /**
      * Enrol an authenticator app during sign-in
-     * @description Only in `mfa_enrollment_required`. `meta.secret` is the `otpauth://` URI; confirm it with `verify-mfa`. Enrolling again, e.g. after a reload, replaces the pending app of the sign-in with a new secret (`platform.mfa_factor.deleted` for the old one). A sign-in is bound to the browser that started it (interaction cookie); no other client can complete it. For `principalType: operator` the same operation signs in an operator on the operator address and emits the `operator_`-prefixed event types.
+     * @description Only in `mfa_enrollment_required`. `meta.credential` is the `otpauth://` URI; confirm it with `verify-mfa`. Enrolling again, e.g. after a reload, replaces the pending app of the sign-in with a new secret (`platform.mfa_factor.deleted` for the old one). A sign-in is bound to the browser that started it (interaction cookie); no other client can complete it. For `principalType: operator` the same operation signs in an operator on the operator address and emits the `operator_`-prefixed event types.
      */
     post: operations["enrollMfaSignIn"];
     delete?: never;
@@ -848,7 +848,7 @@ export interface paths {
     put?: never;
     /**
      * Verify an authenticator code or a recovery code
-     * @description Completes the sign-in and sets the session cookie. After enrolment the factor becomes active and recovery codes are returned once in `meta.secret`. A used recovery code is spent. A sign-in is bound to the browser that started it (interaction cookie); no other client can complete it. For `principalType: operator` the same operation signs in an operator on the operator address and emits the `operator_`-prefixed event types.
+     * @description Completes the sign-in and sets the session cookie. After enrolment the factor becomes active and recovery codes are returned once in `meta.credential`. A used recovery code is spent. A sign-in is bound to the browser that started it (interaction cookie); no other client can complete it. For `principalType: operator` the same operation signs in an operator on the operator address and emits the `operator_`-prefixed event types.
      */
     post: operations["verifyMfaSignIn"];
     delete?: never;
@@ -1774,7 +1774,7 @@ export interface paths {
     put?: never;
     /**
      * Create a client secret or register a public key for a service account
-     * @description A service account is an OAuth client whose `client_id` is its id. A `secret` signs in with `client_secret_basic`, a `key` (its `publicKey`, an RSA or EC key) with a signed assertion (`private_key_jwt`) at `POST /auth/oauth/token` with the grant `client_credentials`. The secret is in `meta.secret` of this response only. At most two credentials of an account are open at a time, so that they can be rotated (409 `credential_limit_reached`); names are unique among the account's credentials that are not revoked (409 `name_taken`). Needs `platform.manage_service_accounts` (403); an unknown account is 404.
+     * @description A service account is an OAuth client whose `client_id` is its id. A `secret` signs in with `client_secret_basic`, a `key` (its `publicKey`, an RSA or EC key) with a signed assertion (`private_key_jwt`) at `POST /auth/oauth/token` with the grant `client_credentials`. The secret is in `meta.credential` of this response only. At most two credentials of an account are open at a time, so that they can be rotated (409 `credential_limit_reached`); names are unique among the account's credentials that are not revoked (409 `name_taken`). Needs `platform.manage_service_accounts` (403); an unknown account is 404.
      */
     post: operations["createServiceAccountCredential"];
     delete?: never;
@@ -2260,6 +2260,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/platform/v1/secret-folders/{id}/import": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Import a .env file into a folder
+     * @description Creates a secret for each `NAME=value` of the file, all or none. Needs the right `write` on the folder. The file is read as Node.js reads one: comments, empty lines, `export`, quotes and values of several lines; the last of a repeated name counts. A secret the folder already has is left alone, or gets the new value with `shouldReplace`; `meta` says what became of each name. A file with an entry that cannot be a secret, with none or with more than 200 is 422, and the error names the line of the entry, never its text. More folders and secrets than `platform.secrets.maxEntriesPerTenant` are 409 `secret_limit_reached`, a folder that a source backs 409 `secret_folder_read_only`. Values are never returned, and there is no export.
+     */
+    post: operations["importSecretFolder"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/platform/v1/secret-folders/{id}/reveal": {
     parameters: {
       query?: never;
@@ -2482,6 +2502,26 @@ export interface paths {
      * @description Asks the source for its status with a JWT of the platform, as every read does. `meta.state` says what the source answered just now: `ok` with the version of the contract, `unavailable`, `unauthorized` (it refused the platform) or `incompatible`. The answer is 200 whatever the source says.
      */
     post: operations["testSecretSource"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/platform/v1/secret-sources/{secretSourceId}/secret-entries": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Browse a secret source
+     * @description What is directly at a path of the source, as it answers now, in its order: to choose the `sourcePath` of a folder before the folder exists. Needs `platform.manage_secrets`. The answer is that of `GET /secret-folders/{secretFolderId}/secret-entries`, but `path` is one of the source and an entry has no `reference`, which only a folder gives it. Pages go forward only: `page[before]` is 400. A path the source does not have is 404 `secret_not_found`. A source that refuses the platform or breaks the contract is 502 `secret_source_auth_failed` or `secret_source_rejected`, one that cannot be reached 503 `secret_source_unavailable`.
+     */
+    get: operations["listSecretSourceEntries"];
+    put?: never;
+    post?: never;
     delete?: never;
     options?: never;
     head?: never;
@@ -3221,6 +3261,10 @@ export interface components {
        * @constant
        */
       client_secret_expires_at?: 0;
+    };
+    CredentialMeta: {
+      /** @description Shown exactly once. */
+      credential: string;
     };
     CustomerModules: {
       /** @constant */
@@ -4529,7 +4573,7 @@ export interface components {
     };
     RecoveryCodesMeta: {
       /** @description Single-use recovery codes of one authenticator app, shown exactly once. Generating new ones invalidates the old codes of that app. At sign-in, a recovery code of any of the user's apps is accepted. */
-      secret: string[];
+      credential: string[];
     };
     RefreshTokenRequest: {
       /**
@@ -4783,14 +4827,14 @@ export interface components {
       kind?: "secret" | "folder";
       name?: string;
       /**
-       * @description Where the entry is, below the folder the source backs. A folder named `x` at `/` is opened with `filter[path]=/x`.
+       * @description Where the entry is: below the folder the source backs, or in the source when it is browsed directly. A folder named `x` at `/` is opened with `filter[path]=/x`.
        * @example /db
        */
       path?: string;
       /** @description `false` when no reference can name the entry: a secret whose name is no valid name of an environment variable, or a folder that cannot be opened. */
       isBindable?: boolean;
       /**
-       * @description For a bindable secret.
+       * @description For a bindable secret of a folder; absent when the source is browsed directly.
        * @example secret://vault/db/DB_PASSWORD
        */
       reference?: string;
@@ -4938,14 +4982,34 @@ export interface components {
     SecretFoldersDocument: {
       data: components["schemas"]["SecretFolders"];
     };
+    SecretFoldersImportDocument: {
+      data: {
+        /** @constant */
+        type: "secret-folders";
+        attributes: {
+          /** @description The content of the `.env` file, at most 1 MiB of UTF-8. Never returned. */
+          content: string;
+          /**
+           * @description Whether a secret the folder already has gets the new value.
+           * @default false
+           */
+          shouldReplace: boolean;
+        };
+      };
+    };
     SecretFoldersListDocument: {
       data: components["schemas"]["SecretFolders"][];
       links?: components["schemas"]["ListLinks"];
       meta?: components["schemas"]["ListMeta"];
     };
-    SecretMeta: {
-      /** @description Shown exactly once. */
-      secret: string;
+    /** @description What became of each name in the file. */
+    SecretImportMeta: {
+      /** @description New secrets. */
+      created: string[];
+      /** @description Secrets the folder had, with a new value. */
+      replaced: string[];
+      /** @description Secrets the folder had, left alone. */
+      skipped: string[];
     };
     SecretResolutionDocument: {
       meta: {
@@ -5123,6 +5187,8 @@ export interface components {
       relationships?: {
         /** @description Links to `secret-folders`. */
         folder?: components["schemas"]["ToOne"];
+        /** @description Links to `users` or `service-accounts`: who changed the value or the description last. Null when that is unknown or the principal was erased; absent for a secret of a source. */
+        updatedBy?: components["schemas"]["ToOne"];
       };
     };
     /** @description Everything about a secret but its value. */
@@ -6966,7 +7032,7 @@ export interface operations {
         };
         content: {
           "application/vnd.api+json": components["schemas"]["MfaFactorsDocument"] & {
-            meta: components["schemas"]["SecretMeta"];
+            meta: components["schemas"]["CredentialMeta"];
           };
         };
       };
@@ -7700,7 +7766,7 @@ export interface operations {
         };
         content: {
           "application/vnd.api+json": components["schemas"]["SignInsDocument"] & {
-            meta: components["schemas"]["SecretMeta"];
+            meta: components["schemas"]["CredentialMeta"];
           };
         };
       };
@@ -10124,7 +10190,7 @@ export interface operations {
           "application/vnd.api+json": components["schemas"]["ServiceAccountCredentialsDocument"] & {
             meta: {
               /** @description Shown exactly once; only for a `secret`. */
-              secret?: string;
+              credential?: string;
             };
           };
         };
@@ -11203,6 +11269,8 @@ export interface operations {
         "page[before]"?: components["parameters"]["PageBefore"];
         /** @description Ids of secrets, comma-separated. */
         "filter[secret]"?: string;
+        /** @description References of secrets, comma-separated, of the internal store and of sources. `filter[secret]` never matches a secret of a source, which has no stored id. */
+        "filter[reference]"?: string;
         /** @description Service accounts, comma-separated: the slug of a service, or the id of a customer service's account. */
         "filter[consumer]"?: string;
         /** @description Objects of the service, comma-separated, such as `mcp_gateway/server:123`. */
@@ -11403,6 +11471,44 @@ export interface operations {
       409: components["responses"]["Conflict"];
       412: components["responses"]["PreconditionFailed"];
       428: components["responses"]["PreconditionRequired"];
+      429: components["responses"]["TooManyRequests"];
+    };
+  };
+  importSecretFolder: {
+    parameters: {
+      query?: never;
+      header?: {
+        "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+      };
+      path: {
+        id: components["parameters"]["Id"];
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/vnd.api+json": components["schemas"]["SecretFoldersImportDocument"];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          ETag: components["headers"]["ETag"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/vnd.api+json": components["schemas"]["SecretFoldersDocument"] & {
+            meta: components["schemas"]["SecretImportMeta"];
+          };
+        };
+      };
+      400: components["responses"]["BadRequest"];
+      401: components["responses"]["Unauthorized"];
+      403: components["responses"]["Forbidden"];
+      404: components["responses"]["NotFound"];
+      409: components["responses"]["Conflict"];
+      422: components["responses"]["Unprocessable"];
       429: components["responses"]["TooManyRequests"];
     };
   };
@@ -11966,6 +12072,44 @@ export interface operations {
       403: components["responses"]["Forbidden"];
       404: components["responses"]["NotFound"];
       429: components["responses"]["TooManyRequests"];
+    };
+  };
+  listSecretSourceEntries: {
+    parameters: {
+      query?: {
+        "page[size]"?: components["parameters"]["PageSize"];
+        /** @description Cursor from `links.next`. */
+        "page[after]"?: components["parameters"]["PageAfter"];
+        /** @description Cursor from `links.prev`. */
+        "page[before]"?: components["parameters"]["PageBefore"];
+        /** @description The path in the source. */
+        "filter[path]"?: string;
+        "fields[secret-entries]"?: string;
+      };
+      header?: never;
+      path: {
+        secretSourceId: components["schemas"]["Id"];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/vnd.api+json": components["schemas"]["SecretEntriesListDocument"];
+        };
+      };
+      400: components["responses"]["BadRequest"];
+      401: components["responses"]["Unauthorized"];
+      403: components["responses"]["Forbidden"];
+      404: components["responses"]["NotFound"];
+      429: components["responses"]["TooManyRequests"];
+      502: components["responses"]["SecretSourceFailed"];
+      503: components["responses"]["SecretSourceUnavailable"];
     };
   };
   listSecrets: {
@@ -12687,7 +12831,7 @@ export interface operations {
         };
         content: {
           "application/vnd.api+json": components["schemas"]["WebhookSubscriptionsDocument"] & {
-            meta: components["schemas"]["SecretMeta"];
+            meta: components["schemas"]["CredentialMeta"];
           };
         };
       };
@@ -12809,7 +12953,7 @@ export interface operations {
         };
         content: {
           "application/vnd.api+json": components["schemas"]["WebhookSubscriptionsDocument"] & {
-            meta: components["schemas"]["SecretMeta"];
+            meta: components["schemas"]["CredentialMeta"];
           };
         };
       };
