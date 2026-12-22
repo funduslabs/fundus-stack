@@ -1,6 +1,6 @@
 {
   "name": "@fundusstack/api-client",
-  "version": "0.5.4",
+  "version": "0.5.5",
   "description": "JSON:API client core of the Fundus SDKs: error answers as FundusError, reading resources and pages, filters, page iteration and the module transport.",
   "license": "Apache-2.0",
   "repository": {

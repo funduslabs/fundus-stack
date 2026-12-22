@@ -1,5 +1,17 @@
 # @fundusstack/server
 
+## 0.28.0
+
+### Minor Changes
+
+- 454d7eb: `runIdempotentRequest` takes `fingerprintKeyOf`, a secret key that makes the stored fingerprint of a request an HMAC. Use it for bodies that carry a secret, whose plain hash could be guessed.
+
+### Patch Changes
+
+- Updated dependencies [3793c26]
+  - @fundusstack/core@0.15.0
+  - @fundusstack/config@0.4.8
+
 ## 0.27.3
 
 ### Patch Changes

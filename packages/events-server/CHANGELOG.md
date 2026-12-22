@@ -1,5 +1,16 @@
 # @fundusstack/events-server
 
+## 0.10.27
+
+### Patch Changes
+
+- Updated dependencies [3793c26]
+- Updated dependencies [a136c6d]
+- Updated dependencies [454d7eb]
+  - @fundusstack/core@0.15.0
+  - @fundusstack/platform-sdk@0.35.2
+  - @fundusstack/server@0.28.0
+
 ## 0.10.26
 
 ### Patch Changes

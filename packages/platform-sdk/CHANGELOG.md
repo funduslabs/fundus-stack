@@ -1,5 +1,14 @@
 # @fundusstack/platform-sdk
 
+## 0.35.2
+
+### Patch Changes
+
+- a136c6d: The generated types describe the secret store: `secret-folders`, `secret-folder-grants` and `secrets`.
+- Updated dependencies [3793c26]
+  - @fundusstack/core@0.15.0
+  - @fundusstack/api-client@0.5.5
+
 ## 0.35.1
 
 ### Patch Changes
