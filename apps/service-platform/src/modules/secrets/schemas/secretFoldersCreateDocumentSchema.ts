@@ -14,7 +14,7 @@ export const secretFoldersCreateDocumentSchema = z.object({
           .min(1)
           .max(100)
           .regex(/^(?!\.{1,2}$)[A-Za-z0-9_.-]+$/u),
-        /** With a source: the path in it the folder stands for. */
+        /** Only with a source: the path in it the folder stands for, `/` when it is left out. */
         sourcePath: entryPathSchema.optional(),
       }),
       relationships: z
