@@ -133,6 +133,36 @@ Feature: Delete a tenant in two steps
     And the response is the error "invalid_request"
     And the response matches the documented schema
 
+  @operation:createDeletionConfirmation:403
+  Scenario: A service that acts for another service does not confirm in its name
+    Given the product "notes" is enabled for the organization "acme"
+    And the product "wiki" is enabled for the organization "acme"
+    And the request header "Content-Type" is "application/x-www-form-urlencoded"
+    And the request header "Authorization" is "Basic bm90ZXM6bm90ZXMtdGVzdC1zZWNyZXQ="
+    And the request body is:
+      """
+      grant_type=client_credentials&resource=urn:fundus:tenant:{acme.id}&audience=wiki
+      """
+    And I send POST "/api/platform/v1/auth/oauth/token" to tenant "acme"
+    And I remember the response value "/access_token" as "received"
+    And the request header "Content-Type" is "application/x-www-form-urlencoded"
+    And the request header "Authorization" is "Basic d2lraTp3aWtpLXRlc3Qtc2VjcmV0"
+    And the request body is:
+      """
+      grant_type=urn:ietf:params:oauth:grant-type:token-exchange&subject_token={received}&subject_token_type=urn:ietf:params:oauth:token-type:jwt&audience=platform
+      """
+    And I send POST "/api/platform/v1/auth/oauth/token" to tenant "acme"
+    And I remember the response value "/access_token" as "exchanged"
+    And "wiki-for-notes" uses the bearer token "{exchanged}"
+    And the request header "Content-Type" is "application/vnd.api+json"
+    And the request body is:
+      """
+      { "data": { "type": "deletion-confirmations", "attributes": { "eventType": "platform.tenant.purge_due" } } }
+      """
+    When "wiki-for-notes" sends POST "/api/platform/v1/deletion-confirmations" to tenant "acme"
+    Then the response status is 403
+    And the response is the error "forbidden"
+
   @operation:createDeletionConfirmation:429
   @event:platform.tenant.purge_due
   Scenario: Confirmations are rate limited

@@ -1,5 +1,6 @@
 import { createUuidV7, err, type IResult, ok } from "@fundusstack/core";
 import { formatTraceparent, type IRequestError } from "@fundusstack/server";
+import { actingServiceOf } from "../../../services/actingServiceOf.ts";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
 import { permissionMissingError } from "../../../errors/permissionMissingError.ts";
 import { subjectOf } from "../../../services/subjectOf.ts";
@@ -76,14 +77,15 @@ export async function publishEvent(
 
 /**
  * The service that publishes with the request's service account; `403`
- * `permission_missing` without a subject or for an account of no service.
+ * `permission_missing` without a subject, for an account of no service and for a
+ * service that acts for the account.
  *
  * @param context - The request context.
  * @returns The slug of the service, or the refusal.
  */
 async function producerOf(context: IRequestContext): Promise<IResult<string, IRequestError>> {
   const subject = subjectOf(context);
-  if (subject === undefined) return err(permissionMissingError());
+  if (subject === undefined || actingServiceOf(context) !== undefined) return err(permissionMissingError());
   const produced = await producingServiceOf(context, { serviceAccountId: subject.id });
   if (!produced.isOk) return produced;
   return produced.value === undefined ? err(permissionMissingError()) : ok(produced.value);

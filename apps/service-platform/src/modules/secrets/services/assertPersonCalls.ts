@@ -1,6 +1,7 @@
 import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import { actingServiceOf } from "../../../services/actingServiceOf.ts";
 
 /**
  * Whether a person makes this request, not a service: neither a service
@@ -13,6 +14,6 @@ import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
  */
 export function assertPersonCalls(context: IRequestContext): IResult<void, IRequestError> {
   const { principal } = context;
-  if (principal?.type === "user" && principal.credential.type !== "productJwt") return ok(undefined);
+  if (principal?.type === "user" && actingServiceOf(context) === undefined) return ok(undefined);
   return err({ code: "person_required", detail: "Only a person can see the value of a secret." });
 }

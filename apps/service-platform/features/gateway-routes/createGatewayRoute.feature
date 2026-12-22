@@ -144,6 +144,36 @@ Feature: Register a gateway route
     Then the response status is 403
     And the response is the error "forbidden"
 
+  @operation:createGatewayRoute:403
+  Scenario: A service that acts for another service registers no route below its slug
+    Given the product "notes" is enabled for the organization "acme"
+    And the product "wiki" is enabled for the organization "acme"
+    And the request header "Content-Type" is "application/x-www-form-urlencoded"
+    And the request header "Authorization" is "Basic bm90ZXM6bm90ZXMtdGVzdC1zZWNyZXQ="
+    And the request body is:
+      """
+      grant_type=client_credentials&resource=urn:fundus:tenant:{acme.id}&audience=wiki
+      """
+    And I send POST "/api/platform/v1/auth/oauth/token" to tenant "acme"
+    And I remember the response value "/access_token" as "received"
+    And the request header "Content-Type" is "application/x-www-form-urlencoded"
+    And the request header "Authorization" is "Basic d2lraTp3aWtpLXRlc3Qtc2VjcmV0"
+    And the request body is:
+      """
+      grant_type=urn:ietf:params:oauth:grant-type:token-exchange&subject_token={received}&subject_token_type=urn:ietf:params:oauth:token-type:jwt&audience=platform
+      """
+    And I send POST "/api/platform/v1/auth/oauth/token" to tenant "acme"
+    And I remember the response value "/access_token" as "exchanged"
+    And "wiki-for-notes" uses the bearer token "{exchanged}"
+    And the request header "Content-Type" is "application/vnd.api+json"
+    And the request body is:
+      """
+      { "data": { "type": "gateway-routes", "attributes": { "target": "orders", "url": "https://orders.acme.example.com" } } }
+      """
+    When "wiki-for-notes" sends POST "/api/platform/v1/gateway-routes" to tenant "acme"
+    Then the response status is 403
+    And the response is the error "forbidden"
+
   @operation:createGatewayRoute:401
   Scenario: Without a credential nobody registers one
     Given the request body is:

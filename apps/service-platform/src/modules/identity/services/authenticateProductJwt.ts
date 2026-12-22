@@ -25,7 +25,9 @@ const PLATFORM = "platform";
  * credentials, `sub` is the slug of the service), whose principal
  * is its service account, or the JWT a service got by token exchange for its
  * caller or by jwt-bearer for a user (`sub` is the user or service account,
- * `act` the service), whose principal is that caller while it may still act.
+ * also that of another service of the installation, `act` the service),
+ * whose principal is that caller while it may still act; its credential
+ * names the acting service.
  * Anything else is `undefined`, a JWT issued for a product (`aud` the
  * product) too: a service never sends on the JWT it received (§ 9.7 (1)).
  *
@@ -47,16 +49,18 @@ export async function authenticateProductJwt(
   if (claims === undefined) return undefined;
   context.identifyCaller(claims);
   const tenantId = input.tenant.id;
+  const credential = callerCredentialOf(claims);
+  if (credential === undefined) return undefined;
   if (findRegisteredProduct(claims.sub) !== undefined) {
     return {
       type: "service_account",
       id: claims.sub,
       tenantId,
-      credential: { type: "serviceCredential", tokenId: claims.jti },
+      // With `act` another service sends it, which must not pass for the service itself.
+      credential: claims.act === undefined ? { type: "serviceCredential", tokenId: claims.jti } : credential,
     };
   }
-  const credential = callerCredentialOf(claims);
-  if (credential === undefined || !isUuid(claims.sub)) return undefined;
+  if (!isUuid(claims.sub)) return undefined;
   const subject = { subjectId: claims.sub, credential };
   return withTenantTransaction(context, {
     tenantId,
