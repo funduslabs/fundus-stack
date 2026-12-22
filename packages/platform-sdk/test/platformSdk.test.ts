@@ -1771,7 +1771,7 @@ describe("service account management", () => {
               data: resource("service-account-credentials", "01900000-001d-7310-8000-000000000000", {
                 name: "deploy",
               }),
-              meta: { secret: "fcs_secret" },
+              meta: { credential: "fcs_secret" },
             },
           }
         : {
@@ -2457,7 +2457,7 @@ describe("webhooks", () => {
           id: "01900000-000f-7310-8000-000000000000",
           attributes: { url: "https://siem.test/in", status: "active" },
         },
-        meta: { secret: "whsec_abc" },
+        meta: { credential: "whsec_abc" },
       },
     }));
 
@@ -2532,7 +2532,7 @@ describe("webhooks", () => {
       headers: { etag: '"v3"' },
       body: {
         data: { type: "webhook-subscriptions", id: "01900000-000f-7310-8000-000000000000", attributes: {} },
-        meta: { secret: "whsec_new" },
+        meta: { credential: "whsec_new" },
       },
     };
     platform.answer(
