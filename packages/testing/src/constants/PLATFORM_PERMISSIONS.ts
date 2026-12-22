@@ -13,4 +13,5 @@ export const PLATFORM_PERMISSIONS = [
   "platform.manage_modules",
   "platform.develop_modules",
   "platform.manage_services",
+  "platform.manage_secrets",
 ] as const;
