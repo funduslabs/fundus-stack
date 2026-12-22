@@ -13,6 +13,7 @@ import { updateSecretRow } from "../repositories/updateSecretRow.ts";
 import { lockCurrentSecret } from "./lockCurrentSecret.ts";
 import { readPermittedSecret } from "./readPermittedSecret.ts";
 import { secretChangesOf } from "./secretChangesOf.ts";
+import { secretEditorOf } from "./secretEditorOf.ts";
 import { secretEventDataOf } from "./secretEventDataOf.ts";
 
 /**
@@ -39,7 +40,11 @@ export async function updateSecret(
       const current = await lockCurrentSecret(transaction, input);
       const changed = changedNamesOf(changes.value);
       if (!current.isOk || changed.length === 0) return current;
-      await updateSecretRow(transaction, { secretId: input.secretId, changes: changes.value });
+      await updateSecretRow(transaction, {
+        secretId: input.secretId,
+        changes: changes.value,
+        editor: secretEditorOf(context),
+      });
       const updated = await findSecretById(transaction, input);
       if (updated === undefined) return err(internalError("The updated secret was not found."));
       await emitEvent(transaction, {

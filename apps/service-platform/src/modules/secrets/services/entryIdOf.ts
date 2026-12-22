@@ -11,9 +11,9 @@ import type { IEntryIdOfArgs } from "../interfaces/IEntryIdOfArgs.ts";
  * @returns The id.
  */
 export function entryIdOf(input: IEntryIdOfArgs): string {
-  const { folder, entryPath, name, kind } = input;
-  const digest = createHash("sha256").update([folder.id, kind, entryPath, name].join("\n")).digest("hex");
-  const time = folder.createdAt.getTime().toString(16).padStart(12, "0");
+  const { origin, entryPath, name, kind } = input;
+  const digest = createHash("sha256").update([origin.id, kind, entryPath, name].join("\n")).digest("hex");
+  const time = origin.createdAt.getTime().toString(16).padStart(12, "0");
   // The variant 10 of RFC 9562 leaves two bits of its digit to the digest.
   const variant = (8 + (Number.parseInt(digest.slice(3, 4), 16) % 4)).toString(16);
   return [

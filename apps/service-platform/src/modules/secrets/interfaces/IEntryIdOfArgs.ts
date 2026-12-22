@@ -2,9 +2,9 @@ import type { ISecretFolder } from "./ISecretFolder.ts";
 
 /** Input of `entryIdOf`. */
 export interface IEntryIdOfArgs {
-  /** The folder the source backs. */
-  readonly folder: Pick<ISecretFolder, "id" | "createdAt">;
-  /** The path below the folder. */
+  /** The folder a source backs, or the source itself. */
+  readonly origin: Pick<ISecretFolder, "id" | "createdAt">;
+  /** The path below it. */
   readonly entryPath: string;
   /** The name of the entry. */
   readonly name: string;

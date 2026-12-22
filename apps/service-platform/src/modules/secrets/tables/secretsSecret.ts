@@ -32,6 +32,10 @@ export const secretsSecret = platformSchema
       valueHmac: text("value_hmac").notNull(),
       /** 1 for the first value, one more for every replacement. */
       version: integer("version").notNull().default(1),
+      /** The kind of principal that changed it last; null when that is unknown or the principal was erased. */
+      updatedByType: text("updated_by_type", { enum: ["user", "service_account"] }),
+      /** That principal: a UUID, or the slug of a service of the installation for its service account. */
+      updatedById: text("updated_by_id"),
       /** When the secret was created. */
       createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
       /** When its value or description last changed. */

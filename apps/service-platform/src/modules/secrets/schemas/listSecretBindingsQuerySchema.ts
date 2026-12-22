@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { referencesFilterSchema } from "./referencesFilterSchema.ts";
 
 /** Query parameters of `listSecretBindings` (GET /secret-bindings). */
 export const listSecretBindingsQuerySchema = z.object({
@@ -10,6 +11,8 @@ export const listSecretBindingsQuerySchema = z.object({
   "page[before]": z.string().optional(),
   /** Ids of secrets, comma-separated. */
   "filter[secret]": z.string().optional(),
+  /** References of secrets, comma-separated. */
+  "filter[reference]": referencesFilterSchema.optional(),
   /** Service accounts, comma-separated: the slug of a service, or the id of a customer service's account. */
   "filter[consumer]": z.string().optional(),
   /** Objects of the service, comma-separated, such as `mcp_gateway/server:123`. */

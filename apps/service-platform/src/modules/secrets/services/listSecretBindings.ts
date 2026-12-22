@@ -1,4 +1,5 @@
 import type { IResult } from "@fundusstack/core";
+import { parseSecretUri } from "@fundusstack/secrets";
 import { type IListPage, type IRequestError, parseFilters, readListPage } from "@fundusstack/server";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
@@ -7,6 +8,7 @@ import { readVisibleRows } from "../../../services/readVisibleRows.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import type { IListSecretBindingsRequest } from "../interfaces/IListSecretBindingsRequest.ts";
 import type { ISecretBinding } from "../interfaces/ISecretBinding.ts";
+import type { ISecretPlaceName } from "../interfaces/ISecretPlaceName.ts";
 import type { ISecretBindingFilters } from "../interfaces/ISecretBindingFilters.ts";
 import { listSecretBindingRows } from "../repositories/listSecretBindingRows.ts";
 
@@ -56,9 +58,16 @@ export async function listSecretBindings(
 function conditionsOf(filters: Readonly<Record<string, readonly string[]>>): ISecretBindingFilters {
   return {
     ...(filters["secret"] === undefined ? {} : { secretIds: filters["secret"] }),
+    ...(filters["reference"] === undefined ? {} : { places: filters["reference"].flatMap(placesOf) }),
     ...(filters["consumer"] === undefined ? {} : { consumers: filters["consumer"] }),
     ...(filters["object"] === undefined ? {} : { objects: filters["object"] }),
   };
+}
+
+/** The place a reference names; the query schema refused what is none. */
+function placesOf(reference: string): ISecretPlaceName[] {
+  const place = parseSecretUri(reference);
+  return place === undefined ? [] : [place];
 }
 
 /** The value of a sort field of a binding, for the cursor of a page. */

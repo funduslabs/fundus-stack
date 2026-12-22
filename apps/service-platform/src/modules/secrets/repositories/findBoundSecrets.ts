@@ -12,6 +12,7 @@ import { bindingSecretJoin } from "./bindingSecretJoin.ts";
 import { boundNameColumn } from "./boundNameColumn.ts";
 import { boundPathColumn } from "./boundPathColumn.ts";
 import { folderSourceJoin } from "./folderSourceJoin.ts";
+import { isBoundPlace } from "./isBoundPlace.ts";
 
 /**
  * Reads the secrets a service asks for, with their stored values or sources, of those bound
@@ -61,9 +62,7 @@ export async function findBoundSecrets(
 /** One condition per secret asked for by reference, and one for the declared names. */
 function askedConditions(input: IFindBoundSecretsArgs): (SQL | undefined)[] {
   return [
-    ...input.places.map((place) =>
-      and(eq(boundPathColumn(), place.folder), eq(boundNameColumn(), place.name)),
-    ),
+    ...input.places.map((place) => isBoundPlace(place)),
     ...(input.declaredNames.length === 0
       ? []
       : [inArray(secretsBinding.declaredName, [...input.declaredNames])]),

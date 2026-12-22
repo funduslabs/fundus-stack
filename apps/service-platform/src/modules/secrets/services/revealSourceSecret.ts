@@ -41,7 +41,7 @@ export async function revealSourceSecret(
   if (!key.isOk) return key;
   const value = await readSourceValue(tenant.value, { ...found.value, entryPath }, name);
   if (!value.isOk) return value;
-  const secretId = entryIdOf({ folder, entryPath, name, kind: "secret" });
+  const secretId = entryIdOf({ origin: folder, entryPath, name, kind: "secret" });
   return runTenantTransaction(context, {
     tenantId: folder.tenantId,
     work: async (transaction): Promise<IResult<IRevealedSourceSecret, IRequestError>> => {

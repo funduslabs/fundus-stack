@@ -10,6 +10,7 @@ import type { IStoreEnvEntryArgs } from "../interfaces/IStoreEnvEntryArgs.ts";
 import { findSecretById } from "../repositories/findSecretById.ts";
 import { updateSecretRow } from "../repositories/updateSecretRow.ts";
 import { sealValue } from "./sealValue.ts";
+import { secretEditorOf } from "./secretEditorOf.ts";
 import { secretEventDataOf } from "./secretEventDataOf.ts";
 import { storeSecret } from "./storeSecret.ts";
 
@@ -32,9 +33,11 @@ export async function storeEnvEntry(
   const place = { tenantId: folder.tenantId, folderId: folder.id, secretId: id };
   const sealed = sealValue(keys, { place, plaintext: entry.value });
   if (!sealed.isOk) return sealed;
+  const editor = secretEditorOf(context);
   if (existing === undefined) {
     const created = await storeSecret(transaction, {
       ...sealed.value,
+      ...editor,
       id,
       folderId: folder.id,
       name: entry.name,
@@ -42,7 +45,7 @@ export async function storeEnvEntry(
     if (created.isOk) await emitChange(context, transaction, { secret: created.value, isNew: true });
     return created;
   }
-  await updateSecretRow(transaction, { secretId: id, changes: sealed.value });
+  await updateSecretRow(transaction, { secretId: id, changes: sealed.value, editor });
   const secret = await findSecretById(transaction, { secretId: id });
   if (secret === undefined) return err(internalError("The replaced secret was not found."));
   await emitChange(context, transaction, { secret, isNew: false });

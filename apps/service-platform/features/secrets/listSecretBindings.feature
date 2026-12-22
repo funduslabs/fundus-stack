@@ -37,6 +37,41 @@ Feature: List which service uses which secret
     Then the response status is 200
     And the response has no value "/data/0"
 
+  @operation:listSecretBindings:200
+  Scenario: A reference finds the bindings of a secret of either store
+    Given "alice" stored the secret "API_KEY" with the value "test-value" in the folder "/payments" of "acme"
+    And the secret source holds "/kv/db/DB_PASSWORD" with the value "source-value" for "acme"
+    And "alice" registered the secret source "vault" in "acme"
+    And "alice" opened the path "/kv" of the secret source "vault" as the folder "/vault" of "acme"
+    And the request body is:
+      """
+      { "data": { "type": "secret-bindings", "attributes": { "reference": "secret://vault/db/DB_PASSWORD", "object": "notes/notebook:nb2" }, "relationships": { "consumer": { "data": { "type": "service-accounts", "id": "notes" } } } } }
+      """
+    And "alice" sends POST "/api/platform/v1/secret-bindings" to tenant "acme"
+    And I remember the response value "/data/id" as "sourceBinding"
+    When "alice" sends GET "/api/platform/v1/secret-bindings?filter[reference]=secret://vault/db/DB_PASSWORD" to tenant "acme"
+    Then the response status is 200
+    And the response value "/data/0/id" is "{sourceBinding}"
+    And the response has no value "/data/1"
+    And the response matches the documented schema
+    When "alice" sends GET "/api/platform/v1/secret-bindings?filter[reference]=secret://payments/DB_PASSWORD" to tenant "acme"
+    Then the response value "/data/0/id" is "{binding}"
+    And the response has no value "/data/1"
+    When "alice" sends GET "/api/platform/v1/secret-bindings?filter[reference]=secret://payments/DB_PASSWORD,secret://vault/db/DB_PASSWORD" to tenant "acme"
+    Then the response value "/data/1/id" is "{sourceBinding}"
+    When "alice" sends GET "/api/platform/v1/secret-bindings?filter[reference]=secret://payments/API_KEY" to tenant "acme"
+    Then the response has no value "/data/0"
+    When "bob" sends GET "/api/platform/v1/secret-bindings?filter[reference]=secret://vault/db/DB_PASSWORD" to tenant "acme"
+    Then the response status is 200
+    And the response has no value "/data/0"
+
+  @operation:listSecretBindings:400
+  Scenario: A filter that is no reference is refused
+    When "alice" sends GET "/api/platform/v1/secret-bindings?filter[reference]=payments/DB_PASSWORD" to tenant "acme"
+    Then the response status is 400
+    And the error source parameter is "filter[reference]"
+    And the response matches the documented schema
+
   @operation:listSecretBindings:400
   Scenario: An unknown sort field is refused
     When "alice" sends GET "/api/platform/v1/secret-bindings?sort=object" to tenant "acme"

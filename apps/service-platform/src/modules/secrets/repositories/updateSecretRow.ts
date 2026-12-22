@@ -19,6 +19,7 @@ export async function updateSecretRow(
     .update(secretsSecret)
     .set({
       ...input.changes,
+      ...input.editor,
       ...(hasNewValue ? { version: sql`${secretsSecret.version} + 1` } : {}),
       updatedAt: new Date(),
     })

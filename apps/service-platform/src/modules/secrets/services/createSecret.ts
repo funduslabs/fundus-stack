@@ -11,6 +11,7 @@ import { assertEntryAllowed } from "./assertEntryAllowed.ts";
 import { readPermittedFolder } from "./readPermittedFolder.ts";
 import { readSealingKeys } from "./readSealingKeys.ts";
 import { sealValue } from "./sealValue.ts";
+import { secretEditorOf } from "./secretEditorOf.ts";
 import { secretEventDataOf } from "./secretEventDataOf.ts";
 import { storeSecret } from "./storeSecret.ts";
 
@@ -42,6 +43,7 @@ export async function createSecret(
       if (!allowed.isOk) return allowed;
       const stored = await storeSecret(transaction, {
         ...sealed.value,
+        ...secretEditorOf(context),
         id,
         folderId,
         name: input.name,

@@ -8,6 +8,6 @@ export const secretsSchema = z.object({
   type: z.literal("secrets"),
   id: idSchema,
   attributes: secretsAttributesSchema,
-  relationships: z.object({ folder: toOneSchema.optional() }).optional(),
+  relationships: z.object({ folder: toOneSchema.optional(), updatedBy: toOneSchema.optional() }).optional(),
   links: z.object({ self: z.string().optional() }).optional(),
 });

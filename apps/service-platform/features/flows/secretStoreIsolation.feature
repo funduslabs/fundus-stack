@@ -38,6 +38,7 @@ Feature: Secret stores of organizations stay apart
       | /api/platform/v1/secrets/{DB_PASSWORD} |
       | /api/platform/v1/secret-bindings/{binding} |
       | /api/platform/v1/secret-sources/{vault} |
+      | /api/platform/v1/secret-sources/{vault}/secret-entries |
       | /api/platform/v1/secret-folders/{folder.vault}/secret-entries |
 
   Scenario Outline: Changing the secret store of another organization is not found
