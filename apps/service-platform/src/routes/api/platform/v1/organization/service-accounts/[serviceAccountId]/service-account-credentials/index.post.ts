@@ -24,7 +24,7 @@ defineRouteMeta({
     tags: ["service-accounts"],
     summary: "Create a client secret or register a public key for a service account",
     description:
-      "A service account is an OAuth client whose `client_id` is its id. A `secret` signs in with `client_secret_basic`, a `key` (its `publicKey`, an RSA or EC key) with a signed assertion (`private_key_jwt`) at `POST /auth/oauth/token` with the grant `client_credentials`. The secret is in `meta.secret` of this response only. At most two credentials of an account are open at a time, so that they can be rotated (409 `credential_limit_reached`); names are unique among the account's credentials that are not revoked (409 `name_taken`). Needs `platform.manage_service_accounts` (403); an unknown account is 404.",
+      "A service account is an OAuth client whose `client_id` is its id. A `secret` signs in with `client_secret_basic`, a `key` (its `publicKey`, an RSA or EC key) with a signed assertion (`private_key_jwt`) at `POST /auth/oauth/token` with the grant `client_credentials`. The secret is in `meta.credential` of this response only. At most two credentials of an account are open at a time, so that they can be rotated (409 `credential_limit_reached`); names are unique among the account's credentials that are not revoked (409 `name_taken`). Needs `platform.manage_service_accounts` (403); an unknown account is 404.",
     servers: [{ url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } }],
     parameters: [
       { name: "serviceAccountId", in: "path", required: true, schema: { $ref: "#/components/schemas/Id" } },
@@ -53,7 +53,10 @@ defineRouteMeta({
                     meta: {
                       type: "object",
                       properties: {
-                        secret: { type: "string", description: "Shown exactly once; only for a `secret`." },
+                        credential: {
+                          type: "string",
+                          description: "Shown exactly once; only for a `secret`.",
+                        },
                       },
                     },
                   },

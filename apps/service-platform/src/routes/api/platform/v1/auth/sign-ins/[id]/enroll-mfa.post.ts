@@ -24,7 +24,7 @@ defineRouteMeta({
     tags: ["auth"],
     summary: "Enrol an authenticator app during sign-in",
     description:
-      "Only in `mfa_enrollment_required`. `meta.secret` is the `otpauth://` URI; confirm it with `verify-mfa`. Enrolling again, e.g. after a reload, replaces the pending app of the sign-in with a new secret (`platform.mfa_factor.deleted` for the old one). A sign-in is bound to the browser that started it (interaction cookie); no other client can complete it. For `principalType: operator` the same operation signs in an operator on the operator address and emits the `operator_`-prefixed event types.",
+      "Only in `mfa_enrollment_required`. `meta.credential` is the `otpauth://` URI; confirm it with `verify-mfa`. Enrolling again, e.g. after a reload, replaces the pending app of the sign-in with a new secret (`platform.mfa_factor.deleted` for the old one). A sign-in is bound to the browser that started it (interaction cookie); no other client can complete it. For `principalType: operator` the same operation signs in an operator on the operator address and emits the `operator_`-prefixed event types.",
     servers: [
       { url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } },
       {
@@ -71,7 +71,7 @@ defineRouteMeta({
                 {
                   type: "object",
                   required: ["meta"],
-                  properties: { meta: { $ref: "#/components/schemas/SecretMeta" } },
+                  properties: { meta: { $ref: "#/components/schemas/CredentialMeta" } },
                 },
               ],
             },

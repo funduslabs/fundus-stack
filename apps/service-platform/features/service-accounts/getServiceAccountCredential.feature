@@ -13,7 +13,7 @@ Feature: Get a client secret or public key of a service account
     Then the response status is 200
     And the response value "/data/id" is "{robot.credentialId}"
     And the response value "/data/relationships/serviceAccount/data/id" is "{robot.id}"
-    And the response has no value "/meta/secret"
+    And the response has no value "/meta/credential"
     And the response has the header "ETag"
     And the response matches the documented schema
 

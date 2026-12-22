@@ -22,13 +22,13 @@ Feature: Create a client secret or register a public key for a service account
     When "alice" sends POST "/api/platform/v1/organization/service-accounts/{robot.id}/service-account-credentials" to tenant "acme"
     Then the response status is 201
     And the response has the header "ETag"
-    And the response has the value "/meta/secret"
+    And the response has the value "/meta/credential"
     And the response value "/data/attributes/kind" is "secret"
     And the response value "/data/attributes/name" is "deploy"
     And the response value "/data/attributes/publicKey" is "null"
     And the response value "/data/relationships/serviceAccount/data/id" is "{robot.id}"
     And the response matches the documented schema
-    And I remember the response value "/meta/secret" as "deploy.secret"
+    And I remember the response value "/meta/credential" as "deploy.secret"
     And I remember the response value "/data/id" as "deploy.credentialId"
     And the webhook receiver receives a delivery of "platform.service_account_credential.created" whose "/data/credentialId" is "{deploy.credentialId}"
     And the delivery value "/data/kind" is "secret"
@@ -44,7 +44,7 @@ Feature: Create a client secret or register a public key for a service account
     Then the response status is 201
     And the response value "/data/attributes/kind" is "key"
     And the response value "/data/attributes/publicKey/kid" is "ci-key"
-    And the response has no value "/meta/secret"
+    And the response has no value "/meta/credential"
     And the response matches the documented schema
 
   @operation:createServiceAccountCredential:201 @operation:createServiceAccountCredential:400

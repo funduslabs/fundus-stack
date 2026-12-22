@@ -1,13 +1,13 @@
 import { z } from "zod";
 import { serviceAccountCredentialsDocumentSchema } from "./serviceAccountCredentialsDocumentSchema.ts";
-import { secretMetaSchema } from "../../../schemas/secretMetaSchema.ts";
+import { credentialMetaSchema } from "../../../schemas/credentialMetaSchema.ts";
 
 /**
- * Response 201 of `createServiceAccountCredential`: `meta.secret` is only there for a `secret`.
+ * Response 201 of `createServiceAccountCredential`: `meta.credential` is only there for a `secret`.
  */
 export const createServiceAccountCredentialResponse201Schema = z.intersection(
   serviceAccountCredentialsDocumentSchema,
   z.object({
-    meta: secretMetaSchema.partial(),
+    meta: credentialMetaSchema.partial(),
   }),
 );

@@ -7,7 +7,7 @@ import type { IRotateSecretWebhookSubscriptionRequest } from "../interfaces/IRot
 
 /**
  * `POST /webhook-subscriptions/{id}/rotate-secret`: a new signing secret,
- * returned once in `meta.secret`.
+ * returned once in `meta.credential`.
  *
  * @param context - The request.
  * @param input - The validated request.
@@ -23,7 +23,7 @@ export async function rotateSecretWebhookSubscriptionHandler(
     createResourceResult({
       status: 200,
       resource: toWebhookSubscriptionResource(context, rotated.value.subscription),
-      meta: { secret: rotated.value.secret },
+      meta: { credential: rotated.value.secret },
     }),
   );
 }

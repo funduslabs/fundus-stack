@@ -1,7 +1,7 @@
 Feature: Enrol an authenticator app during sign-in
   `POST /auth/sign-ins/{id}/enroll-mfa` adds an authenticator app to a
   sign-in in `mfa_enrollment_required` and returns its `otpauth://` URI
-  once in `meta.secret`. Operators always enrol at their first sign-in.
+  once in `meta.credential`. Operators always enrol at their first sign-in.
   Enrolling again, after a reload, replaces the pending app of the sign-in.
 
   Background:
@@ -19,7 +19,7 @@ Feature: Enrol an authenticator app during sign-in
     Then the response status is 200
     And the response matches the documented schema
     And the response value "/data/attributes/status" is "mfa_enrollment_required"
-    And I remember the response value "/meta/secret" as "secret"
+    And I remember the response value "/meta/credential" as "secret"
     And the response body contains:
       """
       { "data": { "type": "sign-ins" } }
@@ -48,7 +48,7 @@ Feature: Enrol an authenticator app during sign-in
       """
     When I send POST "/api/platform/v1/auth/sign-ins/{bobSignIn}/enroll-mfa" to tenant "acme"
     Then the response status is 200
-    And I remember the response value "/meta/secret" as "secret"
+    And I remember the response value "/meta/credential" as "secret"
     And I remember the authenticator code for "{secret}" as "code"
     And the request body is:
       """
@@ -56,7 +56,7 @@ Feature: Enrol an authenticator app during sign-in
       """
     And I send POST "/api/platform/v1/auth/sign-ins/{bobSignIn}/verify-mfa" to tenant "acme"
     And the response status is 200
-    And the response has the value "/meta/secret/9"
+    And the response has the value "/meta/credential/9"
     And I send GET "/api/platform/v1/auth/me" to tenant "acme"
     And I remember the response value "/data/id" as "bobId"
     When I send GET "/api/platform/v1/auth/mfa-factors" to tenant "acme"

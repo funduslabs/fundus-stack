@@ -22,7 +22,7 @@ defineRouteMeta({
     tags: ["mfa"],
     summary: "Add an authenticator app for yourself",
     description:
-      "`meta.secret` is the `otpauth://` URI (shown as a QR code). The factor stays `pending` until verified; while one is pending, adding another is 409 (verify or remove it first). A blank `name` is 422. Another user's id is 404: users add apps only for themselves. If the user already has an active factor, the session must be confirmed within the last 10 minutes (403 `reauthentication_required`, see `POST /auth/sessions/current/reauthenticate`), so a hijacked session cannot add the attacker's app.",
+      "`meta.credential` is the `otpauth://` URI (shown as a QR code). The factor stays `pending` until verified; while one is pending, adding another is 409 (verify or remove it first). A blank `name` is 422. Another user's id is 404: users add apps only for themselves. If the user already has an active factor, the session must be confirmed within the last 10 minutes (403 `reauthentication_required`, see `POST /auth/sessions/current/reauthenticate`), so a hijacked session cannot add the attacker's app.",
     servers: [{ url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } }],
     parameters: [{ $ref: "#/components/parameters/IdempotencyKey" }],
     requestBody: {
@@ -42,7 +42,7 @@ defineRouteMeta({
                 {
                   type: "object",
                   required: ["meta"],
-                  properties: { meta: { $ref: "#/components/schemas/SecretMeta" } },
+                  properties: { meta: { $ref: "#/components/schemas/CredentialMeta" } },
                 },
               ],
             },

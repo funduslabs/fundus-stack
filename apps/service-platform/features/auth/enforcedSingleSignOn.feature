@@ -52,7 +52,7 @@ Feature: Email codes while single sign-on is enforced
       { "data": { "type": "mfa-factors", "attributes": { "name": "Phone" } } }
       """
     And I send POST "/api/platform/v1/auth/sign-ins/{signIn}/enroll-mfa" to tenant "acme"
-    And I remember the response value "/meta/secret" as "secret"
+    And I remember the response value "/meta/credential" as "secret"
     And I remember the authenticator code for "{secret}" as "mfaCode"
     And the request body is:
       """

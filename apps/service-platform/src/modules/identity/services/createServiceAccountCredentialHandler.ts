@@ -8,7 +8,7 @@ import { createServiceAccountCredential } from "./createServiceAccountCredential
 /**
  * `POST /organization/service-accounts/{serviceAccountId}/service-account-credentials`: creates a client
  * secret or registers a public key for a service account; the secret is in
- * `meta.secret` this once.
+ * `meta.credential` this once.
  *
  * @param context - The context of the request.
  * @param input - The validated request.
@@ -31,7 +31,7 @@ export async function createServiceAccountCredentialHandler(
     createResourceResult({
       status: 201,
       resource: toCredentialResource(context, credential),
-      meta: secret === undefined ? {} : { secret },
+      meta: secret === undefined ? {} : { credential: secret },
     }),
   );
 }

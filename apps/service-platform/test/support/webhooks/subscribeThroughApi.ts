@@ -16,6 +16,6 @@ export async function subscribeThroughApi(input: WebhookSubscriptionInput): Prom
       data: { type: "webhook-subscriptions", attributes: { url: input.url, eventTypes: input.eventTypes } },
     },
     expectedStatus: 201,
-  })) as { readonly data: { readonly id: string }; readonly meta: { readonly secret: string } };
-  return { id: created.data.id, secret: created.meta.secret };
+  })) as { readonly data: { readonly id: string }; readonly meta: { readonly credential: string } };
+  return { id: created.data.id, secret: created.meta.credential };
 }

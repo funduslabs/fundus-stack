@@ -29,7 +29,7 @@ export async function finishMfaStep(input: MfaStepInput): Promise<AuthenticatorA
     body: { data: { type: "mfa-codes", attributes: { code: await nextAuthenticatorCode(authenticator) } } },
     expectedStatus: 200,
   })) as SignInState;
-  const recoveryCodes = verified.meta?.secret;
+  const recoveryCodes = verified.meta?.credential;
   if (Array.isArray(recoveryCodes)) authenticator.recoveryCodes.push(...recoveryCodes);
   return authenticator;
 }
@@ -42,7 +42,7 @@ async function enrol(call: HostPathCall): Promise<AuthenticatorApp> {
     body: { data: { type: "mfa-factors", attributes: { name: "Test authenticator" } } },
     expectedStatus: 200,
   })) as SignInState;
-  const uri = enrolled.meta?.secret;
+  const uri = enrolled.meta?.credential;
   if (typeof uri !== "string") throw new Error("enroll-mfa returned no secret.");
   return { secret: secretOfOtpauthUri(uri), lastCounter: -1, recoveryCodes: [] };
 }

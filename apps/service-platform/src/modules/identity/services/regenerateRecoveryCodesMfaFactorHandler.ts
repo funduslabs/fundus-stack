@@ -8,7 +8,7 @@ import type { IRegenerateRecoveryCodesMfaFactorRequest } from "../interfaces/IRe
 
 /**
  * `POST /auth/mfa-factors/{id}/regenerate-recovery-codes`: replaces the app's
- * recovery codes; the new ones are in `meta.secret`, once.
+ * recovery codes; the new ones are in `meta.credential`, once.
  *
  * @param context - The context of the request.
  * @param input - The validated request.
@@ -27,7 +27,7 @@ export async function regenerateRecoveryCodesMfaFactorHandler(
     status: 201,
     document: createResourceDocument({
       resource: toRecoveryCodeSetResource(context, { ...target, set: regenerated.value.set }),
-      meta: { secret: regenerated.value.recoveryCodes },
+      meta: { credential: regenerated.value.recoveryCodes },
     }),
   });
 }

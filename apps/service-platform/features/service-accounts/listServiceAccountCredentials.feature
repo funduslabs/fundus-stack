@@ -19,7 +19,7 @@ Feature: List a service account's client secrets and public keys
     And the response value "/data/1/attributes/lastUsedAt" is "null"
     And the response value "/data/0/attributes/kind" is "secret"
     And the response value "/data/1/attributes/kind" is "key"
-    And the response has no value "/meta/secret"
+    And the response has no value "/meta/credential"
     And the response has no value "/data/0/attributes/secret"
     And the response matches the documented schema
 

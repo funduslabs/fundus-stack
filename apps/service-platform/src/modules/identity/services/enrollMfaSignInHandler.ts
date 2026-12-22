@@ -8,7 +8,7 @@ import type { IEnrollMfaSignInRequest } from "../interfaces/IEnrollMfaSignInRequ
 
 /**
  * `POST /auth/sign-ins/{id}/enroll-mfa`: adds an authenticator app; its
- * `otpauth://` URI is in `meta.secret`.
+ * `otpauth://` URI is in `meta.credential`.
  *
  * @param context - The context of the request.
  * @param input - The validated request.

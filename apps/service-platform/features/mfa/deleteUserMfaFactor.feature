@@ -30,7 +30,7 @@ Feature: Remove an authenticator app
       """
     And "alice" sends POST "/api/platform/v1/auth/mfa-factors" to tenant "acme"
     And I remember the response value "/data/id" as "factor"
-    And I remember the response value "/meta/secret" as "secret"
+    And I remember the response value "/meta/credential" as "secret"
     And I remember the authenticator code for "{secret}" as "code"
     And the request body is:
       """
