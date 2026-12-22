@@ -8,4 +8,6 @@ export interface ISecretPickerStatusProps {
   readonly isSearching: boolean;
   /** The secret source of the open folder does not answer. */
   readonly isSourceUnavailable: boolean;
+  /** Why the product could not load the entries. */
+  readonly error: string | undefined;
 }
