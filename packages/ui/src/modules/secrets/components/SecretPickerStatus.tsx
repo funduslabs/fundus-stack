@@ -5,7 +5,7 @@ import type { ISecretPickerStatusProps } from "../interfaces/ISecretPickerStatus
 
 /**
  * Below the list of a `SecretPicker`, a status that screen readers announce:
- * loading, an unavailable source, the error of the product, or nothing to show.
+ * loading, a source that is unavailable or refuses the platform, the error of the product, or nothing to show.
  *
  * @param props See {@link ISecretPickerStatusProps}.
  * @returns The status, empty while there is nothing to say.
@@ -15,12 +15,14 @@ export function SecretPickerStatus({
   isEmpty,
   isSearching,
   isSourceUnavailable,
+  isSourceRefused,
   error,
 }: ISecretPickerStatusProps): JSX.Element {
   const t = useUiTranslation();
   function message(): string | null {
     if (isLoading) return t("secretPicker.loading");
     if (isSourceUnavailable) return t("secretPicker.sourceUnavailable");
+    if (isSourceRefused) return t("secretPicker.sourceRefused");
     if (error !== undefined) return error;
     if (!isEmpty) return null;
     return isSearching ? t("secretPicker.noResults") : t("secretPicker.empty");

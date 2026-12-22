@@ -44,6 +44,7 @@ export function SecretPicker(props: ISecretPickerProps): JSX.Element {
         isEmpty={props.entries.length === 0}
         isSearching={isSearching}
         isSourceUnavailable={props.isSourceUnavailable ?? false}
+        isSourceRefused={props.isSourceRefused ?? false}
         error={props.error}
       />
     </Command>

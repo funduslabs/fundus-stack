@@ -1,4 +1,4 @@
-import type { JSX } from "react";
+import type { JSX, MouseEvent } from "react";
 import { CommandList } from "../../../components/Command.tsx";
 import { useUiTranslation } from "../../../hooks/useUiTranslation.ts";
 import type { ISecretPickerListProps } from "../interfaces/ISecretPickerListProps.ts";
@@ -17,8 +17,12 @@ export function SecretPickerList(props: ISecretPickerListProps): JSX.Element {
   const { path, isSearching, onEntrySelect } = props;
   const t = useUiTranslation();
   const value = props.value ?? null;
+  function handleMouseDown(event: MouseEvent): void {
+    // The search keeps the focus, so the keyboard goes on working after a click on a folder.
+    event.preventDefault();
+  }
   return (
-    <CommandList>
+    <CommandList onMouseDown={handleMouseDown}>
       <SecretPickerGroup
         group="recent"
         heading={t("secretPicker.recent")}

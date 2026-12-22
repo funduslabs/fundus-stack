@@ -96,7 +96,8 @@
     "loading": "Loading…",
     "empty": "No secrets in this folder",
     "noResults": "No secrets found",
-    "sourceUnavailable": "The source of this folder is not available."
+    "sourceUnavailable": "The source of this folder is not available.",
+    "sourceRefused": "The source of this folder refuses the connection."
   },
   "secretCreateForm": {
     "folder": "In folder",

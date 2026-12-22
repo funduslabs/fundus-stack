@@ -23,6 +23,7 @@ const TREE: Record<string, readonly ISecretPickerEntry[]> = {
     { kind: "secret", path: "/payments/db", name: "DATABASE_PASSWORD", sourceLabel: VAULT },
     { kind: "secret", path: "/payments/db", name: "DATABASE_URL", sourceLabel: VAULT },
     { kind: "secret", path: "/payments/db", name: "db-replica", sourceLabel: VAULT, isBindable: false },
+    { kind: "folder", path: "/payments/db", name: "team keys", sourceLabel: VAULT, isBindable: false },
   ],
 };
 
@@ -115,6 +116,12 @@ export const NoResults: IStory = { args: { search: "nothing like this" } };
 /** The secret source of the folder does not answer. */
 export const SourceUnavailable: IStory = {
   args: { path: "/payments/db", recent: [], isSourceUnavailable: true },
+  render: (args) => <SecretPicker {...args} />,
+};
+
+/** The secret source of the folder refuses the platform, e.g. its credential. */
+export const SourceRefused: IStory = {
+  args: { path: "/payments/db", recent: [], isSourceRefused: true },
   render: (args) => <SecretPicker {...args} />,
 };
 

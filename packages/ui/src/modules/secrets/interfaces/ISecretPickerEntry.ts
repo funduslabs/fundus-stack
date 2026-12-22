@@ -7,8 +7,9 @@ export interface ISecretPickerEntry extends ISecretAddress {
   /** The display name of the secret source that backs the folder; the internal store when omitted. */
   readonly sourceLabel?: string;
   /**
-   * Whether the secret can be bound; `false` for a name of a secret source that is no valid
-   * environment variable name. Such a secret is shown, marked "Not bindable", and cannot be chosen.
+   * Whether a reference can name the entry; `false` for a name of a secret source that is no valid
+   * environment variable name, and for a folder of a source that no reference can name. Such an
+   * entry is shown, marked "Not bindable", and can be neither chosen nor opened.
    */
   readonly isBindable?: boolean;
 }

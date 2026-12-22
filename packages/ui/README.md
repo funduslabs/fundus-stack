@@ -293,8 +293,10 @@ the value of a stored secret, and none of them calls a server.
   empty. Enter opens a folder (`onPathChange`) or chooses a secret
   (`onSelect`); Backspace in the empty search and "Parent folder" go up a
   level. `canCreate` offers "Create new secret here" (`onCreate`), and
-  `isLoading`, `isSourceUnavailable` and `error` say why the list is empty. A secret
-  with `isBindable: false` shows "Not bindable" and cannot be chosen.
+  `isLoading`, `isSourceUnavailable`, `isSourceRefused` and `error` say why the
+  list is empty. A secret or folder
+  with `isBindable: false` shows "Not bindable" and can be neither
+  chosen nor opened.
 - `SecretCreateForm` asks for a name, pre-filled from `suggestedName`, and a
   masked value with a button that shows it. The value keeps its line breaks,
   so a pasted PEM key arrives as it is; the input grows with its lines. Enter

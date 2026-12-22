@@ -103,6 +103,16 @@ test.describe("SecretPicker", () => {
     expect(await storyArgCalls(page, "onPathChange")).toEqual([["/payments"], ["/"]]);
   });
 
+  test("keeps the focus in the search after a click on a folder", async ({ page }) => {
+    await openStory(page, "secrets-secretpicker--default");
+    await page.getByRole("combobox").focus();
+    await page.getByRole("option", { name: "mcp", exact: true }).click();
+    await expect(page.getByRole("option", { name: "GITHUB_TOKEN", exact: true })).toBeVisible();
+    await expect(page.getByRole("combobox")).toBeFocused();
+    await page.keyboard.press("Backspace");
+    expect(await storyArgCalls(page, "onPathChange")).toEqual([["/mcp"], ["/"]]);
+  });
+
   test("goes up with the parent folder item too", async ({ page }) => {
     await openStory(page, "secrets-secretpicker--in-folder");
     await page.getByRole("option", { name: /Parent folder/u }).click();
@@ -112,6 +122,7 @@ test.describe("SecretPicker", () => {
   test("reports the chosen secret, but not one that cannot be bound", async ({ page }) => {
     await openStory(page, "secrets-secretpicker--in-folder");
     await expect(page.getByRole("option", { name: /db-replica/u })).toHaveAttribute("aria-disabled", "true");
+    await expect(page.getByRole("option", { name: /team keys/u })).toHaveAttribute("aria-disabled", "true");
     await page.getByRole("option", { name: /DATABASE_URL/u }).click();
     expect(await storyArgCalls(page, "onSelect")).toEqual([
       [{ kind: "secret", path: "/payments/db", name: "DATABASE_URL", sourceLabel: "Ops vault" }],
@@ -139,6 +150,8 @@ test.describe("SecretPicker", () => {
     await expect(page.getByRole("status")).toHaveText("No secrets found");
     await openStory(page, "secrets-secretpicker--source-unavailable");
     await expect(page.getByRole("status")).toHaveText("The source of this folder is not available.");
+    await openStory(page, "secrets-secretpicker--source-refused");
+    await expect(page.getByRole("status")).toHaveText("The source of this folder refuses the connection.");
     await openStory(page, "secrets-secretpicker--with-error");
     await expect(page.getByRole("status")).toHaveText("The platform could not be reached.");
   });
