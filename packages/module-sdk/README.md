@@ -89,6 +89,7 @@ export const routes: ICreateModuleRoutes = (parentRoute) => [
 | `usePublish()`, `useEvent(event, handler)`, `IPublish`, `IEventHandler`                                                                                                                     | Publish browser events as the calling module; receive events while mounted                                  |
 | `useLanguage()`, `useTheme()`, `ITheme`                                                                                                                                                     | The language and theme of the user, updated when they change                                                |
 | `useRequestedAction(action, onRequest)`                                                                                                                                                     | Answers a command of the command menu (`?action=<action>`) once                                             |
+| `SecretField`, `ISecretFieldProps`                                                                                                                                                          | The field for a reference to a secret of the platform, see [The secret field](#the-secret-field)            |
 | `SUPPORTED_LANGUAGES`, `isLanguage`, `Language`                                                                                                                                             | `en` and `de`                                                                                               |
 | `ModuleRouterContext`, `ModuleParentRoute`                                                                                                                                                  | `context.platform` and `context.queryClient` in loaders; the route the pages get                            |
 | `Platform`, `PlatformPrincipal`, `PlatformTenant`, `PlatformModule`, `PlatformPermissions`, `PlatformFetch`, `PlatformNotifications`, `PlatformToast`, `ToastTone`                          | Types of the platform object                                                                                |
@@ -469,6 +470,59 @@ Modules MUST NOT read or write cookies, `localStorage`, `sessionStorage`,
 IndexedDB or tokens, call `window.fetch`, open connections, register service
 workers, change the document outside their outlet or add global CSS.
 
+## The secret field
+
+`SecretField` is the field wherever a product or the host needs a secret of
+the platform: it holds a reference `secret://<folder>/<NAME>`, never a value.
+It is built from the secret components of `@fundusstack/ui` and reads the
+platform API with `usePlatform().fetch`.
+
+```tsx
+import { SecretField } from "@fundusstack/module-sdk";
+import { Field } from "@fundusstack/ui";
+
+<Field label={t("token")} required>
+  <SecretField value={token} onChange={setToken} suggestedName="GITHUB_TOKEN" defaultFolder="/mcp" />
+</Field>;
+
+// Without `onChange` it only displays the secret, e.g. on a detail page.
+<SecretField value={server.token} />;
+```
+
+| Prop                   | Purpose                                                                                                                                   |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `value`                | The reference, or `null` for none                                                                                                         |
+| `onChange`             | Gets the reference of the secret the user chose or created, or `null` when they removed it; without it the field only displays the secret |
+| `disabled`, `required` | Cannot be changed; cannot be removed. A `Field` around it sets both                                                                       |
+| `suggestedName`        | The name a new secret starts with                                                                                                         |
+| `defaultFolder`        | The folder that opens while no secret is chosen; `/` by default                                                                           |
+
+- It shows a chip with the path, the name, the source and, unless the secret
+  resolves, its status: missing, source unavailable or no access. While the
+  platform has not answered, or cannot, only the path shows. Rights inherit
+  down the folders, so a secret is missing for whoever may list its folder or
+  one above it, and "no access" for everyone else.
+- The chip links to the secret in the host, `/secrets?reference=<reference>`,
+  when the secret resolves, so when the user may list it.
+- The picker lists only secrets the user may `use` and the folders that lead
+  to them. The search goes over every folder of the internal store from two
+  characters on; a single character finds the secrets of the open folder.
+- A folder that a secret source backs shows the secrets directly in it. The
+  levels inside the source are not among the folders yet; a reference to a
+  secret there works all the same.
+- "Create new secret here" shows only in a folder the user may also `write`
+  to. The new secret is selected at once. Its value goes to the platform and
+  is not kept in the page.
+- The last five references a user chose are kept in this browser
+  (`localStorage`, per tenant and user) and offered again while the user may
+  use them.
+- It needs a `QueryClientProvider` and the stylesheet of `@fundusstack/ui`,
+  which the host provides; a story of its own needs both, and MSW handlers for
+  `/api/platform/v1/secrets` and `/api/platform/v1/secret-folders`.
+
+The field creates no binding: the service of the product does when it saves
+the object, acting for the user.
+
 ## The host
 
 `@fundusstack/module-sdk/host` is for `app-platform` only. The host checks
@@ -804,7 +858,7 @@ The tests are in `test/` (policy 06).
 
 Every exported React component (`PlatformProvider`, `PlatformRuntimeProvider`,
 `PluginRegistryProvider`, `TestPlatformProvider`, `ModuleRouteStory`,
-`PluginStory`, `DevHost`) has stories in the `*.stories.tsx` next to the file
+`PluginStory`, `DevHost`, `SecretField`) has stories in the `*.stories.tsx` next to the file
 that defines it; `test/stories.test.ts` fails for one without.
 `useRequestedAction` has stories too. The stories use the example
 configuration of the vault note _Module SDK_ in `test/fixtures/`, and mock
@@ -820,7 +874,9 @@ the API with MSW (`parameters.mockApi`).
   failing handler (`events.spec.ts`); `usePlugin` with loading, failed and
   value plugins and the plugins of other modules (`plugins.spec.ts`);
   `ModuleRouteStory`, `PluginStory` and `useRequestedAction`
-  (`moduleStories.spec.ts`); the development host with the developer's
+  (`moduleStories.spec.ts`); `SecretField` against a fake secret store with
+  every status, search, folders, recently used secrets and a new secret
+  (`secretField.spec.ts`); the development host with the developer's
   permissions, language and theme, a defective and an unavailable module
   (`devHost.spec.ts`).
 - **Package tests** (`*.test.ts`, Vitest) import the package only by its

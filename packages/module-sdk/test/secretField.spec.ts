@@ -1,0 +1,190 @@
+import type { Page } from "playwright/test";
+import { expect, openStory, storyArgCalls, test } from "@fundusstack/module-sdk/playwright";
+
+/** The id of a story of `SecretField.stories.tsx`. */
+const story = (name: string) => `secrets-secretfield--${name}`;
+
+/** The options of the picker on screen. */
+const options = (page: Page) => page.getByRole("option");
+
+/** The chips on screen. */
+const chips = (page: Page) => page.locator("[data-slot=secret-reference]");
+
+/** Opens a story and then its picker. */
+async function openPicker(page: Page, name: string): Promise<void> {
+  await openStory(page, story(name));
+  await page.getByRole("button", { name: /^GitHub token/u }).click();
+  await expect(page.getByRole("combobox")).toBeFocused();
+}
+
+/** Opens the form for a new secret in `/mcp`. */
+async function openForm(page: Page): Promise<void> {
+  await openPicker(page, "empty");
+  await page.getByRole("option", { name: "Create new secret here" }).click();
+  await expect(page.getByLabel("Name")).toHaveValue("NEW_TOKEN");
+}
+
+test.describe("SecretField shows a secret", () => {
+  test("with its source and every status, and never as text", async ({ page }) => {
+    await openStory(page, story("display"));
+    await expect(chips(page)).toHaveText([
+      "/mcp/GITHUB_TOKENInternal",
+      "/payments/db/DATABASE_PASSWORDOps vault",
+      "/payments/db/eu/REPLICA_TOKENOps vault",
+      "/mcp/DELETED_TOKENInternalMissing",
+      "/archive/OLD_TOKENOld vaultSource unavailable",
+      "/people/PAYROLL_KEYNo access",
+      "/not a referenceInternalMissing",
+    ]);
+    await expect(page.getByRole("button")).toHaveCount(0);
+  });
+
+  test("with a link only when the user may list it", async ({ page }) => {
+    await openStory(page, story("display"));
+    await expect(page.getByRole("link")).toHaveCount(3);
+    await expect(page.getByRole("link", { name: /GITHUB_TOKEN/u })).toHaveAttribute(
+      "href",
+      "/secrets?reference=secret%3A%2F%2Fmcp%2FGITHUB_TOKEN",
+    );
+  });
+
+  test("and opens its page through the router of the host", async ({ page }) => {
+    await openStory(page, story("link-in-host"));
+    await page.getByRole("link", { name: /GITHUB_TOKEN/u }).click();
+    await expect(page.getByRole("heading", { name: "Secret secret://mcp/GITHUB_TOKEN" })).toBeVisible();
+  });
+
+  test("without a status while the platform does not answer", async ({ page }) => {
+    await openPicker(page, "platform-unavailable");
+    await expect(chips(page)).toHaveText("/mcp/GITHUB_TOKEN");
+    await expect(page.getByRole("status")).toHaveText("The request failed (503).");
+  });
+});
+
+test.describe("SecretField finds a secret", () => {
+  test("opens the folder of the chosen secret and marks it", async ({ page }) => {
+    await openPicker(page, "default");
+    await expect(page.getByText("/mcp", { exact: true })).toBeVisible();
+    await expect(options(page)).toHaveText([
+      "GITHUB_TOKEN",
+      "SLACK_BOT_TOKEN",
+      /^Parent folder/u,
+      "Create new secret here",
+    ]);
+    // The first secret is the one Enter chooses, not "Parent folder", which would be there before it.
+    await expect(options(page).first()).toHaveAttribute("aria-selected", "true");
+  });
+
+  test("browses the folders that lead to secrets the user may use", async ({ page }) => {
+    await openPicker(page, "empty-at-root");
+    // `/payments` itself gives no right, only the folder in it.
+    await expect(options(page)).toHaveText(["archiveOld vault", "mcp", "payments"]);
+    await page.getByRole("option", { name: "payments" }).click();
+    // `/payments/legacy` may only be listed.
+    await expect(options(page)).toHaveText(["dbOps vault", /^Parent folder/u]);
+    await page.getByRole("option", { name: /^db/u }).click();
+    // Without the right to write there is no "Create new secret here".
+    await expect(options(page)).toHaveText([
+      "DATABASE_PASSWORDOps vault",
+      "db-replicaOps vaultNot bindable",
+      /^Parent folder/u,
+    ]);
+    await page.getByRole("option", { name: /DATABASE_PASSWORD/u }).click();
+    expect(await storyArgCalls(page, "onChange")).toEqual([["secret://payments/db/DATABASE_PASSWORD"]]);
+    await expect(page.getByRole("dialog")).toBeHidden();
+    await expect(chips(page)).toHaveText("/payments/db/DATABASE_PASSWORDOps vault");
+  });
+
+  test("opens the level of a secret inside a source, without a new secret there", async ({ page }) => {
+    await openPicker(page, "in-source");
+    await expect(options(page)).toHaveText(["REPLICA_TOKENOps vault", /^Parent folder/u]);
+  });
+
+  test("searches every folder, but only for secrets the user may use", async ({ page }) => {
+    await openPicker(page, "empty-at-root");
+    await page.keyboard.type("token");
+    await expect(options(page)).toHaveText(["/mcp/GITHUB_TOKEN", "/mcp/SLACK_BOT_TOKEN"]);
+    await page.getByRole("combobox").fill("nothing like this");
+    await expect(page.getByRole("status")).toHaveText("No secrets found");
+    await page.getByRole("combobox").fill("slack");
+    await expect(options(page)).toHaveText(["/mcp/SLACK_BOT_TOKEN"]);
+    await page.keyboard.press("Enter");
+    expect(await storyArgCalls(page, "onChange")).toEqual([["secret://mcp/SLACK_BOT_TOKEN"]]);
+  });
+
+  test("finds the secrets of the open folder by a single character", async ({ page }) => {
+    await openPicker(page, "default");
+    await page.keyboard.type("h");
+    await expect(options(page)).toHaveText(["/mcp/GITHUB_TOKEN", "Create new secret here"]);
+  });
+
+  test("says that the source of a folder does not answer", async ({ page }) => {
+    await openPicker(page, "empty-at-root");
+    await page.getByRole("option", { name: /^archive/u }).click();
+    await expect(page.getByRole("status")).toHaveText("The source of this folder is not available.");
+  });
+
+  test("offers the secrets chosen last, also after a reload", async ({ page }) => {
+    await openPicker(page, "empty");
+    await expect(page.getByRole("group", { name: "Recently used" })).toHaveCount(0);
+    await page.getByRole("option", { name: "SLACK_BOT_TOKEN" }).click();
+    await openPicker(page, "empty-at-root");
+    await page.getByRole("option", { name: "payments" }).click();
+    await page.getByRole("option", { name: /^db/u }).click();
+    await page.getByRole("option", { name: /DATABASE_PASSWORD/u }).click();
+    await openPicker(page, "empty-at-root");
+    const recent = page.getByRole("group", { name: "Recently used" });
+    await expect(recent.getByRole("option")).toHaveText([
+      "/payments/db/DATABASE_PASSWORDOps vault",
+      "/mcp/SLACK_BOT_TOKEN",
+    ]);
+  });
+});
+
+test.describe("SecretField creates a secret", () => {
+  test("in the open folder and selects it at once, without submitting the form around it", async ({
+    page,
+  }) => {
+    await openForm(page);
+    await page.getByLabel(/^Value/u).fill("fake-value");
+    await page.getByRole("button", { name: "Create secret" }).click();
+    await expect(chips(page)).toHaveText("/mcp/NEW_TOKENInternal");
+    await expect(page.getByRole("dialog")).toBeHidden();
+    expect(await storyArgCalls(page, "onChange")).toEqual([["secret://mcp/NEW_TOKEN"]]);
+    expect(await storyArgCalls(page, "onSubmit")).toEqual([]);
+  });
+
+  test("shows why the platform refuses it", async ({ page }) => {
+    await openForm(page);
+    await page.getByLabel("Name").fill("GITHUB_TOKEN");
+    await page.getByLabel(/^Value/u).fill("fake-value");
+    await page.getByRole("button", { name: "Create secret" }).click();
+    await expect(page.getByRole("alert")).toHaveText("The folder already has a secret GITHUB_TOKEN.");
+    await page.getByRole("button", { name: "Cancel" }).click();
+    await expect(page.getByRole("combobox")).toBeFocused();
+    expect(await storyArgCalls(page, "onChange")).toEqual([]);
+  });
+});
+
+test.describe("SecretField", () => {
+  test("removes the secret unless it is required", async ({ page }) => {
+    await openStory(page, story("required"));
+    await expect(chips(page)).toBeVisible();
+    await expect(page.getByRole("button", { name: "Remove secret" })).toHaveCount(0);
+    await openStory(page, story("default"));
+    await page.getByRole("button", { name: "Remove secret" }).click();
+    expect(await storyArgCalls(page, "onChange")).toEqual([[null]]);
+    await expect(page.getByRole("button", { name: /Choose secret$/u })).toBeVisible();
+  });
+
+  test("cannot be changed while disabled", async ({ page }) => {
+    await openStory(page, story("disabled"));
+    await expect(page.getByRole("button", { name: /Change$/u })).toBeDisabled();
+  });
+
+  test("speaks German", async ({ page }) => {
+    await openStory(page, story("in-german"));
+    await page.getByRole("button", { name: /Ändern$/u }).click();
+    await expect(page.getByRole("option", { name: "Neues Secret hier anlegen" })).toBeVisible();
+  });
+});
