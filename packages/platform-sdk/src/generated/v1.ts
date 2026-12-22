@@ -2168,6 +2168,54 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/platform/v1/secret-bindings": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List which service uses which secret
+     * @description A service sees its own bindings, everybody else those of the secrets they hold a right on. Default order: oldest first.
+     */
+    get: operations["listSecretBindings"];
+    put?: never;
+    /**
+     * Bind a secret to a service
+     * @description Lets a service resolve the secret that `reference` names. Needs the right `use` on that secret. A service binds secrets to itself when an object that needs one is saved, with a JWT that acts for the user (`object`), and the right is that of the user; another `consumer` is 403. A person names the service in `consumer` and binds what its manifest declares (`declaredName`, 422 if it does not). A reference to a secret that does not exist, or that the caller may not see, is 422; a service account that belongs to no service of the organization is 422 `grantee_unknown`; the same binding again, or a second secret for a declared name, is 409 `secret_binding_exists`.
+     */
+    post: operations["createSecretBinding"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/platform/v1/secret-bindings/{id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Read a binding
+     * @description For the service itself and whoever holds a right on the folder of the secret.
+     */
+    get: operations["getSecretBinding"];
+    put?: never;
+    post?: never;
+    /**
+     * End a binding
+     * @description The service no longer resolves the secret through it. For the service itself, with its own JWT, when the object is deleted or names another secret, and for whoever holds `use` or `manage` on the folder of the secret.
+     */
+    delete: operations["deleteSecretBinding"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/platform/v1/secret-folders": {
     parameters: {
       query?: never;
@@ -2204,7 +2252,7 @@ export interface paths {
     post?: never;
     /**
      * Delete an empty folder
-     * @description Needs the right `manage` on the folder. A folder with folders or secrets in it is 409 `secret_folder_not_empty`, the root folder 409 `conflict`. The rights given on the folder go with it.
+     * @description Needs the right `manage` on the folder. While a service uses a secret in the folder or below, it is 409 `secret_in_use`, with the consumers in `meta.consumers` of the error; a folder with folders or secrets in it is 409 `secret_folder_not_empty`, the root folder 409 `conflict`. The rights given on the folder go with it.
      */
     delete: operations["deleteSecretFolder"];
     options?: never;
@@ -2308,6 +2356,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/platform/v1/secret-resolutions": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Resolve the secrets bound to the calling service
+     * @description Only for a service account, with a JWT of its own: a person, and a service that acts for one, is 403 `forbidden`. Up to 100 entries, each a `reference` or a `declaredName` of the service's manifest. `meta.secret` holds one result per entry, in their order: the value, or an `error`. A secret that is not bound to the service, one that does not exist and one the service may no longer use are all `secret_not_bound`. Keep values in memory only, and only for a short time.
+     */
+    post: operations["createSecretResolution"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/platform/v1/secrets": {
     parameters: {
       query?: never;
@@ -2344,7 +2412,7 @@ export interface paths {
     post?: never;
     /**
      * Delete a secret
-     * @description Needs the right `write` on its folder. The value cannot be restored.
+     * @description Needs the right `write` on its folder. The value cannot be restored. While a service uses the secret, it is 409 `secret_in_use`, with the consumers in `meta.consumers` of the error.
      */
     delete: operations["deleteSecret"];
     options?: never;
@@ -3144,6 +3212,8 @@ export interface components {
       readonly manifestFetchedAt?: components["schemas"]["Timestamp"] | null;
       readonly createdAt?: components["schemas"]["Timestamp"];
       readonly updatedAt?: components["schemas"]["Timestamp"];
+      /** @description The secrets the manifest of the service declares, for an admin to bind. */
+      readonly declaredSecrets?: components["schemas"]["DeclaredSecret"][];
     };
     CustomerServicesCreateDocument: {
       data: {
@@ -3197,6 +3267,11 @@ export interface components {
         };
         relationships?: components["schemas"]["CustomerServicesRelationships"];
       };
+    };
+    DeclaredSecret: {
+      /** @example DB_PASSWORD */
+      name: string;
+      description: components["schemas"]["LocalizedText"];
     };
     Delegations: {
       /** @constant */
@@ -3303,6 +3378,15 @@ export interface components {
       };
       meta?: {
         traceId?: string;
+        /** @description With `secret_in_use`: up to 100 bindings that keep the secret or folder from being deleted. */
+        consumers?: {
+          secretBindingId?: components["schemas"]["Id"];
+          reference?: string;
+          consumer?: string;
+          object?: string;
+          declaredName?: string;
+        }[];
+        hasMoreConsumers?: boolean;
       };
     };
     ErrorDocument: {
@@ -4263,6 +4347,8 @@ export interface components {
       readonly isEnabled?: boolean;
       /** @description The name in every language of the manifest; absent until a manifest was read. */
       readonly localizedName?: components["schemas"]["LocalizedText"];
+      /** @description The secrets the manifest of the service declares, for an admin to bind. */
+      readonly declaredSecrets?: components["schemas"]["DeclaredSecret"][];
     };
     ProductsDocument: {
       data: components["schemas"]["Products"];
@@ -4492,6 +4578,83 @@ export interface components {
         };
       };
     };
+    SecretBindings: {
+      /** @constant */
+      type: "secret-bindings";
+      id: components["schemas"]["Id"];
+      attributes: components["schemas"]["SecretBindingsAttributes"];
+      links?: {
+        self?: string;
+      };
+      relationships?: {
+        /** @description Links to `service-accounts`: who resolves the secret. The id is the slug of a service of the installation for its own service account. */
+        consumer?: components["schemas"]["ToOne"];
+        /** @description Links to `secret-folders`. */
+        folder?: components["schemas"]["ToOne"];
+        /** @description Links to `secrets`. */
+        secret?: components["schemas"]["ToOne"];
+      };
+    };
+    SecretBindingsAttributes: {
+      /**
+       * @description `secret://<folder>/<NAME>`.
+       * @example secret://payments/db/DB_PASSWORD
+       */
+      reference?: string;
+      /**
+       * @description The object of the service that needs the secret, `<definition>:<id>`.
+       * @example mcp_gateway/server:123
+       */
+      object?: string | null;
+      /**
+       * @description The name under which the manifest of the service declares the secret.
+       * @example DB_PASSWORD
+       */
+      declaredName?: string | null;
+      readonly createdAt?: components["schemas"]["Timestamp"];
+    };
+    SecretBindingsCreateDocument: {
+      data: {
+        /** @constant */
+        type: "secret-bindings";
+        /** @description `object` or `declaredName`, not both. */
+        attributes: {
+          /**
+           * @description `secret://<folder>/<NAME>`.
+           * @example secret://payments/db/DB_PASSWORD
+           */
+          reference: string;
+          /**
+           * @description The object of the service that needs the secret, `<definition>:<id>`.
+           * @example mcp_gateway/server:123
+           */
+          object?: string;
+          /**
+           * @description The name under which the manifest of the service declares the secret.
+           * @example DB_PASSWORD
+           */
+          declaredName?: string;
+        };
+        relationships?: {
+          /** @description Needed from a person; a service binds only to itself. */
+          consumer: {
+            data: {
+              /** @constant */
+              type: "service-accounts";
+              id: string;
+            };
+          };
+        };
+      };
+    };
+    SecretBindingsDocument: {
+      data: components["schemas"]["SecretBindings"];
+    };
+    SecretBindingsListDocument: {
+      data: components["schemas"]["SecretBindings"][];
+      links?: components["schemas"]["ListLinks"];
+      meta?: components["schemas"]["ListMeta"];
+    };
     SecretDetailsDocument: {
       data: components["schemas"]["Secrets"];
       meta: components["schemas"]["SecretRightsMeta"];
@@ -4600,6 +4763,58 @@ export interface components {
     SecretMeta: {
       /** @description Shown exactly once. */
       secret: string;
+    };
+    SecretResolutionDocument: {
+      meta: {
+        secret: components["schemas"]["SecretResolutionResult"][];
+      };
+    };
+    /** @description The value of one entry, or why there is none. */
+    SecretResolutionResult: {
+      /**
+       * @description The secret; absent for a declared name that is not bound.
+       * @example secret://payments/db/DB_PASSWORD
+       */
+      reference?: string;
+      /**
+       * @description The declared name the service asked by.
+       * @example DB_PASSWORD
+       */
+      declaredName?: string;
+      value?: string;
+      /** @description Changes with every new value. */
+      version?: string;
+      error?: {
+        status: string;
+        /** @example secret_not_bound */
+        code: string;
+        title: string;
+        detail: string;
+      };
+    };
+    SecretResolutionsCreateDocument: {
+      data: {
+        /** @constant */
+        type: "secret-resolutions";
+        attributes: {
+          entries: (
+            | {
+                /**
+                 * @description `secret://<folder>/<NAME>`.
+                 * @example secret://payments/db/DB_PASSWORD
+                 */
+                reference: string;
+              }
+            | {
+                /**
+                 * @description The name under which the manifest of the service declares the secret.
+                 * @example DB_PASSWORD
+                 */
+                declaredName: string;
+              }
+          )[];
+        };
+      };
     };
     /**
      * @description `list`: see names and metadata, included in every other right. `reveal`: see values, people only. `write`: create, replace and delete secrets. `manage`: rights and folders. `use`: bind secrets to a service.
@@ -10675,6 +10890,128 @@ export interface operations {
       429: components["responses"]["TooManyRequests"];
     };
   };
+  listSecretBindings: {
+    parameters: {
+      query?: {
+        "page[size]"?: components["parameters"]["PageSize"];
+        /** @description Cursor from `links.next`. */
+        "page[after]"?: components["parameters"]["PageAfter"];
+        /** @description Cursor from `links.prev`. */
+        "page[before]"?: components["parameters"]["PageBefore"];
+        /** @description Ids of secrets, comma-separated. */
+        "filter[secret]"?: string;
+        /** @description Service accounts, comma-separated: the slug of a service, or the id of a customer service's account. */
+        "filter[consumer]"?: string;
+        /** @description Objects of the service, comma-separated, such as `mcp_gateway/server:123`. */
+        "filter[object]"?: string;
+        /** @description Comma-separated, `-` for descending. Fields: `createdAt`. */
+        sort?: string;
+        "fields[secret-bindings]"?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/vnd.api+json": components["schemas"]["SecretBindingsListDocument"];
+        };
+      };
+      400: components["responses"]["BadRequest"];
+      401: components["responses"]["Unauthorized"];
+      429: components["responses"]["TooManyRequests"];
+    };
+  };
+  createSecretBinding: {
+    parameters: {
+      query?: never;
+      header?: {
+        "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/vnd.api+json": components["schemas"]["SecretBindingsCreateDocument"];
+      };
+    };
+    responses: {
+      /** @description Created */
+      201: {
+        headers: {
+          ETag: components["headers"]["ETag"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/vnd.api+json": components["schemas"]["SecretBindingsDocument"];
+        };
+      };
+      400: components["responses"]["BadRequest"];
+      401: components["responses"]["Unauthorized"];
+      403: components["responses"]["Forbidden"];
+      409: components["responses"]["Conflict"];
+      422: components["responses"]["Unprocessable"];
+      429: components["responses"]["TooManyRequests"];
+    };
+  };
+  getSecretBinding: {
+    parameters: {
+      query?: {
+        "fields[secret-bindings]"?: string;
+      };
+      header?: never;
+      path: {
+        id: components["parameters"]["Id"];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          ETag: components["headers"]["ETag"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/vnd.api+json": components["schemas"]["SecretBindingsDocument"];
+        };
+      };
+      401: components["responses"]["Unauthorized"];
+      403: components["responses"]["Forbidden"];
+      404: components["responses"]["NotFound"];
+      429: components["responses"]["TooManyRequests"];
+    };
+  };
+  deleteSecretBinding: {
+    parameters: {
+      query?: never;
+      header?: {
+        /** @description Strong `ETag` of the resource. A `DELETE` that ends access does not require it; when sent, a mismatch is 412. */
+        "If-Match"?: components["parameters"]["IfMatchWhenSent"];
+      };
+      path: {
+        id: components["parameters"]["Id"];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      204: components["responses"]["NoContent"];
+      401: components["responses"]["Unauthorized"];
+      403: components["responses"]["Forbidden"];
+      404: components["responses"]["NotFound"];
+      412: components["responses"]["PreconditionFailed"];
+      429: components["responses"]["TooManyRequests"];
+    };
+  };
   listSecretFolders: {
     parameters: {
       query?: {
@@ -11036,6 +11373,35 @@ export interface operations {
       429: components["responses"]["TooManyRequests"];
     };
   };
+  createSecretResolution: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/vnd.api+json": components["schemas"]["SecretResolutionsCreateDocument"];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          "Cache-Control": components["headers"]["NoStore"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/vnd.api+json": components["schemas"]["SecretResolutionDocument"];
+        };
+      };
+      400: components["responses"]["BadRequest"];
+      401: components["responses"]["Unauthorized"];
+      403: components["responses"]["Forbidden"];
+      429: components["responses"]["TooManyRequests"];
+    };
+  };
   listSecrets: {
     parameters: {
       query?: {
@@ -11123,6 +11489,7 @@ export interface operations {
       401: components["responses"]["Unauthorized"];
       403: components["responses"]["Forbidden"];
       404: components["responses"]["NotFound"];
+      409: components["responses"]["Conflict"];
       412: components["responses"]["PreconditionFailed"];
       428: components["responses"]["PreconditionRequired"];
       429: components["responses"]["TooManyRequests"];
