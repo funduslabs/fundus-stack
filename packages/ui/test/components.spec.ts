@@ -27,6 +27,15 @@ test.describe("Button", () => {
   });
 });
 
+test("the header of a table below a toolbar does not cover its rows on narrow screens", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await openStory(page, "data-display-datatabletoolbar--above-table");
+  const table = page.getByRole("table", { name: "Servers" });
+  const header = await table.locator("[data-slot=table-header]").boundingBox();
+  const row = await table.getByRole("row").nth(1).boundingBox();
+  expect(header === null ? 0 : header.y + header.height).toBeLessThanOrEqual((row?.y ?? 0) + 1);
+});
+
 test.describe("Field", () => {
   test("labels the control and describes it by its description", async ({ page }) => {
     await openStory(page, "forms-field--with-description");

@@ -4,6 +4,7 @@ import { useUiTranslation } from "../../../hooks/useUiTranslation.ts";
 import { cn } from "../../../services/cn.ts";
 import { useSecretCreateForm } from "../hooks/useSecretCreateForm.ts";
 import type { ISecretCreateFormProps } from "../interfaces/ISecretCreateFormProps.ts";
+import { SecretCreateFolder } from "./SecretCreateFolder.tsx";
 import { SecretCreateFormActions } from "./SecretCreateFormActions.tsx";
 import { SecretNameInput } from "./SecretNameInput.tsx";
 import { SecretValueInput } from "./SecretValueInput.tsx";
@@ -28,9 +29,7 @@ export function SecretCreateForm(props: ISecretCreateFormProps): JSX.Element {
       data-slot="secret-create-form"
       className={cn("flex flex-col gap-4", props.className)}
     >
-      <p className="text-sm text-fg-muted">
-        {t("secretCreateForm.folder")} <span className="font-mono text-fg">{props.path}</span>
-      </p>
+      <SecretCreateFolder path={props.path} />
       <Field
         label={t("secretCreateForm.name")}
         description={t("secretCreateForm.nameDescription")}

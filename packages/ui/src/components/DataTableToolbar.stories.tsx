@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Search } from "lucide-react";
 import { type JSX, useState } from "react";
 import { DataTableFilter } from "./DataTableFilter.tsx";
+import { DataTable } from "./DataTable.tsx";
 import { DataTableToolbar } from "./DataTableToolbar.tsx";
 import { Input } from "./Input.tsx";
 
@@ -67,6 +68,21 @@ export const Default: IStory = {
       >
         <ServerFilter />
       </DataTableToolbar>
+    </div>
+  ),
+};
+
+/** Above a table, whose header sticks below the toolbar; on narrow screens the table scrolls sideways instead. */
+export const AboveTable: IStory = {
+  render: () => (
+    <div className="w-full max-w-[48rem]">
+      <DataTableToolbar search={<Input type="search" aria-label="Search servers" />} />
+      <DataTable
+        caption="Servers"
+        columns={[{ id: "name", header: "Name", cell: (row) => row.name }]}
+        rows={[{ name: "github" }, { name: "jira" }]}
+        getRowId={(row) => row.name}
+      />
     </div>
   ),
 };
