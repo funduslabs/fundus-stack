@@ -96,14 +96,9 @@
       "type": "Kind"
     },
     "picker": {
-      "kind": "Kind",
       "users": "Users",
       "teams": "Teams",
-      "service-accounts": "Service accounts",
-      "search": "Search",
-      "searchHint": "At least two characters.",
-      "results": "Results",
-      "none": "Nothing found"
+      "service-accounts": "Service accounts"
     }
   },
   "notFound": {

@@ -1,4 +1,4 @@
-import type { IPrincipalReference } from "../../../interfaces/IPrincipalReference.ts";
+import type { IPrincipalReference } from "@fundusstack/ui";
 import { useAllPermissions } from "./useAllPermissions.ts";
 import { useAllRoles } from "./useAllRoles.ts";
 import { useDirectAccess } from "./useDirectAccess.ts";

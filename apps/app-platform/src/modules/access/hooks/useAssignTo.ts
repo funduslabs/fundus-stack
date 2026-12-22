@@ -1,8 +1,7 @@
-import { toast } from "@fundusstack/ui";
+import { type IPrincipalReference, toast } from "@fundusstack/ui";
 import type { UseMutationResult } from "@tanstack/react-query";
 import { CHANGES } from "../../../constants/CHANGES.ts";
 import { useOrganizationWrite } from "../../../hooks/useOrganizationWrite.ts";
-import type { IPrincipalReference } from "../../../interfaces/IPrincipalReference.ts";
 import type { IAccessKind } from "../interfaces/IAccessKind.ts";
 import type { IAccessTarget } from "../interfaces/IAccessTarget.ts";
 import type { IAssignToInput } from "../interfaces/IAssignToInput.ts";

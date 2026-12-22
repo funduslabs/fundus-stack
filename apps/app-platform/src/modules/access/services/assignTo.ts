@@ -1,5 +1,5 @@
+import type { IPrincipalReference } from "@fundusstack/ui";
 import type { PlatformFetch } from "@fundusstack/module-sdk";
-import type { IPrincipalReference } from "../../../interfaces/IPrincipalReference.ts";
 import { assignAccess } from "./assignAccess.ts";
 import { readDirectAccessIds } from "./readDirectAccessIds.ts";
 import type { IAssignToArgs } from "../interfaces/IAssignToArgs.ts";

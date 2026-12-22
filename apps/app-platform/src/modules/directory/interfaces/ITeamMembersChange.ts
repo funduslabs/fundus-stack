@@ -1,4 +1,4 @@
-import type { IPrincipalReference } from "../../../interfaces/IPrincipalReference.ts";
+import type { IPrincipalReference } from "@fundusstack/ui";
 
 /** Users and service accounts added to or removed from a team. */
 export interface ITeamMembersChange {

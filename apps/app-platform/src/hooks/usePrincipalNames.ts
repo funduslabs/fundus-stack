@@ -1,6 +1,6 @@
+import type { IPrincipalReference } from "@fundusstack/ui";
 import { platformQueryKey, usePlatformClient } from "@fundusstack/platform-sdk/react";
 import { useQuery } from "@tanstack/react-query";
-import type { IPrincipalReference } from "../interfaces/IPrincipalReference.ts";
 import { readPrincipalNames } from "../services/readPrincipalNames.ts";
 
 /**

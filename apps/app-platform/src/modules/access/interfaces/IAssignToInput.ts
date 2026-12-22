@@ -1,4 +1,4 @@
-import type { IPrincipalReference } from "../../../interfaces/IPrincipalReference.ts";
+import type { IPrincipalReference } from "@fundusstack/ui";
 
 /** The principals a role or permission is given to. */
 export interface IAssignToInput {

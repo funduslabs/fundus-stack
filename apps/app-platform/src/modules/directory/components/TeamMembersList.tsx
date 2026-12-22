@@ -1,10 +1,8 @@
-import { Button, DataTable } from "@fundusstack/ui";
+import { Button, DataTable, type IPrincipalReference, principalKey } from "@fundusstack/ui";
 import type { JSX } from "react";
 import { InlineReadError } from "../../../components/InlineReadError.tsx";
 import { useHost } from "../../../hooks/useHost.ts";
 import { usePrincipalNames } from "../../../hooks/usePrincipalNames.ts";
-import type { IPrincipalReference } from "../../../interfaces/IPrincipalReference.ts";
-import { principalKey } from "../../../services/principalKey.ts";
 import type { ITeamMembersListProps } from "../interfaces/ITeamMembersListProps.ts";
 import { useTeamMemberColumns } from "../hooks/useTeamMemberColumns.tsx";
 import { useDirectoryText } from "../hooks/useDirectoryText.ts";

@@ -96,14 +96,9 @@
       "type": "Art"
     },
     "picker": {
-      "kind": "Art",
       "users": "Benutzer",
       "teams": "Teams",
-      "service-accounts": "Servicekonten",
-      "search": "Suchen",
-      "searchHint": "Mindestens zwei Zeichen.",
-      "results": "Ergebnisse",
-      "none": "Nichts gefunden"
+      "service-accounts": "Servicekonten"
     }
   },
   "notFound": {

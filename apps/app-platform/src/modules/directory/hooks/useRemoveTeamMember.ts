@@ -1,7 +1,7 @@
+import type { IPrincipalReference } from "@fundusstack/ui";
 import type { UseMutationResult } from "@tanstack/react-query";
 import { CHANGES } from "../../../constants/CHANGES.ts";
 import { useOrganizationWrite } from "../../../hooks/useOrganizationWrite.ts";
-import type { IPrincipalReference } from "../../../interfaces/IPrincipalReference.ts";
 import { removeTeamMembers } from "../services/removeTeamMembers.ts";
 import type { ITeamMembersChange } from "../interfaces/ITeamMembersChange.ts";
 import { useDirectoryText } from "./useDirectoryText.ts";

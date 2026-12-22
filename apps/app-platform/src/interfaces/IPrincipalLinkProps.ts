@@ -1,4 +1,4 @@
-import type { IPrincipalReference } from "./IPrincipalReference.ts";
+import type { IPrincipalReference } from "@fundusstack/ui";
 
 /** Props of `PrincipalLink`. */
 export interface IPrincipalLinkProps {
