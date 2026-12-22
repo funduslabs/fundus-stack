@@ -29,7 +29,8 @@ API (`/authz/*`), with `platform.authz` of `@fundusstack/platform-sdk`.
 
 The platform owns the base schema (`tenant`, `role`, `user`,
 `service_account`, `team`, `product`, `product_namespace`, `operator`,
-`installation`, `delegation`, `customer_permission`). It starts with `use expiration`, so a
+`installation`, `delegation`, `customer_permission`, `customer_resource`,
+`secrets/folder`, `secrets/secret`). It starts with `use expiration`, so a
 relationship may carry `expiresAt`, which `writeRelationships` sends and
 `readRelationships` returns. The
 operators of an installation are `operator` objects that are a `member` of
@@ -45,7 +46,8 @@ product's permission with `isPeopleOnly` accepts only users:
 `user:*`), so no service account holds it, not even as owner or team member.
 Write `product:<slug>#person@user:*` with `principal`. The products'
 fragments follow the base schema unchanged. The catalogue must contain
-`platform.view_access`, to which the base schema refers.
+`platform.view_access` and `platform.manage_secrets`, to which the base schema
+refers.
 
 A permission that a customer service of one tenant declares
 (`x-invoices.approve`) is no permission of `tenant`, since the schema is the
@@ -57,6 +59,14 @@ data the platform writes, so registering a customer service never changes
 the schema. Its resources are objects of `customer_resource`,
 `<tenant>/<slug>/<kind>/<id>`, with `owner`, `editor`, `viewer` and a
 `parent`: `manage`, `edit` and `view` follow the parent.
+
+The secret store of the platform has two definitions; `secrets` is therefore no
+namespace of a product. Rights are given on a `secrets/folder` (`lister`,
+`revealer`, `writer`, `manager`, `consumer`) and reach every folder below it
+through `parent`: `view`, `reveal`, `write`, `manage` and `use`. A
+`secrets/secret` has the permissions of its `folder`. `tenant#platform_manage_secrets`
+holds all of them except `reveal`, which has to be given and which, through
+`person` (`user:*`), no service account ever holds.
 
 The base schema also holds the permissions of services, which are no
 permissions of the catalogue, so no tenant can give them to anyone. The

@@ -8,6 +8,7 @@ const permissions: ISchemaPermission[] = [
   { id: "platform.manage_service_accounts", namespace: "platform" },
   { id: "platform.manage_teams", namespace: "platform" },
   { id: "platform.view_access", namespace: "platform" },
+  { id: "platform.manage_secrets", namespace: "platform" },
   { id: "notes.use", namespace: "notes" },
 ];
 
@@ -105,6 +106,19 @@ describe("composeSchema", () => {
     expect(schema).toContain("permission edit = (owner + editor + parent->edit) & tenant->member\n");
     expect(schema).toContain("permission view = (owner + editor + viewer + parent->view) & tenant->member\n");
     expect(schema).toMatch(/definition customer_resource \{[^}]*relation parent: customer_resource/u);
+  });
+
+  it("gives rights on the folders of the secret store that reach everything below, and values only to people", () => {
+    const schema = composeSchema({ permissions, products: [] });
+    expect(schema).toMatch(/definition secrets\/folder \{[^}]*relation parent: secrets\/folder/u);
+    expect(schema).toContain("relation revealer: user | team#member | team#all_members\n");
+    expect(schema).toContain("permission reveal = (revealer + parent->reveal) & person & tenant->member\n");
+    expect(schema).toContain(
+      "permission write = (writer + parent->write + tenant->platform_manage_secrets) & tenant->member\n",
+    );
+    expect(schema).toMatch(
+      /definition secrets\/secret \{[^}]*relation folder: secrets\/folder[^}]*permission reveal = folder->reveal & tenant->member/u,
+    );
   });
 
   it("lets a delegate act for its delegator only while both are members, until it expires", () => {
