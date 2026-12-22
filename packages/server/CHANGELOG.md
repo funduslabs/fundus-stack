@@ -1,5 +1,11 @@
 # @fundusstack/server
 
+## 0.30.0
+
+### Minor Changes
+
+- a8ed801: `addressAuthorityKeysOf`, `ADDRESS_AUTHORITY_CACHE_MS` and `ADDRESS_AUTHORITY_CHANGE_MS`: the Valkey keys and lifetimes that `service-gateway` and `service-platform` share for the certificate authorities registered for addresses.
+
 ## 0.29.1
 
 ### Patch Changes
