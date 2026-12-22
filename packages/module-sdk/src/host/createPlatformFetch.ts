@@ -127,12 +127,13 @@ function messageOf(
   );
 }
 
-/** The code, detail and source of one error object, each only if it is set. */
+/** The code, detail, source and meta of one error object, each only if it is set. */
 function errorDetailOf(error: Readonly<Record<string, unknown>>): Record<string, unknown> {
   return {
     ...(textOf(error["code"]) === undefined ? {} : { code: error["code"] }),
     ...(textOf(error["detail"]) === undefined ? {} : { detail: error["detail"] }),
     ...(typeof error["source"] === "object" && error["source"] !== null ? { source: error["source"] } : {}),
+    ...(typeof error["meta"] === "object" && error["meta"] !== null ? { meta: error["meta"] } : {}),
   };
 }
 
