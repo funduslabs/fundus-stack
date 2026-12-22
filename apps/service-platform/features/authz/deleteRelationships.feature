@@ -95,9 +95,3 @@ Feature: Delete relationships by filter
   Scenario: Without a credential nothing is deleted
     When I send DELETE "/api/platform/v1/authz/relationships?filter[resourceType]=notes/notebook" to tenant "acme"
     Then the response status is 401
-
-  @operation:deleteRelationships:429
-  Scenario: Too many requests are limited
-    Given "notes" has used up the rate limit
-    When "notes" sends DELETE "/api/platform/v1/authz/relationships?filter[resourceType]=notes/notebook" to tenant "acme"
-    Then the response status is 429

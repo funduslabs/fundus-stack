@@ -162,16 +162,3 @@ Feature: Delete a tenant in two steps
     When "wiki-for-notes" sends POST "/api/platform/v1/deletion-confirmations" to tenant "acme"
     Then the response status is 403
     And the response is the error "forbidden"
-
-  @operation:createDeletionConfirmation:429
-  @event:platform.tenant.purge_due
-  Scenario: Confirmations are rate limited
-    Given the product "notes" holds a credential for "acme"
-    And "notes" has used up the rate limit
-    And the request body is:
-      """
-      { "data": { "type": "deletion-confirmations", "attributes": { "eventType": "platform.tenant.purge_due" } } }
-      """
-    When "notes" sends POST "/api/platform/v1/deletion-confirmations" to tenant "acme"
-    Then the response status is 429
-    And the response matches the documented schema

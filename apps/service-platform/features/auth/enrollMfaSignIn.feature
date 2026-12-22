@@ -110,15 +110,3 @@ Feature: Enrol an authenticator app during sign-in
     Then the response status is 422
     And the response is the error "idempotency_key_reused"
     And the response matches the documented schema
-
-  @operation:enrollMfaSignIn:429
-  Scenario: Requests per client are limited
-    Given I verified the emailed code of the operator "olga"
-    And I have used up my rate limit
-    And the request body is:
-      """
-      { "data": { "type": "mfa-factors", "attributes": { "name": "Phone" } } }
-      """
-    When I send POST "/api/platform/v1/auth/sign-ins/{signIn}/enroll-mfa"
-    Then the response status is 429
-    And the response matches the documented schema

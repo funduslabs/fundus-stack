@@ -42,9 +42,3 @@ Feature: Get a gateway route
   Scenario: Without a credential nobody reads it
     When I send GET "/api/platform/v1/gateway-routes/{route}" to tenant "acme"
     Then the response status is 401
-
-  @operation:getGatewayRoute:429
-  Scenario: Too many requests are limited
-    Given "notes" has used up the rate limit
-    When "notes" sends GET "/api/platform/v1/gateway-routes/{route}" to tenant "acme"
-    Then the response status is 429

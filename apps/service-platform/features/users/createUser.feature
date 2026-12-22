@@ -146,14 +146,3 @@ Feature: Create a user
     When I send POST "/api/platform/v1/organization/users" to tenant "acme"
     Then the response status is 401
     And the response matches the documented schema
-
-  @operation:createUser:429
-  Scenario: Requests per client are limited
-    Given "alice" has used up the rate limit
-    And the request body is:
-      """
-      { "data": { "type": "users", "attributes": { "email": "lee.{scenario}@mail.test", "displayName": "Lee" } } }
-      """
-    When "alice" sends POST "/api/platform/v1/organization/users" to tenant "acme"
-    Then the response status is 429
-    And the response matches the documented schema

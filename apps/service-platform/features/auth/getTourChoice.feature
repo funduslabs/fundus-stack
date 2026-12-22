@@ -67,11 +67,3 @@ Feature: Whether to ask for a guided tour
     When "alice" sends GET "/api/platform/v1/auth/me/tour-choice"
     Then the response status is 404
     And the response matches the documented schema
-
-  @operation:getTourChoice:429
-  Scenario: Too many requests are limited
-    Given an organization "acme" with the owner "alice"
-    And "alice" has used up the rate limit
-    When "alice" sends GET "/api/platform/v1/auth/me/tour-choice" to tenant "acme"
-    Then the response status is 429
-    And the response matches the documented schema

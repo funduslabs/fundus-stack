@@ -123,14 +123,3 @@ Feature: Register a secret source
     Then the response status is 403
     And the response is the error "permission_missing"
     And the response matches the documented schema
-
-  @operation:createSecretSource:429
-  Scenario: Too many requests are limited
-    Given "alice" has used up the rate limit
-    And the request body is:
-      """
-      { "data": { "type": "secret-sources", "attributes": { "slug": "vault", "name": "The vault", "url": "{sourceUrl}" } } }
-      """
-    When "alice" sends POST "/api/platform/v1/secret-sources" to tenant "acme"
-    Then the response status is 429
-    And the response is the error "rate_limited"

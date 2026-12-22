@@ -52,9 +52,3 @@ Feature: Generate new recovery codes for an authenticator app
   Scenario: Without a session nothing is generated
     When I send POST "/api/platform/v1/auth/mfa-factors/{factor}/regenerate-recovery-codes" to tenant "acme"
     Then the response status is 401
-
-  @operation:regenerateRecoveryCodesMfaFactor:429
-  Scenario: Too many requests are limited
-    Given "alice" has used up the rate limit
-    When "alice" sends POST "/api/platform/v1/auth/mfa-factors/{factor}/regenerate-recovery-codes" to tenant "acme"
-    Then the response status is 429

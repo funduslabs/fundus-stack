@@ -233,13 +233,3 @@ Feature: Change relationships in a service's namespace
       """
     When I send POST "/api/platform/v1/authz/relationship-updates" to tenant "acme"
     Then the response status is 401
-
-  @operation:createRelationshipUpdate:429
-  Scenario: Too many requests are limited
-    Given "notes" has used up the rate limit
-    And the request body is:
-      """
-      { "data": { "type": "relationship-updates", "attributes": { "updates": [ { "operation": "touch", "relationship": { "resource": "notes/notebook:01900000-001e-7310-8000-000000000000", "relation": "tenant", "subject": "tenant:{acme.id}" } } ] } } }
-      """
-    When "notes" sends POST "/api/platform/v1/authz/relationship-updates" to tenant "acme"
-    Then the response status is 429

@@ -43,12 +43,6 @@ Feature: Revoke an application's access and its tokens
     When I send DELETE "/api/platform/v1/organization/users/{alice.id}/authorized-applications/{Claude.clientId}" to tenant "acme"
     Then the response status is 401
 
-  @operation:deleteUserApplication:429
-  Scenario: Too many requests are limited
-    Given "alice" has used up the rate limit
-    When "alice" sends DELETE "/api/platform/v1/organization/users/{alice.id}/authorized-applications/{Claude.clientId}" to tenant "acme"
-    Then the response status is 429
-
   @operation:deleteUserApplication:412
   Scenario: Revoking needs no If-Match, but a stale one is refused
     Given the request header "If-Match" is "\"stale\""

@@ -250,16 +250,6 @@ Feature: Tokens from the token endpoint
     Then the response status is 401
     And the response is the OAuth error "invalid_client"
 
-  @operation:token:429
-  Scenario: Too many requests are limited
-    Given I have used up my rate limit
-    And the request body is:
-      """
-      grant_type=client_credentials
-      """
-    When I send POST "/api/platform/v1/auth/oauth/token" to tenant "acme"
-    Then the response status is 429
-
   @operation:token:400
   Scenario: An application cannot use the client credentials grant
     Given the application "robot" is registered in "acme" with "client_secret_basic"

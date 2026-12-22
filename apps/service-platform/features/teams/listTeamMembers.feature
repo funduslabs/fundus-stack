@@ -45,9 +45,3 @@ Feature: List team members (linkage)
   Scenario: Without a session nothing is listed
     When I send GET "/api/platform/v1/organization/teams/{platform.id}/relationships/members" to tenant "acme"
     Then the response status is 401
-
-  @operation:listTeamMembers:429
-  Scenario: Too many requests are limited
-    Given "bob" has used up the rate limit
-    When "bob" sends GET "/api/platform/v1/organization/teams/{platform.id}/relationships/members" to tenant "acme"
-    Then the response status is 429

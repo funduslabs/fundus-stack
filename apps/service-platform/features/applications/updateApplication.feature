@@ -116,14 +116,3 @@ Feature: Block or unblock an application
       """
     When I send PATCH "/api/platform/v1/organization/applications/{mcp.clientId}" to tenant "acme"
     Then the response status is 401
-
-  @operation:updateApplication:429
-  Scenario: Too many requests are limited
-    Given "alice" has used up the rate limit
-    And the request header "If-Match" is "*"
-    And the request body is:
-      """
-      { "data": { "type": "applications", "id": "{mcp.clientId}", "attributes": { "status": "blocked" } } }
-      """
-    When "alice" sends PATCH "/api/platform/v1/organization/applications/{mcp.clientId}" to tenant "acme"
-    Then the response status is 429

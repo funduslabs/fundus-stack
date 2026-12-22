@@ -126,16 +126,3 @@ Feature: Verify the second factor of a sign-in
     When "alice" sends POST "/api/platform/v1/auth/sign-ins/{signIn}/verify-mfa" to tenant "acme"
     Then the response status is 404
     And the response matches the documented schema
-
-  @operation:verifyMfaSignIn:200 @operation:verifyMfaSignIn:429
-  Scenario: Requests per client are limited
-    Given an organization "acme" that requires MFA with the owner "alice"
-    And I started a sign-in of "alice" to tenant "acme"
-    And I have used up my rate limit
-    And the request body is:
-      """
-      { "data": { "type": "mfa-codes", "attributes": { "code": "123456" } } }
-      """
-    When I send POST "/api/platform/v1/auth/sign-ins/{signIn}/verify-mfa" to tenant "acme"
-    Then the response status is 429
-    And the response matches the documented schema

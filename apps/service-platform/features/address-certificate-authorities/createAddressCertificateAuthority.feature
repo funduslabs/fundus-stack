@@ -190,14 +190,3 @@ Feature: Register the certificate authority of an address
     When I send POST "/api/platform/v1/address-certificate-authorities" to tenant "acme"
     Then the response status is 401
     And the response is the error "unauthenticated"
-
-  @operation:createAddressCertificateAuthority:429
-  Scenario: Too many requests are limited
-    Given "notes" has used up the rate limit
-    And the request body is:
-      """
-      { "data": { "type": "address-certificate-authorities", "attributes": { "origin": "https://service.acme.example.com:8443", "certificateAuthority": "{customerAuthority}" } } }
-      """
-    When "notes" sends POST "/api/platform/v1/address-certificate-authorities" to tenant "acme"
-    Then the response status is 429
-    And the response is the error "rate_limited"

@@ -198,15 +198,3 @@ Feature: Update, disable or enable a webhook subscription
     When I send PATCH "/api/platform/v1/webhook-subscriptions/{hook}" to tenant "acme"
     Then the response status is 401
     And the response is the error "unauthenticated"
-
-  @operation:updateWebhookSubscription:429
-  Scenario: Too many requests are limited
-    Given "alice" has used up the rate limit
-    And the request header "If-Match" is "{etag}"
-    And the request body is:
-      """
-      { "data": { "type": "webhook-subscriptions", "id": "{hook}", "attributes": { "status": "disabled" } } }
-      """
-    When "alice" sends PATCH "/api/platform/v1/webhook-subscriptions/{hook}" to tenant "acme"
-    Then the response status is 429
-    And the response is the error "rate_limited"

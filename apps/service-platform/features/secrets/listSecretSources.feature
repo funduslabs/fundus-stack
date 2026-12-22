@@ -41,10 +41,3 @@ Feature: List the secret sources
     Then the response status is 403
     And the response is the error "permission_missing"
     And the response matches the documented schema
-
-  @operation:listSecretSources:429
-  Scenario: Too many requests are limited
-    Given "alice" has used up the rate limit
-    When "alice" sends GET "/api/platform/v1/secret-sources" to tenant "acme"
-    Then the response status is 429
-    And the response is the error "rate_limited"

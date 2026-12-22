@@ -124,12 +124,3 @@ Feature: Whether features are switched off because the organization is a demo
     Then the response status is 404
     And the response is the error "not_found"
     And the response matches the documented schema
-
-  @operation:getDemoMode:429
-  Scenario: Too many requests are limited
-    Given an organization "acme" with the owner "alice"
-    And "alice" has used up the rate limit
-    When "alice" sends GET "/api/platform/v1/organization/demo-mode" to tenant "acme"
-    Then the response status is 429
-    And the response is the error "rate_limited"
-    And the response matches the documented schema

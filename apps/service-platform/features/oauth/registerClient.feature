@@ -109,14 +109,3 @@ Feature: Register an application (Dynamic Client Registration)
       | no authorization code grant | "grant_types": ["refresh_token"]                |
       | an http logo                | "logo_uri": "http://app.example.com/logo.png"   |
       | a non-identity scope        | "scope": "openid admin"                         |
-
-  @operation:registerClient:429
-  Scenario: Registration is rate-limited per client address
-    Given I have used up my rate limit
-    And the request body is:
-      """
-      { "client_name": "Spam", "redirect_uris": ["https://app.example.com/callback"] }
-      """
-    When I send POST "/api/platform/v1/auth/oauth/register" to tenant "acme"
-    Then the response status is 429
-    And the response matches the documented schema

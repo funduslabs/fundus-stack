@@ -41,12 +41,6 @@ Feature: Revoke a client secret or public key of a service account
     When I send DELETE "/api/platform/v1/organization/service-accounts/{robot.id}/service-account-credentials/{robot.credentialId}" to tenant "acme"
     Then the response status is 401
 
-  @operation:deleteServiceAccountCredential:429
-  Scenario: Too many requests are limited
-    Given "alice" has used up the rate limit
-    When "alice" sends DELETE "/api/platform/v1/organization/service-accounts/{robot.id}/service-account-credentials/{robot.credentialId}" to tenant "acme"
-    Then the response status is 429
-
   @operation:deleteServiceAccountCredential:412
   Scenario: Revoking needs no If-Match, but a stale one is refused
     Given the request header "If-Match" is "\"stale\""

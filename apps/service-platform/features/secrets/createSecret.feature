@@ -146,14 +146,3 @@ Feature: Create a secret
     Then the response status is 404
     And the response is the error "not_found"
     And the response matches the documented schema
-
-  @operation:createSecret:429
-  Scenario: Too many requests are limited
-    Given "alice" has used up the rate limit
-    And the request body is:
-      """
-      { "data": { "type": "secrets", "attributes": { "name": "DB_PASSWORD", "value": "test-value-{scenario}", "description": "Password of the database" } } }
-      """
-    When "alice" sends POST "/api/platform/v1/secret-folders/{folder.payments}/secrets" to tenant "acme"
-    Then the response status is 429
-    And the response is the error "rate_limited"

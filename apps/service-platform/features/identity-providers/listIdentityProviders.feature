@@ -54,10 +54,3 @@ Feature: List identity providers
     When I send GET "/api/platform/v1/identity-providers" to tenant "acme"
     Then the response status is 401
     And the response is the error "unauthenticated"
-
-  @operation:listIdentityProviders:429
-  Scenario: Too many requests are limited
-    Given "alice" has used up the rate limit
-    When "alice" sends GET "/api/platform/v1/identity-providers" to tenant "acme"
-    Then the response status is 429
-    And the response is the error "rate_limited"

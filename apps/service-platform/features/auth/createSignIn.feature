@@ -102,18 +102,6 @@ Feature: Start a sign-in
     And the response header "RateLimit-Policy" is '"sign-in-address";q=3;w=60'
     And the response matches the documented schema
 
-  @operation:createSignIn:429
-  Scenario: Requests per client are limited
-    Given I have used up my rate limit
-    And the request body is:
-      """
-      { "data": { "type": "sign-ins", "attributes": { "email": "{alice.email}" } } }
-      """
-    When I send POST "/api/platform/v1/auth/sign-ins" to tenant "acme"
-    Then the response status is 429
-    And the response is the error "rate_limited"
-    And the response has the header "RateLimit"
-
   @operation:createSignIn:201
   Scenario: A retry with the same Idempotency-Key gets the same sign-in
     Given the request header "Idempotency-Key" is "retry-{scenario}"

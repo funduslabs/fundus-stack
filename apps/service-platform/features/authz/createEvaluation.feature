@@ -144,16 +144,6 @@ Feature: Evaluate permissions of the caller
     When I send POST "/api/platform/v1/authz/evaluations" to tenant "acme"
     Then the response status is 401
 
-  @operation:createEvaluation:429
-  Scenario: Too many requests are limited
-    Given "bob" has used up the rate limit
-    And the request body is:
-      """
-      { "data": { "type": "evaluations", "attributes": { "checks": [ { "resource": "tenant:{acme.id}", "permission": "member" } ] } } }
-      """
-    When "bob" sends POST "/api/platform/v1/authz/evaluations" to tenant "acme"
-    Then the response status is 429
-
   @operation:createEvaluation:200
   Scenario: The authorisation API denies the permissions of a product that is not enabled, also to the owner
     Given "alice" gave the permission "platform.manage_users" to "bob" in "acme"

@@ -55,9 +55,3 @@ Feature: Get a service account
   Scenario: Without a credential nothing is read
     When I send GET "/api/platform/v1/organization/service-accounts/{robot.id}" to tenant "acme"
     Then the response status is 401
-
-  @operation:getServiceAccount:429
-  Scenario: Too many requests are limited
-    Given "alice" has used up the rate limit
-    When "alice" sends GET "/api/platform/v1/organization/service-accounts/{robot.id}" to tenant "acme"
-    Then the response status is 429

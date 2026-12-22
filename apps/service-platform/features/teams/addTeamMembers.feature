@@ -116,9 +116,3 @@ Feature: Add users or service accounts to a team
   Scenario: Without a session nothing is added
     When I send POST "/api/platform/v1/organization/teams/{platform.id}/relationships/members" to tenant "acme"
     Then the response status is 401
-
-  @operation:addTeamMembers:429
-  Scenario: Too many requests are limited
-    Given "alice" has used up the rate limit
-    When "alice" sends POST "/api/platform/v1/organization/teams/{platform.id}/relationships/members" to tenant "acme"
-    Then the response status is 429

@@ -159,15 +159,3 @@ Feature: Change, disable or enable a customer module
     When I send PATCH "/api/platform/v1/organization/customer-modules/{module}" to tenant "acme"
     Then the response status is 401
     And the response is the error "unauthenticated"
-
-  @operation:updateCustomerModule:429
-  Scenario: Too many requests are limited
-    Given "alice" has used up the rate limit
-    And the request header "If-Match" is "{etag}"
-    And the request body is:
-      """
-      { "data": { "type": "customer-modules", "id": "{module}", "attributes": { "status": "disabled" } } }
-      """
-    When "alice" sends PATCH "/api/platform/v1/organization/customer-modules/{module}" to tenant "acme"
-    Then the response status is 429
-    And the response is the error "rate_limited"

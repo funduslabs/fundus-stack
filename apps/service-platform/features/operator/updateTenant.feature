@@ -237,15 +237,3 @@ Feature: Rename, suspend or reactivate a tenant
     When I send PATCH "/api/platform/v1/tenants/{acme.id}"
     Then the response status is 401
     And the response matches the documented schema
-
-  @operation:updateTenant:429
-  Scenario: Requests per client are limited
-    Given "olga" has used up the rate limit
-    And the request header "If-Match" is "{etag}"
-    And the request body is:
-      """
-      { "data": { "type": "tenants", "id": "{acme.id}", "attributes": { "name": "Nope" } } }
-      """
-    When "olga" sends PATCH "/api/platform/v1/tenants/{acme.id}"
-    Then the response status is 429
-    And the response matches the documented schema

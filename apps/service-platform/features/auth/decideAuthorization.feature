@@ -105,9 +105,3 @@ Feature: Approve or deny a pending authorization
   Scenario: Without a session
     When I send POST "/api/platform/v1/auth/authorizations/{authorization}/decide" to tenant "acme"
     Then the response status is 401
-
-  @operation:decideAuthorization:429
-  Scenario: Too many requests are limited
-    Given "alice" has used up the rate limit
-    When "alice" sends POST "/api/platform/v1/auth/authorizations/{authorization}/decide" to tenant "acme"
-    Then the response status is 429

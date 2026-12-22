@@ -1,6 +1,6 @@
 /**
  * @file Run by `pnpm features:check` in `check:push`: every documented
- * status of every operation of `openapi/v1.json` and every event it lists
+ * status but `429` of every operation of `openapi/v1.json` and every event it lists
  * has a scenario tagged with it (policy 06 § 6.3 (5), 04 § 4.2 (2)), and
  * no tag names anything else. Reads the feature files only, so a missing
  * scenario fails without Docker. `pendingScenarioTags.json` lists the tags

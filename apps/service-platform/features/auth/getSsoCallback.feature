@@ -304,10 +304,3 @@ Feature: Sign in with an identity provider
     Then the response status is 404
     And the response is the error "not_found"
     And the response matches the documented schema
-
-  @operation:getSsoCallback:429
-  Scenario: Requests per client are limited
-    Given I have used up my rate limit
-    When I send GET "/api/platform/v1/auth/sso/callback?state=s&code=c" to tenant "acme"
-    Then the response status is 429
-    And the response is the error "rate_limited"

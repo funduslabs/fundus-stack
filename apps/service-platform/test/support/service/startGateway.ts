@@ -43,9 +43,9 @@ export const TEST_RATE_LIMITS = {
 } as const;
 
 /**
- * The gateway's `durations.rateLimitWindow` in the tests: short, so that the
- * limit per credential stays small enough for a scenario to use it up, and
- * long enough that the request after it still falls into the same window.
+ * The gateway's `durations.rateLimitWindow` in the tests: short, so that a
+ * scenario that used a limit up can wait for the next window, and long enough
+ * that the request after it still falls into the same window.
  */
 export const TEST_RATE_LIMIT_WINDOW = "20s";
 

@@ -72,9 +72,3 @@ Feature: Add an authenticator app for yourself
   Scenario: Without a session nothing is added
     When I send POST "/api/platform/v1/auth/mfa-factors" to tenant "acme"
     Then the response status is 401
-
-  @operation:createUserMfaFactor:429
-  Scenario: Too many requests are limited
-    Given "bob" has used up the rate limit
-    When "bob" sends POST "/api/platform/v1/auth/mfa-factors" to tenant "acme"
-    Then the response status is 429

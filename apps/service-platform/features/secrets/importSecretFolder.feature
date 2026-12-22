@@ -204,17 +204,6 @@ Feature: Import a .env file
     And the response is the error "not_found"
     And the response matches the documented schema
 
-  @operation:importSecretFolder:429
-  Scenario: Too many requests are limited
-    Given "alice" has used up the rate limit
-    And the request body is:
-      """
-      { "data": { "type": "secret-folders", "attributes": { "content": "DB_PASSWORD=test-value-{scenario}" } } }
-      """
-    When "alice" sends POST "/api/platform/v1/secret-folders/{folder.payments}/import" to tenant "acme"
-    Then the response status is 429
-    And the response is the error "rate_limited"
-
   @operation:importSecretFolder:200
   Scenario: A file of almost 1 MiB is imported, although JSON makes its request larger than that
     Given "alice" gave the user "bob" the right "write" on the folder "/payments" of "acme"

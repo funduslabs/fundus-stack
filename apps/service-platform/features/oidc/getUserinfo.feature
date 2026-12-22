@@ -81,7 +81,7 @@ Feature: Claims about the signed-in user (OIDC UserInfo)
   @operation:getUserinfo:429
   Scenario: The gateway limits the requests per client
     Given "alice" signed in to the application "mcp" with the scope "openid" in "acme"
-    And "mcp" has used up the rate limit
+    And "mcp" has used up the rate limit of its client address
     When "mcp" sends GET "/api/platform/v1/auth/oauth/userinfo" to tenant "acme"
     Then the response status is 429
     And the response has the header "Retry-After"

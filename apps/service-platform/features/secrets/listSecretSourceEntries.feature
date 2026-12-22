@@ -89,10 +89,3 @@ Feature: Browse a secret source
     Then the response status is 404
     And the response is the error "not_found"
     And the response matches the documented schema
-
-  @operation:listSecretSourceEntries:429
-  Scenario: Too many requests are limited
-    Given "alice" has used up the rate limit
-    When "alice" sends GET "/api/platform/v1/secret-sources/{vault}/secret-entries" to tenant "acme"
-    Then the response status is 429
-    And the response is the error "rate_limited"

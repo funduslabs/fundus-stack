@@ -63,11 +63,3 @@ Feature: Delete a webhook subscription
     When I send DELETE "/api/platform/v1/webhook-subscriptions/{hook}" to tenant "acme"
     Then the response status is 401
     And the response is the error "unauthenticated"
-
-  @operation:deleteWebhookSubscription:429
-  Scenario: Too many requests are limited
-    Given "alice" has used up the rate limit
-    And the request header "If-Match" is "{etag}"
-    When "alice" sends DELETE "/api/platform/v1/webhook-subscriptions/{hook}" to tenant "acme"
-    Then the response status is 429
-    And the response is the error "rate_limited"

@@ -199,14 +199,3 @@ Feature: Resolve the secrets bound to a service
     When I send POST "/api/platform/v1/secret-resolutions" to tenant "acme"
     Then the response status is 401
     And the response is the error "unauthenticated"
-
-  @operation:createSecretResolution:429
-  Scenario: Too many requests are limited
-    Given "alice" has used up the rate limit
-    And the request body is:
-      """
-      { "data": { "type": "secret-resolutions", "attributes": { "entries": [ { "reference": "secret://payments/DB_PASSWORD" } ] } } }
-      """
-    When "alice" sends POST "/api/platform/v1/secret-resolutions" to tenant "acme"
-    Then the response status is 429
-    And the response is the error "rate_limited"

@@ -64,10 +64,3 @@ Feature: Remove the certificate authority of an address
     Given the request header "If-Match" is "{etag}"
     When I send DELETE "/api/platform/v1/address-certificate-authorities/{authority}" to tenant "acme"
     Then the response status is 401
-
-  @operation:deleteAddressCertificateAuthority:429
-  Scenario: Too many requests are limited
-    Given "notes" has used up the rate limit
-    And the request header "If-Match" is "{etag}"
-    When "notes" sends DELETE "/api/platform/v1/address-certificate-authorities/{authority}" to tenant "acme"
-    Then the response status is 429

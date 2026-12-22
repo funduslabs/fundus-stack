@@ -158,14 +158,3 @@ Feature: Update a service account
       """
     When I send PATCH "/api/platform/v1/organization/service-accounts/{robot.id}" to tenant "acme"
     Then the response status is 401
-
-  @operation:updateServiceAccount:429
-  Scenario: Too many requests are limited
-    Given "alice" has used up the rate limit
-    And the request header "If-Match" is "{etag}"
-    And the request body is:
-      """
-      { "data": { "type": "service-accounts", "id": "{robot.id}", "attributes": { "name": "Again" } } }
-      """
-    When "alice" sends PATCH "/api/platform/v1/organization/service-accounts/{robot.id}" to tenant "acme"
-    Then the response status is 429

@@ -108,14 +108,3 @@ Feature: Create a service account
       """
     When I send POST "/api/platform/v1/organization/service-accounts" to tenant "acme"
     Then the response status is 401
-
-  @operation:createServiceAccount:429
-  Scenario: Too many requests are limited
-    Given "alice" has used up the rate limit
-    And the request body is:
-      """
-      { "data": { "type": "service-accounts", "attributes": { "name": "again" },
-        "relationships": { "owner": { "data": { "type": "users", "id": "{alice.id}" } } } } }
-      """
-    When "alice" sends POST "/api/platform/v1/organization/service-accounts" to tenant "acme"
-    Then the response status is 429

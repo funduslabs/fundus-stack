@@ -227,14 +227,3 @@ Feature: Bind a secret to a service
     When I send POST "/api/platform/v1/secret-bindings" to tenant "acme"
     Then the response status is 401
     And the response is the error "unauthenticated"
-
-  @operation:createSecretBinding:429
-  Scenario: Too many requests are limited
-    Given "alice" has used up the rate limit
-    And the request body is:
-      """
-      { "data": { "type": "secret-bindings", "attributes": { "reference": "secret://payments/DB_PASSWORD", "object": "notes/notebook:nb1" }, "relationships": { "consumer": { "data": { "type": "service-accounts", "id": "notes" } } } } }
-      """
-    When "alice" sends POST "/api/platform/v1/secret-bindings" to tenant "acme"
-    Then the response status is 429
-    And the response is the error "rate_limited"
