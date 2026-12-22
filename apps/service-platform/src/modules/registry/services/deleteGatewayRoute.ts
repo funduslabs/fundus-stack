@@ -10,7 +10,7 @@ import type { IDeleteGatewayRouteArgs } from "../interfaces/IDeleteGatewayRouteA
 import { toGatewayRouteResource } from "./toGatewayRouteResource.ts";
 import { deleteGatewayRouteRow } from "../repositories/deleteGatewayRouteRow.ts";
 import { findGatewayRoute } from "../repositories/findGatewayRoute.ts";
-import { routingServiceOf } from "./routingServiceOf.ts";
+import { callingServiceOf } from "./callingServiceOf.ts";
 
 /**
  * Removes a gateway route of the calling service and emits
@@ -28,7 +28,7 @@ export async function deleteGatewayRoute(
 ): Promise<IResult<void, IRequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
-  const service = routingServiceOf(context);
+  const service = callingServiceOf(context);
   if (!service.isOk) return service;
   return runTenantTransaction(context, {
     tenantId: tenant.value.id,

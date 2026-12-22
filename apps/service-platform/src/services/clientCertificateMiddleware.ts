@@ -1,12 +1,10 @@
 import { attempt, err, type IResult, ok } from "@fundusstack/core";
 import { type IRequestError, toHttpError } from "@fundusstack/server";
-import { peerCommonNameOf } from "@fundusstack/mtls";
 import type { H3Event, Middleware } from "nitro/h3";
 import { signTenantClientCertificateRequestSchema } from "../schemas/signTenantClientCertificateRequestSchema.ts";
 import { findTenantById } from "../repositories/findTenantById.ts";
-import { GATEWAY_NAME } from "../constants/GATEWAY_NAME.ts";
 import { readOperationsContext } from "./readOperationsContext.ts";
-import { usePlatformConfig } from "../clients/usePlatformConfig.ts";
+import { gatewayPeerRefusalOf } from "./gatewayPeerRefusalOf.ts";
 
 /** Where the gateway sends the certificate requests of a tenant. */
 const CLIENT_CERTIFICATE_PATH = "/_internal/client-certificates";
@@ -38,7 +36,7 @@ export const clientCertificateMiddleware: Middleware = async (event, next) => {
 async function signForGateway(event: H3Event): Promise<IResult<Response, IRequestError>> {
   const context = readOperationsContext(event);
   if (!context.isOk) return context;
-  const refusal = refusalOf(event);
+  const refusal = gatewayPeerRefusalOf(event, "Client certificates");
   if (refusal !== undefined) return err(refusal);
   const json = await attempt<unknown>(() => event.req.json());
   const body = signTenantClientCertificateRequestSchema.safeParse(json.isOk ? json.value : undefined);
@@ -52,27 +50,4 @@ async function signForGateway(event: H3Event): Promise<IResult<Response, IReques
     body.data,
   );
   return certificate.isOk ? ok(Response.json({ certificate: certificate.value })) : certificate;
-}
-
-/**
- * Why the request may not ask for a client certificate: no mutual TLS, a
- * peer that is not the gateway, or another method than `POST`.
- * `undefined` when it may.
- */
-function refusalOf(event: H3Event): IRequestError | undefined {
-  if (usePlatformConfig().http.tls === undefined) {
-    return { code: "not_found", detail: "Client certificates need platform.http.tls." };
-  }
-  const isGateway =
-    peerCommonNameOf(event.req.runtime?.node?.req.socket) === GATEWAY_NAME &&
-    event.req.headers.get("x-fundus-admission") === "1";
-  if (!isGateway) return { code: "forbidden", detail: "Only service-gateway asks for client certificates." };
-  if (event.req.method !== "POST") {
-    return {
-      code: "method_not_allowed",
-      detail: `${event.req.method} is not allowed here.`,
-      headers: { allow: "POST" },
-    };
-  }
-  return undefined;
 }

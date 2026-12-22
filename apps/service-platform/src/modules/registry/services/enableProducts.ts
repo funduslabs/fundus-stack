@@ -1,4 +1,5 @@
 import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import { useAddressAuthorityRefusals } from "../../../clients/useAddressAuthorityRefusals.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
 import type { IEnableProductsArgs } from "../interfaces/IEnableProductsArgs.ts";
 import { deleteProductDeletion } from "../../../repositories/deleteProductDeletion.ts";
@@ -38,5 +39,7 @@ export async function enableProducts(
       data: { productId: product },
     });
   }
+  // Which certificate authorities of addresses count follows the enabled products.
+  if (enabled.length > 0) await useAddressAuthorityRefusals()(transaction.tenantId);
   return enabled;
 }

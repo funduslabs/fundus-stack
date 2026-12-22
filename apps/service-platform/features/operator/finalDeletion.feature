@@ -53,6 +53,14 @@ Feature: A final deletion that has started, reached through the API
   @event:platform.product.purge_due
   Scenario: The final deletion of a disabled product's data tells the product, which then confirms it
     Given "olga" enables the product "notes" of tenant "acme"
+    And the product "notes" holds a credential for "acme"
+    And the request body is:
+      """
+      { "data": { "type": "address-certificate-authorities", "attributes": { "origin": "https://service.acme.example.com:8443", "certificateAuthority": "{customerAuthority}" } } }
+      """
+    And "notes" sends POST "/api/platform/v1/address-certificate-authorities" to tenant "acme"
+    And the response status is 201
+    And I remember the response value "/data/id" as "authority"
     And "olga" disables the product "notes" of tenant "acme"
     And 1500 milliseconds pass
     When "olga" sets the data of the product "notes" of tenant "acme" to "being_deleted"
@@ -72,3 +80,5 @@ Feature: A final deletion that has started, reached through the API
     When "notes" sends POST "/api/platform/v1/deletion-confirmations" to tenant "acme"
     Then the response status is 201
     And the response value "/data/attributes/eventType" is "platform.product.purge_due"
+    # What the platform stores for the product goes with its data, such as the certificate authorities it registered.
+    And "notes" sends GET "/api/platform/v1/address-certificate-authorities/{authority}" to tenant "acme" until the response value "/errors/0/code" is "not_found"

@@ -41,6 +41,7 @@ export const TENANT_DATA_TABLES: readonly ITenantDataTable[] = [
   { table: "directory_invitation" },
   { table: "directory_user", objectType: "user" },
   { table: "events_received_event" },
+  { table: "registry_address_certificate_authority" },
   { table: "registry_customer_module" },
   { table: "registry_customer_service" },
   { table: "registry_enabled_product" },

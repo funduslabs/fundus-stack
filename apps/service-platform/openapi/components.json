@@ -1,5 +1,8 @@
 {
   "x-fundus-events": [
+    "platform.address_certificate_authority.created",
+    "platform.address_certificate_authority.deleted",
+    "platform.address_certificate_authority.updated",
     "platform.application.blocked",
     "platform.application.registered",
     "platform.application.unblocked",
@@ -2381,6 +2384,103 @@
         "properties": {
           "data": {
             "$ref": "#/components/schemas/Events"
+          }
+        }
+      },
+      "AddressCertificateAuthorities": {
+        "type": "object",
+        "required": ["type", "id", "attributes"],
+        "properties": {
+          "type": { "const": "address-certificate-authorities" },
+          "id": { "$ref": "#/components/schemas/Id" },
+          "attributes": { "$ref": "#/components/schemas/AddressCertificateAuthoritiesAttributes" },
+          "links": { "type": "object", "properties": { "self": { "type": "string" } } }
+        }
+      },
+      "AddressCertificateAuthoritiesAttributes": {
+        "type": "object",
+        "properties": {
+          "service": {
+            "type": "string",
+            "readOnly": true,
+            "description": "Slug of the service that registered the entry: always the calling service."
+          },
+          "origin": {
+            "type": "string",
+            "format": "uri",
+            "maxLength": 2048,
+            "examples": ["https://service.acme.example.com:8443"],
+            "description": "The `https` origin the authority is trusted for: scheme, host and port, without port 443; unique in the organization, set when registering, never changes."
+          },
+          "certificateAuthority": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 65536,
+            "description": "PEM of the certificate authority of the server certificate."
+          },
+          "createdAt": { "$ref": "#/components/schemas/Timestamp", "readOnly": true },
+          "updatedAt": { "$ref": "#/components/schemas/Timestamp", "readOnly": true }
+        }
+      },
+      "AddressCertificateAuthoritiesCreateDocument": {
+        "type": "object",
+        "required": ["data"],
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": ["type", "attributes"],
+            "properties": {
+              "type": { "const": "address-certificate-authorities" },
+              "attributes": {
+                "type": "object",
+                "required": ["origin", "certificateAuthority"],
+                "properties": {
+                  "origin": { "type": "string", "format": "uri", "maxLength": 2048 },
+                  "certificateAuthority": { "type": "string", "minLength": 1, "maxLength": 65536 }
+                }
+              }
+            }
+          }
+        }
+      },
+      "AddressCertificateAuthoritiesDocument": {
+        "type": "object",
+        "required": ["data"],
+        "properties": {
+          "data": { "$ref": "#/components/schemas/AddressCertificateAuthorities" },
+          "included": { "type": "array", "items": { "type": "object" } }
+        }
+      },
+      "AddressCertificateAuthoritiesListDocument": {
+        "type": "object",
+        "required": ["data"],
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/AddressCertificateAuthorities" }
+          },
+          "included": { "type": "array", "items": { "type": "object" } },
+          "links": { "$ref": "#/components/schemas/ListLinks" },
+          "meta": { "$ref": "#/components/schemas/ListMeta" }
+        }
+      },
+      "AddressCertificateAuthoritiesUpdateDocument": {
+        "type": "object",
+        "required": ["data"],
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": ["type", "id"],
+            "properties": {
+              "type": { "const": "address-certificate-authorities" },
+              "id": { "$ref": "#/components/schemas/Id" },
+              "attributes": {
+                "type": "object",
+                "properties": {
+                  "certificateAuthority": { "type": "string", "minLength": 1, "maxLength": 65536 }
+                }
+              }
+            }
           }
         }
       },

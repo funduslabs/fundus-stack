@@ -1,4 +1,5 @@
 import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import { useAddressAuthorityRefusals } from "../../../clients/useAddressAuthorityRefusals.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
 import type { IDisableProductArgs } from "../interfaces/IDisableProductArgs.ts";
 import { deleteEnabledProduct } from "../repositories/deleteEnabledProduct.ts";
@@ -24,6 +25,8 @@ export async function disableProduct(
 ): Promise<boolean> {
   const row = await deleteEnabledProduct(transaction, { product: input.product });
   if (row === undefined) return false;
+  // Which certificate authorities of addresses count follows the enabled products.
+  await useAddressAuthorityRefusals()(transaction.tenantId);
   await insertProductDeletion(transaction, { product: input.product });
   await emitEvent(transaction, {
     type: "platform.product.disabled",
