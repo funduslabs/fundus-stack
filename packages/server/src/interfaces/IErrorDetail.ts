@@ -11,4 +11,6 @@ export interface IErrorDetail {
   readonly detail: string;
   /** Where the problem is. */
   readonly source?: IErrorSource;
+  /** Facts for a program beyond the code, e.g. what keeps a resource from being deleted; never a secret. */
+  readonly meta?: Readonly<Record<string, unknown>> | undefined;
 }
