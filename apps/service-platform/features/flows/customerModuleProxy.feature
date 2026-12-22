@@ -3,7 +3,8 @@ Feature: The module proxy reaches the customer modules of a tenant over mutual T
   The files of a customer module come from the server at the URL its
   registration names, which the browser never reaches. The gateway presents
   the client certificate of the tenant's own authority, trusts only a public
-  authority for the server and, like for every URL a tenant entered (policy
+  authority for the server, or the one a service registered for its address
+  (`privateAuthorities.feature`), and, like for every URL a tenant entered (policy
   § 9.5 (6)), checks the address it dials against the address guard of the
   way out: the networks of the installation's cluster (`10.213.0.0/16` in
   tests) and blocked networks (`192.0.2.0/24`) answer `502`, and no

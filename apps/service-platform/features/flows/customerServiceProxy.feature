@@ -39,7 +39,7 @@ Feature: The gateway reaches the customer services of a tenant over mutual TLS
 
   Scenario: The way out reaches a customer service with the authority of its registration only when the call names it
     The platform fetches the manifest of a customer service this way. A call
-    that names no customer service trusts only the public authorities.
+    that names no customer service does not trust it.
 
     Given the product "notes" is enabled for the organization "acme"
     And the service "notes" holds a JWT for "gateway" of "acme"

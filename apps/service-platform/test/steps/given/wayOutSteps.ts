@@ -44,12 +44,33 @@ Given(
   },
 );
 
-/** Remembers the server as `{target}` (its URL) and `{targetHost}` (host and port). */
+/** A server certificate for the name, of a new authority, as PEM. */
+async function issueServerCertificate(input: {
+  readonly authorityName: string;
+  readonly dnsName: string;
+}): Promise<{ readonly authority: string; readonly certificate: string; readonly key: string }> {
+  const validForMs = 86_400_000;
+  const authority = await createCertificateAuthority({ commonName: input.authorityName, validForMs });
+  const issued = await issueCertificate({
+    authority,
+    commonName: "customer",
+    usages: ["server"],
+    dnsNames: [input.dnsName],
+    validForMs,
+  });
+  ok(issued.isOk, "No certificate for the customer's server.");
+  const key = revealPrivateKey(issued.value.privateKey);
+  ok(key.isOk, "No key for the customer's server.");
+  return { authority: authority.certificate, certificate: issued.value.certificate, key: key.value };
+}
+
+/** Remembers the server as `{target}` (its URL) `{targetHost}` (host and port), `{targetName}` and `{targetPort}`. */
 function remember(world: PlatformWorld, server: Awaited<ReturnType<typeof startTargetServer>>): void {
   world.targetServer = server;
   world.values.set("target", server.url);
   world.values.set("targetHost", new URL(server.url).host);
   world.values.set("targetPort", new URL(server.url).port);
+  world.values.set("targetName", new URL(server.url).hostname);
 }
 
 Given("a server of a customer at a private address", async function (this: PlatformWorld) {
@@ -64,22 +85,28 @@ Given(
   async function (this: PlatformWorld, tenant: string) {
     const trusted = await authorityThroughApi(this, tenant);
     const name = `target-${this.scenarioId}`;
-    const validForMs = 86_400_000;
-    const authority = await createCertificateAuthority({ commonName: "Public", validForMs });
-    const issued = await issueCertificate({
-      authority,
-      commonName: "customer",
-      usages: ["server"],
-      dnsNames: [hostOf(name)],
-      validForMs,
-    });
-    ok(issued.isOk, "No certificate for the customer's server.");
-    const key = revealPrivateKey(issued.value.privateKey);
-    ok(key.isOk, "No key for the customer's server.");
+    const issued = await issueServerCertificate({ authorityName: "Public", dnsName: hostOf(name) });
     this.publicAuthorityFile = join(this.environment.runDirectory, `public-${this.scenarioId}.crt`);
-    writeFileSync(this.publicAuthorityFile, authority.certificate);
-    const tls = { certificate: issued.value.certificate, key: key.value, authority: trusted };
+    writeFileSync(this.publicAuthorityFile, issued.authority);
+    const tls = { certificate: issued.certificate, key: issued.key, authority: trusted };
     remember(this, await startTargetServer({ name, network: this.environment.network, tls }));
+  },
+);
+
+Given(
+  /^a server of a customer at a private address over HTTPS with a certificate of a private authority( that names another host)?, for "([^"]*)" and "([^"]*)"$/u,
+  async function (this: PlatformWorld, otherHost: string | null, first: string, second: string) {
+    // It takes the client certificates of both, so only its own certificate can be why a call fails.
+    const trusted = [await authorityThroughApi(this, first), await authorityThroughApi(this, second)];
+    await this.targetServer?.close();
+    const name = `${otherHost === null ? "private" : "misnamed"}-${this.scenarioId}`;
+    const issued = await issueServerCertificate({
+      authorityName: "Private",
+      dnsName: otherHost === null ? hostOf(name) : "another-host.test",
+    });
+    const tls = { certificate: issued.certificate, key: issued.key, authority: trusted.join("\n") };
+    remember(this, await startTargetServer({ name, network: this.environment.network, tls }));
+    this.values.set("targetAuthority", JSON.stringify(issued.authority).slice(1, -1));
   },
 );
 
