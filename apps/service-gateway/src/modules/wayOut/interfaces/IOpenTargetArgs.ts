@@ -15,6 +15,8 @@ export interface IOpenTargetArgs {
   readonly lookup: LookupFunction;
   /** The agent with the tenant's client certificate, only for `https:`. */
   readonly agent: Agent | undefined;
+  /** The authority (PEM) the server's certificate is checked against, which the agent trusts too; the public ones when absent. */
+  readonly authority?: string;
   /** How long the call may stand still before the answer begins, in milliseconds. */
   readonly timeoutMs: number;
   /** Aborted when the service goes away. */

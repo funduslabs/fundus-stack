@@ -4,6 +4,7 @@ import { attempt, err, type IResult, ok } from "@fundusstack/core";
 import { formatTraceparent, type IRequestError } from "@fundusstack/server";
 import { sendRequest } from "../../../forwarding/sendRequest.ts";
 import type { IFetchModuleFileArgs } from "../interfaces/IFetchModuleFileArgs.ts";
+import { useAddressAuthorities } from "../../../clients/useAddressAuthorities.ts";
 import { useGatewayConfig } from "../../../clients/useGatewayConfig.ts";
 import { useInternalTransport } from "../../../clients/useInternalTransport.ts";
 import { useTenantTransport } from "../../../clients/useTenantTransport.ts";
@@ -15,7 +16,8 @@ const CONDITIONAL_HEADERS = ["if-none-match", "if-modified-since"] as const;
  * Asks the module's server for a file: a module of the installation over the
  * installation's transport (mutual TLS with `gateway.tls`), a customer module
  * with the client certificate of the tenant, at an address the address guard
- * allows, trusting a public authority. Nothing of the browser goes along but
+ * allows, trusting the authority registered for the module's origin in this
+ * tenant, or a public one without it. Nothing of the browser goes along but
  * a conditional request for a file that is revalidated: no cookie, no
  * credential, no query and no address of the client. A redirect is not
  * followed.
@@ -64,15 +66,23 @@ export async function fetchModuleFile(
   });
 }
 
-/** The agent of a customer module's server: the tenant's client certificate behind the address guard. */
+/**
+ * The agent of a customer module's server: the tenant's client certificate
+ * and the authority registered for its origin, behind the address guard.
+ */
 async function agentOf(args: IFetchModuleFileArgs): Promise<IResult<Agent | undefined, IRequestError>> {
   if (args.module.source === "installation") return ok(undefined);
+  const { tenantId } = args;
+  const detail = `${args.module.slug} cannot be reached.`;
+  const authority = await useAddressAuthorities().authorityOf({ tenantId, url: new URL(args.module.url) });
+  if (!authority.isOk) return err({ code: "bad_gateway", detail, cause: authority.error });
   const agent = await attempt(() =>
     useTenantTransport().agentFor({
-      tenantId: args.tenantId,
+      tenantId,
+      ...(authority.value === undefined ? {} : { authority: authority.value }),
       signal: args.fields.request.signal,
     }),
   );
   if (agent.isOk) return ok(agent.value);
-  return err({ code: "bad_gateway", detail: `${args.module.slug} cannot be reached.`, cause: agent.error });
+  return err({ code: "bad_gateway", detail, cause: agent.error });
 }

@@ -54,8 +54,8 @@ async function agentFor(context: ITenantTransportContext, request: IAgentForArgs
   const guard = await currentGuard(context, request.signal);
   const current = await certificateOf(context, tenantId).current();
   if (!current.isOk) throw new FundusError("bad_gateway", current.error.detail, { status: 502 });
-  // The way out has no authority of a registration: its servers need one of the public ones.
-  const key = `${tenantId}|${authority === undefined ? "way-out" : createHash("sha256").update(authority).digest("hex")}`;
+  // Without a registered authority the server needs a certificate of a public one.
+  const key = `${tenantId}|${authority === undefined ? "public" : createHash("sha256").update(authority).digest("hex")}`;
   const pooled = context.pools.get(key);
   destroyIdle(context.retired);
   if (pooled?.version === current.value.version && pooled.guard === guard) return pooled.agent;

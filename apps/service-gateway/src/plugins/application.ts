@@ -1,6 +1,7 @@
 import { logProcessErrors } from "@fundusstack/server";
 import { definePlugin } from "nitro";
 import { createError } from "nitro/h3";
+import { useAddressAuthorities } from "../clients/useAddressAuthorities.ts";
 import { useAddressBook } from "../clients/useAddressBook.ts";
 import { useExchangeCache } from "../clients/useExchangeCache.ts";
 import { useRateLimitCounter } from "../clients/useRateLimitCounter.ts";
@@ -39,6 +40,7 @@ export default definePlugin((nitroApp) => {
   usePlatformOperations();
   usePathTemplates();
   useTenantTransport();
+  useAddressAuthorities();
   useExchangeCache();
   useRateLimitCounter();
   useModuleFileCache();
@@ -50,6 +52,7 @@ export default definePlugin((nitroApp) => {
     wayOut.value.close();
     guards.value.standard.close();
     guards.value.refusingPrivate.close();
+    useAddressAuthorities().close();
     useExchangeCache().close();
     useRateLimitCounter().close();
     useModuleFileCache().close();

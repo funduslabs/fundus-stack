@@ -10,8 +10,8 @@ import type { IAgentForArgs } from "./IAgentForArgs.ts";
 export interface ITenantTransport {
   /**
    * The agent for a server of the tenant whose certificate the authority
-   * (PEM) issued, or, without one, a public authority, for the way out,
-   * whose connections are apart from those of the customer services.
+   * (PEM) issued, or, without one, a public authority. Connections that
+   * trust different authorities are apart.
    * Every connection of the agent is checked by the address guard on the
    * address it dials, after the name is resolved, so DNS rebinding cannot
    * slip past it. Resolves at once while the tenant's certificate is valid;
