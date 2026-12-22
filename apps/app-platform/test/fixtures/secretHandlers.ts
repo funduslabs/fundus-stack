@@ -180,6 +180,8 @@ export function secretHandlers(permissions: () => readonly string[], options: Se
       if (folders.some(({ attributes }) => attributes["path"] === path))
         return refuse(409, "name_taken", "The folder has this name already.");
       const source = fixtures.secretSources.find(({ id }) => id === data.relationships?.["source"]?.data?.id);
+      if (source === undefined && data.attributes["sourcePath"] !== undefined)
+        return refuse(400, "invalid_request", "Name the source this path is in.");
       const now = new Date().toISOString();
       const folder: Resource = {
         type: "secret-folders",

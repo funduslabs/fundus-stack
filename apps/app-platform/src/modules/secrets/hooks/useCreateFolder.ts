@@ -26,7 +26,7 @@ export function useCreateFolder(): UseMutationResult<void, Error, INewFolder> {
         body: {
           data: {
             type: "secret-folders",
-            attributes: { name, sourcePath: source?.path ?? "/" },
+            attributes: { name, ...(source && { sourcePath: source.path }) },
             ...(source && {
               relationships: { source: { data: { type: "secret-sources", id: source.id } } },
             }),
