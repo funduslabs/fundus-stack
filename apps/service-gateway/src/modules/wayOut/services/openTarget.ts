@@ -50,6 +50,8 @@ function send(args: IOpenTargetArgs, stalled: AbortSignal, onProgress: () => voi
       headers: args.headers,
       lookup: args.lookup,
       agent: args.agent ?? false,
+      // Without an agent, a call without a client certificate, the registered authority still holds.
+      ...(args.agent === undefined && args.authority !== undefined ? { ca: args.authority } : {}),
       signal: AbortSignal.any([args.signal, stalled]),
     });
     // No connection is used twice, so every call is resolved and checked.

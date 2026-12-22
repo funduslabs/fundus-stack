@@ -1,52 +1,67 @@
 import { err, type IResult, ok } from "@fundusstack/core";
-import type { Agent } from "node:https";
-import type { IRequestError } from "@fundusstack/server";
+import type { IAddressGuard, IRequestError } from "@fundusstack/server";
 import { wayOutError } from "../errors/wayOutError.ts";
 import type { ICallTargetArgs } from "../interfaces/ICallTargetArgs.ts";
 import { agentOfTenant } from "./agentOfTenant.ts";
 import { answerOfTarget } from "./answerOfTarget.ts";
 import { openTarget } from "./openTarget.ts";
 import { outboundHeadersOf } from "./outboundHeadersOf.ts";
+import { useAddressAuthorities } from "../../../clients/useAddressAuthorities.ts";
 import { useGatewayConfig } from "../../../clients/useGatewayConfig.ts";
 
 /**
  * Makes one call of the way out: refuses a forbidden address, also one a
  * name resolves to when the connection is made, and passes the answer of the
  * target back. A redirect is an answer like any other and is not followed.
+ * The certificate of the server is checked against the authority of a named
+ * customer service, else the one registered for the origin of the URL in
+ * this tenant, else the public ones.
  *
  * @param args - The call of a service for a tenant.
  * @returns The answer, or why there is none.
  */
 export async function callTarget(args: ICallTargetArgs): Promise<IResult<Response, IRequestError>> {
   const { request, url } = args;
-  const { durations } = useGatewayConfig();
   const refused = refusalOf(args);
   if (refused !== undefined) return err(refused);
-  const guard = await args.guard.current(request.signal);
-  if (!guard.isOk) return err(wayOutError(guard.error));
-  if (!guard.value.checkHostAllowed(url.hostname).isOk) {
-    return err(
-      wayOutError({
-        code: "outbound_address_forbidden",
-        detail: `The address of ${url.hostname} must not be reached.`,
-      }),
-    );
-  }
+  const guard = await guardFor(args);
+  if (!guard.isOk) return guard;
+  const authority = await authorityOf(args);
+  if (!authority.isOk) return err(wayOutError(authority.error));
+  const trust = authority.value === undefined ? {} : { authority: authority.value };
   const method = request.method;
   const body = method === "GET" || method === "HEAD" ? null : request.body;
+  const { durations } = useGatewayConfig();
   const upstream = await openTarget({
     url,
     method,
     headers: outboundHeadersOf(request.headers, body !== null),
     body,
     lookup: guard.value.lookup,
-    agent: await agentOf(args),
+    agent: args.shouldPresentCertificate
+      ? await agentOfTenant({ tenantId: args.tenantId, url, ...trust })
+      : undefined,
+    ...trust,
     timeoutMs: durations.forwardTimeout,
     signal: request.signal,
   });
   if (!upstream.isOk) return upstream;
   return ok(
     answerOfTarget({ upstream: upstream.value, method, idleTimeoutMs: durations.forwardIdleTimeout }),
+  );
+}
+
+/** The address guard of the call, once it allows the host of the URL; a name is checked again where it resolves. */
+async function guardFor(args: ICallTargetArgs): Promise<IResult<IAddressGuard, IRequestError>> {
+  const { hostname } = args.url;
+  const guard = await args.guard.current(args.request.signal);
+  if (!guard.isOk) return err(wayOutError(guard.error));
+  if (guard.value.checkHostAllowed(hostname).isOk) return guard;
+  return err(
+    wayOutError({
+      code: "outbound_address_forbidden",
+      detail: `The address of ${hostname} must not be reached.`,
+    }),
   );
 }
 
@@ -60,13 +75,10 @@ function refusalOf(args: ICallTargetArgs): IRequestError | undefined {
   });
 }
 
-/** The agent that presents the tenant's certificate, with the authority of a named customer service; none if the call presents none. */
-async function agentOf(args: ICallTargetArgs): Promise<Agent | undefined> {
-  if (!args.shouldPresentCertificate) return undefined;
-  const authority = args.customerService?.certificateAuthority;
-  return agentOfTenant({
-    tenantId: args.tenantId,
-    url: args.url,
-    ...(authority === undefined ? {} : { authority }),
-  });
+/** The authority (PEM) the server's certificate is checked against; `undefined` for the public ones. */
+async function authorityOf(args: ICallTargetArgs): Promise<IResult<string | undefined, IRequestError>> {
+  const { customerService, tenantId, url } = args;
+  // The tenant registered this one for the service itself, so it takes precedence.
+  if (customerService !== undefined) return ok(customerService.certificateAuthority);
+  return useAddressAuthorities().authorityOf({ tenantId, url });
 }

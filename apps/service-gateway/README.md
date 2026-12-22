@@ -231,7 +231,7 @@ module's server (note "Module federation", Module proxy; `src/modules/moduleProx
   images (`404`), with the media type of the extension, never the server's, `nosniff` and a sandboxing CSP. The content
   is not checked.
 - **From where.** `<module url>/<path>`: a module of the installation over the internal transport (mutual TLS with
-  `tls`), a customer module with the client certificate of the tenant, a public authority for its server and the address
+  `tls`), a customer module with the client certificate of the tenant, a public authority for its server, or the one registered for its [address](#certificate-authorities-of-addresses), and the address
   guard of the [way out](#way-out) (`502`, before any connection). No cookie, credential, query or client address goes
   along, only `If-None-Match` and `If-Modified-Since` of a file that is revalidated. A redirect is `502`, the server's
   `404` is `404`, every other status `502`.
@@ -296,7 +296,8 @@ has no way to it. A service uses `createWayOutFetch` of [`@fundusstack/server`](
   answer, and a service that follows it makes a new call.
 - **Client certificate.** An `https:` server that asks for one gets the certificate of the tenant's own authority (as a
   [customer service](#customer-services) does, from pools of its own); this needs `tls`. Such a server must have a
-  certificate of a public authority, unless the call names a customer service of the tenant with
+  certificate of a public authority or of the one registered for its [address](#certificate-authorities-of-addresses),
+  unless the call names a customer service of the tenant with
   `X-Fundus-Customer-Service: <slug>` (`service-platform` does this to fetch its manifest): the platform's lookup then
   also returns that service's URL and authority, the gateway trusts the authority for the server and answers
   `400` `invalid_request` to a URL off the registered origin, and `404` `not_found` when the tenant has no such service.
@@ -306,6 +307,29 @@ has no way to it. A service uses `createWayOutFetch` of [`@fundusstack/server`](
 
 `durations.forwardTimeout` limits how long a call may stand still before the answer begins (an upload that moves does
 not), `durations.forwardIdleTimeout` the silence of a streamed answer.
+
+## Certificate authorities of addresses
+
+A server outside the installation often has a certificate of a private authority. A service of the installation registers
+that authority for the `https` origin of the server with `service-platform`
+(`/api/platform/v1/address-certificate-authorities`), and the [way out](#way-out) and the [module proxy](#module-proxy)
+then check the server's certificate against it, and against no other authority (`src/transport/createAddressAuthorities.ts`;
+note "API gateway", Certificate authorities of customers):
+
+- **What it counts for.** Calls of the tenant it was registered in, by whichever service, to exactly the scheme, host and
+  port. Another port, another host, another tenant and the address a redirect names get nothing from it. A call that
+  names a customer service uses the authority of that service's registration instead.
+- **What stays.** Certificate and host name are always checked, and nothing switches that off. The tenant's client
+  certificate is presented as before, and the address guard refuses a registered origin like any other.
+- **Lookup.** `POST /_internal/address-certificate-authorities` with `{ tenantId, origin }` over mutual TLS with the
+  gateway's certificate and `X-Fundus-Admission: 1`. It needs `tls`: without it only the public authorities count. While
+  the platform does not answer, a call to an `https:` address is `502` `bad_gateway`; it never goes on with the public
+  authorities instead.
+- **Cache.** The answer, also that there is no authority, is kept in the Valkey of `valkey.url` per tenant and origin for
+  one minute from when it was asked for. Before `service-platform` commits a change it sets a marker for the tenant for
+  two minutes; while it stands nothing cached is used, so a change counts from the next call on. Without `valkey.url`, or
+  while Valkey does not answer, the platform is asked for every call. Only when `service-platform` cannot write the
+  marker, or a product is removed from the configuration of the installation, a cached answer counts for up to a minute.
 
 ## Rate limits
 

@@ -25,7 +25,8 @@ import { useServerApplication } from "../../../clients/useServerApplication.ts";
  * all private networks and presents no client certificate of the tenant.
  * A call with `x-fundus-customer-service` trusts the authority of that
  * customer service of the tenant for the server, on its registered origin
- * only.
+ * only. Every other call trusts the authority registered for the origin of
+ * its URL in the tenant, if there is one.
  *
  * @param input - The address guards.
  * @returns The application.
