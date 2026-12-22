@@ -11,7 +11,7 @@ interface ICreatedDocument {
   /** The new app. */
   readonly data: { readonly id: string };
   /** The `otpauth://` URI, shown once. */
-  readonly meta: { readonly secret: string };
+  readonly meta: { readonly credential: string };
 }
 
 /**
@@ -34,7 +34,7 @@ export function useAddMfaFactor(): UseMutationResult<INewMfaFactor | undefined, 
           body: { data: { type: "mfa-factors", attributes: { kind: "totp", name } } },
           isIdempotent: true,
         });
-        return { id: document?.data.id ?? "", name, otpauthUri: document?.meta.secret ?? "" };
+        return { id: document?.data.id ?? "", name, otpauthUri: document?.meta.credential ?? "" };
       }),
     onSettled: () => invalidate("mfa-factors"),
   });

@@ -77,9 +77,9 @@ function showEmailCode(flow: ISignInFlowContext, document: ISignInDocument, emai
  */
 function showEnrollment(flow: ISignInFlowContext, document: ISignInDocument, email: string): void {
   flow.remember({ id: document.data.id, email, enrolling: true });
-  const secret = document.meta?.secret;
+  const uri = document.meta?.credential;
   flow.setStep((current) => {
     const shown = current?.kind === "mfa-enrollment" ? current.otpauthUri : undefined;
-    return { kind: "mfa-enrollment", otpauthUri: typeof secret === "string" ? secret : shown };
+    return { kind: "mfa-enrollment", otpauthUri: typeof uri === "string" ? uri : shown };
   });
 }
