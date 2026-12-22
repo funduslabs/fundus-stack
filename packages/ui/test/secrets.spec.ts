@@ -24,6 +24,46 @@ test.describe("SecretReference", () => {
   });
 });
 
+test("SecretReference shows only the path while the status is unknown", async ({ page }) => {
+  await openStory(page, "secrets-secretreference--unknown");
+  await expect(page.locator("[data-slot=secret-reference]")).toHaveText("/payments/db/DATABASE_PASSWORD");
+});
+
+test.describe("SecretControl", () => {
+  test("opens the popover, moves the focus with its view and gives it back", async ({ page }) => {
+    await openStory(page, "secrets-secretcontrol--default");
+    const trigger = page.getByRole("button", { name: "Change" });
+    await trigger.click();
+    await expect(page.getByRole("dialog", { name: "Choose secret" })).toBeVisible();
+    await expect(page.getByRole("combobox")).toBeFocused();
+    await page.getByRole("option", { name: "Create new secret here" }).click();
+    await expect(page.getByLabel("Name")).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("dialog")).toBeHidden();
+    await expect(trigger).toBeFocused();
+  });
+
+  test("reports the removal and keeps the focus", async ({ page }) => {
+    await openStory(page, "secrets-secretcontrol--default");
+    await page.getByRole("button", { name: "Remove secret" }).click();
+    expect(await storyArgCalls(page, "onRemove")).toEqual([[]]);
+    await expect(page.getByRole("button", { name: "Change" })).toBeFocused();
+  });
+
+  test("takes label, help text and required from the field", async ({ page }) => {
+    await openStory(page, "secrets-secretcontrol--in-field");
+    const trigger = page.getByRole("button", { name: /^Password of the database.* Change$/u });
+    await expect(trigger).toHaveAccessibleDescription("The gateway signs in with it.");
+    await expect(page.getByRole("button", { name: "Remove secret" })).toHaveCount(0);
+  });
+
+  test("cannot be changed while disabled", async ({ page }) => {
+    await openStory(page, "secrets-secretcontrol--disabled");
+    await expect(page.getByRole("button", { name: "Change" })).toBeDisabled();
+    await expect(page.getByRole("button", { name: "Remove secret" })).toBeDisabled();
+  });
+});
+
 test.describe("SecretPicker", () => {
   test("lists the recently used secrets above the open folder", async ({ page }) => {
     await openStory(page, "secrets-secretpicker--default");
@@ -89,6 +129,8 @@ test.describe("SecretPicker", () => {
     await expect(page.getByRole("status")).toHaveText("No secrets found");
     await openStory(page, "secrets-secretpicker--source-unavailable");
     await expect(page.getByRole("status")).toHaveText("The source of this folder is not available.");
+    await openStory(page, "secrets-secretpicker--with-error");
+    await expect(page.getByRole("status")).toHaveText("The platform could not be reached.");
   });
 
   test("speaks German", async ({ page }) => {

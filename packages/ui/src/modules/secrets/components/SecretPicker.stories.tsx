@@ -118,5 +118,11 @@ export const SourceUnavailable: IStory = {
   render: (args) => <SecretPicker {...args} />,
 };
 
+/** The product could not load the entries. */
+export const WithError: IStory = {
+  args: { recent: [], error: "The platform could not be reached." },
+  render: (args) => <SecretPicker {...args} />,
+};
+
 /** The picker in German. */
 export const InGerman: IStory = { args: { path: "/payments", canCreate: true }, globals: { language: "de" } };

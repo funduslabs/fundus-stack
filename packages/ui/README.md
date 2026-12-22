@@ -72,7 +72,7 @@ Missing faces fall back to Inter and then the system font.
 | Data display | `Card`, `Table`, `DataTable`, `EmptyState`, `Alert`, `Progress`, `ScrollArea`, `DescriptionList`, `Timeline`, `StatusIndicator`, `Readout`                                                                                                                                                                                     |
 | Layouts      | `AppShell`, `AppShellBanner`, `AppShellTopBar`, `AppShellHeader`, `AppShellBody`, `Sidebar` (+ `SidebarHeader`, `SidebarContent`, `SidebarGroup`, `SidebarItem`, `SidebarFooter`), `Page`, `PageHeader`, `PageSection`, `AuthLayout`                                                                                           |
 | Screens      | `LoginScreen`                                                                                                                                                                                                                                                                                                                  |
-| Secrets      | `SecretReference`, `SecretPicker`, `SecretCreateForm`                                                                                                                                                                                                                                                                          |
+| Secrets      | `SecretReference`, `SecretControl`, `SecretPicker`, `SecretCreateForm`                                                                                                                                                                                                                                                         |
 | Utilities    | `cn`, `buttonVariants`, `badgeVariants`, `useCommandMenuShortcut`, `commandMenuShortcutKeys`                                                                                                                                                                                                                                   |
 
 Compound components export their parts:
@@ -260,7 +260,14 @@ the value of a stored secret, and none of them calls a server.
 - `SecretReference` shows a reference `secret://<path>/<NAME>` as a chip: a
   lock, the folder path in grey, the name in bold, the source
   (`sourceLabel`, "Internal" without it) and a `status` other than `ok`:
-  `missing`, `sourceUnavailable` or `noAccess` (only the path shows).
+  `missing`, `sourceUnavailable`, `noAccess` or `unknown` (with the last two
+  only the path shows; `unknown` is for the time until the product knows).
+- `SecretControl` is the form control around them: the chosen `reference`, a
+  button ("Choose secret", "Change") that opens a popover with its children,
+  a picker or a form, and "Remove secret" (`onRemove`) unless it is required.
+  It takes label, help text, `required` and `disabled` from a surrounding
+  `Field`. `view` names what the popover shows, so the focus moves to the
+  first input when a form replaces the picker.
 - `SecretPicker` is a command list (cmdk) over one folder at a time. The
   product passes the `entries` of the open `path`, or, while `search` is not
   empty, the secrets it found anywhere, which show as path and name; it
@@ -268,13 +275,14 @@ the value of a stored secret, and none of them calls a server.
   empty. Enter opens a folder (`onPathChange`) or chooses a secret
   (`onSelect`); Backspace in the empty search and "Parent folder" go up a
   level. `canCreate` offers "Create new secret here" (`onCreate`), and
-  `isLoading` and `isSourceUnavailable` say why the list is empty. A secret
+  `isLoading`, `isSourceUnavailable` and `error` say why the list is empty. A secret
   with `isBindable: false` shows "Not bindable" and cannot be chosen.
 - `SecretCreateForm` asks for a name, pre-filled from `suggestedName`, and a
   masked value with a button that shows it. On submit it checks both as the
   platform does (a name of `[A-Z_][A-Z0-9_]*`, a value of at most 64 KiB) and
   calls `onSubmit` with `{ name, value }`; `isSubmitting` and `error` show
-  the product's progress and failure.
+  the product's progress and failure. Its submit event stays in the form, so
+  a form around the field does not submit too.
 
 ```tsx
 <SecretPicker

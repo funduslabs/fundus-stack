@@ -25,6 +25,8 @@ export function useSecretCreateForm({
   }
   function handleSubmit(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault();
+    // In a popover, React passes the event on to the form around the field, which must not submit.
+    event.stopPropagation();
     setHasSubmitted(true);
     const isValid = Object.keys(secretDraftErrors({ name, value })).length === 0;
     if (isValid && !isSubmitting) onSubmit({ name, value });

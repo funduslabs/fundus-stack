@@ -77,6 +77,11 @@
     "sourceUnavailable": "Quelle nicht erreichbar",
     "noAccess": "Kein Zugriff"
   },
+  "secretControl": {
+    "choose": "Secret auswählen",
+    "change": "Ändern",
+    "remove": "Secret entfernen"
+  },
   "secretPicker": {
     "label": "Secrets",
     "search": "Secrets suchen…",

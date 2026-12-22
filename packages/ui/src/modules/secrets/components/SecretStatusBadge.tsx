@@ -8,11 +8,11 @@ import type { ISecretStatusBadgeProps } from "../interfaces/ISecretStatusBadgePr
  * The status of a secret reference as a badge with a dot.
  *
  * @param props See {@link ISecretStatusBadgeProps}.
- * @returns The badge, or nothing for `ok`.
+ * @returns The badge, or nothing for `ok` and `unknown`.
  */
 export function SecretStatusBadge({ status }: ISecretStatusBadgeProps): JSX.Element | null {
   const t = useUiTranslation();
-  if (status === "ok") return null;
+  if (status === "ok" || status === "unknown") return null;
   const badge = SECRET_STATUS_BADGES[status];
   return (
     <Badge tone={badge.tone} hasDot>

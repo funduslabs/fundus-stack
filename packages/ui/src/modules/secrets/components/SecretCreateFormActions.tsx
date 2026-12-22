@@ -22,7 +22,11 @@ export function SecretCreateFormActions({
   }
   return (
     <>
-      {error !== undefined && <Alert tone="danger">{error}</Alert>}
+      {error !== undefined && (
+        <Alert tone="danger" role="alert">
+          {error}
+        </Alert>
+      )}
       <div className="flex justify-end gap-2">
         {onCancel && (
           <Button type="button" onClick={handleCancel} disabled={isSubmitting}>

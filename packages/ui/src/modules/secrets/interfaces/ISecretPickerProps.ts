@@ -30,6 +30,8 @@ export interface ISecretPickerProps {
   readonly isLoading?: boolean;
   /** The secret source of the open folder does not answer; says so instead of "No secrets". */
   readonly isSourceUnavailable?: boolean;
+  /** Why the product could not load the entries; shown instead of "No secrets". */
+  readonly error?: string;
   /** "Search secrets…" in the page's language by default. */
   readonly placeholder?: string;
   /** Accessible name of the list; "Secrets" in the page's language by default. */

@@ -28,6 +28,9 @@ export const SourceUnavailable: IStory = { args: { sourceLabel: "Ops vault", sta
 /** The viewer may not list the folder: only the path shows. */
 export const NoAccess: IStory = { args: { status: "noAccess" } };
 
+/** The product still looks the secret up. */
+export const Unknown: IStory = { args: { sourceLabel: "Ops vault", status: "unknown" } };
+
 /** A long path is cut off where the chip runs out of room. */
 export const LongPath: IStory = {
   args: { path: "/customers/emea/payments/databases/primary", name: "READ_REPLICA_PASSWORD" },
