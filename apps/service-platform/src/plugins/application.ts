@@ -161,7 +161,12 @@ export default definePlugin((nitroApp) => {
 function startModules(serviceContext: IWorkContext): IRunningApplication {
   return startApplication(serviceContext, {
     outboxConsumers,
-    refreshProducts,
+    refreshProducts: (context) =>
+      refreshProducts(context, {
+        access: ACCESS_OPERATIONS,
+        secrets: SECRETS_OPERATIONS,
+        isTenantChangeable,
+      }),
     applySetup: (context) =>
       applySetup(context, {
         directory: DIRECTORY_OPERATIONS,

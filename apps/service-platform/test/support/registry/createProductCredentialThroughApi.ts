@@ -10,7 +10,8 @@ import { productSecretOf } from "./productSecretOf.ts";
 /**
  * Gets a product credential the way a product does: the client
  * credentials grant on the operator address with HTTP Basic and the tenant named
- * in `resource`. The product becomes a principal under its slug that
+ * in `resource`; in a self-hosted installation of the scenario, which has no
+ * operator address, on the tenant's. The product becomes a principal under its slug that
  * sends the credential as bearer token; it is remembered as
  * `{<product>.credential}`.
  */
@@ -26,7 +27,7 @@ export async function createProductCredentialThroughApi(
     client,
     request: {
       method: "POST",
-      host: testBaseHost,
+      host: world.values.has("installationStarts") ? tenant.host : testBaseHost,
       path: "/api/platform/v1/auth/oauth/token",
       headers: { "content-type": "application/x-www-form-urlencoded", authorization: `Basic ${basic}` },
       body: `grant_type=client_credentials&resource=urn:fundus:tenant:${tenant.id}`,

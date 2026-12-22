@@ -3,11 +3,11 @@ import type { IRegistryTransaction } from "../interfaces/IRegistryTransaction.ts
 import { registryProduct } from "../tables/registryProduct.ts";
 
 /**
- * Deletes what the registry stored about products no longer listed in
- * `fundus.config.yaml`; the products enabled for tenants stay.
+ * Deletes what the registry stored about products that no replica lists in
+ * its `fundus.config.yaml` any more.
  *
  * @param transaction - The registry transaction to delete in.
- * @param slugs - The slugs of the configured products, whose rows stay; none deletes every row.
+ * @param slugs - The slugs of the products still registered, whose rows stay; none deletes every row.
  */
 export async function deleteUnlistedProducts(
   transaction: IRegistryTransaction,

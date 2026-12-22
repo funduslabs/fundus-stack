@@ -233,3 +233,7 @@ Then `docker compose up -d --force-recreate platform`. Requests to
 `http://localhost:3000/api/<slug>/…` reach the product through the
 gateway, with a product JWT for the signed-in principal, once the
 product is enabled for the tenant.
+
+A product removed from the list loses, a few minutes after the platform started
+without it, everything the platform stores about it, such as who holds its
+permissions. Adding it again does not bring that back.

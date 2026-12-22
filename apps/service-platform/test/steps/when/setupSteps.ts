@@ -53,6 +53,31 @@ When(
 );
 
 When(
+  "the self-hosted installation starts without the product {string} with the setup section:",
+  { timeout: START_TIMEOUT_MS },
+  async function (this: PlatformWorld, withoutProduct: string, table: DataTable) {
+    await startInstallation(this, { replicas: 1, withoutProduct, ...setupOf(this, table) });
+  },
+);
+
+When(
+  "a replica without the product {string} joins the self-hosted installation with the setup section:",
+  { timeout: START_TIMEOUT_MS },
+  async function (this: PlatformWorld, withoutProduct: string, table: DataTable) {
+    await startInstallation(this, { replicas: 1, withoutProduct, isRollout: true, ...setupOf(this, table) });
+  },
+);
+
+When(
+  "the earlier replica of the installation stops",
+  { timeout: 60_000 },
+  async function (this: PlatformWorld) {
+    // The replica that joined last and its gateway keep running.
+    await Promise.all(this.replicas.splice(0, this.replicas.length - 2).map((replica) => replica.stop()));
+  },
+);
+
+When(
   "the self-hosted installation starts without a mail server with the setup section:",
   { timeout: START_TIMEOUT_MS },
   async function (this: PlatformWorld, table: DataTable) {

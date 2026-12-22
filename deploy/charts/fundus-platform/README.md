@@ -484,6 +484,10 @@ service-platform:
       secretRef: { name: example-platform-credentials, key: webhook-secret }
 ```
 
+Removing a product from the list deletes what the platform stores about it a few minutes later: who holds its
+permissions, its relationships and the rights of its service account. This cannot be undone; a product that is added
+again starts without them. The data in the product's own database stays until you delete it.
+
 A tenant is deleted for good only after every product of `service-platform.products` has confirmed that it deleted its data, so
 each product subscribes to `platform.tenant.purge_due` and has a credential (`secret` or `jwks`) to confirm with.
 The data of a disabled product goes the same way: the product subscribes to `platform.product.purge_due` (covered by

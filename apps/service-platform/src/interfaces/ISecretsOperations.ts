@@ -3,7 +3,7 @@ import type { ITenantTransaction } from "./ITenantTransaction.ts";
 
 /**
  * The steps of the secret store that tenancy runs when it deletes the data
- * of a disabled product. secrets implements them (`SECRETS_OPERATIONS`); the
+ * of a disabled product, and registry when a product was removed. secrets implements them (`SECRETS_OPERATIONS`); the
  * plugin passes them on, since no module imports another (07 Code style
  * § 7.8 (4)).
  */

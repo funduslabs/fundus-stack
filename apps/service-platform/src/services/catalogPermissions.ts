@@ -1,4 +1,4 @@
-import type { IProductRegistry } from "../interfaces/IProductRegistry.ts";
+import type { IKnownProduct } from "../interfaces/IKnownProduct.ts";
 import type { IPermissionDefinition } from "../interfaces/IPermissionDefinition.ts";
 import { PLATFORM_PERMISSIONS } from "../constants/PLATFORM_PERMISSIONS.ts";
 
@@ -11,7 +11,9 @@ import { PLATFORM_PERMISSIONS } from "../constants/PLATFORM_PERMISSIONS.ts";
  * @param registry - The products: `useProductRegistry()`, or those a new schema is composed of.
  * @returns The permissions of the catalogue.
  */
-export function catalogPermissions(registry: IProductRegistry): IPermissionDefinition[] {
+export function catalogPermissions(registry: {
+  readonly products: readonly IKnownProduct[];
+}): IPermissionDefinition[] {
   const platform = PLATFORM_PERMISSIONS.map((permission) => ({ ...permission, namespace: "platform" }));
   const products = registry.products.flatMap((product): IPermissionDefinition[] => {
     const manifest = product.manifest;

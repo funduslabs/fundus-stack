@@ -13,6 +13,8 @@ import type { IGiveInvitedRolesArgs } from "./IGiveInvitedRolesArgs.ts";
 import type { IRemoveSubjectAssignmentsArgs } from "./IRemoveSubjectAssignmentsArgs.ts";
 import type { ITakenAssignments } from "./ITakenAssignments.ts";
 import type { IAssertTeamAccessHeldArgs } from "./IAssertTeamAccessHeldArgs.ts";
+import type { IProductSlug } from "./IProductSlug.ts";
+import type { ITenantTransaction } from "./ITenantTransaction.ts";
 import type { ITransaction } from "./ITransaction.ts";
 
 /**
@@ -62,6 +64,11 @@ export interface IAccessOperations {
   ) => Promise<IResult<void, IRequestError>>;
   /** Deletes what a product granted in a tenant whose data of the product is deleted. */
   readonly deleteProductAccess: (input: IDeleteProductAccessArgs) => Promise<IResult<void, IRequestError>>;
+  /** Takes the permissions of a product out of the roles of the transaction's tenant and from their subjects; not its relationships. */
+  readonly deleteProductPermissionRows: (
+    transaction: ITenantTransaction,
+    input: IProductSlug,
+  ) => Promise<void>;
   /** Deletes what a customer service granted in its tenant when it is deleted. */
   readonly deleteCustomerServiceAccess: (
     context: IRequestContext,
