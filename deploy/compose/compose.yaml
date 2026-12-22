@@ -10,7 +10,7 @@ services:
   # SpiceDB has its own database `spicedb`. postgres/init/ creates both and
   # the roles on the first start (an empty volume).
   postgres:
-    image: postgres:18.7-alpine
+    image: postgres:18.7-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?run ./generate-env.sh first}
@@ -32,7 +32,7 @@ services:
     networks: [platform, database]
 
   spicedb-migrate:
-    image: authzed/spicedb:v1.57.1
+    image: authzed/spicedb:v1.57.1@sha256:9ea6df2d3cca23ed63aa7205639cf6babaaf1dc9a264ffb1f50c6455658fd6ba
     command: ["datastore", "migrate", "head", "--skip-release-check"]
     environment:
       SPICEDB_DATASTORE_ENGINE: postgres
@@ -46,7 +46,7 @@ services:
   # Relationships are stored in PostgreSQL, so they survive a restart along
   # with the platform's tables. The platform writes its schema at start.
   spicedb:
-    image: authzed/spicedb:v1.57.1
+    image: authzed/spicedb:v1.57.1@sha256:9ea6df2d3cca23ed63aa7205639cf6babaaf1dc9a264ffb1f50c6455658fd6ba
     command: ["serve", "--http-enabled", "--skip-release-check", "--telemetry-endpoint="]
     environment:
       SPICEDB_GRPC_PRESHARED_KEY: ${SPICEDB_PRESHARED_KEY:?run ./generate-env.sh first}
@@ -62,7 +62,7 @@ services:
   # cache of JWTs and its rate limit counters. Nothing in it must survive a
   # restart.
   valkey:
-    image: valkey/valkey:9.2.1-alpine
+    image: valkey/valkey:9.2.1-alpine@sha256:89a978dab433c98ba6dfcd06cb94a8adb57ccc465306d35e4e03bd3ce5083b66
     command: ["valkey-server", "--save", "", "--appendonly", "no"]
     healthcheck:
       test: ["CMD", "valkey-cli", "ping"]
@@ -74,7 +74,7 @@ services:
 
   # Catches every mail (sign-in codes, invitations): http://localhost:8025.
   mailpit:
-    image: axllent/mailpit:v1.34.0
+    image: axllent/mailpit:v1.34.0@sha256:23a2ef85bc50853ab3093645d1d64679afd8887e89da5e48a88940c172591a4e
     ports:
       - "127.0.0.1:${MAILPIT_PORT:-8025}:8025"
     restart: unless-stopped
