@@ -1,5 +1,16 @@
 # @fundusstack/ui
 
+## 3.5.0
+
+### Minor Changes
+
+- 430f4af: Add `PrincipalPicker`, which chooses users, teams and service accounts, and `AssignmentEditor`, which lists what is given with ways to add and remove, both from the host, with `principalKey` and the types `IPrincipalReference`, `IPrincipalCandidate` and `IAssignedItem`.
+- 593df69: Add `SecretReplaceForm`, the form for a new value of a secret. `path` of `SecretCreateForm` is optional, for a product that asks for the folder itself.
+
+### Patch Changes
+
+- fea644c: The header of a table below a `DataTableToolbar` no longer covers the first rows on narrow screens.
+
 ## 3.4.0
 
 ### Minor Changes
