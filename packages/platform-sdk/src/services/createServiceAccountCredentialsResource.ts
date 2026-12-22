@@ -109,7 +109,7 @@ async function createCredential(
   if (!answered.isOk) return answered;
   const { data, error, response } = answered.value;
   if (!response.ok) return err(toPlatformError(response, error));
-  return toCreatedCredential(data?.data, { kind, secret: data?.meta?.secret });
+  return toCreatedCredential(data?.data, { kind, secret: data?.meta?.credential });
 }
 
 /** The created credential and, for a client secret, the secret, which a `secret` answer must carry. */

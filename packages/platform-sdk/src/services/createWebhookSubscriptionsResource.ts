@@ -74,7 +74,7 @@ function toSecret(
   answer: { readonly data: unknown; readonly meta: unknown; readonly etag: string | null },
   of: string,
 ): IResult<IWebhookSecret, IApiError> {
-  const secret = fieldOf(answer.meta, "secret");
+  const secret = fieldOf(answer.meta, "credential");
   if (typeof secret !== "string") return err(malformedAnswer(of));
   const subscription = toVersioned(answer, of);
   return subscription.isOk ? ok({ subscription: subscription.value, secret }) : subscription;
