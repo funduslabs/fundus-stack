@@ -25,7 +25,8 @@ async function sourceOf(world: PlatformWorld): Promise<SecretSourceServer> {
 }
 
 Given("a secret source runs", async function (this: PlatformWorld) {
-  await sourceOf(this);
+  const { url } = await sourceOf(this);
+  this.values.set("source.url", url);
 });
 
 Given(
