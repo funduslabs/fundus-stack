@@ -1,13 +1,15 @@
 import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import { actingServiceOf } from "../../../services/actingServiceOf.ts";
 
 /** The pointer to the service account a document names. */
 const CONSUMER_POINTER = "/data/relationships/consumer/data/id";
 
 /**
  * The service account a new binding is for. A service binds secrets only to
- * itself, also when it acts for a user; a person names the service.
+ * itself, also when it acts for a user or a service account; a person names
+ * the service.
  *
  * @param context - The context of the request.
  * @param requested - The service account the document names, if any.
@@ -30,11 +32,8 @@ export function bindingConsumerOf(
   });
 }
 
-/** The service account that calls, for itself or for a user. */
+/** The service account that calls, for itself or for a user or another service account. */
 function callingServiceOf(context: IRequestContext): string | undefined {
   const { principal } = context;
-  if (principal?.type === "service_account") return principal.id;
-  return principal?.type === "user" && principal.credential.type === "productJwt"
-    ? principal.credential.product
-    : undefined;
+  return actingServiceOf(context) ?? (principal?.type === "service_account" ? principal.id : undefined);
 }

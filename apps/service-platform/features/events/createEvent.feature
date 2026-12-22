@@ -428,6 +428,64 @@ Feature: Deliver an event of a service
     And the response is the error "permission_missing"
     And the response matches the documented schema
 
+  @operation:createEvent:403
+  Scenario: A service acting for another service does not deliver events in its name
+    Given the product "wiki" is enabled for the organization "acme"
+    And the request header "Content-Type" is "application/x-www-form-urlencoded"
+    And the request header "Authorization" is "Basic bm90ZXM6bm90ZXMtdGVzdC1zZWNyZXQ="
+    And the request body is:
+      """
+      grant_type=client_credentials&resource=urn:fundus:tenant:{acme.id}&audience=wiki
+      """
+    And I send POST "/api/platform/v1/auth/oauth/token" to tenant "acme"
+    And I remember the response value "/access_token" as "received"
+    And the request header "Content-Type" is "application/x-www-form-urlencoded"
+    And the request header "Authorization" is "Basic d2lraTp3aWtpLXRlc3Qtc2VjcmV0"
+    And the request body is:
+      """
+      grant_type=urn:ietf:params:oauth:grant-type:token-exchange&subject_token={received}&subject_token_type=urn:ietf:params:oauth:token-type:jwt&audience=platform
+      """
+    And I send POST "/api/platform/v1/auth/oauth/token" to tenant "acme"
+    And I remember the response value "/access_token" as "exchanged"
+    And "wiki-for-notes" uses the bearer token "{exchanged}"
+    And the request header "Content-Type" is "application/vnd.api+json"
+    And the request header "Idempotency-Key" is "outbox-{scenario}"
+    And the request body is:
+      """
+      { "data": { "type": "events", "attributes": { "type": "notes.notebook.created", "actor": { "type": "service_account", "id": "notes" }, "occurredAt": "2026-11-30T10:00:00.000Z", "data": {} } } }
+      """
+    When "wiki-for-notes" sends POST "/api/platform/v1/events" to tenant "acme"
+    Then the response status is 403
+    And the response is the error "permission_missing"
+
+  @operation:createEvent:403
+  Scenario: A service acting for the account of a customer service does not deliver events in its name
+    Given the organization "acme" has the service account "invoices" with the permissions "notes.use"
+    And "alice" registered the customer service "x-invoices" in "acme" for the service account "invoices"
+    And "alice" signed in the service account "invoices" in "acme" with a new client secret
+    And the service account "invoices" of "acme" got an access token for "notes" as "invoicesNotes"
+    And "invoicesNotes" sends GET "/api/notes/items" to tenant "acme"
+    And the stub product received GET "/notes/items" with a valid platform JWT
+    And I remember the platform JWT as "forwarded"
+    And the request header "Content-Type" is "application/x-www-form-urlencoded"
+    And the request header "Authorization" is "Basic bm90ZXM6bm90ZXMtdGVzdC1zZWNyZXQ="
+    And the request body is:
+      """
+      grant_type=urn:ietf:params:oauth:grant-type:token-exchange&subject_token={forwarded}&subject_token_type=urn:ietf:params:oauth:token-type:jwt&audience=platform
+      """
+    And I send POST "/api/platform/v1/auth/oauth/token" to tenant "acme"
+    And I remember the response value "/access_token" as "exchanged"
+    And "notes-for-invoices" uses the bearer token "{exchanged}"
+    And the request header "Content-Type" is "application/vnd.api+json"
+    And the request header "Idempotency-Key" is "outbox-{scenario}"
+    And the request body is:
+      """
+      { "data": { "type": "events", "attributes": { "type": "x-invoices.invoice.paid", "actor": { "type": "service_account", "id": "{invoices.id}" }, "occurredAt": "2026-11-30T10:00:00.000Z", "data": {} } } }
+      """
+    When "notes-for-invoices" sends POST "/api/platform/v1/events" to tenant "acme"
+    Then the response status is 403
+    And the response is the error "permission_missing"
+
   @operation:createEvent:401
   Scenario: Without a credential nothing is delivered
     Given the request header "Content-Type" is "application/vnd.api+json"

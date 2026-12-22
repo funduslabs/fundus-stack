@@ -49,6 +49,40 @@ Feature: Bind a secret to a service
     And the delivery value "/data/object" is "notes/notebook:nb1"
     And the delivery value "/actor/id" is "{bob.id}"
 
+  @operation:createSecretBinding:201 @operation:createSecretBinding:403
+  Scenario: A service that acts for a service account binds only a secret that account may use, and to itself
+    Given the organization "acme" has the service account "robot" with the permissions "notes.use"
+    And "alice" gave the service account "robot" the right "list" on the folder "/payments" of "acme"
+    And "alice" signed in the service account "robot" in "acme" with a new client secret
+    And the service account "robot" of "acme" got an access token for "notes" as "robotNotes"
+    And "robotNotes" sends GET "/api/notes/items" to tenant "acme"
+    And the stub product received GET "/notes/items" with a valid platform JWT
+    And I remember the platform JWT as "forwarded"
+    And the request header "Content-Type" is "application/x-www-form-urlencoded"
+    And the request header "Authorization" is "Basic bm90ZXM6bm90ZXMtdGVzdC1zZWNyZXQ="
+    And the request body is:
+      """
+      grant_type=urn:ietf:params:oauth:grant-type:token-exchange&subject_token={forwarded}&subject_token_type=urn:ietf:params:oauth:token-type:jwt&audience=platform
+      """
+    And I send POST "/api/platform/v1/auth/oauth/token" to tenant "acme"
+    And I remember the response value "/access_token" as "exchanged"
+    And "notes-for-robot" uses the bearer token "{exchanged}"
+    And the request body is:
+      """
+      { "data": { "type": "secret-bindings", "attributes": { "reference": "secret://payments/DB_PASSWORD", "object": "notes/notebook:nb1" } } }
+      """
+    When "notes-for-robot" sends POST "/api/platform/v1/secret-bindings" to tenant "acme"
+    Then the response status is 403
+    And the response is the error "permission_missing"
+    Given "alice" gave the service account "robot" the right "use" on the folder "/payments" of "acme"
+    And the request body is:
+      """
+      { "data": { "type": "secret-bindings", "attributes": { "reference": "secret://payments/DB_PASSWORD", "object": "notes/notebook:nb1" } } }
+      """
+    When "notes-for-robot" sends POST "/api/platform/v1/secret-bindings" to tenant "acme"
+    Then the response status is 201
+    And the response value "/data/relationships/consumer/data/id" is "notes"
+
   @operation:createSecretBinding:201 @operation:createSecretBinding:422
   Scenario: An admin binds a secret the manifest declares, and no other name
     Given the request body is:
