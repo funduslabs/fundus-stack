@@ -1,5 +1,14 @@
 # @fundusstack/server
 
+## 0.29.1
+
+### Patch Changes
+
+- eeda938: The documentation of `meta` names `meta.credential`, the place of an issued credential.
+- Updated dependencies [6fe8b99]
+  - @fundusstack/core@0.17.0
+  - @fundusstack/config@0.4.10
+
 ## 0.29.0
 
 ### Minor Changes

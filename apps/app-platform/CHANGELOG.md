@@ -1,5 +1,25 @@
 # @fundusstack/module-platform
 
+## 0.25.0
+
+### Minor Changes
+
+- b846044: The host reads issued credentials from `meta.credential`.
+
+### Patch Changes
+
+- Updated dependencies [6fe8b99]
+- Updated dependencies [16adc69]
+- Updated dependencies [b1c4d01]
+- Updated dependencies [1812d96]
+- Updated dependencies [17f5394]
+- Updated dependencies [e973340]
+- Updated dependencies [e01bf6e]
+  - @fundusstack/core@0.17.0
+  - @fundusstack/module-sdk@0.71.0
+  - @fundusstack/platform-sdk@0.36.0
+  - @fundusstack/ui@3.4.0
+
 ## 0.24.10
 
 ### Patch Changes

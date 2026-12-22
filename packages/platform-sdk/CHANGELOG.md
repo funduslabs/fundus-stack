@@ -1,5 +1,20 @@
 # @fundusstack/platform-sdk
 
+## 0.36.0
+
+### Minor Changes
+
+- 1812d96: Breaking: the clients of service account credentials and webhook subscriptions read the credential from `meta.credential`, so this version needs a platform that answers with it. What they return is unchanged.
+- 17f5394: Services use the secrets bound to them. `createSecretClient` resolves `secret://` references and declared names in batches and caches them in process memory: 60 seconds, and up to 15 minutes while the platform or a source is out of service; `handleEvent` drops what an event makes invalid. `createSecretBinder` binds the secrets an object references for the user who saves it, and ends the bindings it no longer needs. The platform client has the resource `secretBindings`.
+
+### Patch Changes
+
+- b1c4d01: The generated types describe the import of a `.env` file.
+- e973340: The generated types describe `secret-sources` and `secret-entries`.
+- Updated dependencies [6fe8b99]
+  - @fundusstack/core@0.17.0
+  - @fundusstack/api-client@0.5.7
+
 ## 0.35.3
 
 ### Patch Changes

@@ -1,5 +1,20 @@
 # @fundusstack/testing
 
+## 0.36.0
+
+### Minor Changes
+
+- 131ab35: Breaking: the fake platform answers the creation of a service account credential with the secret in `meta.credential`, as the platform does.
+- 6d7b272: `startFakeSecretSource` takes `url`, the `aud` its tokens must have when it is reached through another server.
+
+### Patch Changes
+
+- Updated dependencies [6fe8b99]
+  - @fundusstack/core@0.17.0
+  - @fundusstack/authz@0.13.1
+  - @fundusstack/manifest@0.11.1
+  - @fundusstack/mtls@0.6.6
+
 ## 0.35.1
 
 ### Patch Changes

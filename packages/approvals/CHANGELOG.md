@@ -1,5 +1,12 @@
 # @fundusstack/approvals
 
+## 0.6.6
+
+### Patch Changes
+
+- Updated dependencies [6fe8b99]
+  - @fundusstack/core@0.17.0
+
 ## 0.6.5
 
 ### Patch Changes
