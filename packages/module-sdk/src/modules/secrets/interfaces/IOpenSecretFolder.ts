@@ -4,4 +4,6 @@ import type { ISecretPickerEntries } from "./ISecretPickerEntries.ts";
 export interface IOpenSecretFolder extends ISecretPickerEntries {
   /** Whether the user may create secrets in it. */
   readonly canWrite: boolean;
+  /** Whether a secret source backs it. */
+  readonly isInSource: boolean;
 }

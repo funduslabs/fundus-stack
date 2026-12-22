@@ -33,6 +33,7 @@ test.describe("SecretField shows a secret", () => {
       "/payments/db/eu/REPLICA_TOKENOps vault",
       "/mcp/DELETED_TOKENInternalMissing",
       "/archive/OLD_TOKENOld vaultSource unavailable",
+      "/locked/KEYLocked vaultSource unavailable",
       "/people/PAYROLL_KEYNo access",
       "/not a referenceInternalMissing",
     ]);
@@ -78,13 +79,15 @@ test.describe("SecretField finds a secret", () => {
   test("browses the folders that lead to secrets the user may use", async ({ page }) => {
     await openPicker(page, "empty-at-root");
     // `/payments` itself gives no right, only the folder in it.
-    await expect(options(page)).toHaveText(["archiveOld vault", "mcp", "payments"]);
+    await expect(options(page)).toHaveText(["archiveOld vault", "lockedLocked vault", "mcp", "payments"]);
     await page.getByRole("option", { name: "payments" }).click();
     // `/payments/legacy` may only be listed.
     await expect(options(page)).toHaveText(["dbOps vault", /^Parent folder/u]);
     await page.getByRole("option", { name: /^db/u }).click();
-    // Without the right to write there is no "Create new secret here".
+    // A source is read-only, so there is no "Create new secret here" in spite of the right to write.
     await expect(options(page)).toHaveText([
+      "euOps vault",
+      "team keysOps vaultNot bindable",
       "DATABASE_PASSWORDOps vault",
       "db-replicaOps vaultNot bindable",
       /^Parent folder/u,
@@ -118,10 +121,45 @@ test.describe("SecretField finds a secret", () => {
     await expect(options(page)).toHaveText(["/mcp/GITHUB_TOKEN", "Create new secret here"]);
   });
 
-  test("says that the source of a folder does not answer", async ({ page }) => {
-    await openPicker(page, "empty-at-root");
-    await page.getByRole("option", { name: /^archive/u }).click();
+  test("goes into a source level by level and back", async ({ page }) => {
+    await openStory(page, story("source-folder"));
+    await page.getByRole("option", { name: /^eu/u }).click();
+    await expect(page.getByText("/payments/db/eu", { exact: true })).toBeVisible();
+    await expect(options(page)).toHaveText(["REPLICA_TOKENOps vault", /^Parent folder/u]);
+    await page.keyboard.press("Backspace");
+    await expect(page.getByText("/payments/db", { exact: true })).toBeVisible();
+    await page.getByRole("option", { name: /^eu/u }).click();
+    await page.getByRole("option", { name: /REPLICA_TOKEN/u }).click();
+    expect(await storyArgCalls(page, "onChange")).toEqual([["secret://payments/db/eu/REPLICA_TOKEN"]]);
+    await expect(chips(page)).toHaveText("/payments/db/eu/REPLICA_TOKENOps vault");
+  });
+
+  test("shows what no reference can name, but does not let the user choose or open it", async ({ page }) => {
+    await openStory(page, story("source-folder"));
+    for (const name of [/^db-replica/u, /^team keys/u]) {
+      const option = page.getByRole("option", { name });
+      await expect(option).toHaveAttribute("aria-disabled", "true");
+      await option.click({ force: true });
+    }
+    await expect(page.getByText("/payments/db", { exact: true })).toBeVisible();
+    expect(await storyArgCalls(page, "onChange")).toEqual([]);
+  });
+
+  test("searches the open level of a source besides the internal store", async ({ page }) => {
+    await openStory(page, story("source-folder"));
+    await page.getByRole("combobox").fill("password");
+    await expect(options(page)).toHaveText(["/payments/db/DATABASE_PASSWORDOps vault"]);
+    await page.getByRole("combobox").fill("token");
+    await expect(options(page)).toHaveText(["/mcp/GITHUB_TOKEN", "/mcp/SLACK_BOT_TOKEN"]);
+  });
+
+  test("says why a source gives nothing", async ({ page }) => {
+    await openStory(page, story("source-unavailable"));
     await expect(page.getByRole("status")).toHaveText("The source of this folder is not available.");
+    await openStory(page, story("source-refused"));
+    await expect(page.getByRole("status")).toHaveText("The source of this folder refuses the connection.");
+    await openStory(page, story("source-path-missing"));
+    await expect(page.getByRole("status")).toHaveText("No secrets in this folder");
   });
 
   test("offers the secrets chosen last, also after a reload", async ({ page }) => {

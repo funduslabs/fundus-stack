@@ -36,7 +36,7 @@ export function useSecretSearch(text: string): ISecretPickerEntries {
   return {
     entries: isCurrent ? toSecretEntries(results.data ?? []) : [],
     isLoading: !isCurrent || results.isLoading,
-    isSourceUnavailable: false,
+    sourceProblem: undefined,
     error: isCurrent ? results.error : null,
   };
 }
