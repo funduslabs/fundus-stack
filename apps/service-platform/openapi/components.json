@@ -45,6 +45,14 @@
     "platform.role.deleted",
     "platform.role.unassigned",
     "platform.role.updated",
+    "platform.secret.created",
+    "platform.secret.deleted",
+    "platform.secret.revealed",
+    "platform.secret.updated",
+    "platform.secret_folder.created",
+    "platform.secret_folder.deleted",
+    "platform.secret_folder.grant_created",
+    "platform.secret_folder.grant_deleted",
     "platform.service_account.created",
     "platform.service_account.deleted",
     "platform.service_account.reactivated",
@@ -7328,6 +7336,482 @@
         "properties": {
           "data": {
             "$ref": "#/components/schemas/SignInMethods"
+          }
+        }
+      },
+      "SecretRight": {
+        "type": "string",
+        "enum": ["list", "reveal", "write", "manage", "use"],
+        "description": "`list`: see names and metadata, included in every other right. `reveal`: see values, people only. `write`: create, replace and delete secrets. `manage`: rights and folders. `use`: bind secrets to a service."
+      },
+      "SecretRightsMeta": {
+        "type": "object",
+        "required": ["rights"],
+        "properties": {
+          "rights": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SecretRight"
+            },
+            "description": "The rights the caller holds on the resource."
+          }
+        }
+      },
+      "SecretValueMeta": {
+        "type": "object",
+        "required": ["secret"],
+        "properties": {
+          "secret": {
+            "type": "string",
+            "description": "The value."
+          }
+        }
+      },
+      "SecretFoldersAttributes": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "The last segment of the path; empty for the root."
+          },
+          "path": {
+            "type": "string",
+            "examples": ["/payments/db"],
+            "description": "The full path, `/` for the root."
+          },
+          "createdAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "readOnly": true
+          },
+          "updatedAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "readOnly": true
+          }
+        }
+      },
+      "SecretFolders": {
+        "type": "object",
+        "required": ["type", "id", "attributes"],
+        "properties": {
+          "type": {
+            "const": "secret-folders"
+          },
+          "id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "attributes": {
+            "$ref": "#/components/schemas/SecretFoldersAttributes"
+          },
+          "links": {
+            "type": "object",
+            "properties": {
+              "self": {
+                "type": "string"
+              }
+            }
+          },
+          "relationships": {
+            "type": "object",
+            "properties": {
+              "parent": {
+                "$ref": "#/components/schemas/ToOne",
+                "description": "Links to `secret-folders`; null for the root."
+              }
+            }
+          }
+        }
+      },
+      "SecretFoldersDocument": {
+        "type": "object",
+        "required": ["data"],
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/SecretFolders"
+          }
+        }
+      },
+      "SecretFoldersListDocument": {
+        "type": "object",
+        "required": ["data"],
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SecretFolders"
+            }
+          },
+          "links": {
+            "$ref": "#/components/schemas/ListLinks"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ListMeta"
+          }
+        }
+      },
+      "SecretFoldersCreateDocument": {
+        "type": "object",
+        "required": ["data"],
+        "properties": {
+          "data": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["type", "attributes"],
+            "properties": {
+              "type": {
+                "const": "secret-folders"
+              },
+              "attributes": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["name"],
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100,
+                    "pattern": "^[A-Za-z0-9_.-]+$",
+                    "examples": ["db"],
+                    "description": "One segment of the path, neither `.` nor `..`."
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "SecretsAttributes": {
+        "type": "object",
+        "description": "Everything about a secret but its value.",
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[A-Z_][A-Z0-9_]*$",
+            "maxLength": 128,
+            "examples": ["DB_PASSWORD"]
+          },
+          "path": {
+            "type": "string",
+            "description": "The path of the folder."
+          },
+          "reference": {
+            "type": "string",
+            "examples": ["secret://payments/db/DB_PASSWORD"],
+            "description": "What products store instead of the value."
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "version": {
+            "type": "string",
+            "description": "Changes with every new value."
+          },
+          "createdAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "readOnly": true
+          },
+          "updatedAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "readOnly": true
+          }
+        }
+      },
+      "Secrets": {
+        "type": "object",
+        "required": ["type", "id", "attributes"],
+        "properties": {
+          "type": {
+            "const": "secrets"
+          },
+          "id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "attributes": {
+            "$ref": "#/components/schemas/SecretsAttributes"
+          },
+          "links": {
+            "type": "object",
+            "properties": {
+              "self": {
+                "type": "string"
+              }
+            }
+          },
+          "relationships": {
+            "type": "object",
+            "properties": {
+              "folder": {
+                "$ref": "#/components/schemas/ToOne",
+                "description": "Links to `secret-folders`."
+              }
+            }
+          }
+        }
+      },
+      "SecretsDocument": {
+        "type": "object",
+        "required": ["data"],
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/Secrets"
+          }
+        }
+      },
+      "SecretsListDocument": {
+        "type": "object",
+        "required": ["data"],
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Secrets"
+            }
+          },
+          "links": {
+            "$ref": "#/components/schemas/ListLinks"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ListMeta"
+          }
+        }
+      },
+      "SecretFolderDetailsDocument": {
+        "type": "object",
+        "required": ["data", "meta"],
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/SecretFolders"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/SecretRightsMeta"
+          }
+        }
+      },
+      "SecretDetailsDocument": {
+        "type": "object",
+        "required": ["data", "meta"],
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/Secrets"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/SecretRightsMeta"
+          }
+        }
+      },
+      "SecretsCreateDocument": {
+        "type": "object",
+        "required": ["data"],
+        "properties": {
+          "data": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["type", "attributes"],
+            "properties": {
+              "type": {
+                "const": "secrets"
+              },
+              "attributes": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["name", "value"],
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "pattern": "^[A-Z_][A-Z0-9_]*$",
+                    "maxLength": 128,
+                    "examples": ["DB_PASSWORD"]
+                  },
+                  "value": {
+                    "type": "string",
+                    "maxLength": 65536,
+                    "writeOnly": true,
+                    "description": "Text of at most 64 KiB of UTF-8. Never returned."
+                  },
+                  "description": {
+                    "type": "string",
+                    "maxLength": 500
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "SecretsUpdateDocument": {
+        "type": "object",
+        "required": ["data"],
+        "properties": {
+          "data": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["type", "id", "attributes"],
+            "properties": {
+              "type": {
+                "const": "secrets"
+              },
+              "id": {
+                "$ref": "#/components/schemas/Id"
+              },
+              "attributes": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "value": {
+                    "type": "string",
+                    "maxLength": 65536,
+                    "writeOnly": true,
+                    "description": "Text of at most 64 KiB of UTF-8. Never returned."
+                  },
+                  "description": {
+                    "type": "string",
+                    "maxLength": 500
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "SecretFolderGrantsAttributes": {
+        "type": "object",
+        "properties": {
+          "right": {
+            "$ref": "#/components/schemas/SecretRight"
+          },
+          "shouldIncludeSubteams": {
+            "type": "boolean",
+            "description": "For a team: whether members of its subteams hold the right too."
+          },
+          "path": {
+            "type": "string",
+            "description": "The path of the folder the right is given on."
+          },
+          "createdAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "readOnly": true
+          }
+        }
+      },
+      "SecretFolderGrants": {
+        "type": "object",
+        "required": ["type", "id", "attributes"],
+        "properties": {
+          "type": {
+            "const": "secret-folder-grants"
+          },
+          "id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "attributes": {
+            "$ref": "#/components/schemas/SecretFolderGrantsAttributes"
+          },
+          "links": {
+            "type": "object",
+            "properties": {
+              "self": {
+                "type": "string"
+              }
+            }
+          },
+          "relationships": {
+            "type": "object",
+            "properties": {
+              "folder": {
+                "$ref": "#/components/schemas/ToOne",
+                "description": "Links to `secret-folders`: where the right is given."
+              },
+              "principal": {
+                "$ref": "#/components/schemas/ToOne",
+                "description": "Links to `users`, `teams` or `service-accounts`: who holds it."
+              }
+            }
+          }
+        }
+      },
+      "SecretFolderGrantsDocument": {
+        "type": "object",
+        "required": ["data"],
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/SecretFolderGrants"
+          }
+        }
+      },
+      "SecretFolderGrantsListDocument": {
+        "type": "object",
+        "required": ["data"],
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SecretFolderGrants"
+            }
+          },
+          "links": {
+            "$ref": "#/components/schemas/ListLinks"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ListMeta"
+          }
+        }
+      },
+      "SecretFolderGrantsCreateDocument": {
+        "type": "object",
+        "required": ["data"],
+        "properties": {
+          "data": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["type", "attributes", "relationships"],
+            "properties": {
+              "type": {
+                "const": "secret-folder-grants"
+              },
+              "attributes": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["right"],
+                "properties": {
+                  "right": {
+                    "$ref": "#/components/schemas/SecretRight"
+                  },
+                  "shouldIncludeSubteams": {
+                    "type": "boolean",
+                    "description": "For teams only; `false` by default."
+                  }
+                }
+              },
+              "relationships": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["principal"],
+                "properties": {
+                  "principal": {
+                    "type": "object",
+                    "required": ["data"],
+                    "properties": {
+                      "data": {
+                        "type": "object",
+                        "required": ["type", "id"],
+                        "properties": {
+                          "type": {
+                            "type": "string",
+                            "enum": ["users", "teams", "service-accounts"]
+                          },
+                          "id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 100,
+                            "description": "The id of the user, team or service account, or the slug of a service of the installation for its own service account."
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }

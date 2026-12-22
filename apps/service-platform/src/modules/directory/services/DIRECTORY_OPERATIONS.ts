@@ -1,4 +1,5 @@
 import type { IDirectoryOperations } from "../../../interfaces/IDirectoryOperations.ts";
+import { holderExists } from "./holderExists.ts";
 import { inviteUser } from "./inviteUser.ts";
 import { reissueOpenInvitation } from "./reissueOpenInvitation.ts";
 import { reissueOwnerInvitation } from "./reissueOwnerInvitation.ts";
@@ -14,4 +15,5 @@ export const DIRECTORY_OPERATIONS: IDirectoryOperations = {
   reissueOwnerInvitation,
   sendInvitationMail,
   suspendServiceAccountsOfOwner,
+  holderExists,
 } as const;
