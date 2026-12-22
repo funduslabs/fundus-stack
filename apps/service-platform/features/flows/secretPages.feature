@@ -56,3 +56,113 @@ Feature: The pages of the secrets in the console
     And the user clicks the link "DB_PASSWORD" in the real browser
     Then the real browser shows the heading "DB_PASSWORD"
     And the real browser does not show "source-value-{scenario}"
+
+  Scenario: An owner creates an ordinary folder and deletes it again
+    When "alice" opens "/secrets" of tenant "acme" in a real browser
+    And "alice" signs in with the code from the email in the real browser
+    And the user clicks the button "New folder" in the real browser
+    And the user fills in "Name" with "mail" in the real browser
+    And the user clicks the button "Create folder" in the real browser
+    Then the real browser shows "The folder mail was created."
+    And the real browser shows "This folder is empty"
+    When the user clicks the button "More actions" in the real browser
+    And the user clicks the menu item "Delete folder" in the real browser
+    And the user clicks the button "Delete folder" in the real browser
+    Then the real browser shows "The folder /mail was deleted."
+
+  Scenario: A key of several lines is stored, replaced and shown as it was pasted
+    Given "alice" gave the user "alice" the right "reveal" on the folder "/payments" of "acme"
+    When "alice" opens "/secrets?path=/payments" of tenant "acme" in a real browser
+    And "alice" signs in with the code from the email in the real browser
+    And the user clicks the button "New secret" in the real browser
+    And the user fills in "Name" with "TLS_KEY" in the real browser
+    And the user pastes into "Value" in the real browser:
+      """
+      -----BEGIN FAKE KEY-----
+      Zmlyc3QgbGluZQ
+        c2Vjb25kIGxpbmU
+      -----END FAKE KEY-----
+      """
+    And the user clicks the button "Create secret" in the real browser
+    And the user clicks the link "TLS_KEY" in the real browser
+    And the user clicks the button "Reveal" in the real browser
+    Then the real browser shows exactly the lines:
+      """
+      -----BEGIN FAKE KEY-----
+      Zmlyc3QgbGluZQ
+        c2Vjb25kIGxpbmU
+      -----END FAKE KEY-----
+      """
+    When the user clicks the button "Hide" in the real browser
+    And the user clicks the button "Replace value" in the real browser
+    And the user pastes into "New value" in the real browser:
+      """
+      -----BEGIN NEW FAKE KEY-----
+      dGhpcmQgbGluZQ
+      -----END NEW FAKE KEY-----
+      """
+    And the user submits the open dialog with "Replace value" in the real browser
+    Then the real browser shows "The value of TLS_KEY was replaced."
+    When the user clicks the button "Reveal" in the real browser
+    Then the real browser shows exactly the lines:
+      """
+      -----BEGIN NEW FAKE KEY-----
+      dGhpcmQgbGluZQ
+      -----END NEW FAKE KEY-----
+      """
+    When the user clicks the button "Delete" in the real browser
+    And the user clicks the button "Delete secret" in the real browser
+    Then the real browser shows "TLS_KEY was deleted."
+
+  Scenario: An owner gives a right on a folder and takes it away
+    Given the organization "acme" has the member "bob"
+    When "alice" opens "/secrets?path=/payments" of tenant "acme" in a real browser
+    And "alice" signs in with the code from the email in the real browser
+    And the user clicks the tab "Access" in the real browser
+    Then the real browser shows "Nobody was given a right on this folder."
+    When the user clicks the button "Give access" in the real browser
+    And the user chooses the option "Use" of "Right" in the real browser
+    And the user clicks the checkbox "bob" in the real browser
+    And the user submits the open dialog with "Give access" in the real browser
+    Then the real browser shows "Access was given."
+    When the user clicks the button "Remove bob" in the real browser
+    Then the real browser shows "The access of bob was taken away."
+    And the real browser shows "Nobody was given a right on this folder."
+
+  Scenario: An owner imports a .env file and replaces what the folder has
+    Given "alice" stored the secret "API_KEY" with the value "test-value" in the folder "/payments" of "acme"
+    When "alice" opens "/secrets?path=/payments" of tenant "acme" in a real browser
+    And "alice" signs in with the code from the email in the real browser
+    And the user clicks the button "More actions" in the real browser
+    And the user clicks the menu item "Import .env" in the real browser
+    And the user pastes into "Content" in the real browser:
+      """
+      API_KEY=new-test-value
+      SMTP_PASSWORD="other-test-value"
+      """
+    And the user clicks the button "Import" in the real browser
+    Then the real browser shows "The file was imported"
+    And the real browser shows "SMTP_PASSWORD"
+    And the real browser shows "Left alone"
+    When the user clicks the button "Done" in the real browser
+    And the user clicks the link "SMTP_PASSWORD" in the real browser
+    Then the real browser shows the heading "SMTP_PASSWORD"
+
+  Scenario: An owner registers a secret source, changes it and removes it
+    Given a secret source runs
+    When "alice" opens "/secrets/sources" of tenant "acme" in a real browser
+    And "alice" signs in with the code from the email in the real browser
+    And the user clicks the button "New source" in the real browser
+    And the user fills in "Name" with "Ops vault" in the real browser
+    And the user fills in "Slug" with "ops-vault" in the real browser
+    And the user fills in "URL" with "{source.url}" in the real browser
+    And the user clicks the button "Register source" in the real browser
+    Then the real browser shows the heading "Ops vault"
+    And the real browser shows "Connected"
+    When the user clicks the button "Edit" in the real browser
+    And the user fills in "Name" with "Team vault" in the real browser
+    And the user clicks the button "Save" in the real browser
+    Then the real browser shows the heading "Team vault"
+    When the user clicks the button "Delete" in the real browser
+    And the user clicks the button "Remove source" in the real browser
+    Then the real browser shows "Team vault was removed."

@@ -15,11 +15,44 @@ const WAIT_MS = 15_000;
 /** Time limit of a step, longer than the wait, so the step can say what it missed. */
 const STEP = { timeout: 2 * WAIT_MS } as const;
 
+/** The ARIA role of what a user clicks, by its name in a step. */
+const ROLES = {
+  button: "button",
+  link: "link",
+  tab: "tab",
+  "menu item": "menuitem",
+  checkbox: "checkbox",
+} as const;
+
 When(
-  /^the user clicks the (button|link) "([^"]*)" in the real browser$/u,
+  /^the user clicks the (button|link|tab|menu item|checkbox) "([^"]*)" in the real browser$/u,
   STEP,
-  async function (this: PlatformWorld, role: "button" | "link", name: string) {
-    await currentRealBrowserPage(this).getByRole(role, { name, exact: true }).click({ timeout: WAIT_MS });
+  async function (this: PlatformWorld, role: keyof typeof ROLES, name: string) {
+    await currentRealBrowserPage(this)
+      .getByRole(ROLES[role], { name: interpolate(name, this.values), exact: true })
+      .click({ timeout: WAIT_MS });
+  },
+);
+
+When(
+  "the user pastes into {string} in the real browser:",
+  STEP,
+  async function (this: PlatformWorld, label: string, text: string) {
+    const page = currentRealBrowserPage(this);
+    await page.getByRole("textbox", { name: label }).focus({ timeout: WAIT_MS });
+    // Like a paste, the text arrives at once, and a one-line input drops its line breaks.
+    await page.keyboard.insertText(interpolate(text, this.values));
+  },
+);
+
+When(
+  "the user submits the open dialog with {string} in the real browser",
+  STEP,
+  async function (this: PlatformWorld, name: string) {
+    await currentRealBrowserPage(this)
+      .getByRole("dialog")
+      .getByRole("button", { name, exact: true })
+      .click({ timeout: WAIT_MS });
   },
 );
 
@@ -60,4 +93,11 @@ Then("the real browser shows {string}", STEP, async function (this: PlatformWorl
 
 Then("the real browser does not show {string}", async function (this: PlatformWorld, text: string) {
   equal(await currentRealBrowserPage(this).getByText(interpolate(text, this.values)).count(), 0);
+});
+
+Then("the real browser shows exactly the lines:", STEP, async function (this: PlatformWorld, text: string) {
+  const expected = interpolate(text, this.values);
+  const [firstLine = ""] = expected.split("\n");
+  const block = currentRealBrowserPage(this).locator("pre", { hasText: firstLine });
+  equal(await block.textContent({ timeout: WAIT_MS }), expected);
 });
