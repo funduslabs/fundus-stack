@@ -33,7 +33,7 @@ Feature: The fake platform serves service accounts and the certificate authority
       """
     Then the response status is 201
     And the response has no value "/data/attributes/secret"
-    And I remember the response value "/meta/secret" as "secret"
+    And I remember the response value "/meta/credential" as "secret"
     And I remember the response value "/data/id" as "credential"
     When "robot" of "acme" signs in with the client id "{robot}" and the secret "{secret}"
     Then the response status is 200
@@ -57,7 +57,7 @@ Feature: The fake platform serves service accounts and the certificate authority
       """
       {"data": {"type": "service-account-credentials", "attributes": {"kind": "secret", "name": "first"}}}
       """
-    And I remember the response value "/meta/secret" as "secret"
+    And I remember the response value "/meta/credential" as "secret"
     When the product calls DELETE "/api/platform/v1/organization/service-accounts/{robot}" on the platform with the JWT of "alice"
     Then the response status is 428
     When the product calls DELETE "/api/platform/v1/organization/service-accounts/{robot}" on the platform with the JWT of "alice" and the If-Match "\"other\""
