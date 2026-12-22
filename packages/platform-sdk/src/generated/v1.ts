@@ -4961,11 +4961,8 @@ export interface components {
            * @example db
            */
           name: string;
-          /**
-           * @description With `source`: the path in it the folder stands for.
-           * @default /
-           */
-          sourcePath: string;
+          /** @description Only with `source`: the path in it the folder stands for, `/` when it is left out. Without `source` it is 400. */
+          sourcePath?: string;
         };
         relationships?: {
           /** @description The secret source that backs the folder. */
