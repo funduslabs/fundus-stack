@@ -67,10 +67,14 @@
   },
   "dependencies": {
     "@fundusstack/core": "workspace:^",
+    "@fundusstack/platform-sdk": "workspace:^",
+    "@fundusstack/secrets": "workspace:^",
+    "@fundusstack/ui": "workspace:^",
     "@module-federation/enhanced": "catalog:",
     "@module-federation/rsbuild-plugin": "catalog:",
     "@rsbuild/plugin-react": "catalog:",
     "i18next": "catalog:",
+    "openapi-fetch": "catalog:",
     "zod": "catalog:"
   },
   "devDependencies": {
@@ -78,6 +82,7 @@
     "@rsbuild/core": "catalog:",
     "@storybook/addon-a11y": "catalog:",
     "@storybook/react-vite": "catalog:",
+    "@tailwindcss/vite": "catalog:",
     "@tanstack/react-query": "catalog:",
     "@tanstack/react-router": "catalog:",
     "@types/node": "catalog:",

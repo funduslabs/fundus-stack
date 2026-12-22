@@ -2,9 +2,9 @@
 import { mkdir, rm, symlink } from "node:fs/promises";
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
-import { buildModule, sampleModule, scratchOf, writeFiles } from "./buildHelpers.ts";
+import { buildModule, isolatedScratchOf, sampleModule, writeFiles } from "./buildHelpers.ts";
 
-const SCRATCH = scratchOf("buildSingletons");
+const SCRATCH = isolatedScratchOf("buildSingletons");
 
 const uiPackage = {
   "package.json": JSON.stringify({

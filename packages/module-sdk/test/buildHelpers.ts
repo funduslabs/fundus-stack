@@ -14,6 +14,18 @@ export function scratchOf(name: string): string {
   return fileURLToPath(new URL(`../node_modules/.cache/fundus-module-sdk-build/${name}/`, import.meta.url));
 }
 
+/**
+ * The same below the node_modules of the repository, for modules that must
+ * not find the packages this package installs, `@fundusstack/ui` among them.
+ * @param name The name of the test file.
+ * @returns The folder.
+ */
+export function isolatedScratchOf(name: string): string {
+  return fileURLToPath(
+    new URL(`../../../node_modules/.cache/fundus-module-sdk-build/${name}/`, import.meta.url),
+  );
+}
+
 /** This package, installed into every sample module. */
 const MODULE_SDK = fileURLToPath(new URL("../", import.meta.url));
 

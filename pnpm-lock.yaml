@@ -780,6 +780,15 @@ importers:
       '@fundusstack/core':
         specifier: workspace:^
         version: link:../core
+      '@fundusstack/platform-sdk':
+        specifier: workspace:^
+        version: link:../platform-sdk
+      '@fundusstack/secrets':
+        specifier: workspace:^
+        version: link:../secrets
+      '@fundusstack/ui':
+        specifier: workspace:^
+        version: link:../ui
       '@module-federation/enhanced':
         specifier: 'catalog:'
         version: 2.9.5(@rspack/core@2.3.5(@module-federation/runtime-tools@2.9.5)(@swc/helpers@0.5.24))(typescript@7.0.2)
@@ -792,6 +801,9 @@ importers:
       i18next:
         specifier: 'catalog:'
         version: 27.2.10(typescript@7.0.2)
+      openapi-fetch:
+        specifier: 'catalog:'
+        version: 0.17.0
       zod:
         specifier: 'catalog:'
         version: 4.6.7
@@ -808,6 +820,9 @@ importers:
       '@storybook/react-vite':
         specifier: 'catalog:'
         version: 10.6.9(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(storybook@10.6.9(@types/react@19.3.3)(react@19.3.1))(typescript@7.0.2)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
+      '@tailwindcss/vite':
+        specifier: 'catalog:'
+        version: 4.3.5(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
       '@tanstack/react-query':
         specifier: 'catalog:'
         version: 5.108.4(@types/react@19.3.3)(react@19.3.1)

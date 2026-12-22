@@ -59,3 +59,5 @@ export type { ModuleParentRoute, ModuleRouterContext } from "./interfaces/Module
 export { isLanguage, type Language, SUPPORTED_LANGUAGES } from "./languages.ts";
 export { usePlatform } from "./PlatformContext.tsx";
 export { useRequestedAction } from "./useRequestedAction.ts";
+export { SecretField } from "./modules/secrets/components/SecretField.tsx";
+export type { ISecretFieldProps } from "./modules/secrets/interfaces/ISecretFieldProps.ts";

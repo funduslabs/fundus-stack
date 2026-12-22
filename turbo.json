@@ -7,6 +7,11 @@
       "dependsOn": ["^build"],
       "outputs": ["dist/**", ".output/**"]
     },
+    // The UI package uses the module SDK, which depends on it, only in its module tests, so its build does not wait for it.
+    "@fundusstack/ui#build": {
+      "dependsOn": ["@fundusstack/core#build"],
+      "outputs": ["dist/**"]
+    },
     "openapi:export": {
       "cache": false
     },
