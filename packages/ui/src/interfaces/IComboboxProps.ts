@@ -1,3 +1,4 @@
+import type { Ref } from "react";
 import type { IComboboxOption } from "./IComboboxOption.ts";
 
 /** Props of {@link Combobox}. */
@@ -24,6 +25,10 @@ export interface IComboboxProps {
   readonly id?: string;
   /** Accessible name of the button when no label points to it. */
   readonly "aria-label"?: string;
+  /** Ids of further texts that describe the button, before those of a `Field`. */
+  readonly "aria-describedby"?: string | undefined;
+  /** The button, e.g. to move the focus to it. */
+  readonly ref?: Ref<HTMLButtonElement>;
   /** Classes of the button. */
   readonly className?: string;
 }

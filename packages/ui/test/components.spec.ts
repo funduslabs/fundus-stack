@@ -258,3 +258,33 @@ test.describe("AppShellTopBarItem", () => {
     await expect(count).toHaveCount(0);
   });
 });
+
+test.describe("UrlControl", () => {
+  /** The list of addresses. */
+  const addresses = (page: Page) => page.getByRole("combobox", { name: "URL" });
+
+  test("is a plain URL input without a source", async ({ page }) => {
+    await openStory(page, "forms-urlcontrol--without-source");
+    await expect(page.getByRole("radiogroup")).toHaveCount(0);
+    await page.getByRole("textbox", { name: "URL" }).fill("https://a.example.com");
+    expect((await storyArgCalls(page, "onValueChange")).at(-1)).toEqual(["https://a.example.com"]);
+  });
+
+  test("switches to a source and reports the chosen address", async ({ page }) => {
+    await openStory(page, "forms-urlcontrol--default");
+    await page.getByRole("radio", { name: "Partner systems" }).click();
+    expect(await storyArgCalls(page, "onSourceChange")).toEqual([["partners"]]);
+    await addresses(page).click();
+    await page.keyboard.type("hamburg");
+    await page.keyboard.press("Enter");
+    expect(await storyArgCalls(page, "onAddressSelect")).toEqual([["https://partners.example.com/orders"]]);
+    await expect(page.getByRole("textbox", { name: "URL of the address" })).toHaveAttribute("readonly", "");
+    await page.getByRole("radio", { name: "Custom URL" }).click();
+    expect((await storyArgCalls(page, "onSourceChange")).at(-1)).toEqual([null]);
+  });
+
+  test("describes the list with what is wrong", async ({ page }) => {
+    await openStory(page, "forms-urlcontrol--missing");
+    await expect(addresses(page)).toHaveAccessibleDescription(/no longer exists.*The system the platform/u);
+  });
+});

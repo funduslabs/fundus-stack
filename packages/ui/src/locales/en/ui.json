@@ -71,6 +71,15 @@
     "label": "Notification",
     "list": "Notifications ({hotkey})"
   },
+  "urlControl": {
+    "kind": "Kind of URL",
+    "custom": "Custom URL",
+    "choose": "Choose an address…",
+    "url": "URL of the address",
+    "manage": "Manage",
+    "unavailable": "This address is switched off. Calls to it will fail.",
+    "missing": "The target of this address no longer exists. Calls to it will fail."
+  },
   "secretReference": {
     "internal": "Internal",
     "missing": "Missing",
