@@ -272,7 +272,14 @@ jobs:
           # The platform chart carries the charts of the deployables.
           helm dependency build "$CHART"
           helm package "$CHART" --destination dist
-          helm push "dist/${{ matrix.chart }}-${{ steps.version.outputs.version }}.tgz" "oci://$REGISTRY/funduslabs/charts"
+          # ghcr.io sometimes answers the tag with "not found" right after the
+          # upload; the same package again has the same digest.
+          for attempt in 1 2 3 4; do
+            if helm push "dist/${{ matrix.chart }}-${{ steps.version.outputs.version }}.tgz" "oci://$REGISTRY/funduslabs/charts"; then break; fi
+            if [ "$attempt" = 4 ]; then exit 1; fi
+            echo "::warning::helm push failed (attempt $attempt of 4)."
+            sleep $((attempt * 10))
+          done
       # cosign reads the login of Docker.
       - if: steps.version.outputs.version != ''
         uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
