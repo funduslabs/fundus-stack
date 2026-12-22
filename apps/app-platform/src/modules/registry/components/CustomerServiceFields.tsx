@@ -1,3 +1,4 @@
+import { UrlField } from "@fundusstack/module-sdk";
 import { Field, Input } from "@fundusstack/ui";
 import type { JSX } from "react";
 import { useRegistryText } from "../hooks/useRegistryText.ts";
@@ -19,6 +20,9 @@ export function CustomerServiceFields({
   onChange,
 }: ICustomerServiceFieldsProps): JSX.Element {
   const t = useRegistryText();
+  function handleUrlChange(url: string): void {
+    onChange({ ...draft, url });
+  }
   return (
     <>
       {isNew && <SlugField draft={draft} error={errors.slug} onChange={onChange} />}
@@ -30,13 +34,7 @@ export function CustomerServiceFields({
         />
       </Field>
       <Field label={t("url")} description={t("urlDescription")} error={errors.url} required>
-        <Input
-          type="url"
-          inputMode="url"
-          autoComplete="off"
-          value={draft.url}
-          onChange={(event) => onChange({ ...draft, url: event.target.value })}
-        />
+        <UrlField value={draft.url} onChange={handleUrlChange} />
       </Field>
       <CertificateAuthorityField draft={draft} error={errors.certificateAuthority} onChange={onChange} />
     </>

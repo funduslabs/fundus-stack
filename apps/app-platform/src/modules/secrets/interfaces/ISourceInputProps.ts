@@ -5,7 +5,7 @@ export interface ISourceInputProps {
   /** The state of the form. */
   readonly form: ISourceForm;
   /** The part of the source the input holds. */
-  readonly field: "slug" | "name" | "url" | "configurationUrl";
+  readonly field: "slug" | "name" | "configurationUrl";
   /** The label. */
   readonly label: string;
   /** Help text below the input. */

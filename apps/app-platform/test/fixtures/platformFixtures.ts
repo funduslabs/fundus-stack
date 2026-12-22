@@ -708,6 +708,12 @@ export const modules: Schema<"Modules">[] = [
   moduleOf(LEGACY, "Legacy", 3),
 ];
 
+/** The modules of a tenant with one that offers addresses for the URL fields. */
+export const modulesWithUrlSource: Schema<"Modules">[] = [
+  ...modules,
+  moduleOf("x-partners", "Partners", modules.length),
+];
+
 export const applications: Schema<"Applications">[] = [
   {
     type: "applications",

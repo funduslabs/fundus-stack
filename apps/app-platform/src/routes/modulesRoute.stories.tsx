@@ -1,6 +1,10 @@
 import type { Meta } from "@storybook/react-vite";
 import { at, routeMeta } from "../../test/fixtures/routeStories.tsx";
-import { MEMBER, modulesWithCustomerModules } from "../../test/fixtures/platformFixtures.ts";
+import {
+  MEMBER,
+  modulesWithCustomerModules,
+  modulesWithUrlSource,
+} from "../../test/fixtures/platformFixtures.ts";
 
 const meta = { ...routeMeta, title: "Routes/Modules" } satisfies Meta;
 
@@ -37,4 +41,14 @@ export const RegisterModule = at(
 export const WithoutPermission = at(
   { path: "/organization/modules", heading: "Page not found" },
   { persona: MEMBER, modules: modulesWithCustomerModules },
+);
+
+/** With a module that offers addresses for the URL. */
+export const RegisterModuleWithUrlSource = at(
+  {
+    path: "/organization/modules?action=register",
+    heading: "Modules",
+    dialog: "Register a customer module",
+  },
+  { modules: modulesWithUrlSource },
 );

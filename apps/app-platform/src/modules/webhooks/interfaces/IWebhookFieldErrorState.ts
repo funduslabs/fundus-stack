@@ -8,7 +8,7 @@ export interface IWebhookFieldErrorState {
   /** Shows errors and moves focus to the first invalid field. */
   readonly showErrors: (errors: IWebhookFieldErrors) => void;
   /** The endpoint URL field. */
-  readonly urlInput: RefObject<HTMLInputElement | null>;
+  readonly urlInput: RefObject<HTMLElement | null>;
   /** The event types field. */
   readonly eventTypesInput: RefObject<HTMLTextAreaElement | null>;
 }

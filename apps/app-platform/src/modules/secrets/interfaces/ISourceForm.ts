@@ -6,6 +6,8 @@ import type { ISourceFieldErrors } from "./ISourceFieldErrors.ts";
 export interface ISourceForm {
   /** What the form holds. */
   readonly draft: ISourceDraft;
+  /** Whether the URL leads to an address that accepts only callers with a client certificate. */
+  readonly isMtlsRequired: boolean;
   /** Changes a part of it. */
   readonly change: (changes: Partial<ISourceDraft>) => void;
   /** What is wrong with the fields, found here or by the platform. */
