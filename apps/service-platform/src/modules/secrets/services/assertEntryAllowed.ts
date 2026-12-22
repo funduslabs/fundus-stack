@@ -9,17 +9,19 @@ import { findSecretFolderById } from "../repositories/findSecretFolderById.ts";
 import { lockSecretEntries } from "../repositories/lockSecretEntries.ts";
 
 /**
- * Whether the tenant may have one more folder or secret in this folder.
+ * Whether the tenant may have more folders or secrets in this folder.
  * Holds the lock on the entries until the transaction ends, so the answer
- * stays true until the entry is stored.
+ * stays true until they are stored.
  *
- * @param transaction - The transaction that will store the entry.
- * @param input - The folder the entry goes into.
+ * @param transaction - The transaction that will store them.
+ * @param input - The folder the entries go into.
+ * @param added - How many there will be.
  * @returns Nothing, `404` when the folder was deleted, or `409`: `secret_folder_read_only` for a folder a source backs, or `secret_limit_reached`.
  */
 export async function assertEntryAllowed(
   transaction: ITenantTransaction,
   input: IFolderId,
+  added = 1,
 ): Promise<IResult<void, IRequestError>> {
   await lockSecretEntries(transaction);
   const folder = await findSecretFolderById(transaction, input);
@@ -31,7 +33,7 @@ export async function assertEntryAllowed(
     });
   }
   const { maxEntriesPerTenant } = usePlatformConfig().secrets;
-  if ((await countSecretEntries(transaction)) < maxEntriesPerTenant) return ok(undefined);
+  if ((await countSecretEntries(transaction)) + added <= maxEntriesPerTenant) return ok(undefined);
   return err({
     code: "secret_limit_reached",
     detail: `An organization can have ${maxEntriesPerTenant} folders and secrets.`,

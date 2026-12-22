@@ -8553,6 +8553,68 @@
             }
           }
         }
+      },
+      "SecretFoldersImportDocument": {
+        "type": "object",
+        "required": ["data"],
+        "properties": {
+          "data": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["type", "attributes"],
+            "properties": {
+              "type": {
+                "const": "secret-folders"
+              },
+              "attributes": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["content"],
+                "properties": {
+                  "content": {
+                    "type": "string",
+                    "maxLength": 1048576,
+                    "writeOnly": true,
+                    "description": "The content of the `.env` file, at most 1 MiB of UTF-8. Never returned."
+                  },
+                  "shouldReplace": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Whether a secret the folder already has gets the new value."
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "SecretImportMeta": {
+        "type": "object",
+        "description": "What became of each name in the file.",
+        "required": ["created", "replaced", "skipped"],
+        "properties": {
+          "created": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "New secrets."
+          },
+          "replaced": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Secrets the folder had, with a new value."
+          },
+          "skipped": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Secrets the folder had, left alone."
+          }
+        }
       }
     },
     "securitySchemes": {

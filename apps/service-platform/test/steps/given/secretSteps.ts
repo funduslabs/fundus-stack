@@ -104,3 +104,11 @@ Given(
     };
   },
 );
+
+Given("the request body imports {int} secrets", function (this: PlatformWorld, count: number) {
+  const content = Array.from({ length: count }, (_, index) => `SECRET_${index}=test-value`).join("\n");
+  this.pendingRequest = {
+    ...this.pendingRequest,
+    body: JSON.stringify({ data: { type: "secret-folders", attributes: { content } } }),
+  };
+});
