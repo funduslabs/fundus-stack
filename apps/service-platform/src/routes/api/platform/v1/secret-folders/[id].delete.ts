@@ -19,7 +19,7 @@ defineRouteMeta({
     tags: ["secrets"],
     summary: "Delete an empty folder",
     description:
-      "Needs the right `manage` on the folder. A folder with folders or secrets in it is 409 `secret_folder_not_empty`, the root folder 409 `conflict`. The rights given on the folder go with it.",
+      "Needs the right `manage` on the folder. While a service uses a secret in the folder or below, it is 409 `secret_in_use`, with the consumers in `meta.consumers` of the error; a folder with folders or secrets in it is 409 `secret_folder_not_empty`, the root folder 409 `conflict`. The rights given on the folder go with it.",
     servers: [{ url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } }],
     parameters: [{ $ref: "#/components/parameters/Id" }, { $ref: "#/components/parameters/IfMatch" }],
     responses: {

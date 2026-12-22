@@ -1,5 +1,4 @@
-import { err, type IResult, ok } from "@fundusstack/core";
-import { type IRequestError, logProcessErrors } from "@fundusstack/server";
+import { logProcessErrors } from "@fundusstack/server";
 import { definePlugin } from "nitro";
 import { getEventContext, type H3EventContext } from "nitro/h3";
 import { startApplication } from "../services/startApplication.ts";
@@ -15,7 +14,6 @@ import { REGISTRY_OPERATIONS } from "../modules/registry/services/REGISTRY_OPERA
 import { syncEnabledProducts } from "../modules/registry/services/syncEnabledProducts.ts";
 import { ACCESS_OPERATIONS } from "../modules/access/services/ACCESS_OPERATIONS.ts";
 import { DIRECTORY_OPERATIONS } from "../modules/directory/services/DIRECTORY_OPERATIONS.ts";
-import { INSTALLATION_KEY_OWNER } from "@fundusstack/secrets";
 import { applySetup } from "../modules/tenancy/services/applySetup.ts";
 import { isTenantChangeable } from "../modules/tenancy/services/isTenantChangeable.ts";
 import { startDataDeletionWorker } from "../modules/tenancy/services/startDataDeletionWorker.ts";
@@ -47,7 +45,8 @@ import { publishRealtimeEvent } from "../modules/events/services/publishRealtime
 import { scheduleInternalDeliveries } from "../modules/webhooks/services/scheduleInternalDeliveries.ts";
 import { scheduleWebhookDeliveries } from "../modules/webhooks/services/scheduleWebhookDeliveries.ts";
 import { createNotifications } from "../modules/notifications/services/createNotifications.ts";
-import { removeGrantsOfDeletedPrincipal } from "../modules/secrets/services/removeGrantsOfDeletedPrincipal.ts";
+import { removeAccessOfDeletedPrincipal } from "../modules/secrets/services/removeAccessOfDeletedPrincipal.ts";
+import { SECRETS_OPERATIONS } from "../modules/secrets/services/SECRETS_OPERATIONS.ts";
 import { removeNotificationsOfDeletedUser } from "../modules/notifications/services/removeNotificationsOfDeletedUser.ts";
 import { createAuthorityOfCreatedTenant } from "../modules/trust/services/createAuthorityOfCreatedTenant.ts";
 import type { IOutboxConsumers } from "../interfaces/IOutboxConsumers.ts";
@@ -64,6 +63,7 @@ import { lookupModuleChecks } from "../modules/registry/services/lookupModuleChe
 import { lookupModules } from "../modules/registry/services/lookupModules.ts";
 import { signTenantClientCertificate } from "../modules/trust/services/signTenantClientCertificate.ts";
 import { useDataKeys } from "../clients/useDataKeys.ts";
+import { rewrapDataKeys } from "../services/rewrapDataKeys.ts";
 
 /**
  * What the modules do with the outbox's events, after the commit
@@ -94,7 +94,7 @@ const outboxConsumers: IOutboxConsumers = {
     suspendServiceAccountsOfDeactivatedOwner,
     transferServiceAccountsOfDeletedOwner,
     removeNotificationsOfDeletedUser,
-    removeGrantsOfDeletedPrincipal,
+    removeAccessOfDeletedPrincipal,
     scheduleWebhookDeliveries,
     scheduleInternalDeliveries,
     publishRealtimeEvent,
@@ -182,19 +182,9 @@ function startModules(serviceContext: IWorkContext): IRunningApplication {
       startNotificationPurgeWorker,
       (context) =>
         startTenantDeletionWorker(context, { tables: TENANT_DATA_TABLES, access: ACCESS_OPERATIONS }),
-      (context) => startDataDeletionWorker(context, { access: ACCESS_OPERATIONS }),
+      (context) =>
+        startDataDeletionWorker(context, { access: ACCESS_OPERATIONS, secrets: SECRETS_OPERATIONS }),
       (context) => startCustomerManifestWorker(context, { access: ACCESS_OPERATIONS }),
     ],
   });
-}
-
-/** Wraps the data keys of the installation and of every tenant again with the current master key. */
-async function rewrapDataKeys(context: IWorkContext): Promise<IResult<void, IRequestError>> {
-  const owners = [INSTALLATION_KEY_OWNER, ...(await listTenantIds())];
-  const rewrapped = await useDataKeys().rewrap(owners);
-  if (!rewrapped.isOk) return err(rewrapped.error);
-  if (rewrapped.value > 0) {
-    context.logger.info("data keys wrapped with the current master key", { rewrapped: rewrapped.value });
-  }
-  return ok(undefined);
 }

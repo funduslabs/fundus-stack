@@ -17,6 +17,7 @@ export function customerServiceEtagOf(customerService: ICustomerService): string
     manifestState: _state,
     manifestReason: _reason,
     manifestFetchedAt: _fetchedAt,
+    declaredSecrets: _declaredSecrets,
     ...attributes
   } = resource.attributes ?? {};
   return computeEtag({ ...resource, attributes });

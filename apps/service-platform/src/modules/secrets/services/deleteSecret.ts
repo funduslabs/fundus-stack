@@ -9,13 +9,15 @@ import { runTenantTransaction } from "../../../repositories/runTenantTransaction
 import { principalActorOf } from "../../../services/principalActorOf.ts";
 import type { ISecretIfMatch } from "../interfaces/ISecretIfMatch.ts";
 import { deleteSecretRow } from "../repositories/deleteSecretRow.ts";
+import { assertUnbound } from "./assertUnbound.ts";
 import { lockCurrentSecret } from "./lockCurrentSecret.ts";
 import { readPermittedSecret } from "./readPermittedSecret.ts";
 import { secretEventDataOf } from "./secretEventDataOf.ts";
 
 /**
  * Deletes a secret with its value and emits `platform.secret.deleted`.
- * Needs `write` on it.
+ * Needs `write` on it. Not while a service uses it: the error lists the
+ * consumers.
  *
  * @param context - The context of the request.
  * @param input - The id of the secret and `If-Match`.
@@ -33,6 +35,8 @@ export async function deleteSecret(
     work: async (transaction): Promise<IResult<void, IRequestError>> => {
       const secret = await lockCurrentSecret(transaction, input);
       if (!secret.isOk) return secret;
+      const unbound = await assertUnbound(transaction, { secretIds: [input.secretId] });
+      if (!unbound.isOk) return unbound;
       await deleteSecretRow(transaction, input);
       await enqueueRelationshipDelete(transaction, {
         filter: { resourceType: "secrets/secret", resourceId: input.secretId },

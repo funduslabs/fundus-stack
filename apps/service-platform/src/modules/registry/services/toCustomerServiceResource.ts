@@ -1,4 +1,5 @@
 import type { IJsonApiResource } from "@fundusstack/server";
+import { declaredSecretsAttributeOf } from "./declaredSecretsAttributeOf.ts";
 import type { ICustomerService } from "../../../interfaces/ICustomerService.ts";
 
 /**
@@ -20,6 +21,7 @@ export function toCustomerServiceResource(customerService: ICustomerService): IJ
       manifestState: customerService.manifestState,
       manifestReason: customerService.manifestReason,
       manifestFetchedAt: customerService.manifestFetchedAt?.toISOString() ?? null,
+      declaredSecrets: declaredSecretsAttributeOf(customerService.manifest),
       createdAt: customerService.createdAt.toISOString(),
       updatedAt: customerService.updatedAt.toISOString(),
     },

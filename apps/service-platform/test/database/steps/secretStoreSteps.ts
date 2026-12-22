@@ -49,14 +49,15 @@ Then(
 );
 
 Given(
-  "the database of that installation holds a folder, a right and a secret of tenant {string}",
-  async function (this: PlatformWorld, alias: string) {
+  "the database of that installation holds a folder, a secret, and a right and a binding of the service {string} of tenant {string}",
+  async function (this: PlatformWorld, service: string, alias: string) {
     const tenantId = requireTenant(this, alias).id;
-    const [root, folder] = [createUuidV7(), createUuidV7()];
+    const [root, folder, secret] = [createUuidV7(), createUuidV7(), createUuidV7()];
     await useDatabase(installationUrl(this), async (sql) => {
       await sql`insert into platform.secrets_folder (tenant_id, id, parent_id, path) values (${tenantId}, ${root}, null, '/'), (${tenantId}, ${folder}, ${root}, '/payments')`;
-      await sql`insert into platform.secrets_folder_grant (tenant_id, id, folder_id, "right", subject_type, subject_id) values (${tenantId}, ${createUuidV7()}, ${folder}, 'list', 'service_account', 'notes')`;
-      await sql`insert into platform.secrets_secret (tenant_id, id, folder_id, name, value, data_key, value_hmac) values (${tenantId}, ${createUuidV7()}, ${folder}, 'DB_PASSWORD', 'ciphertext', 'ciphertext', 'hmac')`;
+      await sql`insert into platform.secrets_folder_grant (tenant_id, id, folder_id, "right", subject_type, subject_id) values (${tenantId}, ${createUuidV7()}, ${folder}, 'list', 'service_account', ${service})`;
+      await sql`insert into platform.secrets_secret (tenant_id, id, folder_id, name, value, data_key, value_hmac) values (${tenantId}, ${secret}, ${folder}, 'DB_PASSWORD', 'ciphertext', 'ciphertext', 'hmac')`;
+      await sql`insert into platform.secrets_binding (tenant_id, id, folder_id, secret_id, consumer) values (${tenantId}, ${createUuidV7()}, ${folder}, ${secret}, ${service})`;
       await sql`insert into platform.secrets_hmac_key (tenant_id, key) values (${tenantId}, 'ciphertext')`;
     });
   },
@@ -97,6 +98,25 @@ Then(
       timeoutMs: 20_000,
       intervalMs: 500,
       description: `the rows of ${alias} to be deleted`,
+    });
+  },
+);
+
+Then(
+  "the database of that installation soon holds no right and no binding of the service {string}",
+  async function (this: PlatformWorld, service: string) {
+    const count = (): Promise<number> =>
+      useDatabase(installationUrl(this), async (sql) => {
+        const [row] = await sql<{ count: number }[]>`select (
+          (select count(*) from platform.secrets_folder_grant where subject_id = ${service}) +
+          (select count(*) from platform.secrets_binding where consumer = ${service})
+        )::int as count`;
+        return row?.count ?? 0;
+      });
+    await waitUntil(async () => ((await count()) === 0 ? true : undefined), {
+      timeoutMs: 20_000,
+      intervalMs: 500,
+      description: `the access of ${service} to end`,
     });
   },
 );

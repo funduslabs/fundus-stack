@@ -13,6 +13,13 @@ Feature: Secret stores of organizations stay apart
     And "gary" created the secret folder "/payments" in "globex"
     And "gary" stored the secret "DB_PASSWORD" with the value "test-value" in the folder "/payments" of "globex"
     And "gary" gave the user "gary" the right "reveal" on the folder "/payments" of "globex"
+    And the product "notes" is enabled for the organization "globex"
+    And the request body is:
+      """
+      { "data": { "type": "secret-bindings", "attributes": { "reference": "secret://payments/DB_PASSWORD", "object": "notes/notebook:nb1" }, "relationships": { "consumer": { "data": { "type": "service-accounts", "id": "notes" } } } } }
+      """
+    And "gary" sends POST "/api/platform/v1/secret-bindings" to tenant "globex"
+    And I remember the response value "/data/id" as "binding"
 
   Scenario Outline: Reading the secret store of another organization is not found
     When "alice" sends GET "<path>" to tenant "acme"
@@ -27,6 +34,7 @@ Feature: Secret stores of organizations stay apart
       | /api/platform/v1/secret-folders/{folder.payments}/secret-folder-grants |
       | /api/platform/v1/secret-folders/{folder.payments}/secret-folder-grants/{grant} |
       | /api/platform/v1/secrets/{DB_PASSWORD} |
+      | /api/platform/v1/secret-bindings/{binding} |
 
   Scenario Outline: Changing the secret store of another organization is not found
     Given the request header "If-Match" is "*"
@@ -57,11 +65,14 @@ Feature: Secret stores of organizations stay apart
       | method | path |
       | POST | /api/platform/v1/secrets/{DB_PASSWORD}/reveal |
       | DELETE | /api/platform/v1/secrets/{DB_PASSWORD} |
+      | DELETE | /api/platform/v1/secret-bindings/{binding} |
       | DELETE | /api/platform/v1/secret-folders/{folder.payments} |
       | DELETE | /api/platform/v1/secret-folders/{folder.payments}/secret-folder-grants/{grant} |
 
   Scenario: Lists leave out the other organization, and its people get no right here
     When "alice" sends GET "/api/platform/v1/secrets" to tenant "acme"
+    Then the response lists nothing of the other organization
+    When "alice" sends GET "/api/platform/v1/secret-bindings" to tenant "acme"
     Then the response lists nothing of the other organization
     When "alice" sends GET "/api/platform/v1/secret-folders" to tenant "acme"
     Then the response value "/data/0/id" is "{acmeRoot}"
@@ -73,3 +84,21 @@ Feature: Secret stores of organizations stay apart
     When "alice" sends POST "/api/platform/v1/secret-folders/{acmeRoot}/secret-folder-grants" to tenant "acme"
     Then the response status is 422
     And the response is the error "grantee_unknown"
+
+  Scenario: A service enabled in both organizations resolves a reference only where it is bound
+    Given the product "notes" is enabled for the organization "acme"
+    And the product "notes" holds a credential for "acme"
+    And the request body is:
+      """
+      { "data": { "type": "secret-resolutions", "attributes": { "entries": [ { "reference": "secret://payments/DB_PASSWORD" } ] } } }
+      """
+    When "notes" sends POST "/api/platform/v1/secret-resolutions" to tenant "acme"
+    Then the response value "/meta/secret/0/error/code" is "secret_not_bound"
+    And the response does not contain "test-value"
+    Given the product "notes" holds a credential for "globex"
+    And the request body is:
+      """
+      { "data": { "type": "secret-resolutions", "attributes": { "entries": [ { "reference": "secret://payments/DB_PASSWORD" } ] } } }
+      """
+    When "notes" sends POST "/api/platform/v1/secret-resolutions" to tenant "globex"
+    Then the response value "/meta/secret/0/value" is "test-value"

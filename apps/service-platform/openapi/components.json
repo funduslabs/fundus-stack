@@ -49,6 +49,8 @@
     "platform.secret.deleted",
     "platform.secret.revealed",
     "platform.secret.updated",
+    "platform.secret_binding.created",
+    "platform.secret_binding.deleted",
     "platform.secret_folder.created",
     "platform.secret_folder.deleted",
     "platform.secret_folder.grant_created",
@@ -1606,6 +1608,14 @@
           "updatedAt": {
             "$ref": "#/components/schemas/Timestamp",
             "readOnly": true
+          },
+          "declaredSecrets": {
+            "type": "array",
+            "readOnly": true,
+            "description": "The secrets the manifest of the service declares, for an admin to bind.",
+            "items": {
+              "$ref": "#/components/schemas/DeclaredSecret"
+            }
           }
         }
       },
@@ -2041,6 +2051,33 @@
             "properties": {
               "traceId": {
                 "type": "string"
+              },
+              "consumers": {
+                "type": "array",
+                "description": "With `secret_in_use`: up to 100 bindings that keep the secret or folder from being deleted.",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "secretBindingId": {
+                      "$ref": "#/components/schemas/Id"
+                    },
+                    "reference": {
+                      "type": "string"
+                    },
+                    "consumer": {
+                      "type": "string"
+                    },
+                    "object": {
+                      "type": "string"
+                    },
+                    "declaredName": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "hasMoreConsumers": {
+                "type": "boolean"
               }
             }
           }
@@ -4262,6 +4299,14 @@
             "$ref": "#/components/schemas/LocalizedText",
             "description": "The name in every language of the manifest; absent until a manifest was read.",
             "readOnly": true
+          },
+          "declaredSecrets": {
+            "type": "array",
+            "readOnly": true,
+            "description": "The secrets the manifest of the service declares, for an admin to bind.",
+            "items": {
+              "$ref": "#/components/schemas/DeclaredSecret"
+            }
           }
         }
       },
@@ -7812,6 +7857,309 @@
                 }
               }
             }
+          }
+        }
+      },
+      "SecretBindingsAttributes": {
+        "type": "object",
+        "properties": {
+          "reference": {
+            "type": "string",
+            "maxLength": 700,
+            "examples": ["secret://payments/db/DB_PASSWORD"],
+            "description": "`secret://<folder>/<NAME>`."
+          },
+          "object": {
+            "type": ["string", "null"],
+            "maxLength": 300,
+            "examples": ["mcp_gateway/server:123"],
+            "description": "The object of the service that needs the secret, `<definition>:<id>`."
+          },
+          "declaredName": {
+            "type": ["string", "null"],
+            "pattern": "^[A-Z_][A-Z0-9_]*$",
+            "maxLength": 128,
+            "examples": ["DB_PASSWORD"],
+            "description": "The name under which the manifest of the service declares the secret."
+          },
+          "createdAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "readOnly": true
+          }
+        }
+      },
+      "SecretBindings": {
+        "type": "object",
+        "required": ["type", "id", "attributes"],
+        "properties": {
+          "type": {
+            "const": "secret-bindings"
+          },
+          "id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "attributes": {
+            "$ref": "#/components/schemas/SecretBindingsAttributes"
+          },
+          "links": {
+            "type": "object",
+            "properties": {
+              "self": {
+                "type": "string"
+              }
+            }
+          },
+          "relationships": {
+            "type": "object",
+            "properties": {
+              "consumer": {
+                "$ref": "#/components/schemas/ToOne",
+                "description": "Links to `service-accounts`: who resolves the secret. The id is the slug of a service of the installation for its own service account."
+              },
+              "folder": {
+                "$ref": "#/components/schemas/ToOne",
+                "description": "Links to `secret-folders`."
+              },
+              "secret": {
+                "$ref": "#/components/schemas/ToOne",
+                "description": "Links to `secrets`."
+              }
+            }
+          }
+        }
+      },
+      "SecretBindingsDocument": {
+        "type": "object",
+        "required": ["data"],
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/SecretBindings"
+          }
+        }
+      },
+      "SecretBindingsListDocument": {
+        "type": "object",
+        "required": ["data"],
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SecretBindings"
+            }
+          },
+          "links": {
+            "$ref": "#/components/schemas/ListLinks"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ListMeta"
+          }
+        }
+      },
+      "SecretBindingsCreateDocument": {
+        "type": "object",
+        "required": ["data"],
+        "properties": {
+          "data": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["type", "attributes"],
+            "properties": {
+              "type": {
+                "const": "secret-bindings"
+              },
+              "attributes": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["reference"],
+                "description": "`object` or `declaredName`, not both.",
+                "properties": {
+                  "reference": {
+                    "type": "string",
+                    "maxLength": 700,
+                    "examples": ["secret://payments/db/DB_PASSWORD"],
+                    "description": "`secret://<folder>/<NAME>`."
+                  },
+                  "object": {
+                    "type": "string",
+                    "maxLength": 300,
+                    "examples": ["mcp_gateway/server:123"],
+                    "description": "The object of the service that needs the secret, `<definition>:<id>`."
+                  },
+                  "declaredName": {
+                    "type": "string",
+                    "pattern": "^[A-Z_][A-Z0-9_]*$",
+                    "maxLength": 128,
+                    "examples": ["DB_PASSWORD"],
+                    "description": "The name under which the manifest of the service declares the secret."
+                  }
+                }
+              },
+              "relationships": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["consumer"],
+                "properties": {
+                  "consumer": {
+                    "type": "object",
+                    "required": ["data"],
+                    "description": "Needed from a person; a service binds only to itself.",
+                    "properties": {
+                      "data": {
+                        "type": "object",
+                        "required": ["type", "id"],
+                        "properties": {
+                          "type": {
+                            "const": "service-accounts"
+                          },
+                          "id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 100
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "SecretResolutionsCreateDocument": {
+        "type": "object",
+        "required": ["data"],
+        "properties": {
+          "data": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["type", "attributes"],
+            "properties": {
+              "type": {
+                "const": "secret-resolutions"
+              },
+              "attributes": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["entries"],
+                "properties": {
+                  "entries": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 100,
+                    "items": {
+                      "oneOf": [
+                        {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": ["reference"],
+                          "properties": {
+                            "reference": {
+                              "type": "string",
+                              "maxLength": 700,
+                              "examples": ["secret://payments/db/DB_PASSWORD"],
+                              "description": "`secret://<folder>/<NAME>`."
+                            }
+                          }
+                        },
+                        {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": ["declaredName"],
+                          "properties": {
+                            "declaredName": {
+                              "type": "string",
+                              "pattern": "^[A-Z_][A-Z0-9_]*$",
+                              "maxLength": 128,
+                              "examples": ["DB_PASSWORD"],
+                              "description": "The name under which the manifest of the service declares the secret."
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "SecretResolutionResult": {
+        "type": "object",
+        "description": "The value of one entry, or why there is none.",
+        "properties": {
+          "reference": {
+            "type": "string",
+            "maxLength": 700,
+            "examples": ["secret://payments/db/DB_PASSWORD"],
+            "description": "The secret; absent for a declared name that is not bound."
+          },
+          "declaredName": {
+            "type": "string",
+            "pattern": "^[A-Z_][A-Z0-9_]*$",
+            "maxLength": 128,
+            "examples": ["DB_PASSWORD"],
+            "description": "The declared name the service asked by."
+          },
+          "value": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string",
+            "description": "Changes with every new value."
+          },
+          "error": {
+            "type": "object",
+            "required": ["status", "code", "title", "detail"],
+            "properties": {
+              "status": {
+                "type": "string"
+              },
+              "code": {
+                "type": "string",
+                "examples": ["secret_not_bound"]
+              },
+              "title": {
+                "type": "string"
+              },
+              "detail": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "SecretResolutionDocument": {
+        "type": "object",
+        "required": ["meta"],
+        "properties": {
+          "meta": {
+            "type": "object",
+            "required": ["secret"],
+            "properties": {
+              "secret": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/SecretResolutionResult"
+                }
+              }
+            }
+          }
+        }
+      },
+      "DeclaredSecret": {
+        "type": "object",
+        "required": ["name", "description"],
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[A-Z_][A-Z0-9_]*$",
+            "maxLength": 128,
+            "examples": ["DB_PASSWORD"]
+          },
+          "description": {
+            "$ref": "#/components/schemas/LocalizedText"
           }
         }
       }

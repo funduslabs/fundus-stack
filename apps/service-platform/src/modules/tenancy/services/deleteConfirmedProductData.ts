@@ -73,6 +73,12 @@ async function deleteIfConfirmed(
   if (await hasOpenRelationships(transaction)) return ok(false);
   const access = await input.access.deleteProductAccess({ transaction, product: installed });
   if (!access.isOk) return access;
+  // Its rights on folders and its bindings end too, or they would keep secrets from being deleted.
+  await input.secrets.removeAccessOfPrincipal(transaction, {
+    subjectType: "service_account",
+    subjectId: product,
+    actor: SYSTEM_ACTOR,
+  });
   await deleteGatewayRoutesOfService(transaction, { service: product });
   await deleteProductDeletion(transaction, { product });
   return ok(true);

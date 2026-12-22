@@ -18,7 +18,7 @@ import { useTelemetry } from "../../../clients/useTelemetry.ts";
  * again; it holds back no other.
  *
  * @param context - The context of the work, whose logger the worker uses.
- * @param input - The writes of access, which the deletion of a product's data needs.
+ * @param input - The writes of access and of the secret store, which the deletion of a product's data needs.
  * @returns The running worker, which the caller stops on shutdown.
  */
 export function startDataDeletionWorker(
@@ -38,7 +38,7 @@ export function startDataDeletionWorker(
 async function runDeletionRound(context: IWorkContext, input: IStartDataDeletionWorkerArgs): Promise<"idle"> {
   for (const { tenantId, product, purgeDueAt } of await listAllProductDeletions()) {
     if (purgeDueAt === null) continue;
-    const deleted = await deleteConfirmedProductData(context, { tenantId, product, access: input.access });
+    const deleted = await deleteConfirmedProductData(context, { ...input, tenantId, product });
     if (!deleted.isOk) {
       context.logger.warn("the deletion of a product's data failed", { tenantId, error: deleted.error });
     } else if (deleted.value) context.logger.info("product data deleted", { tenantId });

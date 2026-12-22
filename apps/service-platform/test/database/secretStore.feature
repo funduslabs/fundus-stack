@@ -32,9 +32,29 @@ Feature: Secret values in PostgreSQL
     And the service runs on that installation with the deletion period "1s"
     And "olga" is signed in as an operator
     And "olga" created the tenant "acme"
-    And the database of that installation holds a folder, a right and a secret of tenant "acme"
+    And the database of that installation holds a folder, a secret, and a right and a binding of the service "notes" of tenant "acme"
     And "olga" sets the status of tenant "acme" to "deletion_due"
     And 1500 milliseconds pass
     And "olga" sets the status of tenant "acme" to "being_deleted"
     When every service confirmed in the database of that installation that it deleted the data of tenant "acme"
     Then the database of that installation soon holds no row of tenant "acme"
+
+  @replica
+  Scenario: The final deletion of a product's data ends its rights and bindings, so the secret can be deleted
+    Given a fresh installation
+    And the service runs on that installation with the deletion period "1s"
+    And "olga" is signed in as an operator
+    And "olga" created the tenant "acme"
+    And "olga" enables the product "notes" of tenant "acme"
+    And the database of that installation holds a folder, a secret, and a right and a binding of the service "notes" of tenant "acme"
+    And "olga" disables the product "notes" of tenant "acme"
+    And 1500 milliseconds pass
+    And "olga" sets the data of the product "notes" of tenant "acme" to "being_deleted"
+    And the product "notes" holds a credential for "acme"
+    And the request body is:
+      """
+      { "data": { "type": "deletion-confirmations", "attributes": { "eventType": "platform.product.purge_due" } } }
+      """
+    When "notes" sends POST "/api/platform/v1/deletion-confirmations" to tenant "acme"
+    Then the response status is 201
+    And the database of that installation soon holds no right and no binding of the service "notes"
