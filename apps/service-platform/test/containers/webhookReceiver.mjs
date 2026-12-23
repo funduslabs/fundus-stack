@@ -11,11 +11,23 @@
  * the answers on `CONTROL_PORT`: `POST /respond {prefix, status, headers?}`
  * (the headers, such as `Retry-After`, go with every answer below the prefix),
  * `/respond-at {path, status}`, `/hold {path}`, `/answer-held {path, status}`
- * and `/clear {prefix}`.
+ * and `/clear {prefix}`. The status 0 closes the connection unanswered and
+ * records nothing, as a mail service that cannot be reached.
+ *
+ * Every platform of a run shares one queue of mails, so the shared replicas
+ * also claim the mails a scenario's own replica writes for its own stand-in
+ * mail service, and post them to the shared stand-in (`SHARED_MAILS_PATH`).
+ * Such a post, to an address of a scenario (`<alias>.<scenarioId>@mail.test`)
+ * whose stand-in mail service has an answer set, counts as a post to that
+ * stand-in, so the scenario sees every attempt, whichever replica made it.
  */
 import { createServer } from "node:http";
 
 const DEFAULT_STATUS = 204;
+/** Where the shared replicas of the run post their mails. */
+const SHARED_MAILS_PATH = "/mail-service/mails";
+/** The scenario of an address of the tests. */
+const SCENARIO_ADDRESS = /\.([0-9a-f]+)@mail\.test$/u;
 
 const statusByPrefix = new Map();
 const headersByPrefix = new Map();
@@ -47,6 +59,28 @@ async function bodyOf(request) {
   return Buffer.concat(chunks).toString("utf8");
 }
 
+/** True when an answer is set for the prefix or below it. */
+function hasAnswerBelow(prefix) {
+  return [...statusByPrefix.keys(), ...statusByPath.keys(), ...heldByPath.keys()].some((set) =>
+    set.startsWith(prefix),
+  );
+}
+
+/** The path a post counts for: a shared mail to a scenario with a stand-in of its own goes to that stand-in. */
+function pathFor(path, body) {
+  if (path !== SHARED_MAILS_PATH) return path;
+  let address;
+  try {
+    address = JSON.parse(body)?.data?.attributes?.recipient?.address;
+  } catch {
+    return path;
+  }
+  const scenarioId = typeof address === "string" ? SCENARIO_ADDRESS.exec(address)?.[1] : undefined;
+  if (scenarioId === undefined) return path;
+  const standIn = `/scenarios/${scenarioId}/mail-service`;
+  return hasAnswerBelow(standIn) ? `${standIn}/mails` : path;
+}
+
 /** Answers the requests held at a path and stops holding there. */
 function answerHeld(path, held) {
   for (const response of heldByPath.get(path) ?? []) response.writeHead(held).end();
@@ -56,7 +90,7 @@ function answerHeld(path, held) {
 createServer(async (request, response) => {
   const body = await bodyOf(request);
   if (request.method !== "POST") return response.writeHead(404).end();
-  const path = request.url ?? "/";
+  const path = pathFor(request.url ?? "/", body);
   const headers = Object.fromEntries(
     Object.entries(request.headers).map(([name, value]) => [
       name,
@@ -65,6 +99,7 @@ createServer(async (request, response) => {
   );
   const held = heldByPath.get(path);
   const status = held === undefined ? statusOf(path) : undefined;
+  if (status === 0) return request.socket.destroy();
   process.stdout.write(`${JSON.stringify({ delivery: { path, headers, body, status } })}\n`);
   if (held === undefined) response.writeHead(status, headersOf(path)).end();
   else held.push(response);

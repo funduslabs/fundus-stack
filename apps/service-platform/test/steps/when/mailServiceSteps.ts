@@ -35,6 +35,8 @@ Given(
   async function (this: PlatformWorld) {
     // Nothing listens on port 1 of the receiver, so every connection is refused.
     const url = `${this.environment.webhookReceiver.internalUrl.replace(/:\d+$/u, ":1")}/mail-service`;
+    // The shared replicas, which claim the scenario's mails as well, find its stand-in unreachable too.
+    await this.environment.webhookReceiver.respondWith(standInMailServicePathOf(this.scenarioId), 0);
     await startReplicaWithMailService(this, { url });
   },
 );
