@@ -1,5 +1,15 @@
 # @fundusstack/module-sdk
 
+## 0.74.2
+
+### Patch Changes
+
+- Updated dependencies [100783f]
+  - @fundusstack/core@0.18.0
+  - @fundusstack/platform-sdk@0.37.1
+  - @fundusstack/secrets@0.15.1
+  - @fundusstack/ui@3.7.1
+
 ## 0.74.1
 
 No changes in this release.

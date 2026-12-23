@@ -1,5 +1,15 @@
 # @fundusstack/testing
 
+## 0.36.2
+
+### Patch Changes
+
+- Updated dependencies [100783f]
+  - @fundusstack/core@0.18.0
+  - @fundusstack/authz@0.14.1
+  - @fundusstack/manifest@0.11.2
+  - @fundusstack/mtls@0.6.7
+
 ## 0.36.1
 
 ### Patch Changes
