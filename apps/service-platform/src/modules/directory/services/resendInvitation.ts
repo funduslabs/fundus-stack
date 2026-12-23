@@ -59,7 +59,8 @@ export async function resendInvitation(
         },
       });
       if (!updated.isOk) return updated;
-      const mail = { mails: mails.value, organizationName: tenant.value.name, host: context.url.host, token };
+      const { name: organizationName, defaultLocale: language } = tenant.value;
+      const mail = { mails: mails.value, language, organizationName, host: context.url.host, token };
       const announced = await announceResend(context, transaction, { ...mail, invitation: updated.value });
       return announced.isOk ? ok(updated.value) : announced;
     },

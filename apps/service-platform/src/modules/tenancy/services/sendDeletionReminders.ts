@@ -8,7 +8,7 @@ import { updateProductDeletion } from "../../../repositories/updateProductDeleti
 import { updateDeletionRemindedAt } from "../repositories/updateDeletionRemindedAt.ts";
 import type { IWaitingDeletions } from "../interfaces/IWaitingDeletions.ts";
 import { tryLockDeletionReminders } from "../repositories/tryLockDeletionReminders.ts";
-import { consoleLinkOf } from "./consoleLinkOf.ts";
+import { deletionReminderMessageOf } from "./deletionReminderMessageOf.ts";
 import { listWaitingDeletions } from "./listWaitingDeletions.ts";
 import { useDatabase } from "../../../clients/useDatabase.ts";
 import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
@@ -16,9 +16,8 @@ import { openMailBatch } from "../../../services/openMailBatch.ts";
 import { operatorIdOf } from "../../../services/operatorIdOf.ts";
 import { OPERATOR_PARTITION } from "../../../constants/OPERATOR_PARTITION.ts";
 import type { IMailBatch } from "../../../interfaces/IMailBatch.ts";
-
-/** The subject of the reminder. */
-const REMINDER_SUBJECT = "Waiting to be deleted";
+import type { INewMail } from "../../../interfaces/INewMail.ts";
+import { mailContentOf } from "../../../services/mailContentOf.ts";
 
 /**
  * Reminds the operators by email of what waits to be deleted: once one
@@ -40,7 +39,7 @@ export async function sendDeletionReminders(context: IWorkContext): Promise<void
   }
   await useDatabase().transaction(async (database) => {
     if (!(await tryLockDeletionReminders(database))) return;
-    const waiting = await listWaitingDeletions(context);
+    const waiting = await listWaitingDeletions(context, usePlatformConfig().mail.operatorLanguage);
     const due = Date.now() - usePlatformConfig().durations.deletionReminder;
     if (!waiting.items.some((item) => item.since.getTime() <= due)) return;
     if (await mailOperators(context, { waiting, mails: mails.value })) await recordReminder(context, waiting);
@@ -48,25 +47,28 @@ export async function sendDeletionReminders(context: IWorkContext): Promise<void
 }
 
 /**
- * Mails the list to every operator; whether at least one mail went out. With
- * a mail service the mails are queued (`queueReminders`); over SMTP each is
+ * Mails the list to every operator, in the language of operators
+ * (`platform.mail.operatorLanguage`); whether at least one mail went out. With a
+ * mail service the mails are queued (`queueReminders`); over SMTP each is
  * sent once.
  */
 async function mailOperators(
   context: IWorkContext,
   input: { readonly waiting: IWaitingDeletions; readonly mails: IMailBatch },
 ): Promise<boolean> {
-  const deletionsLink = consoleLinkOf("/deletions");
-  const text = [
-    "These wait to be deleted for good. Nothing is deleted by itself: an operator starts or cancels each deletion.",
-    "",
-    ...input.waiting.items.map((item) => item.line),
-    ...(deletionsLink === undefined ? [] : ["", `Every pending deletion: ${deletionsLink}`]),
-  ].join("\n");
-  if (input.mails.isQueued) return queueReminders(context, { mails: input.mails, text });
+  const { durations, mail, operators } = usePlatformConfig();
+  const expiresAt = new Date(Date.now() + durations.mailExpiry);
+  const language = mail.operatorLanguage;
+  const message = deletionReminderMessageOf(input.waiting, language);
+  const reminders = operators.map((to): INewMail => {
+    const userId = operatorIdOf(to);
+    return { kind: "deletion-reminder", to, userId, topic: userId, language, message, expiresAt };
+  });
+  if (input.mails.isQueued) return queueReminders(context, { mails: input.mails, reminders });
   let isSent = false;
-  for (const to of usePlatformConfig().operators) {
-    const mailed = await attempt(() => sendMail({ to, subject: REMINDER_SUBJECT, text }));
+  for (const reminder of reminders) {
+    const { subject, html, text } = mailContentOf(reminder);
+    const mailed = await attempt(() => sendMail({ to: reminder.to, subject, html, text }));
     if (mailed.isOk) isSent = true;
     else context.logger.warn("deletion reminder mail failed", { error: mailed.error });
   }
@@ -80,17 +82,13 @@ async function mailOperators(
  */
 async function queueReminders(
   context: IWorkContext,
-  input: { readonly mails: IMailBatch; readonly text: string },
+  input: { readonly mails: IMailBatch; readonly reminders: readonly INewMail[] },
 ): Promise<boolean> {
-  const expiresAt = new Date(Date.now() + usePlatformConfig().durations.mailExpiry);
   const queued = await runTenantTransaction(context, {
     tenantId: OPERATOR_PARTITION,
     work: async (transaction): Promise<IResult<void, IRequestError>> => {
-      for (const to of usePlatformConfig().operators) {
-        const userId = operatorIdOf(to);
-        const subject = REMINDER_SUBJECT;
-        const mail = { kind: "deletion-reminder" as const, to, userId, topic: userId, subject, expiresAt };
-        const added = await input.mails.add(transaction, { ...mail, text: input.text });
+      for (const reminder of input.reminders) {
+        const added = await input.mails.add(transaction, reminder);
         if (!added.isOk) return added;
       }
       return ok(undefined);

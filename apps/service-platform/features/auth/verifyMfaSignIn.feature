@@ -60,7 +60,7 @@ Feature: Verify the second factor of a sign-in
     And the response value "/data/attributes/status" is "completed"
     Given I started a sign-in of "alice" to tenant "acme"
     And "alice" receives 2 mails with the subject "Your sign-in code"
-    And I remember the text matching "code is (\d{6})" in the mail as "emailCode"
+    And I remember the text matching "code is:\s+(\d{6})" in the mail as "emailCode"
     And the request body is:
       """
       { "data": { "type": "sign-in-codes", "attributes": { "code": "{emailCode}" } } }

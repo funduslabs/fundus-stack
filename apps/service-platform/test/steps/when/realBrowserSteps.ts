@@ -3,7 +3,8 @@
  * Playwright) on a tenant origin: opening addresses and signing in with the
  * code from Mailpit. They act like a user, on labels and buttons.
  */
-import { deleteMail, interpolate, waitForMail } from "@fundusstack/testing";
+import { deleteMail, interpolate } from "@fundusstack/testing";
+import { waitForCodeMail } from "../../support/mail/waitForCodeMail.ts";
 import { ok } from "node:assert/strict";
 import { When } from "@cucumber/cucumber";
 import { browserOriginOf, realBrowserPage } from "../../support/browser/realBrowser.ts";
@@ -35,13 +36,9 @@ When(
     const email = emailOf(this, alias);
     await page.getByLabel("Email").fill(email);
     await page.getByRole("button", { name: "Continue with email" }).click();
-    const mail = await waitForMail({
-      mailpit: this.environment.mailpit,
-      to: email,
-      subject: "Your sign-in code",
-    });
+    const mail = await waitForCodeMail(this.environment.mailpit, email);
     await deleteMail(this.environment.mailpit, mail.id);
-    const code = /code is (\d{6})/u.exec(mail.text)?.[1];
+    const code = /^(\d{6})$/mu.exec(mail.text)?.[1];
     ok(code, `The sign-in mail has no code:\n${mail.text}`);
     await page.getByLabel("Code from the email").fill(code);
     await page.getByRole("button", { name: "Verify" }).click();

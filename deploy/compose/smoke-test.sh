@@ -151,7 +151,7 @@ sign_in=$(curl -sf -c "$jars/signed-in" -H "Origin: $base" -H 'content-type: app
 sign_in_id=$(echo "$sign_in" | sed -n 's/.*"data":{[^}]*"id":"\([^"]*\)".*/\1/p')
 [ -n "$sign_in_id" ] || { echo "The sign-in has no id: $sign_in" >&2; exit 1; }
 retry 30 has_codes $((before + 1)) || { echo "No sign-in code arrived in Mailpit." >&2; exit 1; }
-code=$(latest_mail "Your%20sign-in%20code" | sed -n 's/.*code is \([0-9]\{6\}\).*/\1/p')
+code=$(latest_mail "Your%20sign-in%20code" | sed -n 's/.*code is:[^0-9]*\([0-9]\{6\}\).*/\1/p')
 status=$(curl -s -o /dev/null -w '%{http_code}' -b "$jars/signed-in" -c "$jars/signed-in" -H "Origin: $base" \
   -H 'content-type: application/vnd.api+json' "$api/auth/sign-ins/$sign_in_id/verify-email-code" \
   -d "{\"data\":{\"type\":\"sign-in-codes\",\"attributes\":{\"code\":\"$code\"}}}")

@@ -51,8 +51,8 @@ export async function startSignIn(
     work: async (transaction) => {
       const subjectId = await findSignInSubject({ transaction, realm: realm.value, email });
       const signInId = createUuidV7();
-      const mail = { mails: mails.value, to: email, code, signInId, subjectId, expiresAt };
-      const queued = await queueSignInCodeMail(transaction, mail);
+      const mail = { mails: mails.value, realm: realm.value, code, signInId, subjectId, expiresAt };
+      const queued = await queueSignInCodeMail(transaction, { ...mail, to: email });
       if (!queued.isOk) return queued;
       return insertSignIn(transaction, {
         ...newSignInOf(now, expiresAt),

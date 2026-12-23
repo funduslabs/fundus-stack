@@ -22,7 +22,7 @@ import { joinTeams } from "./joinTeams.ts";
 import { requirePermissionHeld } from "./requirePermissionHeld.ts";
 import { queueWelcomeMail } from "./queueWelcomeMail.ts";
 import { openMailBatch } from "../../../services/openMailBatch.ts";
-import type { IMailBatch } from "../../../interfaces/IMailBatch.ts";
+import type { IQueueWelcomeMailArgs } from "../interfaces/IQueueWelcomeMailArgs.ts";
 import { assertTeamsExist } from "./assertTeamsExist.ts";
 
 /**
@@ -52,7 +52,12 @@ export async function createUser(
   const welcome =
     input.document.meta?.shouldSendWelcomeEmail === false
       ? undefined
-      : { mails: mails.value, organizationName: tenant.value.name, host: context.url.host };
+      : {
+          mails: mails.value,
+          defaultLanguage: tenant.value.defaultLocale,
+          organizationName: tenant.value.name,
+          host: context.url.host,
+        };
   const created = await runTenantTransaction(context, {
     tenantId: tenant.value.id,
     work: (transaction) => storeUser(context, transaction, { ...input, welcome }),
@@ -96,9 +101,7 @@ async function storeUser(
   context: IRequestContext,
   transaction: ITenantTransaction,
   input: ICreateUserArgs & {
-    readonly welcome:
-      | { readonly mails: IMailBatch; readonly organizationName: string; readonly host: string }
-      | undefined;
+    readonly welcome: Omit<IQueueWelcomeMailArgs, "user"> | undefined;
   },
 ): Promise<IResult<IUser, IRequestError>> {
   const { attributes, relationships } = input.document.data;

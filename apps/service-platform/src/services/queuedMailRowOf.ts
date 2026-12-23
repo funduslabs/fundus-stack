@@ -1,7 +1,6 @@
 import { createUuidV7, type IResult, ok } from "@fundusstack/core";
 import type { IKeyRing } from "@fundusstack/secrets";
 import type { IRequestError } from "@fundusstack/server";
-import { MAIL_LANGUAGE } from "../constants/MAIL_LANGUAGE.ts";
 import type { INewMail } from "../interfaces/INewMail.ts";
 import type { IQueuedMailRow } from "../interfaces/IQueuedMailRow.ts";
 import { encryptMailContent } from "./encryptMailContent.ts";
@@ -22,7 +21,7 @@ export function queuedMailRowOf(
   mail: INewMail,
 ): IResult<IQueuedMailRow, IRequestError> {
   const id = createUuidV7();
-  const content = encryptMailContent({ keyRing, tenantId, id }, mailContentOf(mail, MAIL_LANGUAGE));
+  const content = encryptMailContent({ keyRing, tenantId, id }, mailContentOf(mail));
   if (!content.isOk) return content;
   return ok({
     id,
@@ -30,7 +29,7 @@ export function queuedMailRowOf(
     userId: mail.userId ?? null,
     topic: mail.topic ?? null,
     content: content.value,
-    language: MAIL_LANGUAGE,
+    language: mail.language,
     expiresAt: mail.expiresAt,
   });
 }

@@ -10,14 +10,14 @@ Feature: Send a new sign-in code
   @operation:resendCodeSignIn:200
   Scenario: A new code replaces the previous one
     Given "alice" receives a mail with the subject "Your sign-in code"
-    And I remember the text matching "code is (\d{6})" in the mail as "oldCode"
+    And I remember the text matching "code is:\s+(\d{6})" in the mail as "oldCode"
     When 1 second passes
     And I send POST "/api/platform/v1/auth/sign-ins/{signIn}/resend-code" to tenant "acme"
     Then the response status is 200
     And the response matches the documented schema
     And the response value "/data/attributes/status" is "code_sent"
     And "alice" receives 2 mails with the subject "Your sign-in code"
-    And I remember the text matching "code is (\d{6})" in the mail as "newCode"
+    And I remember the text matching "code is:\s+(\d{6})" in the mail as "newCode"
     Given the request body is:
       """
       { "data": { "type": "sign-in-codes", "attributes": { "code": "{oldCode}" } } }

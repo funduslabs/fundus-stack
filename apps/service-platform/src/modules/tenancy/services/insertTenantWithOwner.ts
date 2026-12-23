@@ -38,10 +38,11 @@ export async function insertTenantWithOwner(
     invitedBy: null,
   });
   if (!invited.isOk) return invited;
-  const { name: organizationName, host } = tenant;
+  const { name: organizationName, host, defaultLocale: language } = tenant;
   const queued = await queueInvitationMail(transaction, {
     mails: input.mails,
     ...invited.value,
+    language,
     organizationName,
     host,
   });

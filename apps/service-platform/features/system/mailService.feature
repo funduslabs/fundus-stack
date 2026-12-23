@@ -16,7 +16,11 @@ Feature: Mails through the mail service
     When I started a sign-in of "alice" to tenant "acme"
     Then the stand-in mail service receives a mail of the kind "sign-in-code" to "alice"
     And that mail expires at most 10 minutes after it was written
-    And I remember the text matching "code is (\d{6})" in the mail as "code"
+    And that mail names the language "en"
+    And the mail is written in "en"
+    And the HTML of the mail shows the code of its plain text on its own
+    And the mail loads nothing from outside
+    And I remember the text matching "code is:\s+(\d{6})" in the mail as "code"
     And the mail "mailId" reaches the stand-in mail service no more within 2 seconds
     Given the request body is:
       """
@@ -61,7 +65,7 @@ Feature: Mails through the mail service
     When 3 seconds pass
     And the stand-in mail service answers 202
     Then the stand-in mail service takes that mail
-    And I remember the text matching "code is (\d{6})" in the mail as "code"
+    And I remember the text matching "code is:\s+(\d{6})" in the mail as "code"
     Given the request body is:
       """
       { "data": { "type": "sign-in-codes", "attributes": { "code": "{code}" } } }

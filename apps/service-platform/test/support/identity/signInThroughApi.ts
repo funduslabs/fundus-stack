@@ -1,12 +1,10 @@
-import { deleteMail, waitForMail } from "@fundusstack/testing";
+import { deleteMail } from "@fundusstack/testing";
+import { waitForCodeMail } from "../mail/waitForCodeMail.ts";
 import { callAsClient } from "../http/callAsClient.ts";
 import type { AuthenticatorApp } from "../interfaces/AuthenticatorApp.ts";
 import type { SignInFlowInput } from "../interfaces/SignInFlowInput.ts";
 import type { SignInState } from "../interfaces/SignInState.ts";
 import { finishMfaStep } from "./finishMfaStep.ts";
-
-/** Subject of the mail with a sign-in code. */
-const CODE_SUBJECT = "Your sign-in code";
 
 /**
  * Signs in through the API like the login screen: starts a sign-in, reads
@@ -25,13 +23,10 @@ export async function signInThroughApi(input: SignInFlowInput): Promise<Authenti
     },
     expectedStatus: 201,
   })) as SignInState;
-  const mail = await waitForMail({
-    mailpit: input.environment.mailpit,
-    to: input.email,
-    subject: CODE_SUBJECT,
-  });
-  await deleteMail(input.environment.mailpit, mail.id);
-  const code = /code is (\d{6})/u.exec(mail.text)?.[1];
+  const { mailpit } = input.environment;
+  const mail = await waitForCodeMail(mailpit, input.email);
+  await deleteMail(mailpit, mail.id);
+  const code = /^(\d{6})$/mu.exec(mail.text)?.[1];
   if (code === undefined) throw new Error(`The sign-in mail has no code:\n${mail.text}`);
   const verified = (await callAsClient({
     ...call,

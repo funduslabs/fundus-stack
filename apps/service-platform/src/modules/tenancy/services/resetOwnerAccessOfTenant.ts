@@ -136,10 +136,11 @@ async function inviteOwner(
         })
       : ok(reissued.value);
   if (!invited.isOk) return invited;
-  const { name: organizationName, host } = input.tenant;
+  const { name: organizationName, host, defaultLocale: language } = input.tenant;
   const queued = await queueInvitationMail(input.transaction, {
     mails: input.mails,
     ...invited.value,
+    language,
     organizationName,
     host,
   });

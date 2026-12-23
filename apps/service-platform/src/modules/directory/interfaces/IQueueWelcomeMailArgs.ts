@@ -1,4 +1,5 @@
 import type { IMailBatch } from "../../../interfaces/IMailBatch.ts";
+import type { IMailLanguage } from "../../../interfaces/IMailLanguage.ts";
 import type { IUser } from "../../../interfaces/IUser.ts";
 
 /**
@@ -9,6 +10,8 @@ export interface IQueueWelcomeMailArgs {
   readonly mails: IMailBatch;
   /** The new user. */
   readonly user: IUser;
+  /** The default language of the organization, for a user who has chosen none. */
+  readonly defaultLanguage: IMailLanguage;
   /** Name of the organization. */
   readonly organizationName: string;
   /** Host of the organization's origin, for the sign-in link. */

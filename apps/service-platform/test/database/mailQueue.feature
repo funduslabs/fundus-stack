@@ -13,7 +13,7 @@ Feature: The mail queue
     And the stand-in mail service holds its answers
     When I started a sign-in of "alice" to tenant "acme"
     Then the stand-in mail service receives a mail of the kind "sign-in-code" to "alice"
-    And I remember the text matching "code is (\d{6})" in the mail as "code"
+    And I remember the text matching "code is:\s+(\d{6})" in the mail as "code"
     And the mail queue of "acme" soon holds 1 mail
     And no mail in the queue of "acme" holds "{alice.email}"
     And no mail in the queue of "acme" holds "Your sign-in code"

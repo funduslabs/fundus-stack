@@ -8,6 +8,7 @@ import type { ITenantTransaction } from "../interfaces/ITenantTransaction.ts";
 import { insertMail } from "../repositories/insertMail.ts";
 import { insertNoMail } from "../repositories/insertNoMail.ts";
 import { keyRingOf } from "./keyRingOf.ts";
+import { mailContentOf } from "./mailContentOf.ts";
 import { mailKeyOwnerOf } from "./mailKeyOwnerOf.ts";
 import { queuedMailRowOf } from "./queuedMailRowOf.ts";
 import { sendMail } from "./sendMail.ts";
@@ -62,7 +63,8 @@ function smtpMailBatch(): IMailBatch {
     send: async () => {
       let failure: IResult<void, unknown> = ok(undefined);
       for (const mail of kept.splice(0)) {
-        const sent = await attempt(() => sendMail({ to: mail.to, subject: mail.subject, text: mail.text }));
+        const { subject, html, text } = mailContentOf(mail);
+        const sent = await attempt(() => sendMail({ to: mail.to, subject, html, text }));
         if (!sent.isOk && failure.isOk) failure = err(sent.error);
       }
       return failure;

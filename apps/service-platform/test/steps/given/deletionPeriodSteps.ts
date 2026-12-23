@@ -21,19 +21,29 @@ interface TenantDocument {
   };
 }
 
-/** Starts the scenario's own service on its fresh installation with these durations, and sends everything there from now on. */
+/**
+ * Starts the scenario's own service on its fresh installation with these
+ * durations and, if given, this language of the operators' mails, and sends
+ * everything there from now on.
+ */
 async function runWithDurations(
   world: PlatformWorld,
   durations: Readonly<Record<string, string>>,
+  operatorLanguage?: string,
 ): Promise<void> {
   ok(world.installation !== undefined, "Short durations need Given a fresh installation.");
   await startReplicaBehindGateway(world, {
     name: `deletion-${world.scenarioId}`,
     config: {
-      settings: Object.entries(durations).map(([name, value]) => ({
-        path: ["platform", "durations", name],
-        value,
-      })),
+      settings: [
+        ...Object.entries(durations).map(([name, value]) => ({
+          path: ["platform", "durations", name],
+          value,
+        })),
+        ...(operatorLanguage === undefined
+          ? []
+          : [{ path: ["platform", "mail", "operatorLanguage"], value: operatorLanguage }]),
+      ],
     },
     readyTimeoutMs: 120_000,
     // Its own addresses, so its operator address answers the requests sent to its gateway.
@@ -58,6 +68,14 @@ Given(
   { timeout: 150_000 },
   async function (this: PlatformWorld, period: string, reminder: string) {
     await runWithDurations(this, { deletionPeriod: period, deletionReminder: reminder });
+  },
+);
+
+Given(
+  "the service runs on that installation with reminders every {string} and the operators' mails in {string}",
+  { timeout: 150_000 },
+  async function (this: PlatformWorld, reminder: string, language: string) {
+    await runWithDurations(this, { deletionPeriod: "30d", deletionReminder: reminder }, language);
   },
 );
 
