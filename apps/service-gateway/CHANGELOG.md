@@ -1,5 +1,9 @@
 # @fundusstack/service-gateway
 
+## 0.76.0
+
+No changes in this release.
+
 ## 0.75.0
 
 No changes in this release.
