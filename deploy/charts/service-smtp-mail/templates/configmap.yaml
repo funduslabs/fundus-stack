@@ -1,0 +1,12 @@
+# fundus.config.yaml with the service's entry only; the service reads
+# `extensions.smtp-mail`. Its secrets are references to the variables the
+# Deployment sets from `secrets.existingSecret`, never values.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "service-smtp-mail.suffixed" (dict "root" . "suffix" "config") }}
+  labels:
+    {{- include "service-smtp-mail.labels" . | nindent 4 }}
+data:
+  fundus.config.yaml: |
+    {{- include "service-smtp-mail.section" . | nindent 4 }}

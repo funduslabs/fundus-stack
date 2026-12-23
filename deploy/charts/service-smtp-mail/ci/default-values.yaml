@@ -1,0 +1,6 @@
+# The least a release needs: the Secret and the SMTP server.
+secrets:
+  existingSecret: smtp-mail-secrets
+config:
+  smtp:
+    host: smtp.example.com

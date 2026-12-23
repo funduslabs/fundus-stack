@@ -7,11 +7,11 @@ import { join } from "node:path";
 import { fileAt } from "./git.ts";
 
 export const openApiDocument =
-  /^(?:(apps\/[^/]+)\/openapi\/v\d+|packages\/[^/]+\/openapi\/[a-z][A-Za-z0-9]*\.v\d+)\.json$/;
+  /^(?:((?:apps|extensions)\/[^/]+)\/openapi\/v\d+|packages\/[^/]+\/openapi\/[a-z][A-Za-z0-9]*\.v\d+)\.json$/;
 
 /**
  * The released version that binds a document in `previousCommit`: the version of the service of a
- * document in `apps/`, and the `info.version` of the contract itself for a document in `packages/`,
+ * document in `apps/` or `extensions/`, and the `info.version` of the contract itself for a document in `packages/`,
  * whose version is independent of the package that ships it.
  */
 function releasedVersion(previousCommit: string, path: string, previous: string): string | undefined {

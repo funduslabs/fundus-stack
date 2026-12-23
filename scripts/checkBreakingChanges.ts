@@ -16,7 +16,7 @@ const main = ["origin/main", "main"].find((ref) => {
 });
 if (main === undefined) throw new Error("Neither origin/main nor main exists: fetch main first.");
 
-const failures = gitList("ls-tree", "-r", "-z", "--name-only", main, "--", "apps", "packages")
+const failures = gitList("ls-tree", "-r", "-z", "--name-only", main, "--", "apps", "extensions", "packages")
   .filter((path) => openApiDocument.test(path))
   .map((path) => breakingChange(main, path, existsSync(path) ? readFileSync(path, "utf8") : undefined))
   .filter((failure) => failure !== undefined);

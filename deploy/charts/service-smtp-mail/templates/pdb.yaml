@@ -1,0 +1,14 @@
+{{- if .Values.podDisruptionBudget.enabled }}
+# Voluntary disruptions (node drains, upgrades) take down one replica at a time.
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: {{ include "service-smtp-mail.fullname" . }}
+  labels:
+    {{- include "service-smtp-mail.labels" . | nindent 4 }}
+spec:
+  maxUnavailable: {{ .Values.podDisruptionBudget.maxUnavailable }}
+  selector:
+    matchLabels:
+      {{- include "service-smtp-mail.selectorLabels" . | nindent 6 }}
+{{- end }}

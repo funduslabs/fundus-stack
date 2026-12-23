@@ -1,0 +1,5 @@
+service-smtp-mail {{ .Chart.AppVersion }} runs as {{ include "service-smtp-mail.fullname" . }} with {{ .Values.replicaCount }} replicas.
+
+Point the platform at it in the section `mail` of its fundus.config.yaml:
+  - the URL http://{{ include "service-smtp-mail.fullname" . }}:{{ .Values.service.port }}/api/smtp-mail/v1
+  - the signing secret `{{ .Values.secrets.keys.signingSecret }}` of the Secret {{ .Values.secrets.existingSecret }}.

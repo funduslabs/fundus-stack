@@ -52,8 +52,8 @@ jobs:
           commit-message: "chore(release): version packages"
           pr-title: "chore(release): version packages"
 
-  # One image per deployable, named after it (Components and deployment,
-  # Packaging): published once per version of the deployable, like the
+  # One image per deployable and per extension, named after it (Components
+  # and deployment, Packaging): published once per version, like the
   # packages after their version PR is merged.
   image:
     runs-on: blacksmith-4vcpu-ubuntu-2404
@@ -65,12 +65,22 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        deployable: [service-platform, service-gateway, app-platform]
+        include:
+          - deployable: service-platform
+            folder: apps
+          - deployable: service-gateway
+            folder: apps
+          - deployable: app-platform
+            folder: apps
+          # The open-source extensions (policy § 2.4).
+          - deployable: service-smtp-mail
+            folder: extensions
     env:
       REGISTRY: ghcr.io
       REPOSITORY: funduslabs/${{ matrix.deployable }}
       IMAGE: ghcr.io/funduslabs/${{ matrix.deployable }}
       DEPLOYABLE: ${{ matrix.deployable }}
+      FOLDER: ${{ matrix.folder }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -85,7 +95,7 @@ jobs:
           TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_TOKEN: ${{ github.token }}
         run: |
-          version=$(jq -r .version "apps/$DEPLOYABLE/package.json")
+          version=$(jq -r .version "$FOLDER/$DEPLOYABLE/package.json")
           if [ "$version" = "0.0.0" ]; then
             echo "$DEPLOYABLE has no version yet."
             exit 0
@@ -142,7 +152,7 @@ jobs:
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
-          file: apps/${{ matrix.deployable }}/Dockerfile
+          file: ${{ matrix.folder }}/${{ matrix.deployable }}/Dockerfile
           platforms: linux/amd64,linux/arm64
           push: true
           tags: ${{ env.IMAGE }}:${{ steps.version.outputs.version }}
@@ -183,8 +193,8 @@ jobs:
         if: steps.digest.outputs.sign == 'true'
         run: scripts/signArtifact.sh "$IMAGE" "${{ steps.digest.outputs.digest }}"
 
-  # The charts of the deployables and the platform chart that includes
-  # them: published with the images of the same versions, as OCI artifacts
+  # The charts of the deployables, the platform chart that includes them
+  # and the charts of the extensions: published with the images of the same versions, as OCI artifacts
   # next to them, private like the images.
   chart:
     needs: image
@@ -200,18 +210,26 @@ jobs:
         include:
           - chart: service-platform
             deployable: service-platform
+            folder: apps
           - chart: service-gateway
             deployable: service-gateway
+            folder: apps
           - chart: app-platform
             deployable: app-platform
+            folder: apps
           # Versioned with service-platform.
           - chart: fundus-platform
             deployable: service-platform
+            folder: apps
+          - chart: service-smtp-mail
+            deployable: service-smtp-mail
+            folder: extensions
     env:
       REGISTRY: ghcr.io
       REPOSITORY: funduslabs/charts/${{ matrix.chart }}
       CHART: deploy/charts/${{ matrix.chart }}
       DEPLOYABLE: ${{ matrix.deployable }}
+      FOLDER: ${{ matrix.folder }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -225,7 +243,7 @@ jobs:
         env:
           TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          version=$(jq -r .version "apps/$DEPLOYABLE/package.json")
+          version=$(jq -r .version "$FOLDER/$DEPLOYABLE/package.json")
           if [ "$version" = "0.0.0" ]; then
             echo "$DEPLOYABLE has no version yet."
             exit 0
