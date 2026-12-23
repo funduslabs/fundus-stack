@@ -14,7 +14,11 @@ import type { IInvitationId } from "../interfaces/IInvitationId.ts";
 import { lockInvitation } from "../repositories/lockInvitation.ts";
 import { updateInvitationRow } from "../repositories/updateInvitationRow.ts";
 import { invitationNotPendingError } from "./invitationNotPendingError.ts";
-import { mailInvitation } from "./mailInvitation.ts";
+import { openMailBatch } from "../../../services/openMailBatch.ts";
+import { queueInvitationMail } from "../../../services/queueInvitationMail.ts";
+import { sendInvitationMails } from "./sendInvitationMails.ts";
+import type { IQueueInvitationMailArgs } from "../../../interfaces/IQueueInvitationMailArgs.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
 import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 
 /**
@@ -36,6 +40,8 @@ export async function resendInvitation(
   const permitted = await assertTenantPermission(context, { permission: "platform.manage_users" });
   if (!permitted.isOk) return permitted;
   const token = createOpaqueToken();
+  const mails = await openMailBatch(tenant.value.id);
+  if (!mails.isOk) return mails;
   const resent = await runTenantTransaction(context, {
     tenantId: tenant.value.id,
     work: async (transaction) => {
@@ -53,15 +59,28 @@ export async function resendInvitation(
         },
       });
       if (!updated.isOk) return updated;
-      await emitEvent(transaction, {
-        type: "platform.invitation.resent",
-        actor: principalActorOf(context),
-        data: { invitationId: invitation.id },
-      });
-      return ok(updated.value);
+      const mail = { mails: mails.value, organizationName: tenant.value.name, host: context.url.host, token };
+      const announced = await announceResend(context, transaction, { ...mail, invitation: updated.value });
+      return announced.isOk ? ok(updated.value) : announced;
     },
   });
   if (!resent.isOk) return resent;
-  await mailInvitation(context, { invitation: resent.value, token });
+  await sendInvitationMails(context, { mails: mails.value, invitationId: resent.value.id });
   return resent;
+}
+
+/** Queues the mail with the new link, which replaces a waiting one with the old link, and emits `platform.invitation.resent`. */
+async function announceResend(
+  context: IRequestContext,
+  transaction: ITenantTransaction,
+  input: IQueueInvitationMailArgs,
+): Promise<IResult<void, IRequestError>> {
+  const queued = await queueInvitationMail(transaction, input);
+  if (!queued.isOk) return queued;
+  await emitEvent(transaction, {
+    type: "platform.invitation.resent",
+    actor: principalActorOf(context),
+    data: { invitationId: input.invitation.id },
+  });
+  return ok(undefined);
 }

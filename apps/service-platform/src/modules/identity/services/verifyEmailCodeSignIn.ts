@@ -16,6 +16,7 @@ import { recordSignInFailure } from "./recordSignInFailure.ts";
 import { signInRealmOfHost } from "./signInRealmOfHost.ts";
 import { unwrapVerification } from "./unwrapVerification.ts";
 import { runRealmTransaction } from "../../../services/runRealmTransaction.ts";
+import { deleteMailsOfTopic } from "../../../repositories/deleteMailsOfTopic.ts";
 
 /** Member of the request body that holds the emailed code. */
 const CODE_POINTER = "/data/attributes/code";
@@ -61,6 +62,8 @@ async function verifyInTransaction(
   // A subject that may no longer use an email code fails like a wrong code, so the answer reveals nothing.
   if (subjectId === null || !isMatch || !(await mayCompleteEmailCode({ transaction, realm, subjectId })))
     return recordSignInFailure(context, { ...step, pointer: CODE_POINTER });
+  // The code is used up: a mail with it that still waits is not sent.
+  await deleteMailsOfTopic(transaction, { kind: "sign-in-code", topics: [signIn.value.id] });
   const mfaStep = await decideMfaStep(context, { transaction, realm, subjectId });
   if (mfaStep === "none") {
     const outcome = await completeSignIn(context, { ...step, hasMfa: false });

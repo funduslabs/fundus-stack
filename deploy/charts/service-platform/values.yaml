@@ -56,6 +56,11 @@ config:
     #     port: 587
     #     user: fundus
     #     password: ${env:PLATFORM_SMTP_PASSWORD}
+    #   # Instead of smtp: the mail service of the installation, through the
+    #   # encrypted mail queue (contract of @fundusstack/mail).
+    #   service:
+    #     url: http://mail-service:8080
+    #     secret: ${env:PLATFORM_MAIL_SERVICE_SECRET}
     # spiceDb:
     #   url: http://spicedb.spicedb.svc:8443
     # The gateway's X-Forwarded-For is trusted from global.fundus.clusterNetworks.

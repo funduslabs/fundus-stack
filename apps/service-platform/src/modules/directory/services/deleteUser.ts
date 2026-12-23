@@ -22,10 +22,12 @@ import { assertBreakGlassRemains } from "./assertBreakGlassRemains.ts";
 import { isLastActiveOwner } from "./isLastActiveOwner.ts";
 import { lastOwnerError } from "./lastOwnerError.ts";
 import { removeMemberships } from "./removeMemberships.ts";
+import { deleteMailsOfTopic } from "../../../repositories/deleteMailsOfTopic.ts";
+import { deleteMailsOfUser } from "../../../repositories/deleteMailsOfUser.ts";
 
 /**
  * Deletes a user (GDPR erasure): pseudonymises its row and
- * its invitations, erases its sign-in data (authenticator apps, sign-ins,
+ * its invitations, deletes its waiting mails, erases its sign-in data (authenticator apps, sign-ins,
  * the personal data of sessions and tokens), removes its roles and permissions (`*.unassigned`), team memberships
  * (`platform.team.member_removed`) and SpiceDB relationships, and emits
  * `platform.user.deleted`; the identity module revokes its sessions and tokens and
@@ -86,7 +88,9 @@ async function eraseUser(
   await removeMemberships(context, { transaction, memberType: "user", memberId: user.id });
   await pseudonymiseUserRow(transaction, { userId: user.id });
   const formerUser = { userId: user.id, email: user.email };
-  await pseudonymiseInvitationRows(transaction, formerUser);
+  const invitationIds = await pseudonymiseInvitationRows(transaction, formerUser);
+  await deleteMailsOfTopic(transaction, { kind: "invitation", topics: invitationIds });
+  await deleteMailsOfUser(transaction, user.id);
   await input.eraseSignInData(transaction, formerUser);
   await enqueueRelationshipWrite(transaction, {
     updates: [

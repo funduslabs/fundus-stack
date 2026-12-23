@@ -466,6 +466,9 @@ importers:
       '@fundusstack/events-server':
         specifier: workspace:^
         version: link:../../packages/events-server
+      '@fundusstack/mail':
+        specifier: workspace:^
+        version: link:../../packages/mail
       '@fundusstack/manifest':
         specifier: workspace:^
         version: link:../../packages/manifest

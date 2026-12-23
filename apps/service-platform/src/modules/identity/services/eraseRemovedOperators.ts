@@ -10,14 +10,15 @@ import { lockOpenSessionsOfSubject } from "../repositories/lockOpenSessionsOfSub
 import { pseudonymiseSessionRows } from "../repositories/pseudonymiseSessionRows.ts";
 import { updateSession } from "../repositories/updateSession.ts";
 import { sql } from "drizzle-orm";
+import { deleteMailsOfOtherOperators } from "../../../repositories/deleteMailsOfOtherOperators.ts";
 
 /**
  * Erases what the identity module knows about every operator that is no
  * longer configured, inside the caller's transaction in the operator
  * partition: its open sessions are revoked (`platform.session.revoked` with
  * the reason `operator_removed`), its authenticator apps with their recovery
- * codes and its sign-ins are deleted, and its sessions lose address, user
- * agent and IP address. An address that is added again enrols a new app.
+ * codes, its sign-ins and its waiting mails are deleted, and its sessions
+ * lose address, user agent and IP address. An address that is added again enrols a new app.
  * Returns the ids of the operators it erased.
  *
  * @param input - The transaction of the operator partition and the configured operator ids.
@@ -36,6 +37,7 @@ export async function eraseRemovedOperators(
     await deleteSignInRowsOfSubject(transaction, { subjectId });
     await pseudonymiseSessionRows(transaction, { subjectId });
   }
+  await deleteMailsOfOtherOperators(transaction, input.retainedIds);
   return ok(removed);
 }
 

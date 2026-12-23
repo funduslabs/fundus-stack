@@ -15,7 +15,7 @@ import { enqueueRelationshipWrite } from "../../../repositories/enqueueRelations
 import { reserveQueuedRelationships } from "../../../repositories/reserveQueuedRelationships.ts";
 import { OPERATOR_SYNC_LOCK_KEY } from "../constants/OPERATOR_SYNC_LOCK_KEY.ts";
 import { eraseRemovedOperators } from "./eraseRemovedOperators.ts";
-import { operatorIdOf } from "./operatorIdOf.ts";
+import { operatorIdOf } from "../../../services/operatorIdOf.ts";
 import { awaitQueuedRelationships } from "../../../services/awaitQueuedRelationships.ts";
 import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 import { useSpiceDb } from "../../../clients/useSpiceDb.ts";

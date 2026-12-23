@@ -1,4 +1,4 @@
-import { attempt, type IResult } from "@fundusstack/core";
+import type { IResult } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { principalActorOf } from "../../../services/principalActorOf.ts";
@@ -6,6 +6,8 @@ import { readTenant } from "../services/readTenant.ts";
 import type { ITenant } from "../../../interfaces/ITenant.ts";
 import type { IResetOwnerAccessTenantArgs } from "../interfaces/IResetOwnerAccessTenantArgs.ts";
 import { resetOwnerAccessOfTenant } from "./resetOwnerAccessOfTenant.ts";
+import { mailOwnerInvitation } from "./mailOwnerInvitation.ts";
+import { openMailBatch } from "../../../services/openMailBatch.ts";
 
 /**
  * The operator's break-glass reset (`resetOwnerAccessOfTenant`) for a
@@ -24,9 +26,11 @@ export async function resetOwnerAccessTenant(
 ): Promise<IResult<ITenant, IRequestError>> {
   const tenant = await readTenant(context, input);
   if (!tenant.isOk) return tenant;
-  const { id, name, host } = tenant.value;
+  const mails = await openMailBatch(tenant.value.id);
+  if (!mails.isOk) return mails;
   const reset = await resetOwnerAccessOfTenant(context, {
     directory: input.directory,
+    mails: mails.value,
     tenant: tenant.value,
     email: input.email,
     actor: principalActorOf(context),
@@ -34,15 +38,6 @@ export async function resetOwnerAccessTenant(
   });
   if (!reset.isOk) return reset;
   if (reset.value.kind === "reset") return tenant;
-  const { token } = reset.value;
-  const sent = await attempt(() =>
-    input.directory.sendInvitationMail({
-      to: input.email.toLowerCase(),
-      organizationName: name,
-      host,
-      token,
-    }),
-  );
-  if (!sent.isOk) context.logger.error("owner invitation mail failed", { tenantId: id, error: sent.error });
+  await mailOwnerInvitation(context, { tenantId: tenant.value.id, mails: mails.value });
   return tenant;
 }

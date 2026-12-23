@@ -56,6 +56,7 @@ export async function startSharedInfrastructure(workers: number): Promise<{
         containerId: webhookReceiver.containerId,
         controlPort: webhookReceiver.controlPort,
         url: webhookReceiver.url,
+        internalUrl: webhookReceiver.internalUrl,
       },
       mcpServer: { url: mcpServer.url },
     },

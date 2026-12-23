@@ -7,7 +7,8 @@
  * set for its path, else the one set for the longest prefix of it, else
  * 204, or holds the answer at a held path. Other requests, such as probes
  * of the machine's ports, are answered 404 and not recorded. The test sets
- * the answers on `CONTROL_PORT`: `POST /respond {prefix, status}`,
+ * the answers on `CONTROL_PORT`: `POST /respond {prefix, status, headers?}`
+ * (the headers, such as `Retry-After`, go with every answer below the prefix),
  * `/respond-at {path, status}`, `/hold {path}`, `/answer-held {path, status}`
  * and `/clear {prefix}`.
  */
@@ -16,6 +17,7 @@ import { createServer } from "node:http";
 const DEFAULT_STATUS = 204;
 
 const statusByPrefix = new Map();
+const headersByPrefix = new Map();
 const statusByPath = new Map();
 const heldByPath = new Map();
 
@@ -27,6 +29,14 @@ function statusOf(path) {
     .filter((candidate) => path.startsWith(candidate))
     .toSorted((a, b) => b.length - a.length)[0];
   return prefix === undefined ? DEFAULT_STATUS : statusByPrefix.get(prefix);
+}
+
+/** The headers set for the longest prefix of a path that has any, else none. */
+function headersOf(path) {
+  const prefix = [...headersByPrefix.keys()]
+    .filter((candidate) => path.startsWith(candidate))
+    .toSorted((a, b) => b.length - a.length)[0];
+  return prefix === undefined ? {} : headersByPrefix.get(prefix);
 }
 
 /** The body of a request as text. */
@@ -54,14 +64,17 @@ createServer(async (request, response) => {
   );
   process.stdout.write(`${JSON.stringify({ delivery: { path, headers, body } })}\n`);
   const held = heldByPath.get(path);
-  if (held === undefined) response.writeHead(statusOf(path)).end();
+  if (held === undefined) response.writeHead(statusOf(path), headersOf(path)).end();
   else held.push(response);
 }).listen(Number(process.env.PORT));
 
 createServer(async (request, response) => {
   const input = JSON.parse((await bodyOf(request)) || "{}");
-  if (request.url === "/respond") statusByPrefix.set(input.prefix, input.status);
-  else if (request.url === "/respond-at") statusByPath.set(input.path, input.status);
+  if (request.url === "/respond") {
+    statusByPrefix.set(input.prefix, input.status);
+    if (input.headers === undefined) headersByPrefix.delete(input.prefix);
+    else headersByPrefix.set(input.prefix, input.headers);
+  } else if (request.url === "/respond-at") statusByPath.set(input.path, input.status);
   else if (request.url === "/hold") heldByPath.set(input.path, heldByPath.get(input.path) ?? []);
   else if (request.url === "/answer-held") answerHeld(input.path, input.status);
   else if (request.url === "/clear") {
@@ -70,6 +83,7 @@ createServer(async (request, response) => {
     for (const path of [...statusByPath.keys()].filter((set) => set.startsWith(input.prefix)))
       statusByPath.delete(path);
     statusByPrefix.delete(input.prefix);
+    headersByPrefix.delete(input.prefix);
   } else return response.writeHead(404).end();
   response.writeHead(204).end();
 }).listen(Number(process.env.CONTROL_PORT), () => console.error("listening"));

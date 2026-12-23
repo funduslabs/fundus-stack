@@ -22,6 +22,8 @@ export interface SharedInfrastructure {
     readonly containerId: string;
     readonly controlPort: number;
     readonly url: string;
+    /** The same receiver at a name without a dot, inside the installation for the platform. */
+    readonly internalUrl: string;
   };
   /** The MCP server that the stub products forward to; scenarios use sessions of their own. */
   readonly mcpServer: { readonly url: string };

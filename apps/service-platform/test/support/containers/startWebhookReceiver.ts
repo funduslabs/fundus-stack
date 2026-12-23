@@ -16,6 +16,12 @@ const CONTROL_PORT = 8081;
 const NAME = "webhook-receiver.test.internal";
 
 /**
+ * A second name without a dot, which the platform counts as inside the
+ * installation, so the stand-in mail service may be reached over plain HTTP.
+ */
+const INTERNAL_NAME = "webhook-receiver";
+
+/**
  * Starts the webhook receiver of a run (`test/containers/webhookReceiver.mjs`)
  * as a container on the run's network (policy 06 § 6.3 (9)), which every
  * worker uses (`connectWebhookReceiver`): the platforms deliver to it at its
@@ -28,12 +34,18 @@ export async function startWebhookReceiver(
   const controlPort = await findFreePort();
   const container = await new GenericContainer(CONTAINER_IMAGES.node)
     .withNetwork(network)
-    .withNetworkAliases(NAME)
+    .withNetworkAliases(NAME, INTERNAL_NAME)
     .withCopyFilesToContainer([{ source: SCRIPT, target: "/app/webhookReceiver.mjs", mode: 0o644 }])
     .withEnvironment({ PORT: String(PORT), CONTROL_PORT: String(CONTROL_PORT) })
     .withCommand(["node", "/app/webhookReceiver.mjs"])
     .withExposedPorts({ container: CONTROL_PORT, host: controlPort })
     .withWaitStrategy(Wait.forLogMessage("listening"))
     .start();
-  return { container, containerId: container.getId(), controlPort, url: `http://${NAME}:${PORT}` };
+  return {
+    container,
+    containerId: container.getId(),
+    controlPort,
+    url: `http://${NAME}:${PORT}`,
+    internalUrl: `http://${INTERNAL_NAME}:${PORT}`,
+  };
 }
