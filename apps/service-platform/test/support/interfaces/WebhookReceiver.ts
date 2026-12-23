@@ -6,7 +6,10 @@ import type { WebhookDelivery } from "./WebhookDelivery.ts";
  * path of its own (`webhookReceiverPathOf`). It records every delivery and
  * answers with the status set by `respondAt` for its path or `respondWith`
  * for a prefix of it (`204` by default), or holds its answer at a path held
- * by `holdAt` until `answerHeld`.
+ * by `holdAt` until `answerHeld`. The status `0` closes the connection
+ * unanswered, as an endpoint that cannot be reached. A mail a shared replica
+ * posts to the shared stand-in mail service counts for the stand-in of the
+ * scenario of its recipient, when that one has an answer set.
  */
 export interface WebhookReceiver {
   /** Base URL on the run's network, e.g. `http://webhook-receiver.test.internal:8080`; any path below it is accepted. */
