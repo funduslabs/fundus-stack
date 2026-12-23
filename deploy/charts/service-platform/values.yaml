@@ -51,6 +51,8 @@ config:
     #   ownerEmail: owner@example.com
     # mail:
     #   from: Fundus <no-reply@example.com>
+    #   # Language of the mails to operators, who belong to no organization: en or de.
+    #   operatorLanguage: en
     #   smtp:
     #     host: smtp.example.com
     #     port: 587

@@ -26,7 +26,7 @@ export function reissueOwnerInvitationOfTenant(
   input: IReissueOwnerInvitationOfTenantArgs,
 ): Promise<IResult<IInvitedUser | undefined, IRequestError>> {
   const { actor } = input;
-  const { id: tenantId, name: organizationName, host } = input.tenant;
+  const { id: tenantId, name: organizationName, host, defaultLocale: language } = input.tenant;
   return runTenantTransaction(context, {
     tenantId,
     work: async (transaction): Promise<IResult<IInvitedUser | undefined, IRequestError>> => {
@@ -42,6 +42,7 @@ export function reissueOwnerInvitationOfTenant(
       const queued = await queueInvitationMail(transaction, {
         mails: input.mails,
         ...reissued.value,
+        language,
         organizationName,
         host,
       });

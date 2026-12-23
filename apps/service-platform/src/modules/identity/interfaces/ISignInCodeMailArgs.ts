@@ -1,9 +1,13 @@
+import type { IMailLanguage } from "../../../interfaces/IMailLanguage.ts";
+
 /**
  * The mail with a sign-in code.
  */
 export interface ISignInCodeMailArgs {
   /** The address signing in. */
   readonly to: string;
+  /** The language of the one signing in (`signInMailLanguageOf`). */
+  readonly language: IMailLanguage;
   /** The 6-digit code. */
   readonly code: string;
   /** The sign-in; a newer code of it replaces a waiting mail. */

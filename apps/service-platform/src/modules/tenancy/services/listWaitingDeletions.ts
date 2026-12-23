@@ -1,38 +1,47 @@
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
 import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 import type { IWorkContext } from "../../../interfaces/IWorkContext.ts";
+import type { IMailLanguage } from "../../../interfaces/IMailLanguage.ts";
 import { listAllProductDeletions } from "../../../repositories/listAllProductDeletions.ts";
 import type { ITenantProductDeletion } from "../../../interfaces/ITenantProductDeletion.ts";
 import { findTenantById } from "../../../repositories/findTenantById.ts";
+import { fillMailText } from "../../../services/fillMailText.ts";
 import { listTenantsAwaitingDeletion } from "../repositories/listTenantsAwaitingDeletion.ts";
 import type { ITenantAwaitingDeletion } from "../interfaces/ITenantAwaitingDeletion.ts";
 import { unconfirmedServicesOf } from "../services/unconfirmedServicesOf.ts";
 import type { IDeletionReminderItem } from "../interfaces/IDeletionReminderItem.ts";
 import type { IWaitingDeletions } from "../interfaces/IWaitingDeletions.ts";
+import { DELETION_REMINDER_MAIL_TEXTS } from "../constants/DELETION_REMINDER_MAIL_TEXTS.ts";
 import { consoleLinkOf } from "./consoleLinkOf.ts";
 
 /**
  * Every tenant marked for deletion or being deleted, and every disabled
  * product whose data waits to be deleted in a tenant that is neither (the
- * tenant's line covers those), each with the link to its page of the
+ * tenant's entry covers those), each with the link to its page of the
  * operators' console (`consoleLinkOf`).
  *
  * @param context - The context of the work, used to read each tenant's state.
- * @returns The lines of the reminder and the tenants and products they list.
+ * @param language - The language of the entries.
+ * @returns The entries of the reminder and the tenants and products they list.
  */
-export async function listWaitingDeletions(context: IWorkContext): Promise<IWaitingDeletions> {
+export async function listWaitingDeletions(
+  context: IWorkContext,
+  language: IMailLanguage,
+): Promise<IWaitingDeletions> {
+  const texts = DELETION_REMINDER_MAIL_TEXTS[language];
   const tenants = await listTenantsAwaitingDeletion();
   const items: IDeletionReminderItem[] = [];
-  for (const tenant of tenants) items.push(await tenantItemOf(context, tenant));
+  for (const tenant of tenants) items.push(await tenantItemOf(context, { tenant, language }));
   const products: ITenantProductDeletion[] = [];
   for (const deletion of await listAllProductDeletions()) {
     if (tenants.some((tenant) => tenant.id === deletion.tenantId)) continue;
     const tenant = await findTenantById({ tenantId: deletion.tenantId });
     if (tenant === undefined) continue;
     products.push(deletion);
+    const values = { name: tenant.name, slug: tenant.slug, product: deletion.product };
     items.push({
-      line: lineOf(
-        `- Product ${deletion.product} of organization ${tenant.name} (${tenant.slug}): ${productStateOf(deletion)}`,
+      entry: entryOf(
+        fillMailText(texts.product, { ...values, state: productStateOf(deletion, language) }),
         `/tenants/${tenant.id}/products/${deletion.product}`,
       ),
       since: deletion.remindedAt ?? deletion.disabledAt,
@@ -41,49 +50,58 @@ export async function listWaitingDeletions(context: IWorkContext): Promise<IWait
   return { items, tenantIds: tenants.map((tenant) => tenant.id), products };
 }
 
-/** The line of a tenant: since when it is marked, or which services its deletion waits for. */
+/** The entry of a tenant: since when it is marked, or which services its deletion waits for. */
 async function tenantItemOf(
   context: IWorkContext,
-  tenant: ITenantAwaitingDeletion,
+  input: { readonly tenant: ITenantAwaitingDeletion; readonly language: IMailLanguage },
 ): Promise<IDeletionReminderItem> {
+  const { tenant, language } = input;
+  const texts = DELETION_REMINDER_MAIL_TEXTS[language];
   const markedAt = tenant.markedForDeletionAt ?? new Date();
   const state =
     tenant.status === "being_deleted"
-      ? `being deleted; not confirmed by: ${(
-          await withTenantTransaction(context, {
-            tenantId: tenant.id,
-            work: (transaction) => unconfirmedServicesOf(transaction),
-          })
-        ).join(", ")}`
-      : `marked for deletion on ${dayOf(markedAt)}; ${allowedFrom(markedAt)}`;
+      ? fillMailText(texts.beingDeleted, {
+          services: (
+            await withTenantTransaction(context, {
+              tenantId: tenant.id,
+              work: (transaction) => unconfirmedServicesOf(transaction),
+            })
+          ).join(", "),
+        })
+      : fillMailText(texts.marked, { day: dayOf(markedAt), allowed: allowedFrom(markedAt, language) });
   return {
-    line: lineOf(`- Organization ${tenant.name} (${tenant.slug}): ${state}`, `/tenants/${tenant.id}`),
+    entry: entryOf(
+      fillMailText(texts.organization, { name: tenant.name, slug: tenant.slug, state }),
+      `/tenants/${tenant.id}`,
+    ),
     since: tenant.deletionRemindedAt ?? markedAt,
   };
 }
 
-/** A line of the reminder with the link to its page of the operators' console below it, when there is an operator address. */
-function lineOf(text: string, path: string): string {
-  const link = consoleLinkOf(path);
-  return link === undefined ? text : `${text}\n  ${link}`;
+/** An entry of the reminder with the link to its page of the operators' console, when there is an operator address. */
+function entryOf(text: string, path: string): IDeletionReminderItem["entry"] {
+  return { text, url: consoleLinkOf(path) };
 }
 
-/** What the line of a product says. */
-function productStateOf(deletion: ITenantProductDeletion): string {
+/** What the entry of a product says. */
+function productStateOf(deletion: ITenantProductDeletion, language: IMailLanguage): string {
+  const texts = DELETION_REMINDER_MAIL_TEXTS[language];
   if (deletion.purgeDueAt === null) {
-    return `disabled on ${dayOf(deletion.disabledAt)}; ${allowedFrom(deletion.disabledAt)}`;
+    const day = dayOf(deletion.disabledAt);
+    return fillMailText(texts.disabled, { day, allowed: allowedFrom(deletion.disabledAt, language) });
   }
   return deletion.confirmedAt === null
-    ? `its data is being deleted; not confirmed by: ${deletion.product}`
-    : "its data is being deleted";
+    ? fillMailText(texts.dataUnconfirmed, { services: deletion.product })
+    : texts.dataBeingDeleted;
 }
 
 /** When the final deletion can start. */
-function allowedFrom(since: Date): string {
+function allowedFrom(since: Date, language: IMailLanguage): string {
+  const texts = DELETION_REMINDER_MAIL_TEXTS[language];
   const allowedAt = new Date(since.getTime() + usePlatformConfig().durations.deletionPeriod);
   return Date.now() >= allowedAt.getTime()
-    ? "an operator can start the final deletion"
-    : `the final deletion can start on ${dayOf(allowedAt)}`;
+    ? texts.canStart
+    : fillMailText(texts.startsOn, { day: dayOf(allowedAt) });
 }
 
 /** The day of a date, `2026-01-31` (UTC). */

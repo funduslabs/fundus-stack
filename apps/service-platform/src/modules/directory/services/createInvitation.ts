@@ -17,6 +17,7 @@ import { inviteUser } from "./inviteUser.ts";
 import { openMailBatch } from "../../../services/openMailBatch.ts";
 import { queueInvitationMail } from "../../../services/queueInvitationMail.ts";
 import { sendInvitationMails } from "./sendInvitationMails.ts";
+import type { IMailLanguage } from "../../../interfaces/IMailLanguage.ts";
 import type { IMailBatch } from "../../../interfaces/IMailBatch.ts";
 import type { IQueueInvitationMailArgs } from "../../../interfaces/IQueueInvitationMailArgs.ts";
 import type { IInviteUserArgs } from "../../../interfaces/IInviteUserArgs.ts";
@@ -51,7 +52,12 @@ export async function createInvitation(
   }
   const mails = await openMailBatch(tenant.value.id);
   if (!mails.isOk) return mails;
-  const invitationMail = { mails: mails.value, organizationName: tenant.value.name, host: context.url.host };
+  const invitationMail = {
+    mails: mails.value,
+    language: tenant.value.defaultLocale,
+    organizationName: tenant.value.name,
+    host: context.url.host,
+  };
   const invited = await runTenantTransaction(context, {
     tenantId: tenant.value.id,
     work: (transaction) => storeInvitation(context, transaction, { ...input, ...invitationMail }),
@@ -70,6 +76,7 @@ async function storeInvitation(
   transaction: ITenantTransaction,
   input: ICreateInvitationArgs & {
     readonly mails: IMailBatch;
+    readonly language: IMailLanguage;
     readonly organizationName: string;
     readonly host: string;
   },

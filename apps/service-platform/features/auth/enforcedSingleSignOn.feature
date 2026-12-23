@@ -39,7 +39,7 @@ Feature: Email codes while single sign-on is enforced
     Given "alice" enforced single sign-on in "acme"
     And I started a sign-in of "bob" to tenant "acme"
     And "bob" receives a mail with the subject "Your sign-in code"
-    And I remember the text matching "code is (\d{6})" in the mail as "code"
+    And I remember the text matching "code is:\s+(\d{6})" in the mail as "code"
     And the request body is:
       """
       { "data": { "type": "sign-in-codes", "attributes": { "code": "{code}" } } }
@@ -70,7 +70,7 @@ Feature: Email codes while single sign-on is enforced
   Scenario: A code sent before single sign-on was enforced no longer signs in
     Given I started a sign-in of "carol" to tenant "acme"
     And "carol" receives a mail with the subject "Your sign-in code"
-    And I remember the text matching "code is (\d{6})" in the mail as "code"
+    And I remember the text matching "code is:\s+(\d{6})" in the mail as "code"
     And "alice" enforced single sign-on in "acme"
     And the request body is:
       """
@@ -86,7 +86,7 @@ Feature: Email codes while single sign-on is enforced
   Scenario: Without enforcement every user still signs in with a code
     Given I started a sign-in of "carol" to tenant "acme"
     And "carol" receives a mail with the subject "Your sign-in code"
-    And I remember the text matching "code is (\d{6})" in the mail as "code"
+    And I remember the text matching "code is:\s+(\d{6})" in the mail as "code"
     And the request body is:
       """
       { "data": { "type": "sign-in-codes", "attributes": { "code": "{code}" } } }

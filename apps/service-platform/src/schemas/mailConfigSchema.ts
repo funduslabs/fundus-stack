@@ -7,6 +7,12 @@ export const mailConfigSchema = z
     /** Sender of every mail, an address or `Name <address>`. */
     from: z.string().min(1).default("Fundus <no-reply@localhost>"),
     /**
+     * The language of the mails to operators, who belong to no organization
+     * and choose no language of their own: sign-in codes on the operator
+     * address and the reminder of deletions.
+     */
+    operatorLanguage: z.enum(["en", "de"]).default("en"),
+    /**
      * The mail service every mail is handed to through the encrypted queue of
      * the platform, retried until it expires. Without it, mails go to `smtp`
      * with one attempt, until the SMTP settings are removed.

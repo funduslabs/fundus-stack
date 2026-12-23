@@ -128,6 +128,12 @@ Then(
   },
 );
 
+Then("that mail names the language {string}", function (this: PlatformWorld, language: string) {
+  const [first] = postsOf(this, requireServiceMail(this));
+  ok(first !== undefined);
+  strictEqual(first.mail.language, language);
+});
+
 Then("the stand-in mail service takes that mail", { timeout: 60_000 }, async function (this: PlatformWorld) {
   const id = requireServiceMail(this);
   const since = Number(this.values.get("mailAnswerSince") ?? 0);

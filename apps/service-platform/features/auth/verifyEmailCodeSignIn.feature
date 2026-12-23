@@ -12,7 +12,7 @@ Feature: Verify the emailed code
     And "alice" subscribed the webhook receiver of tenant "acme" to "platform.session.created"
     And I started a sign-in of "alice" to tenant "acme"
     And "alice" receives a mail with the subject "Your sign-in code"
-    And I remember the text matching "code is (\d{6})" in the mail as "code"
+    And I remember the text matching "code is:\s+(\d{6})" in the mail as "code"
     And the request body is:
       """
       { "data": { "type": "sign-in-codes", "attributes": { "code": "{code}" } } }
@@ -33,7 +33,7 @@ Feature: Verify the emailed code
     Given an organization "acme" with the owner "alice"
     And I started a sign-in of "alice" to tenant "acme"
     And "alice" receives a mail with the subject "Your sign-in code"
-    And I remember the text matching "code is (\d{6})" in the mail as "code"
+    And I remember the text matching "code is:\s+(\d{6})" in the mail as "code"
     And the request header "Idempotency-Key" is "verify-{scenario}"
     And the request body is:
       """
@@ -57,7 +57,7 @@ Feature: Verify the emailed code
     Given an organization "acme" that requires MFA with the owner "alice"
     And I started a sign-in of "alice" to tenant "acme"
     And "alice" receives a mail with the subject "Your sign-in code"
-    And I remember the text matching "code is (\d{6})" in the mail as "code"
+    And I remember the text matching "code is:\s+(\d{6})" in the mail as "code"
     And the request body is:
       """
       { "data": { "type": "sign-in-codes", "attributes": { "code": "{code}" } } }
@@ -72,7 +72,7 @@ Feature: Verify the emailed code
     Given "olga" is an operator
     And I started an operator sign-in of "olga"
     And "olga" receives a mail with the subject "Your sign-in code"
-    And I remember the text matching "code is (\d{6})" in the mail as "code"
+    And I remember the text matching "code is:\s+(\d{6})" in the mail as "code"
     And the request body is:
       """
       { "data": { "type": "sign-in-codes", "attributes": { "code": "{code}" } } }
@@ -150,7 +150,7 @@ Feature: Verify the emailed code
     Then the response value "/data/attributes/status" is "failed"
     And the webhook receiver receives a delivery of "platform.sign_in.failed"
     Given "alice" receives a mail with the subject "Your sign-in code"
-    And I remember the text matching "code is (\d{6})" in the mail as "code"
+    And I remember the text matching "code is:\s+(\d{6})" in the mail as "code"
     And the request body is:
       """
       { "data": { "type": "sign-in-codes", "attributes": { "code": "{code}" } } }
@@ -166,7 +166,7 @@ Feature: Verify the emailed code
     And the service runs with the setting "platform.durations.signInCode" set to "5s"
     And I started a sign-in of "alice" to tenant "acme"
     And "alice" receives a mail with the subject "Your sign-in code"
-    And I remember the text matching "code is (\d{6})" in the mail as "code"
+    And I remember the text matching "code is:\s+(\d{6})" in the mail as "code"
     When 6 seconds pass
     And the request body is:
       """

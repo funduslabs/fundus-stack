@@ -1,9 +1,13 @@
+import type { IMailLanguage } from "./IMailLanguage.ts";
+
 /**
  * The invitation mail to queue.
  */
 export interface IInvitationMailArgs {
   /** Invited address. */
   readonly to: string;
+  /** The default language of the organization. */
+  readonly language: IMailLanguage;
   /** Name of the organization. */
   readonly organizationName: string;
   /** Host of the organization, where the invitation is accepted. */

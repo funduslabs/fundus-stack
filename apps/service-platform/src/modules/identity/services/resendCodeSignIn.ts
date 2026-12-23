@@ -12,6 +12,7 @@ import { assertResendAvailable } from "./assertResendAvailable.ts";
 import { assertSignInStatus } from "./assertSignInStatus.ts";
 import { loadSignIn } from "./loadSignIn.ts";
 import { queueSignInCodeMail } from "./queueSignInCodeMail.ts";
+import type { ISignInRealm } from "../../../interfaces/ISignInRealm.ts";
 import { sendSignInCodeMails } from "./sendSignInCodeMails.ts";
 import { signInRealmOfHost } from "./signInRealmOfHost.ts";
 import { runRealmTransaction } from "../../../services/runRealmTransaction.ts";
@@ -41,7 +42,8 @@ export async function resendCodeSignIn(
   if (!mails.isOk) return mails;
   const signIn = await runRealmTransaction(context, {
     realm: realm.value,
-    work: (transaction) => renewCode(transaction, { ...input, codeHash, code, mails: mails.value }),
+    work: (transaction) =>
+      renewCode(transaction, { ...input, realm: realm.value, codeHash, code, mails: mails.value }),
   });
   if (!signIn.isOk) return signIn;
   sendSignInCodeMails(context, mails.value);
@@ -54,7 +56,12 @@ export async function resendCodeSignIn(
  */
 async function renewCode(
   transaction: ITenantTransaction,
-  input: ISignInRequest & { readonly codeHash: string; readonly code: string; readonly mails: IMailBatch },
+  input: ISignInRequest & {
+    readonly realm: ISignInRealm;
+    readonly codeHash: string;
+    readonly code: string;
+    readonly mails: IMailBatch;
+  },
 ): Promise<IResult<ISignIn, IRequestError>> {
   const { durations } = usePlatformConfig();
   const current = await loadSignIn(transaction, input);
@@ -77,13 +84,6 @@ async function renewCode(
   });
   if (!updated.isOk || updated.value.email === null) return updated;
   const { id: signInId, subjectId, email: to, expiresAt } = updated.value;
-  const queued = await queueSignInCodeMail(transaction, {
-    mails: input.mails,
-    to,
-    code: input.code,
-    signInId,
-    subjectId,
-    expiresAt,
-  });
+  const queued = await queueSignInCodeMail(transaction, { ...input, to, signInId, subjectId, expiresAt });
   return queued.isOk ? updated : queued;
 }

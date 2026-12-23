@@ -44,8 +44,9 @@ Feature: Create a tenant
         }
       }
       """
-    And "peter" receives a mail with the subject "You are invited to Initech"
-    And the mail contains "http://initech-{scenario}.platform.test:{servicePort}/invitations/accept#token="
+    And "peter" receives a mail with the subject "Einladung zu Initech"
+    And the mail is written in "de"
+    And the mail contains "Einladung annehmen: http://initech-{scenario}.platform.test:{servicePort}/invitations/accept#token="
 
   @operation:createTenant:201 @operation:createTenant:409
   Scenario: A slug that is taken is a conflict

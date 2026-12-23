@@ -9,7 +9,7 @@ import { invitationMailOf } from "./invitationMailOf.ts";
  * with the link, which replaces a waiting mail with an older link of it.
  *
  * @param transaction - The transaction of the tenant.
- * @param input - The mails of the change, the invitation, its token, and the organization's name and host.
+ * @param input - The mails of the change, the invitation, its token, and the organization's language, name and host.
  * @returns Nothing, or why the mail could not be encrypted.
  */
 export async function queueInvitationMail(
@@ -21,6 +21,7 @@ export async function queueInvitationMail(
     transaction,
     invitationMailOf({
       to: invitation.email,
+      language: input.language,
       organizationName: input.organizationName,
       host: input.host,
       token: input.token,

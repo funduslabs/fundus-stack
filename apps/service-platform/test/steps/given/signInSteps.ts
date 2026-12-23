@@ -3,7 +3,8 @@
  * ("I") to a state through the API, so a feature can test the next step.
  * The sign-in id is remembered as `{signIn}`.
  */
-import { readJsonPointer, waitForMail } from "@fundusstack/testing";
+import { readJsonPointer } from "@fundusstack/testing";
+import { waitForCodeMail } from "../../support/mail/waitForCodeMail.ts";
 import { Given } from "@cucumber/cucumber";
 import { sendScenarioRequest } from "../../support/http/sendScenarioRequest.ts";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";
@@ -47,16 +48,12 @@ async function startSignIn(world: PlatformWorld, input: ScenarioSignInInput): Pr
 
 /** Verifies the newest emailed code of the alias for `{signIn}`. */
 async function verifyEmailedCode(world: PlatformWorld, input: ScenarioSignInInput): Promise<void> {
-  const mail = await waitForMail({
-    mailpit: world.environment.mailpit,
-    to: emailOf(world, input.alias),
-    subject: "Your sign-in code",
-  });
+  const mail = await waitForCodeMail(world.environment.mailpit, emailOf(world, input.alias));
   await sendAsMe(world, {
     ...input,
     path: "/api/platform/v1/auth/sign-ins/{signIn}/verify-email-code",
     body: {
-      data: { type: "sign-in-codes", attributes: { code: /code is (\d{6})/u.exec(mail.text)?.[1] ?? "" } },
+      data: { type: "sign-in-codes", attributes: { code: /^(\d{6})$/mu.exec(mail.text)?.[1] ?? "" } },
     },
     status: 200,
   });
