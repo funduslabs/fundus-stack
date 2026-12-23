@@ -11,7 +11,7 @@ Feature: Create a client secret or register a public key for a service account
     And the organization "acme" has the member "bob"
     And the organization "acme" has the service account "robot" with the permissions "platform.view_directory"
 
-  @operation:createServiceAccountCredential:201
+  @smoke @operation:createServiceAccountCredential:201
   @event:platform.service_account_credential.created
   Scenario: An owner creates a secret the service account then signs in with
     Given "alice" subscribed the webhook receiver of tenant "acme" to "platform.service_account_credential.created"

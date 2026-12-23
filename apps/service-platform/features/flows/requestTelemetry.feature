@@ -7,6 +7,7 @@ Feature: Traces and request metrics
   the service's routes nor the proxy serve. The route is the path template
   of the OpenAPI document, never the path of the request with its ids.
 
+  @smoke
   Scenario: The caller's trace is continued in a span named after the operation
     Given the requests of the scenario go to the platform behind the gateway
     And the request header "traceparent" is "00-000000000000000000000000{scenario}-b7ad6b7169203331-01"

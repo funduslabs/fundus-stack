@@ -9,7 +9,7 @@ Feature: Create a user
   Background:
     Given an organization "acme" with the owner "alice"
 
-  @operation:createUser:201
+  @smoke @operation:createUser:201
   Scenario: An owner creates a user with a role and a team
     Given "alice" created the team "eng" in "acme"
     And I remember the admin role of "acme" as "adminRole"

@@ -16,6 +16,7 @@ Feature: JWT of a service for a user outside a request
     And I remember a client assertion of the service "wiki" for tenant "acme" as "client"
     And the request header "Content-Type" is "application/x-www-form-urlencoded"
 
+  @smoke
   Scenario: With a delegation the called service sees the user in sub and the caller in act
     Given "alice" delegates to the service "wiki" for "platform,notes" in "acme"
     And I remember a jwt-bearer assertion of the service "wiki" for "alice" in "acme" as "assertion"

@@ -18,7 +18,7 @@ Feature: Change relationships in a service's namespace
     And the product "notes" holds a credential for "acme"
     And the request header "Content-Type" is "application/vnd.api+json"
 
-  @operation:createRelationshipUpdate:201
+  @smoke @operation:createRelationshipUpdate:201
   Scenario: A service writes the relationships of a new resource
     Given the request body is:
       """

@@ -2,7 +2,7 @@ Feature: Read the current session
   `GET /auth/sessions/current` shows the session of the request: a user's
   session on the tenant host, an operator's on the operator address.
 
-  @operation:getCurrentSession:200
+  @smoke @operation:getCurrentSession:200
   Scenario: A user reads the session
     Given an organization "acme" with the owner "alice"
     When "alice" sends GET "/api/platform/v1/auth/sessions/current" to tenant "acme"

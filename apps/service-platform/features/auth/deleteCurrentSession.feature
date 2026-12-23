@@ -2,7 +2,7 @@ Feature: Sign out
   `DELETE /auth/sessions/current` revokes the session of the request at
   once and clears its cookie.
 
-  @operation:deleteCurrentSession:204
+  @smoke @operation:deleteCurrentSession:204
   Scenario: A user signs out and the session stops working
     Given an organization "acme" with the owner "alice"
     And "mallory" has a copy of the cookies of "alice"

@@ -75,6 +75,7 @@ Feature: The gateway exchanges a session or token for a JWT and drops it when re
     Then the response status is 400
     And the response is the error "invalid_request"
 
+  @smoke
   Scenario: The gateway gets the JWT of the platform for a session by token exchange
     Given I remember the session of "bob" in "acme" as "session"
     And the requests of the scenario go to the platform behind the gateway

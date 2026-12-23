@@ -11,6 +11,7 @@ Feature: Reach a service of the operators on the operator address
   Background:
     Given "olga" is signed in as an operator
 
+  @smoke
   Scenario: An operator reaches a service of the operators with a JWT for that service alone
     When "olga" sends GET "/api/operator/v1/tenants?after=abc"
     Then the response status is 200

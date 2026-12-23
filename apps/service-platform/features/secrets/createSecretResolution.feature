@@ -17,7 +17,7 @@ Feature: Resolve the secrets bound to a service
     And "alice" sends POST "/api/platform/v1/secret-bindings" to tenant "acme"
     And I remember the response value "/data/id" as "binding"
 
-  @operation:createSecretResolution:200
+  @smoke @operation:createSecretResolution:200
   Scenario: A service gets what is bound to it, and learns nothing about the rest
     Given "alice" stored the secret "UNBOUND" with the value "other-value" in the folder "/payments" of "acme"
     And the request body is:

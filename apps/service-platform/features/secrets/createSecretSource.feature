@@ -8,7 +8,7 @@ Feature: Register a secret source
     And the organization "acme" has the member "bob"
     And a secret source runs
 
-  @operation:createSecretSource:201 @event:platform.secret_source.created
+  @smoke @operation:createSecretSource:201 @event:platform.secret_source.created
   Scenario: An owner registers a source, which answers
     Given "alice" subscribed the webhook receiver of tenant "acme" to "platform.secret_source.*"
     And the request body is:

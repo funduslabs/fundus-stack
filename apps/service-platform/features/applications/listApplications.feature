@@ -7,7 +7,7 @@ Feature: List the applications registered in the organization
     And the application "Claude" is registered in "acme"
     And the application "Cursor" is registered in "acme"
 
-  @operation:listApplications:200
+  @smoke @operation:listApplications:200
   Scenario: An admin lists the applications in the order they registered
     When "alice" sends GET "/api/platform/v1/organization/applications" to tenant "acme"
     Then the response status is 200

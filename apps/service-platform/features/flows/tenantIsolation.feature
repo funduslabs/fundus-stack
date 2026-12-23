@@ -255,6 +255,7 @@ Feature: Organizations stay apart
     When "gary" sends GET "/api/platform/v1/organization" to tenant "globex"
     Then the response value "/data/attributes/name" is "globex"
 
+  @smoke
   Scenario: Lists leave out the other organization
     When "alice" sends GET "/api/platform/v1/organization/users" to tenant "acme"
     Then the response lists the resource "{alice.id}"

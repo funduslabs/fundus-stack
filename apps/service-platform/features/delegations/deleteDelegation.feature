@@ -8,7 +8,7 @@ Feature: Stop a service from acting for you
     And the organization "acme" has the member "bob"
     And the product "wiki" is enabled for the organization "acme"
 
-  @operation:deleteDelegation:204
+  @smoke @operation:deleteDelegation:204
   Scenario: A user revokes a delegation
     Given "alice" delegates to the service "wiki" for "platform" in "acme"
     And "alice" subscribed the webhook receiver of tenant "acme" to "platform.delegation.revoked"

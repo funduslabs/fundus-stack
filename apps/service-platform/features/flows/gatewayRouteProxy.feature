@@ -24,6 +24,7 @@ Feature: The gateway forwards a gateway route to a target outside the installati
     And the service "notes" registered the gateway route "orders" of "acme" to the customer server
     And the platform and its gateway connect over mutual TLS
 
+  @smoke
   Scenario: A route is off until it is switched on, and switching it needs no restart
     When "alice" sends GET "/api/notes/v1/proxy/orders/v1/orders?limit=5" to tenant "acme"
     Then the response status is 404

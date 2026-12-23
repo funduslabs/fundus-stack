@@ -8,7 +8,7 @@ Feature: Register a customer module
   Background:
     Given an organization "acme" with the owner "alice"
 
-  @operation:createCustomerModule:201
+  @smoke @operation:createCustomerModule:201
   @event:platform.customer_module.created
   Scenario: An owner registers a customer module and an event reports it
     Given "alice" subscribed the webhook receiver of tenant "acme" to "platform.customer_module.*"

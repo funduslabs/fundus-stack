@@ -7,7 +7,7 @@ Feature: List users
     Given an organization "acme" with the owner "alice"
     And the organization "acme" has the member "bob"
 
-  @operation:listUsers:200
+  @smoke @operation:listUsers:200
   Scenario: A member lists the users of the organization
     When "bob" sends GET "/api/platform/v1/organization/users" to tenant "acme"
     Then the response status is 200

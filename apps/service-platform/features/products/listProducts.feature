@@ -15,7 +15,7 @@ Feature: List the products of the installation
     Given an organization "acme" with the owner "alice"
     And the organization "acme" has the member "bob"
 
-  @operation:listProducts:200
+  @smoke @operation:listProducts:200
   Scenario: The owner lists every configured product by name, none enabled yet
     When "alice" sends GET "/api/platform/v1/organization/products" to tenant "acme"
     Then the response status is 200

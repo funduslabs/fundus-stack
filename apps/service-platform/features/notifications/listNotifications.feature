@@ -11,7 +11,7 @@ Feature: List your notifications
     And the product "notes" is enabled for the organization "acme"
     And the product "notes" holds a credential for "acme"
 
-  @operation:listNotifications:200
+  @smoke @operation:listNotifications:200
   Scenario: The audience of a declared event lists it in English and German, and nobody else
     When "notes" delivers "notes.notebook.shared" about the notebook "one" to tenant "acme" for the audience '[{"kind":"user","id":"{bob.id}"}]'
     And "bob" sends GET "/api/platform/v1/auth/notifications" to tenant "acme" until the response value "/data/0/attributes/eventType" is "notes.notebook.shared"

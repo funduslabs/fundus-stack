@@ -9,7 +9,7 @@ Feature: Get the certificate authority of your organization
   Background:
     Given an organization "acme" with the owner "alice"
 
-  @operation:getCertificateAuthority:200
+  @smoke @operation:getCertificateAuthority:200
   Scenario: A member reads the certificate of the organization's authority
     Given the organization "acme" has the member "bob"
     When "bob" sends GET "/api/platform/v1/organization/certificate-authority" to tenant "acme"

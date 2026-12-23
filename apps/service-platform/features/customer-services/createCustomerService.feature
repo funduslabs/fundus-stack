@@ -10,7 +10,7 @@ Feature: Register a customer service
   Background:
     Given an organization "acme" with the owner "alice"
 
-  @operation:createCustomerService:201
+  @smoke @operation:createCustomerService:201
   @event:platform.customer_service.created
   Scenario: An owner registers a customer service and an event reports it
     Given "alice" subscribed the webhook receiver of tenant "acme" to "platform.customer_service.*"

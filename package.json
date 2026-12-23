@@ -14,6 +14,7 @@
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
     "test:features": "turbo run test:features",
+    "test:smoke": "turbo run test:smoke",
     "test:database": "turbo run test:database",
     "test:modules": "turbo run test:modules",
     "lint": "oxlint --type-aware --no-error-on-unmatched-pattern",

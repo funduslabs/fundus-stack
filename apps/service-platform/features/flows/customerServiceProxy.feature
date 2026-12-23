@@ -30,6 +30,7 @@ Feature: The gateway reaches the customer services of a tenant over mutual TLS
     And I remember the response value "/data/id" as "orders"
     And the platform and its gateway connect over mutual TLS
 
+  @smoke
   Scenario: A call reaches the customer service of the tenant with its client certificate
     Given "alice" waits until the manifest of the customer service "{orders}" in "acme" is "valid"
     When "alice" sends GET "/api/x-orders/v1/orders?limit=5" to tenant "acme"

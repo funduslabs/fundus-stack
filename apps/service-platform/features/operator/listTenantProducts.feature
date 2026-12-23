@@ -12,7 +12,7 @@ Feature: List the products and extensions of a tenant
     And the product "notes" is enabled for the organization "acme"
     And "alice" gave the permission "notes.use" to "bob" in "acme"
 
-  @operation:listTenantProducts:200
+  @smoke @operation:listTenantProducts:200
   Scenario: An operator sees which products are enabled and how many users may use them
     When "olga" sends GET "/api/platform/v1/tenants/{acme.id}/products?filter[isEnabled]=true"
     Then the response status is 200

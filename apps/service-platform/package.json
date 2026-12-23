@@ -13,6 +13,7 @@
     "db:generate": "drizzle-kit generate && oxfmt migrations",
     "typecheck": "tsc --noEmit",
     "test:features": "node scripts/resetCoverage.ts && node scripts/runFeatures.ts && node scripts/checkApiCoverage.ts && node scripts/checkContractCoverage.ts",
+    "test:smoke": "node scripts/runFeatures.ts cucumber.smoke.mjs",
     "test:database": "node scripts/runFeatures.ts cucumber.database.mjs",
     "config:check": "node scripts/checkConfig.ts",
     "features:check": "node scripts/checkScenarioTags.ts"

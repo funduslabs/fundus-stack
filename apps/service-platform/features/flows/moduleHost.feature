@@ -15,6 +15,7 @@ Feature: The host loads the modules of the tenant by their module configuration
     And the product "notes" is enabled for the organization "acme"
     And "alice" gave the permission "notes.use" to "bob" in "acme"
 
+  @smoke
   Scenario: A user for whom the module is enabled sees its pages, navigation and home widget
     When "bob" opens "/" of tenant "acme" in the browser
     Then the page shows the heading "Welcome, bob"

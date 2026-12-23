@@ -10,7 +10,7 @@ Feature: Give permissions to a team
     And "alice" created the team "platform" in "acme"
     And "alice" added "bob" to the team "platform" in "acme"
 
-  @operation:addTeamPermissions:204
+  @smoke @operation:addTeamPermissions:204
   Scenario: The members of a team can do what its permission allows
     Given "alice" subscribed the webhook receiver of tenant "acme" to "platform.permission.assigned"
     And the request body is:

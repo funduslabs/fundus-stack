@@ -10,7 +10,7 @@ Feature: Test an identity provider
   Background:
     Given an organization "acme" with the owner "alice"
 
-  @operation:testIdentityProvider:200
+  @smoke @operation:testIdentityProvider:200
   Scenario: A provider that works passes every check
     Given "alice" added the test identity provider "Okta" to "acme"
     And "alice" sends GET "/api/platform/v1/identity-providers/{Okta}" to tenant "acme"

@@ -12,7 +12,7 @@ Feature: Invite someone by email
       { "data": { "type": "invitations", "attributes": { "email": "carol.{scenario}@mail.test" } } }
       """
 
-  @operation:createInvitation:201
+  @smoke @operation:createInvitation:201
   @event:platform.user.invited
   Scenario: An owner invites someone
     Given "alice" subscribed the webhook receiver of tenant "acme" to "platform.user.invited"
@@ -30,7 +30,7 @@ Feature: Invite someone by email
     Then the response value "/data/attributes/status" is "accepted"
     And the response value "/data/relationships/user/data/id" is "{carol.id}"
 
-  @operation:createInvitation:201
+  @smoke @operation:createInvitation:201
   Scenario: The invited person joins the teams of the invitation
     Given "alice" created the team "platform" in "acme"
     And the request body is:

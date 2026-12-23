@@ -17,6 +17,7 @@ Feature: Deliver platform events to internal subscribers
     Given an organization "acme" with the owner "alice"
     And the organization "acme" has the member "bob"
 
+  @smoke
   Scenario: An internal subscriber receives a signed platform.user.deleted
     Given "alice" sends GET "/api/platform/v1/organization/users/{bob.id}" to tenant "acme"
     And I remember the response header "ETag" as "etag"

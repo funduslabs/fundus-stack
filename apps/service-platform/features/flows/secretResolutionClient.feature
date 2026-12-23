@@ -17,6 +17,7 @@ Feature: A service uses its secrets through the platform SDK
     And the stub product received GET "/notes/items" with a valid platform JWT
     And I remember the platform JWT as "aliceJwt"
 
+  @smoke
   Scenario: An object with several credentials is bound, resolved in one request, moved and deleted
     When the service saves "notes/notebook:nb1" of "acme" with "{aliceJwt}" and the references "secret://payments/TOKEN, secret://payments/HEADER, secret://payments/TOKEN"
     Then the save succeeded

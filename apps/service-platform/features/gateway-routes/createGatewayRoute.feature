@@ -12,7 +12,7 @@ Feature: Register a gateway route
     Given an organization "acme" with the owner "alice"
     And the product "notes" holds a credential for "acme"
 
-  @operation:createGatewayRoute:201
+  @smoke @operation:createGatewayRoute:201
   @event:platform.gateway_route.created
   Scenario: A service registers a route below its own slug and an event reports it
     Given "alice" subscribed the webhook receiver of tenant "acme" to "platform.gateway_route.*"

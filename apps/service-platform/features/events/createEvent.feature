@@ -14,7 +14,7 @@ Feature: Deliver an event of a service
     And the product "notes" is enabled for the organization "acme"
     And the product "notes" holds a credential for "acme"
 
-  @operation:createEvent:201
+  @smoke @operation:createEvent:201
   Scenario: A service and a customer service deliver an event, and a subscription receives both
     Given the organization "acme" has the service account "invoices"
     And "alice" registered the customer service "x-invoices" in "acme" for the service account "invoices"

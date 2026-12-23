@@ -13,7 +13,7 @@ Feature: Activate an authenticator app with its first code
     And I remember the response value "/data/id" as "factor"
     And I remember the response value "/meta/credential" as "secret"
 
-  @operation:verifyUserMfaFactor:200
+  @smoke @operation:verifyUserMfaFactor:200
   @event:platform.mfa_factor.activated
   Scenario: The first code activates the app
     Given "alice" subscribed the webhook receiver of tenant "acme" to "platform.mfa_factor.activated, platform.recovery_codes.generated"

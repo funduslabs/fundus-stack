@@ -15,6 +15,7 @@ Feature: Access follows roles, permissions and teams
       { "data": { "type": "teams", "attributes": { "name": "Bob's team" } } }
       """
 
+  @smoke
   Scenario: A role given through a team lets its members manage teams until they leave it
     Given "bob" sends POST "/api/platform/v1/organization/teams" to tenant "acme"
     And the response status is 403

@@ -11,7 +11,7 @@ Feature: Add an authenticator app for yourself
       { "data": { "type": "mfa-factors", "attributes": { "kind": "totp", "name": "Work phone" } } }
       """
 
-  @operation:createUserMfaFactor:201
+  @smoke @operation:createUserMfaFactor:201
   @event:platform.mfa_factor.created
   Scenario: A user adds an authenticator app
     Given "alice" subscribed the webhook receiver of tenant "acme" to "platform.mfa_factor.created"

@@ -11,6 +11,7 @@ Feature: The gateway looks up what the host of a request is
     Given "olga" is signed in as an operator
     And an organization "acme" with the owner "alice"
 
+  @smoke
   Scenario: The address of a tenant names the tenant
     Given the requests of the scenario go to the platform behind the gateway
     And the request header "X-Fundus-Lookup" is "address"

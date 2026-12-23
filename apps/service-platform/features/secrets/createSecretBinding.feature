@@ -12,7 +12,7 @@ Feature: Bind a secret to a service
     And the product "notes" is enabled for the organization "acme"
     And the product "notes" holds a credential for "acme"
 
-  @operation:createSecretBinding:201 @event:platform.secret_binding.created
+  @smoke @operation:createSecretBinding:201 @event:platform.secret_binding.created
   Scenario: A service that acts for a user who may use the secret binds it to itself
     Given "alice" subscribed the webhook receiver of tenant "acme" to "platform.secret_binding.*"
     And "alice" gave the user "bob" the right "use" on the folder "/payments" of "acme"

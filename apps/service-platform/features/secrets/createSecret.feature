@@ -7,7 +7,7 @@ Feature: Create a secret
     And the organization "acme" has the member "bob"
     And "alice" created the secret folder "/payments" in "acme"
 
-  @operation:createSecret:201 @event:platform.secret.created
+  @smoke @operation:createSecret:201 @event:platform.secret.created
   Scenario: A member with write stores a secret, whose value nothing repeats
     Given "alice" subscribed the webhook receiver of tenant "acme" to "platform.secret.*"
     And "alice" gave the user "bob" the right "write" on the folder "/payments" of "acme"

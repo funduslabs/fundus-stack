@@ -13,7 +13,7 @@ Feature: Add users or service accounts to a team
       { "data": [ { "type": "users", "id": "{bob.id}" } ] }
       """
 
-  @operation:addTeamMembers:204
+  @smoke @operation:addTeamMembers:204
   Scenario: An owner adds a user to a team
     Given "alice" subscribed the webhook receiver of tenant "acme" to "platform.team.member_added"
     When "alice" sends POST "/api/platform/v1/organization/teams/{platform.id}/relationships/members" to tenant "acme"

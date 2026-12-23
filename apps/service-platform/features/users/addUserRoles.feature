@@ -10,7 +10,7 @@ Feature: Give roles to a user
     And I remember the admin role of "acme" as "adminRole"
     And I remember the owner role of "acme" as "ownerRole"
 
-  @operation:addUserRoles:204
+  @smoke @operation:addUserRoles:204
   @event:platform.role.assigned
   Scenario: An owner gives a user the admin role
     Given "alice" subscribed the webhook receiver of tenant "acme" to "platform.role.assigned"

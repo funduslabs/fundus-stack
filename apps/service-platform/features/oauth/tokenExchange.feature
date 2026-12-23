@@ -17,6 +17,7 @@ Feature: Token exchange for a call between services
     And the request header "Content-Type" is "application/x-www-form-urlencoded"
     And the request header "Authorization" is "Basic bm90ZXM6bm90ZXMtdGVzdC1zZWNyZXQ="
 
+  @smoke
   Scenario: A service exchanges the JWT it received for a JWT of another service
     Given the request body is:
       """

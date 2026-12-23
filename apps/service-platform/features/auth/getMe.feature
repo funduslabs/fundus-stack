@@ -2,7 +2,7 @@ Feature: The calling user
   `GET /auth/me` answers the user behind the credential; its id is the
   `{id}` of the user's own resources under `/organization/users/{id}`.
 
-  @operation:getMe:200
+  @smoke @operation:getMe:200
   Scenario: A user reads itself
     Given an organization "acme" with the owner "alice"
     When "alice" sends GET "/api/platform/v1/auth/me" to tenant "acme"

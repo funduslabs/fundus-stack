@@ -12,6 +12,7 @@ Feature: Services call URLs that tenants entered through the way out of the gate
     Given an organization "acme" with the owner "alice"
     And the product "notes" is enabled for the organization "acme"
 
+  @smoke
   Scenario: A private address is reached, and the credentials arrive unchanged
     Given the service "notes" holds a JWT for "gateway" of "acme"
     And a server of a customer at a private address

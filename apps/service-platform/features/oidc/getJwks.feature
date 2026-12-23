@@ -10,7 +10,7 @@ Feature: Signing keys of platform JWTs
     Given an organization "acme" with the owner "alice"
     And the product "notes" is enabled for the organization "acme"
 
-  @operation:getJwks:200
+  @smoke @operation:getJwks:200
   Scenario: The JWKS is public and cacheable on every host
     When I send GET "/api/platform/v1/auth/oauth/jwks" to tenant "acme"
     Then the response status is 200

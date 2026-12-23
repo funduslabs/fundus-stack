@@ -11,7 +11,7 @@ Feature: Subscribe an endpoint to events
   Background:
     Given an organization "acme" with the owner "alice"
 
-  @operation:createWebhookSubscription:201
+  @smoke @operation:createWebhookSubscription:201
   Scenario: An owner subscribes and receives the subscription's own event
     Given the request body is:
       """

@@ -9,7 +9,7 @@ Feature: Block or unblock an application
     And the application "mcp" is registered in "acme"
     And "alice" signed in to the application "mcp" with the scope "openid" in "acme"
 
-  @operation:updateApplication:200
+  @smoke @operation:updateApplication:200
   @event:platform.application.blocked
   Scenario: Blocking revokes the application's access
     Given "alice" subscribed the webhook receiver of tenant "acme" to "platform.application.*,platform.authorized_application.*"

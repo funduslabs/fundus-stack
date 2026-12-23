@@ -18,7 +18,7 @@ Feature: Mark a notification as read
       { "data": { "type": "notifications", "id": "{notification}", "attributes": { "isRead": true } } }
       """
 
-  @operation:updateNotification:200
+  @smoke @operation:updateNotification:200
   Scenario: A user marks their notification as read and as unread again
     Given the request header "If-Match" is "{etag}"
     When "bob" sends PATCH "/api/platform/v1/auth/notifications/{notification}" to tenant "acme"

@@ -33,6 +33,7 @@ pnpm check:push                    # OpenAPI, format, lint, secrets, shell and Y
 pnpm check                         # check:push, then the Cucumber features, the database tests and the module tests
 pnpm check:commits <base> <head>   # message, scope, secrets, changesets and breaking changes of every commit
 pnpm scan:dependencies             # Trivy over the installed dependencies, as CI runs it (needs its online database)
+pnpm test:smoke                    # the features of service-platform tagged @smoke, a quick check while developing (needs Docker)
 pnpm test:features                 # Cucumber features of the services (needs Docker)
 pnpm test:database                 # database tests of the services, policy 06 § 6.6 (needs Docker)
 pnpm test:modules                  # Playwright module tests against the built Storybook of each app

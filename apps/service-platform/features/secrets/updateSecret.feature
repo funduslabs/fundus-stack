@@ -9,7 +9,7 @@ Feature: Replace the value of a secret
     And "alice" created the secret folder "/payments" in "acme"
     And "alice" stored the secret "DB_PASSWORD" with the value "test-value" in the folder "/payments" of "acme"
 
-  @operation:updateSecret:200 @event:platform.secret.updated
+  @smoke @operation:updateSecret:200 @event:platform.secret.updated
   Scenario: A new value replaces the old one
     Given "alice" subscribed the webhook receiver of tenant "acme" to "platform.secret.*"
     And "alice" gave the user "alice" the right "reveal" on the folder "/payments" of "acme"

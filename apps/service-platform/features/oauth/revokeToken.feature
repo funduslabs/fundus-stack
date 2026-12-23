@@ -10,7 +10,7 @@ Feature: Revoke an access or refresh token
     And "alice" signed in to the application "mcp" with the scope "openid email" in "acme"
     And the request header "Content-Type" is "application/x-www-form-urlencoded"
 
-  @operation:revokeToken:200
+  @smoke @operation:revokeToken:200
   @event:platform.token.revoked
   Scenario: Revoking the refresh token ends the grant
     Given "alice" subscribed the webhook receiver of tenant "acme" to "platform.token.revoked"

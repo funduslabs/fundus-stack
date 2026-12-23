@@ -8,6 +8,7 @@ Feature: Sessions stay with their tenant
     Given an organization "acme" with the owner "alice"
     And an organization "globex" with the owner "gary"
 
+  @smoke
   Scenario: The session of one tenant is rejected by another
     Given "alice" takes the cookies of tenant "acme" to tenant "globex"
     When "alice" sends GET "/api/platform/v1/auth/me" to tenant "globex"

@@ -13,7 +13,7 @@ Feature: Enable or disable a product of a tenant
     And "olga" sends GET "/api/platform/v1/tenants/{acme.id}/products/wiki"
     And I remember the response header "ETag" as "etag"
 
-  @operation:updateTenantProduct:200
+  @smoke @operation:updateTenantProduct:200
   Scenario: An operator enables a product
     Given the request header "If-Match" is "{etag}"
     And the request body is:

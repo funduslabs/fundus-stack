@@ -8,7 +8,7 @@ Feature: Give permissions to a service account
     And the organization "acme" has the admin "carol"
     And the organization "acme" has the service account "robot"
 
-  @operation:addServiceAccountPermissions:204
+  @smoke @operation:addServiceAccountPermissions:204
   @event:platform.permission.assigned
   Scenario: An owner gives a service account a permission it uses at once
     Given "alice" subscribed the webhook receiver of tenant "acme" to "platform.permission.assigned"

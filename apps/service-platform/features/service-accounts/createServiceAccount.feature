@@ -8,7 +8,7 @@ Feature: Create a service account
     Given an organization "acme" with the owner "alice"
     And the organization "acme" has the member "bob"
 
-  @operation:createServiceAccount:201
+  @smoke @operation:createServiceAccount:201
   @event:platform.service_account.created
   Scenario: An owner creates a service account owned by a member
     Given "alice" subscribed the webhook receiver of tenant "acme" to "platform.service_account.created"

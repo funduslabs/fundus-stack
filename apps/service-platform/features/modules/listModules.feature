@@ -10,7 +10,7 @@ Feature: List the modules of the user interface
     Given an organization "acme" with the owner "alice"
     And the organization "acme" has the member "bob"
 
-  @operation:listModules:200
+  @smoke @operation:listModules:200
   Scenario: Modules of the installation come first in the order of the configuration, then the customer modules in the order of registration
     Given the product "wiki" is enabled for the organization "acme"
     And the product "notes" is enabled for the organization "acme"

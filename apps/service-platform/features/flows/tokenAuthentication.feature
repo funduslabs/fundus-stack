@@ -22,6 +22,7 @@ Feature: Access tokens act as their service account everywhere
     And the webhook receiver receives a delivery of "platform.organization.updated" whose "/actor/type" is "service_account"
     And the delivery value "/actor/id" is "{robot.id}"
 
+  @smoke
   Scenario: Directory: a service account manages teams and joins one
     Given the organization "acme" has the service account "robot" with the permissions "platform.manage_teams,platform.view_directory"
     And the request body is:

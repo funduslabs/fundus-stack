@@ -12,7 +12,7 @@ Feature: Update a user, deactivate or reactivate
     And "alice" sends GET "/api/platform/v1/organization/users/{bob.id}" to tenant "acme"
     And I remember the response header "ETag" as "etag"
 
-  @operation:updateUser:200
+  @smoke @operation:updateUser:200
   Scenario: An owner deactivates a member
     Given "alice" subscribed the webhook receiver of tenant "acme" to "platform.user.*, platform.session.revoked"
     And the request header "If-Match" is "{etag}"

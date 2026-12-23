@@ -11,7 +11,7 @@ Feature: Register the certificate authority of an address
     Given an organization "acme" with the owner "alice"
     And the product "notes" holds a credential for "acme"
 
-  @operation:createAddressCertificateAuthority:201
+  @smoke @operation:createAddressCertificateAuthority:201
   @event:platform.address_certificate_authority.created
   Scenario: A service registers the authority of an origin and an event reports it
     Given "alice" subscribed the webhook receiver of tenant "acme" to "platform.address_certificate_authority.*"

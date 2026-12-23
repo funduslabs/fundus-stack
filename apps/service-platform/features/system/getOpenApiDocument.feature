@@ -3,7 +3,7 @@ Feature: OpenAPI document of the API
   version 1, from which the gateway learns which operations are public and
   their path templates.
 
-  @operation:getOpenApiDocument:200
+  @smoke @operation:getOpenApiDocument:200
   Scenario: The document is published on every host
     When I send GET "/.well-known/fundus-openapi/v1"
     Then the response status is 200

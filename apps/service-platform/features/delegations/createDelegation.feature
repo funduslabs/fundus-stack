@@ -12,7 +12,7 @@ Feature: Let a service act for you outside a request
     And I remember the time in 86400 seconds as "tomorrow"
     And "alice" signs in to "acme" again
 
-  @operation:createDelegation:201
+  @smoke @operation:createDelegation:201
   @event:platform.delegation.created
   Scenario: A user lets a service act for them
     Given "alice" subscribed the webhook receiver of tenant "acme" to "platform.delegation.created"

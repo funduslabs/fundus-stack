@@ -21,6 +21,7 @@ Feature: The gateway forwards calls to products
     And the organization "acme" has the member "bob"
     And the product "notes" is enabled for the organization "acme"
 
+  @smoke
   Scenario: A caller with the use permission reaches the product with a JWT
     Given "alice" gave the permission "notes.use" to "bob" in "acme"
     And the request header "traceparent" is "00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01"
@@ -61,6 +62,7 @@ Feature: The gateway forwards calls to products
     Then the response status is 200
     And the stub product received PUT "/notes/pages/1" with a valid platform JWT
 
+  @smoke
   Scenario: Service accounts call products with an access token for the product
     Given the organization "acme" has the service account "robot" with the permissions "notes.use"
     And the service account "robot" of "acme" got an access token for "notes" as "robotNotes"

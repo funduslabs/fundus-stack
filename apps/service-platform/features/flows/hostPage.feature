@@ -13,6 +13,7 @@ Feature: The host page on the tenant origin
   Background:
     Given a tenant "acme"
 
+  @smoke
   Scenario: A path of the console answers the host page
     When I send GET "/notes/notebooks" to tenant "acme"
     Then the response status is 200
@@ -79,6 +80,7 @@ Feature: The host page on the tenant origin
     When I send GET "/notes"
     Then the response status is 404
 
+  @smoke
   Scenario: The sign-in and the console run under the policy in a real browser
     Given an organization "globex" with the owner "gina"
     When "gina" opens "/" of tenant "globex" in a real browser

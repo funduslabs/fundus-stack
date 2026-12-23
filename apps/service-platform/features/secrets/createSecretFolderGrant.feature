@@ -8,7 +8,7 @@ Feature: Give a right on a folder of the secret store
     And the organization "acme" has the member "bob"
     And "alice" created the secret folder "/payments" in "acme"
 
-  @operation:createSecretFolderGrant:201 @event:platform.secret_folder.grant_created
+  @smoke @operation:createSecretFolderGrant:201 @event:platform.secret_folder.grant_created
   Scenario: An owner gives a user a right, which applies at once
     Given "alice" subscribed the webhook receiver of tenant "acme" to "platform.secret_folder.*"
     And the request body is:

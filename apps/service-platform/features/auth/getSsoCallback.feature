@@ -13,7 +13,7 @@ Feature: Sign in with an identity provider
     Given an organization "acme" with the owner "alice"
     And "alice" added the test identity provider "Okta" to "acme" for the email domain "mail.test"
 
-  @operation:getSsoCallback:302
+  @smoke @operation:getSsoCallback:302
   @event:platform.session.created
   Scenario: A user signs in by the address the provider verified, then by the account alone
     Given "alice" subscribed the webhook receiver of tenant "acme" to "platform.session.created"

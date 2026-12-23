@@ -6,6 +6,7 @@ Feature: Tenant hosts
   404 before authentication, with the body of an unknown path. The operator
   address reaches nothing but the operations for operators.
 
+  @smoke
   Scenario: A tenant host of an existing tenant reaches the operation
     Given an organization "acme" with the owner "alice"
     When "alice" sends GET "/api/platform/v1/organization" to tenant "acme"

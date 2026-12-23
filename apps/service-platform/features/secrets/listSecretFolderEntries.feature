@@ -11,7 +11,7 @@ Feature: Browse the source of a folder
     And "alice" registered the secret source "vault" in "acme"
     And "alice" opened the path "/kv" of the secret source "vault" as the folder "/vault" of "acme"
 
-  @operation:listSecretFolderEntries:200
+  @smoke @operation:listSecretFolderEntries:200
   Scenario: A member with list opens the folder and the folders in it, page by page
     Given "alice" gave the user "bob" the right "list" on the folder "/vault" of "acme"
     When "bob" sends GET "/api/platform/v1/secret-folders/{folder.vault}/secret-entries?page[size]=2" to tenant "acme"

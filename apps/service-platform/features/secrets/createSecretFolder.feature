@@ -7,7 +7,7 @@ Feature: Create a folder in the secret store
     And the organization "acme" has the member "bob"
     And "alice" created the secret folder "/payments" in "acme"
 
-  @operation:createSecretFolder:201 @event:platform.secret_folder.created
+  @smoke @operation:createSecretFolder:201 @event:platform.secret_folder.created
   Scenario: An owner creates a folder in a folder
     Given "alice" subscribed the webhook receiver of tenant "acme" to "platform.secret_folder.*"
     And the request body is:

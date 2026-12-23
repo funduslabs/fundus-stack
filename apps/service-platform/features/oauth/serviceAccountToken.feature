@@ -14,6 +14,7 @@ Feature: Service accounts sign in with client credentials
     And the product "notes" is enabled for the organization "acme"
     And the organization "acme" has the service account "robot" with the permissions "platform.view_directory,notes.use"
 
+  @smoke
   Scenario: A service account gets an access token with its client secret
     Given I remember the HTTP Basic credentials of the service account "robot" as "basic"
     And the request header "Authorization" is "{basic}"

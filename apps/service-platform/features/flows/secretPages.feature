@@ -7,6 +7,7 @@ Feature: The pages of the secrets in the console
     Given an organization "acme" with the owner "alice"
     And "alice" created the secret folder "/payments" in "acme"
 
+  @smoke
   Scenario: An owner creates a secret and reveals its value
     Given "alice" gave the user "alice" the right "reveal" on the folder "/payments" of "acme"
     When "alice" opens "/secrets?path=/payments" of tenant "acme" in a real browser

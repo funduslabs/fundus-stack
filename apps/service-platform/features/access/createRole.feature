@@ -8,7 +8,7 @@ Feature: Create a role
     And the organization "acme" has the member "bob"
     And the organization "acme" has the admin "carol"
 
-  @operation:createRole:201
+  @smoke @operation:createRole:201
   @event:platform.role.created
   Scenario: An owner creates a role
     Given "alice" subscribed the webhook receiver of tenant "acme" to "platform.role.created"

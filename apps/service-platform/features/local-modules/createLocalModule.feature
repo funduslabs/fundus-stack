@@ -9,7 +9,7 @@ Feature: Enter a local module
     And the organization "acme" has the member "bob"
     And "alice" gave the permission "platform.develop_modules" to "bob" in "acme"
 
-  @operation:createLocalModule:201
+  @smoke @operation:createLocalModule:201
   Scenario: A user enters a local module
     Given the request body is:
       """

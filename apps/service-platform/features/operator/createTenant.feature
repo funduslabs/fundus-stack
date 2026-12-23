@@ -8,7 +8,7 @@ Feature: Create a tenant
   Background:
     Given "olga" is signed in as an operator
 
-  @operation:createTenant:201
+  @smoke @operation:createTenant:201
   Scenario: An operator creates a tenant and its owner is invited
     Given the request body is:
       """

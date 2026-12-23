@@ -5,7 +5,7 @@ Feature: Readiness
   Background:
     Given the requests of the scenario go to the platform behind the gateway
 
-  @operation:getReadiness:200
+  @smoke @operation:getReadiness:200
   Scenario: The service is ready when every readiness check passes
     When I send GET "/api/platform/v1/health/ready"
     Then the response status is 200

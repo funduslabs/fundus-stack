@@ -11,7 +11,7 @@ Feature: Update your organization
     And "alice" sends GET "/api/platform/v1/organization" to tenant "acme"
     And I remember the response header "ETag" as "etag"
 
-  @operation:updateOrganization:200
+  @smoke @operation:updateOrganization:200
   Scenario: An owner renames the organization
     Given "alice" subscribed the webhook receiver of tenant "acme" to "platform.organization.*"
     And the request header "If-Match" is "{etag}"

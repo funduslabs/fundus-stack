@@ -21,6 +21,7 @@ Feature: The module proxy reaches the customer modules of a tenant over mutual T
     And the response status is 201
     And the platform and its gateway connect over mutual TLS
 
+  @smoke
   Scenario: A file of a customer module comes from its server with the tenant's client certificate
     When "alice" sends GET "/_modules/x-orders/module.js" to tenant "acme"
     Then the response status is 200

@@ -16,6 +16,7 @@ Feature: An MCP client acts as a user in a product
     And the organization "acme" has the member "bob"
     And "alice" gave the permission "notes.use" to "bob" in "acme"
 
+  @smoke
   Scenario: Discovery, registration, consent, code exchange and a call through the proxy
     When I send GET "/api/notes/mcp/sales" to tenant "acme"
     Then the response status is 401

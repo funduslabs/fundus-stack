@@ -10,7 +10,7 @@ Feature: Add an identity provider
   Background:
     Given an organization "acme" with the owner "alice"
 
-  @operation:createIdentityProvider:201
+  @smoke @operation:createIdentityProvider:201
   @event:platform.identity_provider.created
   Scenario: An owner adds a provider; the secret is never shown
     Given "alice" subscribed the webhook receiver of tenant "acme" to "platform.identity_provider.*"

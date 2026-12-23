@@ -390,9 +390,20 @@ No unit tests: Cucumber features drive the service's image, built from its
 
 ```bash
 pnpm exec playwright install chromium   # once: the browser of the sign-in features
-pnpm test:features     # builds the images first; needs Docker (Testcontainers)
+pnpm test:smoke        # the scenarios tagged @smoke, for a quick answer during development
+pnpm test:features     # every scenario; builds the images first; needs Docker (Testcontainers)
 pnpm test:database     # the database tests, the same way
 ```
+
+**Smoke tests** are the scenarios of `features/` tagged `@smoke`: one happy
+path per capability, the sign-in, OAuth, proxy, secret and webhook flows, and
+one check that tenants stay apart. `pnpm test:smoke`
+(`scripts/runFeatures.ts cucumber.smoke.mjs`) builds the images and runs only
+these, without the coverage gates, which need the whole suite. Tag a new
+capability's main scenario `@smoke`; leave out refusals, variants, scenario
+outlines and scenarios tagged `@replica` or `@exclusive`, and keep the set at
+100 scenarios at most. Every other scenario needs no tag: `pnpm test:features`
+runs them all, the smoke tests included, and is what CI and `pnpm check` run.
 
 **Database tests** (policy 06 § 6.6) are the only tests that read or write
 PostgreSQL directly. They live in `test/database/` and run with

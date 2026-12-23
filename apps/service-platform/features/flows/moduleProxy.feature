@@ -20,6 +20,7 @@ Feature: The module proxy serves module files on the tenant origin
     And the product "notes" is enabled for the organization "acme"
     And "alice" gave the permission "notes.use" to "bob" in "acme"
 
+  @smoke
   Scenario: A user of the tenant gets a file of the module
     When "bob" sends GET "/_modules/notes/mf-manifest.json" to tenant "acme"
     Then the response status is 200

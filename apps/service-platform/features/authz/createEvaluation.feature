@@ -10,7 +10,7 @@ Feature: Evaluate permissions of the caller
     And the request header "Content-Type" is "application/vnd.api+json"
     And the request header "Fundus-Consistency" is "full"
 
-  @operation:createEvaluation:200
+  @smoke @operation:createEvaluation:200
   Scenario: A member evaluates its own permissions
     Given the request body is:
       """

@@ -13,7 +13,7 @@ Feature: Delete a user (GDPR erasure)
     And "alice" sends GET "/api/platform/v1/organization/users/{bob.id}" to tenant "acme"
     And I remember the response header "ETag" as "etag"
 
-  @operation:deleteUser:204
+  @smoke @operation:deleteUser:204
   Scenario: An owner deletes a member
     Given "alice" created the team "eng" in "acme"
     And "alice" added "bob" to the team "eng" in "acme"

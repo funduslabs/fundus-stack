@@ -10,7 +10,7 @@ Feature: Delete a team
     And "alice" sends GET "/api/platform/v1/organization/teams/{backend.id}" to tenant "acme"
     And I remember the response header "ETag" as "etag"
 
-  @operation:deleteTeam:204
+  @smoke @operation:deleteTeam:204
   @event:platform.team.deleted
   Scenario: An owner deletes a team
     Given "alice" subscribed the webhook receiver of tenant "acme" to "platform.team.deleted"

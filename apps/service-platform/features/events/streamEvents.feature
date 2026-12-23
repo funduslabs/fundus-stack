@@ -17,7 +17,7 @@ Feature: Stream realtime events
     And the product "notes" is enabled for the organization "acme"
     And the product "notes" holds a credential for "acme"
 
-  @operation:streamEvents:200
+  @smoke @operation:streamEvents:200
   Scenario: An event for the whole organization reaches every stream of it
     When "alice" opens the event stream of tenant "acme"
     Then the response status is 200

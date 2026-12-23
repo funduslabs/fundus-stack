@@ -12,7 +12,7 @@ Feature: Update a role
     And "alice" sends GET "/api/platform/v1/organization/roles/{Leads.id}" to tenant "acme"
     And I remember the response header "ETag" as "etag"
 
-  @operation:updateRole:200
+  @smoke @operation:updateRole:200
   @event:platform.role.updated
   Scenario: An owner renames a role and replaces its permissions
     Given "alice" subscribed the webhook receiver of tenant "acme" to "platform.role.updated"

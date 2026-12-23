@@ -15,7 +15,7 @@ Feature: Update, disable or enable a webhook subscription
     And "alice" sends GET "/api/platform/v1/webhook-subscriptions/{hook}" to tenant "acme"
     And I remember the response header "ETag" as "etag"
 
-  @operation:updateWebhookSubscription:200
+  @smoke @operation:updateWebhookSubscription:200
   Scenario: An owner changes the endpoint and the event types
     Given the request header "If-Match" is "{etag}"
     And the request body is:

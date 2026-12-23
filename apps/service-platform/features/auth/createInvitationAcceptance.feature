@@ -3,7 +3,7 @@ Feature: Accept an invitation
   an `invitation-acceptances` document, never in path or query, and signs the new user in without an email code, since the link proves the
   address. The owner invitation of a new tenant makes the user its owner.
 
-  @operation:createInvitationAcceptance:201
+  @smoke @operation:createInvitationAcceptance:201
   Scenario: The invited owner joins and is signed in
     Given a tenant "acme" with the invited owner "bob"
     And "bob" receives a mail with the subject "You are invited to acme"

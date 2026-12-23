@@ -11,7 +11,7 @@ Feature: Start a sign-in
   Background:
     Given an organization "acme" with the owner "alice"
 
-  @operation:createSignIn:201
+  @smoke @operation:createSignIn:201
   Scenario: A user of the organization gets a code
     Given the request body is:
       """

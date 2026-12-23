@@ -7,8 +7,9 @@
  * a scenario or the build fails, so a run leaves no container or image
  * behind. Images named in `SERVICE_PLATFORM_IMAGE`, `SERVICE_GATEWAY_IMAGE`
  * and `APP_PLATFORM_IMAGE` are used as they are and kept, for repeated runs
- * of a few features. `pnpm test:database` runs it with the configuration of
- * the database tests (`cucumber.database.mjs`) as its argument.
+ * of a few features. `pnpm test:smoke` and `pnpm test:database` run it with
+ * the configuration of the smoke tests (`cucumber.smoke.mjs`) and of the
+ * database tests (`cucumber.database.mjs`) as its argument.
  */
 import { spawn } from "node:child_process";
 import { once } from "node:events";

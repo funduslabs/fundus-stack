@@ -11,7 +11,7 @@ Feature: Update a team
     And "alice" sends GET "/api/platform/v1/organization/teams/{platform.id}" to tenant "acme"
     And I remember the response header "ETag" as "etag"
 
-  @operation:updateTeam:200
+  @smoke @operation:updateTeam:200
   @event:platform.team.updated
   Scenario: An owner renames a team
     Given "alice" subscribed the webhook receiver of tenant "acme" to "platform.team.updated"

@@ -7,7 +7,7 @@ Feature: Claims about the signed-in user (OIDC UserInfo)
     Given an organization "acme" with the owner "alice"
     And the application "mcp" is registered in "acme"
 
-  @operation:getUserinfo:200
+  @smoke @operation:getUserinfo:200
   Scenario: The claims follow the granted scopes
     Given "alice" signed in to the application "mcp" with the scope "openid email profile" in "acme"
     When "mcp" sends GET "/api/platform/v1/auth/oauth/userinfo" to tenant "acme"

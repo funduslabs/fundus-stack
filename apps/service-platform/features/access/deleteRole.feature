@@ -13,7 +13,7 @@ Feature: Delete a role
     And "alice" sends GET "/api/platform/v1/organization/roles/{Auditors.id}" to tenant "acme"
     And I remember the response header "ETag" as "etag"
 
-  @operation:deleteRole:204
+  @smoke @operation:deleteRole:204
   @event:platform.role.deleted
   Scenario: An owner deletes a role and its assignments
     Given "alice" subscribed the webhook receiver of tenant "acme" to "platform.role.unassigned,platform.role.deleted"

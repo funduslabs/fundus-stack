@@ -6,7 +6,7 @@ Feature: Create a team
     Given an organization "acme" with the owner "alice"
     And the organization "acme" has the member "bob"
 
-  @operation:createTeam:201
+  @smoke @operation:createTeam:201
   Scenario: An owner creates a team
     Given "alice" subscribed the webhook receiver of tenant "acme" to "platform.team.created"
     And the request body is:

@@ -10,7 +10,7 @@ Feature: Deliver an event again
     And "alice" sends GET "/api/platform/v1/webhook-deliveries" to tenant "acme" until the response value "/data/0/attributes/status" is "succeeded"
     And I remember the response value "/data/0/id" as "delivery"
 
-  @operation:redeliverWebhookDelivery:201
+  @smoke @operation:redeliverWebhookDelivery:201
   Scenario: An owner redelivers an event with the same webhook-id
     When "alice" sends POST "/api/platform/v1/webhook-deliveries/{delivery}/redeliver" to tenant "acme"
     Then the response status is 201

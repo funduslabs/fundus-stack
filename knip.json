@@ -17,6 +17,7 @@
         "test/steps/**/*.ts",
         "test/database/steps/**/*.ts",
         "cucumber.database.mjs",
+        "cucumber.smoke.mjs",
         "test/fixtures/sample-remote/src/module.ts"
       ]
     },

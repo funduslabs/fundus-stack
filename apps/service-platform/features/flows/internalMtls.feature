@@ -13,6 +13,7 @@ Feature: The gateway and the platform connect over mutual TLS
     And the product "notes" is enabled for the organization "acme"
     And the platform and its gateway connect over mutual TLS
 
+  @smoke
   Scenario: A request through the gateway reaches the platform over mutual TLS
     When "alice" sends GET "/api/platform/v1/auth/me" to tenant "acme"
     Then the response status is 200

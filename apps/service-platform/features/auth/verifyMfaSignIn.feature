@@ -30,7 +30,7 @@ Feature: Verify the second factor of a sign-in
     Then the response status is 200
     And the response value "/data/attributes/principalType" is "operator"
 
-  @operation:verifyMfaSignIn:200
+  @smoke @operation:verifyMfaSignIn:200
   Scenario: A user signs in with a code of the authenticator app
     Given an organization "acme" that requires MFA with the owner "alice"
     And I started a sign-in of "alice" to tenant "acme"

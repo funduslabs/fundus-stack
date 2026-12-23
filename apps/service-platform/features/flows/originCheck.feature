@@ -63,6 +63,7 @@ Feature: Writes with a session cookie come from the requested host
     Then the response status is 403
     And the stub product received no request for "/notes/unnamed{scenario}"
 
+  @smoke
   Scenario: The right origin passes, for the platform and for a product
     Given the request header "Origin" is "https://{acme.host}"
     And the request body is:

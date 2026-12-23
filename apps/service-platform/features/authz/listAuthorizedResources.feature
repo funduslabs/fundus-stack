@@ -11,7 +11,7 @@ Feature: List the resources the caller may use
     And "alice" created the team "backend" in "acme"
     And the request header "Fundus-Consistency" is "full"
 
-  @operation:listAuthorizedResources:200
+  @smoke @operation:listAuthorizedResources:200
   Scenario: A member lists the teams it may see
     When "bob" sends GET "/api/platform/v1/authz/resources?filter[type]=team&filter[permission]=view&page[size]=1" to tenant "acme"
     Then the response status is 200

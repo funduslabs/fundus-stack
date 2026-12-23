@@ -8,7 +8,7 @@ Feature: List the permissions that can be given
     Given an organization "acme" with the owner "alice"
     And the organization "acme" has the member "bob"
 
-  @operation:listPermissions:200
+  @smoke @operation:listPermissions:200
   Scenario: A member lists the catalogue
     When "bob" sends GET "/api/platform/v1/organization/permissions" to tenant "acme"
     Then the response status is 200

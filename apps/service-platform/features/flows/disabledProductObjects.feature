@@ -15,6 +15,7 @@ Feature: A product that is not enabled grants nothing on its own resources
     And the product "notes" is enabled for the organization "globex"
     And the product "wiki" is enabled for the organization "acme"
 
+  @smoke
   Scenario: Object permissions end with the product and come back with it, in one tenant only
     Given the product "notes" holds a credential for "acme"
     And the request header "Content-Type" is "application/vnd.api+json"

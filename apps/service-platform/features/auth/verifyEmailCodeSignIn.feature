@@ -5,7 +5,7 @@ Feature: Verify the emailed code
   (`mfa_enrollment_required`). A wrong code uses an attempt and is `422`;
   without attempts left the sign-in is `failed`.
 
-  @operation:verifyEmailCodeSignIn:200
+  @smoke @operation:verifyEmailCodeSignIn:200
   @event:platform.session.created
   Scenario: A user without MFA is signed in
     Given an organization "acme" with the owner "alice"
