@@ -2,9 +2,12 @@
 # Checks a running compose setup started from empty volumes (CI runs it after
 # `docker compose up`): every platform replica is healthy, only the gateway
 # and Mailpit publish a port, products' networks hold only what they may
-# reach, the platform is ready through the gateway, the tenant of `setup`
-# answers at its address and serves the sign-in page, its owner's invitation
-# arrived in Mailpit, the server command sends it again, the owner reset
+# reach and only the platform reaches the mail service, the platform is ready
+# through the gateway, the tenant of `setup` answers at its address and serves
+# the sign-in page, its owner's invitation arrived in Mailpit through the SMTP
+# mail service, also when that starts after the platform (CI starts the setup
+# with `--scale smtp-mail=0`; the script then starts it once the platform is
+# up), the server command sends it again, the owner reset
 # invites the owner again, the operator reset refuses an address that is no
 # operator, and the owner accepts the invitation and signs in with an email
 # code, both through the gateway. Honours FUNDUS_PORT and MAILPIT_PORT.
@@ -58,12 +61,31 @@ done
 for network in fundus_fundus fundus_database; do
   members=$(docker network inspect --format '{{range .Containers}}{{.Name}} {{end}}' "$network")
   case "$members" in
-    *mailpit* | *valkey* | *spicedb*)
+    *mailpit* | *valkey* | *spicedb* | *smtp-mail*)
       echo "$network holds more than it may: $members" >&2
       exit 1
       ;;
   esac
 done
+
+# Only the platform reaches the mail service: fundus_mail holds the platform
+# replicas and smtp-mail alone, and Mailpit is only on its way out.
+for member in $(docker network inspect --format '{{range .Containers}}{{.Name}} {{end}}' fundus_mail); do
+  case "$member" in
+    fundus-platform-* | fundus-smtp-mail-*) ;;
+    *)
+      echo "fundus_mail holds $member; only the platform and the mail service may be in it." >&2
+      exit 1
+      ;;
+  esac
+done
+members=$(docker network inspect --format '{{range .Containers}}{{.Name}} {{end}}' fundus_smtp)
+case "$members" in
+  *platform* | *gateway*)
+    echo "fundus_smtp holds more than the mail service and Mailpit: $members" >&2
+    exit 1
+    ;;
+esac
 
 echo "Waiting for $base/health/ready"
 retry 180 curl -sf "$base/health/ready" || { echo "The platform did not become ready." >&2; exit 1; }
@@ -94,7 +116,18 @@ invitations() {
 has_invitations() {
   [ "$(invitations)" -ge "$1" ]
 }
-retry 30 has_invitations 1 || { echo "No owner invitation arrived in Mailpit." >&2; exit 1; }
+# A setup started without the mail service: the invitation waits in the
+# queue of the platform until the mail service starts.
+if [ -z "$(docker compose ps --quiet smtp-mail)" ]; then
+  sleep 5
+  if [ "$(invitations)" -ne 0 ]; then
+    echo "An invitation arrived without a mail service." >&2
+    exit 1
+  fi
+  echo "Starting the mail service after the platform"
+  docker compose up -d --no-build smtp-mail
+fi
+retry 180 has_invitations 1 || { echo "No owner invitation arrived in Mailpit." >&2; exit 1; }
 before=$(invitations)
 echo "The owner invitation arrived in Mailpit."
 

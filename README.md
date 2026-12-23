@@ -50,7 +50,10 @@ Open-source extensions of the platform, each in `extensions/<name>` with its own
 
 Image `ghcr.io/funduslabs/service-smtp-mail`, chart
 [`deploy/charts/service-smtp-mail/`](./deploy/charts/service-smtp-mail/README.md)
-(`oci://ghcr.io/funduslabs/charts/service-smtp-mail`).
+(`oci://ghcr.io/funduslabs/charts/service-smtp-mail`). The platform sends every system mail through one mail service
+and knows no SMTP itself: the Compose setup and the platform chart include the SMTP mail service, switched on, and
+another mail service replaces it by configuration alone ([`deploy/compose`](./deploy/compose/README.md#mail),
+[`fundus-platform`](./deploy/charts/fundus-platform/README.md#mail), [writing one](./.docs/mail-service.md)).
 
 ## Packages
 

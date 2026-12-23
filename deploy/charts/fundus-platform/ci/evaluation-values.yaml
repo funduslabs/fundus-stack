@@ -2,8 +2,8 @@
 # smoke-test.sh): everything in the cluster, generated secrets, mutual TLS
 # with the chart's own authority (cert-manager), a self-hosted installation
 # with its one tenant on http://localhost:3000 (a port-forward to the
-# gateway), Mailpit for the owner's invitation and sign-in codes, and a
-# product's ACL user in Valkey.
+# gateway), the SMTP mail service handing the owner's invitation and the
+# sign-in codes to Mailpit, and a product's ACL user in Valkey.
 global:
   fundus:
     # kind's pod and service networks, and the Docker network of its nodes.
@@ -24,9 +24,13 @@ service-platform:
         url: "http://{{ .Release.Name }}-fundus-platform-spicedb:8443"
       mail:
         from: Fundus <no-reply@example.com>
-        smtp:
-          host: "{{ .Release.Name }}-fundus-platform-mailpit"
-          port: 1025
+service-smtp-mail:
+  config:
+    smtp:
+      host: "{{ .Release.Name }}-fundus-platform-mailpit"
+      port: 1025
+      # Mailpit offers no TLS.
+      isTlsRequired: false
 secrets:
   generate: true
 postgresql:

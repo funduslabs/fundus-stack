@@ -16,6 +16,13 @@ Hosts: {{ include "fundus-platform.ingressHosts" . | fromJsonArray | join ", " }
 Without an Ingress, reach it with:
   kubectl --namespace {{ .Release.Namespace }} port-forward service/{{ $gateway }} 3000:3000
 {{- end }}
+{{- $mail := index .Values "service-platform" "mailService" | default dict }}
+
+Every system mail goes through the queue of the platform to the mail service
+{{ tpl ($mail.url | default "") . }}
+{{- if (index .Values "service-smtp-mail").enabled }}
+(the SMTP mail service of this release; mails wait in the queue until it is up).
+{{- end }}
 {{- if .Values.mailpit.enabled }}
 
 Mails (sign-in codes, invitations) are in Mailpit:

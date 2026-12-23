@@ -1,7 +1,7 @@
 # The platform for local product development: its three deployables
 # app-platform, service-platform (several replicas) and service-gateway, the
-# one entry point, with PostgreSQL, SpiceDB, Valkey and Mailpit. See
-# README.md; secrets come from `.env` (`./generate-env.sh`).
+# one entry point, with PostgreSQL, SpiceDB, Valkey, the SMTP mail service
+# and Mailpit. See README.md; secrets come from `.env` (`./generate-env.sh`).
 name: fundus
 
 services:
@@ -72,13 +72,33 @@ services:
     restart: unless-stopped
     networks: [platform, exchange]
 
-  # Catches every mail (sign-in codes, invitations): http://localhost:8025.
+  # The mail service of the installation: the platform hands it every system
+  # mail (sign-in codes, invitations) through its queue, and it sends them
+  # over SMTP, here to Mailpit (smtp-mail.config.yaml). The platform does not
+  # wait for it: mails wait in the queue until it is up. Replace it by setting
+  # MAIL_SERVICE_URL in .env and `docker compose up -d --scale smtp-mail=0`
+  # (README: Mail).
+  smtp-mail:
+    image: ${FUNDUS_SMTP_MAIL_IMAGE:-service-smtp-mail:dev}
+    build:
+      context: ../..
+      dockerfile: extensions/service-smtp-mail/Dockerfile
+    environment:
+      MAIL_SIGNING_SECRET: ${MAIL_SIGNING_SECRET:?run ./generate-env.sh first}
+    volumes:
+      - ./smtp-mail.config.yaml:/etc/fundus/fundus.config.yaml:ro
+    read_only: true
+    tmpfs: [/tmp]
+    restart: unless-stopped
+    networks: [mail, smtp]
+
+  # Catches every mail the SMTP mail service sends: http://localhost:8025.
   mailpit:
     image: axllent/mailpit:v1.34.0
     ports:
       - "127.0.0.1:${MAILPIT_PORT:-8025}:8025"
     restart: unless-stopped
-    networks: [platform]
+    networks: [smtp]
 
   # The host page: the build of app-platform, served as static files over
   # mutual TLS to the gateway alone, which sets its Content Security Policy.
@@ -115,6 +135,9 @@ services:
       PLATFORM_DATABASE_URL: postgres://platform_app:${PLATFORM_DATABASE_APP_PASSWORD}@postgres:5432/fundus
       PLATFORM_DATABASE_OWNER_URL: postgres://platform_owner:${PLATFORM_DATABASE_OWNER_PASSWORD}@postgres:5432/fundus
       SPICEDB_PRESHARED_KEY: ${SPICEDB_PRESHARED_KEY}
+      # The mail service (README: Mail): the SMTP mail service unless .env names another.
+      MAIL_SERVICE_URL: ${MAIL_SERVICE_URL:-http://smtp-mail:3000/api/smtp-mail/v1}
+      MAIL_SIGNING_SECRET: ${MAIL_SIGNING_SECRET:?run ./generate-env.sh first}
     # Products running on the host (README: Adding a product).
     extra_hosts:
       - "host.docker.internal:host-gateway"
@@ -132,10 +155,8 @@ services:
         condition: service_started
       valkey:
         condition: service_healthy
-      mailpit:
-        condition: service_started
     restart: unless-stopped
-    networks: [platform, fundus]
+    networks: [platform, fundus, mail]
 
   # The single entry point of the platform, http://localhost:3000: every
   # request from outside passes it, and the platform is reachable from it
@@ -167,13 +188,15 @@ services:
       exchange:
       host:
 
-# Five networks, so that a product container sees only what it needs:
+# Seven networks, so that a product container sees only what it needs:
 # `fundus` (the gateway and the platform; products join it), `database`
 # (PostgreSQL; products with their own schema join it) and `platform`
-# (everything the platform uses, products never join it: Mailpit holds
-# sign-in codes, Valkey has no password) and `exchange` (the gateway and
-# Valkey, for the cached JWTs; products never join it either) and `host`
-# (the gateway and app-platform, whose pages only the gateway serves).
+# (everything the platform uses, products never join it: Valkey has no
+# password) and `exchange` (the gateway and Valkey, for the cached JWTs;
+# products never join it either) and `host` (the gateway and app-platform,
+# whose pages only the gateway serves), `mail` (the platform and the mail
+# service, which only the platform may reach: the mails hold sign-in codes)
+# and `smtp` (the SMTP mail service and Mailpit, the way to the mail server).
 networks:
   fundus:
     ipam:
@@ -200,6 +223,15 @@ networks:
     ipam:
       config:
         - subnet: 10.89.254.0/24
+  mail:
+    ipam:
+      config:
+        - subnet: 10.89.255.0/24
+  # Not internal: a real mail server is outside the project.
+  smtp:
+    ipam:
+      config:
+        - subnet: 10.89.249.0/24
 
 # The master key of envelope encryption, mounted as
 # /run/secrets/platform-master-key.

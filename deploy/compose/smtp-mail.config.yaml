@@ -1,0 +1,13 @@
+# Configuration of service-smtp-mail in the compose setup (README: Mail).
+# Mounted read-only; the signing secret comes from .env through compose.yaml.
+extensions:
+  smtp-mail:
+    signingSecret: ${env:MAIL_SIGNING_SECRET}
+    # Mailpit catches every mail. For a real mail server, set its host, port
+    # and login here (password as ${env:SMTP_PASSWORD}, set in compose.yaml
+    # from .env) and keep isTlsRequired: true.
+    smtp:
+      host: mailpit
+      port: 1025
+      # Mailpit offers no TLS.
+      isTlsRequired: false

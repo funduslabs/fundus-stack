@@ -131,6 +131,34 @@ you cannot send now:
 6. **Accept what you do not know.** Deliver a mail of a kind you do not know like any other, and ignore members of the
    document you do not know.
 
+## Using it in an installation
+
+The platform needs exactly one mail service; without it nobody can sign in. The Compose setup and the Helm chart of the
+platform include the SMTP mail service of Fundus, switched on, which hands every mail to an SMTP server: give it your
+mail server ([Compose](../deploy/compose/README.md#mail), [chart](../deploy/charts/fundus-platform/README.md#mail)).
+
+Your own mail service replaces it by configuration alone:
+
+1. Run it where the platform reaches it, and only the platform: in the same Compose project or cluster over HTTP to a
+   name without a dot, or anywhere over HTTPS.
+2. Give it and the platform the same signing secret, `whsec_` and at least 24 random bytes in base64, as a secret, never
+   in a file of the configuration.
+3. Set the URL in the section `mail` of the platform's configuration and turn the SMTP mail service off: in Compose
+   `MAIL_SERVICE_URL` and `MAIL_SIGNING_SECRET` in `.env` and `--scale smtp-mail=0`; in the chart
+   `service-platform.mailService` and `service-smtp-mail.enabled: false`.
+
+```yaml
+platform:
+  mail:
+    from: Fundus <no-reply@example.com>
+    service:
+      url: https://mail.example.com/fundus
+      secret: ${env:MAIL_SIGNING_SECRET}
+```
+
+Mails the platform wrote while no mail service answered wait in its queue and go out once yours takes them, until
+they expire.
+
 ## Versions
 
 The contract has a version, `info.version` of the document, and your mail service names the version it implements in

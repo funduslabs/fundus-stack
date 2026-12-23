@@ -48,11 +48,15 @@ platform:
   # operatorAddress: ${env:FUNDUS_OPERATOR_ADDRESS}
   # operators:
   #   - operator@example.com
+  # Every system mail goes through the queue of the platform to the one mail
+  # service of the installation (README: Mail): the SMTP mail service of
+  # compose.yaml unless MAIL_SERVICE_URL names another. Both sides share the
+  # signing secret MAIL_SIGNING_SECRET of .env.
   mail:
     from: Fundus <no-reply@example.com>
-    smtp:
-      host: mailpit
-      port: 1025
+    service:
+      url: ${env:MAIL_SERVICE_URL}
+      secret: ${env:MAIL_SIGNING_SECRET}
   # Encrypts the data keys that encrypt stored secrets (envelope encryption).
   # The file is the Compose secret `platform-master-key` (compose.yaml).
   keyManagement:

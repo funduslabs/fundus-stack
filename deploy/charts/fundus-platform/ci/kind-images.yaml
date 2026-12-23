@@ -15,3 +15,8 @@ app-platform:
     repository: app-platform
     tag: ci
     pullPolicy: Never
+service-smtp-mail:
+  image:
+    repository: service-smtp-mail
+    tag: ci
+    pullPolicy: Never
