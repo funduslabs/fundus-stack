@@ -138,6 +138,17 @@ docker compose up -d --force-recreate --scale smtp-mail=0 platform
 
 Give `--scale smtp-mail=0` to every later `docker compose up` as well; without it `smtp-mail` starts again, unused.
 
+**Check it.** Send a test mail straight to the mail service; the command says whether it accepted the mail, or whether
+the address or the secret is wrong or the mail service refused it:
+
+```bash
+docker compose exec platform node .output/commands/index.mjs send-test-mail you@example.com
+```
+
+The platform's `/metrics` (port 9464 inside the project) shows the waiting mails and the age of the oldest
+(`fundus_platform_mail_queue_size`, `fundus_platform_mail_queue_oldest_age`) and counts the mails handed over, refused
+and expired; the service README lists them.
+
 ## Mutual TLS
 
 The gateway reaches the platform and app-platform over mutual TLS only, as in every installation (note "API gateway", section mTLS):

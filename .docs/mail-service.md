@@ -159,6 +159,12 @@ platform:
 Mails the platform wrote while no mail service answered wait in its queue and go out once yours takes them, until
 they expire.
 
+Check it with a test mail before anybody needs it: the server command `send-test-mail <email>` of the platform sends a
+mail of the kind `test` straight to your mail service and says whether it accepted it, or whether the address or the
+secret is wrong or your mail service refused it ([service README](../apps/service-platform/README.md#server-commands)).
+Your mail service delivers it like any other kind (rule 6). The alerts of the chart then watch the platform's queue
+for mails that wait too long or are lost ([chart](../deploy/charts/fundus-platform/README.md#mail)).
+
 ## Versions
 
 The contract has a version, `info.version` of the document, and your mail service names the version it implements in
@@ -174,5 +180,6 @@ document, `mailService.v2.json`, and the platform keeps speaking version 1 to a 
 - [ ] Nothing is sent after `expiresAt`; an expired mail is answered `422` `mail_expired`.
 - [ ] HTML and plain text are sent together, from the sender of the mail, with `Content-Language`.
 - [ ] Every answer is one of the table above, within 10 seconds.
+- [ ] `send-test-mail` of the platform reports the test mail as accepted.
 - [ ] No content, subject or address in any log, metric or error.
 - [ ] The operator knows that this mail service, and its provider, can read sign-in codes.
