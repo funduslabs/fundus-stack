@@ -44,7 +44,7 @@
       }
     },
     {
-      "files": ["apps/*/src/**", "packages/*/src/**", "tooling/*/src/**"],
+      "files": ["apps/*/src/**", "extensions/*/src/**", "packages/*/src/**", "tooling/*/src/**"],
       "rules": {
         "max-lines": [
           "error",
@@ -195,6 +195,7 @@
     {
       "files": [
         "apps/service-*/src/**/*.ts",
+        "extensions/service-*/src/**/*.ts",
         "apps/app-platform/src/**/*.ts",
         "apps/app-platform/src/**/*.tsx"
       ],
@@ -226,7 +227,7 @@
       }
     },
     {
-      "files": ["apps/service-platform/src/**/*.ts"],
+      "files": ["apps/service-platform/src/**/*.ts", "extensions/*/src/**/*.ts"],
       "rules": {
         "fundus/file-layout": "error",
         "fundus/one-export": "error"
@@ -263,7 +264,7 @@
       }
     },
     {
-      "files": ["apps/service-platform/src/**/*.ts"],
+      "files": ["apps/service-platform/src/**/*.ts", "extensions/*/src/**/*.ts"],
       "rules": {
         "fundus/no-throw": "error",
         "fundus/catch-returns-err": "error",
@@ -285,6 +286,7 @@
       "files": [
         "apps/service-gateway/src/**",
         "apps/service-platform/src/**",
+        "extensions/*/src/**",
         "packages/api-client/src/**",
         "packages/approvals/src/**",
         "packages/authz/src/**",

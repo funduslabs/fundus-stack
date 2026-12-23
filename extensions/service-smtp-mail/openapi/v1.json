@@ -1,0 +1,590 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Fundus SMTP mail service API",
+    "version": "1.0.0",
+    "description": "The SMTP mail service, an open-source extension of Fundus: it implements the contract of the mail service (`mailService.v1.json` of `@fundusstack/mail`) below `/api/smtp-mail/v1` and hands every mail of the platform to the mail server of its configuration over SMTP. `GET /status` and `POST /mails` are the operations of that contract, signed as Standard Webhooks; health and version are for probes. Called only inside the installation, at the service address. Statuses every operation can answer are not repeated per operation: `404` for an unknown path and `405` for another method of a known path."
+  },
+  "servers": [
+    {
+      "url": "http://{serviceHost}",
+      "variables": {
+        "serviceHost": {
+          "default": "service-smtp-mail:3000"
+        }
+      }
+    }
+  ],
+  "paths": {
+    "/api/smtp-mail/v1/health/live": {
+      "get": {
+        "tags": ["system"],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The process is live.",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/NoStore"
+              },
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              }
+            },
+            "content": {
+              "application/vnd.api+json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["data"],
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "required": ["type", "id", "attributes"],
+                      "properties": {
+                        "type": {
+                          "type": "string",
+                          "const": "health-checks"
+                        },
+                        "id": {
+                          "type": "string",
+                          "const": "live"
+                        },
+                        "attributes": {
+                          "type": "object",
+                          "required": ["status"],
+                          "properties": {
+                            "status": {
+                              "type": "string",
+                              "const": "pass"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "operationId": "getLiveness",
+        "summary": "Liveness of the process",
+        "description": "Liveness for probes: the resource `health-checks` `live` with the status `pass` while the process runs and answers requests. It checks no dependency, so a slow database never restarts the container. Called directly at the service address, without a credential.",
+        "servers": [
+          {
+            "url": "http://{serviceHost}",
+            "description": "The internal service address, where probes call it.",
+            "variables": {
+              "serviceHost": {
+                "default": "service-smtp-mail:3000"
+              }
+            }
+          }
+        ],
+        "security": [],
+        "x-fundus-permission": "public",
+        "x-fundus-events": []
+      }
+    },
+    "/api/smtp-mail/v1/health/ready": {
+      "get": {
+        "tags": ["system"],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The service is ready.",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/NoStore"
+              },
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              }
+            },
+            "content": {
+              "application/vnd.api+json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["data"],
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "required": ["type", "id", "attributes"],
+                      "properties": {
+                        "type": {
+                          "type": "string",
+                          "const": "health-checks"
+                        },
+                        "id": {
+                          "type": "string",
+                          "const": "ready"
+                        },
+                        "attributes": {
+                          "type": "object",
+                          "required": ["status", "checks"],
+                          "properties": {
+                            "status": {
+                              "type": "string",
+                              "const": "pass"
+                            },
+                            "checks": {
+                              "type": "object",
+                              "description": "Empty: no dependency is checked."
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "operationId": "getReadiness",
+        "summary": "Readiness of the service",
+        "description": "Readiness for probes: `200` with the resource `health-checks` `ready` and the status `pass` once the service has read its configuration and listens. It checks no dependency: a mail server that is down does not take the service out of its load balancer, because the service answers every mail with `503` then and `GET /status` says so. Called directly at the service address, without a credential.",
+        "servers": [
+          {
+            "url": "http://{serviceHost}",
+            "description": "The internal service address, where probes call it.",
+            "variables": {
+              "serviceHost": {
+                "default": "service-smtp-mail:3000"
+              }
+            }
+          }
+        ],
+        "security": [],
+        "x-fundus-permission": "public",
+        "x-fundus-events": []
+      }
+    },
+    "/api/smtp-mail/v1/mails": {
+      "post": {
+        "tags": ["mails"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/WebhookId"
+          },
+          {
+            "$ref": "#/components/parameters/WebhookTimestamp"
+          },
+          {
+            "$ref": "#/components/parameters/WebhookSignature"
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Handed over: sent to the mail server now, or a known ID that is not sent again."
+          },
+          "400": {
+            "description": "The document is malformed, or its ID is not `webhook-id` (`code`: `invalid_request`, with `source.pointer`). Refused for good.",
+            "content": {
+              "application/vnd.api+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDocument"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unsigned, signed with another secret or outside the five minutes (`code`: `unauthenticated`); nothing is sent.",
+            "content": {
+              "application/vnd.api+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDocument"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The document exceeds 2 MiB (`code`: `request_too_large`). Refused for good.",
+            "content": {
+              "application/vnd.api+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDocument"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "The body is not `application/vnd.api+json` (`code`: `unsupported_media_type`). Refused for good.",
+            "content": {
+              "application/vnd.api+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDocument"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "`expiresAt` has passed (`code`: `mail_expired`), or the mail server refused the sender, the recipient or the message with a permanent reply (`5xx`, `code`: `mail_refused`). Refused for good.",
+            "content": {
+              "application/vnd.api+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDocument"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Try again later (`code`: `unavailable`): the mail server cannot be reached, refuses TLS where it is required, refuses the user or password, answers with a temporary reply (`4xx`) or takes longer than 9 seconds. The reason is in `detail`, never the reply of the mail server.",
+            "content": {
+              "application/vnd.api+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDocument"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "createMail",
+        "summary": "Hand over a mail",
+        "description": "`POST /mails` of the contract of the mail service (`mailService.v1.json` of `@fundusstack/mail`): one finished mail of the platform, signed as Standard Webhooks with `signingSecret`, its ID as `webhook-id`. The service checks the signature on the raw body, then the document and the expiry, and hands the mail to the mail server of `smtp`: from its sender to its recipient, HTML and plain text together as `multipart/alternative`, with `Content-Language` and a `Message-ID` made of the ID. `202` once the mail server accepted it. A known ID is answered `202` without sending the mail again, as long as the same replica sent it and has not restarted; a request for an ID being sent waits for that delivery. The service keeps no mail: nothing but the IDs of sent mails, in memory, until they expire. It answers within 9 seconds; a delivery that takes longer is answered `503` and may still reach the mail server.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/vnd.api+json": {
+              "schema": {
+                "description": "`MailRequest` of `mailService.v1.json`: `data` of the type `mails` with the ID and the attributes of the mail.",
+                "type": "object",
+                "required": ["data"],
+                "properties": {
+                  "data": {
+                    "type": "object",
+                    "required": ["type", "id", "attributes"],
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "const": "mails"
+                      },
+                      "id": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "attributes": {
+                        "type": "object",
+                        "required": [
+                          "kind",
+                          "sender",
+                          "recipient",
+                          "subject",
+                          "html",
+                          "text",
+                          "language",
+                          "expiresAt"
+                        ],
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "examples": ["sign-in-code"]
+                          },
+                          "sender": {
+                            "type": "object"
+                          },
+                          "recipient": {
+                            "type": "object"
+                          },
+                          "subject": {
+                            "type": "string"
+                          },
+                          "html": {
+                            "type": "string"
+                          },
+                          "text": {
+                            "type": "string"
+                          },
+                          "language": {
+                            "type": "string",
+                            "examples": ["en"]
+                          },
+                          "expiresAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [],
+        "x-fundus-permission": "public",
+        "x-fundus-protocol": "https://www.standardwebhooks.com/",
+        "x-fundus-events": []
+      }
+    },
+    "/api/smtp-mail/v1/status": {
+      "get": {
+        "tags": ["mails"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/WebhookId"
+          },
+          {
+            "$ref": "#/components/parameters/WebhookTimestamp"
+          },
+          {
+            "$ref": "#/components/parameters/WebhookSignature"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The mail server would take mails now; the version of the contract the service implements.",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/NoStore"
+              }
+            },
+            "content": {
+              "application/vnd.api+json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["meta"],
+                  "properties": {
+                    "meta": {
+                      "type": "object",
+                      "required": ["status", "contractVersion"],
+                      "properties": {
+                        "status": {
+                          "type": "string",
+                          "const": "ok"
+                        },
+                        "contractVersion": {
+                          "type": "string",
+                          "examples": ["1.0.0"]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unsigned, signed with another secret or outside the five minutes (`code`: `unauthenticated`).",
+            "content": {
+              "application/vnd.api+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDocument"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The mail server cannot be reached, refuses TLS where it is required, or refuses the user or password (`code`: `unavailable`).",
+            "content": {
+              "application/vnd.api+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDocument"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "getStatus",
+        "summary": "Whether mails can go out",
+        "description": "`GET /status` of the contract of the mail service (`mailService.v1.json` of `@fundusstack/mail`), with the URL `http://<service>/api/smtp-mail/v1` in `mail` of the platform. Signed as Standard Webhooks with an empty body and `signingSecret`; the signature is the only credential. The service connects to the mail server, with TLS as `smtp.tls` and `smtp.isTlsRequired` ask, and signs in with `smtp.user`, without sending anything: `200` with the version of the contract when that works, `503` `unavailable` when it does not, with the reason in `detail`.",
+        "security": [],
+        "x-fundus-permission": "public",
+        "x-fundus-protocol": "https://www.standardwebhooks.com/",
+        "x-fundus-events": []
+      }
+    },
+    "/api/smtp-mail/v1/version": {
+      "get": {
+        "tags": ["system"],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/NoStore"
+              },
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              }
+            },
+            "content": {
+              "application/vnd.api+json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["data"],
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "required": ["type", "id", "attributes"],
+                      "properties": {
+                        "type": {
+                          "type": "string",
+                          "const": "versions"
+                        },
+                        "id": {
+                          "type": "string",
+                          "description": "The name of the build.",
+                          "examples": ["service-smtp-mail"]
+                        },
+                        "attributes": {
+                          "type": "object",
+                          "required": ["name", "version", "apiVersions"],
+                          "properties": {
+                            "name": {
+                              "type": "string",
+                              "examples": ["service-smtp-mail"]
+                            },
+                            "version": {
+                              "type": "string",
+                              "examples": ["0.1.0"]
+                            },
+                            "apiVersions": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              },
+                              "examples": [["v1"]]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "operationId": "getVersion",
+        "summary": "Name and version of the running build",
+        "description": "The resource `versions` named by the running build: its name, its version and the major versions of the API it serves. Called directly at the service address, without a credential.",
+        "servers": [
+          {
+            "url": "http://{serviceHost}",
+            "description": "The internal service address, where probes call it.",
+            "variables": {
+              "serviceHost": {
+                "default": "service-smtp-mail:3000"
+              }
+            }
+          }
+        ],
+        "security": [],
+        "x-fundus-permission": "public",
+        "x-fundus-events": []
+      }
+    }
+  },
+  "components": {
+    "headers": {
+      "ETag": {
+        "schema": {
+          "type": "string"
+        },
+        "description": "Strong entity tag of the resource."
+      },
+      "NoStore": {
+        "schema": {
+          "const": "no-store"
+        }
+      },
+      "RetryAfter": {
+        "schema": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "description": "Seconds to wait at least before the next attempt."
+      }
+    },
+    "parameters": {
+      "WebhookId": {
+        "name": "webhook-id",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string"
+        },
+        "description": "The ID of the request; for `POST /mails` the ID of the mail."
+      },
+      "WebhookSignature": {
+        "name": "webhook-signature",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string"
+        },
+        "description": "`v1,<base64>`: HMAC-SHA256 of `<webhook-id>.<webhook-timestamp>.<body>` with the signing secret; several separated by spaces while the secret changes."
+      },
+      "WebhookTimestamp": {
+        "name": "webhook-timestamp",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string"
+        },
+        "description": "When the platform signed the request, in seconds since the epoch; at most five minutes from the clock of the service."
+      }
+    },
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "required": ["status", "code", "title", "detail"],
+        "properties": {
+          "status": {
+            "type": "string",
+            "examples": ["503"]
+          },
+          "code": {
+            "type": "string",
+            "description": "Error code from @fundusstack/core.",
+            "examples": ["unavailable"]
+          },
+          "title": {
+            "type": "string"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "source": {
+            "type": "object",
+            "properties": {
+              "pointer": {
+                "type": "string"
+              },
+              "parameter": {
+                "type": "string"
+              },
+              "header": {
+                "type": "string"
+              }
+            }
+          },
+          "meta": {
+            "type": "object",
+            "properties": {
+              "traceId": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "ErrorDocument": {
+        "type": "object",
+        "required": ["errors"],
+        "properties": {
+          "errors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      }
+    }
+  },
+  "x-fundus-events": []
+}

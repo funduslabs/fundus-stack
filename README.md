@@ -40,6 +40,18 @@ of each deployable (`deploy/charts/<deployable>/`). Every image and chart is sig
 and carries a SLSA build provenance: verify them as
 [the platform chart describes](./deploy/charts/fundus-platform/README.md#verify-the-signatures).
 
+## Extensions
+
+Open-source extensions of the platform, each in `extensions/<name>` with its own image and chart.
+
+| Extension                                                       | What it is                                                                   |
+| --------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| [`service-smtp-mail`](./extensions/service-smtp-mail/README.md) | The mail service that delivers the platform's system mails to an SMTP server |
+
+Image `ghcr.io/funduslabs/service-smtp-mail`, chart
+[`deploy/charts/service-smtp-mail/`](./deploy/charts/service-smtp-mail/README.md)
+(`oci://ghcr.io/funduslabs/charts/service-smtp-mail`).
+
 ## Packages
 
 Every package has a README that lists its exports. The packages are published

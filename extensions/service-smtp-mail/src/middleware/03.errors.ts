@@ -1,0 +1,6 @@
+import { createErrorMiddleware } from "@fundusstack/server";
+import { defineMiddleware } from "nitro";
+import { useServerApplication } from "../clients/useServerApplication.ts";
+
+/** Hands the errors of the routes to the `errorHandler` without h3 printing expected ones as crashes. */
+export default defineMiddleware(createErrorMiddleware({ applicationOf: () => useServerApplication() }));
