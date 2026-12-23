@@ -48,6 +48,7 @@ export function initializeWorld(
   world.startsReplicas = tags.includes(REPLICA_TAG);
   world.runsAlone = tags.includes(EXCLUSIVE_TAG);
   world.replicas = [];
+  world.replicaMetricsUrls = [];
   world.hostServers = [];
   delete world.servicePort;
   world.gatewayPorts = [];

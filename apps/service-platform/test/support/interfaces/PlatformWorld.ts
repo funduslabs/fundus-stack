@@ -85,6 +85,8 @@ export interface PlatformWorld extends IWorld {
   runsAlone: boolean;
   /** Extra service processes the scenario started, stopped after it. */
   replicas: IServiceContainer[];
+  /** The Prometheus endpoints of the replicas of the scenario that have one, for the metrics of the installation. */
+  replicaMetricsUrls: string[];
   /** Images of `app-platform` of the scenario's own, for a gateway with its own authority, stopped after it. */
   hostServers: { readonly stop: () => Promise<void> }[];
   /** The config file of the self-hosted installation the scenario started. */

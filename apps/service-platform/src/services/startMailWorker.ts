@@ -6,9 +6,12 @@ import type { IClaimedMail } from "../interfaces/IClaimedMail.ts";
 import type { IWorkContext } from "../interfaces/IWorkContext.ts";
 import { claimDueMails } from "../repositories/claimDueMails.ts";
 import { deleteExpiredMails } from "../repositories/deleteExpiredMails.ts";
+import { countMailOutcome } from "./countMailOutcome.ts";
 import { deliverClaimedMail } from "./deliverClaimedMail.ts";
+import { observeMailQueue } from "./observeMailQueue.ts";
 import { tracedContextOf } from "./tracedContextOf.ts";
 import { usePlatformConfig } from "../clients/usePlatformConfig.ts";
+import { useMailMetrics } from "../clients/useMailMetrics.ts";
 import { useTelemetry } from "../clients/useTelemetry.ts";
 
 /**
@@ -17,12 +20,16 @@ import { useTelemetry } from "../clients/useTelemetry.ts";
  * `MAIL_CONCURRENCY` due mails of every tenant and of the operators and
  * hands them over at the same time, until none is due; then waits
  * `durations.mailPoll`. Every replica runs one; claiming keeps them from
- * attempting the same mail.
+ * attempting the same mail. Registers the gauges of the queue
+ * (`observeMailQueue`) and the counters (`useMailMetrics`) once, so they
+ * show before the first mail.
  *
  * @param context - The context of the work, whose logger the worker uses.
  * @returns The running worker, which the caller stops on shutdown.
  */
 export function startMailWorker(context: IWorkContext): IBackgroundWorker {
+  observeMailQueue();
+  useMailMetrics();
   return startPollingWorker({
     runRound: async (trace) => ((await runRound(tracedContextOf(context, trace))) > 0 ? "more" : "idle"),
     intervalMs: usePlatformConfig().durations.mailPoll,
@@ -35,7 +42,8 @@ export function startMailWorker(context: IWorkContext): IBackgroundWorker {
 /** Deletes expired mails, claims one round of due ones and hands them over; returns how many it claimed. */
 async function runRound(context: IWorkContext): Promise<number> {
   for (const expired of await deleteExpiredMails()) {
-    context.logger.warn("mail expired", { mailId: expired.id, kind: expired.kind });
+    context.logger.error("mail expired", { mailId: expired.id, kind: expired.kind });
+    countMailOutcome(expired, "expired");
   }
   const mails = await claimDueMails(MAIL_CONCURRENCY);
   await Promise.all(mails.map((mail) => deliver(context, mail)));
