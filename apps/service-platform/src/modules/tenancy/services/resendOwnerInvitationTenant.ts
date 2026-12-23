@@ -6,7 +6,6 @@ import { readTenant } from "../services/readTenant.ts";
 import type { ITenant } from "../../../interfaces/ITenant.ts";
 import type { IResendOwnerInvitationTenantArgs } from "../interfaces/IResendOwnerInvitationTenantArgs.ts";
 import { reissueOwnerInvitationOfTenant } from "./reissueOwnerInvitationOfTenant.ts";
-import { mailOwnerInvitation } from "./mailOwnerInvitation.ts";
 import { openMailBatch } from "../../../services/openMailBatch.ts";
 
 /**
@@ -44,6 +43,5 @@ export async function resendOwnerInvitationTenant(
         "The tenant has no open owner invitation: its owner accepted it. Reset the owner's access instead.",
     });
   }
-  await mailOwnerInvitation(context, { tenantId: tenant.value.id, mails: mails.value });
   return tenant;
 }

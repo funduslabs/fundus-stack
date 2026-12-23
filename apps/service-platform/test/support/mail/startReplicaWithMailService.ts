@@ -6,7 +6,7 @@ import { standInMailServicePathOf } from "./standInMailServicePathOf.ts";
 
 /**
  * Starts a replica of the scenario's own whose mails go through the queue to
- * a mail service, behind a gateway of its own, and sends the requests of the
+ * a mail service of the scenario's own, behind a gateway of its own, and sends the requests of the
  * scenario there from now on. Without a URL the mail service is the
  * scenario's stand-in at the webhook receiver, which answers `202`, as the
  * contract describes, until the scenario sets otherwise. Sign-ins of one

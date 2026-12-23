@@ -27,7 +27,7 @@ const SESSION_REASON = "owner_access_reset";
  * owner, and invited again with a new link while that invitation is open,
  * so a repeated reset leaves one invitation. Every reset emits
  * `platform.tenant.owner_access_reset` in the tenant, so its webhooks see
- * it. An invitation is queued with its mail; the caller sends a kept mail after the commit. A user with the
+ * it. An invitation is queued with its mail. A user with the
  * address who is no active owner is `409` `not_owner`; a tenant that is
  * being deleted is `409` `conflict`.
  *

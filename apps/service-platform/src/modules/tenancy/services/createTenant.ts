@@ -11,7 +11,6 @@ import { findTenantById } from "../../../repositories/findTenantById.ts";
 import { findTenantBySlug } from "../repositories/findTenantBySlug.ts";
 import { completeTenantSetup } from "./completeTenantSetup.ts";
 import { insertTenantWithOwner } from "./insertTenantWithOwner.ts";
-import { mailOwnerInvitation } from "./mailOwnerInvitation.ts";
 import { openMailBatch } from "../../../services/openMailBatch.ts";
 import { settingsWithDefaults } from "./settingsWithDefaults.ts";
 import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
@@ -63,7 +62,6 @@ export async function createTenant(
   // A step that fails here is repeated by the outbox (`completeSetupOfCreatedTenant`); the tenant stays `setting_up` until then.
   const completed = await completeTenantSetup(context, { tenantId });
   if (!completed.isOk) context.logger.warn("tenant setup not complete", { tenantId, error: completed.error });
-  await mailOwnerInvitation(context, { tenantId, mails: mails.value });
   return ok((await findTenantById({ tenantId })) ?? created.tenant);
 }
 

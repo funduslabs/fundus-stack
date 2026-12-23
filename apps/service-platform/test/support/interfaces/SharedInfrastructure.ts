@@ -1,4 +1,4 @@
-import type { IMailpitEndpoint, IPostgresEndpoint, IValkeyEndpoint } from "@fundusstack/testing";
+import type { IPostgresEndpoint, IValkeyEndpoint } from "@fundusstack/testing";
 
 /**
  * The containers one feature run shares between its workers, as
@@ -13,11 +13,9 @@ export interface SharedInfrastructure {
   readonly postgres: { readonly endpoint: IPostgresEndpoint; readonly containerId: string };
   /** Valkey; each worker uses the database whose index is its number. */
   readonly valkey: IValkeyEndpoint;
-  /** Mailpit; scenarios use addresses of their own. */
-  readonly mailpit: IMailpitEndpoint;
   /** The OpenTelemetry Collector, with one receiver per worker. */
   readonly otelCollector: { readonly containerId: string; readonly networkUrls: readonly string[] };
-  /** The webhook receiver; scenarios post below paths of their own. */
+  /** The webhook receiver; scenarios post below paths of their own. It is also the stand-in mail service. */
   readonly webhookReceiver: {
     readonly containerId: string;
     readonly controlPort: number;

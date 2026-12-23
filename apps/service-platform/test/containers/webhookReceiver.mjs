@@ -2,8 +2,9 @@
  * @file The webhook receiver of the service tests, an HTTP server of the
  * test's own that runs in a container (policy 06 § 6.3 (9)), one for every
  * worker of a run: each scenario posts below a path of its own. It records
- * every POST on `PORT` as one JSON line `{"delivery":…}` on stdout, which
- * the workers read from the container's log, and answers with the status
+ * every POST on `PORT` as one JSON line `{"delivery":…}` on stdout, with
+ * the status it answers (none while held), which the workers read from the
+ * container's log, and answers with the status
  * set for its path, else the one set for the longest prefix of it, else
  * 204, or holds the answer at a held path. Other requests, such as probes
  * of the machine's ports, are answered 404 and not recorded. The test sets
@@ -62,9 +63,10 @@ createServer(async (request, response) => {
       Array.isArray(value) ? value.join(", ") : value,
     ]),
   );
-  process.stdout.write(`${JSON.stringify({ delivery: { path, headers, body } })}\n`);
   const held = heldByPath.get(path);
-  if (held === undefined) response.writeHead(statusOf(path), headersOf(path)).end();
+  const status = held === undefined ? statusOf(path) : undefined;
+  process.stdout.write(`${JSON.stringify({ delivery: { path, headers, body, status } })}\n`);
+  if (held === undefined) response.writeHead(status, headersOf(path)).end();
   else held.push(response);
 }).listen(Number(process.env.PORT));
 

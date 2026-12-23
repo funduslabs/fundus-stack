@@ -493,9 +493,6 @@ importers:
       nitro:
         specifier: 'catalog:'
         version: 3.0.261103-rc
-      nodemailer:
-        specifier: 'catalog:'
-        version: 10.6.1
       postgres:
         specifier: 'catalog:'
         version: 4.1.1
@@ -542,9 +539,6 @@ importers:
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.11
-      '@types/nodemailer':
-        specifier: 'catalog:'
-        version: 8.0.2
       '@types/react':
         specifier: 'catalog:'
         version: 19.3.3

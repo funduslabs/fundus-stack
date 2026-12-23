@@ -106,7 +106,7 @@ Feature: The setup section creates the tenant of a self-hosted installation
     And the setup section created the tenant "acme" named "Acme Corp" at the address "acme-{scenario}.platform.test:{servicePort}"
     And "alice" got exactly 1 mail with the subject "You are invited to Acme Corp"
     When the server command "send-owner-invitation" runs in the installation
-    Then the command succeeds and says "Sent the owner invitation of Acme Corp to {alice.email}."
+    Then the command succeeds and says "Queued the owner invitation of Acme Corp to {alice.email} for the mail service."
     And "alice" got exactly 2 mails with the subject "You are invited to Acme Corp"
     When "alice" accepts the invitation of the installation to "acme"
     And the server command "send-owner-invitation" runs in the installation
@@ -114,19 +114,18 @@ Feature: The setup section creates the tenant of a self-hosted installation
     When the server command "unknown" runs in the installation
     Then the command fails and says "Commands: reset-operator-access, reset-owner-access, send-owner-invitation"
 
-  Scenario: The start goes on when the invitation cannot be mailed
-    When the self-hosted installation starts without a mail server with the setup section:
+  Scenario: The owner invitation waits until the mail service starts
+    When the self-hosted installation starts before its mail service with the setup section:
       | address      | acme-{scenario}.platform.test:{servicePort} |
       | organisation | Acme Corp                     |
       | owner        | alice                         |
     Then the setup section created the tenant "acme" named "Acme Corp" at the address "acme-{scenario}.platform.test:{servicePort}"
     And "alice" got exactly 0 mails with the subject "You are invited to Acme Corp"
-    When the server command "send-owner-invitation" runs in the installation
-    Then the command fails and says "ECONNREFUSED"
-    When the mail server of the installation answers again
-    And the server command "send-owner-invitation" runs in the installation
-    Then the command succeeds and says "Sent the owner invitation of Acme Corp"
-    And "alice" got exactly 1 mail with the subject "You are invited to Acme Corp"
+    When the mail service of the installation starts
+    Then "alice" got exactly 1 mail with the subject "You are invited to Acme Corp"
+    When "alice" accepts the invitation of the installation to "acme"
+    And "alice" sends GET "/api/platform/v1/organization" to tenant "acme"
+    Then the response value "/data/attributes/name" is "Acme Corp"
 
   Scenario Outline: An invalid setup section stops the start: <problem>
     When the service is started with the setup section:

@@ -8,17 +8,18 @@ Feature: Log entries of a failed request
     Given an organization "acme" with the owner "alice"
 
   @replica
-  Scenario: A mail server that refuses the recipient leaves no trace of the address
-    Given the requests of the scenario go to a replica whose mail server refuses every recipient
+  Scenario: A mail service that refuses a mail leaves no trace of the address
+    Given the requests of the scenario go to a replica whose mails go to the stand-in mail service
+    And the stand-in mail service answers 422
     And the request body is:
       """
       { "data": { "type": "invitations", "attributes": { "email": "carol.{scenario}@mail.test" } } }
       """
     When "alice" sends POST "/api/platform/v1/organization/invitations" to tenant "acme"
     Then the response status is 201
-    And the replica logs "invitation mail failed" once at the level "error" with the caller "alice" of the organization "acme"
+    And the stand-in mail service receives a mail of the kind "invitation" to "carol"
+    And the mail "mailId" reaches the stand-in mail service no more within 2 seconds
     And the log of the replica does not contain "carol.{scenario}@mail.test"
-    And the log of the replica does not contain "Chaos recipient error"
 
   Scenario: The gateway names the caller of a product call that fails
     Given the product "notes" is enabled for the organization "acme"

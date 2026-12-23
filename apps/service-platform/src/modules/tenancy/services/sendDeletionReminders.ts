@@ -1,8 +1,7 @@
-import { attempt, type IResult, ok } from "@fundusstack/core";
+import { type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
-import { sendMail } from "../../../services/sendMail.ts";
 import type { IWorkContext } from "../../../interfaces/IWorkContext.ts";
 import { updateProductDeletion } from "../../../repositories/updateProductDeletion.ts";
 import { updateDeletionRemindedAt } from "../repositories/updateDeletionRemindedAt.ts";
@@ -17,7 +16,6 @@ import { operatorIdOf } from "../../../services/operatorIdOf.ts";
 import { OPERATOR_PARTITION } from "../../../constants/OPERATOR_PARTITION.ts";
 import type { IMailBatch } from "../../../interfaces/IMailBatch.ts";
 import type { INewMail } from "../../../interfaces/INewMail.ts";
-import { mailContentOf } from "../../../services/mailContentOf.ts";
 
 /**
  * Reminds the operators by email of what waits to be deleted: once one
@@ -48,9 +46,8 @@ export async function sendDeletionReminders(context: IWorkContext): Promise<void
 
 /**
  * Mails the list to every operator, in the language of operators
- * (`platform.mail.operatorLanguage`); whether at least one mail went out. With a
- * mail service the mails are queued (`queueReminders`); over SMTP each is
- * sent once.
+ * (`platform.mail.operatorLanguage`), queued for the mail service
+ * (`queueReminders`); whether they were queued.
  */
 async function mailOperators(
   context: IWorkContext,
@@ -64,15 +61,7 @@ async function mailOperators(
     const userId = operatorIdOf(to);
     return { kind: "deletion-reminder", to, userId, topic: userId, language, message, expiresAt };
   });
-  if (input.mails.isQueued) return queueReminders(context, { mails: input.mails, reminders });
-  let isSent = false;
-  for (const reminder of reminders) {
-    const { subject, html, text } = mailContentOf(reminder);
-    const mailed = await attempt(() => sendMail({ to: reminder.to, subject, html, text }));
-    if (mailed.isOk) isSent = true;
-    else context.logger.warn("deletion reminder mail failed", { error: mailed.error });
-  }
-  return isSent;
+  return queueReminders(context, { mails: input.mails, reminders });
 }
 
 /**

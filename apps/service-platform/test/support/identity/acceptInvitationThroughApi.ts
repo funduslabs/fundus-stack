@@ -1,4 +1,4 @@
-import { waitForMail } from "@fundusstack/testing";
+import { waitForMailboxMail } from "../mail/waitForMailboxMail.ts";
 import { callAsClient } from "../http/callAsClient.ts";
 import type { AcceptInvitationFlowInput } from "../interfaces/AcceptInvitationFlowInput.ts";
 import type { AuthenticatorApp } from "../interfaces/AuthenticatorApp.ts";
@@ -32,10 +32,10 @@ export async function acceptInvitationThroughApi(
 
 /** Reads the token from the link of the invitation mail. */
 async function readInvitationToken(input: AcceptInvitationFlowInput): Promise<string> {
-  const mail = await waitForMail({
-    mailpit: input.environment.mailpit,
+  const mail = await waitForMailboxMail({
+    receiver: input.environment.webhookReceiver,
     to: input.email,
-    subject: `You are invited to ${input.tenant.alias}`,
+    subjects: [`You are invited to ${input.tenant.alias}`],
   });
   const token = /token=([\w-]+)/u.exec(mail.text)?.[1];
   if (token === undefined) throw new Error(`The invitation mail has no token:\n${mail.text}`);

@@ -64,9 +64,6 @@ export async function createUser(
   });
   if (!created.isOk) return created;
   await applyQueuedRelationships(context, { tenantId: tenant.value.id });
-  const sent = await mails.value.send();
-  if (!sent.isOk)
-    context.logger.error("welcome mail failed", { userId: created.value.id, error: sent.error });
   return created;
 }
 

@@ -2,7 +2,8 @@
  * @file Run by `pnpm test:features`: builds the images of `service-platform`,
  * `service-gateway` and `app-platform` once from their Dockerfiles (policy 06 § 6.3 (1)),
  * starts what the workers share (`startSharedInfrastructure`: PostgreSQL,
- * Valkey, Mailpit, the OpenTelemetry Collector and the webhook receiver),
+ * Valkey, the OpenTelemetry Collector and the webhook receiver, which is also
+ * the stand-in mail service),
  * runs Cucumber against them and stops and removes it all again, also when
  * a scenario or the build fails, so a run leaves no container or image
  * behind. Images named in `SERVICE_PLATFORM_IMAGE`, `SERVICE_GATEWAY_IMAGE`

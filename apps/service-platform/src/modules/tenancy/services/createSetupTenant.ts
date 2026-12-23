@@ -10,7 +10,6 @@ import { readSetupState } from "../repositories/readSetupState.ts";
 import { SETUP_LOCK_KEY } from "../constants/SETUP_LOCK_KEY.ts";
 import { completeTenantSetup } from "./completeTenantSetup.ts";
 import { insertTenantWithOwner } from "./insertTenantWithOwner.ts";
-import { mailOwnerInvitation } from "./mailOwnerInvitation.ts";
 import { settingsWithDefaults } from "./settingsWithDefaults.ts";
 import { openMailBatch } from "../../../services/openMailBatch.ts";
 import type { IMailBatch } from "../../../interfaces/IMailBatch.ts";
@@ -24,8 +23,8 @@ const START_ACTOR = { type: "system" } as const;
  * invitation of its owner, once: under an advisory lock, so of replicas
  * that start together one creates it. An installation that already has
  * tenants, or whose tenant was deleted, gets none. The invitation mail is
- * queued with it; over SMTP it is sent without the start waiting for it, a
- * failure is logged, and the command `send-owner-invitation` sends it again.
+ * queued with it and reaches the mail service as soon as that is up; the
+ * command `send-owner-invitation` sends it again with a new link.
  *
  * @param context - The logger and span of the work.
  * @param input - The section `platform.setup` and the steps of the other modules.
@@ -59,8 +58,6 @@ export async function createSetupTenant(
   // A step that fails here is repeated by the outbox (`completeSetupOfCreatedTenant`).
   const completed = await completeTenantSetup(context, { tenantId });
   if (!completed.isOk) context.logger.warn("tenant setup not complete", { tenantId, error: completed.error });
-  // Not awaited: a mail server that does not answer must not hold back the start. It never rejects.
-  void mailOwnerInvitation(context, { tenantId, mails: mails.value });
   return ok(undefined);
 }
 

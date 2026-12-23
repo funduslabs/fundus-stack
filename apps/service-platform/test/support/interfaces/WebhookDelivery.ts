@@ -8,6 +8,8 @@ export interface WebhookDelivery {
   readonly headers: Readonly<Record<string, string>>;
   /** Raw body, as signed. */
   readonly body: string;
+  /** The status the receiver answered with; absent while the answer was held. */
+  readonly status?: number;
   /** When it arrived (epoch milliseconds). */
   readonly receivedAt: number;
 }

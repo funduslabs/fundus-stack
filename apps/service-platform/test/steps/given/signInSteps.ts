@@ -48,7 +48,7 @@ async function startSignIn(world: PlatformWorld, input: ScenarioSignInInput): Pr
 
 /** Verifies the newest emailed code of the alias for `{signIn}`. */
 async function verifyEmailedCode(world: PlatformWorld, input: ScenarioSignInInput): Promise<void> {
-  const mail = await waitForCodeMail(world.environment.mailpit, emailOf(world, input.alias));
+  const mail = await waitForCodeMail(world.environment.webhookReceiver, emailOf(world, input.alias));
   await sendAsMe(world, {
     ...input,
     path: "/api/platform/v1/auth/sign-ins/{signIn}/verify-email-code",

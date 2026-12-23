@@ -9,9 +9,9 @@ import type { IWorkContext } from "../interfaces/IWorkContext.ts";
 /**
  * The command `send-owner-invitation`: sends the invitation of the owner of
  * the tenant of `platform.setup` again, with a new link to the address the
- * tenant has now, queued for the mail service, or over SMTP while the
- * installation has none. Returns what it did, or the reason when it cannot:
- * no such tenant, the owner accepted the invitation, or the SMTP mail failed.
+ * tenant has now, queued for the mail service, which gets it as soon as it
+ * is up. Returns what it did, or the reason when it cannot: no such tenant
+ * or the owner accepted the invitation.
  *
  * @param context - The work context the invitation is issued in.
  * @returns The message to print, or `invalid_request` with the reason.
@@ -42,16 +42,5 @@ export default async function sendOwnerInvitation(
     });
   }
   const { invitation } = invited.value;
-  const sent = await mails.value.send();
-  if (!sent.isOk) {
-    const reason = sent.error instanceof Error ? sent.error.message : String(sent.error);
-    return err({
-      code: "invalid_request",
-      detail: `The owner invitation mail failed: ${reason}. Run the command again.`,
-    });
-  }
-  if (mails.value.isQueued) {
-    return ok(`Queued the owner invitation of ${tenant.name} to ${invitation.email} for the mail service.`);
-  }
-  return ok(`Sent the owner invitation of ${tenant.name} to ${invitation.email}.`);
+  return ok(`Queued the owner invitation of ${tenant.name} to ${invitation.email} for the mail service.`);
 }

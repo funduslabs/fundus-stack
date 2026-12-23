@@ -14,8 +14,7 @@ import { queueInvitationMail } from "../../../services/queueInvitationMail.ts";
  * tenant's `name` and `host`. Returns
  * `undefined` when the slug or the address is taken, and the error of a
  * step of another module, which rolls the transaction back. The caller ends the
- * setup (`completeTenantSetup`) and sends the kept mail after the commit;
- * the tenant's relationships are reserved for it (`reserveQueuedRelationships`),
+ * setup (`completeTenantSetup`) after the commit; the tenant's relationships are reserved for it (`reserveQueuedRelationships`),
  * so a busy outbox dispatcher does not leave the new tenant `setting_up`.
  *
  * @param input - The transaction, the actor, the new tenant, its owner's address and the steps of the other modules.

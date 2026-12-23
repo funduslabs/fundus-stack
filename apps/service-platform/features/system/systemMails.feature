@@ -7,8 +7,8 @@ Feature: System mails in the language of their reader, as HTML and plain text
   organization's. Operators belong to no organization: their mails are in
   `platform.mail.operatorLanguage`, English unless set. Every value people
   enter is shown as text, and the HTML loads nothing from outside. These
-  scenarios read the mails from Mailpit; `mailService.feature` reads the same
-  mails at the mail service.
+  scenarios read the mails the stand-in mail service took;
+  `mailService.feature` checks how they are handed over.
 
   Background:
     Given an organization "acme" with the owner "alice"

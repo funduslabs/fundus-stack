@@ -10,8 +10,12 @@ export interface InstallationInput {
   readonly organisation: string;
   /** `setup.ownerEmail`. */
   readonly ownerEmail: string;
-  /** The port of the SMTP server, when the scenario points the installation at one that is not there. */
-  readonly smtpPort?: number;
+  /**
+   * When given, the installation hands its mails to the scenario's stand-in
+   * mail service (`standInMailServicePathOf`), which answers with this status
+   * until the scenario sets another, and tries again every second at the latest.
+   */
+  readonly mailServiceStatus?: number;
   /** The slug of a test product the installation does not have. */
   readonly withoutProduct?: string;
   /** Whether the replicas started before keep running beside the new ones, as during a rollout. */

@@ -49,7 +49,6 @@ export function initializeWorld(
   world.runsAlone = tags.includes(EXCLUSIVE_TAG);
   world.replicas = [];
   world.hostServers = [];
-  world.mailServers = [];
   delete world.servicePort;
   world.gatewayPorts = [];
   delete world.startFailure;

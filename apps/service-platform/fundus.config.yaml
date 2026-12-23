@@ -35,10 +35,12 @@ platform:
       host: 127.0.0.1
   operators:
     - operator@platform.localhost
+  # Every mail goes through the queue to a mail service (README): here the
+  # SMTP mail service on port 3005, handing over to Mailpit on port 1025.
   mail:
-    smtp:
-      host: 127.0.0.1
-      port: 1025
+    service:
+      url: http://localhost:3005/api/smtp-mail/v1
+      secret: ${env:PLATFORM_MAIL_SIGNING_SECRET}
   keyManagement:
     type: file
     active: k1
