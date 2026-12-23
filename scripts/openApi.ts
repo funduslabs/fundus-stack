@@ -1,29 +1,41 @@
-// `oasdiff breaking` for the OpenAPI documents of released services (§ 8.4 (2)).
+// `oasdiff breaking` for the OpenAPI documents of released services (§ 8.4 (2)) and for the released
+// contracts that packages publish for others to implement, such as `packages/mail/openapi/mailService.v1.json`.
 import { spawnSync } from "node:child_process";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileAt } from "./git.ts";
 
-export const openApiDocument = /^(apps\/[^/]+)\/openapi\/v\d+\.json$/;
+export const openApiDocument =
+  /^(?:(apps\/[^/]+)\/openapi\/v\d+|packages\/[^/]+\/openapi\/[a-z][A-Za-z0-9]*\.v\d+)\.json$/;
+
+/**
+ * The released version that binds a document in `previousCommit`: the version of the service of a
+ * document in `apps/`, and the `info.version` of the contract itself for a document in `packages/`,
+ * whose version is independent of the package that ships it.
+ */
+function releasedVersion(previousCommit: string, path: string, previous: string): string | undefined {
+  const service = openApiDocument.exec(path)?.[1];
+  const manifest = service === undefined ? previous : fileAt(previousCommit, `${service}/package.json`);
+  if (manifest === undefined) return undefined;
+  const parsed = JSON.parse(manifest) as { version?: string; info?: { version?: string } };
+  return service === undefined ? parsed.info?.version : parsed.version;
+}
 
 /**
  * Compares a changed document with the one in `previousCommit` and returns why
- * the change is not allowed. Only a service of version 1.0.0 or higher there is
- * bound; `next` is undefined when the document was deleted.
+ * the change is not allowed. Only a service, or a contract of a package, of version 1.0.0
+ * or higher there is bound; `next` is undefined when the document was deleted.
  */
 export function breakingChange(
   previousCommit: string,
   path: string,
   next: string | undefined,
 ): string | undefined {
-  const service = openApiDocument.exec(path)?.[1];
   const previous = fileAt(previousCommit, path);
-  if (service === undefined || previous === undefined || previous === next) return undefined;
-  const manifest = fileAt(previousCommit, `${service}/package.json`);
-  if (manifest === undefined) return undefined;
-  const { version } = JSON.parse(manifest) as { version: string };
-  if (Number(version.split(".")[0]) < 1) return undefined;
+  if (!openApiDocument.test(path) || previous === undefined || previous === next) return undefined;
+  const version = releasedVersion(previousCommit, path, previous);
+  if (version === undefined || Number(version.split(".")[0]) < 1) return undefined;
   if (next === undefined) return `${path} of the released version ${version} was deleted.`;
 
   const directory = mkdtempSync(join(tmpdir(), "oasdiff-"));
