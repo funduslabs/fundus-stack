@@ -31,7 +31,7 @@ export async function claimDueMails(limit: number): Promise<IClaimedMail[]> {
         for update skip locked
       )
       returning tenant_id as "tenantId", id, kind, content, language, expires_at as "expiresAt", attempts,
-        claim_token as "claimToken"`);
+        claim_token as "claimToken", created_at as "createdAt"`);
     return rows.map((row) => ({
       tenantId: String(row["tenantId"]),
       id: String(row["id"]),
@@ -41,6 +41,7 @@ export async function claimDueMails(limit: number): Promise<IClaimedMail[]> {
       expiresAt: new Date(String(row["expiresAt"])),
       attempts: Number(row["attempts"]),
       claimToken: String(row["claimToken"]),
+      createdAt: new Date(String(row["createdAt"])),
     }));
   });
 }

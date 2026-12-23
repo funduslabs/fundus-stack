@@ -6,8 +6,11 @@
  * the status it answers (none while held), which the workers read from the
  * container's log, and answers with the status
  * set for its path, else the one set for the longest prefix of it, else
- * 204, or holds the answer at a held path. Other requests, such as probes
- * of the machine's ports, are answered 404 and not recorded. The test sets
+ * 204, or holds the answer at a held path. A `GET` of the status of a
+ * stand-in mail service (`…/mail-service/status`) is answered with the
+ * status set for exactly that path, else `200` with version 1.0.0 of the
+ * contract, and not recorded. Other requests, such as probes of the
+ * machine's ports, are answered 404 and not recorded. The test sets
  * the answers on `CONTROL_PORT`: `POST /respond {prefix, status, headers?}`
  * (the headers, such as `Retry-After`, go with every answer below the prefix),
  * `/respond-at {path, status}`, `/hold {path}`, `/answer-held {path, status}`
@@ -26,6 +29,10 @@ import { createServer } from "node:http";
 const DEFAULT_STATUS = 204;
 /** Where the shared replicas of the run post their mails. */
 const SHARED_MAILS_PATH = "/mail-service/mails";
+/** The end of the path of `GET /status` of a stand-in mail service. */
+const MAIL_SERVICE_STATUS_PATH = "/mail-service/status";
+/** The answer of `GET /status` of a stand-in mail service that is ready. */
+const MAIL_SERVICE_STATUS = JSON.stringify({ meta: { status: "ok", contractVersion: "1.0.0" } });
 /** The scenario of an address of the tests. */
 const SCENARIO_ADDRESS = /\.([0-9a-f]+)@mail\.test$/u;
 
@@ -81,6 +88,14 @@ function pathFor(path, body) {
   return hasAnswerBelow(standIn) ? `${standIn}/mails` : path;
 }
 
+/** Answers `GET /status` of a stand-in mail service: the status set for the path, else ready. */
+function answerMailServiceStatus(request, response) {
+  const status = statusByPath.get(request.url);
+  if (status === 0) return request.socket.destroy();
+  if (status !== undefined) return response.writeHead(status).end();
+  return response.writeHead(200, { "content-type": "application/vnd.api+json" }).end(MAIL_SERVICE_STATUS);
+}
+
 /** Answers the requests held at a path and stops holding there. */
 function answerHeld(path, held) {
   for (const response of heldByPath.get(path) ?? []) response.writeHead(held).end();
@@ -89,6 +104,9 @@ function answerHeld(path, held) {
 
 createServer(async (request, response) => {
   const body = await bodyOf(request);
+  if (request.method === "GET" && (request.url ?? "").endsWith(MAIL_SERVICE_STATUS_PATH)) {
+    return answerMailServiceStatus(request, response);
+  }
   if (request.method !== "POST") return response.writeHead(404).end();
   const path = pathFor(request.url ?? "/", body);
   const headers = Object.fromEntries(

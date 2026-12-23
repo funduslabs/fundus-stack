@@ -7,7 +7,8 @@
  *
  * A command changes the database like the service does; the running service
  * carries out what follows from it (events, SpiceDB). Every command that
- * changes something emits an event, which records that it ran. A command
+ * changes something emits an event, which records that it ran;
+ * `send-test-mail` changes nothing. A command
  * prints what it did and never a secret.
  */
 import { attempt, err, type IResult } from "@fundusstack/core";
@@ -17,6 +18,7 @@ import { closeClients } from "./services/closeClients.ts";
 import resetOperatorAccess from "./commands/reset-operator-access.ts";
 import resetOwnerAccess from "./commands/reset-owner-access.ts";
 import sendOwnerInvitation from "./commands/send-owner-invitation.ts";
+import sendTestMail from "./commands/send-test-mail.ts";
 import type { IServerCommand } from "./interfaces/IServerCommand.ts";
 
 /** The commands by name. */
@@ -24,6 +26,7 @@ const COMMANDS = {
   "reset-operator-access": resetOperatorAccess,
   "reset-owner-access": resetOwnerAccess,
   "send-owner-invitation": sendOwnerInvitation,
+  "send-test-mail": sendTestMail,
 } as const;
 
 await runCommandLine(process.argv.slice(2));

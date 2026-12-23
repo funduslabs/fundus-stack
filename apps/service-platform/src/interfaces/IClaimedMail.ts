@@ -16,4 +16,6 @@ export interface IClaimedMail {
   readonly attempts: number;
   /** Token of the claim; only it reschedules or deletes the mail. */
   readonly claimToken: string;
+  /** When it was written, from which the hand-over is measured. */
+  readonly createdAt: Date;
 }

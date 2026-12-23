@@ -1,4 +1,4 @@
-import type { IServiceContainer } from "@fundusstack/testing";
+import { findFreePort, type IServiceContainer } from "@fundusstack/testing";
 import type { PlatformWorld } from "../interfaces/PlatformWorld.ts";
 import { startReplicaBehindGateway } from "../service/startReplicaBehindGateway.ts";
 import { STAND_IN_MAIL_SERVICE_SECRET } from "./STAND_IN_MAIL_SERVICE_SECRET.ts";
@@ -10,7 +10,9 @@ import { standInMailServicePathOf } from "./standInMailServicePathOf.ts";
  * scenario there from now on. Without a URL the mail service is the
  * scenario's stand-in at the webhook receiver, which answers `202`, as the
  * contract describes, until the scenario sets otherwise. Sign-ins of one
- * address are not limited, so a scenario can start many.
+ * address are not limited, so a scenario can start many. Its Prometheus
+ * endpoint joins `world.replicaMetricsUrls`, since every replica counts the
+ * mails it hands over.
  *
  * @returns The replica.
  */
@@ -30,8 +32,10 @@ export async function startReplicaWithMailService(
     path: ["platform", "durations", name],
     value,
   }));
-  return startReplicaBehindGateway(world, {
+  const prometheusPort = await findFreePort();
+  const replica = await startReplicaBehindGateway(world, {
     name: `mail-service-${world.scenarioId}-${world.replicas.length + 1}`,
+    prometheusPort,
     config: {
       settings: [
         {
@@ -46,4 +50,6 @@ export async function startReplicaWithMailService(
       ],
     },
   });
+  world.replicaMetricsUrls.push(`http://127.0.0.1:${prometheusPort}/metrics`);
+  return replica;
 }

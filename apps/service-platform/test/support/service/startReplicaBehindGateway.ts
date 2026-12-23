@@ -32,6 +32,8 @@ export async function startReplicaBehindGateway(
      * address, tenant hosts); without it, the shared service's port, so its tenants are found there.
      */
     readonly gatewayPort?: number;
+    /** A port for the replica's Prometheus endpoint, which the host then reaches; none when absent. */
+    readonly prometheusPort?: number;
   },
 ): Promise<IServiceContainer> {
   const { environment } = world;
@@ -50,9 +52,18 @@ export async function startReplicaBehindGateway(
       fileName: `${input.name}.yaml`,
       settings: [
         { path: ["platform", "http", "tls"], value: tls.platform },
+        ...(input.prometheusPort === undefined
+          ? []
+          : [
+              {
+                path: ["platform", "telemetry", "prometheus"],
+                value: { port: input.prometheusPort, host: "0.0.0.0" },
+              },
+            ]),
         ...(input.config.settings ?? []),
       ],
     }),
+    ...(input.prometheusPort === undefined ? {} : { extraPorts: [input.prometheusPort] }),
     runDirectory: environment.runDirectory,
     network: environment.network,
   });

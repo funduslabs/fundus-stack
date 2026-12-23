@@ -1,8 +1,11 @@
-import { isMailExpired } from "@fundusstack/mail";
+import type { IResult } from "@fundusstack/core";
+import { type IMailHandoverError, isMailExpired } from "@fundusstack/mail";
 import type { IClaimedMail } from "../interfaces/IClaimedMail.ts";
 import type { IWorkContext } from "../interfaces/IWorkContext.ts";
 import { deleteClaimedMail } from "../repositories/deleteClaimedMail.ts";
 import { rescheduleClaimedMail } from "../repositories/rescheduleClaimedMail.ts";
+import { countFailedMailAttempt } from "./countFailedMailAttempt.ts";
+import { countMailOutcome } from "./countMailOutcome.ts";
 import { decryptMailContent } from "./decryptMailContent.ts";
 import { keyRingOf } from "./keyRingOf.ts";
 import { mailKeyOwnerOf } from "./mailKeyOwnerOf.ts";
@@ -15,8 +18,10 @@ import { useMailServiceClient } from "../clients/useMailServiceClient.ts";
  * its content; otherwise it is tried again (`nextMailAttemptOf`) unless that
  * would come after its expiry, when it is deleted as expired. A mail that
  * cannot be decrypted is deleted; a key ring that cannot be read now is
- * tried again. The log names the id and the kind of the mail and the status
- * of the mail service, never its content or recipient.
+ * tried again. Every outcome and every failed attempt is counted
+ * (`countMailOutcome`, `countFailedMailAttempt`); a mail refused, expired or
+ * unreadable is logged as an error. The log names the id and the kind of the
+ * mail and the status of the mail service, never its content or recipient.
  *
  * @param context - The logger of the worker's round.
  * @param mail - The claimed mail.
@@ -28,6 +33,7 @@ export async function deliverClaimedMail(context: IWorkContext, mail: IClaimedMa
   const ring = await keyRingOf(mailKeyOwnerOf(mail.tenantId));
   if (!ring.isOk) {
     context.logger.warn("mail key ring unavailable", { ...named, code: ring.error.code });
+    countFailedMailAttempt(mail.kind, "key_ring_unavailable");
     return retry(context, mail, undefined);
   }
   const content = await decryptMailContent(
@@ -36,6 +42,7 @@ export async function deliverClaimedMail(context: IWorkContext, mail: IClaimedMa
   );
   if (!content.isOk) {
     context.logger.error("mail unreadable, deleted", { ...named, code: content.error.code });
+    countMailOutcome(mail, "unreadable");
     return deleteClaimedMail(mail);
   }
   const expiresAt = mail.expiresAt.toISOString();
@@ -47,17 +54,30 @@ export async function deliverClaimedMail(context: IWorkContext, mail: IClaimedMa
     expiresAt,
     ...content.value,
   });
+  return settle(context, mail, handedOver);
+}
+
+/** Deletes a mail the mail service took or refused for good, and tries again one it could not take now. */
+async function settle(
+  context: IWorkContext,
+  mail: IClaimedMail,
+  handedOver: IResult<undefined, IMailHandoverError>,
+): Promise<void> {
+  const named = { mailId: mail.id, kind: mail.kind };
   if (handedOver.isOk) {
     context.logger.info("mail handed over", { ...named, attempts: mail.attempts + 1 });
+    countMailOutcome(mail, "handed_over");
     return deleteClaimedMail(mail);
   }
   const { code, cause, retryAfterSeconds } = handedOver.error;
   const status = statusOf(cause);
   if (code === "mail_refused") {
-    context.logger.warn("mail refused by the mail service", { ...named, status });
+    context.logger.error("mail refused by the mail service", { ...named, status });
+    countMailOutcome(mail, "refused");
     return deleteClaimedMail(mail);
   }
   context.logger.warn("mail not handed over", { ...named, attempts: mail.attempts + 1, status });
+  countFailedMailAttempt(mail.kind, status ?? "unreachable");
   return retry(context, mail, retryAfterSeconds);
 }
 
@@ -74,7 +94,8 @@ async function retry(
 
 /** Deletes a mail that can no longer be handed over in time. */
 async function expire(context: IWorkContext, mail: IClaimedMail): Promise<void> {
-  context.logger.warn("mail expired", { mailId: mail.id, kind: mail.kind, attempts: mail.attempts + 1 });
+  context.logger.error("mail expired", { mailId: mail.id, kind: mail.kind, attempts: mail.attempts + 1 });
+  countMailOutcome(mail, "expired");
   await deleteClaimedMail(mail);
 }
 
