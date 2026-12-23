@@ -5,13 +5,11 @@ import { usePlatformConfig } from "./usePlatformConfig.ts";
 
 /**
  * The signed client of the mail service of `platform.mail.service`, which
- * times out after `durations.mailTimeout`; `undefined` while the
- * installation sends over SMTP. A mail service the configuration check let
+ * times out after `durations.mailTimeout`. A mail service the configuration check let
  * through but the client refuses ends the process.
  */
-export const useMailServiceClient: IMemoized<IMailServiceClient | undefined> = memoize(() => {
+export const useMailServiceClient: IMemoized<IMailServiceClient> = memoize(() => {
   const { mail, durations } = usePlatformConfig();
-  if (mail.service === undefined) return undefined;
   return valueOrExit(
     createMailServiceClient({
       url: mail.service.url,

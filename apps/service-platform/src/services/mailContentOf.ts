@@ -8,11 +8,11 @@ import { usePlatformConfig } from "../clients/usePlatformConfig.ts";
 /**
  * The finished mail: the sender of `platform.mail.from`, the recipient, the
  * subject, and what the mail says rendered as HTML (`mailHtmlOf`) and as
- * plain text (`mailTextOf`) in its language. The queue stores it encrypted;
- * over SMTP it is sent as it is.
+ * plain text (`mailTextOf`) in its language. The queue stores it encrypted
+ * until the mail service takes it.
  *
  * @param mail - The mail.
- * @returns The content to encrypt or send.
+ * @returns The content to encrypt.
  */
 export function mailContentOf(mail: INewMail): IMailContent {
   return {

@@ -2,7 +2,6 @@ import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { z } from "zod";
 import { openMailBatch } from "../services/openMailBatch.ts";
-import type { IMailBatch } from "../interfaces/IMailBatch.ts";
 import { DIRECTORY_OPERATIONS } from "../modules/directory/services/DIRECTORY_OPERATIONS.ts";
 import { findSetupTenant } from "../modules/tenancy/repositories/findSetupTenant.ts";
 import { findTenantBySlug } from "../modules/tenancy/repositories/findTenantBySlug.ts";
@@ -23,7 +22,8 @@ const USAGE = "Usage: reset-owner-access <email> [<tenant slug>]";
  * an email code; an address without a user is invited as a new owner by
  * mail. Prints what it did and no secret; running it again does the same
  * again. Fails with the reason when it cannot: a wrong call, no such
- * tenant, an address of a user who is no owner, or a failed mail.
+ * tenant, or an address of a user who is no owner. The invitation mail is
+ * queued and reaches the mail service as soon as it is up.
  *
  * @param context - The work context the reset runs in.
  * @param args - The arguments of the command line: the owner's address and an optional tenant slug.
@@ -57,23 +57,9 @@ export default async function resetOwnerAccess(
         "authenticator apps with their recovery codes and ended every session. They sign in with an email code.",
     );
   }
-  return mailOwnerInvitation(email.data, tenant, mails.value);
-}
-
-/** Sends the kept invitation mail of a new owner of the tenant, if any, and says what the command did. */
-async function mailOwnerInvitation(
-  email: string,
-  tenant: ITenant,
-  mails: IMailBatch,
-): Promise<IResult<string, IRequestError>> {
-  const sent = await mails.send();
-  if (!sent.isOk) {
-    const reason = sent.error instanceof Error ? sent.error.message : String(sent.error);
-    return refused(
-      `Invited ${email} as a new owner of ${tenant.name}, but the mail failed: ${reason}. Run the command again.`,
-    );
-  }
-  return ok(`Invited ${email} as a new owner of ${tenant.name}: the invitation is on its way by mail.`);
+  return ok(
+    `Invited ${email.data} as a new owner of ${tenant.name}: the invitation is queued for the mail service.`,
+  );
 }
 
 /** The tenant with the slug, or the tenant of `platform.setup` without one. */

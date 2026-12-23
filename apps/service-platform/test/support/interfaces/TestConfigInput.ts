@@ -1,9 +1,4 @@
-import type {
-  IMailpitEndpoint,
-  IPostgresEndpoint,
-  ISpiceDbEndpoint,
-  IValkeyEndpoint,
-} from "@fundusstack/testing";
+import type { IPostgresEndpoint, ISpiceDbEndpoint, IValkeyEndpoint } from "@fundusstack/testing";
 import type { TestTelemetryInput } from "./TestTelemetryInput.ts";
 
 /**
@@ -12,8 +7,8 @@ import type { TestTelemetryInput } from "./TestTelemetryInput.ts";
 export interface TestConfigInput {
   /** The PostgreSQL of the run. */
   readonly postgres: IPostgresEndpoint;
-  /** The Mailpit of the run, the service's SMTP server. */
-  readonly mailpit: IMailpitEndpoint;
+  /** The mail service the platform hands its mails to (`platform.mail.service.url`). */
+  readonly mailService: { readonly url: string };
   /** The SpiceDB of the run. */
   readonly spiceDb: ISpiceDbEndpoint;
   /** The Valkey of the run, for realtime fan-out. */

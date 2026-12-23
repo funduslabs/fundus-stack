@@ -6,7 +6,6 @@ import { readTenant } from "../services/readTenant.ts";
 import type { ITenant } from "../../../interfaces/ITenant.ts";
 import type { IResetOwnerAccessTenantArgs } from "../interfaces/IResetOwnerAccessTenantArgs.ts";
 import { resetOwnerAccessOfTenant } from "./resetOwnerAccessOfTenant.ts";
-import { mailOwnerInvitation } from "./mailOwnerInvitation.ts";
 import { openMailBatch } from "../../../services/openMailBatch.ts";
 
 /**
@@ -37,7 +36,5 @@ export async function resetOwnerAccessTenant(
     resetUserCredentials: input.resetUserCredentials,
   });
   if (!reset.isOk) return reset;
-  if (reset.value.kind === "reset") return tenant;
-  await mailOwnerInvitation(context, { tenantId: tenant.value.id, mails: mails.value });
   return tenant;
 }

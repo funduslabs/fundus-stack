@@ -8,23 +8,21 @@ import { claimDueMails } from "../repositories/claimDueMails.ts";
 import { deleteExpiredMails } from "../repositories/deleteExpiredMails.ts";
 import { deliverClaimedMail } from "./deliverClaimedMail.ts";
 import { tracedContextOf } from "./tracedContextOf.ts";
-import { useMailServiceClient } from "../clients/useMailServiceClient.ts";
 import { usePlatformConfig } from "../clients/usePlatformConfig.ts";
 import { useTelemetry } from "../clients/useTelemetry.ts";
 
 /**
- * Starts this replica's mail worker when the installation has a mail service
- * (`platform.mail.service`): deletes expired mails, claims up to
+ * Starts this replica's mail worker for the mail service of
+ * `platform.mail.service`: deletes expired mails, claims up to
  * `MAIL_CONCURRENCY` due mails of every tenant and of the operators and
  * hands them over at the same time, until none is due; then waits
  * `durations.mailPoll`. Every replica runs one; claiming keeps them from
- * attempting the same mail. Without a mail service there is nothing to do.
+ * attempting the same mail.
  *
  * @param context - The context of the work, whose logger the worker uses.
  * @returns The running worker, which the caller stops on shutdown.
  */
 export function startMailWorker(context: IWorkContext): IBackgroundWorker {
-  if (useMailServiceClient() === undefined) return { stop: () => Promise.resolve() };
   return startPollingWorker({
     runRound: async (trace) => ((await runRound(tracedContextOf(context, trace))) > 0 ? "more" : "idle"),
     intervalMs: usePlatformConfig().durations.mailPoll,

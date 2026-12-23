@@ -3,7 +3,7 @@
  * (table rows `address`, `organisation` and `owner`, an alias), its owner's
  * invitation and the server commands.
  */
-import { interpolate, waitForMail } from "@fundusstack/testing";
+import { interpolate } from "@fundusstack/testing";
 import { equal, ok } from "node:assert/strict";
 import { type DataTable, When } from "@cucumber/cucumber";
 import { findFreePort } from "@fundusstack/testing";
@@ -12,7 +12,8 @@ import { callAsClient } from "../../support/http/callAsClient.ts";
 import { acceptInvitationThroughApi } from "../../support/identity/acceptInvitationThroughApi.ts";
 import { readUserIdThroughApi } from "../../support/identity/readUserIdThroughApi.ts";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";
-import { scenarioStoresOf } from "../../support/installation/scenarioStoresOf.ts";
+import { waitForMailboxMail } from "../../support/mail/waitForMailboxMail.ts";
+import { standInMailServicePathOf } from "../../support/mail/standInMailServicePathOf.ts";
 import { mailAddressOf } from "../../support/mailAddressOf.ts";
 import { requireTenant } from "../../support/requireTenant.ts";
 import { runServerCommand } from "../../support/service/runServerCommand.ts";
@@ -78,26 +79,16 @@ When(
 );
 
 When(
-  "the self-hosted installation starts without a mail server with the setup section:",
+  "the self-hosted installation starts before its mail service with the setup section:",
   { timeout: START_TIMEOUT_MS },
   async function (this: PlatformWorld, table: DataTable) {
-    // Nothing listens on a free port, so every mail fails.
-    await startInstallation(this, { replicas: 1, smtpPort: await findFreePort(), ...setupOf(this, table) });
+    // The scenario's stand-in answers 503, as a mail service that is not up yet, until it starts.
+    await startInstallation(this, { replicas: 1, mailServiceStatus: 503, ...setupOf(this, table) });
   },
 );
 
-/** Gives the server commands a configuration whose mail server answers again. */
-When("the mail server of the installation answers again", function (this: PlatformWorld) {
-  const { environment } = this;
-  ok(this.installation !== undefined, "The scenario has no fresh installation.");
-  this.installationConfigFile = writeTestConfig({
-    ...environment,
-    servicePort: environment.service.port,
-    operatorSetup: "no-operators",
-    ...scenarioStoresOf(this),
-    directory: environment.runDirectory,
-    fileName: `command-${this.scenarioId}.yaml`,
-  });
+When("the mail service of the installation starts", async function (this: PlatformWorld) {
+  await this.environment.webhookReceiver.respondWith(standInMailServicePathOf(this.scenarioId), 202);
 });
 
 When(
@@ -177,10 +168,10 @@ async function invitationTokenOf(
   world: PlatformWorld,
   input: { readonly email: string; readonly tenant: string },
 ): Promise<string> {
-  const mail = await waitForMail({
-    mailpit: world.environment.mailpit,
+  const mail = await waitForMailboxMail({
+    receiver: world.environment.webhookReceiver,
     to: input.email,
-    subject: `You are invited to ${world.values.get(`${input.tenant}.organisation`) ?? ""}`,
+    subjects: [`You are invited to ${world.values.get(`${input.tenant}.organisation`) ?? ""}`],
   });
   const token = /token=([\w-]+)/u.exec(mail.text)?.[1];
   ok(token, `The invitation mail has no token:\n${mail.text}`);

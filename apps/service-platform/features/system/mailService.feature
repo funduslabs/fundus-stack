@@ -1,6 +1,6 @@
 @replica
 Feature: Mails through the mail service
-  With `platform.mail.service` set, the platform writes every mail into its
+  The platform writes every mail into its
   queue in the same transaction as the change it belongs to, and a worker
   hands it to the mail service by its contract: signed, once per attempt,
   until the mail service takes it, refuses it or the mail expires. The waits

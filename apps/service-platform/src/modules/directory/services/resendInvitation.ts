@@ -16,7 +16,6 @@ import { updateInvitationRow } from "../repositories/updateInvitationRow.ts";
 import { invitationNotPendingError } from "./invitationNotPendingError.ts";
 import { openMailBatch } from "../../../services/openMailBatch.ts";
 import { queueInvitationMail } from "../../../services/queueInvitationMail.ts";
-import { sendInvitationMails } from "./sendInvitationMails.ts";
 import type { IQueueInvitationMailArgs } from "../../../interfaces/IQueueInvitationMailArgs.ts";
 import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
 import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
@@ -66,7 +65,6 @@ export async function resendInvitation(
     },
   });
   if (!resent.isOk) return resent;
-  await sendInvitationMails(context, { mails: mails.value, invitationId: resent.value.id });
   return resent;
 }
 

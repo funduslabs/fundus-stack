@@ -16,7 +16,6 @@ import { alreadyMemberError } from "./alreadyMemberError.ts";
 import { inviteUser } from "./inviteUser.ts";
 import { openMailBatch } from "../../../services/openMailBatch.ts";
 import { queueInvitationMail } from "../../../services/queueInvitationMail.ts";
-import { sendInvitationMails } from "./sendInvitationMails.ts";
 import type { IMailLanguage } from "../../../interfaces/IMailLanguage.ts";
 import type { IMailBatch } from "../../../interfaces/IMailBatch.ts";
 import type { IQueueInvitationMailArgs } from "../../../interfaces/IQueueInvitationMailArgs.ts";
@@ -63,7 +62,6 @@ export async function createInvitation(
     work: (transaction) => storeInvitation(context, transaction, { ...input, ...invitationMail }),
   });
   if (!invited.isOk) return invited;
-  await sendInvitationMails(context, { mails: mails.value, invitationId: invited.value.invitation.id });
   return ok(invited.value.invitation);
 }
 

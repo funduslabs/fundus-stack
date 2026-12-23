@@ -13,7 +13,6 @@ import { assertSignInStatus } from "./assertSignInStatus.ts";
 import { loadSignIn } from "./loadSignIn.ts";
 import { queueSignInCodeMail } from "./queueSignInCodeMail.ts";
 import type { ISignInRealm } from "../../../interfaces/ISignInRealm.ts";
-import { sendSignInCodeMails } from "./sendSignInCodeMails.ts";
 import { signInRealmOfHost } from "./signInRealmOfHost.ts";
 import { runRealmTransaction } from "../../../services/runRealmTransaction.ts";
 import { openMailBatch } from "../../../services/openMailBatch.ts";
@@ -46,7 +45,6 @@ export async function resendCodeSignIn(
       renewCode(transaction, { ...input, realm: realm.value, codeHash, code, mails: mails.value }),
   });
   if (!signIn.isOk) return signIn;
-  sendSignInCodeMails(context, mails.value);
   return ok({ signIn: signIn.value, realm: realm.value });
 }
 

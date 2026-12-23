@@ -32,7 +32,6 @@
     "iovalkey": "catalog:",
     "jose": "catalog:",
     "nitro": "catalog:",
-    "nodemailer": "catalog:",
     "postgres": "catalog:",
     "zod": "catalog:"
   },
@@ -50,7 +49,6 @@
     "@tanstack/react-router": "catalog:",
     "@types/jsdom": "catalog:",
     "@types/node": "catalog:",
-    "@types/nodemailer": "catalog:",
     "@types/react": "catalog:",
     "drizzle-kit": "catalog:",
     "jsdom": "catalog:",

@@ -106,6 +106,7 @@ function writeConfig(directory: string): string {
       keyManagement: { type: "file", active: "export", keys: { export: masterKeyFile } },
       valkey: { url: `redis://${UNREACHABLE}` },
       wayOut: { url: `http://${UNREACHABLE}` },
+      mail: { service: { url: `http://${UNREACHABLE}`, secret: "${env:EXPORT_MAIL_SIGNING_SECRET}" } },
     },
   };
   // JSON is YAML.
@@ -140,6 +141,8 @@ async function readServiceDocument(): Promise<OpenApiDocument> {
       FUNDUS_CONFIG: writeConfig(directory),
       EXPORT_DATABASE_URL: `postgres://export@${UNREACHABLE}/export`,
       EXPORT_SPICEDB_KEY: "unused",
+      // A signing secret of zero bytes, since no mail is sent.
+      EXPORT_MAIL_SIGNING_SECRET: `whsec_${Buffer.alloc(32).toString("base64")}`,
       HOST: "127.0.0.1",
       PORT: String(port),
     },

@@ -1,6 +1,6 @@
 /**
- * @file `Then` steps that read the HTML of the mail read last, from Mailpit
- * or the stand-in mail service: its language, what it shows and that it
+ * @file `Then` steps that read the HTML of the mail read last, from a
+ * stand-in mail service: its language, what it shows and that it
  * loads nothing from outside. The plain text is read by `mailSteps.ts`.
  */
 import { interpolate } from "@fundusstack/testing";

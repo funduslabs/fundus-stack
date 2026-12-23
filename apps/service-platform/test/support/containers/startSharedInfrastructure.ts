@@ -1,4 +1,4 @@
-import { startMailpit, startOtelCollector, startPostgres, startValkey } from "@fundusstack/testing";
+import { startOtelCollector, startPostgres, startValkey } from "@fundusstack/testing";
 import { Network } from "testcontainers";
 import type { SharedInfrastructure } from "../interfaces/SharedInfrastructure.ts";
 import { startMcpServer } from "./startMcpServer.ts";
@@ -12,8 +12,8 @@ const MAX_CONNECTIONS = 500;
 
 /**
  * Starts what the workers of a feature run share: a network, PostgreSQL,
- * Valkey, Mailpit, the OpenTelemetry Collector with one receiver per worker,
- * the webhook receiver and the MCP server. Run by `scripts/runFeatures.ts` before Cucumber.
+ * Valkey, the OpenTelemetry Collector with one receiver per worker, the
+ * webhook receiver, which is also the stand-in mail service, and the MCP server. Run by `scripts/runFeatures.ts` before Cucumber.
  *
  * @returns What the workers read (`FUNDUS_TEST_SHARED`), and how to stop it all.
  */
@@ -22,10 +22,9 @@ export async function startSharedInfrastructure(workers: number): Promise<{
   readonly stop: () => Promise<void>;
 }> {
   const network = await new Network().start();
-  const [postgres, valkey, mailpit, otelCollector, webhookReceiver, mcpServer] = await Promise.all([
+  const [postgres, valkey, otelCollector, webhookReceiver, mcpServer] = await Promise.all([
     startPostgres({ database: "platform", network, maxConnections: MAX_CONNECTIONS }),
     startValkey({ network }),
-    startMailpit({ network }),
     // Each worker follows its own receiver; this process never reads the records.
     startOtelCollector({ network, receivers: workers, shouldKeepRecords: false }),
     startWebhookReceiver(network),
@@ -34,7 +33,6 @@ export async function startSharedInfrastructure(workers: number): Promise<{
   const containers = [
     postgres.container,
     valkey.container,
-    mailpit.container,
     otelCollector.container,
     webhookReceiver.container,
     mcpServer.container,
@@ -44,7 +42,6 @@ export async function startSharedInfrastructure(workers: number): Promise<{
       network: { id: network.getId(), name: network.getName() },
       postgres: { endpoint: postgres.endpoint, containerId: postgres.container.getId() },
       valkey: valkey.endpoint,
-      mailpit: mailpit.endpoint,
       otelCollector: {
         containerId: otelCollector.container.getId(),
         networkUrls: Array.from(

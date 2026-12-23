@@ -3,13 +3,14 @@
  * its tenant at its address, the invitation mails and the outcome of a
  * server command.
  */
-import { interpolate, searchMails, waitUntil } from "@fundusstack/testing";
+import { interpolate, waitUntil } from "@fundusstack/testing";
 import { equal, ok } from "node:assert/strict";
 import { setTimeout as sleep } from "node:timers/promises";
 import { Then } from "@cucumber/cucumber";
 import { createTestClient } from "../../support/createTestClient.ts";
 import { callAsClient } from "../../support/http/callAsClient.ts";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";
+import { mailboxOf } from "../../support/mail/mailboxOf.ts";
 
 /** How long a mail that must not come is waited for. */
 const NO_MORE_MAIL_MS = 1_000;
@@ -39,14 +40,14 @@ Then(
   "{string} got exactly {int} mail(s) with the subject {string}",
   async function (this: PlatformWorld, alias: string, count: number, subject: string) {
     const to = this.values.get(`${alias}.email`) ?? "";
-    const mails = async () =>
-      (await searchMails(this.environment.mailpit, to)).filter((mail) => mail.Subject === subject).length;
-    await waitUntil(async () => ((await mails()) >= count ? true : undefined), {
+    const mails = () =>
+      mailboxOf(this.environment.webhookReceiver, to).filter((mail) => mail.subject === subject).length;
+    await waitUntil(() => (mails() >= count ? true : undefined), {
       timeoutMs: 10_000,
       description: `${count} mails to ${to} with the subject "${subject}"`,
     });
     await sleep(NO_MORE_MAIL_MS);
-    equal(await mails(), count);
+    equal(mails(), count);
   },
 );
 

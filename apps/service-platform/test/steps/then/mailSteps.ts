@@ -1,18 +1,24 @@
 /**
- * @file `Then` steps that read mail from Mailpit: sign-in codes,
- * invitations. Addresses are per scenario (`mailAddressOf`).
+ * @file `Then` steps that read the mails the stand-in mail services took:
+ * sign-in codes, invitations. Addresses are per scenario (`mailAddressOf`).
  */
-import { interpolate, readMail, searchMails, waitForMail, waitUntil } from "@fundusstack/testing";
+import { interpolate, waitUntil } from "@fundusstack/testing";
 import { ok } from "node:assert/strict";
 import { Then } from "@cucumber/cucumber";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";
 import { mailAddressOf } from "../../support/mailAddressOf.ts";
+import { mailboxOf } from "../../support/mail/mailboxOf.ts";
+import { waitForMailboxMail } from "../../support/mail/waitForMailboxMail.ts";
 
 Then(
   "{string} receives a mail with the subject {string}",
   async function (this: PlatformWorld, alias: string, subject: string) {
     const to = this.principals.get(alias)?.email ?? mailAddressOf(alias, this.scenarioId);
-    this.lastMail = await waitForMail({ mailpit: this.environment.mailpit, to, subject });
+    this.lastMail = await waitForMailboxMail({
+      receiver: this.environment.webhookReceiver,
+      to,
+      subjects: [subject],
+    });
   },
 );
 
@@ -21,9 +27,7 @@ Then(
   "{string} has received no mail with the subject {string}",
   async function (this: PlatformWorld, alias: string, subject: string) {
     const to = this.principals.get(alias)?.email ?? mailAddressOf(alias, this.scenarioId);
-    const mails = (await searchMails(this.environment.mailpit, to)).filter(
-      (mail) => mail.Subject === subject,
-    );
+    const mails = mailboxOf(this.environment.webhookReceiver, to).filter((mail) => mail.subject === subject);
     ok(mails.length === 0, `${to} received ${mails.length} mails with the subject "${subject}".`);
   },
 );
@@ -48,15 +52,14 @@ Then(
   "{string} receives {int} mails with the subject {string}",
   async function (this: PlatformWorld, alias: string, count: number, subject: string) {
     const to = this.principals.get(alias)?.email ?? mailAddressOf(alias, this.scenarioId);
-    const newest = await waitUntil(
-      async () => {
-        const mails = (await searchMails(this.environment.mailpit, to)).filter(
-          (mail) => mail.Subject === subject,
+    this.lastMail = await waitUntil(
+      () => {
+        const mails = mailboxOf(this.environment.webhookReceiver, to).filter(
+          (mail) => mail.subject === subject,
         );
         return mails.length >= count ? mails[0] : undefined;
       },
       { timeoutMs: 10_000, description: `${count} mails to ${to} with the subject "${subject}"` },
     );
-    this.lastMail = await readMail(this.environment.mailpit, newest.ID);
   },
 );

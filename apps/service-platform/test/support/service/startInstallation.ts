@@ -11,6 +11,8 @@ import { waitForReadiness } from "./waitForReadiness.ts";
 import { scenarioStoresOf } from "../installation/scenarioStoresOf.ts";
 import { writeTestConfig } from "./writeTestConfig.ts";
 import { testWayOut } from "../wayOut/testWayOut.ts";
+import { STAND_IN_MAIL_SERVICE_SECRET } from "../mail/STAND_IN_MAIL_SERVICE_SECRET.ts";
+import { standInMailServicePathOf } from "../mail/standInMailServicePathOf.ts";
 
 /** How long the first start of an installation may take: migrations, the schema and every product. */
 const READY_TIMEOUT_MS = 90_000;
@@ -39,6 +41,12 @@ export async function startInstallation(world: PlatformWorld, input: Installatio
     { length: input.replicas },
     (_value, index) => `setup-${world.scenarioId}-${start}-${index + 1}`,
   );
+  if (input.mailServiceStatus !== undefined) {
+    await environment.webhookReceiver.respondWith(
+      standInMailServicePathOf(world.scenarioId),
+      input.mailServiceStatus,
+    );
+  }
   const wayOutPort = await findFreePort();
   const gatewayName = `setup-${world.scenarioId}-${start}-gateway`;
   const tls = internalTlsOf(environment.runDirectory);
@@ -63,9 +71,7 @@ export async function startInstallation(world: PlatformWorld, input: Installatio
               ownerEmail: input.ownerEmail,
             },
           },
-          ...(input.smtpPort === undefined
-            ? []
-            : [{ path: ["platform", "mail", "smtp", "port"], value: input.smtpPort }]),
+          ...mailServiceSettingsOf(world, input),
           ...(input.withoutProduct === undefined
             ? []
             : [
@@ -112,4 +118,27 @@ export async function startInstallation(world: PlatformWorld, input: Installatio
   await waitForReadiness(gateway.port);
   world.environment = { ...environment, service: gateway };
   world.wayOut = { url: `https://localhost:${wayOutPort}` };
+}
+
+/**
+ * The settings that hand the mails of the installation to the scenario's
+ * stand-in mail service, retried every second at the latest, when the
+ * scenario asks for one; else none, and the mails go to the stand-in of the run.
+ */
+function mailServiceSettingsOf(
+  world: PlatformWorld,
+  input: InstallationInput,
+): { readonly path: readonly string[]; readonly value: unknown }[] {
+  if (input.mailServiceStatus === undefined) return [];
+  const { webhookReceiver } = world.environment;
+  return [
+    {
+      path: ["platform", "mail", "service"],
+      value: {
+        url: `${webhookReceiver.internalUrl}${standInMailServicePathOf(world.scenarioId)}`,
+        secret: STAND_IN_MAIL_SERVICE_SECRET,
+      },
+    },
+    { path: ["platform", "durations", "mailRetryLimit"], value: "1s" },
+  ];
 }

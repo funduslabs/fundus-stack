@@ -14,7 +14,6 @@ import { findSignInSubject } from "./findSignInSubject.ts";
 import { partitionOf } from "../../../services/partitionOf.ts";
 import { openMailBatch } from "../../../services/openMailBatch.ts";
 import { queueSignInCodeMail } from "./queueSignInCodeMail.ts";
-import { sendSignInCodeMails } from "./sendSignInCodeMails.ts";
 import { signInRealmFor } from "./signInRealmFor.ts";
 import { runRealmTransaction } from "../../../services/runRealmTransaction.ts";
 import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
@@ -67,7 +66,6 @@ export async function startSignIn(
     },
   });
   if (!signIn.isOk) return signIn;
-  sendSignInCodeMails(context, mails.value);
   return ok({ signIn: signIn.value, realm: realm.value, interactionSecret });
 }
 

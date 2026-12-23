@@ -6,12 +6,13 @@ import { operatorPoolAddresses } from "../identity/operatorPoolAddresses.ts";
 import { testBaseHost } from "../testBaseHost.ts";
 import { testInternalSubscribers } from "./testInternalSubscribers.ts";
 import { testProducts } from "./testProducts.ts";
+import { STAND_IN_MAIL_SERVICE_SECRET } from "../mail/STAND_IN_MAIL_SERVICE_SECRET.ts";
 
 /**
  * The test `fundus.config.yaml` of the service, as an object: the operator
  * address and the base domain on the test operator address and the port of the
- * service, reserved hosts of both kinds (labels and a full host name), the public scheme `http`, the PostgreSQL roles, SpiceDB and Mailpit
- * of the run, the harness operator and a pool of operator addresses for
+ * service, reserved hosts of both kinds (labels and a full host name), the public scheme `http`, the PostgreSQL roles and SpiceDB
+ * of the run, the stand-in mail service, the harness operator and a pool of operator addresses for
  * scenarios, `X-Forwarded-For` trusted from the run's network (every test
  * client has its own address), the data stores by their names on that network, small rate limits, a longest token lifetime, the
  * test products (`testProducts`) and the service of the operators
@@ -27,10 +28,6 @@ export function createTestConfig(input: TestConfigInput): Record<string, unknown
   // The service runs in a container on the run's network, where the data stores have names of their own.
   const postgres = { ...input.postgres, ...input.postgres.network };
   const database = input.database ?? postgres.database;
-  const smtp = input.mailpit.network ?? {
-    smtpHost: input.mailpit.smtpHost,
-    smtpPort: input.mailpit.smtpPort,
-  };
   return {
     platform: {
       logLevel: "info",
@@ -63,8 +60,7 @@ export function createTestConfig(input: TestConfigInput): Record<string, unknown
         input.operatorSetup === "no-operators" ? [] : [harnessOperatorEmail, ...operatorPoolAddresses],
       mail: {
         from: "Fundus Test <no-reply@platform.test>",
-        // nodemailer resolves host names through DNS, which does not know `localhost` everywhere.
-        smtp: { host: smtp.smtpHost.replace(/^localhost$/u, "127.0.0.1"), port: smtp.smtpPort },
+        service: { url: input.mailService.url, secret: STAND_IN_MAIL_SERVICE_SECRET },
       },
       mfa: { issuer: "Fundus Test" },
       keyManagement: { type: "file", active: "test", keys: { test: testMasterKeyFile() } },
