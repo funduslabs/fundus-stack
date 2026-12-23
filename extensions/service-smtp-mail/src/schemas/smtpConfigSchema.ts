@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-/** The mail server the service hands every mail to, as `service-platform` reached it with `platform.mail.smtp`. */
+/** The mail server the service hands every mail to, as `service-platform` reached it with `platform.mail.smtp` before. */
 export const smtpConfigSchema = z.object({
   /** Host name of the SMTP server. */
   host: z.string().min(1),

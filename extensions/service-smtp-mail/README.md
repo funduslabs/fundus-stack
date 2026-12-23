@@ -69,7 +69,7 @@ nothing but the SMTP server holds a mail.
 
 The service reads the entry `smtp-mail` of the section `extensions` of `fundus.config.yaml` (the file at
 `FUNDUS_CONFIG`). Secrets are references such as `${env:NAME}` or `${file:/path}`, never values. The SMTP settings
-mirror what `service-platform` read in `platform.mail.smtp`.
+are those `service-platform` read in `platform.mail.smtp` before it sent every mail through a mail service.
 
 ```yaml
 extensions:
@@ -98,7 +98,8 @@ extensions:
 | `telemetry.prometheus` | `0.0.0.0:9464` | The Prometheus endpoint `GET /metrics` on a port of its own (`host`, `port`)                                                   |
 
 The platform then names the service in its own `mail` section: the URL `http://<host>:3000/api/smtp-mail/v1` and the
-same signing secret. An invalid configuration stops the service at start with `service not started` and the reason.
+same signing secret. The Compose setup and the platform chart include the service and do this already
+([`deploy/compose`](../../deploy/compose/README.md#mail), [`fundus-platform`](../../deploy/charts/fundus-platform/README.md#mail)). An invalid configuration stops the service at start with `service not started` and the reason.
 
 ## Development
 

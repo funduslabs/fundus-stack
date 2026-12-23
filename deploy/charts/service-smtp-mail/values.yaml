@@ -23,7 +23,9 @@ replicaCount: 2
 # The service's secrets, only by reference to an existing Secret (README:
 # Secrets). The chart never takes a secret value.
 secrets:
-  # Required: the Secret with the keys below.
+  # The Secret with the keys below. Required, unless the chart is part of
+  # fundus-platform: then it defaults to the installation's Secret
+  # (`global.fundus.secretName`). `{{ … }}` is rendered.
   existingSecret: ""
   keys:
     # The signing secret of the platform's `mail` section (`whsec_…`).
@@ -38,7 +40,7 @@ secrets:
 config:
   logLevel: info
   smtp:
-    # Required: the host name of the SMTP server.
+    # Required: the host name of the SMTP server. `{{ … }}` is rendered.
     host: ""
     # 587 for STARTTLS, 465 for implicit TLS.
     port: 587
