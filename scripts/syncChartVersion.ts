@@ -1,16 +1,17 @@
 /**
  * @file Runs after `changeset version`. Every chart is released with the
  * image of the same version, so the `version` and `appVersion` of the chart
- * of a deployable follow the version of the deployable, the platform chart
+ * of a deployable (`apps/<name>`) or an extension (`extensions/<name>`)
+ * follow its version, the platform chart
  * fundus-platform follows service-platform, its dependencies follow their
  * charts, and the host page of service-platform follows app-platform.
  * `--check` only reports a mismatch (CI).
  */
 import { readFileSync, writeFileSync } from "node:fs";
 
-/** The version of the deployable in `apps/<name>`. */
-function versionOf(name: string): string {
-  const { version } = JSON.parse(readFileSync(`apps/${name}/package.json`, "utf8")) as {
+/** The version of the deployable in `apps/<name>`, or of the extension in `extensions/<name>`. */
+function versionOf(name: string, folder = "apps"): string {
+  const { version } = JSON.parse(readFileSync(`${folder}/${name}/package.json`, "utf8")) as {
     readonly version: string;
   };
   return version;
@@ -42,6 +43,10 @@ const files: ReadonlyArray<readonly [string, (content: string) => string]> = [
   ["deploy/charts/service-platform/Chart.yaml", (chart) => chartAt(chart, versions["service-platform"])],
   ["deploy/charts/service-gateway/Chart.yaml", (chart) => chartAt(chart, versions["service-gateway"])],
   ["deploy/charts/app-platform/Chart.yaml", (chart) => chartAt(chart, versions["app-platform"])],
+  [
+    "deploy/charts/service-smtp-mail/Chart.yaml",
+    (chart) => chartAt(chart, versionOf("service-smtp-mail", "extensions")),
+  ],
   [
     "deploy/charts/fundus-platform/Chart.yaml",
     (chart) => dependenciesAt(chartAt(chart, versions["service-platform"])),

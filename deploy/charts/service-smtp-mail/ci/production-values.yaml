@@ -1,0 +1,19 @@
+# An SMTP server with authentication and implicit TLS, the replicas on
+# different nodes, and metrics scraped by Prometheus.
+secrets:
+  existingSecret: smtp-mail-secrets
+config:
+  smtp:
+    host: smtp.example.com
+    port: 465
+    tls: implicit
+    user: fundus
+podAntiAffinity: hard
+networkPolicy:
+  smtpTo:
+    - ipBlock:
+        cidr: 203.0.113.25/32
+  metricsFrom:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: monitoring

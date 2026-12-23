@@ -1,0 +1,163 @@
+# Values of the service-smtp-mail chart. README.md describes every key.
+
+# Overrides the chart name in resource names.
+nameOverride: ""
+# Overrides `<release>-service-smtp-mail` as the name of the resources.
+fullnameOverride: ""
+
+image:
+  repository: ghcr.io/funduslabs/service-smtp-mail
+  # Defaults to the chart's appVersion.
+  tag: ""
+  # `sha256:…`; when set, the image is pulled by digest.
+  digest: ""
+  pullPolicy: IfNotPresent
+# A docker-registry Secret for ghcr.io with a token that has `read:packages`,
+# while the image is private.
+imagePullSecrets: []
+
+# Several replicas: the service stores no mails, and the platform tries again
+# when a replica goes away during a request.
+replicaCount: 2
+
+# The service's secrets, only by reference to an existing Secret (README:
+# Secrets). The chart never takes a secret value.
+secrets:
+  # Required: the Secret with the keys below.
+  existingSecret: ""
+  keys:
+    # The signing secret of the platform's `mail` section (`whsec_…`).
+    signingSecret: mail-signing-secret
+    # The password of `config.smtp.user`; read only when a user is set.
+    smtpPassword: smtp-password
+
+# The entry `extensions.smtp-mail` of fundus.config.yaml
+# (extensions/service-smtp-mail/README.md, "Configuration"). The chart
+# renders it into a ConfigMap of its own, with the secrets as references to
+# the variables of the Deployment.
+config:
+  logLevel: info
+  smtp:
+    # Required: the host name of the SMTP server.
+    host: ""
+    # 587 for STARTTLS, 465 for implicit TLS.
+    port: 587
+    # `starttls` or `implicit`.
+    tls: starttls
+    # Whether every mail must go over TLS; `false` allows plain text after a
+    # failed or missing STARTTLS.
+    isTlsRequired: true
+    # User name, when the server needs authentication; its password comes
+    # from `secrets.keys.smtpPassword`.
+    user: ""
+  # OTLP export besides the Prometheus endpoint (`metrics`), e.g.
+  #   otlp: { endpoint: https://otel-collector:4318 }
+  telemetry: {}
+
+# The platform reaches the service at
+# `http://<fullname>:<service.port>/api/smtp-mail/v1`, the URL of the mail
+# service in the platform's `mail` section.
+service:
+  port: 3000
+
+# The Prometheus endpoint `GET /metrics` on a port of its own, without
+# authentication: behind a ClusterIP Service `<fullname>-metrics`.
+metrics:
+  enabled: true
+  port: 9464
+
+podDisruptionBudget:
+  enabled: true
+  maxUnavailable: 1
+
+# Replicas on different nodes: `soft` (preferred), `hard` (required), or
+# `none`. `affinity` replaces it when set.
+podAntiAffinity: soft
+
+serviceAccount:
+  create: true
+  name: ""
+  annotations: {}
+
+podAnnotations: {}
+podLabels: {}
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 1000
+  runAsGroup: 1000
+  fsGroup: 1000
+  seccompProfile:
+    type: RuntimeDefault
+
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop: ["ALL"]
+
+resources:
+  requests:
+    cpu: 25m
+    memory: 96Mi
+  limits:
+    memory: 256Mi
+
+# Ready once the process serves; a mail server that is down does not take the
+# replicas out, the platform learns it from GET /status and the answers.
+startupProbe:
+  httpGet:
+    path: /api/smtp-mail/v1/health/live
+    port: http
+  periodSeconds: 2
+  failureThreshold: 30
+livenessProbe:
+  httpGet:
+    path: /api/smtp-mail/v1/health/live
+    port: http
+  periodSeconds: 10
+  timeoutSeconds: 3
+  failureThreshold: 3
+readinessProbe:
+  httpGet:
+    path: /api/smtp-mail/v1/health/ready
+    port: http
+  periodSeconds: 5
+  timeoutSeconds: 3
+  failureThreshold: 3
+
+nodeSelector: {}
+tolerations: []
+affinity: {}
+priorityClassName: ""
+# Longer than the 10 s a request of the platform may take.
+terminationGracePeriodSeconds: 30
+
+# Further environment, e.g. a secret referenced in `config.telemetry` as `${env:NAME}`.
+extraEnv: []
+
+# NetworkPolicies, enforced where the network plugin supports it: the
+# service's port admits only the platform's pods, its metrics port only
+# `metricsFrom`; it reaches only DNS, the SMTP server and `egress`.
+networkPolicy:
+  enabled: true
+  # The pods of service-platform, which hand the mails over.
+  platformPodLabels:
+    app.kubernetes.io/name: service-platform
+    app.kubernetes.io/component: platform
+  # NetworkPolicy peers that may scrape /metrics.
+  metricsFrom: []
+  # Where the service resolves names: the cluster's DNS.
+  dnsTo:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: kube-system
+      podSelector:
+        matchLabels:
+          k8s-app: kube-dns
+  # Where the SMTP server is, on `config.smtp.port`; empty: every address.
+  smtpTo: []
+  # Further egress rules, such as an OTLP collector:
+  #   - to: [{ ipBlock: { cidr: 10.20.0.5/32 } }]
+  #     ports: [{ port: 4318 }]
+  egress: []

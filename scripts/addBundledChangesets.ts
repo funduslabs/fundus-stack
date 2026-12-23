@@ -11,14 +11,15 @@ import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSy
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-/** The deployables with an image (`apps/<name>/Dockerfile`). */
+/** The deployables and extensions with an image (`apps/<name>/Dockerfile`, `extensions/<name>/Dockerfile`). */
 const DEPLOYABLES = [
   "@fundusstack/service-platform",
   "@fundusstack/service-gateway",
   "@fundusstack/app-platform",
+  "@fundusstack/ext-service-smtp-mail",
 ];
 const CHANGESET_DIRECTORY = ".changeset";
-const WORKSPACE_DIRECTORIES = ["apps", "packages", "tooling"];
+const WORKSPACE_DIRECTORIES = ["apps", "extensions", "packages", "tooling"];
 
 interface Release {
   readonly name: string;

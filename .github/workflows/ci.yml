@@ -85,6 +85,48 @@ jobs:
       - name: Scan the image with Trivy
         run: trivy image --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 service-gateway:ci
 
+  # The extension service-smtp-mail: its image built and scanned, its chart
+  # linted, and the image started with the configuration the chart renders.
+  smtp-mail:
+    runs-on: blacksmith-4vcpu-ubuntu-2404
+    env:
+      CHART: deploy/charts/service-smtp-mail
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+        with:
+          version: 2026.12.6
+          install_args: helm trivy yq
+      - run: docker build -f extensions/service-smtp-mail/Dockerfile -t service-smtp-mail:ci .
+      # § 4.5 (3): every HIGH or CRITICAL finding that has a fix.
+      - name: Scan the image with Trivy
+        run: trivy image --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 service-smtp-mail:ci
+      - name: Lint the chart
+        run: |
+          for values in "$CHART"/ci/*.yaml; do
+            helm lint --strict "$CHART" --values "$values"
+          done
+      # The rendered fundus.config.yaml must pass the service's schema: the
+      # replica becomes ready only with a valid configuration. The secrets
+      # are throwaway values of this run.
+      - name: Start the image with the configuration of the chart
+        run: |
+          helm template ci "$CHART" --values "$CHART/ci/production-values.yaml" \
+            | yq 'select(.kind == "ConfigMap") | .data["fundus.config.yaml"]' > "$RUNNER_TEMP/fundus.config.yaml"
+          chmod 644 "$RUNNER_TEMP/fundus.config.yaml"
+          MAIL_SIGNING_SECRET="whsec_$(openssl rand -base64 32)" SMTP_PASSWORD="$(openssl rand -hex 16)" \
+            docker run -d --name smtp-mail --read-only --tmpfs /tmp -p 3000:3000 \
+            -e MAIL_SIGNING_SECRET -e SMTP_PASSWORD \
+            -v "$RUNNER_TEMP/fundus.config.yaml:/etc/fundus/fundus.config.yaml:ro" service-smtp-mail:ci
+          for _ in $(seq 30); do
+            if curl -fsS http://127.0.0.1:3000/api/smtp-mail/v1/health/ready; then exit 0; fi
+            sleep 1
+          done
+          docker logs smtp-mail
+          exit 1
+
   # The images of service-platform and service-gateway in deploy/compose, from an empty volume.
   compose:
     runs-on: blacksmith-4vcpu-ubuntu-2404

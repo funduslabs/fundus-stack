@@ -1,0 +1,131 @@
+{{- $secret := required "secrets.existingSecret is required: the Secret with the service's secrets (README: Secrets)" .Values.secrets.existingSecret }}
+# service-smtp-mail: stateless replicas that hand each mail to the SMTP
+# server while the platform waits, and store no mails.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "service-smtp-mail.fullname" . }}
+  labels:
+    {{- include "service-smtp-mail.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  {{- if eq .Values.podAntiAffinity "hard" }}
+  # One replica per node: an old replica goes before a new one starts.
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 0
+      maxUnavailable: 1
+  {{- end }}
+  selector:
+    matchLabels:
+      {{- include "service-smtp-mail.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      annotations:
+        # A changed configuration rolls the replicas.
+        checksum/config: {{ include "service-smtp-mail.section" . | sha256sum }}
+        {{- with .Values.podAnnotations }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+      labels:
+        {{- include "service-smtp-mail.selectorLabels" . | nindent 8 }}
+        app.kubernetes.io/part-of: fundus
+        {{- with .Values.podLabels }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+    spec:
+      serviceAccountName: {{ include "service-smtp-mail.serviceAccountName" . }}
+      # The service never calls the Kubernetes API.
+      automountServiceAccountToken: false
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.priorityClassName }}
+      priorityClassName: {{ . }}
+      {{- end }}
+      terminationGracePeriodSeconds: {{ .Values.terminationGracePeriodSeconds }}
+      securityContext:
+        {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      containers:
+        - name: smtp-mail
+          image: {{ include "service-smtp-mail.image" . }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          securityContext:
+            {{- toYaml .Values.securityContext | nindent 12 }}
+          ports:
+            - name: http
+              containerPort: 3000
+              protocol: TCP
+            {{- if .Values.metrics.enabled }}
+            - name: metrics
+              containerPort: {{ .Values.metrics.port }}
+              protocol: TCP
+            {{- end }}
+          env:
+            - name: PORT
+              value: "3000"
+            - name: FUNDUS_CONFIG
+              value: /etc/fundus/fundus.config.yaml
+            # Referenced by extensions.smtp-mail of fundus.config.yaml (README: Secrets).
+            {{- range $name, $key := include "service-smtp-mail.secretEnv" . | fromJson }}
+            - name: {{ $name }}
+              valueFrom:
+                secretKeyRef: { name: {{ $secret | quote }}, key: {{ $key | quote }} }
+            {{- end }}
+            {{- with .Values.extraEnv }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+          volumeMounts:
+            - name: config
+              mountPath: /etc/fundus
+              readOnly: true
+            - name: tmp
+              mountPath: /tmp
+          {{- range $name := list "startupProbe" "livenessProbe" "readinessProbe" }}
+          {{- with get $.Values $name }}
+          {{ $name }}:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- end }}
+          {{- with .Values.resources }}
+          resources:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+      volumes:
+        - name: config
+          configMap:
+            name: {{ include "service-smtp-mail.suffixed" (dict "root" . "suffix" "config") }}
+        - name: tmp
+          emptyDir: {}
+      {{- if .Values.affinity }}
+      affinity:
+        {{- toYaml .Values.affinity | nindent 8 }}
+      {{- else if eq .Values.podAntiAffinity "soft" }}
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              podAffinityTerm:
+                topologyKey: kubernetes.io/hostname
+                labelSelector:
+                  matchLabels:
+                    {{- include "service-smtp-mail.selectorLabels" . | nindent 20 }}
+      {{- else if eq .Values.podAntiAffinity "hard" }}
+      affinity:
+        podAntiAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            - topologyKey: kubernetes.io/hostname
+              labelSelector:
+                matchLabels:
+                  {{- include "service-smtp-mail.selectorLabels" . | nindent 18 }}
+      {{- end }}
+      {{- with .Values.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
