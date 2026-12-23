@@ -403,7 +403,7 @@ these, without the coverage gates, which need the whole suite. Tag a new
 capability's main scenario `@smoke`; leave out refusals, variants, scenario
 outlines and scenarios tagged `@replica` or `@exclusive`, and keep the set at
 100 scenarios at most. Every other scenario needs no tag: `pnpm test:features`
-runs them all, the smoke tests included, and is what CI and `pnpm check` run.
+runs them all, the smoke tests included, and is part of `pnpm check`, which CI runs on `release/*` branches.
 
 **Database tests** (policy 06 § 6.6) are the only tests that read or write
 PostgreSQL directly. They live in `test/database/` and run with
