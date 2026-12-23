@@ -1,0 +1,47 @@
+{{- if and .Values.metrics.enabled .Values.metrics.prometheusRule.enabled }}
+{{- $selector := printf "namespace=%q, job=%q" .Release.Namespace (include "service-platform.suffixed" (dict "root" . "suffix" "metrics")) }}
+{{- $rule := .Values.metrics.prometheusRule }}
+# Alerts of the mail queue (Prometheus Operator). What to do when one fires:
+# the README of fundus-platform, Mail.
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: {{ include "service-platform.fullname" . }}
+  labels:
+    {{- include "service-platform.labels" . | nindent 4 }}
+    {{- with $rule.labels }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+spec:
+  groups:
+    - name: fundus-platform-mail
+      rules:
+        # The oldest waiting mail is older than the threshold: the mail service
+        # is down, refuses the signature or is too slow. With the defaults it
+        # fires about 3 to 4 minutes after a sign-in code was written, well
+        # before the code expires after 10 minutes.
+        - alert: FundusMailQueueLagging
+          expr: max by (namespace, job) (fundus_platform_mail_queue_oldest_age{ {{- $selector -}} }) > {{ $rule.mailLagSeconds }}
+          for: {{ $rule.mailLagFor }}
+          labels:
+            severity: critical
+          annotations:
+            summary: Mails wait longer than {{ $rule.mailLagSeconds }} seconds for the mail service.
+            description: >-
+              The oldest mail in the queue of {{ "{{" }} $labels.job {{ "}}" }} has waited
+              {{ "{{" }} $value | humanizeDuration {{ "}}" }}. Users without single sign-on
+              cannot sign in until the mail service takes the mails again.
+        # Mails that left the queue without being handed over: refused for good
+        # by the mail service, expired, or unreadable.
+        - alert: FundusMailsLost
+          expr: sum by (namespace, job, kind, outcome) (increase(fundus_platform_mail_outcomes_total{ {{- $selector -}}, outcome=~"refused|expired|unreadable"}[{{ $rule.mailLostWindow }}])) > 0
+          labels:
+            severity: warning
+          annotations:
+            summary: Mails of the kind {{ "{{" }} $labels.kind {{ "}}" }} were {{ "{{" }} $labels.outcome {{ "}}" }}.
+            description: >-
+              {{ "{{" }} $value | humanize {{ "}}" }} mails of the kind {{ "{{" }} $labels.kind {{ "}}" }}
+              left the queue of {{ "{{" }} $labels.job {{ "}}" }} as {{ "{{" }} $labels.outcome {{ "}}" }}
+              in the last {{ $rule.mailLostWindow }}, without reaching the mail service. The log of the
+              platform names each by its id and kind.
+{{- end }}

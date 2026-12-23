@@ -330,6 +330,30 @@
               "type": "object"
             }
           }
+        },
+        "prometheusRule": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            },
+            "labels": {
+              "type": "object"
+            },
+            "mailLagSeconds": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "mailLagFor": {
+              "type": "string",
+              "pattern": "^[0-9]+(ms|s|m|h)$"
+            },
+            "mailLostWindow": {
+              "type": "string",
+              "pattern": "^[0-9]+(ms|s|m|h)$"
+            }
+          }
         }
       }
     },

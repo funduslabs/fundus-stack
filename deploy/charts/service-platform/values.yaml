@@ -131,6 +131,19 @@ metrics:
     enabled: false
     interval: 30s
     labels: {}
+  # Alerts of the mail queue: `FundusMailQueueLagging` when the oldest
+  # waiting mail is older than `mailLagSeconds` for `mailLagFor`, and
+  # `FundusMailsLost` when mails were refused, expired or unreadable in
+  # `mailLostWindow`. Needs the Prometheus Operator's CRDs and the
+  # ServiceMonitor, or another scrape of the job `<fullname>-metrics`.
+  prometheusRule:
+    enabled: false
+    labels: {}
+    # Below the 10 minutes of a sign-in code, with time for the scrape,
+    # the evaluation and `mailLagFor`.
+    mailLagSeconds: 120
+    mailLagFor: 1m
+    mailLostWindow: 15m
 
 podDisruptionBudget:
   enabled: true

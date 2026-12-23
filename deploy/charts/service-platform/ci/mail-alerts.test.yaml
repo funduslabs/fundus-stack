@@ -1,0 +1,72 @@
+# Unit tests of the alerts of templates/prometheusrule.yaml (promtool test
+# rules). CI renders the rule with the release `fundus` in the namespace
+# `fundus` and the default thresholds to mail-alerts.rules.yaml beside this
+# file (`.spec` of the PrometheusRule) and runs them.
+rule_files:
+  - mail-alerts.rules.yaml
+evaluation_interval: 30s
+tests:
+  # The mail service stops at 0: a sign-in code waits, and its age grows with
+  # each scrape. The alert is pending from 2.5 minutes and fires at 3.5, long
+  # before the code expires at 10; once the queue is empty it stops.
+  - interval: 30s
+    input_series:
+      - series: 'fundus_platform_mail_queue_oldest_age{namespace="fundus", job="fundus-service-platform-metrics", instance="a", kind="sign-in-code"}'
+        values: "0+30x12 0x10"
+      - series: 'fundus_platform_mail_queue_oldest_age{namespace="fundus", job="fundus-service-platform-metrics", instance="b", kind="sign-in-code"}'
+        values: "0+30x12 0x10"
+      - series: 'fundus_platform_mail_queue_oldest_age{namespace="other", job="fundus-service-platform-metrics", instance="c", kind="sign-in-code"}'
+        values: "1000x22"
+    alert_rule_test:
+      - eval_time: 2m
+        alertname: FundusMailQueueLagging
+        exp_alerts: []
+      - eval_time: 3m
+        alertname: FundusMailQueueLagging
+        exp_alerts: []
+      - eval_time: 3m30s
+        alertname: FundusMailQueueLagging
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+              namespace: fundus
+              job: fundus-service-platform-metrics
+            exp_annotations:
+              summary: Mails wait longer than 120 seconds for the mail service.
+              description: >-
+                The oldest mail in the queue of fundus-service-platform-metrics has waited 3m 30s. Users without
+                single sign-on cannot sign in until the mail service takes the mails again.
+      - eval_time: 9m
+        alertname: FundusMailQueueLagging
+        exp_alerts: []
+  # A refused mail fires at once and for 15 minutes; mails handed over and
+  # an outcome that stays at 0 do not.
+  - interval: 1m
+    input_series:
+      - series: 'fundus_platform_mail_outcomes_total{namespace="fundus", job="fundus-service-platform-metrics", instance="a", kind="invitation", outcome="refused"}'
+        values: "0 0 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1"
+      - series: 'fundus_platform_mail_outcomes_total{namespace="fundus", job="fundus-service-platform-metrics", instance="b", kind="sign-in-code", outcome="expired"}'
+        values: "0x21"
+      - series: 'fundus_platform_mail_outcomes_total{namespace="fundus", job="fundus-service-platform-metrics", instance="a", kind="sign-in-code", outcome="handed_over"}'
+        values: "0+5x21"
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: FundusMailsLost
+        exp_alerts: []
+      - eval_time: 3m
+        alertname: FundusMailsLost
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              namespace: fundus
+              job: fundus-service-platform-metrics
+              kind: invitation
+              outcome: refused
+            exp_annotations:
+              summary: Mails of the kind invitation were refused.
+              description: >-
+                1 mails of the kind invitation left the queue of fundus-service-platform-metrics as refused in the
+                last 15m, without reaching the mail service. The log of the platform names each by its id and kind.
+      - eval_time: 20m
+        alertname: FundusMailsLost
+        exp_alerts: []

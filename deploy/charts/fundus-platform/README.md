@@ -25,6 +25,7 @@ chart includes them:
 | Certificates, Issuer                     | the internal authority and the certificates of the platform and the gateway (cert-manager)                                    |
 | Ingress (optional)                       | the tenant origins, to the gateway's Service only                                                                             |
 | ServiceMonitor (optional)                | scrapes the platform's `/metrics` (Prometheus Operator)                                                                       |
+| PrometheusRule (optional)                | the alerts of the mail queue (Prometheus Operator, [Mail](#mail))                                                             |
 | Bundled services (optional)              | `<release>-fundus-platform-postgresql`, `…-spicedb`, `…-valkey`, `…-mailpit`, NetworkPolicies, a generated Secret             |
 
 Each chart of a deployable is published on its own as well, but the platform needs all three: install this one. Its
@@ -514,6 +515,35 @@ service-platform:
 Let only the platform's pods (`app.kubernetes.io/name: service-platform`, `app.kubernetes.io/component: platform`)
 reach a mail service that runs in the cluster.
 
+**Check it.** Send a test mail straight to the mail service; the command says whether it accepted the mail, or whether
+the address or the secret is wrong or the mail service refused it:
+
+```bash
+kubectl exec deployment/<release>-service-platform -- node .output/commands/index.mjs send-test-mail you@example.com
+```
+
+**Watch it.** Without mails nobody without single sign-on signs in, so turn on the alerts with the Prometheus
+Operator:
+
+```yaml
+service-platform:
+  metrics:
+    serviceMonitor:
+      enabled: true
+    prometheusRule:
+      enabled: true
+      labels: { release: kube-prometheus-stack } # whatever your Prometheus selects rules by
+```
+
+| Alert                    | Fires when                                                                                                                                                       |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `FundusMailQueueLagging` | the oldest waiting mail is older than `mailLagSeconds` (120) for `mailLagFor` (1m): about 4 minutes after a sign-in code was written, before it expires after 10 |
+| `FundusMailsLost`        | a mail was refused for good, expired or unreadable in the last `mailLostWindow` (15m)                                                                            |
+
+Both read the platform's metrics (the service README lists them), and the log of the platform names every mail refused
+or expired by its id and kind, never by its recipient. With the defaults, keep the scrape interval at 30 seconds or
+less.
+
 ## Adding a product
 
 A product is an entry under `service-platform.products`, keyed by its slug. Every product listed is installed and, on a
@@ -683,20 +713,21 @@ charts and the images with `GITHUB_TOKEN`: give the job `permissions: { packages
 
 **`service-platform:`**
 
-| Key                               | Default                                                   | Description                                                                                                               |
-| --------------------------------- | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `config.platform`                 | `operators: []`                                           | The `platform` section, merged over the chart's ([Configuration](#service-platform))                                      |
-| `config.platform.operatorAddress` | unset                                                     | The address of the operators; also served by the Ingress ([Tenancy and Ingress](#tenancy-and-ingress))                    |
-| `config.platform.baseDomain`      | unset                                                     | Completes the first part of a tenant's address                                                                            |
-| `config.platform.reservedHosts`   | `[www, mail, smtp, api, admin, operator, mailpit, smoke]` | Host names no tenant may have: labels under `baseDomain` or full host names ([Tenancy and Ingress](#tenancy-and-ingress)) |
-| `config.platform.setup`           | unset                                                     | The one tenant of a self-hosted installation ([First run](#first-run))                                                    |
-| `config.sections`                 | `{}`                                                      | Further top-level sections of `fundus.config.yaml`                                                                        |
-| `products`                        | `{}`                                                      | Products by slug ([Adding a product](#adding-a-product))                                                                  |
-| `internalSubscribers`             | `{}`                                                      | Internal subscribers by name ([Adding an internal subscriber](#adding-an-internal-subscriber))                            |
-| `metrics.enabled`, `metrics.port` | `true`, `9464`                                            | The Prometheus endpoint `/metrics`, on its own port and ClusterIP Service, without authentication                         |
-| `metrics.serviceMonitor.enabled`  | `false`                                                   | A ServiceMonitor; `interval` (`30s`) and `labels`                                                                         |
-| `networkPolicy.extraFrom`         | `[]`                                                      | Further peers that may reach the platform's port, besides the gateway and the installation's pods                         |
-| `networkPolicy.metricsFrom`       | `[]`                                                      | Peers that may scrape the metrics port; empty: every peer                                                                 |
+| Key                               | Default                                                   | Description                                                                                                                     |
+| --------------------------------- | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `config.platform`                 | `operators: []`                                           | The `platform` section, merged over the chart's ([Configuration](#service-platform))                                            |
+| `config.platform.operatorAddress` | unset                                                     | The address of the operators; also served by the Ingress ([Tenancy and Ingress](#tenancy-and-ingress))                          |
+| `config.platform.baseDomain`      | unset                                                     | Completes the first part of a tenant's address                                                                                  |
+| `config.platform.reservedHosts`   | `[www, mail, smtp, api, admin, operator, mailpit, smoke]` | Host names no tenant may have: labels under `baseDomain` or full host names ([Tenancy and Ingress](#tenancy-and-ingress))       |
+| `config.platform.setup`           | unset                                                     | The one tenant of a self-hosted installation ([First run](#first-run))                                                          |
+| `config.sections`                 | `{}`                                                      | Further top-level sections of `fundus.config.yaml`                                                                              |
+| `products`                        | `{}`                                                      | Products by slug ([Adding a product](#adding-a-product))                                                                        |
+| `internalSubscribers`             | `{}`                                                      | Internal subscribers by name ([Adding an internal subscriber](#adding-an-internal-subscriber))                                  |
+| `metrics.enabled`, `metrics.port` | `true`, `9464`                                            | The Prometheus endpoint `/metrics`, on its own port and ClusterIP Service, without authentication                               |
+| `metrics.serviceMonitor.enabled`  | `false`                                                   | A ServiceMonitor; `interval` (`30s`) and `labels`                                                                               |
+| `metrics.prometheusRule.enabled`  | `false`                                                   | The alerts of the mail queue ([Mail](#mail)); `labels`, `mailLagSeconds` (`120`), `mailLagFor` (`1m`), `mailLostWindow` (`15m`) |
+| `networkPolicy.extraFrom`         | `[]`                                                      | Further peers that may reach the platform's port, besides the gateway and the installation's pods                               |
+| `networkPolicy.metricsFrom`       | `[]`                                                      | Peers that may scrape the metrics port; empty: every peer                                                                       |
 
 **`service-gateway:`**
 

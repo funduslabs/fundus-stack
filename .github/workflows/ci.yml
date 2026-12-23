@@ -150,8 +150,9 @@ jobs:
       - if: always()
         run: docker compose down -v
 
-  # The charts: each linted, the configurations the platform chart renders
-  # checked against the services' schemas, the production-like values
+  # The charts: each linted, the alerts of the platform unit-tested, the
+  # configurations the platform chart renders checked against the services'
+  # schemas, the production-like values
   # validated by the API server, and the platform chart installed on kind
   # with cert-manager (mutual TLS) and the images built from this checkout,
   # its mail service started after the platform, upgraded, and smoke-tested
@@ -163,6 +164,8 @@ jobs:
       # cert-manager v1.21.3: its chart and images, pinned to digests
       # (05 Dependencies § 5.10 (2)).
       CERT_MANAGER_CHART: oci://quay.io/jetstack/charts/cert-manager@sha256:e482675aec32862d323a9218293ff7de81192337998615e4378c56498473f240
+      # Prometheus v3.5.0, for promtool, pinned to its digest (05 Dependencies § 5.10 (2)).
+      PROMETHEUS_IMAGE: prom/prometheus@sha256:63805ebb8d2b3920190daf1cb14a60871b16fd38bed42b857a3182bc621f4996
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -187,6 +190,17 @@ jobs:
           helm lint --strict deploy/charts/service-platform --set config.platform.spiceDb.url=http://spicedb:8443
           helm lint --strict deploy/charts/service-gateway --set 'global.fundus.clusterNetworks={10.0.0.0/8}'
           helm lint --strict deploy/charts/app-platform
+      # The alerts of the mail queue as the chart renders them, against the
+      # unit tests of promtool.
+      - name: Test the alerts of the platform
+        run: |
+          alerts="$RUNNER_TEMP/alerts"
+          mkdir -p "$alerts"
+          cp deploy/charts/service-platform/ci/mail-alerts.test.yaml "$alerts/"
+          helm template fundus deploy/charts/service-platform --namespace fundus \
+            --set config.platform.spiceDb.url=http://spicedb:8443 --set metrics.prometheusRule.enabled=true \
+            --show-only templates/prometheusrule.yaml | yq '.spec' > "$alerts/mail-alerts.rules.yaml"
+          docker run --rm -v "$alerts:/w" -w /w --entrypoint promtool "$PROMETHEUS_IMAGE" test rules mail-alerts.test.yaml
       # Lints the platform chart and checks the fundus.config.yaml of the
       # platform and of the gateway it renders against their schemas, for
       # every values file in ci/.
