@@ -12,6 +12,7 @@ import { findTenantBySlug } from "../repositories/findTenantBySlug.ts";
 import { completeTenantSetup } from "./completeTenantSetup.ts";
 import { insertTenantWithOwner } from "./insertTenantWithOwner.ts";
 import { mailOwnerInvitation } from "./mailOwnerInvitation.ts";
+import { openMailBatch } from "../../../services/openMailBatch.ts";
 import { settingsWithDefaults } from "./settingsWithDefaults.ts";
 import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 import { isReservedHost } from "../../../services/isReservedHost.ts";
@@ -40,11 +41,14 @@ export async function createTenant(
   const host = hostOf(input);
   if (!host.isOk) return host;
   const tenantId = createUuidV7();
+  const mails = await openMailBatch(tenantId);
+  if (!mails.isOk) return mails;
   const creation = await runTenantTransaction(context, {
     tenantId,
     work: async (transaction): Promise<IResult<ITenantWithOwner | undefined, IRequestError>> =>
       insertTenantWithOwner({
         directory: input.directory,
+        mails: mails.value,
         access: input.access,
         registry: input.registry,
         transaction,
@@ -59,11 +63,7 @@ export async function createTenant(
   // A step that fails here is repeated by the outbox (`completeSetupOfCreatedTenant`); the tenant stays `setting_up` until then.
   const completed = await completeTenantSetup(context, { tenantId });
   if (!completed.isOk) context.logger.warn("tenant setup not complete", { tenantId, error: completed.error });
-  await mailOwnerInvitation(context, {
-    directory: input.directory,
-    ...created,
-    ownerEmail: input.ownerEmail,
-  });
+  await mailOwnerInvitation(context, { tenantId, mails: mails.value });
   return ok((await findTenantById({ tenantId })) ?? created.tenant);
 }
 

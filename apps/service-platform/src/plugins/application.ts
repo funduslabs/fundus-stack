@@ -23,6 +23,7 @@ import { listTenantIds } from "../repositories/listTenantIds.ts";
 import { startSessionPurgeWorker } from "../modules/identity/services/startSessionPurgeWorker.ts";
 import { syncOperators } from "../modules/identity/services/syncOperators.ts";
 import { startWebhookDeliveryWorker } from "../modules/webhooks/services/startWebhookDeliveryWorker.ts";
+import { startMailWorker } from "../services/startMailWorker.ts";
 import { startNotificationPurgeWorker } from "../modules/notifications/services/startNotificationPurgeWorker.ts";
 import { TENANT_DATA_TABLES } from "../constants/TENANT_DATA_TABLES.ts";
 import { HTTP_OPERATIONS_KEY } from "../constants/HTTP_OPERATIONS_KEY.ts";
@@ -184,6 +185,7 @@ function startModules(serviceContext: IWorkContext): IRunningApplication {
     rewrapDataKeys,
     workers: [
       startWebhookDeliveryWorker,
+      startMailWorker,
       startSessionPurgeWorker,
       startNotificationPurgeWorker,
       (context) =>

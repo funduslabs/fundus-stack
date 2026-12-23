@@ -13,6 +13,7 @@ import { findInvitationByTokenHash } from "../repositories/findInvitationByToken
 import { insertUser } from "../repositories/insertUser.ts";
 import { markInvitationAccepted } from "../repositories/markInvitationAccepted.ts";
 import { joinInvitedTeams } from "./joinInvitedTeams.ts";
+import { deleteMailsOfTopic } from "../../../repositories/deleteMailsOfTopic.ts";
 
 /**
  * Accepts an invitation inside the caller's tenant transaction: creates the
@@ -42,6 +43,7 @@ export async function acceptInvitationToken(
   });
   if (user === undefined) return ok(undefined);
   await markInvitationAccepted(transaction, { invitationId: invitation.id, userId: user.id, at: new Date() });
+  await deleteMailsOfTopic(transaction, { kind: "invitation", topics: [invitation.id] });
   await enqueueRelationshipWrite(transaction, {
     resource: { type: "user", id: user.id },
     updates: toNewUserRelationships(user),

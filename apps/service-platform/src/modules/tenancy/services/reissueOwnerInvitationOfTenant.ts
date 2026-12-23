@@ -6,11 +6,13 @@ import { emitEvent } from "../../../repositories/emitEvent.ts";
 import { ownerRoleIdOf } from "../../../services/ownerRoleIdOf.ts";
 import type { IInvitedUser } from "../../../interfaces/IInvitedUser.ts";
 import { assertTenantChangeable } from "../services/assertTenantChangeable.ts";
+import { queueInvitationMail } from "../../../services/queueInvitationMail.ts";
 import type { IReissueOwnerInvitationOfTenantArgs } from "../interfaces/IReissueOwnerInvitationOfTenantArgs.ts";
 
 /**
  * Gives the open owner invitation of a tenant a new token and a new expiry
- * (the old link stops working) and emits
+ * (the old link stops working), queues its mail, which replaces a waiting
+ * one with the old link, and emits
  * `platform.tenant.owner_invitation_resent`. A tenant that is being deleted
  * is `409`.
  *
@@ -23,7 +25,8 @@ export function reissueOwnerInvitationOfTenant(
   context: IWorkContext,
   input: IReissueOwnerInvitationOfTenantArgs,
 ): Promise<IResult<IInvitedUser | undefined, IRequestError>> {
-  const { tenantId, actor } = input;
+  const { actor } = input;
+  const { id: tenantId, name: organizationName, host } = input.tenant;
   return runTenantTransaction(context, {
     tenantId,
     work: async (transaction): Promise<IResult<IInvitedUser | undefined, IRequestError>> => {
@@ -36,6 +39,13 @@ export function reissueOwnerInvitationOfTenant(
         ownerRoleId: ownerRoleId.value,
       });
       if (!reissued.isOk || reissued.value === undefined) return reissued;
+      const queued = await queueInvitationMail(transaction, {
+        mails: input.mails,
+        ...reissued.value,
+        organizationName,
+        host,
+      });
+      if (!queued.isOk) return queued;
       await emitEvent(transaction, {
         type: "platform.tenant.owner_invitation_resent",
         actor,

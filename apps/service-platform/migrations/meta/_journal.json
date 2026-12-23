@@ -351,6 +351,13 @@
       "when": 1797960935340,
       "tag": "0049_address_certificate_authority",
       "breakpoints": true
+    },
+    {
+      "idx": 50,
+      "version": "7",
+      "when": 1798038427811,
+      "tag": "0050_mail_message",
+      "breakpoints": true
     }
   ]
 }

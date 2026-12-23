@@ -1,16 +1,11 @@
-import type { IDirectoryOperations } from "../../../interfaces/IDirectoryOperations.ts";
-import type { ITenant } from "../../../interfaces/ITenant.ts";
+import type { IMailBatch } from "../../../interfaces/IMailBatch.ts";
 
 /**
- * The owner invitation of a new tenant to mail.
+ * The mails of a change that queued an owner invitation, to send after its commit.
  */
 export interface IMailOwnerInvitationArgs {
-  /** The new tenant. */
-  readonly tenant: ITenant;
-  /** The token of the invitation link. */
-  readonly invitationToken: string;
-  /** The invited owner. */
-  readonly ownerEmail: string;
-  /** The steps of directory, passed in by the route, command or plugin. */
-  readonly directory: IDirectoryOperations;
+  /** The tenant. */
+  readonly tenantId: string;
+  /** The mails of the change. */
+  readonly mails: IMailBatch;
 }

@@ -1,7 +1,7 @@
 import { findUserByEmail } from "../../../repositories/findUserByEmail.ts";
 import type { IFindSignInSubjectArgs } from "../interfaces/IFindSignInSubjectArgs.ts";
 import { mayUseEmailCode } from "./mayUseEmailCode.ts";
-import { operatorIdOf } from "./operatorIdOf.ts";
+import { operatorIdOf } from "../../../services/operatorIdOf.ts";
 import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 
 /**

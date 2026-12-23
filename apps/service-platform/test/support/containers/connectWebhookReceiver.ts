@@ -31,8 +31,10 @@ export async function connectWebhookReceiver(
   };
   return {
     url: shared.url,
+    internalUrl: shared.internalUrl,
     deliveries: () => recorded,
-    respondWith: (prefix, status) => control("/respond", { prefix, status }),
+    respondWith: (prefix, status, headers) =>
+      control("/respond", { prefix, status, ...(headers === undefined ? {} : { headers }) }),
     respondAt: (path, status) => control("/respond-at", { path, status }),
     holdAt: (path) => control("/hold", { path }),
     answerHeld: (path, status) => control("/answer-held", { path, status }),

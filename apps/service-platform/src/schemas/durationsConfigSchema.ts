@@ -83,6 +83,20 @@ export const durationsConfigSchema = z
     webhookRetry: durationSchema.prefault("30s"),
     /** Pause of the delivery worker when no delivery was due. */
     webhookPoll: durationSchema.prefault("1s"),
+    /** How long the mail service may take to answer the hand-over of a mail. */
+    mailTimeout: durationSchema.prefault("10s"),
+    /**
+     * Delay before the first retry of a mail the mail service did not take;
+     * doubles with every attempt up to `mailRetryLimit`, at least the
+     * `Retry-After` of the mail service, never past the expiry of the mail.
+     */
+    mailRetry: durationSchema.prefault("5s"),
+    /** Longest delay between two attempts of a mail. */
+    mailRetryLimit: durationSchema.prefault("1h"),
+    /** Pause of the mail worker when no mail was due. */
+    mailPoll: durationSchema.prefault("1s"),
+    /** How long a mail without a credential (welcome, reminder of deletions) waits in the queue at most. */
+    mailExpiry: durationSchema.prefault("7d"),
     /** How long the previous secret keeps signing after a rotation. */
     webhookSecretOverlap: durationSchema.prefault("24h"),
     /** Removed: nothing expires by itself any more. */

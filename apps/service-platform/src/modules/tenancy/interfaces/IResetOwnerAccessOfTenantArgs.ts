@@ -1,4 +1,5 @@
 import type { IDirectoryOperations } from "../../../interfaces/IDirectoryOperations.ts";
+import type { IMailBatch } from "../../../interfaces/IMailBatch.ts";
 import type { IActor, IResult } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
@@ -26,6 +27,8 @@ export interface IResetOwnerAccessOfTenantArgs {
       readonly actor: IActor;
     },
   ) => Promise<IResult<readonly string[], IRequestError>>;
+  /** The mails of the change, opened before its transaction; the owner invitation is queued in it. */
+  readonly mails: IMailBatch;
   /** The steps of directory, passed in by the route, command or plugin. */
   readonly directory: IDirectoryOperations;
 }

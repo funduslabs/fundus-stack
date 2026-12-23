@@ -23,6 +23,7 @@
     "@fundusstack/config": "workspace:^",
     "@fundusstack/core": "workspace:^",
     "@fundusstack/events-server": "workspace:^",
+    "@fundusstack/mail": "workspace:^",
     "@fundusstack/manifest": "workspace:^",
     "@fundusstack/mtls": "workspace:^",
     "@fundusstack/secrets": "workspace:^",

@@ -1,11 +1,18 @@
 import { z } from "zod";
+import { mailServiceConfigSchema } from "./mailServiceConfigSchema.ts";
 
-/** Outgoing mail: sign-in codes and invitations. */
+/** Outgoing mail: sign-in codes, invitations, welcome mails and the reminder of deletions. */
 export const mailConfigSchema = z
   .object({
-    /** Sender of every mail. */
+    /** Sender of every mail, an address or `Name <address>`. */
     from: z.string().min(1).default("Fundus <no-reply@localhost>"),
-    /** The SMTP server mails are handed to. */
+    /**
+     * The mail service every mail is handed to through the encrypted queue of
+     * the platform, retried until it expires. Without it, mails go to `smtp`
+     * with one attempt, until the SMTP settings are removed.
+     */
+    service: mailServiceConfigSchema.optional(),
+    /** The SMTP server mails are handed to while no `service` is set. */
     smtp: z
       .object({
         /** Host name of the SMTP server. */

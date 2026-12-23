@@ -1,7 +1,8 @@
-import { attempt, err, type IResult, ok } from "@fundusstack/core";
+import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { z } from "zod";
-import { sendInvitationMail } from "../modules/directory/services/sendInvitationMail.ts";
+import { openMailBatch } from "../services/openMailBatch.ts";
+import type { IMailBatch } from "../interfaces/IMailBatch.ts";
 import { DIRECTORY_OPERATIONS } from "../modules/directory/services/DIRECTORY_OPERATIONS.ts";
 import { findSetupTenant } from "../modules/tenancy/repositories/findSetupTenant.ts";
 import { findTenantBySlug } from "../modules/tenancy/repositories/findTenantBySlug.ts";
@@ -38,7 +39,10 @@ export default async function resetOwnerAccess(
   const found = await tenantOf(slug);
   if (!found.isOk) return found;
   const tenant = found.value;
+  const mails = await openMailBatch(tenant.id);
+  if (!mails.isOk) return mails;
   const result = await resetOwnerAccessOfTenant(context, {
+    mails: mails.value,
     tenant,
     email: email.data,
     actor: { type: "system" },
@@ -53,23 +57,16 @@ export default async function resetOwnerAccess(
         "authenticator apps with their recovery codes and ended every session. They sign in with an email code.",
     );
   }
-  return mailOwnerInvitation(email.data, tenant, reset.token);
+  return mailOwnerInvitation(email.data, tenant, mails.value);
 }
 
-/** Sends the invitation of a new owner of the tenant by mail and says what the command did. */
+/** Sends the kept invitation mail of a new owner of the tenant, if any, and says what the command did. */
 async function mailOwnerInvitation(
   email: string,
   tenant: ITenant,
-  token: string,
+  mails: IMailBatch,
 ): Promise<IResult<string, IRequestError>> {
-  const sent = await attempt(() =>
-    sendInvitationMail({
-      to: email.toLowerCase(),
-      organizationName: tenant.name,
-      host: tenant.host,
-      token,
-    }),
-  );
+  const sent = await mails.send();
   if (!sent.isOk) {
     const reason = sent.error instanceof Error ? sent.error.message : String(sent.error);
     return refused(

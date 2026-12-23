@@ -1,4 +1,5 @@
 import type { IDirectoryOperations } from "../../../interfaces/IDirectoryOperations.ts";
+import type { IMailBatch } from "../../../interfaces/IMailBatch.ts";
 import type { IAccessOperations } from "../../../interfaces/IAccessOperations.ts";
 import type { IRegistryOperations } from "../../../interfaces/IRegistryOperations.ts";
 import type { IActor } from "@fundusstack/core";
@@ -17,6 +18,8 @@ export interface IInsertTenantWithOwnerArgs {
   readonly ownerEmail: string;
   /** Who creates the tenant: the `actor` of its events. */
   readonly actor: IActor;
+  /** The mails of the change, opened before its transaction; the owner invitation is queued in it. */
+  readonly mails: IMailBatch;
   /** The steps of directory, passed in by the route, command or plugin. */
   readonly directory: IDirectoryOperations;
   /** The writes of access, passed in by the route or plugin. */

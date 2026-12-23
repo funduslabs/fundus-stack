@@ -1,9 +1,8 @@
-import { attempt, createUuidV7, err, type IResult, ok } from "@fundusstack/core";
+import { createUuidV7, err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
-import type { ITenant } from "../../../interfaces/ITenant.ts";
 import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
 import { applyQueuedRelationships } from "../../../repositories/applyQueuedRelationships.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
@@ -21,14 +20,16 @@ import { alreadyMemberError } from "./alreadyMemberError.ts";
 import { externalIdTakenError } from "./externalIdTakenError.ts";
 import { joinTeams } from "./joinTeams.ts";
 import { requirePermissionHeld } from "./requirePermissionHeld.ts";
-import { sendWelcomeMail } from "./sendWelcomeMail.ts";
+import { queueWelcomeMail } from "./queueWelcomeMail.ts";
+import { openMailBatch } from "../../../services/openMailBatch.ts";
+import type { IMailBatch } from "../../../interfaces/IMailBatch.ts";
 import { assertTeamsExist } from "./assertTeamsExist.ts";
 
 /**
  * Creates a user of the organization in one atomic step with its direct
  * roles (`platform.role.assigned`) and teams (`platform.team.member_added`), emits
- * `platform.user.created` and, unless `meta.shouldSendWelcomeEmail` is `false`, mails a
- * welcome after the commit. Needs `platform.manage_users` (`403`);
+ * `platform.user.created` and, unless `meta.shouldSendWelcomeEmail` is `false`, queues a
+ * welcome mail in the same transaction. Needs `platform.manage_users` (`403`);
  * roles also need `platform.manage_access` and every permission they
  * confer, teams `platform.manage_teams` (`403` `permission_not_held`).
  * A taken address or `externalId` is `409`; unknown roles or teams are
@@ -46,14 +47,21 @@ export async function createUser(
   if (!tenant.isOk) return tenant;
   const permitted = await checkCreationPermissions(context, input);
   if (!permitted.isOk) return permitted;
+  const mails = await openMailBatch(tenant.value.id);
+  if (!mails.isOk) return mails;
+  const welcome =
+    input.document.meta?.shouldSendWelcomeEmail === false
+      ? undefined
+      : { mails: mails.value, organizationName: tenant.value.name, host: context.url.host };
   const created = await runTenantTransaction(context, {
     tenantId: tenant.value.id,
-    work: (transaction) => storeUser(context, transaction, input),
+    work: (transaction) => storeUser(context, transaction, { ...input, welcome }),
   });
   if (!created.isOk) return created;
   await applyQueuedRelationships(context, { tenantId: tenant.value.id });
-  if (input.document.meta?.shouldSendWelcomeEmail !== false)
-    await welcome(context, tenant.value, created.value);
+  const sent = await mails.value.send();
+  if (!sent.isOk)
+    context.logger.error("welcome mail failed", { userId: created.value.id, error: sent.error });
   return created;
 }
 
@@ -83,11 +91,15 @@ async function checkLinkagePermissions(
   return requirePermissionHeld(context, { permission: "platform.manage_teams", detail });
 }
 
-/** Inserts the user with its relationships, roles and teams and emits `platform.user.created`. */
+/** Inserts the user with its relationships, roles, teams and welcome mail and emits `platform.user.created`. */
 async function storeUser(
   context: IRequestContext,
   transaction: ITenantTransaction,
-  input: ICreateUserArgs,
+  input: ICreateUserArgs & {
+    readonly welcome:
+      | { readonly mails: IMailBatch; readonly organizationName: string; readonly host: string }
+      | undefined;
+  },
 ): Promise<IResult<IUser, IRequestError>> {
   const { attributes, relationships } = input.document.data;
   const teams = (relationships?.teams?.data ?? []).map((team) => team.id);
@@ -112,6 +124,10 @@ async function storeUser(
   const given = await giveRoles(context, { transaction, input, userId: user.id });
   if (!given.isOk) return given;
   await joinTeams(context, { transaction, userId: user.id, teamIds: teams, actor });
+  if (input.welcome !== undefined) {
+    const queued = await queueWelcomeMail(transaction, { ...input.welcome, user });
+    if (!queued.isOk) return queued;
+  }
   await reserveQueuedRelationships(transaction);
   return ok(user);
 }
@@ -125,13 +141,6 @@ async function assertExternalIdFree(
     return err(externalIdTakenError("user"));
   }
   return ok(undefined);
-}
-
-/** Mails the new user a welcome; a failure is logged, the user stays. */
-async function welcome(context: IRequestContext, tenant: ITenant, user: IUser): Promise<void> {
-  const mail = { to: user.email, organizationName: tenant.name, host: context.url.host };
-  const sent = await attempt(() => sendWelcomeMail(mail));
-  if (!sent.isOk) context.logger.error("welcome mail failed", { userId: user.id, error: sent.error });
 }
 
 /**

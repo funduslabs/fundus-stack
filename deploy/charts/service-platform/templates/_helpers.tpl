@@ -207,6 +207,9 @@ TLS), with `.Values.config.platform` merged over it, and
 {{- if hasKey (dig "mail" "smtp" dict $platform) "password" }}
 {{- $_ := set $secrets "mail.smtp.password" $platform.mail.smtp.password }}
 {{- end }}
+{{- if hasKey (dig "mail" "service" dict $platform) "secret" }}
+{{- $_ := set $secrets "mail.service.secret" $platform.mail.service.secret }}
+{{- end }}
 {{- range $header, $value := dig "telemetry" "otlp" "headers" dict $platform }}
 {{- $_ := set $secrets (printf "telemetry.otlp.headers.%s" $header) $value }}
 {{- end }}

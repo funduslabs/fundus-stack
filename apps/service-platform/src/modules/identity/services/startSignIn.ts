@@ -12,16 +12,19 @@ import type { IStartSignInArgs } from "../interfaces/IStartSignInArgs.ts";
 import { insertSignIn } from "../repositories/insertSignIn.ts";
 import { findSignInSubject } from "./findSignInSubject.ts";
 import { partitionOf } from "../../../services/partitionOf.ts";
-import { sendSignInCodeMail } from "./sendSignInCodeMail.ts";
+import { openMailBatch } from "../../../services/openMailBatch.ts";
+import { queueSignInCodeMail } from "./queueSignInCodeMail.ts";
+import { sendSignInCodeMails } from "./sendSignInCodeMails.ts";
 import { signInRealmFor } from "./signInRealmFor.ts";
 import { runRealmTransaction } from "../../../services/runRealmTransaction.ts";
 import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 
 /**
  * Starts a passwordless sign-in: limits sign-ins per
- * address, stores the sign-in bound to a new interaction cookie and mails
- * a 6-digit code when the address can sign in. The answer is the same
- * when it cannot, so accounts cannot be enumerated.
+ * address, stores the sign-in bound to a new interaction cookie and, in
+ * the same transaction, the mail with a 6-digit code when the address can
+ * sign in. The answer is the same, and takes as long, when it cannot, so
+ * accounts cannot be enumerated.
  *
  * @param context - The context of the request.
  * @param input - The address and the principal type.
@@ -31,7 +34,6 @@ export async function startSignIn(
   context: IRequestContext,
   input: IStartSignInArgs,
 ): Promise<IResult<ISignInOutcome, IRequestError>> {
-  const config = usePlatformConfig();
   const realm = signInRealmFor(context, input.principalType);
   if (!realm.isOk) return realm;
   const email = input.email.toLowerCase();
@@ -41,30 +43,45 @@ export async function startSignIn(
   const code = createEmailCode();
   const codeHash = await hashCode(code);
   const now = Date.now();
+  const expiresAt = new Date(now + usePlatformConfig().durations.signInCode);
+  const mails = await openMailBatch(partitionOf(realm.value));
+  if (!mails.isOk) return mails;
   const signIn = await runRealmTransaction(context, {
     realm: realm.value,
     work: async (transaction) => {
       const subjectId = await findSignInSubject({ transaction, realm: realm.value, email });
+      const signInId = createUuidV7();
+      const mail = { mails: mails.value, to: email, code, signInId, subjectId, expiresAt };
+      const queued = await queueSignInCodeMail(transaction, mail);
+      if (!queued.isOk) return queued;
       return insertSignIn(transaction, {
-        id: createUuidV7(),
+        ...newSignInOf(now, expiresAt),
+        id: signInId,
         principalType: realm.value.kind,
         email,
         subjectId,
-        status: "code_sent",
         // Also for an address that cannot sign in (never mailed), so verifying takes as long.
         codeHash,
-        attemptsRemaining: config.signIn.maxAttempts,
-        resendsRemaining: config.signIn.maxResends,
-        resendAvailableAt:
-          config.signIn.maxResends > 0 ? new Date(now + config.durations.signInCodeResend) : null,
-        expiresAt: new Date(now + config.durations.signInCode),
         interactionHash: hashToken(interactionSecret),
       });
     },
   });
   if (!signIn.isOk) return signIn;
-  if (signIn.value.subjectId !== null) sendSignInCodeMail(context, { to: email, code });
+  sendSignInCodeMails(context, mails.value);
   return ok({ signIn: signIn.value, realm: realm.value, interactionSecret });
+}
+
+/** The status, attempts, resends and expiry of a new sign-in whose code was sent now. */
+function newSignInOf(now: number, expiresAt: Date) {
+  const config = usePlatformConfig();
+  return {
+    status: "code_sent" as const,
+    attemptsRemaining: config.signIn.maxAttempts,
+    resendsRemaining: config.signIn.maxResends,
+    resendAvailableAt:
+      config.signIn.maxResends > 0 ? new Date(now + config.durations.signInCodeResend) : null,
+    expiresAt,
+  };
 }
 
 /** Counts a sign-in of the address in its realm; refused beyond the limit per window. */

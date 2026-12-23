@@ -5,15 +5,16 @@ import { reserveQueuedRelationships } from "../../../repositories/reserveQueuedR
 import type { IInsertTenantWithOwnerArgs } from "../interfaces/IInsertTenantWithOwnerArgs.ts";
 import type { ITenantWithOwner } from "../interfaces/ITenantWithOwner.ts";
 import { insertTenant } from "../repositories/insertTenant.ts";
+import { queueInvitationMail } from "../../../services/queueInvitationMail.ts";
 
 /**
  * Writes a new tenant with its built-in roles, the permissions of services
  * (`queueServiceGrants`) and the invitation of its
- * owner in one transaction and emits `platform.tenant.created` with the
+ * owner with its mail in one transaction and emits `platform.tenant.created` with the
  * tenant's `name` and `host`. Returns
  * `undefined` when the slug or the address is taken, and the error of a
  * step of another module, which rolls the transaction back. The caller ends the
- * setup (`completeTenantSetup`) and mails the invitation after the commit;
+ * setup (`completeTenantSetup`) and sends the kept mail after the commit;
  * the tenant's relationships are reserved for it (`reserveQueuedRelationships`),
  * so a busy outbox dispatcher does not leave the new tenant `setting_up`.
  *
@@ -37,6 +38,14 @@ export async function insertTenantWithOwner(
     invitedBy: null,
   });
   if (!invited.isOk) return invited;
+  const { name: organizationName, host } = tenant;
+  const queued = await queueInvitationMail(transaction, {
+    mails: input.mails,
+    ...invited.value,
+    organizationName,
+    host,
+  });
+  if (!queued.isOk) return queued;
   await emitEvent(transaction, {
     type: "platform.tenant.created",
     actor,

@@ -4,6 +4,7 @@ import { assertTenantPermission } from "../../../services/assertTenantPermission
 import { notFoundError } from "../../../errors/notFoundError.ts";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
 import { principalActorOf } from "../../../services/principalActorOf.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
@@ -12,6 +13,7 @@ import type { IRevokeInvitationArgs } from "../interfaces/IRevokeInvitationArgs.
 import { toInvitationResource } from "./toInvitationResource.ts";
 import { lockInvitation } from "../repositories/lockInvitation.ts";
 import { updateInvitationRow } from "../repositories/updateInvitationRow.ts";
+import { deleteMailsOfTopic } from "../../../repositories/deleteMailsOfTopic.ts";
 import { invitationNotPendingError } from "./invitationNotPendingError.ts";
 
 /**
@@ -55,12 +57,22 @@ export async function revokeInvitation(
         changes: { status: "revoked", revokedAt: new Date() },
       });
       if (!revoked.isOk) return revoked;
-      await emitEvent(transaction, {
-        type: "platform.invitation.revoked",
-        actor: principalActorOf(context),
-        data: { invitationId: invitation.id },
-      });
+      await recordRevocation(context, transaction, invitation.id);
       return ok(revoked.value);
     },
+  });
+}
+
+/** Deletes the waiting mail of a revoked invitation, whose link stopped working, and emits `platform.invitation.revoked`. */
+async function recordRevocation(
+  context: IRequestContext,
+  transaction: ITenantTransaction,
+  invitationId: string,
+): Promise<void> {
+  await deleteMailsOfTopic(transaction, { kind: "invitation", topics: [invitationId] });
+  await emitEvent(transaction, {
+    type: "platform.invitation.revoked",
+    actor: principalActorOf(context),
+    data: { invitationId },
   });
 }

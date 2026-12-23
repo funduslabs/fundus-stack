@@ -13,6 +13,7 @@ import type { IOwnerAccessReset } from "../interfaces/IOwnerAccessReset.ts";
 import type { IInviteOwnerArgs } from "../interfaces/IInviteOwnerArgs.ts";
 import type { IResetOwnerAccessOfTenantArgs } from "../interfaces/IResetOwnerAccessOfTenantArgs.ts";
 import { isActiveTenantOwner } from "./isActiveTenantOwner.ts";
+import { queueInvitationMail } from "../../../services/queueInvitationMail.ts";
 
 /** `reason` of the sessions the reset revokes. */
 const SESSION_REASON = "owner_access_reset";
@@ -26,7 +27,7 @@ const SESSION_REASON = "owner_access_reset";
  * owner, and invited again with a new link while that invitation is open,
  * so a repeated reset leaves one invitation. Every reset emits
  * `platform.tenant.owner_access_reset` in the tenant, so its webhooks see
- * it. The caller mails an invitation after the commit. A user with the
+ * it. An invitation is queued with its mail; the caller sends a kept mail after the commit. A user with the
  * address who is no active owner is `409` `not_owner`; a tenant that is
  * being deleted is `409` `conflict`.
  *
@@ -72,7 +73,13 @@ async function resetInTransaction(
   if (!changeable.isOk) return changeable;
   const outcome =
     user === undefined
-      ? await inviteOwner(context, { directory: input.directory, transaction, email })
+      ? await inviteOwner(context, {
+          directory: input.directory,
+          mails: input.mails,
+          tenant,
+          transaction,
+          email,
+        })
       : await resetOwner(context, { ...input, transaction, userId: user.id });
   if (!outcome.isOk) return outcome;
   const reset = outcome.value;
@@ -129,5 +136,13 @@ async function inviteOwner(
         })
       : ok(reissued.value);
   if (!invited.isOk) return invited;
+  const { name: organizationName, host } = input.tenant;
+  const queued = await queueInvitationMail(input.transaction, {
+    mails: input.mails,
+    ...invited.value,
+    organizationName,
+    host,
+  });
+  if (!queued.isOk) return queued;
   return ok({ kind: "invited", invitationId: invited.value.invitation.id, token: invited.value.token });
 }

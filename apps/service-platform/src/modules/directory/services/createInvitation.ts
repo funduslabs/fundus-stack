@@ -14,14 +14,19 @@ import { findOpenInvitationByEmail } from "../repositories/findOpenInvitationByE
 import { findUserByEmail } from "../../../repositories/findUserByEmail.ts";
 import { alreadyMemberError } from "./alreadyMemberError.ts";
 import { inviteUser } from "./inviteUser.ts";
-import { mailInvitation } from "./mailInvitation.ts";
+import { openMailBatch } from "../../../services/openMailBatch.ts";
+import { queueInvitationMail } from "../../../services/queueInvitationMail.ts";
+import { sendInvitationMails } from "./sendInvitationMails.ts";
+import type { IMailBatch } from "../../../interfaces/IMailBatch.ts";
+import type { IQueueInvitationMailArgs } from "../../../interfaces/IQueueInvitationMailArgs.ts";
+import type { IInviteUserArgs } from "../../../interfaces/IInviteUserArgs.ts";
 import { requirePermissionHeld } from "./requirePermissionHeld.ts";
 import { assertTeamsExist } from "./assertTeamsExist.ts";
 
 /**
  * Invites an address to the organization with the roles it is given and
- * the teams it joins on acceptance, emits `platform.user.invited` and mails the
- * link after the commit. Needs `platform.manage_users` (`403`); roles
+ * the teams it joins on acceptance, emits `platform.user.invited` and queues the
+ * mail with the link in the same transaction. Needs `platform.manage_users` (`403`); roles
  * also need `platform.manage_access` and every permission they confer,
  * teams `platform.manage_teams` (`403` `permission_not_held`). An address
  * with a user or a pending invitation is `409`; unknown teams or roles are
@@ -44,20 +49,30 @@ export async function createInvitation(
     const held = await requirePermissionHeld(context, { permission: "platform.manage_teams", detail });
     if (!held.isOk) return held;
   }
+  const mails = await openMailBatch(tenant.value.id);
+  if (!mails.isOk) return mails;
+  const invitationMail = { mails: mails.value, organizationName: tenant.value.name, host: context.url.host };
   const invited = await runTenantTransaction(context, {
     tenantId: tenant.value.id,
-    work: (transaction) => storeInvitation(context, transaction, input),
+    work: (transaction) => storeInvitation(context, transaction, { ...input, ...invitationMail }),
   });
   if (!invited.isOk) return invited;
-  await mailInvitation(context, invited.value);
+  await sendInvitationMails(context, { mails: mails.value, invitationId: invited.value.invitation.id });
   return ok(invited.value.invitation);
 }
 
-/** Refuses a taken address, unknown roles or teams, stores the invitation and emits `platform.user.invited`. */
+/**
+ * Refuses a taken address, unknown roles or teams, stores the invitation,
+ * queues its mail and emits `platform.user.invited`.
+ */
 async function storeInvitation(
   context: IRequestContext,
   transaction: ITenantTransaction,
-  input: ICreateInvitationArgs,
+  input: ICreateInvitationArgs & {
+    readonly mails: IMailBatch;
+    readonly organizationName: string;
+    readonly host: string;
+  },
 ): Promise<IResult<IInvitedUser, IRequestError>> {
   const { attributes, relationships } = input.document.data;
   const email = attributes.email.toLowerCase();
@@ -69,8 +84,19 @@ async function storeInvitation(
   const known = await assertTeamsExist(transaction, teams);
   if (!known.isOk) return known;
   const invitedBy = context.principal?.id ?? null;
-  const invited = await inviteUser({ transaction, email, roles: roles.value, teams, invitedBy });
+  return inviteWithMail(context, transaction, { ...input, email, roles: roles.value, teams, invitedBy });
+}
+
+/** Stores the invitation, queues its mail and emits `platform.user.invited`. */
+async function inviteWithMail(
+  context: IRequestContext,
+  transaction: ITenantTransaction,
+  input: Omit<IInviteUserArgs, "transaction"> & Omit<IQueueInvitationMailArgs, keyof IInvitedUser>,
+): Promise<IResult<IInvitedUser, IRequestError>> {
+  const invited = await inviteUser({ ...input, transaction });
   if (!invited.isOk) return invited;
+  const queued = await queueInvitationMail(transaction, { ...input, ...invited.value });
+  if (!queued.isOk) return queued;
   await emitEvent(transaction, {
     type: "platform.user.invited",
     actor: principalActorOf(context),

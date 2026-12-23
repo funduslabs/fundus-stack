@@ -1,4 +1,4 @@
-import { attempt, err, type IResult } from "@fundusstack/core";
+import { err, type IResult } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { principalActorOf } from "../../../services/principalActorOf.ts";
@@ -6,6 +6,8 @@ import { readTenant } from "../services/readTenant.ts";
 import type { ITenant } from "../../../interfaces/ITenant.ts";
 import type { IResendOwnerInvitationTenantArgs } from "../interfaces/IResendOwnerInvitationTenantArgs.ts";
 import { reissueOwnerInvitationOfTenant } from "./reissueOwnerInvitationOfTenant.ts";
+import { mailOwnerInvitation } from "./mailOwnerInvitation.ts";
+import { openMailBatch } from "../../../services/openMailBatch.ts";
 
 /**
  * Sends the owner invitation of a tenant again (operators): the address
@@ -26,10 +28,12 @@ export async function resendOwnerInvitationTenant(
 ): Promise<IResult<ITenant, IRequestError>> {
   const tenant = await readTenant(context, input);
   if (!tenant.isOk) return tenant;
-  const { id, name, host } = tenant.value;
+  const mails = await openMailBatch(tenant.value.id);
+  if (!mails.isOk) return mails;
   const invited = await reissueOwnerInvitationOfTenant(context, {
     directory: input.directory,
-    tenantId: id,
+    mails: mails.value,
+    tenant: tenant.value,
     actor: principalActorOf(context),
   });
   if (!invited.isOk) return invited;
@@ -40,15 +44,6 @@ export async function resendOwnerInvitationTenant(
         "The tenant has no open owner invitation: its owner accepted it. Reset the owner's access instead.",
     });
   }
-  const { invitation, token } = invited.value;
-  const sent = await attempt(() =>
-    input.directory.sendInvitationMail({
-      to: invitation.email,
-      organizationName: name,
-      host,
-      token,
-    }),
-  );
-  if (!sent.isOk) context.logger.error("owner invitation mail failed", { tenantId: id, error: sent.error });
+  await mailOwnerInvitation(context, { tenantId: tenant.value.id, mails: mails.value });
   return tenant;
 }

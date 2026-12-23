@@ -11,9 +11,13 @@ import { updateSignIn } from "../repositories/updateSignIn.ts";
 import { assertResendAvailable } from "./assertResendAvailable.ts";
 import { assertSignInStatus } from "./assertSignInStatus.ts";
 import { loadSignIn } from "./loadSignIn.ts";
-import { sendSignInCodeMail } from "./sendSignInCodeMail.ts";
+import { queueSignInCodeMail } from "./queueSignInCodeMail.ts";
+import { sendSignInCodeMails } from "./sendSignInCodeMails.ts";
 import { signInRealmOfHost } from "./signInRealmOfHost.ts";
 import { runRealmTransaction } from "../../../services/runRealmTransaction.ts";
+import { openMailBatch } from "../../../services/openMailBatch.ts";
+import { partitionOf } from "../../../services/partitionOf.ts";
+import type { IMailBatch } from "../../../interfaces/IMailBatch.ts";
 import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 
 /**
@@ -33,20 +37,24 @@ export async function resendCodeSignIn(
   if (!realm.isOk) return realm;
   const code = createEmailCode();
   const codeHash = await hashCode(code);
+  const mails = await openMailBatch(partitionOf(realm.value));
+  if (!mails.isOk) return mails;
   const signIn = await runRealmTransaction(context, {
     realm: realm.value,
-    work: (transaction) => renewCode(transaction, { ...input, codeHash }),
+    work: (transaction) => renewCode(transaction, { ...input, codeHash, code, mails: mails.value }),
   });
   if (!signIn.isOk) return signIn;
-  const { subjectId, email } = signIn.value;
-  if (subjectId !== null && email !== null) sendSignInCodeMail(context, { to: email, code });
+  sendSignInCodeMails(context, mails.value);
   return ok({ signIn: signIn.value, realm: realm.value });
 }
 
-/** Replaces the code hash of the sign-in when a resend is available. */
+/**
+ * Replaces the code hash of the sign-in when a resend is available, and
+ * queues the mail with the new code, which replaces a waiting older one.
+ */
 async function renewCode(
   transaction: ITenantTransaction,
-  input: ISignInRequest & { readonly codeHash: string },
+  input: ISignInRequest & { readonly codeHash: string; readonly code: string; readonly mails: IMailBatch },
 ): Promise<IResult<ISignIn, IRequestError>> {
   const { durations } = usePlatformConfig();
   const current = await loadSignIn(transaction, input);
@@ -57,7 +65,7 @@ async function renewCode(
   const available = assertResendAvailable(current.value, now);
   if (!available.isOk) return available;
   const resendsRemaining = current.value.resendsRemaining - 1;
-  return updateSignIn(transaction, {
+  const updated = await updateSignIn(transaction, {
     signInId: current.value.id,
     changes: {
       // Also for an address that cannot sign in (never mailed), so verifying takes as long.
@@ -67,4 +75,15 @@ async function renewCode(
       resendAvailableAt: resendsRemaining > 0 ? new Date(now.getTime() + durations.signInCodeResend) : null,
     },
   });
+  if (!updated.isOk || updated.value.email === null) return updated;
+  const { id: signInId, subjectId, email: to, expiresAt } = updated.value;
+  const queued = await queueSignInCodeMail(transaction, {
+    mails: input.mails,
+    to,
+    code: input.code,
+    signInId,
+    subjectId,
+    expiresAt,
+  });
+  return queued.isOk ? updated : queued;
 }

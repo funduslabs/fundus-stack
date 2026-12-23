@@ -11,7 +11,7 @@ import { deleteMfaFactorsOfSubject } from "../repositories/deleteMfaFactorsOfSub
 import { deleteSignInRowsOfSubject } from "../repositories/deleteSignInRowsOfSubject.ts";
 import { lockOpenSessionsOfSubject } from "../repositories/lockOpenSessionsOfSubject.ts";
 import { updateSession } from "../repositories/updateSession.ts";
-import { operatorIdOf } from "./operatorIdOf.ts";
+import { operatorIdOf } from "../../../services/operatorIdOf.ts";
 import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 import { sql } from "drizzle-orm";
 

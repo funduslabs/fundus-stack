@@ -10,13 +10,14 @@ import { directoryInvitation } from "../../../tables/directoryInvitation.ts";
  *
  * @param transaction - The transaction of the user's tenant.
  * @param input - The id of the user and the address it had until now.
+ * @returns The ids of the invitations.
  */
 export async function pseudonymiseInvitationRows(
   transaction: ITenantTransaction,
   input: IPseudonymiseInvitationRowsArgs,
-): Promise<void> {
+): Promise<string[]> {
   const pending = sql`${directoryInvitation.status} = 'pending'`;
-  await transaction.database
+  const rows = await transaction.database
     .update(directoryInvitation)
     .set({
       email: deletedAddressOf(input.userId),
@@ -28,5 +29,7 @@ export async function pseudonymiseInvitationRows(
         eq(directoryInvitation.tenantId, transaction.tenantId),
         or(eq(directoryInvitation.userId, input.userId), eq(directoryInvitation.email, input.email)),
       ),
-    );
+    )
+    .returning({ id: directoryInvitation.id });
+  return rows.map((row) => row.id);
 }

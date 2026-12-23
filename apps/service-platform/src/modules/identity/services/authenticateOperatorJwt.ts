@@ -2,7 +2,7 @@ import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { operatorIssuerOf } from "../../../services/operatorIssuerOf.ts";
 import { verifyServiceJwt } from "../../../services/verifyServiceJwt.ts";
 import type { IOperatorPrincipal } from "../../../interfaces/IOperatorPrincipal.ts";
-import { operatorIdOf } from "./operatorIdOf.ts";
+import { operatorIdOf } from "../../../services/operatorIdOf.ts";
 import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 
 /**

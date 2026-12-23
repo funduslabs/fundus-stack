@@ -3,7 +3,6 @@ import { holderExists } from "./holderExists.ts";
 import { inviteUser } from "./inviteUser.ts";
 import { reissueOpenInvitation } from "./reissueOpenInvitation.ts";
 import { reissueOwnerInvitation } from "./reissueOwnerInvitation.ts";
-import { sendInvitationMail } from "./sendInvitationMail.ts";
 import { suspendServiceAccountsOfOwner } from "./suspendServiceAccountsOfOwner.ts";
 
 /**
@@ -13,7 +12,6 @@ export const DIRECTORY_OPERATIONS: IDirectoryOperations = {
   inviteUser,
   reissueOpenInvitation,
   reissueOwnerInvitation,
-  sendInvitationMail,
   suspendServiceAccountsOfOwner,
   holderExists,
 } as const;
