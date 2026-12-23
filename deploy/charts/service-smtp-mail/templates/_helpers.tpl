@@ -58,6 +58,16 @@ app.kubernetes.io/component: smtp-mail
 {{- end }}
 {{- end }}
 
+{{/*
+The Secret with the service's secrets: `secrets.existingSecret`, else the
+installation's Secret `global.fundus.secretName` of the platform chart, which
+includes this one. `{{ … }}` is rendered.
+*/}}
+{{- define "service-smtp-mail.secretName" -}}
+{{- $name := .Values.secrets.existingSecret | default (dig "fundus" "secretName" "" (.Values.global | default dict)) }}
+{{- tpl (required "secrets.existingSecret is required: the Secret with the service's secrets (README: Secrets)" $name) . }}
+{{- end }}
+
 {{/* The environment variables of the service's secrets, by the key of `secrets.keys` they come from. */}}
 {{- define "service-smtp-mail.secretEnv" -}}
 {{- $env := dict "MAIL_SIGNING_SECRET" .Values.secrets.keys.signingSecret }}
@@ -74,7 +84,7 @@ secrets as references to the variables of the Deployment.
 {{- define "service-smtp-mail.section" -}}
 {{- $config := .Values.config }}
 {{- $smtp := dict
-  "host" (required "config.smtp.host is required: the host name of the SMTP server" $config.smtp.host)
+  "host" (tpl (required "config.smtp.host is required: the host name of the SMTP server" $config.smtp.host) .)
   "port" (int $config.smtp.port)
   "tls" $config.smtp.tls
   "isTlsRequired" $config.smtp.isTlsRequired

@@ -1,4 +1,4 @@
-{{- $secret := required "secrets.existingSecret is required: the Secret with the service's secrets (README: Secrets)" .Values.secrets.existingSecret }}
+{{- $secret := include "service-smtp-mail.secretName" . }}
 # service-smtp-mail: stateless replicas that hand each mail to the SMTP
 # server while the platform waits, and store no mails.
 apiVersion: apps/v1

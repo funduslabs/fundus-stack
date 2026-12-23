@@ -3,12 +3,14 @@
 The SMTP mail service of Fundus on Kubernetes (`extensions/service-smtp-mail`), an open-source extension: the image
 `ghcr.io/funduslabs/service-smtp-mail` with several replicas, which the platform hands its system mails to. The chart's
 `version` and `appVersion` follow the package (`scripts/syncChartVersion.ts`), and the release workflow publishes it to
-`oci://ghcr.io/funduslabs/charts` with the image of the same version. It is installed next to the platform chart
-`fundus-platform`, in the same namespace.
+`oci://ghcr.io/funduslabs/charts` with the image of the same version. The platform chart `fundus-platform` includes
+it, switched on, as `service-smtp-mail` ([its README](../fundus-platform/README.md#mail)): there it takes the
+installation's Secret and the platform finds it without further settings. On its own, it is installed next to the
+platform, in the same namespace.
 
 ## Install
 
-The operator brings an SMTP server and a Secret with the service's secrets:
+On its own, the operator brings an SMTP server and a Secret with the service's secrets:
 
 ```bash
 helm install fundus-smtp-mail oci://ghcr.io/funduslabs/charts/service-smtp-mail --version <version> \
@@ -24,7 +26,8 @@ release.
 ## Secrets
 
 The chart takes no secret value. `secrets.existingSecret` names a Secret with these keys (renamed with `secrets.keys`),
-which the Deployment passes as variables that the entry of `fundus.config.yaml` references:
+which the Deployment passes as variables that the entry of `fundus.config.yaml` references. Inside `fundus-platform`
+it defaults to the installation's Secret, `global.fundus.secretName`; `{{ … }}` in the name is rendered.
 
 | Key                   | Variable              | Entry           | When                           |
 | --------------------- | --------------------- | --------------- | ------------------------------ |
@@ -40,7 +43,7 @@ and rolls the replicas when it changes.
 
 | Value                       | Default    | Meaning                                                |
 | --------------------------- | ---------- | ------------------------------------------------------ |
-| `config.smtp.host`          | —          | Required: the host name of the SMTP server             |
+| `config.smtp.host`          | —          | Required: the host name of the SMTP server, rendered   |
 | `config.smtp.port`          | `587`      | Its port: 587 for STARTTLS, 465 for implicit TLS       |
 | `config.smtp.tls`           | `starttls` | `starttls` or `implicit`                               |
 | `config.smtp.isTlsRequired` | `true`     | Whether every mail must go over TLS                    |
