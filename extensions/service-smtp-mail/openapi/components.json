@@ -1,0 +1,66 @@
+{
+  "x-fundus-events": [],
+  "components": {
+    "headers": {
+      "NoStore": { "schema": { "const": "no-store" } },
+      "ETag": { "schema": { "type": "string" }, "description": "Strong entity tag of the resource." },
+      "RetryAfter": {
+        "schema": { "type": "integer", "minimum": 0 },
+        "description": "Seconds to wait at least before the next attempt."
+      }
+    },
+    "parameters": {
+      "WebhookId": {
+        "name": "webhook-id",
+        "in": "header",
+        "required": true,
+        "schema": { "type": "string" },
+        "description": "The ID of the request; for `POST /mails` the ID of the mail."
+      },
+      "WebhookTimestamp": {
+        "name": "webhook-timestamp",
+        "in": "header",
+        "required": true,
+        "schema": { "type": "string" },
+        "description": "When the platform signed the request, in seconds since the epoch; at most five minutes from the clock of the service."
+      },
+      "WebhookSignature": {
+        "name": "webhook-signature",
+        "in": "header",
+        "required": true,
+        "schema": { "type": "string" },
+        "description": "`v1,<base64>`: HMAC-SHA256 of `<webhook-id>.<webhook-timestamp>.<body>` with the signing secret; several separated by spaces while the secret changes."
+      }
+    },
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "required": ["status", "code", "title", "detail"],
+        "properties": {
+          "status": { "type": "string", "examples": ["503"] },
+          "code": {
+            "type": "string",
+            "description": "Error code from @fundusstack/core.",
+            "examples": ["unavailable"]
+          },
+          "title": { "type": "string" },
+          "detail": { "type": "string" },
+          "source": {
+            "type": "object",
+            "properties": {
+              "pointer": { "type": "string" },
+              "parameter": { "type": "string" },
+              "header": { "type": "string" }
+            }
+          },
+          "meta": { "type": "object", "properties": { "traceId": { "type": "string" } } }
+        }
+      },
+      "ErrorDocument": {
+        "type": "object",
+        "required": ["errors"],
+        "properties": { "errors": { "type": "array", "items": { "$ref": "#/components/schemas/Error" } } }
+      }
+    }
+  }
+}

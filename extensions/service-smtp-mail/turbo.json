@@ -1,0 +1,35 @@
+{
+  "$schema": "https://turborepo.com/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "openapi:export": {
+      "dependsOn": ["build"],
+      "cache": false
+    },
+    "openapi:check": {
+      "dependsOn": ["build"],
+      "cache": false
+    },
+    // Not cached: the run builds the image from the whole repository, whose files are not all inputs of this task.
+    "test:features": {
+      "passThroughEnv": [
+        "DOCKER_*",
+        "TESTCONTAINERS_*",
+        "CUCUMBER_PARALLEL",
+        "FEATURES",
+        "SERVICE_SMTP_MAIL_IMAGE"
+      ],
+      "cache": false
+    },
+    "test:smoke": {
+      "passThroughEnv": [
+        "DOCKER_*",
+        "TESTCONTAINERS_*",
+        "CUCUMBER_PARALLEL",
+        "FEATURES",
+        "SERVICE_SMTP_MAIL_IMAGE"
+      ],
+      "cache": false
+    }
+  }
+}

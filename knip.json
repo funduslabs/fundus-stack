@@ -47,6 +47,17 @@
     "packages/module-sdk": {
       "entry": ["playwright.config.ts", "test/**/*.spec.ts"],
       "ignore": ["serve.mjs"]
+    },
+    "extensions/service-smtp-mail": {
+      "entry": [
+        "src/plugins/*.ts",
+        "src/errorHandler.ts",
+        "src/middleware/*.ts",
+        "src/routes/**/*.ts",
+        "scripts/*.ts",
+        "test/steps/**/*.ts",
+        "cucumber.smoke.mjs"
+      ]
     }
   }
 }

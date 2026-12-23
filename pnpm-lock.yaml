@@ -576,6 +576,52 @@ importers:
         specifier: 'catalog:'
         version: 2.9.1
 
+  extensions/service-smtp-mail:
+    dependencies:
+      '@fundusstack/config':
+        specifier: workspace:^
+        version: link:../../packages/config
+      '@fundusstack/core':
+        specifier: workspace:^
+        version: link:../../packages/core
+      '@fundusstack/mail':
+        specifier: workspace:^
+        version: link:../../packages/mail
+      '@fundusstack/server':
+        specifier: workspace:^
+        version: link:../../packages/server
+      nitro:
+        specifier: 'catalog:'
+        version: 3.0.261103-rc
+      nodemailer:
+        specifier: 'catalog:'
+        version: 10.6.1
+      zod:
+        specifier: 'catalog:'
+        version: 4.6.7
+    devDependencies:
+      '@cucumber/cucumber':
+        specifier: 'catalog:'
+        version: 13.3.0
+      '@fundusstack/testing':
+        specifier: workspace:*
+        version: link:../../packages/testing
+      '@fundusstack/tsconfig':
+        specifier: workspace:*
+        version: link:../../packages/tsconfig
+      '@types/node':
+        specifier: 'catalog:'
+        version: 26.6.11
+      '@types/nodemailer':
+        specifier: 'catalog:'
+        version: 8.0.2
+      testcontainers:
+        specifier: 'catalog:'
+        version: 12.2.2(bare-buffer@3.7.3)
+      typescript:
+        specifier: 'catalog:'
+        version: 7.0.2
+
   packages/api-client:
     dependencies:
       '@fundusstack/core':
