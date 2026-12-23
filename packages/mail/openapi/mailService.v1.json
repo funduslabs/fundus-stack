@@ -1,0 +1,378 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Mail service",
+    "version": "1.0.0",
+    "description": "The open contract through which the platform (`service-platform`) hands its system mails to the one mail service of an installation: sign-in codes, invitations, welcome mails and the reminder of deletions. The mail service delivers them by whatever means it likes, such as an SMTP server or the API of a mail provider. The operator configures the URL of the mail service and a signing secret; every path here is relative to that URL. Only the platform calls a mail service.\n\n**Trust.** A mail carries sign-in codes and invitation links. Whoever runs the mail service can read them and sign in as the recipient, so a mail service must be trusted like the platform itself.\n\n**Transport.** HTTPS, except for an address inside the installation, such as a service in the same cluster.\n\n**Signature.** Every request is signed as Standard Webhooks (<https://www.standardwebhooks.com/>) prescribe, with the secret of the configuration (`whsec_` and at least 24 random bytes in base64, shared by the platform and the mail service): `webhook-id`, `webhook-timestamp` (seconds since the epoch) and `webhook-signature` (`v1,` and the base64 HMAC-SHA256 of `<webhook-id>.<webhook-timestamp>.<body>`, keyed with the bytes after `whsec_`; several signatures are separated by spaces while the secret is changed). The libraries of Standard Webhooks verify it in many languages. A request without a valid signature, or with a timestamp more than 5 minutes away from the clock of the mail service, is answered `401` and has no effect.\n\n**Rules of a mail service.**\n\n1. It verifies the signature of every request, `GET /status` included, before it reads the body.\n2. It is idempotent by the ID of the mail. The platform delivers at least once: the same mail can arrive again, with the same ID, when an answer was lost. A mail service answers a known ID with `202` and sends nothing again. It keeps the IDs at least until `expiresAt` of their mails.\n3. It sends nothing after `expiresAt`, also not from a queue of its own, and answers a mail that has already expired with `422` `mail_expired`.\n4. It never logs, measures or keeps the content or the addresses of a mail longer than it needs to deliver it. A log line names at most the ID, the kind and the outcome.\n5. It answers within 10 seconds. A mail service that needs longer accepts the mail with `202` and delivers it afterwards.\n\n**Answers.** A `2xx` answer to `POST /mails` hands the mail over: from then on it is the responsibility of the mail service, and the platform deletes its copy. `400`, `413`, `415` and `422` refuse the mail for good; the platform does not post it again. Every other answer, and no answer within the timeout, means *try again later*: the platform posts the same mail again, with the same ID, until it is handed over or expires. A `Retry-After` header, in seconds, asks the platform to wait at least that long; when the time would pass `expiresAt`, the platform gives the mail up. How long the platform waits without `Retry-After` is its own choice and not part of this contract.\n\n**Evolution.** Within version 1, only changes that existing mail services do not notice are made: new kinds of mail and new optional attributes. Therefore a mail service delivers a mail of a kind it does not know like any other (every mail is finished, so no kind needs anything of its own), and ignores members it does not know. A change that would break a mail service of version 1, such as a new required attribute or a new meaning of an answer, is a new document `mailService.v2.json`, and the platform keeps speaking version 1 to a mail service whose status names version 1.",
+    "license": {
+      "name": "Apache-2.0",
+      "identifier": "Apache-2.0"
+    }
+  },
+  "tags": [
+    {
+      "name": "status"
+    },
+    {
+      "name": "mails"
+    }
+  ],
+  "security": [
+    {
+      "platformSignature": []
+    }
+  ],
+  "paths": {
+    "/status": {
+      "get": {
+        "operationId": "getStatus",
+        "tags": ["status"],
+        "summary": "Whether the mail service can accept mails",
+        "description": "Answers whether the mail service is reachable, accepts the signature of the platform and which version of this contract it implements. It sends nothing. The platform may call it at any time, for example when it starts and to tell the operator whether mails can go out; the body of the request is empty.",
+        "x-fundus-events": [],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/WebhookId"
+          },
+          {
+            "$ref": "#/components/parameters/WebhookTimestamp"
+          },
+          {
+            "$ref": "#/components/parameters/WebhookSignature"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The mail service can accept mails, and the version of this contract it implements.",
+            "content": {
+              "application/vnd.api+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Status"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/mails": {
+      "post": {
+        "operationId": "createMail",
+        "tags": ["mails"],
+        "summary": "Hand over one finished mail",
+        "description": "Hands over one mail, ready to send: the mail service renders nothing. `webhook-id` is the ID of the mail, `data.id`; a mail that is posted again carries the same ID.",
+        "x-fundus-events": [],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/WebhookId",
+            "description": "The ID of the mail, the same as `data.id`."
+          },
+          {
+            "$ref": "#/components/parameters/WebhookTimestamp"
+          },
+          {
+            "$ref": "#/components/parameters/WebhookSignature"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/vnd.api+json": {
+              "schema": {
+                "$ref": "#/components/schemas/MailRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Handed over: the mail service will deliver the mail, or has delivered it already (a known ID). Any body is ignored."
+          },
+          "400": {
+            "$ref": "#/components/responses/Errors",
+            "description": "`invalid_request`: the document is malformed. Refused for good."
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "422": {
+            "$ref": "#/components/responses/Errors",
+            "description": "`mail_expired`: `expiresAt` has passed. `mail_refused`: the mail cannot be delivered, now or later, for example because the provider of the mail service refuses the recipient. Refused for good."
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "platformSignature": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "webhook-signature",
+        "description": "The Standard Webhooks signature of the request, with `webhook-id` and `webhook-timestamp` (see the description of this document). The mail service verifies it with the signing secret of its configuration and answers `401` when it is missing or wrong, or when `webhook-timestamp` is more than 5 minutes away from its clock."
+      }
+    },
+    "parameters": {
+      "WebhookId": {
+        "name": "webhook-id",
+        "in": "header",
+        "required": true,
+        "description": "The ID of the request, which the signature covers.",
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "WebhookTimestamp": {
+        "name": "webhook-timestamp",
+        "in": "header",
+        "required": true,
+        "description": "When the request was signed, in seconds since the epoch. Older than 5 minutes is refused with `401`.",
+        "schema": {
+          "type": "string",
+          "pattern": "^[0-9]+$"
+        }
+      },
+      "WebhookSignature": {
+        "name": "webhook-signature",
+        "in": "header",
+        "required": true,
+        "description": "One or more signatures `v1,<base64>`, separated by spaces.",
+        "schema": {
+          "type": "string",
+          "minLength": 4
+        }
+      }
+    },
+    "responses": {
+      "Errors": {
+        "description": "A JSON:API error document. No member ever repeats the content or an address of a mail.",
+        "content": {
+          "application/vnd.api+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Errors"
+            }
+          }
+        }
+      },
+      "Unauthenticated": {
+        "description": "`unauthenticated`: the signature is missing or wrong, or the request is too old. The platform tries again later, and its operator learns that the signing secrets differ.",
+        "content": {
+          "application/vnd.api+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Errors"
+            }
+          }
+        }
+      },
+      "RateLimited": {
+        "description": "`rate_limited`: too many mails for now. The platform tries again later, not before `Retry-After`.",
+        "headers": {
+          "Retry-After": {
+            "required": true,
+            "description": "Seconds the platform waits at least before it posts the mail again.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "content": {
+          "application/vnd.api+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Errors"
+            }
+          }
+        }
+      },
+      "Unavailable": {
+        "description": "`unavailable`: the mail service, or the provider behind it, cannot send now. The platform tries again later.",
+        "headers": {
+          "Retry-After": {
+            "required": false,
+            "description": "Seconds the platform waits at least before it posts the mail again.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "content": {
+          "application/vnd.api+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Errors"
+            }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "Status": {
+        "type": "object",
+        "required": ["meta"],
+        "properties": {
+          "meta": {
+            "type": "object",
+            "required": ["status", "contractVersion"],
+            "properties": {
+              "status": {
+                "type": "string",
+                "const": "ok"
+              },
+              "contractVersion": {
+                "type": "string",
+                "pattern": "^1\\.[0-9]+\\.[0-9]+$",
+                "description": "The version of this contract the mail service implements, its `info.version`.",
+                "examples": ["1.0.0"]
+              }
+            }
+          }
+        }
+      },
+      "MailRequest": {
+        "type": "object",
+        "required": ["data"],
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/Mail"
+          }
+        }
+      },
+      "Mail": {
+        "type": "object",
+        "required": ["type", "id", "attributes"],
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "mails"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The ID of the mail, a UUIDv7 the platform gives it once; the same on every attempt.",
+            "examples": ["01941f2e-8c5a-7b3e-9f10-3c2d1e0a4b5c"]
+          },
+          "attributes": {
+            "$ref": "#/components/schemas/MailAttributes"
+          }
+        }
+      },
+      "MailAttributes": {
+        "type": "object",
+        "required": ["kind", "sender", "recipient", "subject", "html", "text", "language", "expiresAt"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "description": "What the mail is for. Version 1.0 knows `sign-in-code`, `invitation`, `welcome` and `deletion-reminder`; later versions may add kinds, which a mail service delivers like any other. It serves the logs and metrics of the mail service, and a mail service may route by it, such as to another sending channel of its provider.",
+            "examples": ["sign-in-code"]
+          },
+          "sender": {
+            "$ref": "#/components/schemas/Address",
+            "description": "From whom the mail is, the sender the operator configured."
+          },
+          "recipient": {
+            "$ref": "#/components/schemas/Address",
+            "description": "The one person the mail is for."
+          },
+          "subject": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 998,
+            "description": "The subject, in the language of the mail."
+          },
+          "html": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 524288,
+            "description": "The body as a complete HTML document, with its styles inline and without external resources."
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 262144,
+            "description": "The same body as plain text, for the `text/plain` part of the mail."
+          },
+          "language": {
+            "type": "string",
+            "maxLength": 35,
+            "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{1,8})*$",
+            "description": "The BCP 47 language tag the mail is written in, such as `en` or `de`, for the `Content-Language` header.",
+            "examples": ["en"]
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "After this moment the mail must not be sent: a sign-in code expires with the code, an invitation with its link. RFC 3339 in UTC.",
+            "examples": ["2026-12-23T12:10:00Z"]
+          }
+        }
+      },
+      "Address": {
+        "type": "object",
+        "required": ["address"],
+        "properties": {
+          "address": {
+            "type": "string",
+            "format": "email",
+            "minLength": 3,
+            "maxLength": 254,
+            "examples": ["ada@example.com"]
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256,
+            "description": "The display name, when the platform knows one.",
+            "examples": ["Ada Lovelace"]
+          }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "required": ["status", "code", "title", "detail"],
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "detail": {
+            "type": "string"
+          }
+        }
+      },
+      "Errors": {
+        "type": "object",
+        "required": ["errors"],
+        "properties": {
+          "errors": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      }
+    }
+  }
+}
