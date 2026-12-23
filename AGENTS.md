@@ -31,6 +31,7 @@ mise install                       # the command-line tools of mise.toml (gitlea
 pnpm install
 pnpm check:push                    # OpenAPI, format, lint, secrets, shell and YAML, types, tests, build (pre-push hook, needs Docker)
 pnpm check                         # check:push, then the Cucumber features, the database tests and the module tests
+pnpm check:smoke                   # check:push, the smoke tests and the module tests (CI, except on release/*)
 pnpm check:commits <base> <head>   # message, scope, secrets, changesets and breaking changes of every commit
 pnpm scan:dependencies             # Trivy over the installed dependencies, as CI runs it (needs its online database)
 pnpm test:smoke                    # the features of service-platform tagged @smoke, a quick check while developing (needs Docker)

@@ -44,13 +44,12 @@ jobs:
       # (Playwright), the last one by the package tests of check:push.
       - name: Install Chromium for the browser tests
         run: pnpm --filter @fundusstack/service-platform exec playwright install --with-deps chromium
-      # The version PR only changes what a release commit may change, and the
-      # push to main after its merge runs every check (§ 4.3 (3)).
-      - name: Push checks
-        if: github.head_ref == 'changeset-release/main' || github.ref_name == 'changeset-release/main'
-        run: pnpm check:push
+      # Every branch runs the smoke tests; a branch release/* runs every test (§ 4.3).
+      - name: Smoke checks
+        if: "!startsWith(github.head_ref || github.ref_name, 'release/')"
+        run: pnpm check:smoke
       - name: Full checks
-        if: github.head_ref != 'changeset-release/main' && github.ref_name != 'changeset-release/main'
+        if: startsWith(github.head_ref || github.ref_name, 'release/')
         run: pnpm check
 
   # The image of app-platform, started on its own.
