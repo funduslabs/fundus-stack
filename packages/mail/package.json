@@ -1,0 +1,52 @@
+{
+  "name": "@fundusstack/mail",
+  "version": "0.0.0",
+  "description": "The open contract of the mail service through which the platform hands over its system mails, with its signed client and what a mail service needs to receive a mail.",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/funduslabs/fundusstack.git",
+    "directory": "packages/mail"
+  },
+  "files": [
+    "dist",
+    "openapi"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts",
+    "./mailService.v1.json": "./openapi/mailService.v1.json"
+  },
+  "publishConfig": {
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "./mailService.v1.json": "./openapi/mailService.v1.json"
+    },
+    "access": "restricted",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "scripts": {
+    "build": "tsdown",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "publint": "publint --pack pnpm --strict"
+  },
+  "dependencies": {
+    "@fundusstack/core": "workspace:^",
+    "@fundusstack/events-server": "workspace:^",
+    "@fundusstack/secrets": "workspace:^",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@fundusstack/tsconfig": "workspace:*",
+    "@types/node": "catalog:",
+    "publint": "catalog:",
+    "tsdown": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}
