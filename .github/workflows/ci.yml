@@ -127,7 +127,10 @@ jobs:
           docker logs smtp-mail
           exit 1
 
-  # The images of service-platform and service-gateway in deploy/compose, from an empty volume.
+  # The images of service-platform, service-gateway, app-platform and
+  # service-smtp-mail in deploy/compose, from an empty volume. The mail
+  # service starts after the platform (smoke-test.sh starts it), so the
+  # owner invitation has to wait in the queue for it.
   compose:
     runs-on: blacksmith-4vcpu-ubuntu-2404
     defaults:
@@ -138,7 +141,8 @@ jobs:
         with:
           persist-credentials: false
       - run: ./generate-env.sh
-      - run: docker compose up -d --build
+      - run: docker compose build
+      - run: docker compose up -d --no-build --scale smtp-mail=0
       - run: ./smoke-test.sh
       - name: Logs
         if: failure()
@@ -150,7 +154,8 @@ jobs:
   # checked against the services' schemas, the production-like values
   # validated by the API server, and the platform chart installed on kind
   # with cert-manager (mutual TLS) and the images built from this checkout,
-  # upgraded, and smoke-tested through the gateway.
+  # its mail service started after the platform, upgraded, and smoke-tested
+  # through the gateway up to the owner's sign-in.
   chart:
     runs-on: blacksmith-4vcpu-ubuntu-2404
     env:
@@ -217,8 +222,9 @@ jobs:
         run: trivy image --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 service-platform:ci
       - run: docker build -f apps/service-gateway/Dockerfile -t service-gateway:ci .
       - run: docker build -f apps/app-platform/Dockerfile -t app-platform:ci .
+      - run: docker build -f extensions/service-smtp-mail/Dockerfile -t service-smtp-mail:ci .
       - run: kind create cluster --name fundus --wait 2m
-      - run: kind load docker-image service-platform:ci service-gateway:ci app-platform:ci --name fundus
+      - run: kind load docker-image service-platform:ci service-gateway:ci app-platform:ci service-smtp-mail:ci --name fundus
       - name: Install cert-manager
         run: |
           helm install cert-manager "$CERT_MANAGER_CHART" --namespace cert-manager --create-namespace \
@@ -231,11 +237,13 @@ jobs:
             --wait --timeout 4m
       - name: Validate the production-like manifests
         run: helm template fundus "$CHART" --values "$CHART/ci/production-values.yaml" | kubectl apply --dry-run=server -f -
+      # Without a running mail service: smoke-test.sh starts it after the
+      # platform, and the owner's invitation waits in the queue until then.
       - name: Install
         run: |
           kubectl create secret generic example-valkey --from-literal=password="$(openssl rand -hex 24)"
           helm install fundus "$CHART" --values "$CHART/ci/evaluation-values.yaml" --values "$CHART/ci/kind-images.yaml" \
-            --wait --timeout 8m
+            --set service-smtp-mail.replicaCount=0 --wait --timeout 8m
       - run: '"$CHART/ci/smoke-test.sh" fundus'
       # The generated secrets are kept, so a new replica still reaches
       # PostgreSQL with the passwords on its volume.

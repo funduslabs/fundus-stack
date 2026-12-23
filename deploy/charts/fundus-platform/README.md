@@ -1,28 +1,31 @@
 # Helm chart fundus-platform
 
 The Fundus platform on Kubernetes: the chart of each of its deployables, the Ingress to the gateway, the internal
-authority, and, for evaluation, PostgreSQL, SpiceDB, Valkey and Mailpit. Product charts `fundus-<slug>` depend on it.
+authority, the SMTP mail service, and, for evaluation, PostgreSQL, SpiceDB, Valkey and Mailpit. Product charts
+`fundus-<slug>` depend on it.
 
 Every deployable of the platform is one image and one chart (note "Components and deployment", Packaging), and this
 chart includes them:
 
-| Chart                                      | Image                                 | What it runs                                                                               |
-| ------------------------------------------ | ------------------------------------- | ------------------------------------------------------------------------------------------ |
-| [`service-gateway`](../service-gateway/)   | `ghcr.io/funduslabs/service-gateway`  | The single entry point: every request from outside passes it, and the way out              |
-| [`service-platform`](../service-platform/) | `ghcr.io/funduslabs/service-platform` | The authorisation server, tenants, users, the authorisation API, the registry and webhooks |
-| [`app-platform`](../app-platform/)         | `ghcr.io/funduslabs/app-platform`     | The host app as static files                                                               |
+| Chart                                        | Image                                  | What it runs                                                                                      |
+| -------------------------------------------- | -------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| [`service-gateway`](../service-gateway/)     | `ghcr.io/funduslabs/service-gateway`   | The single entry point: every request from outside passes it, and the way out                     |
+| [`service-platform`](../service-platform/)   | `ghcr.io/funduslabs/service-platform`  | The authorisation server, tenants, users, the authorisation API, the registry and webhooks        |
+| [`app-platform`](../app-platform/)           | `ghcr.io/funduslabs/app-platform`      | The host app as static files                                                                      |
+| [`service-smtp-mail`](../service-smtp-mail/) | `ghcr.io/funduslabs/service-smtp-mail` | The mail service: delivers the system mails over SMTP; on by default, replaceable ([Mail](#mail)) |
 
-| Resource                                | What it is                                                                                                                    |
-| --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| Deployment `<release>-service-gateway`  | 2 replicas; Service `<release>-service-gateway` (port `http`, 3000) and `…-way-out` (3001, ClusterIP)                         |
-| Deployment `<release>-service-platform` | 2 replicas; Service port `http` (3000), `…-metrics` (9464); ConfigMap `<release>-fundus-config` with its `fundus.config.yaml` |
-| Deployment `<release>-app-platform`     | 2 replicas; Service port `http` (8080), reached by the gateway only                                                           |
-| PodDisruptionBudget, probes             | for each of the three: one replica unavailable at a time                                                                      |
-| NetworkPolicies                         | `service-platform` and `app-platform` closed to all but the gateway (and the installation's pods, for the platform)           |
-| Certificates, Issuer                    | the internal authority and the certificates of the platform and the gateway (cert-manager)                                    |
-| Ingress (optional)                      | the tenant origins, to the gateway's Service only                                                                             |
-| ServiceMonitor (optional)               | scrapes the platform's `/metrics` (Prometheus Operator)                                                                       |
-| Bundled services (optional)             | `<release>-fundus-platform-postgresql`, `…-spicedb`, `…-valkey`, `…-mailpit`, NetworkPolicies, a generated Secret             |
+| Resource                                 | What it is                                                                                                                    |
+| ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| Deployment `<release>-service-gateway`   | 2 replicas; Service `<release>-service-gateway` (port `http`, 3000) and `…-way-out` (3001, ClusterIP)                         |
+| Deployment `<release>-service-platform`  | 2 replicas; Service port `http` (3000), `…-metrics` (9464); ConfigMap `<release>-fundus-config` with its `fundus.config.yaml` |
+| Deployment `<release>-app-platform`      | 2 replicas; Service port `http` (8080), reached by the gateway only                                                           |
+| Deployment `<release>-service-smtp-mail` | 2 replicas; Service port `http` (3000), reached by the platform only ([Mail](#mail))                                          |
+| PodDisruptionBudget, probes              | for each of the three: one replica unavailable at a time                                                                      |
+| NetworkPolicies                          | `service-platform` and `app-platform` closed to all but the gateway (and the installation's pods, for the platform)           |
+| Certificates, Issuer                     | the internal authority and the certificates of the platform and the gateway (cert-manager)                                    |
+| Ingress (optional)                       | the tenant origins, to the gateway's Service only                                                                             |
+| ServiceMonitor (optional)                | scrapes the platform's `/metrics` (Prometheus Operator)                                                                       |
+| Bundled services (optional)              | `<release>-fundus-platform-postgresql`, `…-spicedb`, `…-valkey`, `…-mailpit`, NetworkPolicies, a generated Secret             |
 
 Each chart of a deployable is published on its own as well, but the platform needs all three: install this one. Its
 values hold each chart's values under the chart's name (`service-platform:`, `service-gateway:`, `app-platform:`), and
@@ -135,13 +138,16 @@ service-platform:
         url: http://spicedb.authz.svc:8443
       mail:
         from: Fundus <no-reply@example.com>
-        smtp:
-          host: smtp.example.com
 service-gateway:
   imagePullSecrets: [{ name: ghcr }]
   replicaCount: 3
 app-platform:
   imagePullSecrets: [{ name: ghcr }]
+service-smtp-mail:
+  imagePullSecrets: [{ name: ghcr }]
+  config:
+    smtp:
+      host: smtp.example.com
 ingress:
   enabled: true
   className: nginx
@@ -156,7 +162,7 @@ helm install fundus oci://ghcr.io/funduslabs/charts/fundus-platform --version <v
 ```
 
 [`ci/production-values.yaml`](./ci/production-values.yaml) is a fuller
-example (many tenants, a product, an SMTP password, an issuer of your own).
+example (many tenants, a product, an SMTP server with a login, an issuer of your own).
 
 ## Global values
 
@@ -197,8 +203,10 @@ everyone signs in again. The Ingress serves the address without it being
 listed in `ingress.hosts`. The section changes only the tenant it created, and
 creates none while the installation has tenants from elsewhere.
 
-The owner accepts the link of the mail. A mail that fails does not stop the
-start; send the invitation again, with a new link, until the owner accepted it:
+The owner accepts the link of the mail. The invitation waits in the queue of the
+platform until the mail service takes it, so a mail service that starts after the
+platform or is down for a while delays it but does not lose it. Send it again,
+with a new link, until the owner accepted it:
 
 ```bash
 kubectl exec deployment/<release>-service-platform -- node .output/commands/index.mjs send-owner-invitation
@@ -219,18 +227,19 @@ and `POST /api/platform/v1/tenants`.
 `fundus.config.yaml` of the platform is rendered into the ConfigMap `<release>-fundus-config`. The chart sets these keys
 of the `platform` section itself:
 
-| Key                                 | Set to                                                                         |
-| ----------------------------------- | ------------------------------------------------------------------------------ |
-| `database.url`, `database.ownerUrl` | `${env:PLATFORM_DATABASE_URL}`, `${env:PLATFORM_DATABASE_OWNER_URL}`           |
-| `spiceDb.presharedKey`              | `${env:SPICEDB_PRESHARED_KEY}`                                                 |
-| `valkey.url`                        | `${env:PLATFORM_VALKEY_URL}`                                                   |
-| `keyManagement`                     | `type: file` with the master key `k1` mounted from the Secret                  |
-| `telemetry.prometheus`              | `0.0.0.0:<metrics.port>`, when `metrics.enabled`; not overridable              |
-| `products`                          | from [`products`](#adding-a-product)                                           |
-| `internalSubscribers`               | from [`internalSubscribers`](#adding-an-internal-subscriber)                   |
-| `wayOut.url`                        | the way out of the gateway, `https://<release>-service-gateway-way-out:3001`   |
-| `http.trustedProxies`               | `global.fundus.clusterNetworks`, where the gateway's pods are                  |
-| `http.tls`, `internalAddress`       | the mounted certificate and `<release>-service-platform:3000`, with mutual TLS |
+| Key                                 | Set to                                                                                       |
+| ----------------------------------- | -------------------------------------------------------------------------------------------- |
+| `database.url`, `database.ownerUrl` | `${env:PLATFORM_DATABASE_URL}`, `${env:PLATFORM_DATABASE_OWNER_URL}`                         |
+| `spiceDb.presharedKey`              | `${env:SPICEDB_PRESHARED_KEY}`                                                               |
+| `valkey.url`                        | `${env:PLATFORM_VALKEY_URL}`                                                                 |
+| `keyManagement`                     | `type: file` with the master key `k1` mounted from the Secret                                |
+| `telemetry.prometheus`              | `0.0.0.0:<metrics.port>`, when `metrics.enabled`; not overridable                            |
+| `products`                          | from [`products`](#adding-a-product)                                                         |
+| `internalSubscribers`               | from [`internalSubscribers`](#adding-an-internal-subscriber)                                 |
+| `mail.service`                      | `url` from `mailService.url`, `secret` `${env:PLATFORM_MAIL_SIGNING_SECRET}` ([Mail](#mail)) |
+| `wayOut.url`                        | the way out of the gateway, `https://<release>-service-gateway-way-out:3001`                 |
+| `http.trustedProxies`               | `global.fundus.clusterNetworks`, where the gateway's pods are                                |
+| `http.tls`, `internalAddress`       | the mounted certificate and `<release>-service-platform:3000`, with mutual TLS               |
 
 `service-platform.config.platform` is merged over them, so every key of the platform's schema
 (`apps/service-platform/src/config/platformConfigSchema.ts`) can be set, and any of the above overridden. `{{ … }}` in
@@ -386,20 +395,22 @@ the platform that needs one. Turn `global.fundus.mtls.enabled` off only for an e
 The chart never takes a secret value in its values. `fundus.config.yaml`
 holds references, filled from Secrets. The chart refuses to render when a
 credential key of `service-platform.config.platform` (database URLs, `spiceDb.presharedKey`,
-`valkey.url`, `mail.smtp.password`, `telemetry.otlp.headers`, `keyManagement.token`) is not a reference `${env:NAME}` or `${file:/path}`. What it
+`valkey.url`, `mail.service.secret`, `telemetry.otlp.headers`, `keyManagement.token`) is not a reference `${env:NAME}` or `${file:/path}`. What it
 cannot classify, product sections in `config.sections` and `extraEnv`, is
 not checked: reference secrets there too
 (`valueFrom.secretKeyRef` in `extraEnv`).
 
 `global.fundus.secretName` names a Secret with these keys, which every chart of the platform reads:
 
-| Key                     | Value                                                                                  |
-| ----------------------- | -------------------------------------------------------------------------------------- |
-| `database-url`          | `postgres://platform_app:<password>@<host>:5432/fundus`: the application role          |
-| `database-owner-url`    | `postgres://platform_owner:<password>@<host>:5432/fundus`: the owner role (migrations) |
-| `spicedb-preshared-key` | the preshared key SpiceDB was started with                                             |
-| `valkey-url`            | `redis://[user:password@]<host>:6379[/db]`: the platform's and the gateway's           |
-| `master-key`            | `openssl rand -base64 32` (the master key, with `keyManagement.type: file`)            |
+| Key                     | Value                                                                                               |
+| ----------------------- | --------------------------------------------------------------------------------------------------- |
+| `database-url`          | `postgres://platform_app:<password>@<host>:5432/fundus`: the application role                       |
+| `database-owner-url`    | `postgres://platform_owner:<password>@<host>:5432/fundus`: the owner role (migrations)              |
+| `spicedb-preshared-key` | the preshared key SpiceDB was started with                                                          |
+| `valkey-url`            | `redis://[user:password@]<host>:6379[/db]`: the platform's and the gateway's                        |
+| `master-key`            | `openssl rand -base64 32` (the master key, with `keyManagement.type: file`)                         |
+| `mail-signing-secret`   | `whsec_` and `openssl rand -base64 32`: shared by the platform and its mail service ([Mail](#mail)) |
+| `smtp-password`         | the password of the SMTP server, when `service-smtp-mail.config.smtp.user` is set                   |
 
 ```bash
 kubectl create secret generic fundus-platform \
@@ -407,7 +418,8 @@ kubectl create secret generic fundus-platform \
   --from-literal=database-owner-url='postgres://platform_owner:…@postgres:5432/fundus' \
   --from-literal=spicedb-preshared-key='…' \
   --from-literal=valkey-url='redis://:…@valkey:6379' \
-  --from-literal=master-key="$(openssl rand -base64 32)"
+  --from-literal=master-key="$(openssl rand -base64 32)" \
+  --from-literal=mail-signing-secret="whsec_$(openssl rand -base64 32)"
 ```
 
 Keep the master key safe: without it, stored secrets cannot be read.
@@ -421,22 +433,24 @@ Further secrets are referenced in `service-platform.config.platform` as
 service-platform:
   config:
     platform:
-      mail:
-        smtp:
-          password: ${file:/etc/fundus/secrets/smtp-password}
+      telemetry:
+        otlp:
+          endpoint: https://otlp.example.com
+          headers:
+            authorization: ${file:/etc/fundus/secrets/otlp-authorization}
   extraVolumes:
-    - name: smtp
+    - name: otlp
       secret:
-        secretName: fundus-smtp
-        items: [{ key: password, path: smtp-password }]
+        secretName: fundus-otlp
+        items: [{ key: authorization, path: otlp-authorization }]
   extraVolumeMounts:
-    - name: smtp
+    - name: otlp
       mountPath: /etc/fundus/secrets
       readOnly: true
 ```
 
 `secrets.generate` (evaluation only) creates the Secret `global.fundus.secretName` with random values
-for the bundled services instead. It keeps the values of an existing Secret,
+for the bundled services and the mail service instead. It keeps the values of an existing Secret,
 which only `helm install` and `helm upgrade` against the cluster can read:
 rendered without the cluster (`helm template`, many GitOps tools) every
 render has new values that do not match PostgreSQL's volume, so such
@@ -450,7 +464,55 @@ existing Secret lacks a key, instead of generating a replacement.
 | PostgreSQL | 18, the version the platform is tested with. A database `fundus` with the owner role `platform_owner` (may create schemas: `grant create on database fundus`) and the application role `platform_app` (no `BYPASSRLS`), as [`deploy/compose/postgres/init/10-platform.sh`](../../compose/postgres/init/10-platform.sh) creates them. The platform creates its schema `platform`, migrates it and grants `platform_app` its rights. |
 | SpiceDB    | Its HTTP API (`--http-enabled`) with a preshared key, on a datastore with high availability (e.g. PostgreSQL). Set `service-platform.config.platform.spiceDb.url`. The platform writes its schema at start.                                                                                                                                                                                                                        |
 | Valkey     | Or Redis: one per installation. `valkey-url` in the Secret; the platform and the gateway use it (pub/sub, nothing to keep). Give every further service an ACL user of its own, limited to its key prefix, as the bundled Valkey does ([Valkey users](#valkey-users)).                                                                                                                                                              |
-| SMTP       | `service-platform.config.platform.mail`. Sign-in codes and invitations are sent by mail.                                                                                                                                                                                                                                                                                                                                           |
+| SMTP       | A mail server the SMTP mail service hands every mail to (`service-smtp-mail.config.smtp`), or a mail service of your own instead ([Mail](#mail)). Sign-in codes and invitations are sent by mail.                                                                                                                                                                                                                                  |
+
+## Mail
+
+The platform hands every system mail (sign-in codes, invitations, welcome mails, the reminder of deletions) to one
+**mail service**, through an encrypted queue of its own: a mail waits there until the mail service takes it, and is
+tried again until it expires. The platform knows no SMTP. The mail service and its mail provider can read sign-in codes
+and invitation links, so they must be trusted like the platform itself. The contract, and how to write a mail service:
+[`.docs/mail-service.md`](../../../.docs/mail-service.md).
+
+The platform reads its address from `service-platform.mailService.url` and the signing secret both sides share from a
+key of a Secret, `service-platform.mailService.secretRef` (the key `mail-signing-secret` of the installation's Secret by
+default); the chart sets `platform.mail.service` from them. Only the platform's pods reach the mail service
+(NetworkPolicy).
+
+**SMTP (the default).** The chart includes the SMTP mail service, `service-smtp-mail`, and the platform finds it
+without further settings. It reads the signing secret from the installation's Secret too. Give it the SMTP server:
+
+```yaml
+service-smtp-mail:
+  config:
+    smtp:
+      host: smtp.example.com
+      port: 587 # 465 with tls: implicit
+      user: fundus # its password: the key smtp-password of the installation's Secret
+  networkPolicy:
+    smtpTo: [{ ipBlock: { cidr: 203.0.113.25/32 } }] # the SMTP server; every address when empty
+```
+
+Every key of `service-smtp-mail` is in [its README](../service-smtp-mail/README.md). For evaluation,
+[`ci/evaluation-values.yaml`](./ci/evaluation-values.yaml) points it at the bundled Mailpit
+(`mailpit.enabled`), which takes mails from it alone.
+
+**A mail service of your own.** Any service of the contract replaces it by configuration alone: turn the SMTP mail
+service off and name yours, with its signing secret in a Secret:
+
+```yaml
+service-smtp-mail:
+  enabled: false
+service-platform:
+  mailService:
+    url: https://mail.example.com/fundus # https, or http to a name inside the cluster without a dot
+    secretRef:
+      name: fundus-mail-service
+      key: signing-secret
+```
+
+Let only the platform's pods (`app.kubernetes.io/name: service-platform`, `app.kubernetes.io/component: platform`)
+reach a mail service that runs in the cluster.
 
 ## Adding a product
 
@@ -576,20 +638,23 @@ charts and the images with `GITHUB_TOKEN`: give the job `permissions: { packages
 
 **The platform chart:**
 
-| Key                                             | Default       | Description                                                                                                                         |
-| ----------------------------------------------- | ------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `global.fundus.*`                               |               | [Global values](#global-values)                                                                                                     |
-| `mtls.createAuthority`                          | `true`        | Create the internal authority and its Issuer ([Mutual TLS](#mutual-tls))                                                            |
-| `secrets.generate`                              | `false`       | Evaluation: generate the Secret; needs the bundled PostgreSQL, SpiceDB and Valkey                                                   |
-| `ingress.enabled`                               | `false`       | One Ingress for the tenant addresses and the operator address, to the gateway ([Tenancy and Ingress](#tenancy-and-ingress))         |
-| `ingress.hosts`                                 | `[]`          | The addresses of the tenants; wildcards allowed                                                                                     |
-| `ingress.className`, `ingress.annotations`      | `""`, `{}`    |                                                                                                                                     |
-| `ingress.tls.enabled`, `ingress.tls.secretName` | `false`, `""` | One TLS Secret for every host                                                                                                       |
-| `networkPolicy.enabled`                         | `true`        | Only the platform and the gateway (and SpiceDB, for PostgreSQL) reach the bundled services                                          |
-| `postgresql.enabled`                            | `false`       | Evaluation: bundled PostgreSQL; `image`, `persistence` (`enabled`, `size` 8Gi, `storageClass`), `clientPodLabels`, `resources`      |
-| `spicedb.enabled`                               | `false`       | Evaluation: bundled SpiceDB on that PostgreSQL; `image`, `resources`                                                                |
-| `valkey.enabled`                                | `false`       | Evaluation: bundled Valkey without a default user; `image`, `users`, `clientPodLabels`, `resources` ([Valkey users](#valkey-users)) |
-| `mailpit.enabled`                               | `false`       | Evaluation: bundled Mailpit for every mail; `image`, `resources`                                                                    |
+| Key                                             | Default                                                              | Description                                                                                                                         |
+| ----------------------------------------------- | -------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `global.fundus.*`                               |                                                                      | [Global values](#global-values)                                                                                                     |
+| `mtls.createAuthority`                          | `true`                                                               | Create the internal authority and its Issuer ([Mutual TLS](#mutual-tls))                                                            |
+| `secrets.generate`                              | `false`                                                              | Evaluation: generate the Secret; needs the bundled PostgreSQL, SpiceDB and Valkey                                                   |
+| `ingress.enabled`                               | `false`                                                              | One Ingress for the tenant addresses and the operator address, to the gateway ([Tenancy and Ingress](#tenancy-and-ingress))         |
+| `ingress.hosts`                                 | `[]`                                                                 | The addresses of the tenants; wildcards allowed                                                                                     |
+| `ingress.className`, `ingress.annotations`      | `""`, `{}`                                                           |                                                                                                                                     |
+| `ingress.tls.enabled`, `ingress.tls.secretName` | `false`, `""`                                                        | One TLS Secret for every host                                                                                                       |
+| `networkPolicy.enabled`                         | `true`                                                               | Only the platform and the gateway (and SpiceDB, for PostgreSQL) reach the bundled services                                          |
+| `postgresql.enabled`                            | `false`                                                              | Evaluation: bundled PostgreSQL; `image`, `persistence` (`enabled`, `size` 8Gi, `storageClass`), `clientPodLabels`, `resources`      |
+| `spicedb.enabled`                               | `false`                                                              | Evaluation: bundled SpiceDB on that PostgreSQL; `image`, `resources`                                                                |
+| `valkey.enabled`                                | `false`                                                              | Evaluation: bundled Valkey without a default user; `image`, `users`, `clientPodLabels`, `resources` ([Valkey users](#valkey-users)) |
+| `mailpit.enabled`                               | `false`                                                              | Evaluation: bundled Mailpit for every mail; `image`, `resources`                                                                    |
+| `service-smtp-mail.enabled`                     | `true`                                                               | The SMTP mail service ([Mail](#mail)); its values under `service-smtp-mail:` ([its README](../service-smtp-mail/README.md))         |
+| `service-platform.mailService.url`              | `http://{{ .Release.Name }}-service-smtp-mail:3000/api/smtp-mail/v1` | The URL of the mail service the platform hands every mail to ([Mail](#mail))                                                        |
+| `service-platform.mailService.secretRef`        | `{ name: "", key: mail-signing-secret }`                             | The signing secret: a key of a Secret, the installation's when `name` is empty                                                      |
 
 **Every chart of a deployable**, under `service-platform:`, `service-gateway:` and `app-platform:`:
 

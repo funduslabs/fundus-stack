@@ -21,6 +21,7 @@ const versions = {
   "service-platform": versionOf("service-platform"),
   "service-gateway": versionOf("service-gateway"),
   "app-platform": versionOf("app-platform"),
+  "service-smtp-mail": versionOf("service-smtp-mail", "extensions"),
 };
 
 /** Sets `version` and `appVersion` of a Chart.yaml. */
@@ -33,7 +34,7 @@ function chartAt(chart: string, version: string): string {
 /** Sets the `version` of every dependency that names a chart of this repository. */
 function dependenciesAt(chart: string): string {
   return chart.replace(
-    /^(\s+- name: )(service-platform|service-gateway|app-platform)\n(\s+version: ).*$/gmu,
+    /^(\s+- name: )(service-platform|service-gateway|app-platform|service-smtp-mail)\n(\s+version: ).*$/gmu,
     (_match, item: string, name: keyof typeof versions, field: string) =>
       `${item}${name}\n${field}${versions[name]}`,
   );
@@ -43,10 +44,7 @@ const files: ReadonlyArray<readonly [string, (content: string) => string]> = [
   ["deploy/charts/service-platform/Chart.yaml", (chart) => chartAt(chart, versions["service-platform"])],
   ["deploy/charts/service-gateway/Chart.yaml", (chart) => chartAt(chart, versions["service-gateway"])],
   ["deploy/charts/app-platform/Chart.yaml", (chart) => chartAt(chart, versions["app-platform"])],
-  [
-    "deploy/charts/service-smtp-mail/Chart.yaml",
-    (chart) => chartAt(chart, versionOf("service-smtp-mail", "extensions")),
-  ],
+  ["deploy/charts/service-smtp-mail/Chart.yaml", (chart) => chartAt(chart, versions["service-smtp-mail"])],
   [
     "deploy/charts/fundus-platform/Chart.yaml",
     (chart) => dependenciesAt(chartAt(chart, versions["service-platform"])),

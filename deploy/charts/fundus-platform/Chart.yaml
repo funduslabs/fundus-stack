@@ -3,8 +3,9 @@ name: fundus-platform
 description: >-
   The Fundus platform on Kubernetes: the charts of its deployables
   service-gateway, service-platform and app-platform, the Ingress to the
-  gateway, the internal authority, and optional PostgreSQL, SpiceDB, Valkey
-  and Mailpit for evaluation. Product charts fundus-<slug> depend on it.
+  gateway, the internal authority, the SMTP mail service (on by default,
+  replaceable), and optional PostgreSQL, SpiceDB, Valkey and Mailpit for
+  evaluation. Product charts fundus-<slug> depend on it.
 type: application
 # `version` and `appVersion` follow apps/service-platform/package.json, the
 # dependencies the versions of their deployables: `pnpm changeset:version`
@@ -35,3 +36,9 @@ dependencies:
   - name: app-platform
     version: 0.27.4
     repository: file://../app-platform
+  # The mail service of the installation; off when another one is used
+  # (README: Mail).
+  - name: service-smtp-mail
+    version: 0.1.0
+    repository: file://../service-smtp-mail
+    condition: service-smtp-mail.enabled

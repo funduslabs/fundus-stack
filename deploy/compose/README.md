@@ -4,8 +4,8 @@ The Fundus platform for local product development and end-to-end tests:
 the three deployables of the platform, `app-platform`, `service-platform` and
 `service-gateway`, each from its own image, with their infrastructure and
 without products. A self-hosted installation with one tenant on
-`http://localhost:3000`, and Mailpit, which catches every mail. Only the
-gateway and Mailpit publish a port.
+`http://localhost:3000`, the SMTP mail service, and Mailpit, which catches
+every mail it sends. Only the gateway and Mailpit publish a port.
 
 This README describes the code as it is today. The target architecture of the
 platform differs in places (among them a module image and a service image per
@@ -26,6 +26,7 @@ instances without high availability; production installations use the
 | `postgres`     | PostgreSQL 18: database `fundus` (schema `platform` and its two roles), database `spicedb`                | `docker compose exec postgres …` |
 | `spicedb`      | SpiceDB on PostgreSQL (`spicedb-migrate` migrates its datastore first)                                    | `http://spicedb:8443` inside     |
 | `valkey`       | Valkey: realtime fan-out between the replicas, the gateway's cached JWTs and rate limit counters          | `redis://valkey:6379` inside     |
+| `smtp-mail`    | The image `service-smtp-mail` (`extensions/service-smtp-mail`): the mail service, hands mails to Mailpit  | by the platform only             |
 | `mailpit`      | Mailpit: sign-in codes and invitations                                                                    | `http://localhost:8025`          |
 
 Image versions are pinned like the test containers of `@fundusstack/testing`.
@@ -39,23 +40,23 @@ the containers' unpublished ports off your local network.
 ```bash
 cd deploy/compose
 ./generate-env.sh        # writes .env with random secrets (or: cp .env.example .env and fill it in)
-docker compose up -d     # builds service-platform:dev, service-gateway:dev and app-platform:dev from this checkout on the first run
+docker compose up -d     # builds service-platform:dev, service-gateway:dev, app-platform:dev and service-smtp-mail:dev from this checkout on the first run
 curl -s http://localhost:3000/health/ready
 ```
 
 `docker compose up -d --build` rebuilds the images after a change.
 
 To run published images instead, set `FUNDUS_PLATFORM_IMAGE`,
-`FUNDUS_GATEWAY_IMAGE` and `FUNDUS_APP_PLATFORM_IMAGE` in `.env`, e.g.
-`ghcr.io/funduslabs/service-platform:0.22.0`, `ghcr.io/funduslabs/service-gateway:0.22.0`
-and `ghcr.io/funduslabs/app-platform:0.12.0`, pull them, and start without
+`FUNDUS_GATEWAY_IMAGE`, `FUNDUS_APP_PLATFORM_IMAGE` and `FUNDUS_SMTP_MAIL_IMAGE` in `.env`, e.g.
+`ghcr.io/funduslabs/service-platform:0.22.0`, `ghcr.io/funduslabs/service-gateway:0.22.0`,
+`ghcr.io/funduslabs/app-platform:0.12.0` and `ghcr.io/funduslabs/service-smtp-mail:0.1.0`, pull them, and start without
 building, so that a failed pull is never replaced by a build of the
 checkout under the published name. The registry is private for now: log in with a
 classic personal access token with `read:packages`.
 
 ```bash
 docker login ghcr.io -u <github-user>   # password: the token
-docker compose pull platform gateway app-platform
+docker compose pull platform gateway app-platform smtp-mail
 docker compose up -d --no-build
 ```
 
@@ -89,8 +90,8 @@ fixed address (`10.89.250.11` in the network `10.89.250.0/24`, outside the
 range Docker hands out there), which `http.trustedProxies` of the platform
 trusts, so rate limits and logs see the client's address. Change both if the
 subnet clashes with a network of yours. The other networks are
-`10.89.251.0/24` to `10.89.254.0/24`; `wayOut.clusterNetworks` in `gateway.config.yaml` names all five, so change it
-with them. A project that was started with other subnets needs one `docker compose down` (the data stays).
+`10.89.251.0/24` to `10.89.255.0/24` and `10.89.249.0/24`; `wayOut.clusterNetworks` in `gateway.config.yaml` names all
+seven, so change it with them. A project that was started with other subnets needs one `docker compose down` (the data stays).
 
 The platform calls URLs that tenants entered, their webhooks and the `jwks_uri` of clients, through the way out of
 the gateway (port 3001 inside the project, not published; `apps/service-gateway`, README: Way out). It reaches public
@@ -98,13 +99,44 @@ and private addresses (a `jwks_uri` only public ones), and never loopback, metad
 networks; `wayOut.blockedNetworks` and `wayOut.shouldBlockPrivateNetworks` in `gateway.config.yaml` block more. The way out is
 required: without `wayOut` in `gateway.config.yaml` and `platform.wayOut.url` in `fundus.config.yaml` neither starts.
 
-| Network (`fundus_…`) | Who is in it                                     | Products                                                   |
-| -------------------- | ------------------------------------------------ | ---------------------------------------------------------- |
-| `fundus`             | `gateway`, `platform`                            | join it to reach the platform                              |
-| `database`           | `postgres`                                       | join it if they keep data (own roles)                      |
-| `platform`           | `platform`, `postgres`, SpiceDB, Valkey, Mailpit | never: Mailpit holds sign-in codes, Valkey has no password |
-| `exchange`           | `gateway`, Valkey                                | never: Valkey holds the JWTs of the gateway for a minute   |
-| `host`               | `gateway`, `app-platform`                        | never: the host page is served by the gateway alone        |
+| Network (`fundus_…`) | Who is in it                            | Products                                                 |
+| -------------------- | --------------------------------------- | -------------------------------------------------------- |
+| `fundus`             | `gateway`, `platform`                   | join it to reach the platform                            |
+| `database`           | `postgres`                              | join it if they keep data (own roles)                    |
+| `platform`           | `platform`, `postgres`, SpiceDB, Valkey | never: Valkey has no password                            |
+| `mail`               | `platform`, `smtp-mail`                 | never: only the platform reaches the mail service        |
+| `smtp`               | `smtp-mail`, Mailpit                    | never: Mailpit holds sign-in codes                       |
+| `exchange`           | `gateway`, Valkey                       | never: Valkey holds the JWTs of the gateway for a minute |
+| `host`               | `gateway`, `app-platform`               | never: the host page is served by the gateway alone      |
+
+## Mail
+
+The platform hands every system mail to one mail service, through an encrypted queue of its own, and knows no SMTP
+([`.docs/mail-service.md`](../../.docs/mail-service.md)). A mail waits in the queue until the mail service takes it, so
+the platform does not wait for the mail service at its start, and a mail service that starts later or is down for a
+while delays the mails but does not lose them. The mail service can read sign-in codes and invitation links: trust it
+like the platform. Only the platform reaches it (network `mail`).
+
+`fundus.config.yaml` names it in `mail.service`: its URL, `MAIL_SERVICE_URL`, and the signing secret both sides share,
+`MAIL_SIGNING_SECRET` of `.env` (`./generate-env.sh` writes one; an `.env` of an earlier setup needs
+`MAIL_SIGNING_SECRET=whsec_$(openssl rand -base64 32)` added).
+
+**SMTP (the default).** `smtp-mail` is the SMTP mail service
+([its README](../../extensions/service-smtp-mail/README.md)), configured in
+[`smtp-mail.config.yaml`](./smtp-mail.config.yaml): it hands every mail to Mailpit. For a real mail server, set its
+host, port and login there, keep `isTlsRequired: true`, pass the password as an environment variable of `smtp-mail` in
+`compose.yaml` and reference it as `password: ${env:SMTP_PASSWORD}`; then `docker compose up -d --force-recreate
+smtp-mail`.
+
+**A mail service of your own.** Set its URL and its signing secret in `.env` and leave `smtp-mail` out:
+
+```bash
+MAIL_SERVICE_URL=https://mail.example.com/fundus   # in .env; https, or http to a name inside the project
+MAIL_SIGNING_SECRET=whsec_…                        # the secret your mail service checks
+docker compose up -d --force-recreate --scale smtp-mail=0 platform
+```
+
+Give `--scale smtp-mail=0` to every later `docker compose up` as well; without it `smtp-mail` starts again, unused.
 
 ## Mutual TLS
 
@@ -134,7 +166,7 @@ deliveries to tenant webhooks fail): run `./generate-certificates.sh` again.
 The section `setup` of [`fundus.config.yaml`](./fundus.config.yaml) creates
 the one tenant of the installation at the first start: the organisation
 `Acme` at `http://localhost:3000`. It invites the owner, `owner@example.com`,
-by mail; every mail is in Mailpit, `http://localhost:8025`. No operator and no
+by mail; every mail is in Mailpit, `http://localhost:8025` ([Mail](#mail)). No operator and no
 API call is needed. `organisation` and `ownerEmail` are used only at the first
 start: change them before it. `address` is applied at every start, and a new
 one ends every session and token.

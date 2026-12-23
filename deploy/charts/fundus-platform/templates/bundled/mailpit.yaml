@@ -5,7 +5,7 @@
 # invitations). Its web UI and API hold those codes, so they listen on the
 # pod's loopback only and are not on the Service:
 # `kubectl port-forward deployment/<name> 8025`. SMTP is open to the
-# platform only (networkpolicy.yaml).
+# SMTP mail service only (networkpolicy.yaml).
 apiVersion: v1
 kind: Service
 metadata:

@@ -172,8 +172,8 @@ references to the variables of "service-platform.subscriberEnv".
 {{/*
 fundus.config.yaml: the `platform` section the chart derives (connections
 as references to the variables of the Deployment, the master key file,
-telemetry, products, the gateway in front of it, its way out and mutual
-TLS), with `.Values.config.platform` merged over it, and
+telemetry, products, the mail service, the gateway in front of it, its way
+out and mutual TLS), with `.Values.config.platform` merged over it, and
 `.Values.config.sections` beside it. `{{ … }}` in values is rendered, e.g.
 `{{ .Release.Name }}` in the address of a bundled service.
 */}}
@@ -189,6 +189,9 @@ TLS), with `.Values.config.platform` merged over it, and
   "internalSubscribers" (include "service-platform.internalSubscribers" . | fromJsonArray)
   "wayOut" (dict "url" (printf "%s://%s-way-out:3001" (ternary "https" "http" $mtls) $gateway))
   "http" (dict "trustedProxies" (.Values.global.fundus.clusterNetworks | default list))
+  "mail" (dict "service" (dict
+    "url" (tpl (required "mailService.url is required: the URL of the mail service (README of fundus-platform: Mail)" .Values.mailService.url) .)
+    "secret" "${env:PLATFORM_MAIL_SIGNING_SECRET}"))
 }}
 {{- if .Values.metrics.enabled }}
 {{- $_ := set $platform "telemetry" (dict "prometheus" (dict "host" "0.0.0.0" "port" (int .Values.metrics.port))) }}
@@ -204,12 +207,7 @@ TLS), with `.Values.config.platform` merged over it, and
   "spiceDb.presharedKey" $platform.spiceDb.presharedKey
   "valkey.url" $platform.valkey.url
 }}
-{{- if hasKey (dig "mail" "smtp" dict $platform) "password" }}
-{{- $_ := set $secrets "mail.smtp.password" $platform.mail.smtp.password }}
-{{- end }}
-{{- if hasKey (dig "mail" "service" dict $platform) "secret" }}
 {{- $_ := set $secrets "mail.service.secret" $platform.mail.service.secret }}
-{{- end }}
 {{- range $header, $value := dig "telemetry" "otlp" "headers" dict $platform }}
 {{- $_ := set $secrets (printf "telemetry.otlp.headers.%s" $header) $value }}
 {{- end }}
@@ -236,4 +234,9 @@ Fails unless `.value` is a secret reference, `${env:NAME}` or
 {{- if not (regexMatch "^\\$\\{(env:[A-Za-z_][A-Za-z0-9_]*|file:/[^}]+)\\}$" (toString .value)) }}
 {{- fail (printf "%s must be a reference such as ${env:NAME} or ${file:/path}, never the secret itself (README of fundus-platform: Secrets)" .path) }}
 {{- end }}
+{{- end }}
+
+{{/* The Secret of the signing secret of the mail service: `mailService.secretRef.name`, else the installation's. */}}
+{{- define "service-platform.mailServiceSecretName" -}}
+{{- with .Values.mailService.secretRef.name }}{{ tpl . $ }}{{ else }}{{ include "service-platform.secretName" . }}{{ end }}
 {{- end }}

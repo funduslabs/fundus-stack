@@ -76,6 +76,11 @@ spec:
             - name: PLATFORM_VALKEY_URL
               valueFrom:
                 secretKeyRef: { name: {{ $secret | quote }}, key: valkey-url }
+            - name: PLATFORM_MAIL_SIGNING_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "service-platform.mailServiceSecretName" . | quote }}
+                  key: {{ required "mailService.secretRef.key is required" .Values.mailService.secretRef.key | quote }}
             {{- with include "service-platform.productEnv" . | trim }}
             {{- . | nindent 12 }}
             {{- end }}

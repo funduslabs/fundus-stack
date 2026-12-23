@@ -49,20 +49,11 @@ config:
     #   address: fundus.example.com
     #   organisation: Example GmbH
     #   ownerEmail: owner@example.com
+    # The mail service comes from `mailService`.
     # mail:
     #   from: Fundus <no-reply@example.com>
     #   # Language of the mails to operators, who belong to no organization: en or de.
     #   operatorLanguage: en
-    #   smtp:
-    #     host: smtp.example.com
-    #     port: 587
-    #     user: fundus
-    #     password: ${env:PLATFORM_SMTP_PASSWORD}
-    #   # Instead of smtp: the mail service of the installation, through the
-    #   # encrypted mail queue (contract of @fundusstack/mail).
-    #   service:
-    #     url: http://mail-service:8080
-    #     secret: ${env:PLATFORM_MAIL_SERVICE_SECRET}
     # spiceDb:
     #   url: http://spicedb.spicedb.svc:8443
     # The gateway's X-Forwarded-For is trusted from global.fundus.clusterNetworks.
@@ -72,7 +63,21 @@ config:
   # the `<slug>` sections of product charts, or `webhooks`. Copied as given.
   sections: {}
 
-# The products of the installation, by
+# The mail service the platform hands every system mail to, through its
+# encrypted queue (`platform.mail.service`; README of fundus-platform: Mail).
+# The default is the SMTP mail service that fundus-platform includes. Another
+# mail service of the contract of @fundusstack/mail is used by changing these
+# two values alone.
+mailService:
+  # Its URL, which `/mails` and `/status` are appended to: HTTPS, or HTTP to a
+  # name inside the cluster without a dot. `{{ … }}` is rendered.
+  url: "http://{{ .Release.Name }}-service-smtp-mail:3000/api/smtp-mail/v1"
+  # The signing secret both share (`whsec_…`), only by reference: a key of a
+  # Secret, the installation's (`global.fundus.secretName`) when `name` is empty.
+  secretRef:
+    name: ""
+    key: mail-signing-secret
+
 # slug. A product chart fundus-<slug> adds its entry under
 # `fundus-platform.products.<slug>` (README: Adding a product). Rendered into
 # `platform.products` of fundus.config.yaml.

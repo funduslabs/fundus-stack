@@ -28,6 +28,8 @@ gateway:
       - 10.89.252.0/24
       - 10.89.253.0/24
       - 10.89.254.0/24
+      - 10.89.255.0/24
+      - 10.89.249.0/24
     # Further addresses and networks tenants must not reach; with
     # shouldBlockPrivateNetworks: true, no private address at all.
     blockedNetworks: []

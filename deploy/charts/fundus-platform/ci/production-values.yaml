@@ -1,7 +1,8 @@
 # A production-like install: external PostgreSQL, SpiceDB and Valkey, the
 # operator's Secret and ClusterIssuer, an Ingress with TLS for many tenants,
-# and one product. CI lints it and validates its manifests against the kind
-# cluster's API server (`kubectl apply --dry-run=server`); it is not installed.
+# one product and the SMTP mail service with a login. CI lints it and
+# validates its manifests against the kind cluster's API server (`kubectl
+# apply --dry-run=server`); it is not installed.
 global:
   fundus:
     secretName: fundus-platform
@@ -27,20 +28,10 @@ service-platform:
         url: http://spicedb.authz.svc:8443
       mail:
         from: Fundus <no-reply@example.com>
-        smtp:
-          host: smtp.example.com
-          user: fundus
-          password: ${env:PLATFORM_SMTP_PASSWORD}
     sections:
       products:
         example:
           logLevel: info
-  extraEnv:
-    - name: PLATFORM_SMTP_PASSWORD
-      valueFrom:
-        secretKeyRef:
-          name: fundus-smtp
-          key: password
   replicaCount: 3
   imagePullSecrets:
     - name: ghcr
@@ -73,6 +64,21 @@ service-gateway:
 app-platform:
   imagePullSecrets:
     - name: ghcr
+# The SMTP mail service with a login; `mail-signing-secret` and `smtp-password`
+# are keys of the installation's Secret.
+service-smtp-mail:
+  imagePullSecrets:
+    - name: ghcr
+  config:
+    smtp:
+      host: smtp.example.com
+      port: 465
+      tls: implicit
+      user: fundus
+  networkPolicy:
+    smtpTo:
+      - ipBlock:
+          cidr: 203.0.113.25/32
 ingress:
   enabled: true
   className: nginx

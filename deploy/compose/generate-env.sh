@@ -18,6 +18,7 @@ PLATFORM_DATABASE_APP_PASSWORD=$(openssl rand -hex 24)
 SPICEDB_DATABASE_PASSWORD=$(openssl rand -hex 24)
 SPICEDB_PRESHARED_KEY=$(openssl rand -hex 24)
 PLATFORM_MASTER_KEY=$(openssl rand -base64 32)
+MAIL_SIGNING_SECRET=whsec_$(openssl rand -base64 32)
 EOF
 echo "Wrote $(pwd)/.env"
 ./generate-certificates.sh

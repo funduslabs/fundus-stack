@@ -283,6 +283,15 @@
     "app-platform": {
       "type": "object",
       "description": "Values of the chart app-platform (its values.schema.json)."
+    },
+    "service-smtp-mail": {
+      "type": "object",
+      "description": "Values of the chart service-smtp-mail (README: Mail), with enabled: false for a mail service of your own.",
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        }
+      }
     }
   }
 }

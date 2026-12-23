@@ -54,6 +54,18 @@ service-platform:
     platform: {}
 service-gateway: {}
 app-platform: {}
+# The mail service of the installation (README: Mail): the SMTP mail service,
+# on by default, which service-platform finds at
+# `http://<release>-service-smtp-mail:3000` (`service-platform.mailService`).
+# It reads its signing secret (`mail-signing-secret`) from the installation's
+# Secret; the operator gives it the SMTP server. For a mail service of your
+# own, turn it off and set `service-platform.mailService`.
+service-smtp-mail:
+  enabled: true
+  config:
+    smtp:
+      # Required while enabled: the host name of the SMTP server.
+      host: ""
 
 # One Ingress for the addresses of the tenants (`hosts`, `setup.address`) and
 # the operator address of service-platform. It names only the Service of
@@ -72,8 +84,8 @@ ingress:
     secretName: ""
 
 # NetworkPolicies that let only the platform and the gateway (and SpiceDB,
-# for PostgreSQL) reach the bundled services; enforced where the network
-# plugin supports it.
+# for PostgreSQL, and the SMTP mail service, for Mailpit) reach the bundled
+# services; enforced where the network plugin supports it.
 networkPolicy:
   enabled: true
 
@@ -120,7 +132,8 @@ valkey:
   clientPodLabels: {}
   resources: {}
 
-# Catches every mail (sign-in codes, invitations); its web UI on the pod's
+# Catches every mail the SMTP mail service sends (sign-in codes, invitations);
+# point `service-smtp-mail.config.smtp` at it. Its web UI on the pod's
 # loopback, port 8025 (`kubectl port-forward deployment/<name> 8025`).
 mailpit:
   enabled: false
