@@ -24,6 +24,10 @@ export const listTenantsQuerySchema = z.object({
    * Comma-separated values match any.
    */
   "filter[slug]": z.string().optional(),
+  /**
+   * `true`: only demos; `false`: only the other tenants.
+   */
+  "filter[isDemo]": z.stringbool().optional(),
   "filter[search]": z.string().min(2).optional(),
   /**
    * Comma-separated, `-` for descending. Fields: `name`, `createdAt`.

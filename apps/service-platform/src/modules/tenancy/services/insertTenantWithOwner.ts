@@ -4,6 +4,7 @@ import { emitEvent } from "../../../repositories/emitEvent.ts";
 import { reserveQueuedRelationships } from "../../../repositories/reserveQueuedRelationships.ts";
 import type { IInsertTenantWithOwnerArgs } from "../interfaces/IInsertTenantWithOwnerArgs.ts";
 import type { ITenantWithOwner } from "../interfaces/ITenantWithOwner.ts";
+import { demoAttributesOf } from "./demoAttributesOf.ts";
 import { insertTenant } from "../repositories/insertTenant.ts";
 import { queueInvitationMail } from "../../../services/queueInvitationMail.ts";
 
@@ -11,7 +12,7 @@ import { queueInvitationMail } from "../../../services/queueInvitationMail.ts";
  * Writes a new tenant with its built-in roles, the permissions of services
  * (`queueServiceGrants`) and the invitation of its
  * owner with its mail in one transaction and emits `platform.tenant.created` with the
- * tenant's `name` and `host`. Returns
+ * tenant's `name`, `host` and demo mark (`demoAttributesOf`). Returns
  * `undefined` when the slug or the address is taken, and the error of a
  * step of another module, which rolls the transaction back. The caller ends the
  * setup (`completeTenantSetup`) after the commit; the tenant's relationships are reserved for it (`reserveQueuedRelationships`),
@@ -54,6 +55,7 @@ export async function insertTenantWithOwner(
       invitationId: invited.value.invitation.id,
       name: tenant.name,
       host: tenant.host,
+      ...demoAttributesOf(tenant),
     },
   });
   await reserveQueuedRelationships(transaction);

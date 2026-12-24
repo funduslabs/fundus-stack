@@ -16,6 +16,8 @@ export interface ITenantChanges {
   readonly deletionRemindedAt?: Date | null;
   /** When `platform.tenant.purge_due` was emitted. */
   readonly purgeDueAt?: Date;
+  /** New end of a demo. */
+  readonly expiresAt?: Date;
   /** New language for users who chose none. */
   readonly defaultLocale?: "en" | "de";
   /** New settings, complete. */

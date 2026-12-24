@@ -125,6 +125,27 @@ Feature: Update your organization
     And the response is the error "precondition_required"
     And the response matches the documented schema
 
+  @operation:getOrganization:200
+  Scenario Outline: An owner can change neither the demo mark nor the end date
+    Given a demo "beta" that ends at "2099-01-15T10:00:00.000Z" with the owner "bella"
+    And "bella" sends GET "/api/platform/v1/organization" to tenant "beta"
+    And I remember the response header "ETag" as "betaEtag"
+    And the request header "If-Match" is "{betaEtag}"
+    And the request body is:
+      """
+      { "data": { "type": "organizations", "id": "{beta.id}", "attributes": <attributes> } }
+      """
+    When "bella" sends PATCH "/api/platform/v1/organization" to tenant "beta"
+    Then the response status is 400
+    And the response is the error "invalid_request"
+    When "bella" sends GET "/api/platform/v1/organization" to tenant "beta"
+    Then the response header "ETag" is "{betaEtag}"
+
+    Examples:
+      | attributes                                  |
+      | { "isDemo": false }                         |
+      | { "expiresAt": "2099-02-15T10:00:00.000Z" } |
+
   @operation:updateOrganization:422
   Scenario: A document for another organization is refused
     Given a tenant "globex"

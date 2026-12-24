@@ -1,4 +1,4 @@
-import { and, ilike, inArray, or, type SQL } from "drizzle-orm";
+import { and, eq, ilike, inArray, or, type SQL } from "drizzle-orm";
 import { sortConditionsOf } from "../../../repositories/sortConditionsOf.ts";
 import type { ITenant } from "../../../interfaces/ITenant.ts";
 import type { ITenantListQuery } from "../interfaces/ITenantListQuery.ts";
@@ -25,7 +25,7 @@ export async function listTenantRows(input: ITenantListQuery): Promise<ITenant[]
     .limit(input.limit);
 }
 
-/** The conditions of `filter[status]`, `filter[slug]` and `filter[search]`. */
+/** The conditions of `filter[status]`, `filter[slug]`, `filter[isDemo]` and `filter[search]`. */
 function filterConditions(input: ITenantListQuery): (SQL | undefined)[] {
   const pattern = input.search === undefined ? undefined : `%${input.search.replace(/[\\%_]/gu, "\\$&")}%`;
   return [
@@ -33,6 +33,7 @@ function filterConditions(input: ITenantListQuery): (SQL | undefined)[] {
       ? inArray(tenancyTenant.status, input.statuses.filter(isTenantStatus))
       : undefined,
     input.slugs.length > 0 ? inArray(tenancyTenant.slug, [...input.slugs]) : undefined,
+    input.isDemo === undefined ? undefined : eq(tenancyTenant.isDemo, input.isDemo),
     pattern === undefined
       ? undefined
       : or(ilike(tenancyTenant.name, pattern), ilike(tenancyTenant.slug, pattern)),

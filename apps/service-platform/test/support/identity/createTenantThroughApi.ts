@@ -28,6 +28,7 @@ export async function createTenantThroughApi(
           slug: input.slug,
           ...(input.host === undefined ? {} : { host: input.host }),
           ownerEmail: input.ownerEmail,
+          ...(input.expiresAt === undefined ? {} : { isDemo: true, expiresAt: input.expiresAt }),
           settings: { security: { isMfaRequired: input.isMfaRequired } },
         },
       },

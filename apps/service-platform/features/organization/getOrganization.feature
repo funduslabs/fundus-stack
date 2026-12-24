@@ -29,6 +29,18 @@ Feature: Get your organization
     And the response value "/data/attributes/name" is "acme"
     And the response has no value "/data/attributes/slug"
 
+  @operation:getOrganization:200
+  Scenario: The owner of a demo reads that it is one and when it ends
+    Given a demo "beta" that ends at "2099-01-15T10:00:00.000Z" with the owner "bella"
+    When "bella" sends GET "/api/platform/v1/organization" to tenant "beta"
+    Then the response status is 200
+    And the response value "/data/attributes/isDemo" is "true"
+    And the response value "/data/attributes/expiresAt" is "2099-01-15T10:00:00.000Z"
+    And the response matches the documented schema
+    When "alice" sends GET "/api/platform/v1/organization" to tenant "acme"
+    Then the response value "/data/attributes/isDemo" is "false"
+    And the response has no value "/data/attributes/expiresAt"
+
   @operation:getOrganization:401
   Scenario: Without a session the organization is not shown
     When I send GET "/api/platform/v1/organization" to tenant "acme"

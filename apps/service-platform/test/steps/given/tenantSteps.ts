@@ -27,6 +27,7 @@ async function createTenant(world: PlatformWorld, input: ScenarioTenantInput): P
     ...(input.host === undefined ? {} : { host: input.host }),
     ownerEmail: input.ownerEmail,
     isMfaRequired: input.isMfaRequired,
+    ...(input.expiresAt === undefined ? {} : { expiresAt: input.expiresAt }),
   });
   world.tenants.set(input.alias, tenant);
   world.values.set(`${input.alias}.id`, tenant.id);
@@ -45,6 +46,7 @@ async function createOrganizationWithOwner(
     alias: input.alias,
     ownerEmail: email,
     isMfaRequired: input.isMfaRequired,
+    ...(input.expiresAt === undefined ? {} : { expiresAt: input.expiresAt }),
   });
   world.tenants.set(input.alias, { ...tenant, ownerAlias: input.owner });
   const client = createTestClient();
@@ -76,6 +78,25 @@ Given("a tenant {string}", async function (this: PlatformWorld, alias: string) {
     isMfaRequired: false,
   });
 });
+
+Given(
+  "a demo {string} that ends at {string}",
+  async function (this: PlatformWorld, alias: string, expiresAt: string) {
+    await createTenant(this, {
+      alias,
+      ownerEmail: mailAddressOf(`${alias}-owner`, this.scenarioId),
+      isMfaRequired: false,
+      expiresAt,
+    });
+  },
+);
+
+Given(
+  "a demo {string} that ends at {string} with the owner {string}",
+  async function (this: PlatformWorld, alias: string, expiresAt: string, owner: string) {
+    await createOrganizationWithOwner(this, { alias, owner, isMfaRequired: false, expiresAt });
+  },
+);
 
 Given(
   "a tenant {string} at the address {string}",

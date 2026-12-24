@@ -52,6 +52,21 @@ Feature: List tenants
       { "data": [] }
       """
 
+  @operation:listTenants:200
+  Scenario: An operator lists only demos, or only the other tenants
+    Given a demo "beta" that ends at "2099-01-15T10:00:00.000Z"
+    When "olga" sends GET "/api/platform/v1/tenants?filter[search]={scenario}&filter[isDemo]=true"
+    Then the response status is 200
+    And the response matches the documented schema
+    And the response value "/data/0/id" is "{beta.id}"
+    And the response value "/data/0/attributes/expiresAt" is "2099-01-15T10:00:00.000Z"
+    And the response has no value "/data/1"
+    When "olga" sends GET "/api/platform/v1/tenants?filter[search]={scenario}&filter[isDemo]=false"
+    Then the response value "/data/0/id" is "{acme.id}"
+    And the response value "/data/1/id" is "{globex.id}"
+    And the response value "/data/2/id" is "{initech.id}"
+    And the response has no value "/data/3"
+
   @operation:listTenants:400
   Scenario: An undeclared sort field is rejected
     When "olga" sends GET "/api/platform/v1/tenants?sort=slug"

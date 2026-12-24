@@ -1,5 +1,6 @@
 import type { IJsonApiResource } from "@fundusstack/server";
 import type { ITenant } from "../../../interfaces/ITenant.ts";
+import { demoAttributesOf } from "./demoAttributesOf.ts";
 
 /**
  * Turns a tenant into its `organizations` resource, the customer's view of
@@ -19,6 +20,7 @@ export function toOrganizationResource(tenant: ITenant): IJsonApiResource {
       status: tenant.status,
       defaultLocale: tenant.defaultLocale,
       settings: tenant.settings,
+      ...demoAttributesOf(tenant),
       createdAt: tenant.createdAt.toISOString(),
       updatedAt: tenant.updatedAt.toISOString(),
     },

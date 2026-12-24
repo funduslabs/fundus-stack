@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { hostAddressSchema } from "../../../schemas/hostAddressSchema.ts";
+import { timestampSchema } from "../../../schemas/timestampSchema.ts";
 
 /**
  * The OpenAPI component `TenantsCreateDocument`.
@@ -27,6 +28,14 @@ export const tenantsCreateDocumentSchema = z.object({
        * Write-only: accepted in requests, never returned.
        */
       ownerEmail: z.email(),
+      /**
+       * Creates a demo: a tenant with an end date. Needs `expiresAt`; cannot be changed afterwards. `false` when absent.
+       */
+      isDemo: z.boolean().optional(),
+      /**
+       * When the demo ends, in the future. Only with `isDemo: true`.
+       */
+      expiresAt: timestampSchema.optional(),
       defaultLocale: z.enum(["en", "de"]).optional(),
       settings: z
         .object({

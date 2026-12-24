@@ -358,6 +358,13 @@
       "when": 1798038427811,
       "tag": "0050_mail_message",
       "breakpoints": true
+    },
+    {
+      "idx": 51,
+      "version": "7",
+      "when": 1798118692199,
+      "tag": "0051_demo_tenant",
+      "breakpoints": true
     }
   ]
 }

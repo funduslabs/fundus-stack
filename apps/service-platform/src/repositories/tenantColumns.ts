@@ -15,6 +15,8 @@ export function tenantColumns(): Pick<
   | "markedForDeletionAt"
   | "defaultLocale"
   | "settings"
+  | "isDemo"
+  | "expiresAt"
   | "createdAt"
   | "updatedAt"
 > {
@@ -27,6 +29,8 @@ export function tenantColumns(): Pick<
     markedForDeletionAt: tenancyTenant.markedForDeletionAt,
     defaultLocale: tenancyTenant.defaultLocale,
     settings: tenancyTenant.settings,
+    isDemo: tenancyTenant.isDemo,
+    expiresAt: tenancyTenant.expiresAt,
     createdAt: tenancyTenant.createdAt,
     updatedAt: tenancyTenant.updatedAt,
   };

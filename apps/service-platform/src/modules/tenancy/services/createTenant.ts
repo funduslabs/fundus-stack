@@ -9,6 +9,7 @@ import type { ITenantWithOwner } from "../interfaces/ITenantWithOwner.ts";
 import type { INewTenant } from "../interfaces/INewTenant.ts";
 import { findTenantById } from "../../../repositories/findTenantById.ts";
 import { findTenantBySlug } from "../repositories/findTenantBySlug.ts";
+import { assertNewDemo } from "./assertNewDemo.ts";
 import { completeTenantSetup } from "./completeTenantSetup.ts";
 import { insertTenantWithOwner } from "./insertTenantWithOwner.ts";
 import { openMailBatch } from "../../../services/openMailBatch.ts";
@@ -26,7 +27,9 @@ import { isReservedHost } from "../../../services/isReservedHost.ts";
  * included, `409` `host_taken`, an address the installation reserves for its
  * own hosts (`platform.reservedHosts`) `409` `host_reserved`; an address that neither the input nor
  * `baseDomain` gives is `422`. A new tenant has no identity provider, so
- * enforcing single sign-on is `409` `identity_provider_required`.
+ * enforcing single sign-on is `409` `identity_provider_required`. A demo
+ * (`isDemo`) without an end date in the future, or an end date without the
+ * mark, is `422` (`assertNewDemo`).
  *
  * @param context - The request context.
  * @param input - The attributes of the tenant and the steps of the other modules.
@@ -36,7 +39,8 @@ export async function createTenant(
   context: IRequestContext,
   input: ICreateTenantArgs,
 ): Promise<IResult<ITenant, IRequestError>> {
-  if (input.settings?.security?.isSsoEnforced === true) return err(ssoWithoutProviderError());
+  const possible = assertPossible(input);
+  if (!possible.isOk) return possible;
   const host = hostOf(input);
   if (!host.isOk) return host;
   const tenantId = createUuidV7();
@@ -63,6 +67,12 @@ export async function createTenant(
   const completed = await completeTenantSetup(context, { tenantId });
   if (!completed.isOk) context.logger.warn("tenant setup not complete", { tenantId, error: completed.error });
   return ok((await findTenantById({ tenantId })) ?? created.tenant);
+}
+
+/** Refuses attributes no new tenant can have: enforced single sign-on, and half a demo. */
+function assertPossible(input: ICreateTenantArgs): IResult<void, IRequestError> {
+  if (input.settings?.security?.isSsoEnforced === true) return err(ssoWithoutProviderError());
+  return assertNewDemo(input);
 }
 
 /**
@@ -106,6 +116,8 @@ function newTenantOf(input: ICreateTenantArgs, tenantId: string, host: string): 
     status: input.status === "suspended" ? "suspended" : "setting_up",
     defaultLocale: input.defaultLocale ?? "en",
     settings: settingsWithDefaults(input.settings),
+    isDemo: input.isDemo ?? false,
+    ...(input.expiresAt === undefined ? {} : { expiresAt: new Date(input.expiresAt) }),
   };
 }
 
