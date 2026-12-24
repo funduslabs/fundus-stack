@@ -2680,7 +2680,7 @@ export interface paths {
     put?: never;
     /**
      * Create a tenant and invite its owner
-     * @description The tenant is reached at its `host`, or at `<slug>.<baseDomain>` when `host` is left out. A slug or an address that is taken is 409 (`slug_taken`, `host_taken`; the host name of the operator address is always taken). An address the installation reserves for its own hosts (`platform.reservedHosts`, by default `www`, `mail`, `smtp`, `api`, `admin`, `operator`, `mailpit` and `smoke` under `baseDomain`) is 409 `host_reserved`, and no tenant is created. A new tenant has no identity provider, so `settings.security.isSsoEnforced: true` is 409 `identity_provider_required`. The tenant is `setting_up` until its roles and relationships exist, and `active` when the answer comes in the normal case; a step that fails is repeated and `platform.tenant.ready` tells when the tenant is `active`.
+     * @description The tenant is reached at its `host`, or at `<slug>.<baseDomain>` when `host` is left out. A slug or an address that is taken is 409 (`slug_taken`, `host_taken`; the host name of the operator address is always taken). An address the installation reserves for its own hosts (`platform.reservedHosts`, by default `www`, `mail`, `smtp`, `api`, `admin`, `operator`, `mailpit` and `smoke` under `baseDomain`) is 409 `host_reserved`, and no tenant is created. A new tenant has no identity provider, so `settings.security.isSsoEnforced: true` is 409 `identity_provider_required`. `isDemo: true` creates a demo, a tenant with an end date: it needs `expiresAt` in the future, and only a demo has one (422 with `source.pointer`); whether a tenant is a demo cannot be changed afterwards. The tenant is `setting_up` until its roles and relationships exist, and `active` when the answer comes in the normal case; a step that fails is repeated and `platform.tenant.ready` tells when the tenant is `active`.
      */
     post: operations["createTenant"];
     delete?: never;
@@ -2705,7 +2705,9 @@ export interface paths {
     head?: never;
     /**
      * Rename, suspend, reactivate or delete a tenant
-     * @description Operators change `name` and `status`; `defaultLocale` and `settings` stay with the tenant's admins (422 with `source.pointer`). While a tenant is `suspended`, its origin answers 404 to every request, including sign-in and the proxy, and products get no credential for it; its sessions, tokens and OAuth authorisations end, its webhook deliveries wait, its data stays, and reactivating restores everything except what ended. A tenant that is still `setting_up` cannot be suspended or deleted: 409.
+     * @description Operators change `name`, `status` and the `expiresAt` of a demo; `defaultLocale` and `settings` stay with the tenant's admins (422 with `source.pointer`). While a tenant is `suspended`, its origin answers 404 to every request, including sign-in and the proxy, and products get no credential for it; its sessions, tokens and OAuth authorisations end, its webhook deliveries wait, its data stays, and reactivating restores everything except what ended. A tenant that is still `setting_up` cannot be suspended or deleted: 409.
+     *
+     *     `expiresAt` moves the end date of a demo to another date in the future (422 for a past one). Whether a tenant is a demo is set when it is created: another `isDemo` than the current one is 409 in both directions, and so is `expiresAt` for a tenant that is no demo. Reaching the date changes nothing by itself.
      *
      *     Deleting takes two steps. `status: deletion_due` marks the tenant: it is shut like a suspended one and nothing is deleted. Nothing happens by itself; `status: suspended` cancels, and reactivating then restores everything except what ended. No sooner than 30 days after the mark, `status: being_deleted` starts the final deletion, which cannot be undone and cannot be changed afterwards (409): the platform emits `platform.tenant.purge_due`, shows in `unconfirmedServices` which services have not confirmed (`POST /deletion-confirmations`) and, only once every installed service has, deletes the relationships, keys and rows of the tenant. There is no way to delete without a confirmation. The tenant is then 404.
      */
@@ -4418,6 +4420,10 @@ export interface components {
           isJustInTimeProvisioningEnabled: boolean;
         };
       };
+      /** @description Whether the organization is a demo, one with an end date. Set by operators when they create it. */
+      readonly isDemo?: boolean;
+      /** @description When the demo ends; absent unless `isDemo`. Changed by operators only. */
+      readonly expiresAt?: components["schemas"]["Timestamp"];
       readonly createdAt?: components["schemas"]["Timestamp"];
       readonly updatedAt?: components["schemas"]["Timestamp"];
     };
@@ -5941,6 +5947,10 @@ export interface components {
           isJustInTimeProvisioningEnabled: boolean;
         };
       };
+      /** @description Whether the tenant is a demo: a tenant with an end date. Set when it is created and never changed. */
+      isDemo?: boolean;
+      /** @description When the demo ends; absent unless `isDemo`. Nothing happens by itself then: the tenant stays as it is until an operator suspends or deletes it. */
+      expiresAt?: components["schemas"]["Timestamp"];
       readonly createdAt?: components["schemas"]["Timestamp"];
       readonly updatedAt?: components["schemas"]["Timestamp"];
     };
@@ -5964,6 +5974,10 @@ export interface components {
            * @description Operators, on create: receives the owner invitation.
            */
           ownerEmail: string;
+          /** @description Creates a demo: a tenant with an end date. Needs `expiresAt`; cannot be changed afterwards. `false` when absent. */
+          isDemo?: boolean;
+          /** @description When the demo ends, in the future. Only with `isDemo: true`. */
+          expiresAt?: components["schemas"]["Timestamp"];
           /** @enum {string} */
           defaultLocale?: "en" | "de";
           settings?: {
@@ -6017,6 +6031,10 @@ export interface components {
            * @enum {string}
            */
           status?: "active" | "suspended" | "deletion_due" | "being_deleted";
+          /** @description Set when the tenant is created. Another value than the current one is 409, in both directions. */
+          isDemo?: boolean;
+          /** @description Moves the end of a demo to another date in the future; 409 for a tenant that is no demo. */
+          expiresAt?: components["schemas"]["Timestamp"];
           /** @enum {string} */
           defaultLocale?: "en" | "de";
           settings?: {
@@ -12577,6 +12595,8 @@ export interface operations {
         "filter[status]"?: string;
         /** @description Comma-separated values match any. */
         "filter[slug]"?: string;
+        /** @description `true`: only demos; `false`: only the other tenants. */
+        "filter[isDemo]"?: boolean;
         "filter[search]"?: string;
         /** @description Comma-separated, `-` for descending. Fields: `name`, `createdAt`. */
         sort?: string;
