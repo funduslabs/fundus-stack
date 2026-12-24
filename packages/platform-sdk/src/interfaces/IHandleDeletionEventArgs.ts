@@ -12,6 +12,8 @@ export interface IHandleDeletionEventArgs {
   readonly event: IEventEnvelope;
   /** The platform's base URL. */
   readonly platformUrl: string;
+  /** The URL of the domain the demos are below, as for `createPlatformClient`; without it the deletion of a demo cannot be confirmed. */
+  readonly demoPlatformUrl?: string;
   /** The service's slug; a product's data is deleted only when the event names it. */
   readonly serviceSlug: string;
   /** The service's credentials (`createServiceCredentials`). */

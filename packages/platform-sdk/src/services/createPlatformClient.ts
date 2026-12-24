@@ -38,6 +38,7 @@ import { createWebhookSubscriptionsResource } from "./createWebhookSubscriptions
 export function createPlatformClient(input: ICreatePlatformClientArgs): IPlatformClient {
   const transport = {
     platformUrl: input.platformUrl,
+    ...(input.demoPlatformUrl === undefined ? {} : { demoPlatformUrl: input.demoPlatformUrl }),
     transport: input.transport,
     ...(input.internalUrl === undefined ? {} : { internalUrl: input.internalUrl }),
     ...(input.fetch === undefined ? {} : { fetch: input.fetch }),

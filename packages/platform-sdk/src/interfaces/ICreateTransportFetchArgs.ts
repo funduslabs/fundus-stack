@@ -5,6 +5,8 @@ import type { IClientTransport } from "./IClientTransport.ts";
 export interface ICreateTransportFetchArgs {
   /** The platform's base URL. */
   readonly platformUrl: string;
+  /** The URL of the domain the demos are below, whose direct subdomains are tenants too. */
+  readonly demoPlatformUrl?: string;
   /** The platform's address inside the installation, where server transports send every request. */
   readonly internalUrl?: string;
   /** Where the credential comes from. */
