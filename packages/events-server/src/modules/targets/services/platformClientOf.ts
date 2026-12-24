@@ -21,6 +21,7 @@ export function platformClientOf(
   const transport = input.credentials.forTenant(tenantId);
   return createPlatformClient({
     platformUrl: input.platformUrl,
+    ...(input.demoPlatformUrl === undefined ? {} : { demoPlatformUrl: input.demoPlatformUrl }),
     transport: {
       ...(transport.renew === undefined ? {} : { renew: (rejected) => transport.renew?.(rejected) }),
       credential: async () => {
