@@ -1,6 +1,7 @@
 import { createPlatformFetch } from "../host/createPlatformFetch.ts";
 import type { ICreateTestPlatformArgs } from "../interfaces/ICreateTestPlatformArgs.ts";
 import type { IEventBus } from "../interfaces/IEventBus.ts";
+import type { IPlatformRuntime } from "../interfaces/IPlatformRuntime.ts";
 import type { IServerEventEnvelope } from "../interfaces/IServerEventEnvelope.ts";
 import type { ITestPlatformContext } from "../interfaces/ITestPlatformContext.ts";
 import type { ITestPublishedEvent } from "../interfaces/ITestPublishedEvent.ts";
@@ -13,7 +14,7 @@ import { createRecordingBus } from "./createRecordingBus.ts";
  * The page of a test platform: the test user in the test tenant, the
  * recordings, the bus, the runtime and the recording `fetch`.
  *
- * @param args The user, the language, the theme and `fetch` of the test platform.
+ * @param args The user, the language, the theme, the demo mode and `fetch` of the test platform.
  * @param permissions The permissions granted at the start.
  * @returns The page, without the platforms and the registry.
  */
@@ -28,9 +29,10 @@ export function createTestPage(
   const errors: unknown[] = [];
   const published: ITestPublishedEvent[] = [];
   const bus = createTestBus({ servers, errors, published });
-  const runtime = Object.freeze({
+  const runtime = Object.freeze<IPlatformRuntime>({
     bus,
     preferences: createPreferencesStore({ language, theme: args.theme ?? "light" }),
+    demoMode: args.demoMode ?? { status: "inactive" },
   });
   const requests: Request[] = [];
   const fetch = createPlatformFetch({ language, send: recordingSend(requests, args.fetch) });

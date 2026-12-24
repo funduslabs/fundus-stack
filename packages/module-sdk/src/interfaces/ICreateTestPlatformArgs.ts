@@ -1,4 +1,5 @@
 import type { Language } from "../languages.ts";
+import type { IDemoModeState } from "./IDemoModeState.ts";
 import type { IExtensionPoint } from "./IExtensionPoint.ts";
 import type { ITheme } from "./ITheme.ts";
 import type { PlatformModule, PlatformPrincipal, PlatformTenant } from "./Platform.ts";
@@ -17,6 +18,11 @@ export interface ICreateTestPlatformArgs {
   readonly language?: Language;
   /** `light` by default. */
   readonly theme?: ITheme;
+  /**
+   * The demo mode of the tenant: `inactive` by default, `active` with the
+   * features that are off (`<slug>.<name>`), or `unknown`.
+   */
+  readonly demoMode?: IDemoModeState;
   /**
    * Answers the requests of `platform.fetch`, after the same checks as in the
    * host (relative paths, no credential headers). Without it, requests go to

@@ -12,7 +12,7 @@ export function usePlatformRuntime(): IPlatformRuntime {
   if (runtime === undefined) {
     throw new FundusError(
       "internal",
-      "The event bus, the language and the theme need the platform: render the component in the host or in a TestPlatformProvider.",
+      "The event bus, the language, the theme and the demo mode need the platform: render the component in the host or in a TestPlatformProvider.",
     );
   }
   return runtime;
