@@ -9,7 +9,8 @@ import { hostTakenError } from "./hostTakenError.ts";
 
 /**
  * The address of a new tenant: the `host` the operator entered, or the
- * slug completed with the base domain. The operator address and the reserved hosts belong to no tenant.
+ * slug completed with the base domain. The operator address, the reserved hosts
+ * and the service addresses belong to no tenant.
  * With `demos.baseDomain` a demo is always directly below that domain
  * (`422` otherwise) and no other tenant is at or below it (`409`
  * `host_reserved`); without it demos are addressed like every tenant.
@@ -22,7 +23,7 @@ export function newTenantHostOf(input: {
   readonly host?: string | undefined;
   readonly isDemo?: boolean | undefined;
 }): IResult<string, IRequestError> {
-  const { baseDomain, demos, operatorAddress, reservedHosts } = usePlatformConfig();
+  const { baseDomain, demos, operatorAddress, reservedHosts, serviceAddresses } = usePlatformConfig();
   const { slug, isDemo = false } = input;
   const host = input.host ?? hostBelow(slug, isDemo ? (demos.baseDomain ?? baseDomain) : baseDomain);
   if (host === undefined) {
@@ -37,7 +38,8 @@ export function newTenantHostOf(input: {
   if (operatorAddress !== undefined && hostnameOf(host) === hostnameOf(operatorAddress)) {
     return err(hostTakenError(host));
   }
-  if (isReservedHost({ reservedHosts, baseDomains: [baseDomain, demos.baseDomain], address: host })) {
+  const baseDomains = [baseDomain, demos.baseDomain];
+  if (isReservedHost({ reservedHosts, serviceAddresses, baseDomains, address: host })) {
     return err(hostReserved(host));
   }
   return demos.baseDomain === undefined
@@ -83,7 +85,7 @@ function hostOfDemos(host: string, demoDomain: string): IRequestError {
 function hostReserved(host: string): IRequestError {
   return {
     code: "host_reserved",
-    detail: `The address ${host} is reserved for the installation's own hosts (platform.reservedHosts).`,
+    detail: `The address ${host} is reserved for the installation's own hosts (platform.reservedHosts, platform.serviceAddresses).`,
     source: { pointer: "/data/attributes/host" },
   };
 }

@@ -30,6 +30,8 @@ import { secretsConfigSchema } from "./secretsConfigSchema.ts";
 import { demosConfigSchema } from "./demosConfigSchema.ts";
 import { refineDemos } from "./refineDemos.ts";
 import { refineOperatorServices } from "./refineOperatorServices.ts";
+import { refineServiceAddresses } from "./refineServiceAddresses.ts";
+import { serviceAddressesConfigSchema } from "./serviceAddressesConfigSchema.ts";
 
 /**
  * The keys of the `platform` section of `fundus.config.yaml`. Every key
@@ -72,7 +74,7 @@ const platformSettingsSchema = z.object({
    * its own hosts: a label under `baseDomain` (`www` reserves
    * `www.<baseDomain>`) and under `demos.baseDomain`, or a full host name. The list replaces the default
    * (`www`, `mail`, `smtp`, `api`, `admin`, `operator`, `mailpit`, `smoke`);
-   * the operator address is reserved without being listed.
+   * the operator address and `serviceAddresses` are reserved without being listed.
    */
   reservedHosts: reservedHostsSchema,
   /**
@@ -114,6 +116,12 @@ const platformSettingsSchema = z.object({
   operators: operatorsConfigSchema,
   /** The services operators reach on the operator address besides the platform, such as `service-operator`. */
   operatorServices: operatorServicesConfigSchema,
+  /**
+   * The services with a public address of their own, for people who have no
+   * tenant yet. Such an address leads to the public operations of that one
+   * service and to nothing else, and no tenant can have it.
+   */
+  serviceAddresses: serviceAddressesConfigSchema,
   /** The demos: their domain, the products they have and the one service that creates, fills, hands over and deletes them. */
   demos: demosConfigSchema,
   /** Outgoing mail: sign-in codes and invitations. */
@@ -178,5 +186,6 @@ export const platformConfigSchema = platformSettingsSchema.superRefine((config, 
   refineInternalAddress(config, context);
   refineSetupAddress(config, context);
   refineOperatorServices(config, context);
+  refineServiceAddresses(config, context);
   refineDemos(config, context);
 });

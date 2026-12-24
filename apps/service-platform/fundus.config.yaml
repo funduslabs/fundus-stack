@@ -6,7 +6,8 @@
 # Products are listed under `products` (slug, origin), the services the
 # platform delivers its events to under `internalSubscribers` (name, url,
 # eventTypes, secret); none locally. The services operators reach on their
-# address besides the platform go under `operatorServices` (slug, url). The
+# address besides the platform go under `operatorServices` (slug, url), a
+# service with a public address of its own under `serviceAddresses` (host, slug, url). The
 # service that manages demos goes under `demos.service` (slug, jwks), with the
 # products of every demo in `demos.products`; none locally, so it is off. The
 # address of "Talk to us" for features that are off in demos is `demos.contactUrl`.
