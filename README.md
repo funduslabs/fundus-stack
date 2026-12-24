@@ -62,6 +62,9 @@ to npm under the scope `@fundusstack` (`https://registry.npmjs.org/`) with
 restricted access: to install them, be a member of the npm organisation
 `fundusstack` and run `npm login`, or give CI a read token for the scope.
 
+How a product switches some of its features off in demos, with an example from the declaration to the interface:
+[Features that are off in demos](./.docs/demo-features.md).
+
 | Package                                           | What it gives every product                                                                 |
 | ------------------------------------------------- | ------------------------------------------------------------------------------------------- |
 | [`core`](./packages/core)                         | Errors, results, IDs, logging and the event envelope                                        |
