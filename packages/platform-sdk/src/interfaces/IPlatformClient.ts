@@ -3,6 +3,7 @@ import type { IApplicationsResource } from "./IApplicationsResource.ts";
 import type { IAuthzResource } from "./IAuthzResource.ts";
 import type { ICustomerModulesResource } from "./ICustomerModulesResource.ts";
 import type { ICertificateAuthorityResource } from "./ICertificateAuthorityResource.ts";
+import type { IDemoModeResource } from "./IDemoModeResource.ts";
 import type { ICustomerServicesResource } from "./ICustomerServicesResource.ts";
 import type { IGatewayRoutesResource } from "./IGatewayRoutesResource.ts";
 import type { IDeletionConfirmationsResource } from "./IDeletionConfirmationsResource.ts";
@@ -42,6 +43,8 @@ export interface IPlatformClient {
   readonly roles: IRolesResource;
   /** The certificate authority of the organisation, `/organization/certificate-authority`. */
   readonly certificateAuthority: ICertificateAuthorityResource;
+  /** Whether features are switched off because the organisation is a demo, `/organization/demo-mode`. */
+  readonly demoMode: IDemoModeResource;
   /** Customer services of the organisation, `/organization/customer-services`. */
   readonly customerServices: ICustomerServicesResource;
   /** The gateway routes of the calling service, `/gateway-routes`; server transports only. */
