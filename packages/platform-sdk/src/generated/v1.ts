@@ -1514,6 +1514,26 @@ export interface paths {
     patch: operations["updateCustomerService"];
     trace?: never;
   };
+  "/api/platform/v1/organization/demo-mode": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get the demo mode of your organization
+     * @description Whether features are switched off because the organization is a demo, which ones and where to ask about them. A service refuses these features itself and asks for the state on every use; the user interface shows something else in their place. Only the tenant of the credential decides: no parameter or header changes the answer.
+     */
+    get: operations["getDemoMode"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/platform/v1/organization/invitations": {
     parameters: {
       query?: never;
@@ -3675,6 +3695,29 @@ export interface components {
           confirmedAt: components["schemas"]["Timestamp"];
         };
       };
+    };
+    DemoModes: {
+      /** @constant */
+      type: "demo-modes";
+      id: components["schemas"]["Id"];
+      attributes: components["schemas"]["DemoModesAttributes"];
+      links?: {
+        self?: string;
+      };
+    };
+    DemoModesAttributes: {
+      /** @description Whether the features that are off in demos are off here: `true` for a demo from the end of its filling on, `false` for every other tenant. */
+      readonly isActive?: boolean;
+      /** @description The features that are off, `<slug>.<name>`: those the platform and the products of the installation declare. Empty when `isActive` is `false`. */
+      readonly offFeatures?: string[];
+      /**
+       * Format: uri
+       * @description Where people ask about a feature that is off. Absent when the installation names no address, and when `isActive` is `false`.
+       */
+      readonly contactUrl?: string;
+    };
+    DemoModesDocument: {
+      data: components["schemas"]["DemoModes"];
     };
     /** @description An owner of a demo as the operations for demos receive it. */
     DemoPerson: {
@@ -9808,6 +9851,32 @@ export interface operations {
       412: components["responses"]["PreconditionFailed"];
       422: components["responses"]["Unprocessable"];
       428: components["responses"]["PreconditionRequired"];
+      429: components["responses"]["TooManyRequests"];
+    };
+  };
+  getDemoMode: {
+    parameters: {
+      query?: {
+        "fields[demo-modes]"?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          ETag: components["headers"]["ETag"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/vnd.api+json": components["schemas"]["DemoModesDocument"];
+        };
+      };
+      401: components["responses"]["Unauthorized"];
+      404: components["responses"]["NotFound"];
       429: components["responses"]["TooManyRequests"];
     };
   };

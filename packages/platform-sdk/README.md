@@ -10,18 +10,19 @@ JSON:API client core (error mapping, resources, pages, filters, `moduleFetch`)
 is [`@fundusstack/api-client`](../api-client/README.md); the types and
 `moduleFetch` it shares are re-exported here.
 
-| Export                                  | Purpose                                                                                     |
-| --------------------------------------- | ------------------------------------------------------------------------------------------- |
-| `createPlatformClient`                  | `createPlatformClient({ platformUrl, transport, fetch?, traceparent? })` → `{ authz, … }`   |
-| `createServiceCredentials`              | The JWTs of a service: `.forTenant` for itself, `.exchange` for its caller, `.forUser`      |
-| `moduleFetch`                           | Transport of a product module in the browser: `moduleFetch(usePlatform().fetch)`            |
-| `createSecretClient`                    | Resolves the secrets bound to a service and caches them in memory (see [Secrets](#secrets)) |
-| `createSecretBinder`                    | Binds the secrets a service's objects reference, for the user who saves them                |
-| `operatorIdOf`                          | `await operatorIdOf(email)`: the id of an operator, its `actor.id` in events                |
-| `IClientTransport`                      | What `transport` takes: a `IPlatformTransport` (server) or a `IModuleFetchTransport`        |
-| `paths`, `components`, `operations`     | The generated OpenAPI types                                                                 |
-| `IUser`, `ITeam`, `IRole`, ...          | Domain types of the resources: the `id` and the attributes, flat                            |
-| `IConsistency`, `IPermissionCheck`, ... | Input and result types of the resources                                                     |
+| Export                                  | Purpose                                                                                                                         |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `createPlatformClient`                  | `createPlatformClient({ platformUrl, transport, fetch?, traceparent? })` → `{ authz, … }`                                       |
+| `createServiceCredentials`              | The JWTs of a service: `.forTenant` for itself, `.exchange` for its caller, `.forUser`                                          |
+| `moduleFetch`                           | Transport of a product module in the browser: `moduleFetch(usePlatform().fetch)`                                                |
+| `createSecretClient`                    | Resolves the secrets bound to a service and caches them in memory (see [Secrets](#secrets))                                     |
+| `createSecretBinder`                    | Binds the secrets a service's objects reference, for the user who saves them                                                    |
+| `createRequireFeature`                  | Refuses the features a service declares as off in demos (see [Features that are off in demos](#features-that-are-off-in-demos)) |
+| `operatorIdOf`                          | `await operatorIdOf(email)`: the id of an operator, its `actor.id` in events                                                    |
+| `IClientTransport`                      | What `transport` takes: a `IPlatformTransport` (server) or a `IModuleFetchTransport`                                            |
+| `paths`, `components`, `operations`     | The generated OpenAPI types                                                                                                     |
+| `IUser`, `ITeam`, `IRole`, ...          | Domain types of the resources: the `id` and the attributes, flat                                                                |
+| `IConsistency`, `IPermissionCheck`, ... | Input and result types of the resources                                                                                         |
 
 The sub-path `@fundusstack/platform-sdk/react` holds the TanStack Query hooks
 (see [React hooks](#react-hooks)).
@@ -548,6 +549,28 @@ binding just after the other one checked. The next save binds it again.
 
 `secretBindings` of the platform client (`list`, `page`, `create`, `delete`)
 is the resource itself, `/secret-bindings`.
+
+## Features that are off in demos
+
+`createRequireFeature(features)` takes the `demoFeatures` of the service's manifest and returns the function that its
+operations call after their permission check and before they call or store anything:
+
+```ts
+export const requireFeature = createRequireFeature(DEMO_FEATURES);
+
+const available = await requireFeature(platformOfCaller, "import_files");
+if (!available.isOk) return available;
+```
+
+It asks `demoMode.get()` (`GET /organization/demo-mode`) on every use, keeps no answer and returns
+
+- nothing for a tenant that is no demo;
+- `feature_off_in_demo` (`403`) in a demo;
+- `demo_mode_unknown` (`503`), with the `retryAfter` of the platform, when there is no answer within 5 seconds, an error,
+  a `404` or an answer it cannot read.
+
+A name that is not declared does not compile. The whole way from the declaration to the interface:
+[Features that are off in demos](../../.docs/demo-features.md).
 
 ## Operators
 

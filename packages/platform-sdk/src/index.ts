@@ -10,7 +10,8 @@
  * service's data when the platform asks for it (`handleDeletionEvent`), and the in-app
  * notifications of the signed-in user, and the id of an operator
  * (`operatorIdOf`), and the secrets bound to a service with their cache
- * (`createSecretClient`) and the bindings of its objects (`createSecretBinder`). React hooks:
+ * (`createSecretClient`) and the bindings of its objects (`createSecretBinder`),
+ * and the refusal of features that are off in demos (`createRequireFeature`). React hooks:
  * `@fundusstack/platform-sdk/react`.
  */
 export {
@@ -147,9 +148,13 @@ export type { IVersionedCustomerModule } from "./interfaces/IVersionedCustomerMo
 export type { IVersionedLocalModule } from "./interfaces/IVersionedLocalModule.ts";
 export type { IVersionedNotification } from "./interfaces/IVersionedNotification.ts";
 export { createServiceCredentials } from "./services/createServiceCredentials.ts";
+export { createRequireFeature } from "./services/createRequireFeature.ts";
 export { createSecretBinder } from "./services/createSecretBinder.ts";
 export { createSecretClient } from "./services/createSecretClient.ts";
 export type { IBoundSecret } from "./interfaces/IBoundSecret.ts";
+export type { IDemoMode } from "./interfaces/IDemoMode.ts";
+export type { IDemoModeResource } from "./interfaces/IDemoModeResource.ts";
+export type { IRequireFeature } from "./interfaces/IRequireFeature.ts";
 export type { ICreateSecretBinderArgs } from "./interfaces/ICreateSecretBinderArgs.ts";
 export type { ICreateSecretBindingArgs } from "./interfaces/ICreateSecretBindingArgs.ts";
 export type { ICreateSecretClientArgs } from "./interfaces/ICreateSecretClientArgs.ts";
