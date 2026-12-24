@@ -41,3 +41,27 @@ export const OrganizationSettingsWithSingleSignOnEnforced = at(
   { path: "/organization/settings", heading: "Organization settings" },
   { isSsoEnforced: true, breakGlassUserIds: [ADMIN.userId] },
 );
+
+/** A demo: the sample module shows "Talk to us" in place of its feature that is off. */
+export const OrganizationSettingsInDemo = at(
+  { path: "/organization/settings", heading: "Organization settings" },
+  {
+    demoMode: {
+      status: "active",
+      offFeatures: ["platform.import_files", "notes.import_files"],
+      contactUrl: "https://example.com/contact",
+    },
+  },
+);
+
+/** A demo in which another product's feature of the same name is off. */
+export const OrganizationSettingsInDemoOfOthers = at(
+  { path: "/organization/settings", heading: "Organization settings" },
+  { demoMode: { status: "active", offFeatures: ["mcp-gateway.import_files"] } },
+);
+
+/** The platform does not say whether the tenant is a demo: the console starts and shows every feature. */
+export const OrganizationSettingsWithUnknownDemoMode = at(
+  { path: "/organization/settings", heading: "Organization settings" },
+  { demoMode: { status: "unknown" } },
+);

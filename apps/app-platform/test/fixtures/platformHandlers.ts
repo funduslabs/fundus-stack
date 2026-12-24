@@ -1,3 +1,4 @@
+import type { IDemoModeState } from "@fundusstack/module-sdk/testing";
 import { http, HttpResponse, type RequestHandler } from "msw";
 import { localModuleRefusalOf, moduleRefusalOf } from "./customerModuleHandlers.ts";
 import { certificateAuthorityHandler, refusalOf } from "./customerServiceHandlers.ts";
@@ -38,6 +39,8 @@ export interface PlatformHandlersOptions extends NotificationHandlersOptions, Se
   readonly localModules?: ReturnType<typeof fixtures.localModuleOf>[];
   /** The organization enforces single sign-on; it does not by default. */
   readonly isSsoEnforced?: boolean;
+  /** What the platform says about the demo mode; `inactive` by default, `unknown` answers `503`. */
+  readonly demoMode?: IDemoModeState;
   /** Users who are break-glass accounts; none by default. */
   readonly breakGlassUserIds?: readonly string[];
 }
@@ -762,6 +765,7 @@ export function platformHandlers(options: PlatformHandlersOptions = {}): Request
 
     // Customer services and the organization's certificate authority.
     certificateAuthorityHandler(),
+    demoModeHandler(options.demoMode),
     ...collection(`${ORGANIZATION}/customer-services`, customerServices, ({ data }) => {
       const attributes = data?.attributes ?? {};
       const taken = customerServices.items.map((item) => String(item.attributes?.["slug"]));
@@ -870,6 +874,16 @@ export function platformHandlers(options: PlatformHandlersOptions = {}): Request
     ...collection(`${API}/webhook-deliveries`, deliveries),
     ...secretHandlers(() => access.permissions, options),
   ];
+}
+
+/** `GET /organization/demo-mode`, `503` while the platform does not say the mode. */
+function demoModeHandler(mode: IDemoModeState = { status: "inactive" }): RequestHandler {
+  return http.get(`${ORGANIZATION}/demo-mode`, () => {
+    if (mode.status === "unknown") return refuse(503, "unavailable", "Service unavailable.");
+    const { status, ...active } = mode;
+    const attributes = { offFeatures: [], ...active, isActive: status === "active" };
+    return document({ data: { type: "demo-modes", id: fixtures.organization.id, attributes } });
+  });
 }
 
 /**

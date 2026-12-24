@@ -10,12 +10,22 @@ import {
   platformRoutes,
   platformUrlSources,
   type,
+  useFeature,
   useLanguage,
   usePlugin,
   useRequestedAction,
 } from "@fundusstack/module-sdk";
 import { SDK_VERSION } from "@fundusstack/module-sdk/host";
-import { Alert, Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@fundusstack/ui";
+import {
+  Alert,
+  Button,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  FeatureOffInDemo,
+} from "@fundusstack/ui";
 import { useState } from "react";
 import type { IFederationRuntime } from "../../src/interfaces/IFederationRuntime.ts";
 import { connectorPages, mcpGatewayPages, MockListPage, mockRoutes, notesPages } from "./mockProducts.tsx";
@@ -27,6 +37,7 @@ const TEXTS = {
     retention: "Deleted notebooks are kept for 30 days.",
     create: "Create notebook",
     createDescription: "The sample module opened this dialog for its command.",
+    importFiles: "Import files",
     close: "Close",
   },
   de: {
@@ -34,6 +45,7 @@ const TEXTS = {
     retention: "Gelöschte Notizbücher werden 30 Tage aufbewahrt.",
     create: "Notizbuch anlegen",
     createDescription: "Das Beispielmodul hat diesen Dialog für seinen Befehl geöffnet.",
+    importFiles: "Dateien importieren",
     close: "Schließen",
   },
 } as const;
@@ -79,8 +91,20 @@ function RecentNotes() {
   return <p>{TEXTS[useLanguage()].recent}</p>;
 }
 
+/** The settings of the notes, with a button for `import_files`, a feature that is off in demos. */
 function NotesSettings() {
-  return <p>{TEXTS[useLanguage()].retention}</p>;
+  const text = TEXTS[useLanguage()];
+  const importFiles = useFeature("import_files");
+  return (
+    <div className="flex flex-col items-start gap-4">
+      <p>{text.retention}</p>
+      {importFiles.status === "off" ? (
+        <FeatureOffInDemo variant="inline" feature={text.importFiles} contactUrl={importFiles.contactUrl} />
+      ) : (
+        <Button>{text.importFiles}</Button>
+      )}
+    </div>
+  );
 }
 
 /** A navigation entry of a module, at the path of one of its pages. */
