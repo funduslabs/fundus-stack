@@ -54,10 +54,18 @@ const ADDRESS_ACCESS: Readonly<Record<ITenant["status"], "served" | "suspended" 
   being_deleted: "served",
 } as const;
 
-/** The lookup of the address: the operator address, a tenant's address or `404`. */
+/**
+ * The lookup of the address: the operator address, a service address, a
+ * tenant's address or `404`. The configuration comes before the tenants, so a
+ * tenant that had the host before it became a service address is not reached.
+ */
 async function lookupAddress(context: IOperationsContext): Promise<IResult<Response, IRequestError>> {
   const host = context.url.host.toLowerCase();
   if (isOperatorHost(usePlatformConfig(), host)) return ok(Response.json({ address: "operator" }));
+  const service = usePlatformConfig().serviceAddresses.find((candidate) => candidate.host === host);
+  if (service !== undefined) {
+    return ok(Response.json({ address: "service", slug: service.slug, url: service.url }));
+  }
   const tenant = await findTenantByHost({ host });
   const access = tenant === undefined ? undefined : ADDRESS_ACCESS[tenant.status];
   if (tenant === undefined || access === undefined) {
@@ -113,7 +121,9 @@ async function lookupWayOutCaller(
  *   `X-Fundus-Admission: 1`; the host does not matter.
  * - `address`: what the host of the request is, before any credential is
  *   read: `{ address: "operator" }` for the operator address (while
- *   operators are configured), `{ address: "tenant", tenantId, isSuspended }`
+ *   operators are configured), `{ address: "service", slug, url }` for the
+ *   address of a service (`platform.serviceAddresses`) with its slug and
+ *   internal URL, `{ address: "tenant", tenantId, isSuspended }`
  *   for the stored address of a tenant that is served or suspended
  *   (`ADDRESS_ACCESS`), `404` for any other host. Only with
  *   `X-Fundus-Admission: 1`; it needs no credential, as every host answers

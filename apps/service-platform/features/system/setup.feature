@@ -137,6 +137,15 @@ Feature: The setup section creates the tenant of a self-hosted installation
     And its log says "Invalid configuration"
     And its log says "platform.setup.address may not be below platform.demos.baseDomain"
 
+  Scenario: The tenant of the setup section cannot have the address of a service
+    When the service is started with the setup section:
+      | address        | api.acme.test:3000 |
+      | organisation   | Acme Corp          |
+      | ownerEmail     | owner@example.com  |
+      | serviceAddress | api.acme.test      |
+    Then the service did not start
+    And its log says "platform.setup.address is one of platform.reservedHosts or platform.serviceAddresses"
+
   Scenario Outline: An invalid setup section stops the start: <problem>
     When the service is started with the setup section:
       | address      | <address>    |

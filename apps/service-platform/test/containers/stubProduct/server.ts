@@ -7,7 +7,9 @@
  * (`/<product>/.well-known/fundus-manifest`, not recorded; `moved`'s as a
  * redirect to the one of `notes`, `garbled`'s as malformed JSON; failing
  * as set) and their OpenAPI documents (`/<product>/.well-known/fundus-openapi/v1`,
- * not recorded: one path, `/api/<product>/v1/items/{id}`). It answers every
+ * not recorded: one path, `/api/<product>/v1/items/{id}`). As the service
+ * `front` with an address of its own it has a document at the root
+ * (`/.well-known/fundus-openapi/v1`). It answers every
  * other request with `200 {"ok":true,…}` (`…/teapot` with `418`, `…/slow`
  * after the gateway's forward timeout, `…/broken` by closing the connection,
  * `…/stream/<kind>` with server-sent events and `…/download/<kind>` with the
@@ -42,6 +44,16 @@ const MANIFEST_PATTERN = /^\/([a-z-]+)\/\.well-known\/fundus-manifest$/;
 
 /** `/<product>/.well-known/fundus-openapi/v1`. */
 const OPENAPI_PATTERN = /^\/([a-z-]+)\/\.well-known\/fundus-openapi\/v1$/;
+
+/** The OpenAPI document of the service `front`: one operation for its public address, one for signed-in people. */
+const FRONT_DOCUMENT = {
+  openapi: "3.1.0",
+  servers: [{ url: "https://{serviceAddress}" }],
+  paths: {
+    "/api/front/v1/requests": { post: { "x-fundus-permission": "public" } },
+    "/api/front/v1/members": { get: { "x-fundus-permission": "read_members" } },
+  },
+};
 
 /** `/…/stream/<kind>`: an answer of server-sent events; `/…/download/<kind>`: the same bytes as a plain stream. */
 const STREAM_PATTERN = /\/(stream|download)\/(long|idle|silent|dead|endless)$/;
@@ -127,6 +139,10 @@ createServer(tls, async (request, response) => {
       .end(
         JSON.stringify({ openapi: "3.1.0", paths: { [`/api/${documented}/v1/items/{id}`]: { get: {} } } }),
       );
+    return;
+  }
+  if (request.url === "/.well-known/fundus-openapi/v1") {
+    response.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify(FRONT_DOCUMENT));
     return;
   }
   const received = await readIncomingRequest(request);

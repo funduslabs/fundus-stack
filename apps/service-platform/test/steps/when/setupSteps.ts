@@ -98,7 +98,7 @@ When(
   async function (this: PlatformWorld, table: DataTable) {
     const { environment } = this;
     const name = `invalid-setup-${this.scenarioId}`;
-    const { address, organisation, ownerEmail, demoDomain } = table.rowsHash();
+    const { address, organisation, ownerEmail, demoDomain, serviceAddress } = table.rowsHash();
     try {
       await startReplica(this, {
         name,
@@ -109,9 +109,19 @@ When(
           directory: environment.runDirectory,
           fileName: `${name}.yaml`,
           setting: { path: ["platform", "setup"], value: { address, organisation, ownerEmail } },
-          ...(demoDomain === undefined
-            ? {}
-            : { settings: [{ path: ["platform", "demos", "baseDomain"], value: demoDomain }] }),
+          settings: [
+            ...(demoDomain === undefined
+              ? []
+              : [{ path: ["platform", "demos", "baseDomain"], value: demoDomain }]),
+            ...(serviceAddress === undefined
+              ? []
+              : [
+                  {
+                    path: ["platform", "serviceAddresses"],
+                    value: [{ host: serviceAddress, slug: "front", url: "https://front:3000" }],
+                  },
+                ]),
+          ],
         }),
         runDirectory: environment.runDirectory,
         network: environment.network,

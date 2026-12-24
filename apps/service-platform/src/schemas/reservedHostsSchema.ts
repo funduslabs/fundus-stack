@@ -6,8 +6,8 @@ import { z } from "zod";
  * label under `baseDomain` (`www` reserves `www.<baseDomain>`) and under
  * `demos.baseDomain`, an entry with a dot a full host name; neither has a port, and every port of it is reserved.
  * The list replaces the default, so a list of its own repeats the defaults it
- * keeps; `[]` reserves nothing but the operator address, which stays reserved
- * without being listed.
+ * keeps; `[]` reserves nothing but the operator address and the hosts of
+ * `platform.serviceAddresses`, which stay reserved without being listed.
  */
 export const reservedHostsSchema = z
   .array(
