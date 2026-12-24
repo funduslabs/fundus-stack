@@ -8,6 +8,7 @@ import { startOutboxDispatcher } from "./startOutboxDispatcher.ts";
 import type { IBackgroundWorker } from "../interfaces/IBackgroundWorker.ts";
 import type { IRunningApplication } from "../interfaces/IRunningApplication.ts";
 import type { IStartApplicationArgs } from "../interfaces/IStartApplicationArgs.ts";
+import { warnOfLongRequests } from "./warnOfLongRequests.ts";
 import { observeConnectionWaits } from "./observeConnectionWaits.ts";
 import { retryStartStep } from "./retryStartStep.ts";
 import { createStartStep } from "./createStartStep.ts";
@@ -33,6 +34,7 @@ import { useStartState } from "../clients/useStartState.ts";
  */
 export function startApplication(context: IWorkContext, input: IStartApplicationArgs): IRunningApplication {
   observeConnectionWaits();
+  warnOfLongRequests(context);
   const controller = new AbortController();
   const { signal } = controller;
   const database = retryStartStep(context, {

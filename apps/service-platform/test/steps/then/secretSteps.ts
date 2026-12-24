@@ -13,6 +13,11 @@ Then("the response does not contain {string}", function (this: PlatformWorld, te
   ok(!requireLastExchange(this).response.text.includes(text), `The response contains "${text}".`);
 });
 
+Then("the response contains {string}", function (this: PlatformWorld, template: string) {
+  const text = interpolate(template, this.values);
+  ok(requireLastExchange(this).response.text.includes(text), `The response does not contain "${text}".`);
+});
+
 Then("the delivery does not contain {string}", function (this: PlatformWorld, template: string) {
   ok(this.lastDelivery, "No webhook delivery was received yet.");
   const text = interpolate(template, this.values);

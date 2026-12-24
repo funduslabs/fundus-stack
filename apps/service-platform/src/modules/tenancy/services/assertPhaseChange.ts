@@ -6,7 +6,7 @@ import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.
 import { useSpiceDb } from "../../../clients/useSpiceDb.ts";
 import { spiceDbFailure } from "../../../services/spiceDbFailure.ts";
 import { hasOpenRelationships } from "../../../repositories/hasOpenRelationships.ts";
-import { HAND_OVER_DELAY_SECONDS } from "../constants/HAND_OVER_DELAY_SECONDS.ts";
+import { HAND_OVER_DELAY_SECONDS } from "../../../constants/HAND_OVER_DELAY_SECONDS.ts";
 import { isHandOverDue } from "../repositories/isHandOverDue.ts";
 
 /**

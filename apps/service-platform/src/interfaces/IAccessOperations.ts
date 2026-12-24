@@ -14,6 +14,7 @@ import type { IRemoveSubjectAssignmentsArgs } from "./IRemoveSubjectAssignmentsA
 import type { ITakenAssignments } from "./ITakenAssignments.ts";
 import type { IAssertTeamAccessHeldArgs } from "./IAssertTeamAccessHeldArgs.ts";
 import type { IEndAdministrationArgs } from "./IEndAdministrationArgs.ts";
+import type { IRestoreOwnershipArgs } from "./IRestoreOwnershipArgs.ts";
 import type { ITransferOwnershipArgs } from "./ITransferOwnershipArgs.ts";
 import type { IProductSlug } from "./IProductSlug.ts";
 import type { ITenantTransaction } from "./ITenantTransaction.ts";
@@ -41,6 +42,11 @@ export interface IAccessOperations {
     context: IRequestContext,
     input: ITransferOwnershipArgs,
   ) => Promise<IResult<void, IRequestError>>;
+  /** Queues the relationship of the only owner of a demo again; whether the user is that owner. */
+  readonly restoreOwnership: (
+    context: IRequestContext,
+    input: IRestoreOwnershipArgs,
+  ) => Promise<IResult<boolean, IRequestError>>;
   /** Takes the administration of a demo from everybody who has it. */
   readonly endAdministration: (
     context: IRequestContext,

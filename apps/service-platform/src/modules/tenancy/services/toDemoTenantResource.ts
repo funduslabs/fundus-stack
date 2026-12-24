@@ -1,7 +1,7 @@
 import type { IJsonApiResource } from "@fundusstack/server";
 import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 import type { ITenant } from "../../../interfaces/ITenant.ts";
-import { HAND_OVER_DELAY_SECONDS } from "../constants/HAND_OVER_DELAY_SECONDS.ts";
+import { HAND_OVER_DELAY_SECONDS } from "../../../constants/HAND_OVER_DELAY_SECONDS.ts";
 
 /**
  * A demo as the `demo-tenants` resource, the view of the service that

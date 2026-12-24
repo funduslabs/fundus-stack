@@ -4,6 +4,7 @@
  * the calls of a service straight to that address.
  */
 import { Given, Then, When } from "@cucumber/cucumber";
+import { readJsonPointer } from "@fundusstack/testing";
 import { ok, strictEqual } from "node:assert/strict";
 import { setTimeout as delay } from "node:timers/promises";
 import { sendToInternalAddress } from "../../support/http/sendToInternalAddress.ts";
@@ -52,7 +53,18 @@ When("the rest of the request {string} arrives", async function (this: PlatformW
   ok(answer.status === "fulfilled", `The request ${name} was cut off.`);
 });
 
-Then("the platform cut off the request {string}", async function (this: PlatformWorld, name: string) {
-  const answer = await this.heldRequests.get(name)?.answer;
-  strictEqual(answer?.status, "rejected", `The request ${name} was answered.`);
+Then(
+  "the platform answers the request {string} {int} {string}",
+  async function (this: PlatformWorld, name: string, status: number, code: string) {
+    const answer = await this.heldRequests.get(name)?.answer;
+    ok(answer?.status === "fulfilled", `The request ${name} was not answered.`);
+    strictEqual(answer.value.response.status, status);
+    strictEqual(readJsonPointer(answer.value.response.json, "/errors/0/code"), code);
+  },
+);
+
+When("the rest of the request {string} is sent", async function (this: PlatformWorld, name: string) {
+  this.heldRequests.get(name)?.release();
+  // Long enough for the platform to carry it out, if it still read it.
+  await delay(500);
 });

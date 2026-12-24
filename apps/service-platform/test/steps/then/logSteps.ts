@@ -80,6 +80,25 @@ Then(
   },
 );
 
+Then(
+  "the replica logs {string} at the level {string}",
+  async function (this: PlatformWorld, msg: string, level: string) {
+    const logFile = logFileOf(this, "replica");
+    const entry = await waitUntil(
+      () => readLogEntries(logFile).find((candidate) => candidate["msg"] === msg),
+      { timeoutMs: 5_000, description: `the replica to log "${msg}"` },
+    );
+    strictEqual(entry["level"], level);
+  },
+);
+
+Then("the replica does not log {string}", function (this: PlatformWorld, msg: string) {
+  ok(
+    !readLogEntries(logFileOf(this, "replica")).some((entry) => entry["msg"] === msg),
+    `It logged "${msg}".`,
+  );
+});
+
 Then("the log of the replica does not contain {string}", function (this: PlatformWorld, template: string) {
   const text = interpolate(template, this.values);
   ok(!readFileSync(logFileOf(this, "replica"), "utf8").includes(text), `The log contains "${text}".`);

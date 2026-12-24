@@ -9,6 +9,8 @@ import type { ITenantTransaction } from "./ITenantTransaction.ts";
 export interface ITenantTransactionWork<TValue, TError extends IRequestError> {
   /** The tenant of the transaction, from the resolved host or the verified token, never from a request body. */
   readonly tenantId: string;
+  /** Set when the work changes the row of the tenant itself, so its lock is taken once and at once (`phaseChangeOf`). */
+  readonly isTenantChanged?: boolean;
   /** Reads, writes and outbox messages of one state change. */
   readonly work: (transaction: ITenantTransaction) => Promise<IResult<TValue, TError>>;
 }
