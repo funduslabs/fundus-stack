@@ -47,6 +47,8 @@ export interface PlatformWorld extends IWorld {
   client: TestClient;
   /** Requests started without waiting for their answer (`I start sending …`), oldest first. */
   backgroundRequests: Promise<IHttpExchange>[];
+  /** The statuses of the requests the last step sent at once. */
+  simultaneousStatuses: readonly number[];
   /** Headers and body for the next request. */
   pendingRequest: PendingRequest;
   /** Every exchange of the scenario, oldest first. */

@@ -79,6 +79,19 @@ Feature: Give permissions to a user
     When "alice" sends POST "/api/platform/v1/organization/users/{bob.id}/relationships/permissions" to tenant "acme"
     Then the response status is 204
 
+  @operation:addUserPermissions:204
+  Scenario: More changes at once than the pool has connections do not hold up the platform
+    The pool has 10 connections. A change that took a second one, to see whether the product is enabled, would
+    wait for good, with every other organization, once ten do so at the same time.
+    Given an organization "globex" with the owner "gina"
+    And the product "notes" is enabled for the organization "acme"
+    And the request body is:
+      """
+      { "data": [ { "type": "permissions", "id": "notes.use" } ] }
+      """
+    When "alice" sends 40 times at once POST "/api/platform/v1/organization/users/{bob.id}/relationships/permissions" to tenant "acme", while "gina" of "globex" is served
+    Then each of these requests is answered 204
+
   @operation:addUserPermissions:403
   Scenario: A member without platform.manage_access gets forbidden
     Given the request body is:

@@ -72,7 +72,7 @@ async function refreshIn(
   if (refusal !== undefined) return ok(refusal);
   const user = await findUserById(transaction, { userId: grant.userId });
   if (user?.status !== "active") return ok(refusedExchange("The user is not active."));
-  const mayUse = await mayStillUseProduct(context, { grant, tokenId: token.id, email: user.email });
+  const mayUse = await mayStillUseProduct(args, { grant, tokenId: token.id, email: user.email });
   if (!mayUse.isOk) return mayUse;
   if (!mayUse.value) return ok(refusedExchange("The user may no longer use the product."));
   await updateTokenRow(transaction, { tokenId: token.id, changes: { rotatedAt: at } });
@@ -100,10 +100,10 @@ function refreshRefusalOf(
 
 /** Whether the user of a grant for a product may still use it; a grant for sign-in only always may. */
 async function mayStillUseProduct(
-  context: IRequestContext,
+  { context, transaction }: ITokenExchangeArgs<IRefreshTokensArgs>,
   input: IToGrantPrincipalArgs,
 ): Promise<IResult<boolean, IRequestError>> {
   const product = input.grant.product;
   if (product === null) return ok(true);
-  return mayUseProduct(context, { principal: toGrantPrincipal(input), product });
+  return mayUseProduct(context, { principal: toGrantPrincipal(input), product, transaction });
 }
