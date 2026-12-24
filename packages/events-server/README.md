@@ -154,6 +154,9 @@ const { applied } = await dispatcher.applyQueuedRelationships({ tenantId, messag
 // stays in the outbox. Treat it as an error where a revoke must hold at once.
 ```
 
+- **Demos:** where the demos of the installation have a domain of their own, both platform targets need
+  `demoPlatformUrl` next to `platformUrl`, or the messages of a demo fail
+  ([platform-sdk](../platform-sdk/README.md#an-installation-with-a-domain-for-demos)).
 - **Claiming:** due messages that no replica holds, `FOR UPDATE SKIP LOCKED`,
   then a lease (`leaseMs`, default one minute); several replicas never work
   on one message at once, and a dead replica's messages return when its

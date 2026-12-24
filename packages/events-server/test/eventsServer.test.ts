@@ -14,6 +14,7 @@ import {
   exponentialBackoff,
   isForbiddenAddress,
   outboxTableSql,
+  platformEventTarget,
   postWebhook,
   signWebhook,
   startPollingWorker,
@@ -281,6 +282,47 @@ describe("dispatchOutboxMessage", () => {
       ["warn", "outbox failure not recorded"],
     ]);
     expect(JSON.stringify(entries)).not.toMatch(/consumer down|database down/u);
+  });
+});
+
+describe("platformEventTarget", () => {
+  it("delivers the event of a demo only when the domain of the demos is configured", async () => {
+    const sentTo: string[] = [];
+    const tenantId = "01900000-0001-7413-8100-000000000000";
+    const input = {
+      platformUrl: "https://dev.example.com",
+      credentials: {
+        forTenant: () => ({
+          credential: async () => ok({ token: "a.b.c", issuer: "https://acme.demo.example.com/", tenantId }),
+        }),
+      },
+      fetch: async (request: Request) => {
+        sentTo.push(new URL(request.url).origin);
+        return HttpResponse.json({ data: { type: "events", id: "evt" } }, { status: 201 });
+      },
+    };
+    const message = {
+      event: {
+        id: "01900000-0003-7413-8100-000000000000",
+        type: "notes.notebook.created",
+        tenantId,
+        occurredAt: "2026-01-31T00:00:00.000Z",
+        actor: { type: "system" as const },
+        data: {},
+      },
+      messageId: "01900000-0004-7413-8100-000000000000",
+      attempts: 1,
+      trace: { traceId: "0af7651916cd43dd8448eb211c80319c", spanId: "b7ad6b7169203331", flags: "01" },
+    };
+
+    const refused = await platformEventTarget(input)(message);
+    const delivered = await platformEventTarget({ ...input, demoPlatformUrl: "https://demo.example.com" })(
+      message,
+    );
+
+    expect(refused.isOk).toBe(false);
+    expect(delivered.isOk).toBe(true);
+    expect(sentTo).toEqual(["https://acme.demo.example.com"]);
   });
 });
 
