@@ -8,7 +8,6 @@ import { useInternalFetch } from "../clients/useInternalFetch.ts";
 import { useLogger } from "../clients/useLogger.ts";
 import type { IWorkContext } from "../interfaces/IWorkContext.ts";
 import type { IRunningApplication } from "../interfaces/IRunningApplication.ts";
-import { observeConnectionWaits } from "../services/observeConnectionWaits.ts";
 import { closeClients } from "../services/closeClients.ts";
 import { refreshProducts } from "../modules/registry/services/refreshProducts.ts";
 import { REGISTRY_OPERATIONS } from "../modules/registry/services/REGISTRY_OPERATIONS.ts";
@@ -141,7 +140,6 @@ export default definePlugin((nitroApp) => {
   useServerApplication();
   useDataKeys();
   useInternalFetch();
-  observeConnectionWaits();
   const context: IWorkContext = { logger: useLogger() };
   const running = startModules(context);
   context.logger.info("service started");

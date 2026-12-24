@@ -8,6 +8,7 @@ import type { ITenantTransactionWork } from "../interfaces/ITenantTransactionWor
 import { TENANT_ID_SETTING } from "../constants/TENANT_ID_SETTING.ts";
 import { runTransaction } from "./runTransaction.ts";
 import { useDatabase } from "../clients/useDatabase.ts";
+import { useOpenTransactions } from "../clients/useOpenTransactions.ts";
 import { useExchangeRefusals } from "../clients/useExchangeRefusals.ts";
 import { usePlatformOutbox } from "../clients/usePlatformOutbox.ts";
 
@@ -45,7 +46,7 @@ export function runTenantTransaction<TValue, TError extends IRequestError>(
     };
     const changed = await phaseChangeOf(context, transaction);
     if (changed !== undefined) return err(changed);
-    const result = await input.work(transaction);
+    const result = await useOpenTransactions().run(input.tenantId, () => input.work(transaction));
     if (result.isOk && revokedCredentialHashes.length > 0) {
       await useExchangeRefusals()(revokedCredentialHashes);
     }
