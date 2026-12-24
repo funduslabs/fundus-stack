@@ -127,6 +127,16 @@ Feature: The setup section creates the tenant of a self-hosted installation
     And "alice" sends GET "/api/platform/v1/organization" to tenant "acme"
     Then the response value "/data/attributes/name" is "Acme Corp"
 
+  Scenario: The tenant of the setup section cannot have an address below the domain of the demos
+    When the service is started with the setup section:
+      | address      | acme.demos.test    |
+      | organisation | Acme Corp          |
+      | ownerEmail   | owner@example.com  |
+      | demoDomain   | demos.test         |
+    Then the service did not start
+    And its log says "Invalid configuration"
+    And its log says "platform.setup.address may not be below platform.demos.baseDomain"
+
   Scenario Outline: An invalid setup section stops the start: <problem>
     When the service is started with the setup section:
       | address      | <address>    |

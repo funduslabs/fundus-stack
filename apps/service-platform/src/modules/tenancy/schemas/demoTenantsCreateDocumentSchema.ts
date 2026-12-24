@@ -11,7 +11,7 @@ export const demoTenantsCreateDocumentSchema = z.object({
     attributes: z.object({
       name: z.string().min(1).max(120),
       /**
-       * Short name of the demo, a DNS label; unique in the installation. The address is `<slug>.<baseDomain>`.
+       * Short name of the demo, a DNS label; unique in the installation. The address is `<slug>.<demos.baseDomain>`, or `<slug>.<baseDomain>` without `platform.demos.baseDomain`.
        */
       slug: z.string().regex(new RegExp("^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$", "u")),
       defaultLocale: z.enum(["en", "de"]).optional(),

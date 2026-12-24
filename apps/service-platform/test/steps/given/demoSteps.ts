@@ -4,8 +4,14 @@
  * its internal address, with a JWT for the installation or in the name of an
  * invented person of a demo it fills.
  */
-import { Given, Then, When } from "@cucumber/cucumber";
-import { type IHttpExchange, readJsonPointer } from "@fundusstack/testing";
+import { type DataTable, Given, Then, When } from "@cucumber/cucumber";
+import {
+  findFreePort,
+  formatExchange,
+  type IHttpExchange,
+  interpolate,
+  readJsonPointer,
+} from "@fundusstack/testing";
 import { deepEqual, equal } from "node:assert/strict";
 import { setTimeout as delay } from "node:timers/promises";
 import { sendAtOnce } from "../../support/http/sendAtOnce.ts";
@@ -19,7 +25,9 @@ import { requestDemoToken } from "../../support/demos/requestDemoToken.ts";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";
 import { mailAddressOf } from "../../support/mailAddressOf.ts";
 import { requireTenant } from "../../support/requireTenant.ts";
+import { sendScenarioRequest } from "../../support/http/sendScenarioRequest.ts";
 import { startInternalReplica } from "../../support/service/startInternalReplica.ts";
+import { startReplicaBehindGateway } from "../../support/service/startReplicaBehindGateway.ts";
 
 /** The person of an alias in a tenant, whose id the scenario remembers. */
 function personOf(world: PlatformWorld, alias: string, tenant: string) {
@@ -74,6 +82,74 @@ Given(
       ...demoServiceSettings(),
       { path: ["platform", "durations", "requestBody"], value: requestBody },
     ]);
+  },
+);
+
+Given(
+  "the platform has a service for demos below the domain {string} and its operators at {string}",
+  { timeout: 90_000 },
+  async function (this: PlatformWorld, domain: string, operatorAddress: string) {
+    await startInternalReplica(this, [
+      ...demoServiceSettings(),
+      { path: ["platform", "demos", "baseDomain"], value: interpolate(domain, this.values) },
+      { path: ["platform", "operatorAddress"], value: interpolate(operatorAddress, this.values) },
+    ]);
+  },
+);
+
+Given(
+  "the demos of the installation are below the domain {string}",
+  { timeout: 150_000 },
+  async function (this: PlatformWorld, domain: string) {
+    // Its addresses have a port of their own, which is `{servicePort}` from now on, so operators reach it too.
+    const gatewayPort = await findFreePort();
+    this.values.set("servicePort", String(gatewayPort));
+    const value = interpolate(domain, this.values);
+    this.values.set("demoDomain", value);
+    await startReplicaBehindGateway(this, {
+      name: `demo-domain-${this.scenarioId}`,
+      config: { settings: [{ path: ["platform", "demos", "baseDomain"], value }] },
+      readyTimeoutMs: 120_000,
+      gatewayPort,
+    });
+  },
+);
+
+/**
+ * Creates one tenant per row (`kind` `demo` or `tenant`, `slug` and
+ * optionally `host`) and compares the answer: the address of a created
+ * tenant, or the code of the error.
+ */
+Then(
+  "{string} creating these tenants is answered with:",
+  { timeout: 60_000 },
+  async function (this: PlatformWorld, operator: string, table: DataTable) {
+    for (const { kind, slug, host, status, answer = "" } of table.hashes()) {
+      const attributes = {
+        name: "Side by side",
+        slug,
+        ownerEmail: mailAddressOf("owner", this.scenarioId),
+        ...(host === "" ? {} : { host }),
+        ...(kind === "demo" ? { isDemo: true, expiresAt: inTwoWeeks() } : {}),
+      };
+      this.pendingRequest = {
+        ...this.pendingRequest,
+        body: JSON.stringify({ data: { type: "tenants", attributes } }),
+      };
+      const exchange = await sendScenarioRequest(this, {
+        principal: operator,
+        method: "POST",
+        path: "/api/platform/v1/tenants",
+      });
+      const { response } = exchange;
+      equal(String(response.status), status, formatExchange(exchange));
+      const pointer = response.status === 201 ? "/data/attributes/host" : "/errors/0/code";
+      equal(
+        readJsonPointer(response.json, pointer),
+        interpolate(answer, this.values),
+        formatExchange(exchange),
+      );
+    }
   },
 );
 

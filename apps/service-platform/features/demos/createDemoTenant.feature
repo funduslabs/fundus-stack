@@ -23,6 +23,7 @@ Feature: The service for demos creates a demo to fill
     And the response matches the documented schema
     And the response has the header "ETag"
     And the response value "/data/attributes/status" is "active"
+    And the response value "/data/attributes/host" is "acme-{scenario}.platform.test:{servicePort}"
     And the response value "/data/attributes/phase" is "filling"
     And the response value "/data/attributes/expiresAt" is "2099-01-01T00:00:00.000Z"
     And the response value "/data/relationships/exampleOwner/data/type" is "users"

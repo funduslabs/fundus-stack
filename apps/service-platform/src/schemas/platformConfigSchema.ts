@@ -64,12 +64,13 @@ const platformSettingsSchema = z.object({
   /**
    * The domain an operator completes the first part of a tenant's address with:
    * `acme` becomes `acme.<baseDomain>`. Without it, an operator enters the full `host`.
+   * Demos can have a domain of their own (`demos.baseDomain`).
    */
   baseDomain: hostAddressSchema.optional(),
   /**
    * The host names no tenant may have, because the installation uses them for
    * its own hosts: a label under `baseDomain` (`www` reserves
-   * `www.<baseDomain>`) or a full host name. The list replaces the default
+   * `www.<baseDomain>`) and under `demos.baseDomain`, or a full host name. The list replaces the default
    * (`www`, `mail`, `smtp`, `api`, `admin`, `operator`, `mailpit`, `smoke`);
    * the operator address is reserved without being listed.
    */
@@ -113,7 +114,7 @@ const platformSettingsSchema = z.object({
   operators: operatorsConfigSchema,
   /** The services operators reach on the operator address besides the platform, such as `service-operator`. */
   operatorServices: operatorServicesConfigSchema,
-  /** The demos: the products they have and the one service that creates, fills, hands over and deletes them. */
+  /** The demos: their domain, the products they have and the one service that creates, fills, hands over and deletes them. */
   demos: demosConfigSchema,
   /** Outgoing mail: sign-in codes and invitations. */
   mail: mailConfigSchema,

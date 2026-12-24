@@ -1,22 +1,30 @@
 import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
+import { hostnameOf } from "../../../services/hostnameOf.ts";
+import { isLabelOfDomain } from "../../../services/isLabelOfDomain.ts";
 import { isReservedHost } from "../../../services/isReservedHost.ts";
+import { isWithinDomain } from "../../../services/isWithinDomain.ts";
 import { hostTakenError } from "./hostTakenError.ts";
 
 /**
  * The address of a new tenant: the `host` the operator entered, or the
- * slug completed with `baseDomain`. The operator address and the reserved hosts belong to no tenant.
+ * slug completed with the base domain. The operator address and the reserved hosts belong to no tenant.
+ * With `demos.baseDomain` a demo is always directly below that domain
+ * (`422` otherwise) and no other tenant is at or below it (`409`
+ * `host_reserved`); without it demos are addressed like every tenant.
  *
- * @param input - The slug of the new tenant and the address an operator entered.
+ * @param input - The slug of the new tenant, the address an operator entered and whether it is a demo.
  * @returns The address, or why no tenant may have it.
  */
 export function newTenantHostOf(input: {
   readonly slug: string;
   readonly host?: string | undefined;
+  readonly isDemo?: boolean | undefined;
 }): IResult<string, IRequestError> {
-  const { baseDomain, operatorAddress, reservedHosts } = usePlatformConfig();
-  const host = input.host ?? (baseDomain === undefined ? undefined : `${input.slug}.${baseDomain}`);
+  const { baseDomain, demos, operatorAddress, reservedHosts } = usePlatformConfig();
+  const { slug, isDemo = false } = input;
+  const host = input.host ?? hostBelow(slug, isDemo ? (demos.baseDomain ?? baseDomain) : baseDomain);
   if (host === undefined) {
     return err({
       code: "validation_failed",
@@ -29,13 +37,46 @@ export function newTenantHostOf(input: {
   if (operatorAddress !== undefined && hostnameOf(host) === hostnameOf(operatorAddress)) {
     return err(hostTakenError(host));
   }
-  if (isReservedHost({ reservedHosts, baseDomain, address: host })) return err(hostReserved(host));
-  return ok(host);
+  if (isReservedHost({ reservedHosts, baseDomains: [baseDomain, demos.baseDomain], address: host })) {
+    return err(hostReserved(host));
+  }
+  return demos.baseDomain === undefined
+    ? ok(host)
+    : assertDomainOfKind({ host, isDemo, demoDomain: demos.baseDomain });
 }
 
-/** The host name of an address, without its port. */
-function hostnameOf(address: string): string {
-  return address.split(":")[0] ?? address;
+/** The slug completed with the base domain, when there is one. */
+function hostBelow(slug: string, domain: string | undefined): string | undefined {
+  return domain === undefined ? undefined : `${slug}.${domain}`;
+}
+
+/** Keeps demos and all other tenants on domains of their own: the address, or why this kind of tenant may not have it. */
+function assertDomainOfKind(input: {
+  readonly host: string;
+  readonly isDemo: boolean;
+  readonly demoDomain: string;
+}): IResult<string, IRequestError> {
+  const { host, isDemo, demoDomain } = input;
+  if (isDemo) return isLabelOfDomain(host, demoDomain) ? ok(host) : err(notADemoHost(host, demoDomain));
+  return isWithinDomain(host, demoDomain) ? err(hostOfDemos(host, demoDomain)) : ok(host);
+}
+
+/** The `422` for the address of a demo that is not directly below the domain of the demos. */
+function notADemoHost(host: string, demoDomain: string): IRequestError {
+  return {
+    code: "validation_failed",
+    detail: `The address of a demo is <slug>.${demoDomain} (platform.demos.baseDomain), not ${host}.`,
+    source: { pointer: "/data/attributes/host" },
+  };
+}
+
+/** The `409` for a tenant that is no demo at or below the domain of the demos. */
+function hostOfDemos(host: string, demoDomain: string): IRequestError {
+  return {
+    code: "host_reserved",
+    detail: `The address ${host} is reserved: only demos are below ${demoDomain} (platform.demos.baseDomain).`,
+    source: { pointer: "/data/attributes/host" },
+  };
 }
 
 /** The `409` for an address the installation reserves for its own hosts. */

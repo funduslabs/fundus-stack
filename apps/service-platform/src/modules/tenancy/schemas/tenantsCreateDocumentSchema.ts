@@ -15,7 +15,7 @@ export const tenantsCreateDocumentSchema = z.object({
        */
       slug: z.string().regex(new RegExp("^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$", "u")),
       /**
-       * The full address of the tenant, `host` or `host:port`; unique in the installation. Without it the address is `<slug>.<baseDomain>`, which needs `platform.baseDomain`.
+       * The full address of the tenant, `host` or `host:port`; unique in the installation. Without it the address is `<slug>.<baseDomain>`, which needs `platform.baseDomain`; for a demo it is `<slug>.<demos.baseDomain>` when `platform.demos.baseDomain` is configured, and no other address is accepted then.
        */
       host: hostAddressSchema.optional(),
       /**

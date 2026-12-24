@@ -21,11 +21,12 @@ import { settingsWithDefaults } from "./settingsWithDefaults.ts";
  * `platform.tenant.created`, then ends its setup (`completeTenantSetup`:
  * the tenant is `setting_up` until its relationships are in SpiceDB, then
  * `active`) and mails the invitation. The tenant is reached at
- * its stored address: the `host` of the input, or `<slug>.<baseDomain>`. A
+ * its stored address: the `host` of the input, or `<slug>.<baseDomain>`,
+ * for a demo `<slug>.<demos.baseDomain>` when that is configured. A
  * taken slug is `409` `slug_taken`, a taken address, the operator address
  * included, `409` `host_taken`, an address the installation reserves for its
- * own hosts (`platform.reservedHosts`) `409` `host_reserved`; an address that neither the input nor
- * `baseDomain` gives is `422`. A new tenant has no identity provider, so
+ * own hosts (`platform.reservedHosts`) or for demos `409` `host_reserved`; an address that neither the input nor
+ * a base domain gives, and one of a demo outside the domain of the demos, is `422`. A new tenant has no identity provider, so
  * enforcing single sign-on is `409` `identity_provider_required`. A demo
  * (`isDemo`) without an end date in the future, or an end date without the
  * mark, is `422` (`assertNewDemo`).
