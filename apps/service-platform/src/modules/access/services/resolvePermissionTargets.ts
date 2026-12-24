@@ -37,7 +37,7 @@ export async function resolvePermissionTargets(
   const targets = entries.filter((entry) => known.has(entry.id));
   const permissionIds = targets.map((target) => target.id);
   if (input.unknown === "refuse") {
-    const enabled = await assertProductsEnabled(context, permissionIds);
+    const enabled = await assertProductsEnabled(input.transaction, permissionIds);
     if (!enabled.isOk) return enabled;
   }
   return ok({ targets, conferred: { permissionIds, isOwner: false } });

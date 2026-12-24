@@ -497,6 +497,21 @@ Feature: Tokens from the token endpoint
     And the response is the OAuth error "invalid_grant"
 
   @operation:token:200 @operation:token:400
+  Scenario: More refreshes at once than the pool has connections do not hold up the platform
+    The pool has 10 connections. The first refresh locks the token and the others wait for it, each with a
+    connection; if the first needed a second one, nobody would be served any more.
+    Given an organization "globex" with the owner "gina"
+    And the application "mcp" is registered in "acme"
+    And "alice" authorized the application "mcp" for "notes" in "acme"
+    And the request header "Content-Type" is "application/x-www-form-urlencoded"
+    And the request body is:
+      """
+      grant_type=refresh_token&client_id={mcp.clientId}&refresh_token={mcp.refreshToken}
+      """
+    When I send 40 times at once POST "/api/platform/v1/auth/oauth/token" to tenant "acme", while "gina" of "globex" is served
+    Then one of these requests is answered 200 and every other 400
+
+  @operation:token:200 @operation:token:400
   Scenario: A refresh with another resource than the grant's is refused
     Given the application "mcp" is registered in "acme"
     And "alice" signed in to the application "mcp" with the scope "openid" in "acme"

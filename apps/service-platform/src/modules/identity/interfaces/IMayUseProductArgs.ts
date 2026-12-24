@@ -1,3 +1,4 @@
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
 import type { IUserPrincipal } from "../../../interfaces/IUserPrincipal.ts";
 
 /**
@@ -8,4 +9,6 @@ export interface IMayUseProductArgs {
   readonly principal: IUserPrincipal;
   /** The product slug. */
   readonly product: string;
+  /** The transaction of the user's tenant, when the caller has one open: it is read in, never beside it. */
+  readonly transaction?: ITenantTransaction | undefined;
 }

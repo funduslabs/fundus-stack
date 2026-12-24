@@ -40,6 +40,7 @@ export function initializeWorld(
   world.clientKeys = new Map();
   world.jwksServers = [];
   world.backgroundRequests = [];
+  world.simultaneousStatuses = [];
   world.pendingRequest = { headers: {} };
   world.exchanges = [];
   world.recordExchange = (exchange) => {
