@@ -44,7 +44,7 @@ export function runTenantTransaction<TValue, TError extends IRequestError>(
       },
       ...(context.trace === undefined ? {} : { traceparent: formatTraceparent(context.trace) }),
     };
-    const changed = await phaseChangeOf(context, transaction);
+    const changed = await phaseChangeOf(context, transaction, input.isTenantChanged);
     if (changed !== undefined) return err(changed);
     const result = await useOpenTransactions().run(input.tenantId, () => input.work(transaction));
     if (result.isOk && revokedCredentialHashes.length > 0) {

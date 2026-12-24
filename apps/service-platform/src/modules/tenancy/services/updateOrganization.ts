@@ -42,6 +42,7 @@ export async function updateOrganization(
   if (!permitted.isOk) return permitted;
   return runTenantTransaction(context, {
     tenantId,
+    isTenantChanged: true,
     work: (transaction) => changeOrganization(context, transaction, input),
   });
 }

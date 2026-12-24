@@ -10,7 +10,6 @@ import { reserveQueuedRelationships } from "../../../repositories/reserveQueuedR
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import { internalError } from "../../../services/internalError.ts";
 import { principalActorOf } from "../../../services/principalActorOf.ts";
-import type { IDemoTenantsUpdateDocument } from "../interfaces/IDemoTenantsUpdateDocument.ts";
 import type { ITenantChanges } from "../interfaces/ITenantChanges.ts";
 import type { IUpdateDemoTenantArgs } from "../interfaces/IUpdateDemoTenantArgs.ts";
 import { lockTenant } from "../repositories/lockTenant.ts";
@@ -19,6 +18,7 @@ import { assertDemoChange } from "./assertDemoChange.ts";
 import { assertDemoDocument } from "./assertDemoDocument.ts";
 import { assertPhaseChange } from "./assertPhaseChange.ts";
 import { handOverDemo } from "./handOverDemo.ts";
+import { repeatHandOver } from "./repeatHandOver.ts";
 import { tenantChangesOf } from "./tenantChangesOf.ts";
 import { toDemoTenantResource } from "./toDemoTenantResource.ts";
 import { viewOfTenant } from "./viewOfTenant.ts";
@@ -37,8 +37,10 @@ const PHASE_COLUMNS: Readonly<Record<NonNullable<ITenantChanges["phase"]>, () =>
  * rules for operators (`assertStatusChange`), its end date, or its phase.
  * `closing` ends the filling: it ends every credential and token of the demo,
  * and the service can act in nobody's name any more, in SpiceDB before this
- * answers. Repeating it applies what is left. `handed_over` hands the demo over
- * (`handOverDemo`), no sooner than 30 seconds later.
+ * answers. `handed_over` hands the demo over (`handOverDemo`), no sooner than
+ * 30 seconds later. Either is `503` `relationships_not_applied` when the change
+ * is stored but SpiceDB does not have it yet; repeating it applies what is left
+ * (`repeatHandOver` for the same owner).
  *
  * The demo mark is read in the transaction that makes the change, with the
  * row locked: a tenant without it is `404` like a missing one, and nothing
@@ -65,10 +67,15 @@ export async function updateDemoTenant(
   });
   if (!changed.isOk || document.data.attributes.phase === undefined) return changed;
   const { isApplied } = await applyQueuedRelationships(context, { tenantId });
-  if (!isApplied && changed.value.phase === "closing") {
-    return err(internalError(`The filler of demo ${tenantId} is not deleted yet; repeat the request.`));
-  }
-  return changed;
+  return isApplied || changed.value.phase === "filling" ? changed : err(notAppliedError());
+}
+
+/** The `503` of a phase that is stored, while SpiceDB does not have its relationships yet. */
+function notAppliedError(): IRequestError {
+  return {
+    code: "relationships_not_applied",
+    detail: "The phase is stored, but its access rights are not applied yet; repeat the request.",
+  };
 }
 
 /** In the transaction of the demo: checks the mark, the version and the change, and applies it. */
@@ -83,7 +90,7 @@ async function changeDemo(
   const currentEtag = computeEtag(toDemoTenantResource(view));
   const matches = checkIfMatch({ ifMatch: input.ifMatch, currentEtag });
   if (!matches.isOk) return matches;
-  const changes = await demoChangesOf(transaction, current, input.document.data.attributes);
+  const changes = await demoChangesOf(context, { transaction, current, input });
   if (!changes.isOk) return changes;
   const { phase } = changes.value;
   if (Object.keys(changes.value).length === 0) return ok(view);
@@ -98,13 +105,17 @@ async function changeDemo(
   return entered.isOk ? updated : entered;
 }
 
-/** What the attributes change in the locked demo, only where the value differs, or why it is refused; `closing` deletes the filler. */
+/** What the attributes change in the locked demo, only where the value differs, or why it is refused. */
 async function demoChangesOf(
-  transaction: ITenantTransaction,
-  current: ITenant,
-  attributes: IDemoTenantsUpdateDocument["data"]["attributes"],
+  context: IRequestContext,
+  demo: {
+    readonly transaction: ITenantTransaction;
+    readonly current: ITenant;
+    readonly input: IUpdateDemoTenantArgs;
+  },
 ): Promise<IResult<ITenantChanges, IRequestError>> {
-  const { phase, status, expiresAt } = attributes;
+  const { transaction, current, input } = demo;
+  const { phase, status, expiresAt, owner } = input.document.data.attributes;
   const shared = {
     ...(status === undefined ? {} : { status }),
     ...(expiresAt === undefined ? {} : { expiresAt }),
@@ -113,11 +124,27 @@ async function demoChangesOf(
   if (!date.isOk) return date;
   const changes = tenantChangesOf(current, shared);
   if (phase === undefined) return ok(changes);
+  if (phase === "handed_over") {
+    const { operations } = input;
+    const repeated = await repeatHandOver(context, current, { transaction, owner, operations });
+    if (!repeated.isOk) return repeated;
+    if (repeated.value) return ok(changes);
+  }
+  const entered = await phaseChangesOf(transaction, current, phase);
+  return entered.isOk ? ok({ ...changes, ...entered.value }) : entered;
+}
+
+/** The change of the phase, none when the demo is in it already, or why it is refused; `closing` deletes the filler. */
+async function phaseChangesOf(
+  transaction: ITenantTransaction,
+  current: ITenant,
+  phase: ITenant["phase"],
+): Promise<IResult<Pick<ITenantChanges, "phase">, IRequestError>> {
   const possible = await assertPhaseChange(transaction, current, phase);
   if (!possible.isOk) return possible;
   // Also when `closing` is repeated: an earlier deletion may have been given up.
   if (phase === "closing") await queueFillerDeletion(transaction);
-  return ok(phase === "filling" || phase === current.phase ? changes : { ...changes, phase });
+  return ok(phase === "filling" || phase === current.phase ? {} : { phase });
 }
 
 /** What a new phase does besides the row: `closing` ends all access (the deletion of the filler is queued with the change), `handed_over` hands the demo over. */

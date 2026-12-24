@@ -2,7 +2,7 @@ import { eq, sql } from "drizzle-orm";
 import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
 import { databaseClock } from "../../../repositories/databaseClock.ts";
 import { tenancyTenant } from "../../../tables/tenancyTenant.ts";
-import { HAND_OVER_DELAY_SECONDS } from "../constants/HAND_OVER_DELAY_SECONDS.ts";
+import { HAND_OVER_DELAY_SECONDS } from "../../../constants/HAND_OVER_DELAY_SECONDS.ts";
 
 /**
  * Whether the filling of the transaction's tenant ended long enough ago to

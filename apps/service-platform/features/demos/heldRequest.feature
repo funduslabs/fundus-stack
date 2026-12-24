@@ -89,5 +89,10 @@ Feature: No request from the filling takes effect after the hand-over
       { "data": { "type": "users", "attributes": { "email": "late.{scenario}@example.com", "displayName": "Late" }, "meta": {} } }
       """
     When a service sends POST "/api/platform/v1/organization/users" to the internal address and holds back its end as "late"
-    And 2000 milliseconds pass
-    Then the platform cut off the request "late"
+    Then the platform answers the request "late" 408 "request_timeout"
+    # What arrives later has no effect.
+    When the rest of the request "late" is sent
+    And the service for demos acts as "ida" in "acme"
+    And a service sends GET "/api/platform/v1/organization/users" to the internal address
+    Then the response status is 200
+    And the response does not contain "late.{scenario}@example.com"
