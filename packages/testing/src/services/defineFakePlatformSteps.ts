@@ -19,7 +19,7 @@ import { withArity } from "./withArity.ts";
 
 /**
  * Registers the generic steps of a product's features against the fake
- * platform: organisations with the product enabled or not, users and service
+ * platform: organisations with the product enabled or not, demos, users and service
  * accounts with permissions, relationships in SpiceDB, calls of the
  * product through the proxy as a principal (optionally through an
  * application, `act`), and assertions on the events the product delivered
@@ -38,7 +38,7 @@ export function defineFakePlatformSteps(input: IFakePlatformSteps = {}): void {
   defineRelationshipSteps();
 }
 
-/** The steps that create organisations and enable or disable the product for them. */
+/** The steps that create organisations, enable or disable the product for them and make them demos. */
 function defineOrganizationSteps(): void {
   Given(
     "the product {string} is enabled for the organization {string}",
@@ -65,6 +65,17 @@ function defineOrganizationSteps(): void {
     "the product is enabled again for the organization {string}",
     async function (this: IFakePlatformWorld, name: string) {
       await this.fakePlatform.setProductEnabled(requireOrganization(this, name), true);
+    },
+  );
+
+  Given("the organization {string} is a demo", function (this: IFakePlatformWorld, name: string) {
+    this.fakePlatform.setDemoMode({ tenantId: requireOrganization(this, name), mode: "active" });
+  });
+
+  Given(
+    "the platform does not say whether the organization {string} is a demo",
+    function (this: IFakePlatformWorld, name: string) {
+      this.fakePlatform.setDemoMode({ tenantId: requireOrganization(this, name), mode: "unknown" });
     },
   );
 }

@@ -335,6 +335,58 @@ export const sampleOpenApiDocument: {
         };
       };
     };
+    "/imports": {
+      post: {
+        operationId: string;
+        tags: string[];
+        security: {
+          productJwt: never[];
+        }[];
+        "x-fundus-events": never[];
+        responses: {
+          "201": {
+            content: {
+              "application/vnd.api+json": {
+                schema: {
+                  type: string;
+                };
+              };
+            };
+            description: string;
+          };
+          "401": {
+            description: string;
+            content: {
+              "application/vnd.api+json": {
+                schema: {
+                  type: string;
+                };
+              };
+            };
+          };
+          "403": {
+            description: string;
+            content: {
+              "application/vnd.api+json": {
+                schema: {
+                  type: string;
+                };
+              };
+            };
+          };
+          "503": {
+            description: string;
+            content: {
+              "application/vnd.api+json": {
+                schema: {
+                  type: string;
+                };
+              };
+            };
+          };
+        };
+      };
+    };
     "/webhooks/platform": {
       post: {
         operationId: string;
@@ -431,6 +483,20 @@ export const sampleOpenApiDocument: {
         tags: ["admin"],
         security: PRODUCT_JWT,
         responses: { "200": { description: "Stats", ...DOCUMENT }, "401": ERROR, "403": ERROR },
+      },
+    },
+    "/imports": {
+      post: {
+        operationId: "createImport",
+        tags: ["imports"],
+        security: PRODUCT_JWT,
+        "x-fundus-events": [],
+        responses: {
+          "201": { description: "Imported", ...DOCUMENT },
+          "401": ERROR,
+          "403": ERROR,
+          "503": ERROR,
+        },
       },
     },
     "/webhooks/platform": {

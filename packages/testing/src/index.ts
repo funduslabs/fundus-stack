@@ -69,6 +69,8 @@ export type { IFakeSecretResolution } from "./interfaces/IFakeSecretResolution.t
 
 export { startFakePlatform } from "./services/startFakePlatform.ts";
 export type { IIssueAccessTokenArgs } from "./interfaces/IIssueAccessTokenArgs.ts";
+export type { IFakeDemoMode } from "./interfaces/IFakeDemoMode.ts";
+export type { ISetDemoModeArgs } from "./interfaces/ISetDemoModeArgs.ts";
 export type { IFakeDeletionEventType } from "./interfaces/IFakeDeletionEventType.ts";
 export type { IDeletionEventOfArgs } from "./interfaces/IDeletionEventOfArgs.ts";
 export type { IFakeOrganization } from "./interfaces/IFakeOrganization.ts";

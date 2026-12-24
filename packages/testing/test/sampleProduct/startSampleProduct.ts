@@ -5,6 +5,7 @@ import { attempt, createUuidV7, type IEventEnvelope, type IResult } from "@fundu
 import {
   type IApiError,
   createPlatformClient,
+  createRequireFeature,
   createServiceCredentials,
   handleDeletionEvent,
   type IPlatformClient,
@@ -17,7 +18,7 @@ import type { SampleAnswer } from "./interfaces/SampleAnswer.ts";
 import type { SampleProduct } from "./interfaces/SampleProduct.ts";
 import type { SampleProductInput } from "./interfaces/SampleProductInput.ts";
 import type { SampleRequest } from "./interfaces/SampleRequest.ts";
-import { sampleManifest } from "./sampleManifest.ts";
+import { sampleDemoFeatures, sampleManifest } from "./sampleManifest.ts";
 import { sampleOpenApiDocument } from "./sampleOpenApiDocument.ts";
 import { sampleWebhookSecret } from "./sampleWebhookSecret.ts";
 
@@ -35,6 +36,9 @@ const DELETION_EVENTS: ReadonlySet<string> = new Set([
   "platform.tenant.purge_due",
   "platform.product.purge_due",
 ]);
+
+/** Refuses the features of the product that are off in demos. */
+const requireFeature = createRequireFeature(sampleDemoFeatures);
 
 /** The answer to a missing resource. */
 const NOT_FOUND: SampleAnswer = { status: 404, body: { errors: [{ status: "404", code: "not_found" }] } };
@@ -57,8 +61,8 @@ const UNAUTHENTICATED: SampleAnswer = {
  * features see it. Public: `/_openapi.json`, `/.well-known/fundus-manifest`,
  * health, version and the Standard Webhooks endpoint `POST
  * /webhooks/platform`; with a product JWT: `GET /me`, `POST /notebooks`,
- * `GET /notebooks`, `GET` and `DELETE /notebooks/{id}`
- * and `GET /admin/stats`.
+ * `GET /notebooks`, `GET` and `DELETE /notebooks/{id}`,
+ * `GET /admin/stats` and `POST /imports`, a feature that is off in demos.
  */
 export async function startSampleProduct(input: SampleProductInput): Promise<SampleProduct> {
   const sql = postgres(input.databaseUrl, { max: 4, onnotice: () => {} });
@@ -226,7 +230,31 @@ export async function startSampleProduct(input: SampleProductInput): Promise<Sam
         ? { status: 200, body: { data: { type: "stats", id: claims.tenantId } } }
         : { status: 403, body: { errors: [{ status: "403", code: "permission_missing" }] } };
     }
+    if (route === "POST /imports") return importFiles(jwt, claims);
     return NOT_FOUND;
+  };
+
+  /** Imports files for a caller who may manage notes, unless the organisation is a demo. */
+  const importFiles = async (
+    jwt: string,
+    claims: IPlatformJwtClaims & { readonly tenantId: string },
+  ): Promise<SampleAnswer> => {
+    const caller = createPlatformClient({
+      platformUrl: input.platformUrl,
+      transport: credentials.exchange(jwt),
+    });
+    const isAllowed = valueOf(
+      await caller.authz.check({ resource: `tenant:${claims.tenantId}`, permission: "notes_manage" }),
+    );
+    if (!isAllowed) {
+      return { status: 403, body: { errors: [{ status: "403", code: "permission_missing" }] } };
+    }
+    const available = await requireFeature(caller, "import_files");
+    if (!available.isOk) {
+      const { status, code, detail } = available.error;
+      return { status, body: { errors: [{ status: String(status), code, detail }] } };
+    }
+    return { status: 201, body: { data: { type: "imports", id: createUuidV7() } } };
   };
 
   /** One notebook of the caller's tenant, loaded with the tenant filter. */

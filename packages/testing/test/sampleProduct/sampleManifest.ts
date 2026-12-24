@@ -1,8 +1,13 @@
 import type { IFundusManifestSource } from "@fundusstack/manifest";
 
+/** The features of the sample product that are off in demos. */
+export const sampleDemoFeatures = [
+  { name: "import_files", title: { en: "Import files", de: "Dateien importieren" } },
+] as const;
+
 /**
  * The manifest of the sample product `notes`: one declared permission
- * guarding `/admin`, and one SpiceDB definition (with a comment naming base
+ * guarding `/admin` and `/imports`, one feature that is off in demos, and one SpiceDB definition (with a comment naming base
  * definitions, which the fake platform must not take for the product's).
  */
 export const sampleManifest: {
@@ -24,6 +29,7 @@ export const sampleManifest: {
     };
   }[];
   schema: string;
+  demoFeatures: typeof sampleDemoFeatures;
 } = {
   slug: "notes",
   name: { en: "Notes", de: "Notizen" },
@@ -45,4 +51,5 @@ definition notes/notebook {
   permission view = (owner + reader) & tenant->member
 }
 `,
+  demoFeatures: sampleDemoFeatures,
 } satisfies IFundusManifestSource;

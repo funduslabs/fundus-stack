@@ -8,6 +8,7 @@ import type { IFakePlatform } from "../interfaces/IFakePlatform.ts";
 import type { IFakePlatformContext } from "../interfaces/IFakePlatformContext.ts";
 import type { IFakePlatformState } from "../interfaces/IFakePlatformState.ts";
 import type { IFakePrincipal } from "../interfaces/IFakePrincipal.ts";
+import type { ISetDemoModeArgs } from "../interfaces/ISetDemoModeArgs.ts";
 import type { IIssueAccessTokenArgs } from "../interfaces/IIssueAccessTokenArgs.ts";
 import { deleteFakeRelationships } from "./deleteFakeRelationships.ts";
 import { deletionEventOf } from "./deletionEventOf.ts";
@@ -43,6 +44,7 @@ export function createFakePlatform(context: IFakePlatformContext): IFakePlatform
     setProductUrl: context.setProductUrl,
     addOrganization: (isEnabled = false) => addOrganization(state, isEnabled),
     setProductEnabled,
+    setDemoMode: (input) => setDemoMode(state, input),
     startDeletion: (input) => startDeletion(state, input),
     finishDeletion: ({ tenantId, eventType }) => {
       if (eventType === "platform.tenant.purge_due") state.tenants.delete(tenantId);
@@ -84,6 +86,13 @@ async function addOrganization(state: IFakePlatformState, isEnabled: boolean): P
   ]);
   if (isEnabled) await setFakeProductEnabled(state, { tenantId, isEnabled: true });
   return { tenantId };
+}
+
+/** Sets what the fake platform says about the demo mode of an organisation. */
+function setDemoMode(state: IFakePlatformState, input: ISetDemoModeArgs): void {
+  const tenant = state.tenants.get(input.tenantId);
+  if (tenant === undefined) throw new Error(`No organization ${input.tenantId}.`);
+  state.tenants.set(input.tenantId, { ...tenant, demoMode: input.mode });
 }
 
 /** Disables the product for an organisation and opens its deletion of one stage. */

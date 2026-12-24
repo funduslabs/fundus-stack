@@ -3,6 +3,7 @@ import { deleteRelationships } from "./deleteRelationships.ts";
 import { deleteServiceAccount } from "./deleteServiceAccount.ts";
 import { deleteServiceAccountCredential } from "./deleteServiceAccountCredential.ts";
 import { getCertificateAuthority } from "./getCertificateAuthority.ts";
+import { getDemoMode } from "./getDemoMode.ts";
 import { getServiceAccount } from "./getServiceAccount.ts";
 import { postServiceAccount } from "./postServiceAccount.ts";
 import { postServiceAccountCredential } from "./postServiceAccountCredential.ts";
@@ -49,6 +50,7 @@ function operations(): Readonly<Record<string, (input: IFakeRequest) => Promise<
       getDeletionConfirmation(input, "platform.product.purge_due"),
     [`POST ${PLATFORM_API}/organization/service-accounts`]: postServiceAccount,
     [`GET ${PLATFORM_API}/organization/certificate-authority`]: getCertificateAuthority,
+    [`GET ${PLATFORM_API}/organization/demo-mode`]: getDemoMode,
   };
 }
 

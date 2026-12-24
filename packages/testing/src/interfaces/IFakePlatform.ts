@@ -6,6 +6,7 @@ import type { IFakeOrganization } from "./IFakeOrganization.ts";
 import type { IFakePermissionGrant } from "./IFakePermissionGrant.ts";
 import type { IFakePrincipal } from "./IFakePrincipal.ts";
 import type { IAddPrincipalArgs } from "./IAddPrincipalArgs.ts";
+import type { ISetDemoModeArgs } from "./ISetDemoModeArgs.ts";
 import type { IMintProductJwtArgs } from "./IMintProductJwtArgs.ts";
 import type { IReceivedPlatformEvent } from "./IReceivedPlatformEvent.ts";
 import type { IIssueAccessTokenArgs } from "./IIssueAccessTokenArgs.ts";
@@ -35,6 +36,12 @@ export interface IFakePlatform {
   readonly addOrganization: (isEnabled?: boolean) => Promise<IFakeOrganization>;
   /** Enables or disables the product for an organisation. */
   readonly setProductEnabled: (tenantId: string, isEnabled: boolean) => Promise<void>;
+  /**
+   * Makes an organisation a demo, in which the features of `demoFeatures` are
+   * off, or lets the platform fail to say whether it is one. A new
+   * organisation is no demo.
+   */
+  readonly setDemoMode: (input: ISetDemoModeArgs) => void;
   /**
    * Starts the final deletion of an organisation, or of the product's data in
    * it, as the platform does: disables the product there, waits for its
