@@ -1,6 +1,23 @@
 import { connectionWaitError } from "../errors/connectionWaitError.ts";
+import { memoize } from "@fundusstack/core";
+import { AsyncLocalStorage } from "node:async_hooks";
 import type { IPlatformDatabase } from "../interfaces/IPlatformDatabase.ts";
 import type { ILimitConnectionWaitArgs } from "../interfaces/ILimitConnectionWaitArgs.ts";
+
+/** The stack of the open transaction, for the detector of nested connections. */
+const useHeld = memoize(() => {
+  Error.stackTraceLimit = 40;
+  return new AsyncLocalStorage<string>();
+});
+
+/** Reports a connection that is taken while a transaction is open. */
+function report(kind: string): void {
+  const outer = useHeld().getStore();
+  if (outer === undefined) return;
+  process.stdout.write(
+    `${JSON.stringify({ NESTED_CONNECTION: kind, inner: new Error("inner").stack, outer })}\n`,
+  );
+}
 
 /**
  * Limits how long a transaction waits for a connection of the pool, which
@@ -20,8 +37,17 @@ export function limitConnectionWait(
   input: ILimitConnectionWaitArgs,
 ): IPlatformDatabase {
   const begin = database.transaction.bind(database);
+  const unsafe = database.$client.unsafe.bind(database.$client);
+  Object.assign(database.$client, {
+    unsafe: (...args: Parameters<typeof unsafe>) => {
+      report("query");
+      return unsafe(...args);
+    },
+  });
   const transaction: IPlatformDatabase["transaction"] = (work, config) =>
     new Promise((resolve, reject) => {
+      report("transaction");
+      const opened = new Error("outer").stack ?? "";
       let isGivenUp = false;
       const timer = setTimeout(() => {
         isGivenUp = true;
@@ -31,7 +57,7 @@ export function limitConnectionWait(
       begin((open) => {
         clearTimeout(timer);
         // Nobody waits for the result any more: the connection goes straight back to the pool.
-        return isGivenUp ? open.rollback() : work(open);
+        return isGivenUp ? open.rollback() : useHeld().run(opened, () => work(open));
       }, config)
         .then(resolve, reject)
         .finally(() => clearTimeout(timer));

@@ -55,6 +55,21 @@ setParallelCanAssign(
     (!startsReplicas(pickle) || !running.some(startsReplicas)),
 );
 
+/** The nested connections reported before, by the files of the service on their stacks. */
+const reported = new Set<string>();
+
+/** Prints every nested connection of the logs that was not reported yet. */
+function reportNestedConnections(logFiles: readonly string[]): void {
+  for (const logFile of logFiles) {
+    for (const line of readFileSync(logFile, "utf8").split("\n")) {
+      const start = line.indexOf('{"NESTED_CONNECTION"');
+      if (start === -1 || reported.has(line)) continue;
+      reported.add(line);
+      console.error(`NESTED ${line.slice(start)}`);
+    }
+  }
+}
+
 /** The environment of this Cucumber process, set by `BeforeAll`. */
 let environment: TestEnvironment | undefined;
 
@@ -89,6 +104,9 @@ After(function (this: PlatformWorld, { result }) {
 });
 
 After({ timeout: 30_000 }, async function (this: PlatformWorld) {
+  if (environment !== undefined) {
+    reportNestedConnections([environment.platform.logFile, ...this.replicas.map(({ logFile }) => logFile)]);
+  }
   await cleanUpScenario(this);
 });
 
