@@ -409,8 +409,8 @@ platform:
 ```
 
 - **What it reaches** the [gateway](../service-gateway/README.md#addresses-of-single-services) decides by the service's
-  OpenAPI document: only operations declared `public` for the address, without any credential. The platform only answers the
-  lookup.
+  OpenAPI document: only operations that are `public` and whose own `servers` name `https://{serviceAddress}`, without any
+  credential. The platform only tells it the hosts (`X-Fundus-Lookup: service-addresses`) and the service of each.
 - **No tenant has it.** Its host name is reserved on every port, on `baseDomain` as on `demos.baseDomain` (`409`
   `host_reserved`; `setup.address` stops the start), without being in `reservedHosts`. A tenant that already had the host
   is not reached there any more: the service comes first.

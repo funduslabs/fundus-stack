@@ -57,3 +57,17 @@ Feature: The gateway looks up what the host of a request is
     When I send GET "/" to tenant "acme"
     Then the response status is 400
     And the response is the error "invalid_request"
+
+  Scenario: The gateway asks for the hosts of all service addresses, whatever the host of the request
+    An installation without `platform.serviceAddresses` has none.
+    Given the requests of the scenario go to the platform behind the gateway
+    And the request header "X-Fundus-Lookup" is "service-addresses"
+    And the request header "X-Fundus-Admission" is "1"
+    And the request header "Host" is "nobody-{scenario}.platform.test:{servicePort}"
+    When I send GET "/"
+    Then the response status is 200
+    And the response value "/hosts" is "[]"
+    Given the request header "X-Fundus-Lookup" is "service-addresses"
+    When I send GET "/" to tenant "acme"
+    Then the response status is 400
+    And the response is the error "invalid_request"

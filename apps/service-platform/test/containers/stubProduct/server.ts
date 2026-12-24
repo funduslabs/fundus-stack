@@ -48,9 +48,10 @@ const OPENAPI_PATTERN = /^\/([a-z-]+)\/\.well-known\/fundus-openapi\/v1$/;
 /** The OpenAPI document of the service `front`: one operation for its public address, one for signed-in people. */
 const FRONT_DOCUMENT = {
   openapi: "3.1.0",
-  servers: [{ url: "https://{serviceAddress}" }],
   paths: {
-    "/api/front/v1/requests": { post: { "x-fundus-permission": "public" } },
+    "/api/front/v1/requests": {
+      post: { "x-fundus-permission": "public", servers: [{ url: "https://{serviceAddress}" }] },
+    },
     "/api/front/v1/members": { get: { "x-fundus-permission": "read_members" } },
   },
 };

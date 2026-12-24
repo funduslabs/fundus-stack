@@ -39,6 +39,9 @@ const WAY_OUT_LOOKUP = "way-out";
 /** The lookup of the address: what the host of a request is, before any credential is read. */
 const ADDRESS_LOOKUP = "address";
 
+/** The lookup of the hosts of all service addresses, which the gateway keeps, so that no request waits for it. */
+const SERVICE_ADDRESSES_LOOKUP = "service-addresses";
+
 /**
  * Whether the gateway passes the requests to a tenant's address on, by the
  * status of the tenant: an active one is served; a suspended one, also one
@@ -128,6 +131,9 @@ async function lookupWayOutCaller(
  *   (`ADDRESS_ACCESS`), `404` for any other host. Only with
  *   `X-Fundus-Admission: 1`; it needs no credential, as every host answers
  *   the same through the gateway.
+ * - `service-addresses`: `{ hosts }`, the host of every address of a service
+ *   (`platform.serviceAddresses`). Only with `X-Fundus-Admission: 1`; the host
+ *   of the request does not matter.
  *
  * The tenant of the other lookups comes from the platform JWT the gateway got
  * for the caller of the call it routes, never from the host, and that JWT
@@ -165,6 +171,9 @@ async function answerLookup(event: H3Event, kind: string): Promise<IResult<Respo
   const isGatewayOwn = event.req.headers.get(ADMISSION_HEADER) === "1";
   if (kind === WAY_OUT_LOOKUP && isGatewayOwn) return lookupWayOutCaller(context.value, event.req);
   if (kind === ADDRESS_LOOKUP && isGatewayOwn) return lookupAddress(context.value);
+  if (kind === SERVICE_ADDRESSES_LOOKUP && isGatewayOwn) {
+    return ok(Response.json({ hosts: usePlatformConfig().serviceAddresses.map(({ host }) => host) }));
+  }
   return answerCallerLookup(context.value, kind);
 }
 
