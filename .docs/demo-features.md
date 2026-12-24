@@ -177,4 +177,7 @@ platform:
 ```
 
 The platform declares its own features in `DEMO_FEATURES` of `apps/service-platform`. Its operations refuse them with
-`assertFeature` in the transaction of their change, which reads the tenant's row instead of asking.
+`assertFeature` in the transaction of their change, which reads the tenant's row instead of asking. They are webhooks,
+secret sources, identity providers, customer services, customer modules and stored secrets; the operations are listed in
+[its README](../apps/service-platform/README.md). Where a module offers to store a secret, `SecretField` shows the
+explanation by itself.
