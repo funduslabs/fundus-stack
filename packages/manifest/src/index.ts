@@ -2,6 +2,7 @@ export { defineManifest } from "./services/defineManifest.ts";
 export type { IFundusManifest } from "./interfaces/IFundusManifest.ts";
 export type { IFundusManifestSource } from "./interfaces/IFundusManifestSource.ts";
 export type { ILocalizedText } from "./interfaces/ILocalizedText.ts";
+export type { IManifestDemoFeature } from "./interfaces/IManifestDemoFeature.ts";
 export type { IManifestNotification } from "./interfaces/IManifestNotification.ts";
 export type { IManifestPermission } from "./interfaces/IManifestPermission.ts";
 export type { IManifestSecret } from "./interfaces/IManifestSecret.ts";

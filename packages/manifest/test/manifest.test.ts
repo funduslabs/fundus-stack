@@ -47,6 +47,7 @@ const full = {
   ],
   oauthResources: ["/mcp", "/mcp/{virtualServer}"],
   secrets: [{ name: "SMTP_PASSWORD", description: text("Password of the mail server") }],
+  demoFeatures: [{ name: "import_files", title: text("Import files") }],
 };
 
 /** The locations of the problems of a manifest that must be invalid. */
@@ -66,6 +67,7 @@ describe("manifestSchema", () => {
       notifications: [],
       oauthResources: [],
       secrets: [],
+      demoFeatures: [],
     });
   });
 
@@ -77,6 +79,21 @@ describe("manifestSchema", () => {
     ]);
     expect(problemsOf({ ...minimal, secrets: [secret, secret] })).toEqual(["secrets.1.name"]);
     expect(problemsOf({ ...minimal, secrets: [{ ...secret, value: "never" }] })).toEqual(["secrets.0"]);
+  });
+
+  it("takes the features that are off in demos, by unique snake_case names", () => {
+    const feature = { name: "import_files", title: text("Import files") };
+    expect(manifestSchema.parse({ ...minimal, demoFeatures: [feature] }).demoFeatures).toEqual([feature]);
+    expect(problemsOf({ ...minimal, demoFeatures: [{ ...feature, name: "import-files" }] })).toEqual([
+      "demoFeatures.0.name",
+    ]);
+    expect(problemsOf({ ...minimal, demoFeatures: [{ name: "import_files" }] })).toEqual([
+      "demoFeatures.0.title",
+    ]);
+    expect(problemsOf({ ...minimal, demoFeatures: [feature, feature] })).toEqual(["demoFeatures.1.name"]);
+    expect(problemsOf({ ...minimal, demoFeatures: [{ ...feature, isOff: false }] })).toEqual([
+      "demoFeatures.0",
+    ]);
   });
 
   it("marks a permission for services and people unless it is people-only", () => {
@@ -365,5 +382,19 @@ describe("defineManifest", () => {
     expectTypeOf<IFundusManifest["notifications"][number]["event"]>().toEqualTypeOf<string>();
     expectTypeOf<IFundusManifest["name"]["de"]>().toEqualTypeOf<string>();
     expectTypeOf<undefined>().toExtend<IFundusManifestSource["oauthResources"]>();
+  });
+
+  it("takes the features that are off in demos from a constant, whose names stay literal types", () => {
+    const demoFeatures = [
+      { name: "import_files", title: { en: "Import files", de: "Dateien importieren" } },
+      { name: "connect_calendar", title: { en: "Connect a calendar", de: "Kalender verbinden" } },
+    ] as const;
+    const manifest = defineManifest({ ...minimal, demoFeatures });
+    expectTypeOf<(typeof manifest.demoFeatures)[number]["name"]>().toEqualTypeOf<
+      "import_files" | "connect_calendar"
+    >();
+    expect(manifestSchema.parse(manifest).demoFeatures).toEqual(demoFeatures);
+    // @ts-expect-error `label` is not a member of a feature
+    defineManifest({ ...minimal, demoFeatures: [{ name: "a", title: text("A"), label: "x" }] });
   });
 });
