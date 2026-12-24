@@ -97,6 +97,8 @@ export {
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
 } from "./components/DropdownMenuSub.tsx";
+export { FeatureOffInDemo } from "./components/FeatureOffInDemo.tsx";
+export type { IFeatureOffInDemoProps } from "./interfaces/IFeatureOffInDemoProps.ts";
 export { EmptyState } from "./components/EmptyState.tsx";
 export { Field, Fieldset } from "./components/Field.tsx";
 export { FlipText } from "./components/FlipText.tsx";

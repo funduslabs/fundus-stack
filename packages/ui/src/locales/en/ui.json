@@ -51,6 +51,12 @@
   "dialog": {
     "close": "Close"
   },
+  "featureOffInDemo": {
+    "title": "Not available in this demo",
+    "titleOf": "“{{feature}}” is not available in this demo",
+    "description": "This demo contains only invented data, so this feature is switched off.",
+    "contact": "Talk to us"
+  },
   "field": {
     "required": "*"
   },

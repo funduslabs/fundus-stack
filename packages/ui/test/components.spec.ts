@@ -288,3 +288,34 @@ test.describe("UrlControl", () => {
     await expect(addresses(page)).toHaveAccessibleDescription(/no longer exists.*The system the platform/u);
   });
 });
+
+test.describe("FeatureOffInDemo", () => {
+  for (const [name, variant] of [
+    ["default", "a page"],
+    ["inline", "a button"],
+  ] as const) {
+    test(`explains itself in place of ${variant} and links to the address of the installation`, async ({
+      page,
+    }) => {
+      await openStory(page, `feedback-featureoffindemo--${name}`);
+      await expect(page.getByText("“Import files” is not available in this demo")).toBeVisible();
+      const link = page.getByRole("link", { name: "Talk to us" });
+      await expect(link).toHaveAttribute("href", "https://example.com/contact");
+      await expect(link).toHaveAttribute("rel", "noopener noreferrer");
+    });
+  }
+
+  for (const name of ["without-link", "inline-without-link"]) {
+    test(`shows only the explanation without an address (${name})`, async ({ page }) => {
+      await openStory(page, `feedback-featureoffindemo--${name}`);
+      await expect(page.getByText(/^This demo contains only invented data/u)).toBeVisible();
+      await expect(page.getByRole("link")).toHaveCount(0);
+    });
+  }
+
+  test("speaks German", async ({ page }) => {
+    await openStory(page, "feedback-featureoffindemo--in-german");
+    await expect(page.getByText("„Dateien importieren“ ist in dieser Demo nicht verfügbar")).toBeVisible();
+    await expect(page.getByRole("link", { name: "Sprechen Sie mit uns" })).toBeVisible();
+  });
+});
