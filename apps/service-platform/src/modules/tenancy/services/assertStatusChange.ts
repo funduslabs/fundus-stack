@@ -6,7 +6,8 @@ import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 
 /**
  * Refuses (`409` `conflict`) what an operator may not change now: anything
- * about a tenant that is being deleted, `active` for one marked for deletion
+ * about a tenant that is being deleted, the status of one that is still
+ * `setting_up`, `active` for one marked for deletion
  * (cancel first), and `being_deleted` unless the tenant has been marked for
  * deletion for 30 days.
  *
@@ -16,10 +17,10 @@ import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
  */
 export function assertStatusChange(tenant: ITenant, changes: ITenantChanges): IResult<void, IRequestError> {
   if (tenant.status === "being_deleted") {
-    return conflict(
-      "The tenant is being deleted; it can no longer be changed.",
-      changes.status === undefined ? "name" : "status",
-    );
+    return conflict("The tenant is being deleted; it can no longer be changed.", refusedAttributeOf(changes));
+  }
+  if (tenant.status === "setting_up" && changes.status !== undefined) {
+    return conflict("The tenant is still being set up; suspend or reactivate it afterwards.");
   }
   if (changes.status === "active" && tenant.status === "deletion_due") {
     return conflict(
@@ -37,7 +38,16 @@ export function assertStatusChange(tenant: ITenant, changes: ITenantChanges): IR
   return ok(undefined);
 }
 
+/** The attribute a refused change is about: `status` when it changes, else what does. */
+function refusedAttributeOf(changes: ITenantChanges): "name" | "status" | "expiresAt" {
+  if (changes.status !== undefined) return "status";
+  return changes.name === undefined ? "expiresAt" : "name";
+}
+
 /** The `409` of a change that is not possible now, about one attribute. */
-function conflict(detail: string, attribute: "name" | "status" = "status"): IResult<never, IRequestError> {
+function conflict(
+  detail: string,
+  attribute: "name" | "status" | "expiresAt" = "status",
+): IResult<never, IRequestError> {
   return err({ code: "conflict", detail, source: { pointer: `/data/attributes/${attribute}` } });
 }

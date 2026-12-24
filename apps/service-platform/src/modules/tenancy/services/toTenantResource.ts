@@ -1,5 +1,6 @@
 import type { IJsonApiResource } from "@fundusstack/server";
 import type { ITenant } from "../../../interfaces/ITenant.ts";
+import { demoAttributesOf } from "./demoAttributesOf.ts";
 import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 
 /**
@@ -31,6 +32,7 @@ export function toTenantResource(tenant: ITenant): IJsonApiResource {
         : { unconfirmedServices: tenant.unconfirmedServices }),
       defaultLocale: tenant.defaultLocale,
       settings: tenant.settings,
+      ...demoAttributesOf(tenant),
       createdAt: tenant.createdAt.toISOString(),
       updatedAt: tenant.updatedAt.toISOString(),
     },

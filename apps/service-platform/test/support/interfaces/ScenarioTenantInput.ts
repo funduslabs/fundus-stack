@@ -10,4 +10,6 @@ export interface ScenarioTenantInput {
   readonly ownerEmail: string;
   /** Whether the tenant requires MFA. */
   readonly isMfaRequired: boolean;
+  /** When the demo ends; the tenant is no demo when absent. */
+  readonly expiresAt?: string;
 }

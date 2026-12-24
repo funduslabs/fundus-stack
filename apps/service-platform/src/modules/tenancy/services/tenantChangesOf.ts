@@ -3,8 +3,8 @@ import type { ITenant } from "../../../interfaces/ITenant.ts";
 import type { ITenantChanges } from "../interfaces/ITenantChanges.ts";
 
 /**
- * What an operator's `PATCH /tenants/{id}` changes in the tenant: `name`
- * and `status`, only where the value differs.
+ * What an operator's `PATCH /tenants/{id}` changes in the tenant: `name`,
+ * `status` and `expiresAt`, only where the value differs.
  *
  * @param tenant - The tenant before the change, compared with the request.
  * @param attributes - The attributes of the request document.
@@ -19,5 +19,8 @@ export function tenantChangesOf(
     ...(attributes.status === undefined || attributes.status === tenant.status
       ? {}
       : { status: attributes.status }),
+    ...(attributes.expiresAt === undefined || Date.parse(attributes.expiresAt) === tenant.expiresAt?.getTime()
+      ? {}
+      : { expiresAt: new Date(attributes.expiresAt) }),
   };
 }

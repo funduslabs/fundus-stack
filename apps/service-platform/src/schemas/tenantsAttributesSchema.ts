@@ -82,6 +82,14 @@ export const tenantsAttributesSchema = z.object({
     })
     .optional(),
   /**
+   * Whether the tenant is a demo: a tenant with an end date. Set when it is created and never changed.
+   */
+  isDemo: z.boolean().optional(),
+  /**
+   * When the demo ends; absent unless `isDemo`. Nothing happens by itself then: the tenant stays as it is until an operator suspends or deletes it.
+   */
+  expiresAt: timestampSchema.optional(),
+  /**
    * Read-only: set by the server, ignored in requests.
    */
   createdAt: timestampSchema.optional(),

@@ -7,8 +7,8 @@ const TENANT_ADMIN_ATTRIBUTES = ["defaultLocale", "settings"] as const;
 
 /**
  * Refuses attributes of an operator's tenant change that belong to the
- * tenant's admins (`422` with `source.pointer`): operators change `name`
- * and `status` only.
+ * tenant's admins (`422` with `source.pointer`): operators change `name`,
+ * `status` and the end date of a demo only.
  *
  * @param attributes - The attributes of the update document.
  * @returns Nothing, or the `422` of the first refused attribute.

@@ -40,6 +40,10 @@ export const organizationsAttributesSchema = z.object({
         .optional(),
     })
     .optional(),
+  /** Whether the organization is a demo, one with an end date; set by operators when they create it. */
+  isDemo: z.boolean().optional(),
+  /** When the demo ends; absent unless `isDemo`. Changed by operators only. */
+  expiresAt: timestampSchema.optional(),
   /** When the organization was created. */
   createdAt: timestampSchema.optional(),
   /** When the organization was last changed. */

@@ -18,6 +18,10 @@ export interface INewTenant {
   readonly defaultLocale: "en" | "de";
   /** Settings, defaults applied. */
   readonly settings: ITenantSettings;
+  /** Whether it is a demo; `false` when absent. */
+  readonly isDemo?: boolean;
+  /** When the demo ends; only and always for a demo. */
+  readonly expiresAt?: Date;
   /** Whether `platform.setup` creates it; `false` when absent. */
   readonly isFromSetup?: boolean;
 }

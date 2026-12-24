@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { bigint, boolean, jsonb, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
+import { bigint, boolean, check, jsonb, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
 import { uuidColumn } from "./uuidColumn.ts";
 import { platformSchema } from "./platformSchema.ts";
 import type { ITenantSettings } from "../interfaces/ITenantSettings.ts";
@@ -59,6 +59,14 @@ export const tenancyTenant = platformSchema.table(
      * change (its address). At most one tenant of the installation.
      */
     isFromSetup: boolean("from_setup").notNull().default(false),
+    /**
+     * Whether the tenant is a demo, a tenant with an end date. Set when it is
+     * created and never changed: the trigger `tenancy_tenant_demo_mark` of
+     * migration 0051 refuses it.
+     */
+    isDemo: boolean("is_demo").notNull().default(false),
+    /** When a demo ends; null for every other tenant. Nothing happens by itself then. */
+    expiresAt: timestamp("expires_at", { withTimezone: true }),
     /** When the tenant was created. */
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     /** When the tenant was last changed. */
@@ -74,5 +82,6 @@ export const tenancyTenant = platformSchema.table(
     uniqueIndex("tenancy_tenant_from_setup")
       .on(table.isFromSetup)
       .where(sql`${table.isFromSetup}`),
+    check("tenancy_tenant_demo_expiry", sql`${table.isDemo} = (${table.expiresAt} is not null)`),
   ],
 );

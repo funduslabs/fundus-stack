@@ -8,4 +8,6 @@ export interface OrganizationOwnerInput {
   readonly owner: string;
   /** Whether the organization requires MFA. */
   readonly isMfaRequired: boolean;
+  /** When the demo ends; the organization is no demo when absent. */
+  readonly expiresAt?: string;
 }

@@ -20,6 +20,7 @@ export async function listTenants(
   query: IListTenantsInput,
 ): Promise<IResult<IListPage<ITenant>, IRequestError>> {
   const filters = parseFilters(query);
+  const isDemo = query["filter[isDemo]"];
   const page = await readListPage({
     query,
     sortable: ["name", "createdAt"],
@@ -29,6 +30,7 @@ export async function listTenants(
       listTenantRows({
         statuses: filters["status"] ?? [],
         slugs: filters["slug"] ?? [],
+        ...(isDemo === undefined ? {} : { isDemo }),
         ...(filters["search"] === undefined ? {} : { search: filters["search"].join(",") }),
         ...request,
       }),

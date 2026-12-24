@@ -22,6 +22,10 @@ export interface ITenant {
   readonly defaultLocale: "en" | "de";
   /** Settings, defaults applied. */
   readonly settings: ITenantSettings;
+  /** Whether the tenant is a demo, a tenant with an end date; never changes. */
+  readonly isDemo: boolean;
+  /** When a demo ends; null for every other tenant. */
+  readonly expiresAt: Date | null;
   /** When the tenant was created. */
   readonly createdAt: Date;
   /** When the tenant last changed. */

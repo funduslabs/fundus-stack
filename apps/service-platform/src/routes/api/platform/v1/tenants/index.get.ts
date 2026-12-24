@@ -36,6 +36,12 @@ defineRouteMeta({
         schema: { type: "string" },
         description: "Comma-separated values match any.",
       },
+      {
+        name: "filter[isDemo]",
+        in: "query",
+        schema: { type: "boolean" },
+        description: "`true`: only demos; `false`: only the other tenants.",
+      },
       { name: "filter[search]", in: "query", schema: { type: "string", minLength: 2 } },
       {
         name: "sort",

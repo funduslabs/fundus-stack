@@ -5,7 +5,9 @@ Feature: Rename, suspend or reactivate a tenant
   answers `403` to everything until an operator reactivates it. The event
   `platform.tenant.updated` is about the work of an operator, so only the
   internal subscribers receive it, also while the tenant is suspended. It
-  carries the tenant's current `name` and `host` whatever changed.
+  carries the tenant's current `name`, `host` and demo mark whatever changed.
+  The end date of a demo can be moved, but no tenant becomes a demo afterwards
+  and no demo another tenant.
 
   Background:
     Given "olga" is signed in as an operator
@@ -31,6 +33,7 @@ Feature: Rename, suspend or reactivate a tenant
     And the internal subscriber delivery value "/tenantId" is "{acme.id}"
     And the internal subscriber delivery value "/data/name" is "Acme Corporation"
     And the internal subscriber delivery value "/data/host" is "{acme.host}"
+    And the internal subscriber delivery value "/data/isDemo" is "false"
     And the webhook receiver receives no delivery of "platform.tenant.updated"
 
   @operation:getOrganization:403 @operation:updateTenant:200
@@ -74,6 +77,83 @@ Feature: Rename, suspend or reactivate a tenant
     When "olga" sends PATCH "/api/platform/v1/tenants/{acme.id}"
     Then the response status is 200
     And the response header "ETag" is "{etag}"
+
+  @operation:updateTenant:200
+  @event:platform.tenant.updated
+  Scenario: An operator moves the end date of a demo
+    Given a demo "beta" that ends at "2099-01-15T10:00:00.000Z"
+    And "olga" sends GET "/api/platform/v1/tenants/{beta.id}"
+    And I remember the response header "ETag" as "betaEtag"
+    And the request header "If-Match" is "{betaEtag}"
+    And the request body is:
+      """
+      { "data": { "type": "tenants", "id": "{beta.id}", "attributes": { "isDemo": true, "expiresAt": "2099-01-29T10:00:00.000Z" } } }
+      """
+    When "olga" sends PATCH "/api/platform/v1/tenants/{beta.id}"
+    Then the response status is 200
+    And the response matches the documented schema
+    And the response value "/data/attributes/isDemo" is "true"
+    And the response value "/data/attributes/expiresAt" is "2099-01-29T10:00:00.000Z"
+    And the internal subscriber "service-operator" receives a signed delivery of "platform.tenant.updated" whose "/data/changed" is "[\"expiresAt\"]"
+    And the internal subscriber delivery value "/tenantId" is "{beta.id}"
+    And the internal subscriber delivery value "/data/isDemo" is "true"
+    And the internal subscriber delivery value "/data/expiresAt" is "2099-01-29T10:00:00.000Z"
+
+  @operation:updateTenant:422
+  Scenario: The end date of a demo cannot be moved into the past
+    Given a demo "beta" that ends at "2099-01-15T10:00:00.000Z"
+    And "olga" sends GET "/api/platform/v1/tenants/{beta.id}"
+    And I remember the response header "ETag" as "betaEtag"
+    And the request header "If-Match" is "{betaEtag}"
+    And the request body is:
+      """
+      { "data": { "type": "tenants", "id": "{beta.id}", "attributes": { "expiresAt": "2020-01-15T10:00:00.000Z" } } }
+      """
+    When "olga" sends PATCH "/api/platform/v1/tenants/{beta.id}"
+    Then the response status is 422
+    And the response is the error "validation_failed"
+    And the error source pointer is "/data/attributes/expiresAt"
+    And the response matches the documented schema
+
+  @operation:updateTenant:409 @operation:getTenant:200
+  Scenario: A demo stays a demo
+    Given a demo "beta" that ends at "2099-01-15T10:00:00.000Z"
+    And "olga" sends GET "/api/platform/v1/tenants/{beta.id}"
+    And I remember the response header "ETag" as "betaEtag"
+    And the request header "If-Match" is "{betaEtag}"
+    And the request body is:
+      """
+      { "data": { "type": "tenants", "id": "{beta.id}", "attributes": { "isDemo": false } } }
+      """
+    When "olga" sends PATCH "/api/platform/v1/tenants/{beta.id}"
+    Then the response status is 409
+    And the response is the error "conflict"
+    And the error source pointer is "/data/attributes/isDemo"
+    And the response matches the documented schema
+    When "olga" sends GET "/api/platform/v1/tenants/{beta.id}"
+    Then the response header "ETag" is "{betaEtag}"
+
+  @operation:updateTenant:409 @operation:getTenant:200
+  Scenario Outline: A tenant that is no demo never becomes one and gets no end date
+    Given the request header "If-Match" is "{etag}"
+    And the request body is:
+      """
+      { "data": { "type": "tenants", "id": "{acme.id}", "attributes": <attributes> } }
+      """
+    When "olga" sends PATCH "/api/platform/v1/tenants/{acme.id}"
+    Then the response status is 409
+    And the response is the error "conflict"
+    And the error source pointer is "<pointer>"
+    And the response matches the documented schema
+    When "olga" sends GET "/api/platform/v1/tenants/{acme.id}"
+    Then the response header "ETag" is "{etag}"
+    And the response value "/data/attributes/isDemo" is "false"
+
+    Examples:
+      | attributes                                                  | pointer                    |
+      | { "isDemo": true, "expiresAt": "2099-01-15T10:00:00.000Z" } | /data/attributes/isDemo    |
+      | { "isDemo": true }                                          | /data/attributes/isDemo    |
+      | { "expiresAt": "2099-01-15T10:00:00.000Z" }                 | /data/attributes/expiresAt |
 
   @operation:updateTenant:422
   Scenario Outline: Settings and language stay with the tenant's admins

@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { idSchema } from "../../../schemas/idSchema.ts";
+import { timestampSchema } from "../../../schemas/timestampSchema.ts";
 
 /**
  * The OpenAPI component `TenantsUpdateDocument`.
@@ -14,6 +15,14 @@ export const tenantsUpdateDocumentSchema = z.object({
        * Changed by operators only. `active` and `suspended`: reactivate and suspend. `deletion_due` marks the tenant for deletion (from `active` or `suspended`); `suspended` cancels the deletion; `being_deleted` starts the final deletion, which cannot be undone (from `deletion_due`, 30 days after the mark, else 409).
        */
       status: z.enum(["active", "suspended", "deletion_due", "being_deleted"]).optional(),
+      /**
+       * Set when the tenant is created. Another value than the current one is 409, in both directions.
+       */
+      isDemo: z.boolean().optional(),
+      /**
+       * Moves the end of a demo to another date in the future; 409 for a tenant that is no demo.
+       */
+      expiresAt: timestampSchema.optional(),
       defaultLocale: z.enum(["en", "de"]).optional(),
       settings: z
         .object({

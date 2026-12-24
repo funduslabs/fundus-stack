@@ -2,7 +2,8 @@ Feature: Create a tenant
   `POST /tenants` creates a tenant on the operator address with an operator
   session and mails the owner invitation. The slug is the subdomain of the
   tenant's origin and unique. An address the installation reserves for its own
-  hosts (`platform.reservedHosts`) is refused. The tenant is served at its address as soon as
+  hosts (`platform.reservedHosts`) is refused. A demo is a tenant with an end
+  date: the mark `isDemo` and `expiresAt` are only accepted together. The tenant is served at its address as soon as
   the answer comes, however busy the outbox dispatcher is.
 
   Background:
@@ -114,6 +115,67 @@ Feature: Create a tenant
     Then the response status is 201
     And the response value "/data/attributes/settings/security/isJustInTimeProvisioningEnabled" is "true"
     And the response value "/data/attributes/settings/security/isSsoEnforced" is "false"
+
+  @operation:createTenant:201 @operation:getTenant:200
+  Scenario: An operator creates a demo, a tenant with an end date
+    Given the request body is:
+      """
+      { "data": { "type": "tenants", "attributes": { "name": "Initech", "slug": "initech-{scenario}", "ownerEmail": "peter.{scenario}@mail.test", "isDemo": true, "expiresAt": "2099-01-15T10:00:00.000Z" } } }
+      """
+    When "olga" sends POST "/api/platform/v1/tenants"
+    Then the response status is 201
+    And the response matches the documented schema
+    And the response value "/data/attributes/status" is "active"
+    And the response value "/data/attributes/isDemo" is "true"
+    And the response value "/data/attributes/expiresAt" is "2099-01-15T10:00:00.000Z"
+    And I remember the response value "/data/id" as "demo"
+    When "olga" sends GET "/api/platform/v1/tenants/{demo}"
+    Then the response status is 200
+    And the response value "/data/attributes/isDemo" is "true"
+    And the response value "/data/attributes/expiresAt" is "2099-01-15T10:00:00.000Z"
+
+  @event:platform.tenant.created
+  Scenario: The internal subscribers learn whether a new tenant is a demo and when it ends
+    Given a tenant "acme"
+    And a demo "beta" that ends at "2099-01-15T10:00:00.000Z"
+    Then the internal subscriber "service-operator" receives a signed delivery of "platform.tenant.created" whose "/tenantId" is "{beta.id}"
+    And the internal subscriber delivery value "/data/isDemo" is "true"
+    And the internal subscriber delivery value "/data/expiresAt" is "2099-01-15T10:00:00.000Z"
+    And the internal subscriber "service-operator" receives a signed delivery of "platform.tenant.created" whose "/tenantId" is "{acme.id}"
+    And the internal subscriber delivery value "/data/isDemo" is "false"
+
+  @operation:createTenant:201
+  Scenario: A tenant created without the mark is no demo
+    Given the request body is:
+      """
+      { "data": { "type": "tenants", "attributes": { "name": "Initech", "slug": "initech-{scenario}", "ownerEmail": "peter.{scenario}@mail.test" } } }
+      """
+    When "olga" sends POST "/api/platform/v1/tenants"
+    Then the response status is 201
+    And the response value "/data/attributes/isDemo" is "false"
+    And the response has no value "/data/attributes/expiresAt"
+
+  @operation:createTenant:422 @operation:listTenants:200
+  Scenario Outline: The mark and an end date in the future belong together, and no tenant is created otherwise
+    Given the request body is:
+      """
+      { "data": { "type": "tenants", "attributes": { "name": "Initech", "slug": "initech-{scenario}", "ownerEmail": "peter.{scenario}@mail.test", <demo> } } }
+      """
+    When "olga" sends POST "/api/platform/v1/tenants"
+    Then the response status is 422
+    And the response is the error "validation_failed"
+    And the error source pointer is "/data/attributes/expiresAt"
+    And the response matches the documented schema
+    When "olga" sends GET "/api/platform/v1/tenants?filter[slug]=initech-{scenario}"
+    Then the response status is 200
+    And the response value "/data" is "[]"
+
+    Examples:
+      | demo                                                      |
+      | "isDemo": true                                            |
+      | "isDemo": true, "expiresAt": "2020-01-15T10:00:00.000Z"   |
+      | "isDemo": false, "expiresAt": "2099-01-15T10:00:00.000Z"  |
+      | "expiresAt": "2099-01-15T10:00:00.000Z"                   |
 
   @operation:createTenant:400
   Scenario: A slug that is no subdomain label is rejected

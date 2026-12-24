@@ -10,25 +10,28 @@ import type { ITenant } from "../../../interfaces/ITenant.ts";
 import { toTenantResource } from "./toTenantResource.ts";
 import { lockTenant } from "../repositories/lockTenant.ts";
 import { updateTenantRow } from "../repositories/updateTenantRow.ts";
+import { assertDemoChange } from "./assertDemoChange.ts";
 import { assertOperatorAttributes } from "./assertOperatorAttributes.ts";
 import { assertStatusChange } from "./assertStatusChange.ts";
 import { deletionChangesOf } from "./deletionChangesOf.ts";
+import { demoAttributesOf } from "./demoAttributesOf.ts";
 import { startTenantPurge } from "./startTenantPurge.ts";
 import { tenantChangesOf } from "./tenantChangesOf.ts";
 import { unconfirmedServicesOf } from "./unconfirmedServicesOf.ts";
 
 /**
  * Renames, suspends or reactivates a tenant (operators), marks it for deletion,
- * cancels that or starts the final deletion, and emits
+ * cancels that or starts the final deletion, or moves the end date of a demo, and emits
  * `platform.tenant.updated` with the changed attributes and the tenant's current
- * `name`, `host` and `status` when something changed; the
+ * `name`, `host`, `status` and demo mark when something changed; the
  * start of the final deletion also emits `platform.tenant.purge_due`. A
  * tenant that is marked for deletion is suspended. A
  * suspended tenant's origin answers `404` until it is active again; its
  * sessions, tokens and OAuth authorisations end (the outbox consumers of the
  * event) and its webhook deliveries wait. An unknown tenant is `404`, a tenant
  * that is still `setting_up` and gets a new `status` `409`, a status it cannot
- * reach now `409` (`assertStatusChange`), a stale `If-Match`
+ * reach now `409` (`assertStatusChange`), another demo mark or an end date for a
+ * tenant that is no demo `409` (`assertDemoChange`), a stale `If-Match`
  * `412`, another `data.id` or an attribute of the tenant's admins `422`.
  *
  * @param context - The request context.
@@ -60,16 +63,12 @@ async function changeTenant(
   const view = current.status === "being_deleted" ? await viewOfDeleted({ transaction, current }) : current;
   const matches = checkIfMatch({ ifMatch: input.ifMatch, currentEtag: computeEtag(toTenantResource(view)) });
   if (!matches.isOk) return matches;
-  const changes = tenantChangesOf(current, input.document.data.attributes);
+  const { attributes } = input.document.data;
+  const demo = assertDemoChange(current, attributes);
+  if (!demo.isOk) return demo;
+  const changes = tenantChangesOf(current, attributes);
   const changed = Object.keys(changes);
   if (changed.length === 0) return ok(view);
-  if (current.status === "setting_up" && changes.status !== undefined) {
-    return err({
-      code: "conflict",
-      detail: "The tenant is still being set up; suspend or reactivate it afterwards.",
-      source: { pointer: "/data/attributes/status" },
-    });
-  }
   const possible = assertStatusChange(current, changes);
   if (!possible.isOk) return possible;
   const updated = await updateTenantRow(transaction, {
@@ -82,7 +81,7 @@ async function changeTenant(
   await emitEvent(transaction, {
     type: "platform.tenant.updated",
     actor,
-    data: { tenantId, changed, name, host, status },
+    data: { tenantId, changed, name, host, status, ...demoAttributesOf(updated.value) },
   });
   if (changes.status !== "being_deleted") return updated;
   await startTenantPurge(transaction, { actor });

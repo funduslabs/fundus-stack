@@ -5,6 +5,7 @@ import type { IWorkContext } from "../../../interfaces/IWorkContext.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
 import type { IApplySetupAddressArgs } from "../interfaces/IApplySetupAddressArgs.ts";
 import { findTenantByHost } from "../../../repositories/findTenantByHost.ts";
+import { demoAttributesOf } from "./demoAttributesOf.ts";
 import { lockTenant } from "../repositories/lockTenant.ts";
 import { updateTenantRow } from "../repositories/updateTenantRow.ts";
 
@@ -14,7 +15,7 @@ const START_ACTOR = { type: "system" } as const;
 /**
  * Gives the tenant of `platform.setup` the address of the section and emits
  * `platform.tenant.updated` with `changed: ["host"]` and the tenant's current
- * `name`, `host` and `status` when it differs. A new address is a new token issuer: the outbox consumers of the event end the
+ * `name`, `host`, `status` and demo mark when it differs. A new address is a new token issuer: the outbox consumers of the event end the
  * tenant's sessions and tokens, so everyone signs in again. An address
  * another tenant has fails the start (`500` `internal`). A tenant that is
  * being deleted keeps its address.
@@ -46,7 +47,14 @@ export async function applySetupAddress(
       await emitEvent(transaction, {
         type: "platform.tenant.updated",
         actor: START_ACTOR,
-        data: { tenantId, changed: ["host"], name: current.name, host, status: current.status },
+        data: {
+          tenantId,
+          changed: ["host"],
+          name: current.name,
+          host,
+          status: current.status,
+          ...demoAttributesOf(current),
+        },
       });
       return ok(true);
     },
