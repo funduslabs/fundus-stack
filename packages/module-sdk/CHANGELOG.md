@@ -1,5 +1,12 @@
 # @fundusstack/module-sdk
 
+## 0.79.0
+
+### Patch Changes
+
+- Updated dependencies [cfc711e]
+  - @fundusstack/platform-sdk@0.38.0
+
 ## 0.78.0
 
 No changes in this release.

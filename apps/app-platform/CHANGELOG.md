@@ -1,5 +1,13 @@
 # @fundusstack/module-platform
 
+## 0.27.7
+
+### Patch Changes
+
+- Updated dependencies [cfc711e]
+  - @fundusstack/platform-sdk@0.38.0
+  - @fundusstack/module-sdk@0.79.0
+
 ## 0.27.6
 
 ### Patch Changes
