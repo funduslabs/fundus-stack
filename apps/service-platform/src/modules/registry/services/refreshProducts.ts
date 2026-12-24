@@ -34,7 +34,8 @@ import { useProductRegistryStore } from "../../../clients/useProductRegistryStor
  * definitions stay) unless it no longer validates or its SpiceDB
  * fragment breaks the rules checked now, composes and
  * writes the SpiceDB schema, stores the outcome and makes it the registry
- * of this replica. Runs at start and every `durations.manifestRefresh`.
+ * of this replica. Runs at start and every `durations.manifestRefresh`,
+ * sooner once a product answers that has no manifest here (`createManifestRefreshWait`).
  * A failure rolls the rows back.
  *
  * @param context - The logger and span of the work.

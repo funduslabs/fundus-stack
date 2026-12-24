@@ -9,6 +9,7 @@ import { useLogger } from "../clients/useLogger.ts";
 import type { IWorkContext } from "../interfaces/IWorkContext.ts";
 import type { IRunningApplication } from "../interfaces/IRunningApplication.ts";
 import { closeClients } from "../services/closeClients.ts";
+import { createManifestRefreshWait } from "../modules/registry/services/createManifestRefreshWait.ts";
 import { refreshProducts } from "../modules/registry/services/refreshProducts.ts";
 import { REGISTRY_OPERATIONS } from "../modules/registry/services/REGISTRY_OPERATIONS.ts";
 import { syncEnabledProducts } from "../modules/registry/services/syncEnabledProducts.ts";
@@ -68,15 +69,12 @@ import { useDataKeys } from "../clients/useDataKeys.ts";
 import { rewrapDataKeys } from "../services/rewrapDataKeys.ts";
 
 /**
- * What the modules do with the outbox's events, after the commit
- * of a state change. Event consumers run in this order for every event;
- * reactions that emit events of their own (the end of a tenant's setup,
- * revoked sessions, credentials of service accounts, OAuth authorisations and
- * delegations, suspended service accounts) come before
- * the webhook deliveries (tenant subscriptions, then the webhook
- * subscribers of products) and the realtime fan-out of the event itself.
- * In-app notifications come last: a failure to create them holds back none
- * of these.
+ * What the modules do with the outbox's events, after the commit of a state change. Event consumers run in
+ * this order for every event; reactions that emit events of their own (the end of a tenant's setup, revoked
+ * sessions, credentials of service accounts, OAuth authorisations and delegations, suspended service
+ * accounts) come before the webhook deliveries (tenant subscriptions, then the webhook subscribers of
+ * products) and the realtime fan-out of the event itself. In-app notifications come last: a failure to create
+ * them holds back none of these.
  */
 const outboxConsumers: IOutboxConsumers = {
   events: [
@@ -125,15 +123,14 @@ const HTTP_OPERATIONS: IHttpOperations = {
 } as const;
 
 /**
- * The one Nitro plugin of the service: creates the shared objects of
- * `clients/` at start, so that a configuration the service cannot run with
- * stops the start, and starts the Prometheus endpoint. Starts migrations, the outbox
- * dispatcher, the webhook delivery workers (tenant subscriptions and products), the purge of expired sessions,
- * sign-ins and notifications, the final deletion of tenants and of products' data with the operators' reminders, the product registry, the SpiceDB schema, the tenant of `platform.setup` and the
- * enabled products and the manifests of the customer services in the background with the modules' outbox consumers, puts the
- * modules' HTTP operations on every request event and stops
- * the background work on shutdown, then closes the connections of the
- * clients (`closeClients`) and flushes traces and metrics last.
+ * The one Nitro plugin of the service: creates the shared objects of `clients/` at start, so that a
+ * configuration the service cannot run with stops the start, and starts the Prometheus endpoint. Starts
+ * migrations, the outbox dispatcher, the webhook delivery workers (tenant subscriptions and products), the
+ * purge of expired sessions, sign-ins and notifications, the final deletion of tenants and of products' data
+ * with the operators' reminders, the product registry, the SpiceDB schema, the tenant of `platform.setup` and
+ * the enabled products and the manifests of the customer services in the background with the modules' outbox
+ * consumers, puts the modules' HTTP operations on every request event and stops the background work on
+ * shutdown, then closes the connections of the clients (`closeClients`) and flushes traces and metrics last.
  */
 export default definePlugin((nitroApp) => {
   logProcessErrors({ nitroApp, logger: useLogger() });
@@ -170,6 +167,7 @@ function startModules(serviceContext: IWorkContext): IRunningApplication {
         secrets: SECRETS_OPERATIONS,
         isTenantChangeable,
       }),
+    waitForRefresh: createManifestRefreshWait(),
     applySetup: (context) =>
       applySetup(context, {
         directory: DIRECTORY_OPERATIONS,
