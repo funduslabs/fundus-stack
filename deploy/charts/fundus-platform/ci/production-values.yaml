@@ -24,6 +24,10 @@ service-platform:
       demos:
         baseDomain: demo.example.com
       operatorAddress: operator.fundus-ops.example.com
+      serviceAddresses:
+        - host: api.demo.example.com
+          slug: signup
+          url: "https://{{ .Release.Name }}-service-signup:3000/api/signup"
       operators:
         - operator@example.com
       spiceDb:

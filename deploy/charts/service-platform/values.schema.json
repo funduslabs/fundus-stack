@@ -177,6 +177,28 @@
               },
               "description": "Host names no tenant may have: labels under baseDomain and demos.baseDomain or full host names. Replaces the default (www, mail, smtp, api, admin, operator, mailpit, smoke)."
             },
+            "serviceAddresses": {
+              "type": "array",
+              "description": "Services with a public address of their own, where the gateway serves their public operations and nothing else.",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["host", "slug", "url"],
+                "properties": {
+                  "host": {
+                    "type": "string",
+                    "description": "The public address, host or host:port."
+                  },
+                  "slug": {
+                    "type": "string"
+                  },
+                  "url": {
+                    "type": "string",
+                    "description": "The internal URL of the service, to which the path below /api/<slug> is appended."
+                  }
+                }
+              }
+            },
             "products": {
               "not": {},
               "description": "Set products at the top level of the values (README: Adding a product)."

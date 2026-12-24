@@ -82,9 +82,10 @@ app.kubernetes.io/component: {{ .service }}
 
 {{/*
 The hosts the Ingress serves: the addresses of the tenants (`ingress.hosts`,
-wildcards allowed, and `setup.address` of service-platform) and the host
+wildcards allowed, and `setup.address` of service-platform), the host
 name of its operator address, a domain of its own that belongs to no
-tenant. Ports are not part of an Ingress host.
+tenant, and those of the services with an address of their own
+(`serviceAddresses`). Ports are not part of an Ingress host.
 */}}
 {{- define "fundus-platform.ingressHosts" -}}
 {{- $platform := dig "config" "platform" dict (index .Values "service-platform") }}
@@ -99,6 +100,9 @@ tenant. Ports are not part of an Ingress host.
 {{- $operatorAddress := dig "operatorAddress" "" $platform }}
 {{- if $operatorAddress }}
 {{- $hosts = append $hosts (first (splitList ":" $operatorAddress)) }}
+{{- end }}
+{{- range (dig "serviceAddresses" list $platform) }}
+{{- $hosts = append $hosts (first (splitList ":" .host)) }}
 {{- end }}
 {{- toJson (uniq $hosts) }}
 {{- end }}
