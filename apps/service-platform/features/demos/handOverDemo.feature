@@ -1,10 +1,10 @@
 @replica
 Feature: A demo is handed over in two phases
-  `closing` deletes the relationship of the filler before the platform
-  answers, so the service gets no JWT for anyone any more. 30 seconds later,
-  when the last JWT has expired, `handed_over` ends in one transaction every
-  session, token and credential, creates the owner, and takes the role `owner`
-  from the invented one. The phases go only forward.
+  `closing` ends every session, token and credential and deletes the
+  relationship of the filler before the platform answers, so nobody acts in
+  the demo any more. 30 seconds later, when every JWT from before has expired,
+  `handed_over` takes the administration from the invented people and creates
+  the owner. The phases go only forward.
 
   Background:
     Given the platform has a service for demos
@@ -43,6 +43,9 @@ Feature: A demo is handed over in two phases
     Given the service account "robot" of "acme" got an access token for "platform" as "robot"
     When "robot" sends GET "/api/platform/v1/organization" to tenant "acme"
     Then the response status is 200
+    # Every JWT of the demo is short, not only those of the service.
+    Given I remember the gateway's JWT for the access token of "robot" in "acme" as "robotJwt"
+    Then the JWT "robotJwt" is valid for 15 seconds
     When "robot" opens the event stream of tenant "acme"
     Then the event stream of "robot" is open
     # The hand-over needs the end of the filling first.
@@ -56,6 +59,25 @@ Feature: A demo is handed over in two phases
     And the response value "/data/attributes/phase" is "closing"
     And the response has the value "/data/attributes/handOverAllowedAt"
     And the event stream of "robot" ends
+    # Nobody acts while the demo is closing: no JWT that is still valid, no token and no new one.
+    Given the request header "Authorization" is "Bearer {robotJwt}"
+    When a service sends GET "/api/platform/v1/organization" to the internal address
+    Then the response status is 401
+    Given the request header "Authorization" is "Bearer {ida.token}"
+    When a service sends GET "/api/platform/v1/organization" to the internal address
+    Then the response status is 401
+    When "robot" sends GET "/api/platform/v1/organization" to tenant "acme"
+    Then the response status is 401
+    Given I remember the HTTP Basic credentials of the service account "robot" as "basic"
+    And the request header "Authorization" is "{basic}"
+    And the request header "Content-Type" is "application/x-www-form-urlencoded"
+    And the request body is:
+      """
+      grant_type=client_credentials
+      """
+    When I send POST "/api/platform/v1/auth/oauth/token" to tenant "acme"
+    Then the response status is 400
+    And the response is the OAuth error "invalid_grant"
     When the service for demos asks for a JWT of "ida" in "acme" for "platform"
     Then the response status is 400
     And the response is the OAuth error "invalid_grant"
@@ -65,7 +87,7 @@ Feature: A demo is handed over in two phases
     When the service for demos changes "acme" to '{ "phase": "filling" }'
     Then the response status is 409
     Given the filling of "acme" ended long enough ago to hand it over
-    # It has expired before the prospect exists.
+    # The last JWT has expired before the prospect exists.
     And the request header "Authorization" is "Bearer {ida.token}"
     When a service sends GET "/api/platform/v1/organization" to the internal address
     Then the response status is 401
@@ -77,7 +99,7 @@ Feature: A demo is handed over in two phases
     And the response does not contain "{paula.email}"
     And the internal subscriber "service-operator" receives a signed delivery of "platform.tenant.updated" whose "/data/phase" is "handed_over"
     And no mail was sent to "{paula.email}"
-    # The credentials have ended.
+    # The credentials stay ended.
     When "robot" sends GET "/api/platform/v1/organization" to tenant "acme"
     Then the response status is 401
     Given I remember the HTTP Basic credentials of the service account "robot" as "basic"

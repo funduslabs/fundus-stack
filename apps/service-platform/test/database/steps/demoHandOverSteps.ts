@@ -3,13 +3,14 @@
  * API gives nobody, which the hand-over ends, and what the table refuses.
  */
 import { createUuidV7 } from "@fundusstack/core";
-import { useDatabase } from "@fundusstack/testing";
+import { interpolate, useDatabase } from "@fundusstack/testing";
 import { deepEqual, rejects } from "node:assert/strict";
 import { setTimeout as delay } from "node:timers/promises";
 import { Given, Then, When } from "@cucumber/cucumber";
 import { superuserUrl } from "../../support/database/superuserUrl.ts";
 import { sendToInternalAddress } from "../../support/http/sendToInternalAddress.ts";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";
+import { writeTestRelationships } from "../../support/spiceDb/writeTestRelationships.ts";
 import { requireTenant } from "../../support/requireTenant.ts";
 
 Given(
@@ -25,6 +26,16 @@ Given(
       await sql`insert into platform.oauth_grant (tenant_id, id, user_id, application_id, claims, authenticated_at, amr, session_id) values (${tenantId}, ${grantId}, ${userId}, ${applicationId}, '[]', now(), '[]', ${sessionId})`;
       await sql`insert into platform.oauth_token (tenant_id, id, token_hash, grant_id, kind, expires_at) values (${tenantId}, ${createUuidV7()}, ${grantId}, ${grantId}, 'refresh', now() + interval '1 day')`;
       await sql`insert into platform.identity_delegation (tenant_id, id, user_id, service, receivers, expires_at) values (${tenantId}, ${createUuidV7()}, ${userId}, 'notes', '["platform"]', now() + interval '1 day')`;
+    });
+  },
+);
+
+Given(
+  "SpiceDB still has the relationship {string}",
+  async function (this: PlatformWorld, relationship: string) {
+    await writeTestRelationships(this.environment.spiceDb, {
+      operation: "touch",
+      relationships: [interpolate(relationship, this.values)],
     });
   },
 );

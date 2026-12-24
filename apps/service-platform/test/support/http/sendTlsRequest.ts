@@ -6,7 +6,8 @@ import type { IHttpExchange } from "@fundusstack/testing";
  * Sends a request (`GET` unless another method is given) over HTTPS to
  * `localhost` on the port, trusting only the authority, with the client
  * certificate when one is given, and returns the exchange as the response
- * steps read it. Rejects when the connection fails, the handshake included.
+ * steps read it. With `holdBack` the request arrives completely only once that
+ * settles. Rejects when the connection fails, the handshake included.
  */
 export function sendTlsRequest(input: {
   readonly port: number;
@@ -16,6 +17,8 @@ export function sendTlsRequest(input: {
   readonly body?: string;
   readonly authorityFile: string;
   readonly client?: { readonly certificateFile: string; readonly privateKeyFile: string };
+  /** Holds back the last byte of the body until it settles. */
+  readonly holdBack?: Promise<void>;
 }): Promise<IHttpExchange> {
   const { client } = input;
   return new Promise((resolve, reject) => {
@@ -62,6 +65,14 @@ export function sendTlsRequest(input: {
         });
       });
     });
-    outgoing.end(input.body);
+    const { body, holdBack } = input;
+    if (body === undefined || holdBack === undefined) {
+      outgoing.end(body);
+      return;
+    }
+    const bytes = Buffer.from(body, "utf8");
+    outgoing.setHeader("content-length", bytes.length);
+    outgoing.write(bytes.subarray(0, -1));
+    void holdBack.then(() => outgoing.end(bytes.subarray(-1)));
   });
 }

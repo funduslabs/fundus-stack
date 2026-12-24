@@ -32,6 +32,8 @@ export async function authenticateReceiverJwt(
     origin: context.url.origin,
   });
   if (claims === undefined || claims.act !== undefined || !isUuid(claims.sub)) return undefined;
+  // While a demo is `closing`, no person and no account acts in it, whatever token it still has.
+  if (input.tenant.phase === "closing") return undefined;
   context.identifyCaller(claims);
   const subject = {
     subjectId: claims.sub,

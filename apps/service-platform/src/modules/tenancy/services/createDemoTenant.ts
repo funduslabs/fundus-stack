@@ -16,14 +16,14 @@ import { completeTenantSetup } from "./completeTenantSetup.ts";
 import { insertDemoTenant } from "./insertDemoTenant.ts";
 import { newTenantHostOf } from "./newTenantHostOf.ts";
 import { settingsWithDefaults } from "./settingsWithDefaults.ts";
-import { takenTenantError } from "./takenTenantError.ts";
+import { slugTakenError } from "./slugTakenError.ts";
 
 /**
  * Creates a demo for the service that manages the demos (`insertDemoTenant`)
  * in the phase `filling`, with an invented owner, the products of
  * `platform.demos.products` and no mail to anyone, then ends its setup as for
  * every tenant (`completeTenantSetup`). The tenant always has the demo mark.
- * A taken slug is `409` `slug_taken`, a taken address `409` `host_taken`, a reserved one `409`
+ * A taken slug or address is `409` `slug_taken`, whoever has it, a reserved one `409`
  * `host_reserved`; an end date that is not in the future and a real address
  * of the invented owner are `422`.
  *
@@ -41,7 +41,7 @@ export async function createDemoTenant(
   if (!isFuture.isOk) return isFuture;
   if (!isExampleAddress(exampleOwner.email)) return err(realAddressError());
   const host = newTenantHostOf({ slug });
-  if (!host.isOk) return host;
+  if (!host.isOk) return host.error.code === "host_taken" ? err(slugTakenError(slug)) : host;
   const { service, products } = usePlatformConfig().demos;
   if (service === undefined) return err(internalError("The installation has no service for demos."));
   const tenantId = createUuidV7();
@@ -59,7 +59,7 @@ export async function createDemoTenant(
       }),
   });
   if (!creation.isOk) return creation;
-  if (creation.value === undefined) return takenTenantError({ slug, host: host.value });
+  if (creation.value === undefined) return err(slugTakenError(slug));
   // A step that fails here is repeated by the outbox (`completeSetupOfCreatedTenant`); the demo stays `setting_up` until then.
   const completed = await completeTenantSetup(context, { tenantId });
   if (!completed.isOk) context.logger.warn("tenant setup not complete", { tenantId, error: completed.error });

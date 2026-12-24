@@ -9,7 +9,7 @@ import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.
 import { emitEvent } from "../../../repositories/emitEvent.ts";
 import { principalActorOf } from "../../../services/principalActorOf.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
-import { assertPhaseUnchanged } from "../../../services/assertPhaseUnchanged.ts";
+import { assertCredentialsPossible } from "../../../services/assertCredentialsPossible.ts";
 import { loadManageableServiceAccount } from "../../../services/loadManageableServiceAccount.ts";
 import type { ICreatedCredential } from "../interfaces/ICreatedCredential.ts";
 import type { ICreateServiceAccountCredentialArgs } from "../interfaces/ICreateServiceAccountCredentialArgs.ts";
@@ -41,12 +41,12 @@ export async function createServiceAccountCredential(
 ): Promise<IResult<ICreatedCredential, IRequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
+  const possible = assertCredentialsPossible(context);
+  if (!possible.isOk) return possible;
   const { serviceAccountId } = input;
   return runTenantTransaction(context, {
     tenantId: tenant.value.id,
     work: async (transaction) => {
-      const unchanged = await assertPhaseUnchanged(context, transaction);
-      if (!unchanged.isOk) return unchanged;
       const serviceAccount = await loadManageableServiceAccount(context, { transaction, serviceAccountId });
       if (!serviceAccount.isOk) return serviceAccount;
       if (serviceAccount.value === undefined) return err(notFoundError("The service account"));

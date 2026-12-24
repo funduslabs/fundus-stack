@@ -30,6 +30,7 @@ export async function sendToInternalAddress(
       ...headers,
     },
     ...(body === undefined ? {} : { body }),
+    ...(call.holdBack === undefined ? {} : { holdBack: call.holdBack }),
     authorityFile: certificates.authorityFile,
     client: certificates.gateway,
   });

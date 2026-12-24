@@ -8,6 +8,7 @@ import type { ClientKeyFixture } from "./ClientKeyFixture.ts";
 import type { CommandResult } from "./CommandResult.ts";
 import type { EventStream } from "./EventStream.ts";
 import type { FreshInstallation } from "./FreshInstallation.ts";
+import type { HeldRequest } from "./HeldRequest.ts";
 import type { HostPage } from "./HostPage.ts";
 import type { JwksServer } from "./JwksServer.ts";
 import type { PendingRequest } from "./PendingRequest.ts";
@@ -49,6 +50,8 @@ export interface PlatformWorld extends IWorld {
   backgroundRequests: Promise<IHttpExchange>[];
   /** The statuses of the requests the last step sent at once. */
   simultaneousStatuses: readonly number[];
+  /** Requests whose end a step holds back, by the name the scenario gives them. */
+  heldRequests: Map<string, HeldRequest>;
   /** Headers and body for the next request. */
   pendingRequest: PendingRequest;
   /** Every exchange of the scenario, oldest first. */

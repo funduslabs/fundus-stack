@@ -3,6 +3,7 @@ import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import type { IAnswerChecksArgs } from "../interfaces/IAnswerChecksArgs.ts";
+import { assertPhaseUnchanged } from "../../../services/assertPhaseUnchanged.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import { toInternalObject } from "./toInternalObject.ts";
 import { toObjectReference } from "./toObjectReference.ts";
@@ -36,6 +37,8 @@ export async function answerChecks(
 ): Promise<IResult<boolean[], IRequestError>> {
   const internal = assertNoInternalChecks(input);
   if (!internal.isOk) return internal;
+  const unchanged = await assertPhaseUnchanged(context);
+  if (!unchanged.isOk) return unchanged;
   const consistency = consistencyOf(input.consistency);
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;

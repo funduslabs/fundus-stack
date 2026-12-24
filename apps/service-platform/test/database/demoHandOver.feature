@@ -8,12 +8,28 @@ Feature: The database holds the limits of a demo that is filled
   Scenario: The hand-over ends every session, grant, token and delegation it finds
     Given the platform has a service for demos
     And the service for demos created the demo "acme" with the invented owner "ida"
-    And the database has a session, a consent, a grant with a token and a delegation of "ida" in "acme"
     And the service for demos ended the filling of "acme"
+    And the database has a session, a consent, a grant with a token and a delegation of "ida" in "acme"
     And the filling of "acme" ended long enough ago to hand it over
     When the service for demos hands "acme" over to "paula"
     Then the response status is 200
     And the database has no open session, consent, grant, token or delegation in "acme"
+
+  @replica
+  Scenario: A filler whose deletion was given up holds up the hand-over until the end of the filling is repeated
+    Given the platform has a service for demos
+    And the service for demos created the demo "acme" with the invented owner "ida"
+    And the service for demos ended the filling of "acme"
+    # As if every attempt to delete it had failed: nothing waits in the outbox any more.
+    And SpiceDB still has the relationship "tenant:{acme.id}#filler@service_account:demo"
+    And the filling of "acme" ended long enough ago to hand it over
+    When the service for demos hands "acme" over to "paula"
+    Then the response status is 409
+    And the response is the error "conflict"
+    When the service for demos changes "acme" to '{ "phase": "closing" }'
+    Then the response status is 200
+    When the service for demos hands "acme" over to "paula"
+    Then the response status is 200
 
   @replica
   Scenario: A client secret that is being created while the filling ends is refused

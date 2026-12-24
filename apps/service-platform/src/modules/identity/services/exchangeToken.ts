@@ -4,7 +4,7 @@ import { decodeJwt } from "jose";
 import type { IRegisteredProduct } from "../../../interfaces/IRegisteredProduct.ts";
 import type { ITenant } from "../../../interfaces/ITenant.ts";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
-import { SERVICE_JWT_SECONDS } from "../../../constants/SERVICE_JWT_SECONDS.ts";
+import { serviceJwtSecondsOf } from "../../../services/serviceJwtSecondsOf.ts";
 import { signServiceJwt } from "../../../services/signServiceJwt.ts";
 import { verifyServiceJwt } from "../../../services/verifyServiceJwt.ts";
 import { tenantIssuerOf } from "../../../services/tenantIssuerOf.ts";
@@ -95,8 +95,9 @@ async function verifySubjectToken(
  * back to one of `issueFillerToken` outlives it.
  */
 function exchangedSecondsOf(tenant: ITenant, claims: IPlatformJwtClaims): number {
-  if (tenant.phase === "handed_over") return SERVICE_JWT_SECONDS;
-  return Math.min(SERVICE_JWT_SECONDS, claims.exp - Math.floor(Date.now() / 1000));
+  const lifetimeSeconds = serviceJwtSecondsOf(tenant);
+  if (tenant.phase === "handed_over") return lifetimeSeconds;
+  return Math.min(lifetimeSeconds, claims.exp - Math.floor(Date.now() / 1000));
 }
 
 /** `tenantId` as the token claims it, only to choose what to verify it against. */

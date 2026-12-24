@@ -1,6 +1,7 @@
 import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import type { IRequestContext } from "../interfaces/IRequestContext.ts";
+import { assertPhaseUnchanged } from "./assertPhaseUnchanged.ts";
 import { hasTenantPermission } from "./hasTenantPermission.ts";
 import type { IRequiredTenantPermission } from "../interfaces/IRequiredTenantPermission.ts";
 import { permissionMissingError } from "../errors/permissionMissingError.ts";
@@ -19,6 +20,8 @@ export async function assertTenantPermission(
   context: IRequestContext,
   input: IRequiredTenantPermission,
 ): Promise<IResult<void, IRequestError>> {
+  const unchanged = await assertPhaseUnchanged(context);
+  if (!unchanged.isOk) return unchanged;
   const held = await hasTenantPermission(context, input);
   if (!held.isOk) return held;
   return held.value ? ok(undefined) : err(permissionMissingError());

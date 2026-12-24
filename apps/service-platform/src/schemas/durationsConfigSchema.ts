@@ -4,6 +4,12 @@ import { durationSchema } from "@fundusstack/config";
 /** Lifetimes and intervals; short in the test configuration. */
 export const durationsConfigSchema = z
   .object({
+    /**
+     * How long a request may take to arrive completely before it is cut off.
+     * Well below the 30 seconds between the end of the filling of a demo and
+     * its hand-over.
+     */
+    requestBody: durationSchema.prefault("15s"),
     /** How long an emailed sign-in code is valid. */
     signInCode: durationSchema.prefault("10m"),
     /** Minimum time between two resends of a sign-in code. */
