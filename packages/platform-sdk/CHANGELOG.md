@@ -1,5 +1,12 @@
 # @fundusstack/platform-sdk
 
+## 0.38.0
+
+### Minor Changes
+
+- cfc711e: The generated types know demos, tenants with an end date: `isDemo` and `expiresAt` of the resources `tenants` and
+  `organizations`, and `filter[isDemo]` of `GET /tenants`.
+
 ## 0.37.1
 
 ### Patch Changes

@@ -1,5 +1,11 @@
 # @fundusstack/ext-service-smtp-mail
 
+## 0.2.1
+
+### Patch Changes
+
+- Bundles the new versions of `@fundusstack/events-server`, `@fundusstack/platform-sdk`.
+
 ## 0.2.0
 
 ### Minor Changes
