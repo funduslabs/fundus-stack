@@ -2,6 +2,9 @@ import { useRequestedAction } from "@fundusstack/module-sdk";
 import { Button, Page, PageHeader } from "@fundusstack/ui";
 import { Plus } from "lucide-react";
 import { type JSX, useRef, useState } from "react";
+import { FeatureOffNotice } from "../../../components/FeatureOffNotice.tsx";
+import { PLATFORM_FEATURES } from "../../../constants/PLATFORM_FEATURES.ts";
+import { useIsFeatureOff } from "../../../hooks/useIsFeatureOff.ts";
 import { PLATFORM_PERMISSIONS } from "../../../constants/PLATFORM_PERMISSIONS.ts";
 import { useHost } from "../../../hooks/useHost.ts";
 import { NotFoundPage } from "../../../components/NotFoundPage.tsx";
@@ -33,10 +36,11 @@ export function CustomerServicesPage(): JSX.Element {
  */
 function CustomerServices(): JSX.Element {
   const t = useRegistryText();
+  const isOff = useIsFeatureOff(PLATFORM_FEATURES.connectCustomerServices);
   const [isRegistering, setIsRegistering] = useState(false);
   const registerButton = useRef<HTMLButtonElement>(null);
   useRequestedAction("register", () => setIsRegistering(true));
-  const register = (
+  const register = !isOff && (
     <Button ref={registerButton} variant="primary" onClick={() => setIsRegistering(true)}>
       <Plus aria-hidden />
       {t("register")}
@@ -45,10 +49,11 @@ function CustomerServices(): JSX.Element {
   return (
     <Page>
       <PageHeader title={t("title")} description={t("description")} actions={register} />
+      <FeatureOffNotice feature={PLATFORM_FEATURES.connectCustomerServices} />
       <AuthorityNotice />
       <CustomerServicesTable />
       <RegisterCustomerServiceDialog
-        open={isRegistering}
+        open={isRegistering && !isOff}
         onOpenChange={setIsRegistering}
         returnFocusTo={registerButton}
       />

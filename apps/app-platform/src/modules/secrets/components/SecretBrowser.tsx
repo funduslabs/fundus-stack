@@ -1,5 +1,7 @@
 import { Page, PageHeader } from "@fundusstack/ui";
 import { type JSX, useState } from "react";
+import { FeatureOffNotice } from "../../../components/FeatureOffNotice.tsx";
+import { PLATFORM_FEATURES } from "../../../constants/PLATFORM_FEATURES.ts";
 import { MIN_SEARCH_LENGTH } from "../../../constants/MIN_SEARCH_LENGTH.ts";
 import { useDebounced } from "../../../hooks/useDebounced.ts";
 import { useOpenFolder } from "../hooks/useOpenFolder.ts";
@@ -36,6 +38,9 @@ export function SecretBrowser({ path }: ISecretBrowserProps): JSX.Element {
         description={t("description")}
         actions={state.open && <FolderActions open={state.open} />}
       />
+      {state.open?.entryPath === undefined && state.open?.rights.includes("write") && (
+        <FeatureOffNotice feature={PLATFORM_FEATURES.storeSecrets} />
+      )}
       <div className="flex flex-col gap-4">
         <SecretSearch value={text} onChange={setText} />
         <FolderBreadcrumb path={path} />

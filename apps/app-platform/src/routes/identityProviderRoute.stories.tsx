@@ -1,6 +1,6 @@
 import type { Meta } from "@storybook/react-vite";
 import { http, HttpResponse, type RequestHandler } from "msw";
-import { ADMIN, type Persona } from "../../test/fixtures/platformFixtures.ts";
+import { ADMIN, IN_DEMO, type Persona } from "../../test/fixtures/platformFixtures.ts";
 import { platformHandlers } from "../../test/fixtures/platformHandlers.ts";
 import type { RouteParameter } from "../../test/fixtures/RouteStory.tsx";
 import { at, routeMeta, type RouteStoryObj } from "../../test/fixtures/routeStories.tsx";
@@ -112,3 +112,6 @@ export const IdentityProviderTestUnreachable = answering(
     ),
   ],
 );
+
+/** A demo: the provider can be read and deleted, not changed or tested. */
+export const IdentityProviderInDemo = at({ path: `${PATH}/${ENTRA}`, heading: "Kestrel Entra ID" }, IN_DEMO);

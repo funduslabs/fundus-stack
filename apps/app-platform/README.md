@@ -477,7 +477,8 @@ types and by the permissions that show each entry:
   searched for its name (`?search=<name>`).
 
 A new action of the platform is an entry in `constants/HOST_ACTIONS.ts` and a
-`useRequestedAction` call on its page.
+`useRequestedAction` call on its page. An action whose feature is off in a demo stays in the menu and leads to its page,
+which shows the explanation instead of the dialog.
 
 ## Adding a screen of the platform
 
@@ -493,6 +494,11 @@ the host's texts, and the tenant-wide permission that shows it). Pages read
 the session with `useHost()` and the platform API with the hooks of
 `@fundusstack/platform-sdk/react`, add their texts to `src/locales/{en,de}/host.json` and are
 built from `@fundusstack/ui` only. A page path must not be a module slug.
+
+A screen that connects a system of the customer or stores a credential offers nothing of it in a demo, where the platform
+refuses it: `useIsFeatureOff(PLATFORM_FEATURES.…)` hides the buttons, forms and the dialog of `?action=…`, and
+`FeatureOffNotice` stands in their place with the explanation and "Talk to us". Reading and deleting stay. Each such page has
+a story `…InDemo` with `IN_DEMO` of the fixtures, and `test/ownSystemsOff.spec.ts` checks both kinds of tenant.
 
 The modules' routes are created at runtime, one `/<slug>` route per module
 (`routes/moduleStatusRoute.tsx`, `routes/modulePagesRoute.tsx`, each with a

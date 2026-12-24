@@ -1,6 +1,8 @@
 import { Button } from "@fundusstack/ui";
 import { RefreshCw, Trash2 } from "lucide-react";
 import { type JSX, useState } from "react";
+import { PLATFORM_FEATURES } from "../../../constants/PLATFORM_FEATURES.ts";
+import { useIsFeatureOff } from "../../../hooks/useIsFeatureOff.ts";
 import { useSecretsText } from "../hooks/useSecretsText.ts";
 import type { ISecretDetailProps } from "../interfaces/ISecretDetailProps.ts";
 import { DeleteSecretDialog } from "./DeleteSecretDialog.tsx";
@@ -15,6 +17,7 @@ import { ReplaceValueDialog } from "./ReplaceValueDialog.tsx";
  */
 export function SecretActions({ detail }: ISecretDetailProps): JSX.Element | null {
   const t = useSecretsText();
+  const isOff = useIsFeatureOff(PLATFORM_FEATURES.storeSecrets);
   const [isReplacing, setIsReplacing] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   function handleReplace(): void {
@@ -26,9 +29,11 @@ export function SecretActions({ detail }: ISecretDetailProps): JSX.Element | nul
   if (detail.entryPath !== undefined || !detail.rights.includes("write")) return null;
   return (
     <>
-      <Button onClick={handleReplace}>
-        <RefreshCw aria-hidden /> {t("replace")}
-      </Button>
+      {!isOff && (
+        <Button onClick={handleReplace}>
+          <RefreshCw aria-hidden /> {t("replace")}
+        </Button>
+      )}
       <Button variant="danger" onClick={handleDelete}>
         <Trash2 aria-hidden /> {t("deleteSecret")}
       </Button>

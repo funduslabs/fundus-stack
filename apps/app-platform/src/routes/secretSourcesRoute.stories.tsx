@@ -1,6 +1,6 @@
 import type { Meta } from "@storybook/react-vite";
 import { http, HttpResponse } from "msw";
-import { ADMIN, MEMBER, modulesWithUrlSource } from "../../test/fixtures/platformFixtures.ts";
+import { ADMIN, IN_DEMO, MEMBER, modulesWithUrlSource } from "../../test/fixtures/platformFixtures.ts";
 import { platformHandlers } from "../../test/fixtures/platformHandlers.ts";
 import type { RouteParameter } from "../../test/fixtures/RouteStory.tsx";
 import { at, routeMeta, type RouteStoryObj } from "../../test/fixtures/routeStories.tsx";
@@ -55,3 +55,6 @@ export const CreateSecretSourceWithUrlSource = at(
   { path: `${PATH}?action=create`, heading: "Secret sources", dialog: "New source" },
   { modules: modulesWithUrlSource },
 );
+
+/** A demo: no source can be registered, also not through the address. */
+export const SecretSourcesInDemo = at({ path: `${PATH}?action=create`, heading: "Secret sources" }, IN_DEMO);

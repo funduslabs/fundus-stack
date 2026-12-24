@@ -203,5 +203,13 @@
     "from": "von {{url}}",
     "switchOff": "Ausschalten",
     "unavailableDescription": "Das lokale Modul antwortet nicht unter seiner Adresse. Starte seinen Entwicklungsserver, erlaube dieser Seite den Zugriff auf dein lokales Netzwerk, wenn der Browser fragt, und lade neu. In deinem Profil steht, was du sonst prüfen kannst."
+  },
+  "demoFeatures": {
+    "add_webhooks": "Webhooks",
+    "connect_secret_sources": "Secret-Quellen",
+    "connect_identity_providers": "Identitätsanbieter",
+    "connect_customer_services": "Eigene Dienste",
+    "add_customer_modules": "Eigene Module",
+    "store_secrets": "Secrets speichern"
   }
 }

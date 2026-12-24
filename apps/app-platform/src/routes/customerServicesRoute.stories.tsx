@@ -1,5 +1,5 @@
 import type { Meta } from "@storybook/react-vite";
-import { modulesWithUrlSource } from "../../test/fixtures/platformFixtures.ts";
+import { IN_DEMO, modulesWithUrlSource } from "../../test/fixtures/platformFixtures.ts";
 import { at, routeMeta } from "../../test/fixtures/routeStories.tsx";
 
 const meta = { ...routeMeta, title: "Routes/Customer services" } satisfies Meta;
@@ -23,4 +23,10 @@ export const RegisterCustomerServiceWithUrlSource = at(
     dialog: "Register a customer service",
   },
   { modules: modulesWithUrlSource },
+);
+
+/** A demo: no service can be registered, also not through the address. */
+export const CustomerServicesInDemo = at(
+  { path: "/organization/customer-services?action=register", heading: "Customer services" },
+  IN_DEMO,
 );

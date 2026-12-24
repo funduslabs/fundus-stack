@@ -1,5 +1,5 @@
 import type { Meta } from "@storybook/react-vite";
-import { ADMIN, MEMBER } from "../../test/fixtures/platformFixtures.ts";
+import { ADMIN, IN_DEMO, MEMBER } from "../../test/fixtures/platformFixtures.ts";
 import { DOWN_VAULT, OPS_VAULT } from "../../test/fixtures/secretFixtures.ts";
 import { at, routeMeta } from "../../test/fixtures/routeStories.tsx";
 
@@ -32,4 +32,10 @@ export const SecretSourceAsMember = at(
 export const SecretSourceInGerman = at(
   { path: `/secrets/sources/${OPS_VAULT}`, heading: "Ops vault" },
   { persona: { ...ADMIN, locale: "de" } },
+);
+
+/** A demo: the source can be read and deleted, not changed, and it is not asked for its status. */
+export const SecretSourceInDemo = at(
+  { path: `/secrets/sources/${OPS_VAULT}`, heading: "Ops vault" },
+  IN_DEMO,
 );

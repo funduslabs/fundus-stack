@@ -1,4 +1,6 @@
 import type { JSX } from "react";
+import { PLATFORM_FEATURES } from "../../../constants/PLATFORM_FEATURES.ts";
+import { useIsFeatureOff } from "../../../hooks/useIsFeatureOff.ts";
 import type { IFolderDialogsProps } from "../interfaces/IFolderDialogsProps.ts";
 import { CreateFolderDialog } from "./CreateFolderDialog.tsx";
 import { CreateSecretDialog } from "./CreateSecretDialog.tsx";
@@ -12,9 +14,10 @@ import { ImportEnvDialog } from "./ImportEnvDialog.tsx";
  * @returns The dialogs.
  */
 export function FolderDialogs({ open, dialog, onClose }: IFolderDialogsProps): JSX.Element {
+  const isOff = useIsFeatureOff(PLATFORM_FEATURES.storeSecrets);
   const isChoosingFolder = dialog === "secretAnywhere";
-  // The address can ask for the form; without the right there is none.
-  const isCreating = (dialog === "secret" || isChoosingFolder) && open.rights.includes("write");
+  // The address can ask for the form; without the right, or where secrets are off, there is none.
+  const isCreating = (dialog === "secret" || isChoosingFolder) && open.rights.includes("write") && !isOff;
   return (
     <>
       <CreateSecretDialog

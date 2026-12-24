@@ -1,6 +1,7 @@
 import type { Meta } from "@storybook/react-vite";
 import { at, routeMeta } from "../../test/fixtures/routeStories.tsx";
 import {
+  IN_DEMO,
   MEMBER,
   modulesWithCustomerModules,
   modulesWithUrlSource,
@@ -51,4 +52,10 @@ export const RegisterModuleWithUrlSource = at(
     dialog: "Register a customer module",
   },
   { modules: modulesWithUrlSource },
+);
+
+/** A demo: no module can be registered, also not through the address. */
+export const ModulesInDemo = at(
+  { path: "/organization/modules?action=register", heading: "Modules" },
+  { ...IN_DEMO, modules: modulesWithCustomerModules },
 );

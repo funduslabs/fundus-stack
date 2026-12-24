@@ -1,6 +1,9 @@
 import { useCustomerModule } from "@fundusstack/platform-sdk/react";
 import { Skeleton } from "@fundusstack/ui";
 import type { JSX } from "react";
+import { FeatureOffNotice } from "../../../components/FeatureOffNotice.tsx";
+import { PLATFORM_FEATURES } from "../../../constants/PLATFORM_FEATURES.ts";
+import { useIsFeatureOff } from "../../../hooks/useIsFeatureOff.ts";
 import type { ICustomerModuleDetailProps } from "../interfaces/ICustomerModuleDetailProps.ts";
 import { CustomerModuleFailure } from "./CustomerModuleFailure.tsx";
 import { CustomerModuleOverview } from "./CustomerModuleOverview.tsx";
@@ -19,6 +22,7 @@ import { ToggleCustomerModuleButton } from "./ToggleCustomerModuleButton.tsx";
  * @returns The page.
  */
 export function CustomerModuleDetail({ id }: ICustomerModuleDetailProps): JSX.Element {
+  const isOff = useIsFeatureOff(PLATFORM_FEATURES.addCustomerModules);
   const module = useCustomerModule(id);
   if (module.isError)
     return <CustomerModuleFailure error={module.error} onRetry={() => void module.refetch()} />;
@@ -31,16 +35,17 @@ export function CustomerModuleDetail({ id }: ICustomerModuleDetailProps): JSX.El
   }
   const actions = (
     <>
-      <ToggleCustomerModuleButton module={module.data} />
+      {!isOff && <ToggleCustomerModuleButton module={module.data} />}
       <RemoveCustomerModuleButton module={module.data} />
     </>
   );
   return (
     <CustomerModuleShell title={module.data.name ?? module.data.slug} actions={actions}>
+      <FeatureOffNotice feature={PLATFORM_FEATURES.addCustomerModules} />
       <CustomerModuleOverview module={module.data} />
       <ModuleCheckResult module={module.data} />
       <ModuleTrustNotice />
-      <CustomerModuleSettings key={module.data.etag} module={module.data} />
+      {!isOff && <CustomerModuleSettings key={module.data.etag} module={module.data} />}
     </CustomerModuleShell>
   );
 }

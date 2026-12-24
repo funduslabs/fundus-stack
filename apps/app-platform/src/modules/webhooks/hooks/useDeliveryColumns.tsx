@@ -8,10 +8,12 @@ import type { IRedelivery } from "../interfaces/IRedelivery.ts";
 import { RedeliverButton } from "../components/RedeliverButton.tsx";
 import type { IWebhooksTranslate } from "../interfaces/IWebhooksTranslate.ts";
 import { useFormatTime } from "./useFormatTime.ts";
+import { PLATFORM_FEATURES } from "../../../constants/PLATFORM_FEATURES.ts";
+import { useIsFeatureOff } from "../../../hooks/useIsFeatureOff.ts";
 
 /**
  * The columns of the delivery log: event, state, attempts, response, last
- * attempt, creation and the redelivery of each delivery.
+ * attempt, creation and, unless webhooks are off, the redelivery of each delivery.
  *
  * @param isActive Whether the subscription is active; only an active one redelivers.
  * @param redelivery The deliveries being redelivered, and what redelivers one.
@@ -23,6 +25,13 @@ export function useDeliveryColumns(
 ): IDataTableColumn<IWebhookDelivery>[] {
   const t = useWebhooksText();
   const formatTime = useFormatTime();
+  const isOff = useIsFeatureOff(PLATFORM_FEATURES.addWebhooks);
+  const actions: IDataTableColumn<IWebhookDelivery> = {
+    id: "actions",
+    header: <span className="sr-only">{t("columnsActions")}</span>,
+    align: "end",
+    cell: (row) => <RedeliverButton delivery={row} isActive={isActive} redelivery={redelivery} />,
+  };
   return [
     {
       id: "event",
@@ -46,12 +55,7 @@ export function useDeliveryColumns(
       cell: (row) => <DeliveryResponse delivery={row} />,
     },
     ...timeColumns(t, formatTime),
-    {
-      id: "actions",
-      header: <span className="sr-only">{t("columnsActions")}</span>,
-      align: "end",
-      cell: (row) => <RedeliverButton delivery={row} isActive={isActive} redelivery={redelivery} />,
-    },
+    ...(isOff ? [] : [actions]),
   ];
 }
 

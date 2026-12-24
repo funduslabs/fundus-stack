@@ -1,3 +1,5 @@
+import type { IDemoModeState } from "@fundusstack/module-sdk/testing";
+import { PLATFORM_FEATURES } from "../../src/constants/PLATFORM_FEATURES.ts";
 import type { components } from "@fundusstack/platform-sdk";
 import { testId } from "./testId.ts";
 
@@ -1126,5 +1128,14 @@ export const certificateAuthority: Schema<"CertificateAuthorities"> = {
       "3F:A2:9C:11:0B:7E:54:D8:6A:21:C3:9F:E0:47:B5:12:88:6D:F4:2A:91:0C:7B:E3:55:18:AF:60:D2:4C:93:7E",
     validFrom: "2026-10-01T00:00:00.000Z",
     validUntil: "2046-09-26T00:00:00.000Z",
+  },
+};
+
+/** An organization that is a demo: every feature of the platform that is off there, and where "Talk to us" leads. */
+export const IN_DEMO: { readonly demoMode: IDemoModeState } = {
+  demoMode: {
+    status: "active",
+    offFeatures: Object.values(PLATFORM_FEATURES).map((name) => `platform.${name}`),
+    contactUrl: "https://example.com/contact",
   },
 };
