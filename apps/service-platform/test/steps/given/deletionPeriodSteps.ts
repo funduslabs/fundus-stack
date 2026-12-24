@@ -80,6 +80,14 @@ Given(
 );
 
 Given(
+  "the service runs on that installation with the manifests read every {string}",
+  { timeout: 150_000 },
+  async function (this: PlatformWorld, refresh: string) {
+    await runWithDurations(this, { manifestRefresh: refresh });
+  },
+);
+
+Given(
   "{string} created the tenant {string}",
   async function (this: PlatformWorld, operator: string, alias: string) {
     const { client } = requirePrincipal(this, operator);
