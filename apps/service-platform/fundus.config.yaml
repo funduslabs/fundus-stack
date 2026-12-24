@@ -8,7 +8,8 @@
 # eventTypes, secret); none locally. The services operators reach on their
 # address besides the platform go under `operatorServices` (slug, url). The
 # service that manages demos goes under `demos.service` (slug, jwks), with the
-# products of every demo in `demos.products`; none locally, so it is off.
+# products of every demo in `demos.products`; none locally, so it is off. The
+# address of "Talk to us" for features that are off in demos is `demos.contactUrl`.
 platform:
   logLevel: debug
   # The operators sign in at their own address; a tenant created with just a

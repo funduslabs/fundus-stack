@@ -7117,6 +7117,65 @@
         "x-fundus-events": ["platform.customer_service.updated"]
       }
     },
+    "/api/platform/v1/organization/demo-mode": {
+      "get": {
+        "tags": ["organization"],
+        "parameters": [
+          {
+            "name": "fields[demo-modes]",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              }
+            },
+            "content": {
+              "application/vnd.api+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DemoModesDocument"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        },
+        "operationId": "getDemoMode",
+        "summary": "Get the demo mode of your organization",
+        "description": "Whether features are switched off because the organization is a demo, which ones and where to ask about them. A service refuses these features itself and asks for the state on every use; the user interface shows something else in their place. Only the tenant of the credential decides: no parameter or header changes the answer.",
+        "servers": [
+          {
+            "url": "https://{tenantHost}",
+            "variables": {
+              "tenantHost": {
+                "default": "acme.example.com"
+              }
+            }
+          }
+        ],
+        "security": [
+          {
+            "productJwt": []
+          }
+        ],
+        "x-fundus-permission": "self"
+      }
+    },
     "/api/platform/v1/organization/invitations": {
       "get": {
         "tags": ["invitations"],
@@ -18087,6 +18146,62 @@
                 }
               }
             }
+          }
+        }
+      },
+      "DemoModes": {
+        "type": "object",
+        "required": ["type", "id", "attributes"],
+        "properties": {
+          "type": {
+            "const": "demo-modes"
+          },
+          "id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "attributes": {
+            "$ref": "#/components/schemas/DemoModesAttributes"
+          },
+          "links": {
+            "type": "object",
+            "properties": {
+              "self": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "DemoModesAttributes": {
+        "type": "object",
+        "properties": {
+          "isActive": {
+            "type": "boolean",
+            "description": "Whether the features that are off in demos are off here: `true` for a demo from the end of its filling on, `false` for every other tenant.",
+            "readOnly": true
+          },
+          "offFeatures": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The features that are off, `<slug>.<name>`: those the platform and the products of the installation declare. Empty when `isActive` is `false`.",
+            "readOnly": true
+          },
+          "contactUrl": {
+            "type": "string",
+            "format": "uri",
+            "description": "Where people ask about a feature that is off. Absent when the installation names no address, and when `isActive` is `false`.",
+            "readOnly": true
+          }
+        }
+      },
+      "DemoModesDocument": {
+        "type": "object",
+        "required": ["data"],
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/DemoModes"
           }
         }
       },

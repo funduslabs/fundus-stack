@@ -4,7 +4,7 @@ import { testServiceKey } from "../service/testServiceKey.ts";
 /**
  * The settings of a test platform with demos: the service `demo` with two
  * keys, as while one replaces the other, the product `notes` in every demo,
- * and a deletion period of one second.
+ * an address for questions about features that are off, and a deletion period of one second.
  */
 export function demoServiceSettings(): NonNullable<WriteTestConfigInput["settings"]> {
   return [
@@ -12,6 +12,7 @@ export function demoServiceSettings(): NonNullable<WriteTestConfigInput["setting
       path: ["platform", "demos"],
       value: {
         products: ["notes"],
+        contactUrl: "https://example.com/contact",
         service: {
           slug: "demo",
           jwks: { keys: [testServiceKey("demo").publicJwk, testServiceKey("demo-next").publicJwk] },

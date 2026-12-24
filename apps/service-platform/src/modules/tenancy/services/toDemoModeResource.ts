@@ -1,0 +1,27 @@
+import type { IJsonApiResource } from "@fundusstack/server";
+import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
+import type { ITenant } from "../../../interfaces/ITenant.ts";
+import { isDemoModeActive } from "../../../services/isDemoModeActive.ts";
+import { offFeaturesOf } from "./offFeaturesOf.ts";
+
+/**
+ * Turns a tenant into its `demo-modes` resource. For a tenant whose demo mode
+ * is not active it says only that.
+ *
+ * @param tenant - The stored tenant.
+ * @returns The JSON:API resource of the demo mode.
+ */
+export function toDemoModeResource(tenant: ITenant): IJsonApiResource {
+  const isActive = isDemoModeActive(tenant);
+  const { contactUrl } = usePlatformConfig().demos;
+  return {
+    type: "demo-modes",
+    id: tenant.id,
+    attributes: {
+      isActive,
+      offFeatures: isActive ? offFeaturesOf() : [],
+      ...(isActive && contactUrl !== undefined ? { contactUrl } : {}),
+    },
+    links: { self: "/api/platform/v1/organization/demo-mode" },
+  };
+}
