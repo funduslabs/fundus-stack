@@ -1274,7 +1274,7 @@ export interface paths {
     put?: never;
     /**
      * Add an identity provider
-     * @description Adds an OpenID Connect identity provider users sign in with (authorization code flow). Register `redirectUri` of the response at the provider. `clientSecret` is stored encrypted and never returned. Needs `platform.manage_identity_providers` (403). `issuer` must be `https` (also `http` when `platform.oauth.identityProviders.isHttpAllowed` is on), without user name, password, query or fragment, and must not name a loopback, link-local or metadata address; `scopes` (default `openid`, `email`, `profile`) must contain `openid` (422 with `source.pointer`). `emailDomains` names the lower-case domains whose verified addresses the provider may vouch for. Another provider with the same `issuer` and `clientId` is 409 `conflict`.
+     * @description Adds an OpenID Connect identity provider users sign in with (authorization code flow). Register `redirectUri` of the response at the provider. `clientSecret` is stored encrypted and never returned. Needs `platform.manage_identity_providers` (403). `issuer` must be `https` (also `http` when `platform.oauth.identityProviders.isHttpAllowed` is on), without user name, password, query or fragment, and must not name a loopback, link-local or metadata address; `scopes` (default `openid`, `email`, `profile`) must contain `openid` (422 with `source.pointer`). `emailDomains` names the lower-case domains whose verified addresses the provider may vouch for. Another provider with the same `issuer` and `clientId` is 409 `conflict`. In a demo it is 403 `feature_off_in_demo`.
      */
     post: operations["createIdentityProvider"];
     delete?: never;
@@ -1306,7 +1306,7 @@ export interface paths {
     head?: never;
     /**
      * Update, disable or enable an identity provider
-     * @description Needs `platform.manage_identity_providers` (403). `issuer` and `scopes` follow the rules of adding a provider (422); another provider's `issuer` and `clientId` is 409 `conflict`. `clientSecret` replaces the stored secret and sets `clientSecretUpdatedAt`; it is never returned. While the organization enforces single sign-on, disabling its last active provider is 409 `identity_provider_required`.
+     * @description Needs `platform.manage_identity_providers` (403). `issuer` and `scopes` follow the rules of adding a provider (422); another provider's `issuer` and `clientId` is 409 `conflict`. `clientSecret` replaces the stored secret and sets `clientSecretUpdatedAt`; it is never returned. While the organization enforces single sign-on, disabling its last active provider is 409 `identity_provider_required`. In a demo it is 403 `feature_off_in_demo`.
      */
     patch: operations["updateIdentityProvider"];
     trace?: never;
@@ -1322,7 +1322,7 @@ export interface paths {
     put?: never;
     /**
      * Test an identity provider
-     * @description Fetches the provider's discovery document and key set through the way out, as a sign-in does, and checks that the document names the configured issuer exactly and usable endpoints, and that the key set holds a public key that can verify an ID token. Works for active and disabled providers. Starts no sign-in and stores nothing, so the answer is `200` with every check, also when one failed; a failed check has a `reason` (`unreachable`, `invalid_document`, `issuer_mismatch`, `missing_endpoints`, `unusable_endpoints`, `invalid_key_set`, `no_signing_keys`, or `not_checked` when a check it needs failed). Needs `platform.manage_identity_providers` (403); a provider of another organization is 404.
+     * @description Fetches the provider's discovery document and key set through the way out, as a sign-in does, and checks that the document names the configured issuer exactly and usable endpoints, and that the key set holds a public key that can verify an ID token. Works for active and disabled providers. Starts no sign-in and stores nothing, so the answer is `200` with every check, also when one failed; a failed check has a `reason` (`unreachable`, `invalid_document`, `issuer_mismatch`, `missing_endpoints`, `unusable_endpoints`, `invalid_key_set`, `no_signing_keys`, or `not_checked` when a check it needs failed). Needs `platform.manage_identity_providers` (403); a provider of another organization is 404. In a demo it is 403 `feature_off_in_demo`.
      */
     post: operations["testIdentityProvider"];
     delete?: never;
@@ -1425,7 +1425,7 @@ export interface paths {
     put?: never;
     /**
      * Register a customer module
-     * @description Registers a module of the user interface that the customer runs itself. `slug` starts with `x-` and is unique in the organization (409 `customer_module_slug_taken`); it never changes. `url` must be `https` without user name, password, query or fragment, otherwise 422 with `source.pointer`. A module is loaded only through the module proxy of this organization, over mTLS, from the next page load on. Needs `platform.manage_modules`, which only the owner holds until an organization assigns it.
+     * @description Registers a module of the user interface that the customer runs itself. `slug` starts with `x-` and is unique in the organization (409 `customer_module_slug_taken`); it never changes. `url` must be `https` without user name, password, query or fragment, otherwise 422 with `source.pointer`. A module is loaded only through the module proxy of this organization, over mTLS, from the next page load on. Needs `platform.manage_modules`, which only the owner holds until an organization assigns it. In a demo it is 403 `feature_off_in_demo`.
      */
     post: operations["createCustomerModule"];
     delete?: never;
@@ -1457,7 +1457,7 @@ export interface paths {
     head?: never;
     /**
      * Change, disable or enable a customer module
-     * @description Changes `name`, `description`, `url` or `status` (`disabled`: the module is off, not in the module list and not served); the slug never changes. `url` follows the rules of registering a module (422). Needs `platform.manage_modules`.
+     * @description Changes `name`, `description`, `url` or `status` (`disabled`: the module is off, not in the module list and not served); the slug never changes. `url` follows the rules of registering a module (422). Needs `platform.manage_modules`. In a demo it is 403 `feature_off_in_demo`.
      */
     patch: operations["updateCustomerModule"];
     trace?: never;
@@ -1477,7 +1477,7 @@ export interface paths {
     put?: never;
     /**
      * Register a customer service
-     * @description Registers a service the customer runs itself. `slug` starts with `x-` and is unique in the organization (409 `customer_service_slug_taken`); it never changes. `url` must be `https` without user name, password, query or fragment, and `certificateAuthority` the PEM of the certificate authority of the server certificate (one or more certificates that are certificate authorities and have not expired); otherwise 422 with `source.pointer`. The service is reachable only for this organization, through the gateway over mTLS. The relationship `serviceAccount` names the service account with whose access token the service delivers its events (`POST /events`); it needs `platform.manage_service_accounts` too (403), the account must be one of the organization (422) and of no other customer service (409 `conflict`). Needs `platform.manage_services`.
+     * @description Registers a service the customer runs itself. `slug` starts with `x-` and is unique in the organization (409 `customer_service_slug_taken`); it never changes. `url` must be `https` without user name, password, query or fragment, and `certificateAuthority` the PEM of the certificate authority of the server certificate (one or more certificates that are certificate authorities and have not expired); otherwise 422 with `source.pointer`. The service is reachable only for this organization, through the gateway over mTLS. The relationship `serviceAccount` names the service account with whose access token the service delivers its events (`POST /events`); it needs `platform.manage_service_accounts` too (403), the account must be one of the organization (422) and of no other customer service (409 `conflict`). Needs `platform.manage_services`. In a demo it is 403 `feature_off_in_demo`.
      */
     post: operations["createCustomerService"];
     delete?: never;
@@ -1509,7 +1509,7 @@ export interface paths {
     head?: never;
     /**
      * Change, disable or enable a customer service
-     * @description Changes `url`, `certificateAuthority`, `status` (`disabled`: the gateway forwards no call to the service) or the relationship `serviceAccount`; the slug never changes. `url`, `certificateAuthority` and `serviceAccount` follow the rules of registering a service (403, 409, 422); the account named before delivers no events of the service any more. Needs `platform.manage_services`.
+     * @description Changes `url`, `certificateAuthority`, `status` (`disabled`: the gateway forwards no call to the service) or the relationship `serviceAccount`; the slug never changes. `url`, `certificateAuthority` and `serviceAccount` follow the rules of registering a service (403, 409, 422); the account named before delivers no events of the service any more. Needs `platform.manage_services`. In a demo it is 403 `feature_off_in_demo`.
      */
     patch: operations["updateCustomerService"];
     trace?: never;
@@ -2393,7 +2393,7 @@ export interface paths {
     put?: never;
     /**
      * Import a .env file into a folder
-     * @description Creates a secret for each `NAME=value` of the file, all or none. Needs the right `write` on the folder. The file is read as Node.js reads one: comments, empty lines, `export`, quotes and values of several lines; the last of a repeated name counts. A secret the folder already has is left alone, or gets the new value with `shouldReplace`; `meta` says what became of each name. A file with an entry that cannot be a secret, with none or with more than 200 is 422, and the error names the line of the entry, never its text. More folders and secrets than `platform.secrets.maxEntriesPerTenant` are 409 `secret_limit_reached`, a folder that a source backs 409 `secret_folder_read_only`. Values are never returned, and there is no export.
+     * @description Creates a secret for each `NAME=value` of the file, all or none. Needs the right `write` on the folder. The file is read as Node.js reads one: comments, empty lines, `export`, quotes and values of several lines; the last of a repeated name counts. A secret the folder already has is left alone, or gets the new value with `shouldReplace`; `meta` says what became of each name. A file with an entry that cannot be a secret, with none or with more than 200 is 422, and the error names the line of the entry, never its text. More folders and secrets than `platform.secrets.maxEntriesPerTenant` are 409 `secret_limit_reached`, a folder that a source backs 409 `secret_folder_read_only`. Values are never returned, and there is no export. In a demo it is 403 `feature_off_in_demo`.
      */
     post: operations["importSecretFolder"];
     delete?: never;
@@ -2529,7 +2529,7 @@ export interface paths {
     put?: never;
     /**
      * Create a secret in a folder
-     * @description Needs the right `write` on the folder. The value is encrypted and never returned here; only `POST /secrets/{id}/reveal` shows it. Name and place never change, because references name them. A name the folder already has is 409 `name_taken`; more folders and secrets than `platform.secrets.maxEntriesPerTenant` are 409 `secret_limit_reached`. A folder that a source backs is read-only here: 409 `secret_folder_read_only`.
+     * @description Needs the right `write` on the folder. The value is encrypted and never returned here; only `POST /secrets/{id}/reveal` shows it. Name and place never change, because references name them. A name the folder already has is 409 `name_taken`; more folders and secrets than `platform.secrets.maxEntriesPerTenant` are 409 `secret_limit_reached`. A folder that a source backs is read-only here: 409 `secret_folder_read_only`. In a demo it is 403 `feature_off_in_demo`.
      */
     post: operations["createSecret"];
     delete?: never;
@@ -2573,7 +2573,7 @@ export interface paths {
     put?: never;
     /**
      * Register a secret source
-     * @description A source serves the contract `secretSource.v1.json` of `@fundusstack/secrets` below its `url`, which must be `https` and must not name a loopback, link-local or metadata address, nor one inside the cluster of the installation; the installation may allow certain hosts only (422). With `isMtlsEnabled`, the source asks for the client certificate that the certificate authority of the organization signs. The platform asks the source for its status first. `meta.state` says what the source answered just now: `ok` with the version of the contract, `unavailable`, `unauthorized` (it refused the platform) or `incompatible`. One that is not usable yet is registered all the same, so that it can be configured; an `incompatible` one is 422. A slug the organization already uses is 409 `slug_taken`.
+     * @description A source serves the contract `secretSource.v1.json` of `@fundusstack/secrets` below its `url`, which must be `https` and must not name a loopback, link-local or metadata address, nor one inside the cluster of the installation; the installation may allow certain hosts only (422). With `isMtlsEnabled`, the source asks for the client certificate that the certificate authority of the organization signs. The platform asks the source for its status first. `meta.state` says what the source answered just now: `ok` with the version of the contract, `unavailable`, `unauthorized` (it refused the platform) or `incompatible`. One that is not usable yet is registered all the same, so that it can be configured; an `incompatible` one is 422. A slug the organization already uses is 409 `slug_taken`. In a demo it is 403 `feature_off_in_demo`.
      */
     post: operations["createSecretSource"];
     delete?: never;
@@ -2605,7 +2605,7 @@ export interface paths {
     head?: never;
     /**
      * Change a secret source
-     * @description Everything but the slug. A new `url` follows the rules of registering a source and is asked for its status first. `meta.state` says what the source answered just now: `ok` with the version of the contract, `unavailable`, `unauthorized` (it refused the platform) or `incompatible`.
+     * @description Everything but the slug. A new `url` follows the rules of registering a source and is asked for its status first. `meta.state` says what the source answered just now: `ok` with the version of the contract, `unavailable`, `unauthorized` (it refused the platform) or `incompatible`. In a demo it is 403 `feature_off_in_demo`.
      */
     patch: operations["updateSecretSource"];
     trace?: never;
@@ -2621,7 +2621,7 @@ export interface paths {
     put?: never;
     /**
      * Test the connection to a secret source
-     * @description Asks the source for its status with a JWT of the platform, as every read does. `meta.state` says what the source answered just now: `ok` with the version of the contract, `unavailable`, `unauthorized` (it refused the platform) or `incompatible`. The answer is 200 whatever the source says.
+     * @description Asks the source for its status with a JWT of the platform, as every read does. `meta.state` says what the source answered just now: `ok` with the version of the contract, `unavailable`, `unauthorized` (it refused the platform) or `incompatible`. The answer is 200 whatever the source says. In a demo it is 403 `feature_off_in_demo`.
      */
     post: operations["testSecretSource"];
     delete?: never;
@@ -2693,7 +2693,7 @@ export interface paths {
     head?: never;
     /**
      * Replace the value of a secret or change its description
-     * @description Needs the right `write` on its folder. A new `value` replaces the old one, which is kept nowhere, and changes `version`. The value is never returned here.
+     * @description Needs the right `write` on its folder. A new `value` replaces the old one, which is kept nowhere, and changes `version`. The value is never returned here. In a demo it is 403 `feature_off_in_demo`.
      */
     patch: operations["updateSecret"];
     trace?: never;
@@ -2938,7 +2938,7 @@ export interface paths {
     put?: never;
     /**
      * Deliver the event again
-     * @description Creates a new delivery of the same event, with the same `webhook-id`, and `redeliveryOf` pointing at this one. A disabled subscription is a 409 `subscription_disabled`. Needs `platform.manage_webhooks` (403).
+     * @description Creates a new delivery of the same event, with the same `webhook-id`, and `redeliveryOf` pointing at this one. A disabled subscription is a 409 `subscription_disabled`. Needs `platform.manage_webhooks` (403). In a demo it is 403 `feature_off_in_demo`.
      */
     post: operations["redeliverWebhookDelivery"];
     delete?: never;
@@ -2962,7 +2962,7 @@ export interface paths {
     put?: never;
     /**
      * Subscribe an endpoint to events
-     * @description Deliveries follow Standard Webhooks, signed with the returned secret, and are retried with exponential backoff until `platform.webhooks.maxAttempts`. Needs `platform.manage_webhooks` (403). `url` must be `https` (also `http` when `platform.webhooks.isHttpAllowed` is on) and must not name a loopback, link-local or metadata address. Deliveries leave through the way out of the gateway: private addresses are reached unless `gateway.wayOut` blocks them, and the address of a host name is checked when a delivery connects. Each of `eventTypes` is an event type (`platform.user.deactivated`), a namespace with `.*` (`platform.user.*`) or `*` (422 with `source.pointer`); one in the namespace of a product (`notes.*`) needs the product to be enabled for the organization (422). Events of a product are delivered only while it is enabled, also to `*`.
+     * @description Deliveries follow Standard Webhooks, signed with the returned secret, and are retried with exponential backoff until `platform.webhooks.maxAttempts`. Needs `platform.manage_webhooks` (403). `url` must be `https` (also `http` when `platform.webhooks.isHttpAllowed` is on) and must not name a loopback, link-local or metadata address. Deliveries leave through the way out of the gateway: private addresses are reached unless `gateway.wayOut` blocks them, and the address of a host name is checked when a delivery connects. Each of `eventTypes` is an event type (`platform.user.deactivated`), a namespace with `.*` (`platform.user.*`) or `*` (422 with `source.pointer`); one in the namespace of a product (`notes.*`) needs the product to be enabled for the organization (422). Events of a product are delivered only while it is enabled, also to `*`. In a demo it is 403 `feature_off_in_demo`.
      */
     post: operations["createWebhookSubscription"];
     delete?: never;
@@ -2991,7 +2991,7 @@ export interface paths {
     head?: never;
     /**
      * Update, disable or enable a subscription
-     * @description Needs `platform.manage_webhooks` (403). `url` and `eventTypes` follow the rules of creating a subscription (422). Setting `status` to `disabled` gives `disabledReason: manual` and emits `platform.webhook_subscription.disabled`; setting it to `active` clears the reason and the failure count. A subscription also disables itself after `platform.webhooks.disableAfterFailures` failed attempts in a row (`consecutive_failures`).
+     * @description Needs `platform.manage_webhooks` (403). `url` and `eventTypes` follow the rules of creating a subscription (422). Setting `status` to `disabled` gives `disabledReason: manual` and emits `platform.webhook_subscription.disabled`; setting it to `active` clears the reason and the failure count. A subscription also disables itself after `platform.webhooks.disableAfterFailures` failed attempts in a row (`consecutive_failures`). In a demo it is 403 `feature_off_in_demo`.
      */
     patch: operations["updateWebhookSubscription"];
     trace?: never;
@@ -3007,7 +3007,7 @@ export interface paths {
     put?: never;
     /**
      * Rotate the signing secret
-     * @description The old secret keeps signing alongside the new one for `durations.webhookSecretOverlap` (24 hours by default; multiple signatures, Standard Webhooks); a secret replaced earlier stops at once. Needs `platform.manage_webhooks` (403).
+     * @description The old secret keeps signing alongside the new one for `durations.webhookSecretOverlap` (24 hours by default; multiple signatures, Standard Webhooks); a secret replaced earlier stops at once. Needs `platform.manage_webhooks` (403). In a demo it is 403 `feature_off_in_demo`.
      */
     post: operations["rotateSecretWebhookSubscription"];
     delete?: never;
