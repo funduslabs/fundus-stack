@@ -3,6 +3,7 @@ import type { IPlatformJwtClaims } from "@fundusstack/server";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { findRegisteredProduct } from "../../../services/findRegisteredProduct.ts";
+import { isDemoService } from "../../../services/isDemoService.ts";
 import { verifyServiceJwt } from "../../../services/verifyServiceJwt.ts";
 import { tenantIssuerOf } from "../../../services/tenantIssuerOf.ts";
 import type { IAuthenticateProductJwtArgs } from "../../../interfaces/IAuthenticateProductJwtArgs.ts";
@@ -72,7 +73,8 @@ export async function authenticateProductJwt(
 
 /**
  * How a caller's JWT came about: without `act` from the gateway's exchange,
- * else exchanged or got by jwt-bearer by the registered service in `act`;
+ * else exchanged or got by jwt-bearer by the registered service in `act`, or
+ * got by the service for demos for an invented person of a demo it fills;
  * `undefined` for another service.
  */
 function callerCredentialOf(
@@ -80,6 +82,6 @@ function callerCredentialOf(
 ): IExchangedJwtCredential | IProductJwtCredential | undefined {
   if (claims.act === undefined) return { type: "exchangedJwt", tokenId: claims.jti };
   const service = claims.act.sub;
-  if (findRegisteredProduct(service) === undefined) return undefined;
+  if (findRegisteredProduct(service) === undefined && !isDemoService(service)) return undefined;
   return { type: "productJwt", product: service, tokenId: claims.jti };
 }

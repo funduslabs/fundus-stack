@@ -32,6 +32,11 @@ Then(
   },
 );
 
+Then("no mail was sent to {string}", function (this: PlatformWorld, address: string) {
+  const to = interpolate(address, this.values).toLowerCase();
+  ok(mailboxOf(this.environment.webhookReceiver, to).length === 0, `${to} received a mail.`);
+});
+
 Then("the mail contains {string}", function (this: PlatformWorld, template: string) {
   ok(this.lastMail, "No mail was read yet.");
   const text = interpolate(template, this.values);

@@ -7,7 +7,8 @@ import { signPlatformJwt } from "./signPlatformJwt.ts";
 
 /**
  * Signs a JWT that authenticates a call to a service: an RFC 9068 access
- * token with exactly the claims of policy § 9.6, valid 60 seconds.
+ * token with exactly the claims of policy § 9.6, valid 60 seconds or the
+ * shorter time of the input.
  *
  * @param args - The claims of the token.
  * @returns The signed token, its `jti` and the id of its key.
@@ -23,6 +24,6 @@ export async function signServiceJwt(args: ISignServiceJwtArgs): Promise<IResult
       ...(args.actor === undefined ? {} : { act: { sub: args.actor } }),
     },
     type: "at+jwt",
-    lifetimeSeconds: SERVICE_JWT_SECONDS,
+    lifetimeSeconds: args.lifetimeSeconds ?? SERVICE_JWT_SECONDS,
   });
 }

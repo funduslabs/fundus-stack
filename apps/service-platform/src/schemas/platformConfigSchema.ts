@@ -27,6 +27,8 @@ import { durationsConfigSchema } from "./durationsConfigSchema.ts";
 import { listsConfigSchema } from "./listsConfigSchema.ts";
 import { secretSourcesConfigSchema } from "./secretSourcesConfigSchema.ts";
 import { secretsConfigSchema } from "./secretsConfigSchema.ts";
+import { demosConfigSchema } from "./demosConfigSchema.ts";
+import { refineDemos } from "./refineDemos.ts";
 import { refineOperatorServices } from "./refineOperatorServices.ts";
 
 /**
@@ -111,6 +113,8 @@ const platformSettingsSchema = z.object({
   operators: operatorsConfigSchema,
   /** The services operators reach on the operator address besides the platform, such as `service-operator`. */
   operatorServices: operatorServicesConfigSchema,
+  /** The demos: the products they have and the one service that creates, fills, hands over and deletes them. */
+  demos: demosConfigSchema,
   /** Outgoing mail: sign-in codes and invitations. */
   mail: mailConfigSchema,
   /** Authenticator apps (TOTP). */
@@ -173,4 +177,5 @@ export const platformConfigSchema = platformSettingsSchema.superRefine((config, 
   refineInternalAddress(config, context);
   refineSetupAddress(config, context);
   refineOperatorServices(config, context);
+  refineDemos(config, context);
 });

@@ -26,6 +26,12 @@ export interface ITenant {
   readonly isDemo: boolean;
   /** When a demo ends; null for every other tenant. */
   readonly expiresAt: Date | null;
+  /** `filling` and `closing` while a service fills a demo with example data; `handed_over` afterwards and for every other tenant. */
+  readonly phase: "filling" | "closing" | "handed_over";
+  /** When the filling of a demo ended; null for a tenant that was never filled. */
+  readonly closedAt: Date | null;
+  /** The invented owner of a demo until it is handed over. */
+  readonly exampleOwnerId: string | null;
   /** When the tenant was created. */
   readonly createdAt: Date;
   /** When the tenant last changed. */

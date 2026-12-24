@@ -3,6 +3,8 @@ import type { IRequestError } from "@fundusstack/server";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
+import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
+import { assertPhaseUnchanged } from "../../../services/assertPhaseUnchanged.ts";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
 import { principalActorOf } from "../../../services/principalActorOf.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
@@ -21,7 +23,9 @@ import { identityProviderTakenError } from "./identityProviderTakenError.ts";
  * `platform.identity_provider.created`. Needs
  * `platform.manage_identity_providers` (`403`); an unusable issuer or scopes
  * without `openid` are `422` (`assertIdentityProviderSettings`), an issuer
- * and client id another provider has `409` `conflict`.
+ * and client id another provider has `409` `conflict`, and so is any provider
+ * in a demo that is not handed over yet: a provider vouches for addresses, so
+ * whoever set it up while a service fills the demo could sign in later.
  *
  * @param context - The request.
  * @param input - The attributes of the new provider.
@@ -50,6 +54,8 @@ export async function createIdentityProvider(
   return runTenantTransaction(context, {
     tenantId,
     work: async (transaction) => {
+      const possible = await assertHandedOver(context, transaction);
+      if (!possible.isOk) return possible;
       const created = await insertIdentityProvider(
         transaction,
         newIdentityProviderOf(id, input, clientSecret.value),
@@ -63,6 +69,16 @@ export async function createIdentityProvider(
       return ok(created);
     },
   });
+}
+
+/** Refuses (`409` `conflict`) a provider in a demo that is not handed over, or was only while the request ran. */
+async function assertHandedOver(
+  context: IRequestContext,
+  transaction: ITenantTransaction,
+): Promise<IResult<void, IRequestError>> {
+  const unchanged = await assertPhaseUnchanged(context, transaction);
+  if (!unchanged.isOk || context.tenant?.phase === "handed_over") return unchanged;
+  return err({ code: "conflict", detail: "A demo gets identity providers only after it is handed over." });
 }
 
 /** The row of a new provider: the attributes with their defaults and the encrypted client secret. */

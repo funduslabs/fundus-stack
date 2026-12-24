@@ -38,7 +38,7 @@ export async function openEventStream(
   const write = writerOf(() => (isClosed ? undefined : controller));
   const stopListening = await useRealtimeHub().listen({
     tenantId: tenant.value.id,
-    listener: streamListenerOf(context, { types: input.types, write }),
+    listener: streamListenerOf(context, { ...input, write }),
   });
   let heartbeat: NodeJS.Timeout | undefined;
   const stop = (): void => {
@@ -73,12 +73,12 @@ export async function openEventStream(
  * came; an event that cannot be checked is left out (logged).
  *
  * @param context - The request context.
- * @param input - The asked event types (`types`, all when absent) and the writer of the stream.
+ * @param input - The asked event types (`types`, all when absent), the check of the credential and the writer of the stream.
  * @returns The listener.
  */
 function streamListenerOf(
   context: IRequestContext,
-  input: { readonly types: string | undefined; readonly write: (text: string) => void },
+  input: IOpenEventStreamArgs & { readonly write: (text: string) => void },
 ): IRealtimeListener {
   const patterns = input.types === undefined ? ["*"] : splitList(input.types);
   let queue: Promise<void> = Promise.resolve();
@@ -90,7 +90,10 @@ function streamListenerOf(
         context.logger.warn("event not checked for a stream", { error: reaches.error });
         return;
       }
-      if (reaches.value) input.write(toServerSentEvent(event));
+      if (!reaches.value) return;
+      // A demo may be handed over between two heartbeats; whoever filled it must not hear of it.
+      if (context.tenant?.phase !== "handed_over" && !(await isStreamOpen(context, input))) return;
+      input.write(toServerSentEvent(event));
     });
   };
 }

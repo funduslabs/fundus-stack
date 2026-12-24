@@ -12,6 +12,7 @@ import { changeCustomerServicePermissions } from "./changeCustomerServicePermiss
 import { giveInvitedRoles } from "./giveInvitedRoles.ts";
 import { removeSubjectAssignments } from "./removeSubjectAssignments.ts";
 import { restoreRolePermissions } from "./restoreRolePermissions.ts";
+import { transferOwnership } from "./transferOwnership.ts";
 import { takeAssignments } from "./takeAssignments.ts";
 
 /**
@@ -20,6 +21,7 @@ import { takeAssignments } from "./takeAssignments.ts";
 export const ACCESS_OPERATIONS: IAccessOperations = {
   giveAssignments,
   takeAssignments,
+  transferOwnership,
   removeSubjectAssignments,
   checkInvitationRoles,
   giveInvitedRoles,

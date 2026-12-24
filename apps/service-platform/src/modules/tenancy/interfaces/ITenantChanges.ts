@@ -1,3 +1,4 @@
+import type { SQL } from "drizzle-orm";
 import type { ITenantSettings } from "../../../interfaces/ITenantSettings.ts";
 
 /**
@@ -18,6 +19,12 @@ export interface ITenantChanges {
   readonly purgeDueAt?: Date;
   /** New end of a demo. */
   readonly expiresAt?: Date;
+  /** The next phase of a demo that a service fills. */
+  readonly phase?: "closing" | "handed_over";
+  /** When the filling ended, on the database's clock (`databaseClock`). */
+  readonly closedAt?: SQL<Date>;
+  /** The invented owner of a demo being filled; cleared by the hand-over. */
+  readonly exampleOwnerId?: string | null;
   /** New language for users who chose none. */
   readonly defaultLocale?: "en" | "de";
   /** New settings, complete. */

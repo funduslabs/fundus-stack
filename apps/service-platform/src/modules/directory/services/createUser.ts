@@ -1,5 +1,6 @@
 import { createUuidV7, err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
+import { assertAddressAllowed } from "../../../services/assertAddressAllowed.ts";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
@@ -33,7 +34,8 @@ import { assertTeamsExist } from "./assertTeamsExist.ts";
  * roles also need `platform.manage_access` and every permission they
  * confer, teams `platform.manage_teams` (`403` `permission_not_held`).
  * A taken address or `externalId` is `409`; unknown roles or teams are
- * `422`. A refusal rolls back everything the transaction wrote.
+ * `422`, and so is a real address in a demo that is not handed over
+ * (`assertAddressAllowed`). A refusal rolls back everything the transaction wrote.
  *
  * @param context - The context of the request.
  * @param input - The validated document and the writes of access.
@@ -103,8 +105,8 @@ async function storeUser(
 ): Promise<IResult<IUser, IRequestError>> {
   const { attributes, relationships } = input.document.data;
   const teams = (relationships?.teams?.data ?? []).map((team) => team.id);
-  const free = await assertExternalIdFree(transaction, attributes.externalId);
-  if (!free.isOk) return free;
+  const possible = await assertNewUserPossible(transaction, attributes);
+  if (!possible.isOk) return possible;
   const known = await assertTeamsExist(transaction, teams);
   if (!known.isOk) return known;
   const user = await insertUser(transaction, {
@@ -132,11 +134,14 @@ async function storeUser(
   return ok(user);
 }
 
-/** Refuses an `externalId` another user of the tenant has (`409`). */
-async function assertExternalIdFree(
+/** Refuses an address the tenant does not allow now (`422`) and an `externalId` another user of the tenant has (`409`). */
+async function assertNewUserPossible(
   transaction: ITenantTransaction,
-  externalId: string | null | undefined,
+  attributes: { readonly email: string; readonly externalId?: string | null | undefined },
 ): Promise<IResult<void, IRequestError>> {
+  const allowed = await assertAddressAllowed(transaction, attributes);
+  if (!allowed.isOk) return allowed;
+  const { externalId } = attributes;
   if (typeof externalId === "string" && (await findUserByExternalId(transaction, { externalId }))) {
     return err(externalIdTakenError("user"));
   }

@@ -192,6 +192,14 @@ When(
 );
 
 When(
+  "the service is started with the setting {string} set to the JSON {string}",
+  { timeout: 60_000 },
+  async function (this: PlatformWorld, path: string, json: string) {
+    await startWithSetting(this, { path: path.split("."), value: JSON.parse(json) as unknown });
+  },
+);
+
+When(
   "the service is started without the setting {string}",
   { timeout: 60_000 },
   async function (this: PlatformWorld, path: string) {

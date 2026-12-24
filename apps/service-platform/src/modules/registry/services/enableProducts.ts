@@ -1,7 +1,7 @@
 import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
 import { useAddressAuthorityRefusals } from "../../../clients/useAddressAuthorityRefusals.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
-import type { IEnableProductsArgs } from "../interfaces/IEnableProductsArgs.ts";
+import type { IEnableProductsArgs } from "../../../interfaces/IEnableProductsArgs.ts";
 import { deleteProductDeletion } from "../../../repositories/deleteProductDeletion.ts";
 import { findProductDeletion } from "../../../repositories/findProductDeletion.ts";
 import { insertEnabledProduct } from "../repositories/insertEnabledProduct.ts";

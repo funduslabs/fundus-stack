@@ -5,14 +5,15 @@ import type { ITenantChanges } from "../interfaces/ITenantChanges.ts";
 import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 
 /**
- * Refuses (`409` `conflict`) what an operator may not change now: anything
+ * Refuses (`409` `conflict`) what an operator, or the service that manages
+ * the demos, may not change now: anything
  * about a tenant that is being deleted, the status of one that is still
  * `setting_up`, `active` for one marked for deletion
  * (cancel first), and `being_deleted` unless the tenant has been marked for
  * deletion for 30 days.
  *
  * @param tenant - The tenant as stored.
- * @param changes - What the operator changes.
+ * @param changes - What changes.
  * @returns Nothing, or the `409` of a change that is not possible now.
  */
 export function assertStatusChange(tenant: ITenant, changes: ITenantChanges): IResult<void, IRequestError> {
@@ -39,15 +40,16 @@ export function assertStatusChange(tenant: ITenant, changes: ITenantChanges): IR
 }
 
 /** The attribute a refused change is about: `status` when it changes, else what does. */
-function refusedAttributeOf(changes: ITenantChanges): "name" | "status" | "expiresAt" {
+function refusedAttributeOf(changes: ITenantChanges): "name" | "status" | "phase" | "expiresAt" {
   if (changes.status !== undefined) return "status";
+  if (changes.phase !== undefined) return "phase";
   return changes.name === undefined ? "expiresAt" : "name";
 }
 
 /** The `409` of a change that is not possible now, about one attribute. */
 function conflict(
   detail: string,
-  attribute: "name" | "status" | "expiresAt" = "status",
+  attribute: "name" | "status" | "phase" | "expiresAt" = "status",
 ): IResult<never, IRequestError> {
   return err({ code: "conflict", detail, source: { pointer: `/data/attributes/${attribute}` } });
 }

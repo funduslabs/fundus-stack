@@ -11,8 +11,10 @@ export interface ISignServiceJwtArgs {
   readonly audience: string;
   /** `client_id`: the client that made the call. */
   readonly clientId: string;
-  /** `tenantId`; left out only for an operator. */
+  /** `tenantId`; left out only for an operator and for the service that manages the demos. */
   readonly tenantId?: string;
   /** `act.sub`: who acts for `sub`, when that is another principal (RFC 8693). */
   readonly actor?: string;
+  /** How long it is valid in seconds, when shorter than the 60 seconds of every other JWT. */
+  readonly lifetimeSeconds?: number;
 }

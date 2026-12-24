@@ -19,6 +19,12 @@ import { z } from "zod";
  * another service of the installation that the tenant has enabled. A service whose product the tenant disabled still
  * gets a JWT for `platform`, so that it can delete its data.
  *
+ * **The service that manages the demos** (`platform.demos.service`) names the
+ * installation instead, `urn:fundus:installation`, at the internal address and
+ * with `private_key_jwt` only. Its JWT has no `tenantId` and works only for the
+ * operations for demos. For every other client this `resource` is
+ * `invalid_target`.
+ *
  * Services cache one JWT per tenant and receiver until shortly before `exp`.
  *
  * **A service account of a tenant** signs in the same way, with `client_id`
@@ -38,7 +44,10 @@ export const clientCredentialsRequestSchema = z.object({
   resource: z
     .string()
     .regex(
-      new RegExp("^urn:fundus:tenant:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$", "u"),
+      new RegExp(
+        "^urn:fundus:(installation|tenant:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$",
+        "u",
+      ),
     )
     .optional(),
   /**

@@ -8,6 +8,9 @@ import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { exchangeGatewayCredential } from "../services/exchangeGatewayCredential.ts";
 import { exchangeToken } from "../services/exchangeToken.ts";
 import { findServiceAccountClient } from "../services/findServiceAccountClient.ts";
+import { isDemoServiceClient } from "./isDemoServiceClient.ts";
+import { issueFillerToken } from "./issueFillerToken.ts";
+import { issueInstallationToken } from "./issueInstallationToken.ts";
 import { issueDelegatedToken } from "../services/issueDelegatedToken.ts";
 import { issueServiceAccountToken } from "../services/issueServiceAccountToken.ts";
 import { issueServiceToken } from "../services/issueServiceToken.ts";
@@ -28,6 +31,9 @@ import { refreshTokens } from "./refreshTokens.ts";
  * access token with `client_credentials` instead (policy § 9.3). A token
  * exchange with `client_id` `service-gateway` is the gateway's, for the
  * session ID or opaque token of a client (`exchangeGatewayCredential`).
+ * The service that manages the demos is no product: it gets a JWT only for the
+ * installation (`issueInstallationToken`) and for the invented people of a
+ * demo it fills (`issueFillerToken`), and cannot exchange one.
  *
  * The host of a tenant that is being deleted serves this endpoint only for
  * the JWT of a service; every other grant is `404` there, like the rest of
@@ -61,10 +67,8 @@ export async function issueTokens(
     }
     case "urn:ietf:params:oauth:grant-type:token-exchange":
       return issueExchangedToken(context, { body, peerName });
-    case "urn:ietf:params:oauth:grant-type:jwt-bearer": {
-      const refused = await refuseApplication(context, body);
-      return refused.isOk ? issueDelegatedToken(context, { body }) : refused;
-    }
+    case "urn:ietf:params:oauth:grant-type:jwt-bearer":
+      return issueUserToken(context, body);
   }
 }
 
@@ -81,7 +85,24 @@ async function issueClientCredentials(
     return issueServiceAccountToken(context, { body, account: account.value });
   }
   const refused = await refuseApplication(context, body);
-  return refused.isOk ? issueServiceToken(context, { body }) : refused;
+  if (!refused.isOk) return refused;
+  const isDemoService = isDemoServiceClient(context, body);
+  if (!isDemoService.isOk) return isDemoService;
+  return isDemoService.value
+    ? issueInstallationToken(context, { body })
+    : issueServiceToken(context, { body });
+}
+
+/** The jwt-bearer grant: of a service a user delegates to, or of the service that fills a demo. */
+async function issueUserToken(
+  context: IRequestContext,
+  body: Extract<ITokenRequestBody, { grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer" }>,
+): Promise<IResult<IProductCredentialResponse, IRequestError>> {
+  const refused = await refuseApplication(context, body);
+  if (!refused.isOk) return refused;
+  const isDemoService = isDemoServiceClient(context, body);
+  if (!isDemoService.isOk) return isDemoService;
+  return isDemoService.value ? issueFillerToken(context, { body }) : issueDelegatedToken(context, { body });
 }
 
 /** The token exchange grant: of the gateway for a credential of a client, or of a service of the installation. */

@@ -1,24 +1,19 @@
 import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
-import { readRelationships, type IRelationshipUpdate } from "@fundusstack/authz";
 import { sql } from "drizzle-orm";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
 import { internalError } from "../../../services/internalError.ts";
-import { spiceDbFailure } from "../../../services/spiceDbFailure.ts";
-import { INSTALLATION_OBJECT } from "../../../constants/INSTALLATION_OBJECT.ts";
 import type { IWorkContext } from "../../../interfaces/IWorkContext.ts";
 import { OPERATOR_PARTITION } from "../../../constants/OPERATOR_PARTITION.ts";
 import { hasOpenRelationships } from "../../../repositories/hasOpenRelationships.ts";
-import { enqueueRelationshipDelete } from "../../../repositories/enqueueRelationshipDelete.ts";
-import { enqueueRelationshipWrite } from "../../../repositories/enqueueRelationshipWrite.ts";
 import { reserveQueuedRelationships } from "../../../repositories/reserveQueuedRelationships.ts";
 import { OPERATOR_SYNC_LOCK_KEY } from "../constants/OPERATOR_SYNC_LOCK_KEY.ts";
 import { eraseRemovedOperators } from "./eraseRemovedOperators.ts";
+import { queueInstallationRelation } from "./queueInstallationRelation.ts";
 import { operatorIdOf } from "../../../services/operatorIdOf.ts";
 import { awaitQueuedRelationships } from "../../../services/awaitQueuedRelationships.ts";
 import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
-import { useSpiceDb } from "../../../clients/useSpiceDb.ts";
 
 /**
  * Brings SpiceDB and the identity data in line with `platform.operators`
@@ -30,6 +25,9 @@ import { useSpiceDb } from "../../../clients/useSpiceDb.ts";
  * - the relationship `installation:installation#member@operator:<id>` of
  *   every configured operator that SpiceDB does not have yet, and the
  *   deletion of those of every operator that is no longer configured;
+ * - in the same way the relationship
+ *   `installation:installation#demo_manager@service_account:<slug>` of the
+ *   service `platform.demos.service` names, and of no other;
  * - for every operator that is no longer configured and still has identity
  *   data: the end of its sessions and the deletion of its authenticator
  *   apps and recovery codes (`eraseRemovedOperators`).
@@ -62,7 +60,7 @@ export async function syncOperators(context: IWorkContext): Promise<IResult<void
 }
 
 /**
- * Queues the relationship changes of the operators and erases the identity
+ * Queues the relationship changes of the operators and of the service for demos and erases the identity
  * data of removed ones, under the advisory lock of the sync.
  *
  * @param context - The context of the application.
@@ -77,36 +75,22 @@ async function queueOperatorChanges(
   await transaction.database.execute(sql`select pg_advisory_xact_lock(${OPERATOR_SYNC_LOCK_KEY})`);
   // SpiceDB does not show them yet, so they would be queued again.
   if (await hasOpenRelationships(transaction)) return ok("waiting");
-  const stored = await readRelationships(useSpiceDb(), {
-    filter: {
-      resourceType: INSTALLATION_OBJECT.type,
-      resourceId: INSTALLATION_OBJECT.id,
-      relation: "member",
-    },
-    consistency: { kind: "full" },
+  const demoService = usePlatformConfig().demos.service;
+  const operators = await queueInstallationRelation(transaction, {
+    relation: "member",
+    subjectType: "operator",
+    configured,
   });
-  if (!stored.isOk) return err(spiceDbFailure(stored.error));
-  const held = new Set(stored.value.map((relationship) => relationship.subject.id));
-  const added = [...configured].filter((id) => !held.has(id));
-  const removed = [...held].filter((id) => !configured.has(id));
-  const updates = added.map((id): IRelationshipUpdate => ({
-    operation: "touch",
-    relationship: { resource: INSTALLATION_OBJECT, relation: "member", subject: { type: "operator", id } },
-  }));
-  await enqueueRelationshipWrite(transaction, { updates });
-  for (const id of removed) {
-    await enqueueRelationshipDelete(transaction, {
-      filter: {
-        resourceType: INSTALLATION_OBJECT.type,
-        resourceId: INSTALLATION_OBJECT.id,
-        relation: "member",
-        subject: { type: "operator", id },
-      },
-    });
-  }
+  if (!operators.isOk) return operators;
+  const demoManager = await queueInstallationRelation(transaction, {
+    relation: "demo_manager",
+    subjectType: "service_account",
+    configured: new Set(demoService === undefined ? [] : [demoService.slug]),
+  });
+  if (!demoManager.isOk) return demoManager;
   const erased = await eraseRemovedOperators({ transaction, retainedIds: configured });
   if (!erased.isOk) return erased;
-  if (added.length + removed.length === 0) return ok("done");
+  if (!operators.value && !demoManager.value) return ok("done");
   await reserveQueuedRelationships(transaction);
   return ok("queued");
 }

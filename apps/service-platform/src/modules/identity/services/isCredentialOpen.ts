@@ -26,7 +26,8 @@ export async function isCredentialOpen(
   const { principal, at } = input;
   const { credential } = principal;
   if (credential.type !== "session" && credential.type !== "serviceAccountToken") return true;
-  const tenantId = principal.type === "operator" ? OPERATOR_PARTITION : principal.tenantId;
+  const isWithoutTenant = principal.type === "operator" || principal.tenantId === undefined;
+  const tenantId = isWithoutTenant ? OPERATOR_PARTITION : principal.tenantId;
   return withTenantTransaction(context, {
     tenantId,
     work: (transaction) =>

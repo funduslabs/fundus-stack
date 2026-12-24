@@ -6,6 +6,7 @@ import type { IAuthenticateOAuthAccessTokenArgs } from "./IAuthenticateOAuthAcce
 import type { IAuthenticateProductJwtArgs } from "./IAuthenticateProductJwtArgs.ts";
 import type { IAuthenticateServiceAccountTokenArgs } from "./IAuthenticateServiceAccountTokenArgs.ts";
 import type { IAuthenticateSessionArgs } from "./IAuthenticateSessionArgs.ts";
+import type { IInstallationServicePrincipal } from "./IInstallationServicePrincipal.ts";
 import type { IModuleCheckLookupAnswer } from "./IModuleCheckLookupAnswer.ts";
 import type { IModuleLookupAnswer } from "./IModuleLookupAnswer.ts";
 import type { IOperatorPrincipal } from "./IOperatorPrincipal.ts";
@@ -46,6 +47,11 @@ export interface IHttpOperations {
     context: IRequestContext,
     input: { readonly token: string; readonly audience?: string },
   ) => Promise<IOperatorPrincipal | undefined>;
+  /** The service that manages the demos, of its JWT for the installation; identity's. */
+  readonly authenticateDemoServiceJwt: (
+    context: IRequestContext,
+    token: string,
+  ) => Promise<IInstallationServicePrincipal | undefined>;
   /** The principal of a JWT the gateway exchanged for a tenant; identity's. */
   readonly authenticateProductJwt: (
     context: IRequestContext,

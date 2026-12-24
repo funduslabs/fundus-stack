@@ -17,6 +17,9 @@ export function tenantColumns(): Pick<
   | "settings"
   | "isDemo"
   | "expiresAt"
+  | "phase"
+  | "closedAt"
+  | "exampleOwnerId"
   | "createdAt"
   | "updatedAt"
 > {
@@ -31,6 +34,9 @@ export function tenantColumns(): Pick<
     settings: tenancyTenant.settings,
     isDemo: tenancyTenant.isDemo,
     expiresAt: tenancyTenant.expiresAt,
+    phase: tenancyTenant.phase,
+    closedAt: tenancyTenant.closedAt,
+    exampleOwnerId: tenancyTenant.exampleOwnerId,
     createdAt: tenancyTenant.createdAt,
     updatedAt: tenancyTenant.updatedAt,
   };

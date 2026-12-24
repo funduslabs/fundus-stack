@@ -22,6 +22,8 @@ export interface INewTenant {
   readonly isDemo?: boolean;
   /** When the demo ends; only and always for a demo. */
   readonly expiresAt?: Date;
+  /** `filling` for a demo that a service fills with example data; `handed_over` when absent. */
+  readonly phase?: "filling";
   /** Whether `platform.setup` creates it; `false` when absent. */
   readonly isFromSetup?: boolean;
 }

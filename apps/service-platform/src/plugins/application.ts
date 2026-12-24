@@ -54,6 +54,7 @@ import { createAuthorityOfCreatedTenant } from "../modules/trust/services/create
 import type { IOutboxConsumers } from "../interfaces/IOutboxConsumers.ts";
 import type { IHttpOperations } from "../interfaces/IHttpOperations.ts";
 import { authenticateOAuthAccessToken } from "../modules/identity/services/authenticateOAuthAccessToken.ts";
+import { authenticateDemoServiceJwt } from "../modules/identity/services/authenticateDemoServiceJwt.ts";
 import { authenticateOperatorJwt } from "../modules/identity/services/authenticateOperatorJwt.ts";
 import { authenticateProductJwt } from "../modules/identity/services/authenticateProductJwt.ts";
 import { authenticateReceiverJwt } from "../modules/identity/services/authenticateReceiverJwt.ts";
@@ -115,6 +116,7 @@ const HTTP_OPERATIONS: IHttpOperations = {
   authenticateServiceAccountToken,
   servesOperators,
   authenticateOperatorJwt,
+  authenticateDemoServiceJwt,
   authenticateProductJwt,
   authenticateReceiverJwt,
   authenticateWayOutCaller,
