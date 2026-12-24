@@ -8,6 +8,7 @@ import { type FormEvent, type JSX, type ReactNode, useState } from "react";
 import { fn } from "storybook/test";
 import { InHost } from "../../../../test/fixtures/secretStore/InHost.tsx";
 import { secretStoreHandlers } from "../../../../test/fixtures/secretStore/secretStoreHandlers.ts";
+import type { IDemoModeState } from "../../../interfaces/IDemoModeState.ts";
 import type { Language } from "../../../languages.ts";
 import { TestPlatformProvider } from "../../../providers/TestPlatformProvider.tsx";
 import type { ISecretFieldProps } from "../interfaces/ISecretFieldProps.ts";
@@ -16,14 +17,16 @@ import { SecretField } from "./SecretField.tsx";
 /** What the host gives every page: the platform object, a query client and the language of the kit. */
 function Page({
   language = "en",
+  demoMode,
   children,
 }: {
   readonly language?: Language;
+  readonly demoMode?: IDemoModeState;
   readonly children: ReactNode;
 }): JSX.Element {
   const [queryClient] = useState(() => new QueryClient({ defaultOptions: { queries: { retry: false } } }));
   return (
-    <TestPlatformProvider language={language}>
+    <TestPlatformProvider language={language} {...(demoMode !== undefined && { demoMode })}>
       <QueryClientProvider client={queryClient}>
         <UiTranslationProvider language={language}>{children}</UiTranslationProvider>
       </QueryClientProvider>
@@ -161,6 +164,22 @@ export const PlatformUnavailable: IStory = {
       },
     },
   },
+};
+
+/** A demo: a secret can be chosen, but the form of a new one gives way to the explanation. */
+export const InDemo: IStory = {
+  args: { value: null, defaultFolder: "/mcp" },
+  render: (args) => (
+    <Page
+      demoMode={{
+        status: "active",
+        offFeatures: ["platform.store_secrets"],
+        contactUrl: "https://example.com/contact",
+      }}
+    >
+      <ServerForm {...args} />
+    </Page>
+  ),
 };
 
 /** The field in German. */

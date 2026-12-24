@@ -226,3 +226,17 @@ test.describe("SecretField", () => {
     await expect(page.getByRole("option", { name: "Neues Secret hier anlegen" })).toBeVisible();
   });
 });
+
+test("SecretField creates no secret in a demo, but explains it and links to the contact", async ({
+  page,
+}) => {
+  await openPicker(page, "in-demo");
+  await page.getByRole("option", { name: "Create new secret here" }).click();
+  await expect(page.getByRole("link", { name: "Talk to us" })).toHaveAttribute(
+    "href",
+    "https://example.com/contact",
+  );
+  await expect(page.getByLabel("Name")).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("link", { name: "Talk to us" })).toHaveCount(0);
+});

@@ -519,6 +519,8 @@ import { Field } from "@fundusstack/ui";
 - "Create new secret here" shows only in a folder of the internal store the
   user may also `write` to. The new secret is selected at once. Its value goes to the platform and
   is not kept in the page.
+- In a demo, where the platform stores no secrets (`platform.store_secrets`), the explanation and "Talk to us"
+  stand in place of the form of a new secret. Existing ones can still be chosen.
 - The last five references a user chose are kept in this browser
   (`localStorage`, per tenant and user) and offered again while the user may
   use them.
