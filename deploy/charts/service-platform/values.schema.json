@@ -161,12 +161,21 @@
             "baseDomain": {
               "type": "string"
             },
+            "demos": {
+              "type": "object",
+              "properties": {
+                "baseDomain": {
+                  "type": "string",
+                  "description": "The domain every demo is directly below, when demos have one of their own."
+                }
+              }
+            },
             "reservedHosts": {
               "type": "array",
               "items": {
                 "type": "string"
               },
-              "description": "Host names no tenant may have: labels under baseDomain or full host names. Replaces the default (www, mail, smtp, api, admin, operator, mailpit, smoke)."
+              "description": "Host names no tenant may have: labels under baseDomain and demos.baseDomain or full host names. Replaces the default (www, mail, smtp, api, admin, operator, mailpit, smoke)."
             },
             "products": {
               "not": {},

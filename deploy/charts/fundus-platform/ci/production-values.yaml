@@ -21,6 +21,8 @@ service-platform:
   config:
     platform:
       baseDomain: fundus.example.com
+      demos:
+        baseDomain: demo.example.com
       operatorAddress: operator.fundus-ops.example.com
       operators:
         - operator@example.com
