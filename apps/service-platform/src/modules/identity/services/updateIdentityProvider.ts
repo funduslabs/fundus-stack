@@ -1,5 +1,6 @@
 import { type IResult, ok } from "@fundusstack/core";
 import { checkDocumentId, type IRequestError } from "@fundusstack/server";
+import { assertHandedOver } from "../../../services/assertHandedOver.ts";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import type { ITenant } from "../../../interfaces/ITenant.ts";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
@@ -37,6 +38,8 @@ export async function updateIdentityProvider(
     permission: "platform.manage_identity_providers",
   });
   if (!permitted.isOk) return permitted;
+  const possible = assertHandedOver(context);
+  if (!possible.isOk) return possible;
   const settings = assertIdentityProviderSettings(attributes);
   if (!settings.isOk) return settings;
   const clientSecret = await encryptedSecretOf(tenant.value, input);

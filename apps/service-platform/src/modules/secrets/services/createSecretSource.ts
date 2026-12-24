@@ -1,5 +1,6 @@
 import { createUuidV7, err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
+import { assertHandedOver } from "../../../services/assertHandedOver.ts";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
@@ -29,6 +30,8 @@ export async function createSecretSource(
 ): Promise<IResult<ICheckedSecretSource, IRequestError>> {
   const tenant = await permittedSourceTenantOf(context);
   if (!tenant.isOk) return tenant;
+  const possible = assertHandedOver(context);
+  if (!possible.isOk) return possible;
   const url = sourceUrlOf(input);
   if (!url.isOk) return url;
   const state = await checkSource(context, tenant.value, { url: url.value });

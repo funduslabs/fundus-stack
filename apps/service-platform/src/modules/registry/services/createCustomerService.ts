@@ -1,6 +1,7 @@
 import { createUuidV7, err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
+import { assertHandedOver } from "../../../services/assertHandedOver.ts";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
 import { applyQueuedRelationships } from "../../../repositories/applyQueuedRelationships.ts";
@@ -37,6 +38,8 @@ export async function createCustomerService(
 ): Promise<IResult<ICustomerService, IRequestError>> {
   const tenantId = await permittedTenantIdOf(context, { permission: "platform.manage_services" });
   if (!tenantId.isOk) return tenantId;
+  const possible = assertHandedOver(context);
+  if (!possible.isOk) return possible;
   const target = assertCustomerServiceTarget(input);
   if (!target.isOk) return target;
   const serviceAccountId = input.serviceAccountId ?? null;
