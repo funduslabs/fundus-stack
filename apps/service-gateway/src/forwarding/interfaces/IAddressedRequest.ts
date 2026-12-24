@@ -1,6 +1,7 @@
 import type { IRequestFields } from "@fundusstack/server";
 import type { H3Event } from "nitro/h3";
-import type { IAddress } from "../../addressing/interfaces/IAddress.ts";
+import type { IOperatorAddress } from "../../addressing/interfaces/IOperatorAddress.ts";
+import type { ITenantAddress } from "../../addressing/interfaces/ITenantAddress.ts";
 
 /** A request at an address of the installation, on its way to the service that serves it. */
 export interface IAddressedRequest {
@@ -10,6 +11,6 @@ export interface IAddressedRequest {
   readonly fields: IRequestFields;
   /** The path as the client sent it. */
   readonly rawPath: string;
-  /** What the host of the request is. */
-  readonly address: IAddress;
+  /** What the host of the request is; the address of one service never gets here (`serveServiceAddress`). */
+  readonly address: IOperatorAddress | ITenantAddress;
 }

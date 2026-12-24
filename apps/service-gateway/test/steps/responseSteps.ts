@@ -9,6 +9,10 @@ import type { GatewayWorld } from "../support/interfaces/GatewayWorld.ts";
 
 defineResponseSteps();
 
+Then("the response has no header {string}", function (this: GatewayWorld, name: string) {
+  strictEqual(requireLastExchange(this).response.headers[name], undefined);
+});
+
 Then("the response is the error {string}", function (this: GatewayWorld, code: string) {
   const { response } = requireLastExchange(this);
   strictEqual(response.headers["content-type"]?.split(";")[0], "application/vnd.api+json");

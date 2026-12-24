@@ -6,7 +6,9 @@
  * - `/api/platform/v1/health/*`: `200`.
  * - The gateway's lookup of an address (`x-fundus-lookup: address` with
  *   `x-fundus-admission: 1`): `OPERATOR_HOST` is the operator address, every
- *   other host the address of the active tenant `stub`.
+ *   other host the address of the active tenant `stub`, but for
+ *   `<slug>.service.test`, the address of the stub service (`stubService.mjs`)
+ *   for the slug, on `SERVICE_PORT`, or of `unread`, on `UNREAD_SERVICE_PORT`.
  * - `/.well-known/fundus-openapi/v1`: the platform's OpenAPI document of
  *   `OPENAPI_FILE`.
  * - The gateway's token exchange (`client_id` `service-gateway`, audience
@@ -21,13 +23,17 @@
  * from the container's log: `{"request":{…}}` for every request it would
  * forward to the platform and for a client's read of the OpenAPI document
  * (with `x-forwarded-for`), `{"exchange":{…}}` for every exchange,
- * `{"issued":"<jwt>"}` for every JWT and `{"mark":<n>}`.
+ * `{"issued":"<jwt>"}` for every JWT, `{"serviceRequest":{…}}` for every
+ * request the stub service got and `{"mark":<n>}`.
  */
 import { readFileSync } from "node:fs";
 import { createServer } from "node:http";
+import { startStubService } from "./stubService.mjs";
 
 const port = Number(process.env.PORT);
 const operatorHost = process.env.OPERATOR_HOST;
+const servicePort = Number(process.env.SERVICE_PORT);
+const unreadServicePort = Number(process.env.UNREAD_SERVICE_PORT);
 const openApiDocument = readFileSync(process.env.OPENAPI_FILE, "utf8");
 
 /** The session IDs and tokens the stub knows: they start like this and end with the scenario's id. */
@@ -38,6 +44,9 @@ const TOKEN_PATH = "/api/platform/v1/auth/oauth/token";
 
 /** Where the test marks the log. */
 const MARK_PATH = /^\/__test\/mark\/(\d+)$/u;
+
+/** The address of a service, `<slug>.service.test`. */
+const SERVICE_HOST = /^([a-z]+)\.service\.test$/u;
 
 /** Number of JWTs issued so far. */
 let issuedCount = 0;
@@ -77,6 +86,17 @@ async function readRequest(incoming) {
   };
 }
 
+/** What a host is: a service address, the operator address or the address of the one tenant. */
+function addressOf(host) {
+  const slug = SERVICE_HOST.exec(host)?.[1];
+  if (slug !== undefined) {
+    const servedAt = slug === "unread" ? unreadServicePort : servicePort;
+    return { address: "service", slug, url: `http://stub-platform:${servedAt}/api/${slug}` };
+  }
+  if (host === operatorHost) return { address: "operator" };
+  return { address: "tenant", tenantId: "stub", isSuspended: false };
+}
+
 /** Answers with a JSON body. */
 function answer(response, status, body) {
   response.writeHead(status, { "content-type": "application/json" }).end(body);
@@ -92,11 +112,7 @@ async function serve(incoming, response) {
   }
   if (request.path.startsWith("/api/platform/v1/health/")) return answer(response, 200, "{}");
   if (request.headers["x-fundus-lookup"] === "address" && request.headers["x-fundus-admission"] === "1") {
-    const isOperator = request.host.split(":")[0] === operatorHost;
-    const address = isOperator
-      ? { address: "operator" }
-      : { address: "tenant", tenantId: "stub", isSuspended: false };
-    return answer(response, 200, JSON.stringify(address));
+    return answer(response, 200, JSON.stringify(addressOf(request.host.split(":")[0])));
   }
   if (request.path === "/.well-known/fundus-openapi/v1") {
     // The gateway reads it without a client address; a client's request it forwards carries one.
@@ -130,3 +146,6 @@ createServer((incoming, response) => {
     response.destroy();
   });
 }).listen(port, () => process.stdout.write(`listening on ${port}\n`));
+
+startStubService({ port: servicePort, isDocumented: true, readRequest, record });
+startStubService({ port: unreadServicePort, isDocumented: false, readRequest, record });

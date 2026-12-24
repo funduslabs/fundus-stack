@@ -15,7 +15,14 @@ Given("a gateway in front of a stub platform", function (this: GatewayWorld) {
 });
 
 Given("the request header {string} is {string}", function (this: GatewayWorld, name: string, value: string) {
-  this.pendingRequest = { headers: { ...this.pendingRequest.headers, [name.toLowerCase()]: value } };
+  this.pendingRequest = {
+    ...this.pendingRequest,
+    headers: { ...this.pendingRequest.headers, [name.toLowerCase()]: value },
+  };
+});
+
+Given("the request body is {string}", function (this: GatewayWorld, body: string) {
+  this.pendingRequest = { ...this.pendingRequest, body };
 });
 
 When(
@@ -28,7 +35,12 @@ When(
       ]),
     );
     const request = { method, host: host ?? TENANT_HOST, path: interpolate(path, this.values), headers };
-    const response = await sendHttpRequest({ port: this.environment.gateway.port, ...request });
+    const { body } = this.pendingRequest;
+    const response = await sendHttpRequest({
+      port: this.environment.gateway.port,
+      ...request,
+      ...(body === undefined ? {} : { body }),
+    });
     this.recordExchange({ request, response });
     this.pendingRequest = { headers: {} };
   },

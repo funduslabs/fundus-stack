@@ -23,12 +23,14 @@ import { usePathTemplates } from "../clients/usePathTemplates.ts";
  */
 export const accessLogMiddleware: Middleware = async (event, next) => {
   const result = await next();
-  if (OWN_PATHS.includes(event.url.pathname)) return result;
+  const target = readAccessTarget(event);
+  // At the address of a service these paths are not the gateway's own but `404`, with a recorded fallback.
+  if (OWN_PATHS.includes(event.url.pathname) && target.fallback === undefined) return result;
   const fields = readRequestFields(event);
   if (!fields.isOk) return result;
   const status = result instanceof Response ? result.status : (event.res.status ?? 200);
   const durationMs = Date.now() - fields.value.receivedAt;
-  const { tenantId } = readAccessTarget(event);
+  const { tenantId } = target;
   void pathOf(event).then((path) =>
     fields.value.accessLogger.info("request", {
       method: event.req.method,
