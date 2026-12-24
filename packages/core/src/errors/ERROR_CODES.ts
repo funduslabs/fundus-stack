@@ -48,6 +48,7 @@ export const ERROR_CODES = {
   secret_not_found: { status: 404, title: "Secret not found" },
   method_not_allowed: { status: 405, title: "Method not allowed" },
   not_acceptable: { status: 406, title: "Not acceptable" },
+  request_timeout: { status: 408, title: "Request timeout" },
   already_invited: { status: 409, title: "Already invited" },
   already_member: { status: 409, title: "Already a member" },
   already_revealed: { status: 409, title: "Already revealed" },
