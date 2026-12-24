@@ -136,3 +136,23 @@ Feature: The service for demos fills a demo in the name of invented people
     When I send POST "/api/platform/v1/auth/invitation-acceptances" to tenant "acme"
     Then the response status is 422
     And the error source pointer is "/data/attributes/token"
+
+  Scenario: More requests at once than the pool has connections do not hold up the platform
+    The pool has 10 connections. A request that took a second one while it holds the first would wait for good,
+    with every other tenant, once ten do so at the same time.
+    Given an organization "customer" with the owner "alice"
+    When 60 requests at once ask for a JWT of "ida" in "acme" for "notes", while "customer" is served
+    Then each of these requests is answered 200
+    Given the request body is:
+      """
+      { "data": { "type": "service-account-credentials", "attributes": { "kind": "secret", "name": "robot" } } }
+      """
+    When 60 requests at once send POST "/api/platform/v1/organization/service-accounts/01900000-0000-7000-8000-000000000000/service-account-credentials" as "ida" in "acme", while "customer" is served
+    Then each of these requests is answered 404
+    Given the request header "If-Match" is "*"
+    And the request body is:
+      """
+      { "data": { "type": "roles", "id": "01900000-0000-7000-8000-000000000000", "attributes": { "name": "Other" } } }
+      """
+    When 60 requests at once send PATCH "/api/platform/v1/organization/roles/01900000-0000-7000-8000-000000000000" as "ida" in "acme", while "customer" is served
+    Then each of these requests is answered 404

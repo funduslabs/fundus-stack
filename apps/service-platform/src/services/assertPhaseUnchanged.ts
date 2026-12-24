@@ -1,6 +1,7 @@
 import { type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import type { IRequestContext } from "../interfaces/IRequestContext.ts";
+import { useOpenTransactions } from "../clients/useOpenTransactions.ts";
 import { runTenantTransaction } from "../repositories/runTenantTransaction.ts";
 
 /**
@@ -15,5 +16,7 @@ import { runTenantTransaction } from "../repositories/runTenantTransaction.ts";
 export async function assertPhaseUnchanged(context: IRequestContext): Promise<IResult<void, IRequestError>> {
   const { tenant } = context;
   if (tenant === undefined || tenant.phase === "handed_over") return ok(undefined);
+  // An open transaction of the tenant asked this already and holds the lock; another one would need a second connection.
+  if (useOpenTransactions().getStore() === tenant.id) return ok(undefined);
   return runTenantTransaction(context, { tenantId: tenant.id, work: async () => ok(undefined) });
 }

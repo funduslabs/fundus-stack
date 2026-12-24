@@ -6,6 +6,7 @@ import type { IDatabaseContext } from "../interfaces/IDatabaseContext.ts";
 import type { IWithTenantTransactionArgs } from "../interfaces/IWithTenantTransactionArgs.ts";
 import { TENANT_ID_SETTING } from "../constants/TENANT_ID_SETTING.ts";
 import { useDatabase } from "../clients/useDatabase.ts";
+import { useOpenTransactions } from "../clients/useOpenTransactions.ts";
 import { useExchangeRefusals } from "../clients/useExchangeRefusals.ts";
 import { usePlatformOutbox } from "../clients/usePlatformOutbox.ts";
 
@@ -41,7 +42,7 @@ export function withTenantTransaction<TResult>(
     };
     const changed = await phaseChangeOf(context, transaction);
     if (changed !== undefined) return Promise.reject(toHttpError(changed));
-    const result = await input.work(transaction);
+    const result = await useOpenTransactions().run(input.tenantId, () => input.work(transaction));
     if (revokedCredentialHashes.length > 0) await useExchangeRefusals()(revokedCredentialHashes);
     return result;
   });

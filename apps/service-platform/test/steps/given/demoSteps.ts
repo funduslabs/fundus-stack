@@ -5,9 +5,11 @@
  * invented person of a demo it fills.
  */
 import { Given, Then, When } from "@cucumber/cucumber";
-import { readJsonPointer } from "@fundusstack/testing";
+import { type IHttpExchange, readJsonPointer } from "@fundusstack/testing";
 import { deepEqual, equal } from "node:assert/strict";
 import { setTimeout as delay } from "node:timers/promises";
+import { sendAtOnce } from "../../support/http/sendAtOnce.ts";
+import { sendToInternalAddress } from "../../support/http/sendToInternalAddress.ts";
 import { createTestClient } from "../../support/createTestClient.ts";
 import { callAsDemoService } from "../../support/demos/callAsDemoService.ts";
 import { changeDemo } from "../../support/demos/changeDemo.ts";
@@ -22,6 +24,37 @@ import { startInternalReplica } from "../../support/service/startInternalReplica
 /** The person of an alias in a tenant, whose id the scenario remembers. */
 function personOf(world: PlatformWorld, alias: string, tenant: string) {
   return { userId: world.values.get(`${alias}.id`) ?? "", tenantId: requireTenant(world, tenant).id };
+}
+
+/**
+ * Sends the same request many times at once, and meanwhile lets the product
+ * `notes` get a JWT for a customer from the same platform, which needs the
+ * database as well.
+ */
+async function sendWhileServing(
+  world: PlatformWorld,
+  input: {
+    readonly count: number;
+    readonly customer: string;
+    readonly send: () => Promise<IHttpExchange>;
+  },
+): Promise<void> {
+  await sendAtOnce(world, {
+    count: input.count,
+    send: input.send,
+    sendMeanwhile: async () => {
+      const { response } = await sendToInternalAddress(world, {
+        method: "POST",
+        path: "/api/platform/v1/auth/oauth/token",
+        headers: {
+          "content-type": "application/x-www-form-urlencoded",
+          authorization: `Basic ${Buffer.from("notes:notes-test-secret").toString("base64")}`,
+        },
+        body: `grant_type=client_credentials&resource=urn:fundus:tenant:${requireTenant(world, input.customer).id}`,
+      });
+      equal(response.status, 200, response.text);
+    },
+  });
 }
 
 /** Two weeks from now, the end date of the demos of the scenarios. */
@@ -199,5 +232,46 @@ Then(
       operation?.path.startsWith("/api/platform/v1/demo-tenants") === true ? [operation.operationId] : [],
     );
     deepEqual([...new Set(called)].toSorted(), operationIds.split(",").toSorted());
+  },
+);
+
+When(
+  "{int} requests at once ask for a JWT of {string} in {string} for {string}, while {string} is served",
+  async function (
+    this: PlatformWorld,
+    count: number,
+    person: string,
+    tenant: string,
+    audience: string,
+    customer: string,
+  ) {
+    const input = { person: personOf(this, person, tenant), audience };
+    await sendWhileServing(this, { count, customer, send: () => requestDemoToken(this, input) });
+  },
+);
+
+When(
+  "{int} requests at once send {word} {string} as {string} in {string}, while {string} is served",
+  async function (
+    this: PlatformWorld,
+    count: number,
+    method: string,
+    path: string,
+    person: string,
+    tenant: string,
+    customer: string,
+  ) {
+    const token = await requestDemoToken(this, { person: personOf(this, person, tenant) });
+    equal(token.response.status, 200, token.response.text);
+    const authorization = `Bearer ${String(readJsonPointer(token.response.json, "/access_token"))}`;
+    const { headers, body } = this.pendingRequest;
+    this.pendingRequest = { headers: {} };
+    const call = {
+      method,
+      path,
+      headers: { ...headers, authorization },
+      ...(body === undefined ? {} : { body }),
+    };
+    await sendWhileServing(this, { count, customer, send: () => sendToInternalAddress(this, call) });
   },
 );
