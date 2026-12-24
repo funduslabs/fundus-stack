@@ -77,6 +77,15 @@ describe("composeSchema", () => {
     );
   });
 
+  it("lets only a service account manage the demos and fill one", () => {
+    const schema = composeSchema({ permissions, products: [] });
+    expect(schema).toMatch(
+      /definition installation \{[^}]*relation demo_manager: service_account\n[^}]*permission manage_demos = demo_manager\n/u,
+    );
+    expect(schema).toContain("relation filler: service_account\n");
+    expect(schema).toContain("permission fill = filler\n");
+  });
+
   it("gives only services the permissions of services, which no role or assignment holds", () => {
     const schema = composeSchema({ permissions, products: [] });
     expect(schema).toContain("relation service: service_account\n");

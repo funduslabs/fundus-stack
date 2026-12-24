@@ -35,7 +35,9 @@ The platform owns the base schema (`tenant`, `role`, `user`,
 relationship may carry `expiresAt`, which `writeRelationships` sends and
 `readRelationships` returns. The
 operators of an installation are `operator` objects that are a `member` of
-the one `installation`, which gives them its permission `operator`.
+the one `installation`, which gives them its permission `operator`; the service
+account that is its `demo_manager` holds `manage_demos`. The `filler` of a
+`tenant` is that service account while it fills a demo with example data (`fill`).
 `composeSchema({ permissions, products })` writes one `tenant` permission
 per catalogue permission (`platform.manage_users` becomes
 `platform_manage_users`), held by owners, direct assignees and the
