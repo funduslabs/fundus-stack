@@ -4,8 +4,8 @@ import { placeholdersOf } from "./placeholdersOf.ts";
 
 /**
  * The rules that span several members of a manifest whose members are each
- * valid: unique names of permissions and secrets, and notifications only of the product's
- * events whose templates use `{field}` placeholders alone.
+ * valid: unique names of permissions, secrets and features that are off in demos, and
+ * notifications only of the product's events whose templates use `{field}` placeholders alone.
  *
  * @param manifest - The manifest after each member passed its own schema.
  * @returns The broken rules, each with its location; empty when there are none.
@@ -13,9 +13,11 @@ import { placeholdersOf } from "./placeholdersOf.ts";
 export function manifestIssuesOf(manifest: IParsedManifest): IManifestIssue[] {
   const names = manifest.permissions.map((permission) => permission.name);
   const secrets = manifest.secrets.map((secret) => secret.name);
+  const demoFeatures = manifest.demoFeatures.map((feature) => feature.name);
   return [
     ...names.flatMap((_name, index) => repeated(names, index, ["permissions", index, "name"])),
     ...secrets.flatMap((_name, index) => repeated(secrets, index, ["secrets", index, "name"])),
+    ...demoFeatures.flatMap((_name, index) => repeated(demoFeatures, index, ["demoFeatures", index, "name"])),
     ...notificationIssuesOf(manifest),
   ];
 }

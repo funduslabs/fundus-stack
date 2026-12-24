@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { demoFeatureSchema } from "./demoFeatureSchema.ts";
 import { localizedTextSchema } from "./localizedTextSchema.ts";
 import { notificationSchema } from "./notificationSchema.ts";
 import { oauthResourceSchema } from "./oauthResourceSchema.ts";
@@ -85,6 +86,7 @@ export const manifestObjectSchema: z.ZodObject<
     >;
     oauthResources: z.ZodDefault<z.ZodArray<z.ZodString>>;
     secrets: z.ZodDefault<z.ZodArray<typeof secretSchema>>;
+    demoFeatures: z.ZodDefault<z.ZodReadonly<z.ZodArray<typeof demoFeatureSchema>>>;
   },
   z.core.$strict
 > = z.strictObject({
@@ -106,4 +108,6 @@ export const manifestObjectSchema: z.ZodObject<
   oauthResources: z.array(oauthResourceSchema).default([]),
   /** The secrets the service needs from the secret store of the tenant; an admin binds each one. */
   secrets: z.array(secretSchema).max(100).default([]),
+  /** The features that are off in demos; the service refuses them there (`requireFeature`). */
+  demoFeatures: z.array(demoFeatureSchema).max(100).readonly().default([]),
 });
