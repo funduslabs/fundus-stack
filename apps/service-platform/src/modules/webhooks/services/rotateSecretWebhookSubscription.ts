@@ -1,7 +1,8 @@
 import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { notFoundError } from "../../../errors/notFoundError.ts";
-import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
+import { runFeatureTransaction } from "../../../services/runFeatureTransaction.ts";
+import { assertFeatureBeforeCall } from "../../../services/assertFeatureBeforeCall.ts";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
@@ -34,10 +35,13 @@ export async function rotateSecretWebhookSubscription(
   const tenantId = tenant.value.id;
   const permitted = await assertTenantPermission(context, { permission: "platform.manage_webhooks" });
   if (!permitted.isOk) return permitted;
+  const available = await assertFeatureBeforeCall(context, tenantId, "add_webhooks");
+  if (!available.isOk) return available;
   const secret = await createEncryptedSecret({ tenantId, subscriptionId: input.subscriptionId });
   if (!secret.isOk) return secret;
-  const subscription = await runTenantTransaction(context, {
+  const subscription = await runFeatureTransaction(context, {
     tenantId,
+    feature: "add_webhooks",
     work: async (transaction) => {
       const current = await lockWebhookSubscription(transaction, input);
       if (current === undefined) return err(notFoundError("The webhook subscription"));

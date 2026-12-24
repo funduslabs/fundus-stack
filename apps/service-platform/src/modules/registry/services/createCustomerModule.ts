@@ -1,7 +1,7 @@
 import { createUuidV7, err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
-import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import { assertHandedOver } from "../../../services/assertHandedOver.ts";
+import { runFeatureTransaction } from "../../../services/runFeatureTransaction.ts";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
 import { principalActorOf } from "../../../services/principalActorOf.ts";
@@ -33,8 +33,9 @@ export async function createCustomerModule(
   if (!possible.isOk) return possible;
   const url = assertCustomerModuleUrl(input.url);
   if (!url.isOk) return url;
-  return runTenantTransaction(context, {
+  return runFeatureTransaction(context, {
     tenantId: tenantId.value,
+    feature: "add_customer_modules",
     work: async (transaction) => {
       const created = await insertCustomerModule(transaction, {
         id: createUuidV7(),

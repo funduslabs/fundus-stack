@@ -1,6 +1,6 @@
 import { createUuidV7, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
-import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
+import { runFeatureTransaction } from "../../../services/runFeatureTransaction.ts";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
 import { principalActorOf } from "../../../services/principalActorOf.ts";
@@ -34,8 +34,9 @@ export async function createWebhookSubscription(
   const secret = await createEncryptedSecret({ tenantId, subscriptionId: id });
   if (!secret.isOk) return secret;
   const status = input.status ?? "active";
-  const subscription = await runTenantTransaction(context, {
+  const subscription = await runFeatureTransaction(context, {
     tenantId,
+    feature: "add_webhooks",
     work: async (transaction) => {
       const created = await insertWebhookSubscription(transaction, {
         id,

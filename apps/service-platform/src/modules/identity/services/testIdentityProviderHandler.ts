@@ -1,5 +1,7 @@
 import { type IResult, ok } from "@fundusstack/core";
 import { createResourceResult, type IOperationResult, type IRequestError } from "@fundusstack/server";
+import { assertFeatureBeforeCall } from "../../../services/assertFeatureBeforeCall.ts";
+import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import type { ITestIdentityProviderRequest } from "../interfaces/ITestIdentityProviderRequest.ts";
@@ -22,6 +24,12 @@ export async function testIdentityProviderHandler(
 ): Promise<IResult<IOperationResult, IRequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
+  const permitted = await assertTenantPermission(context, {
+    permission: "platform.manage_identity_providers",
+  });
+  if (!permitted.isOk) return permitted;
+  const available = await assertFeatureBeforeCall(context, tenant.value.id, "connect_identity_providers");
+  if (!available.isOk) return available;
   const provider = await readIdentityProvider(context, { identityProviderId: input.path.id });
   if (!provider.isOk) return provider;
   const checks = await checkIdentityProvider({ tenant: tenant.value, issuer: provider.value.issuer });

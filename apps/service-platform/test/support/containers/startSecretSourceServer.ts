@@ -62,6 +62,7 @@ export async function startSecretSourceServer(input: {
       setAvailable: (isAvailable) => send("/availability", isAvailable),
       resolutions: async () =>
         (await (await fetch(`${control}/resolutions`)).json()) as readonly SourceSecretPlace[],
+      requestCount: async () => (await (await fetch(`${control}/requests`)).json()) as number,
     };
   } finally {
     rmSync(directory, { recursive: true, force: true });

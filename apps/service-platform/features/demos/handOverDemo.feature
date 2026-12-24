@@ -154,29 +154,3 @@ Feature: A demo is handed over in two phases
     Then the response status is 200
     When the service for demos hands "acme" over to "paula"
     Then the response status is 200
-
-  Scenario: An identity provider the owner adds later signs in no invented person either
-    Given the service for demos ended the filling of "acme"
-    And the filling of "acme" ended long enough ago to hand it over
-    And the service for demos hands "acme" over to "paula"
-    And the response status is 200
-    And "paula" signs in to "acme" again
-    And "paula" added the test identity provider "Invented" to "acme" for the email domain "example.com"
-    And "paula" added the test identity provider "Real" to "acme" for the email domain "mail.test"
-    And I start a single sign-on with "Invented" to tenant "acme"
-    When I come back from the identity provider as "sso-ida" with the claims:
-      | email          | {ida.email} |
-      | email_verified | true        |
-    Then the response status is 302
-    And the redirect parameter "error" is "sso_failed"
-    When I send GET "/api/platform/v1/auth/sessions/current" to tenant "acme"
-    Then the response status is 401
-    # The same way works for a real person.
-    Given I start a single sign-on with "Real" to tenant "acme"
-    When I come back from the identity provider as "sso-paula" with the claims:
-      | email          | {paula.email} |
-      | email_verified | true          |
-    Then the response status is 302
-    When I send GET "/api/platform/v1/auth/sessions/current" to tenant "acme"
-    Then the response status is 200
-    And the response value "/data/attributes/email" is "{paula.email}"

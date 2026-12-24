@@ -23,7 +23,7 @@ defineRouteMeta({
     tags: ["secrets"],
     summary: "Replace the value of a secret or change its description",
     description:
-      "Needs the right `write` on its folder. A new `value` replaces the old one, which is kept nowhere, and changes `version`. The value is never returned here.",
+      "Needs the right `write` on its folder. A new `value` replaces the old one, which is kept nowhere, and changes `version`. The value is never returned here. In a demo it is 403 `feature_off_in_demo`.",
     servers: [{ url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } }],
     parameters: [{ $ref: "#/components/parameters/Id" }, { $ref: "#/components/parameters/IfMatch" }],
     requestBody: {

@@ -23,7 +23,7 @@ defineRouteMeta({
     tags: ["customer-modules"],
     summary: "Change, disable or enable a customer module",
     description:
-      "Changes `name`, `description`, `url` or `status` (`disabled`: the module is off, not in the module list and not served); the slug never changes. `url` follows the rules of registering a module (422). Needs `platform.manage_modules`.",
+      "Changes `name`, `description`, `url` or `status` (`disabled`: the module is off, not in the module list and not served); the slug never changes. `url` follows the rules of registering a module (422). Needs `platform.manage_modules`. In a demo it is 403 `feature_off_in_demo`.",
     servers: [{ url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } }],
     parameters: [{ $ref: "#/components/parameters/Id" }, { $ref: "#/components/parameters/IfMatch" }],
     requestBody: {

@@ -1,7 +1,7 @@
 import { createUuidV7, err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { notFoundError } from "../../../errors/notFoundError.ts";
-import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
+import { runFeatureTransaction } from "../../../services/runFeatureTransaction.ts";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
@@ -33,8 +33,9 @@ export async function redeliverWebhookDelivery(
   if (!tenant.isOk) return tenant;
   const permitted = await assertTenantPermission(context, { permission: "platform.manage_webhooks" });
   if (!permitted.isOk) return permitted;
-  return runTenantTransaction(context, {
+  return runFeatureTransaction(context, {
     tenantId: tenant.value.id,
+    feature: "add_webhooks",
     work: (transaction) => scheduleRedelivery(transaction, input),
   });
 }

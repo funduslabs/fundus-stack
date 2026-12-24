@@ -50,6 +50,8 @@ export interface PlatformWorld extends IWorld {
   backgroundRequests: Promise<IHttpExchange>[];
   /** The statuses of the requests the last step sent at once. */
   simultaneousStatuses: readonly number[];
+  /** The error codes of their JSON:API answers, `undefined` for one without an error. */
+  simultaneousErrorCodes: readonly unknown[];
   /** Requests whose end a step holds back, by the name the scenario gives them. */
   heldRequests: Map<string, HeldRequest>;
   /** Headers and body for the next request. */

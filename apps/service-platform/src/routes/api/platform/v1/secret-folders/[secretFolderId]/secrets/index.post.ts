@@ -25,7 +25,7 @@ defineRouteMeta({
     tags: ["secrets"],
     summary: "Create a secret in a folder",
     description:
-      "Needs the right `write` on the folder. The value is encrypted and never returned here; only `POST /secrets/{id}/reveal` shows it. Name and place never change, because references name them. A name the folder already has is 409 `name_taken`; more folders and secrets than `platform.secrets.maxEntriesPerTenant` are 409 `secret_limit_reached`. A folder that a source backs is read-only here: 409 `secret_folder_read_only`.",
+      "Needs the right `write` on the folder. The value is encrypted and never returned here; only `POST /secrets/{id}/reveal` shows it. Name and place never change, because references name them. A name the folder already has is 409 `name_taken`; more folders and secrets than `platform.secrets.maxEntriesPerTenant` are 409 `secret_limit_reached`. A folder that a source backs is read-only here: 409 `secret_folder_read_only`. In a demo it is 403 `feature_off_in_demo`.",
     servers: [{ url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } }],
     parameters: [
       { name: "secretFolderId", in: "path", required: true, schema: { $ref: "#/components/schemas/Id" } },

@@ -1,8 +1,8 @@
 Feature: The platform refuses its own features in a demo
   An operation of the platform asks for a feature by its name in the
   transaction of its change (`assertFeature`), as a product asks the platform.
-  No operation does yet, so this scenario asks for a feature of the test,
-  `add_webhooks`, in a transaction of its own.
+  This scenario asks for one of them in a transaction of its own; the
+  operations are in `features/demos/ownSystemsOff.feature`.
 
   @replica
   Scenario: A feature is off in a demo once its filling has ended, and nowhere else

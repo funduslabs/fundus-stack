@@ -3,7 +3,8 @@ import type { IRequestError } from "@fundusstack/server";
 import { assertHandedOver } from "../../../services/assertHandedOver.ts";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
-import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
+import { assertFeatureBeforeCall } from "../../../services/assertFeatureBeforeCall.ts";
+import { runFeatureTransaction } from "../../../services/runFeatureTransaction.ts";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
 import { principalActorOf } from "../../../services/principalActorOf.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
@@ -42,6 +43,8 @@ export async function createIdentityProvider(
   if (!permitted.isOk) return permitted;
   const possible = assertHandedOver(context);
   if (!possible.isOk) return possible;
+  const available = await assertFeatureBeforeCall(context, tenantId, "connect_identity_providers");
+  if (!available.isOk) return available;
   const settings = assertIdentityProviderSettings(input);
   if (!settings.isOk) return settings;
   const id = createUuidV7();
@@ -51,13 +54,12 @@ export async function createIdentityProvider(
     clientSecret: input.clientSecret,
   });
   if (!clientSecret.isOk) return clientSecret;
-  return runTenantTransaction(context, {
+  const provider = newIdentityProviderOf(id, input, clientSecret.value);
+  return runFeatureTransaction(context, {
     tenantId,
+    feature: "connect_identity_providers",
     work: async (transaction) => {
-      const created = await insertIdentityProvider(
-        transaction,
-        newIdentityProviderOf(id, input, clientSecret.value),
-      );
+      const created = await insertIdentityProvider(transaction, provider);
       if (created === undefined) return err(identityProviderTakenError());
       await emitEvent(transaction, {
         type: "platform.identity_provider.created",

@@ -1,8 +1,8 @@
 import { err, type IResult, ok } from "@fundusstack/core";
 import { checkDocumentId, checkIfMatch, computeEtag, type IRequestError } from "@fundusstack/server";
 import { notFoundError } from "../../../errors/notFoundError.ts";
-import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import { assertHandedOver } from "../../../services/assertHandedOver.ts";
+import { runFeatureTransaction } from "../../../services/runFeatureTransaction.ts";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
 import { principalActorOf } from "../../../services/principalActorOf.ts";
@@ -40,8 +40,9 @@ export async function updateCustomerModule(
   if (!possible.isOk) return possible;
   const url = assertCustomerModuleUrl(attributes.url);
   if (!url.isOk) return url;
-  return runTenantTransaction(context, {
+  return runFeatureTransaction(context, {
     tenantId: tenantId.value,
+    feature: "add_customer_modules",
     work: async (transaction) => {
       const current = await lockCustomerModule(transaction, input);
       if (current === undefined) return err(notFoundError("The customer module"));
