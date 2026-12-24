@@ -1,4 +1,5 @@
 import { type IResult, ok } from "@fundusstack/core";
+import { SPICEDB_LONG_TIMEOUT_MS } from "../constants/SPICEDB_LONG_TIMEOUT_MS.ts";
 import type { IRelationshipDeletion } from "../interfaces/IRelationshipDeletion.ts";
 import type { ISpiceDbContext } from "../interfaces/ISpiceDbContext.ts";
 import type { ISpiceDbError } from "../interfaces/ISpiceDbError.ts";
@@ -22,6 +23,7 @@ export async function deleteRelationships(
   const subject = filter.subject;
   const response = await postSpiceDb<{ readonly deletedAt: IZedTokenResponse }>(context, {
     path: "/v1/relationships/delete",
+    timeoutMs: SPICEDB_LONG_TIMEOUT_MS,
     body: {
       relationshipFilter: {
         resourceType: filter.resourceType,

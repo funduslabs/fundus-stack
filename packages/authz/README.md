@@ -6,6 +6,9 @@ an `IResult` whose error is a `ISpiceDbError` value (`spiceDbStatus`, `code`, `d
 HTTP status, or `undefined` when SpiceDB could not be reached or its answer could not be read. `code` says what SpiceDB
 refused without the ids `detail` may hold, so it may be logged, e.g. `ERROR_REASON_SCHEMA_TYPE_ERROR delete_relation role#notes_use`.
 
+Every call has a time limit: SpiceDB has 5 seconds to answer, and 30 for `writeSchema` and `deleteRelationships`, whose work
+grows with what it stores. After that the call fails like one that could not reach SpiceDB.
+
 | Export                              | Purpose                                                                                                                                                 |
 | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `checkPermission`                   | One check; `{ allowed, checkedAt }` with the ZedToken                                                                                                   |

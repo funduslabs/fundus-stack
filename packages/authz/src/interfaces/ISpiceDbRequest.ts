@@ -6,6 +6,8 @@ export interface ISpiceDbRequest {
   readonly path: string;
   /** JSON body of the request. */
   readonly body: unknown;
+  /** How long SpiceDB may take, in milliseconds; `SPICEDB_TIMEOUT_MS` when absent. */
+  readonly timeoutMs?: number;
   /** Abort the call, e.g. after the readiness timeout. */
   readonly signal?: AbortSignal;
 }

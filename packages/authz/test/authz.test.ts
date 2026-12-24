@@ -1,4 +1,4 @@
-import { http, HttpResponse } from "msw";
+import { delay, http, HttpResponse } from "msw";
 import { setupServer } from "msw/node";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import {
@@ -499,4 +499,24 @@ describe("spiceDbPermissionNameOf", () => {
   it("turns a permission id into a SpiceDB permission name", () => {
     expect(spiceDbPermissionNameOf("mcp-gateway.approve_servers")).toBe("mcp_gateway_approve_servers");
   });
+});
+
+describe("a SpiceDB that hangs", () => {
+  it("fails a check after a few seconds instead of waiting for good", async () => {
+    server.use(
+      http.post(`${SPICEDB_URL}/*`, async () => {
+        await delay("infinite");
+        return new HttpResponse();
+      }),
+    );
+    const startedAt = Date.now();
+    const result = await checkPermission(context, {
+      resource: { type: "tenant", id: "t1" },
+      permission: "owner",
+      subject: { type: "user", id: "u1" },
+      consistency: { kind: "full" },
+    });
+    expect(result).toMatchObject({ isOk: false, error: { spiceDbStatus: undefined } });
+    expect(Date.now() - startedAt).toBeLessThan(8_000);
+  }, 12_000);
 });
