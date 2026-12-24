@@ -67,6 +67,19 @@ export const tenancyTenant = platformSchema.table(
     isDemo: boolean("is_demo").notNull().default(false),
     /** When a demo ends; null for every other tenant. Nothing happens by itself then. */
     expiresAt: timestamp("expires_at", { withTimezone: true }),
+    /**
+     * How far a demo that a service fills with example data is: `filling`,
+     * `closing` (nobody acts any more), then `handed_over` to its owner;
+     * every other tenant is `handed_over`. Only forward: the trigger
+     * `tenancy_tenant_phase_forward` of migration 0052 refuses the rest.
+     */
+    phase: text("phase", { enum: ["filling", "closing", "handed_over"] })
+      .notNull()
+      .default("handed_over"),
+    /** When the filling of a demo ended; stays set after the hand-over, null for a tenant that was never filled. */
+    closedAt: timestamp("closed_at", { withTimezone: true }),
+    /** The invented owner of a demo until it is handed over. */
+    exampleOwnerId: uuidColumn("example_owner_id"),
     /** When the tenant was created. */
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     /** When the tenant was last changed. */
@@ -83,5 +96,14 @@ export const tenancyTenant = platformSchema.table(
       .on(table.isFromSetup)
       .where(sql`${table.isFromSetup}`),
     check("tenancy_tenant_demo_expiry", sql`${table.isDemo} = (${table.expiresAt} is not null)`),
+    check("tenancy_tenant_demo_phase", sql`${table.isDemo} or ${table.phase} = 'handed_over'`),
+    check(
+      "tenancy_tenant_closed_at",
+      sql`(${table.closedAt} is null or ${table.isDemo}) and (${table.phase} <> 'filling' or ${table.closedAt} is null) and (${table.phase} <> 'closing' or ${table.closedAt} is not null)`,
+    ),
+    check(
+      "tenancy_tenant_example_owner",
+      sql`${table.exampleOwnerId} is null or ${table.phase} <> 'handed_over'`,
+    ),
   ],
 );

@@ -61,17 +61,22 @@ export async function issueServiceToken(
   return ok({ access_token: jwt.value.token, token_type: "Bearer", expires_in: SERVICE_JWT_SECONDS });
 }
 
-/** The tenant `resource` names, or the host's; another one than the host's is `invalid_target`. */
+/** The tenant `resource` names, or the host's; another one than the host's, or the installation, is `invalid_target`. */
 function namedTenantOf(
   context: IRequestContext,
   resource: string | undefined,
 ): IResult<string, IRequestError> {
-  const named = resource === undefined ? undefined : TENANT_RESOURCE.exec(resource)?.[1];
-  if (context.tenant !== undefined && named !== undefined && named !== context.tenant.id) {
+  const host = context.tenant?.id;
+  if (resource === undefined) {
+    if (host !== undefined) return ok(host);
+    return err(oauthError("invalid_request", "resource must name the tenant here."));
+  }
+  const named = TENANT_RESOURCE.exec(resource)?.[1];
+  if (named === undefined) {
+    return err(oauthError("invalid_target", "Only the service for demos gets a JWT for the installation."));
+  }
+  if (host !== undefined && named !== host) {
     return err(oauthError("invalid_target", "resource names another tenant than the host."));
   }
-  const tenantId = named ?? context.tenant?.id;
-  if (tenantId === undefined)
-    return err(oauthError("invalid_request", "resource must name the tenant here."));
-  return ok(tenantId);
+  return ok(named);
 }

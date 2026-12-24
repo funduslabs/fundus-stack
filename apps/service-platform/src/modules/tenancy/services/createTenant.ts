@@ -8,14 +8,13 @@ import type { ITenant } from "../../../interfaces/ITenant.ts";
 import type { ITenantWithOwner } from "../interfaces/ITenantWithOwner.ts";
 import type { INewTenant } from "../interfaces/INewTenant.ts";
 import { findTenantById } from "../../../repositories/findTenantById.ts";
-import { findTenantBySlug } from "../repositories/findTenantBySlug.ts";
 import { assertNewDemo } from "./assertNewDemo.ts";
 import { completeTenantSetup } from "./completeTenantSetup.ts";
+import { newTenantHostOf } from "./newTenantHostOf.ts";
+import { takenTenantError } from "./takenTenantError.ts";
 import { insertTenantWithOwner } from "./insertTenantWithOwner.ts";
 import { openMailBatch } from "../../../services/openMailBatch.ts";
 import { settingsWithDefaults } from "./settingsWithDefaults.ts";
-import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
-import { isReservedHost } from "../../../services/isReservedHost.ts";
 
 /**
  * Creates a tenant with its built-in roles and an owner invitation, emits
@@ -41,7 +40,7 @@ export async function createTenant(
 ): Promise<IResult<ITenant, IRequestError>> {
   const possible = assertPossible(input);
   if (!possible.isOk) return possible;
-  const host = hostOf(input);
+  const host = newTenantHostOf(input);
   if (!host.isOk) return host;
   const tenantId = createUuidV7();
   const mails = await openMailBatch(tenantId);
@@ -62,7 +61,7 @@ export async function createTenant(
   });
   if (!creation.isOk) return creation;
   const created = creation.value;
-  if (created === undefined) return takenError({ slug: input.slug, host: host.value });
+  if (created === undefined) return takenTenantError({ slug: input.slug, host: host.value });
   // A step that fails here is repeated by the outbox (`completeSetupOfCreatedTenant`); the tenant stays `setting_up` until then.
   const completed = await completeTenantSetup(context, { tenantId });
   if (!completed.isOk) context.logger.warn("tenant setup not complete", { tenantId, error: completed.error });
@@ -76,35 +75,12 @@ function assertPossible(input: ICreateTenantArgs): IResult<void, IRequestError> 
 }
 
 /**
- * The address of the new tenant: the `host` the operator entered, or the
- * slug completed with `baseDomain`. The operator address and the reserved hosts belong to no tenant.
- */
-function hostOf(input: ICreateTenantArgs): IResult<string, IRequestError> {
-  const { baseDomain, operatorAddress, reservedHosts } = usePlatformConfig();
-  const host = input.host ?? (baseDomain === undefined ? undefined : `${input.slug}.${baseDomain}`);
-  if (host === undefined) {
-    return err({
-      code: "validation_failed",
-      detail:
-        "The tenant needs an address: send host, or configure platform.baseDomain to complete the slug.",
-      source: { pointer: "/data/attributes/host" },
-    });
-  }
-  // Cookies do not stop at a port: no tenant may share the host name of the operators.
-  if (operatorAddress !== undefined && hostnameOf(host) === hostnameOf(operatorAddress)) {
-    return err(hostTaken(host));
-  }
-  if (isReservedHost({ reservedHosts, baseDomain, address: host })) return err(hostReserved(host));
-  return ok(host);
-}
-
-/**
  * The row of the new tenant: `setting_up` unless it is created suspended,
  * English unless the input names a locale, the settings with their defaults.
  *
  * @param input - The attributes of the tenant.
  * @param tenantId - The id of the new tenant.
- * @param host - Its address (`hostOf`).
+ * @param host - Its address (`newTenantHostOf`).
  * @returns The tenant to insert.
  */
 function newTenantOf(input: ICreateTenantArgs, tenantId: string, host: string): INewTenant {
@@ -118,42 +94,6 @@ function newTenantOf(input: ICreateTenantArgs, tenantId: string, host: string): 
     settings: settingsWithDefaults(input.settings),
     isDemo: input.isDemo ?? false,
     ...(input.expiresAt === undefined ? {} : { expiresAt: new Date(input.expiresAt) }),
-  };
-}
-
-/** The `409` of a new tenant whose slug or address another tenant took. */
-async function takenError(input: {
-  readonly slug: string;
-  readonly host: string;
-}): Promise<IResult<never, IRequestError>> {
-  if ((await findTenantBySlug(input.slug)) === undefined) return err(hostTaken(input.host));
-  return err({
-    code: "slug_taken",
-    detail: `The slug ${input.slug} is taken.`,
-    source: { pointer: "/data/attributes/slug" },
-  });
-}
-
-/** The host name of an address, without its port. */
-function hostnameOf(address: string): string {
-  return address.split(":")[0] ?? address;
-}
-
-/** The `409` for an address another tenant or the operators use. */
-function hostTaken(host: string): IRequestError {
-  return {
-    code: "host_taken",
-    detail: `The address ${host} is taken.`,
-    source: { pointer: "/data/attributes/host" },
-  };
-}
-
-/** The `409` for an address the installation reserves for its own hosts. */
-function hostReserved(host: string): IRequestError {
-  return {
-    code: "host_reserved",
-    detail: `The address ${host} is reserved for the installation's own hosts (platform.reservedHosts).`,
-    source: { pointer: "/data/attributes/host" },
   };
 }
 

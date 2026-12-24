@@ -1,5 +1,6 @@
 import { createUuidV7, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
+import { isInventedPerson } from "../../../services/isInventedPerson.ts";
 import { hashToken } from "../../../services/hashToken.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
 import { enqueueRelationshipWrite } from "../../../repositories/enqueueRelationshipWrite.ts";
@@ -23,7 +24,8 @@ import { deleteMailsOfTopic } from "../../../repositories/deleteMailsOfTopic.ts"
  * and emits `platform.user.created`. The relationships are reserved for the
  * caller (`reserveQueuedRelationships`), which applies them after the commit.
  * Returns `undefined` when the token is
- * unknown, used, expired or its address already has a user.
+ * unknown, used, expired, its address already has a user or is that of an
+ * invented person of a demo (`isInventedPerson`), who never gets a session.
  *
  * @param context - The context of the request.
  * @param input - The caller's transaction, the token, the display name and the writes of access.
@@ -36,6 +38,8 @@ export async function acceptInvitationToken(
   const { transaction } = input;
   const invitation = await findInvitationByTokenHash(transaction, { tokenHash: hashToken(input.token) });
   if (invitation === undefined || !isAcceptable(invitation)) return ok(undefined);
+  const { tenant } = context;
+  if (tenant === undefined || isInventedPerson(tenant, invitation.email)) return ok(undefined);
   const user = await insertUser(transaction, {
     id: createUuidV7(),
     email: invitation.email,

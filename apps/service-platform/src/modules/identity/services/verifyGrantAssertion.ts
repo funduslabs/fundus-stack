@@ -44,7 +44,7 @@ export async function verifyGrantAssertion(
   if (tenantId === undefined) return err(refused());
   const digest = createHash("sha256").update(jti, "utf8").digest("base64url");
   const isNew = await reserveAssertionId({
-    key: `grant:${input.service.slug}:${digest}`,
+    key: `grant:${input.service}:${digest}`,
     ttlMs: (exp - now + TOLERANCE_SECONDS + 1) * 1000,
   });
   return isNew ? ok({ userId: sub, tenantId }) : err(refused());
@@ -55,12 +55,12 @@ async function verifiedClaimsOf(
   context: IRequestContext,
   input: IVerifyGrantAssertionArgs,
 ): Promise<IResult<JWTPayload, IRequestError>> {
-  const jwks = input.service.config.jwks;
+  const { jwks } = input;
   if (jwks === undefined) return err(refused());
   const verified = await attempt(() =>
     jwtVerify(input.assertion, createClientKeysResolver(context, { jwks, jwksUri: null }), {
       algorithms: [...CLIENT_ASSERTION_ALGORITHMS],
-      issuer: input.service.slug,
+      issuer: input.service,
       clockTolerance: TOLERANCE_SECONDS,
       requiredClaims: ["sub", "aud", "exp", "jti"],
     }),

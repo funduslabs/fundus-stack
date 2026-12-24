@@ -19,18 +19,21 @@ import { usePlatformConfig } from "../clients/usePlatformConfig.ts";
  * that tenant's issuer (`authenticateProductJwt`). A JWT without `tenantId`
  * is an operator's (`authenticateOperatorJwt`: the operator address as
  * `iss`), never on the internal address, so the operations for operators
- * answer only through the operator address. Anything else is `401`
+ * answer only through the operator address. An operation for demos accepts only
+ * the JWT for the installation of the service that manages the demos, and no
+ * other operation does. Anything else is `401`
  * `unauthenticated`; no session cookie or opaque token counts here.
  *
  * @param context - The operations context with the request and its host.
- * @param options - Whether a tenant that is being deleted is accepted.
+ * @param options - Whether a tenant that is being deleted is accepted, and whether it is an operation for demos.
  * @returns The tenant (absent for an operator) and the principal, or `unauthenticated`.
  */
 export async function authenticateJwtCaller(
   context: IOperationsContext,
-  options: { readonly isBeingDeleted: boolean },
+  options: { readonly isBeingDeleted: boolean; readonly isForDemos?: boolean },
 ): Promise<IResult<{ readonly tenant?: ITenant; readonly principal: IPrincipal }, IRequestError>> {
   const token = readBearerToken(context.request);
+  if (options.isForDemos === true) return authenticateDemosCaller(context, token);
   const tenant =
     token === undefined ? undefined : await tenantOfJwt({ token, isBeingDeleted: options.isBeingDeleted });
   if (token === undefined || tenant === undefined) return err(refused());
@@ -47,6 +50,16 @@ export async function authenticateJwtCaller(
   );
   if (principal === undefined) return err(refused());
   return ok({ tenant, principal });
+}
+
+/** The service that manages the demos, of its JWT for the installation. */
+async function authenticateDemosCaller(
+  context: IOperationsContext,
+  token: string | undefined,
+): Promise<IResult<{ readonly principal: IPrincipal }, IRequestError>> {
+  const service =
+    token === undefined ? undefined : await context.httpOperations.authenticateDemoServiceJwt(context, token);
+  return service === undefined ? err(refused()) : ok({ principal: service });
 }
 
 /** The one answer to every request without a JWT that checks out. */

@@ -1,0 +1,34 @@
+import { z } from "zod";
+import { clientJwksSchema } from "./clientJwksSchema.ts";
+import { serviceSlugSchema } from "./serviceSlugSchema.ts";
+
+/**
+ * The demos of the installation (`platform.demos` of `fundus.config.yaml`):
+ * tenants with an end date that a service creates, fills with example data,
+ * hands over and deletes without an operator. Without `service` no service
+ * can do any of it.
+ */
+export const demosConfigSchema = z
+  .object({
+    /** The slugs of the products a demo has enabled from its creation. */
+    products: z
+      .array(z.string())
+      .default([])
+      .refine(
+        (products) => new Set(products).size === products.length,
+        "Every product may appear once in demos.products.",
+      ),
+    /**
+     * The one service that manages the demos. It is no product: it
+     * authenticates with `private_key_jwt` only, at the internal address only.
+     */
+    service: z
+      .object({
+        /** The id of its service account and the `sub` of its JWT. */
+        slug: serviceSlugSchema,
+        /** Its public keys; two at once while a key is replaced. */
+        jwks: clientJwksSchema,
+      })
+      .optional(),
+  })
+  .prefault({});

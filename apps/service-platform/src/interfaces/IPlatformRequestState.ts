@@ -11,9 +11,10 @@ export interface IPlatformRequestState {
   /**
    * Set by `resolveTenant` for an operation that takes only a platform JWT:
    * the tenant comes from the verified JWT (`requireAuthentication`), which
-   * also decides whether a tenant being deleted is served.
+   * also decides whether a tenant being deleted is served. `isForDemos`: only
+   * the JWT for the installation of the service for demos counts.
    */
-  readonly tenantFromJwt?: { readonly isBeingDeleted: boolean };
+  readonly tenantFromJwt?: { readonly isBeingDeleted: boolean; readonly isForDemos: boolean };
   /** Who sends the request, set by `requireAuthentication`; absent for public operations. */
   readonly principal?: IPrincipal;
 }

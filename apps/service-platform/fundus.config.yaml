@@ -6,7 +6,9 @@
 # Products are listed under `products` (slug, origin), the services the
 # platform delivers its events to under `internalSubscribers` (name, url,
 # eventTypes, secret); none locally. The services operators reach on their
-# address besides the platform go under `operatorServices` (slug, url).
+# address besides the platform go under `operatorServices` (slug, url). The
+# service that manages demos goes under `demos.service` (slug, jwks), with the
+# products of every demo in `demos.products`; none locally, so it is off.
 platform:
   logLevel: debug
   # The operators sign in at their own address; a tenant created with just a

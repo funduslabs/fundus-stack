@@ -1,3 +1,4 @@
+import type { IEnableProductsArgs } from "./IEnableProductsArgs.ts";
 import type { ITenantTransaction } from "./ITenantTransaction.ts";
 
 /**
@@ -8,4 +9,9 @@ import type { ITenantTransaction } from "./ITenantTransaction.ts";
 export interface IRegistryOperations {
   /** Queues the permissions of the installation's services for a new tenant. */
   readonly queueServiceGrants: (transaction: ITenantTransaction) => Promise<void>;
+  /** Enables products for a new tenant. */
+  readonly enableNewTenantProducts: (
+    transaction: ITenantTransaction,
+    input: IEnableProductsArgs,
+  ) => Promise<void>;
 }

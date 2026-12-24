@@ -1,9 +1,11 @@
-import { type IResult, ok } from "@fundusstack/core";
+import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import type { IIssuedSession } from "../interfaces/IIssuedSession.ts";
 import type { ISignInSsoUserArgs } from "../interfaces/ISignInSsoUserArgs.ts";
 import { updateSignIn } from "../repositories/updateSignIn.ts";
+import { isInventedPerson } from "../../../services/isInventedPerson.ts";
+import { ssoRefusal } from "./ssoRefusal.ts";
 import { createSession } from "./createSession.ts";
 import { ssoUserOf } from "./ssoUserOf.ts";
 
@@ -12,7 +14,8 @@ import { ssoUserOf } from "./ssoUserOf.ts";
  * creates its user (`ssoUserOf`), creates a session with the method `sso`,
  * the provider and the `amr` it reported (`platform.session.created`), and marks the sign-in
  * `completed` with its user, address and session. MFA is left to the
- * identity provider, so no authenticator code follows.
+ * identity provider, so no authenticator code follows. An invented person of
+ * a demo is refused (`isInventedPerson`), whatever the provider vouches for.
  *
  * @param context - The request.
  * @param input - The transaction, the realm, the tenant, the sign-in, the identity and the provisioning.
@@ -25,6 +28,7 @@ export async function signInSsoUser(
   const { transaction, realm, providerSignIn } = input;
   const user = await ssoUserOf(context, { ...providerSignIn, ...input });
   if (!user.isOk) return user;
+  if (isInventedPerson(input.tenant, user.value.email)) return err(ssoRefusal("user_cannot_sign_in"));
   const issued = await createSession(context, {
     transaction,
     realm,

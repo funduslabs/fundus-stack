@@ -1,0 +1,182 @@
+/**
+ * @file Steps of the service that manages the demos
+ * (`platform.demos.service`, slug `demo`): it calls the scenario's platform at
+ * its internal address, with a JWT for the installation or in the name of an
+ * invented person of a demo it fills.
+ */
+import { Given, When } from "@cucumber/cucumber";
+import { readJsonPointer } from "@fundusstack/testing";
+import { equal } from "node:assert/strict";
+import { setTimeout as delay } from "node:timers/promises";
+import { createTestClient } from "../../support/createTestClient.ts";
+import { callAsDemoService } from "../../support/demos/callAsDemoService.ts";
+import { changeDemo } from "../../support/demos/changeDemo.ts";
+import { demoServiceSettings } from "../../support/demos/demoServiceSettings.ts";
+import { signDemoAssertion } from "../../support/demos/signDemoAssertion.ts";
+import { requestDemoToken } from "../../support/demos/requestDemoToken.ts";
+import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";
+import { mailAddressOf } from "../../support/mailAddressOf.ts";
+import { requireTenant } from "../../support/requireTenant.ts";
+import { startInternalReplica } from "../../support/service/startInternalReplica.ts";
+
+/** The person of an alias in a tenant, whose id the scenario remembers. */
+function personOf(world: PlatformWorld, alias: string, tenant: string) {
+  return { userId: world.values.get(`${alias}.id`) ?? "", tenantId: requireTenant(world, tenant).id };
+}
+
+/** Two weeks from now, the end date of the demos of the scenarios. */
+function inTwoWeeks(): string {
+  return new Date(Date.now() + 14 * 86_400_000).toISOString();
+}
+
+Given("the platform has a service for demos", { timeout: 90_000 }, async function (this: PlatformWorld) {
+  await startInternalReplica(this, demoServiceSettings());
+});
+
+Given(
+  "the service for demos created the demo {string} with the invented owner {string}",
+  async function (this: PlatformWorld, alias: string, owner: string) {
+    const slug = `${alias.toLowerCase()}-${this.scenarioId}`;
+    const email = `${owner}.${this.scenarioId}@example.com`;
+    const { response } = await callAsDemoService(
+      this,
+      {
+        method: "POST",
+        path: "/api/platform/v1/demo-tenants",
+        headers: { "idempotency-key": slug },
+        body: JSON.stringify({
+          data: {
+            type: "demo-tenants",
+            attributes: {
+              name: alias,
+              slug,
+              expiresAt: inTwoWeeks(),
+              exampleOwner: { email, displayName: owner },
+            },
+          },
+        }),
+      },
+      201,
+    );
+    const id = String(readJsonPointer(response.json, "/data/id"));
+    const host = String(readJsonPointer(response.json, "/data/attributes/host"));
+    this.tenants.set(alias, { id, alias, slug, host });
+    for (const [name, value] of Object.entries({ id, slug, host }))
+      this.values.set(`${alias}.${name}`, value);
+    this.values.set(
+      `${owner}.id`,
+      String(readJsonPointer(response.json, "/data/relationships/exampleOwner/data/id")),
+    );
+    this.values.set(`${owner}.email`, email);
+    this.principals.set(owner, { alias: owner, email, headers: {}, client: createTestClient() });
+  },
+);
+
+Given(
+  "the service for demos ended the filling of {string}",
+  async function (this: PlatformWorld, alias: string) {
+    await changeDemo(this, { alias, attributes: { phase: "closing" }, expectedStatus: 200 });
+  },
+);
+
+When(
+  "the service for demos hands {string} over to {string}",
+  async function (this: PlatformWorld, alias: string, owner: string) {
+    const email = mailAddressOf(owner, this.scenarioId);
+    this.values.set(`${owner}.email`, email);
+    this.principals.set(owner, { alias: owner, email, headers: {}, client: createTestClient() });
+    const { response } = await changeDemo(this, {
+      alias,
+      attributes: { phase: "handed_over", expiresAt: inTwoWeeks(), owner: { email, displayName: owner } },
+    });
+    if (response.status === 200)
+      this.tenants.set(alias, { ...requireTenant(this, alias), ownerAlias: owner });
+  },
+);
+
+When(
+  "the service for demos changes {string} to {string}",
+  async function (this: PlatformWorld, alias: string, attributes: string) {
+    await changeDemo(this, { alias, attributes: JSON.parse(attributes) as object });
+  },
+);
+
+When(
+  "the service for demos sends {word} {string}",
+  async function (this: PlatformWorld, method: string, path: string) {
+    const { headers, body } = this.pendingRequest;
+    this.pendingRequest = { headers: {} };
+    await callAsDemoService(this, { method, path, headers, ...(body === undefined ? {} : { body }) });
+  },
+);
+
+When(
+  "the service for demos asks for a JWT for {string} signed with the key {string}",
+  async function (this: PlatformWorld, resource: string, key: string) {
+    await requestDemoToken(this, { resource, key });
+  },
+);
+
+When(
+  "the service for demos asks for a JWT of {string} in {string} for {string}",
+  async function (this: PlatformWorld, person: string, tenant: string, audience: string) {
+    await requestDemoToken(this, { person: personOf(this, person, tenant), audience });
+  },
+);
+
+Given(
+  "the service for demos acts as {string} in {string}",
+  async function (this: PlatformWorld, person: string, tenant: string) {
+    const { response } = await requestDemoToken(this, { person: personOf(this, person, tenant) });
+    equal(response.status, 200, response.text);
+    const token = String(readJsonPointer(response.json, "/access_token"));
+    this.values.set(`${person}.token`, token);
+    this.pendingRequest = {
+      ...this.pendingRequest,
+      headers: { ...this.pendingRequest.headers, authorization: `Bearer ${token}` },
+    };
+  },
+);
+
+When(
+  "the filling of {string} ended long enough ago to hand it over",
+  { timeout: 45_000 },
+  async function (this: PlatformWorld, alias: string) {
+    const { response } = await callAsDemoService(
+      this,
+      { method: "GET", path: `/api/platform/v1/demo-tenants/${requireTenant(this, alias).id}` },
+      200,
+    );
+    const allowedAt = Date.parse(
+      String(readJsonPointer(response.json, "/data/attributes/handOverAllowedAt")),
+    );
+    // Half a second more, for the clocks of the test and of the database.
+    await delay(Math.max(0, allowedAt - Date.now()) + 500);
+  },
+);
+
+Given(
+  "a platform without a service for demos starts on the same installation",
+  { timeout: 90_000 },
+  async function (this: PlatformWorld) {
+    const { internalTls } = this;
+    await startInternalReplica(this);
+    // The scenario goes on calling the platform that still names the service.
+    if (internalTls !== undefined) this.internalTls = internalTls;
+  },
+);
+
+Given(
+  "I remember an assertion of the service for demos for the address of {string} as {string}",
+  async function (this: PlatformWorld, tenant: string, name: string) {
+    const address = `http://${requireTenant(this, tenant).host}/`;
+    this.values.set(name, await signDemoAssertion(this, { address }));
+  },
+);
+
+Given(
+  "I remember an assertion of the service for demos as {string}",
+  async function (this: PlatformWorld, name: string) {
+    this.values.set(name, await signDemoAssertion(this, {}));
+  },
+);

@@ -43,7 +43,9 @@ export async function issueDelegatedToken(
   if (presented.value?.method !== "private_key_jwt") {
     return err(oauthError("unauthorized_client", "The jwt-bearer grant needs private_key_jwt."));
   }
-  const subject = await verifyGrantAssertion(context, { assertion: body.assertion, service: service.value });
+  const { slug, config } = service.value;
+  const { assertion } = body;
+  const subject = await verifyGrantAssertion(context, { assertion, service: slug, jwks: config.jwks });
   if (!subject.isOk) return subject;
   const { userId, tenantId } = subject.value;
   const tenant = await activeTenantOf(tenantId);
@@ -54,7 +56,7 @@ export async function issueDelegatedToken(
   const delegated = await assertDelegated(context, {
     tenantId,
     userId,
-    service: service.value.slug,
+    service: slug,
     receiver: body.audience,
   });
   if (!delegated.isOk) return delegated;
@@ -63,8 +65,8 @@ export async function issueDelegatedToken(
     audience: body.audience,
     subject: userId,
     tenantId,
-    clientId: service.value.slug,
-    actor: service.value.slug,
+    clientId: slug,
+    actor: slug,
   });
   if (!jwt.isOk) return jwt;
   return ok({ access_token: jwt.value.token, token_type: "Bearer", expires_in: SERVICE_JWT_SECONDS });

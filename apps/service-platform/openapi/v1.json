@@ -4527,6 +4527,323 @@
         "x-fundus-permission": "self"
       }
     },
+    "/api/platform/v1/demo-tenants": {
+      "get": {
+        "tags": ["demos"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/PageSize"
+          },
+          {
+            "$ref": "#/components/parameters/PageAfter"
+          },
+          {
+            "$ref": "#/components/parameters/PageBefore"
+          },
+          {
+            "name": "filter[status]",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Comma-separated values match any."
+          },
+          {
+            "name": "filter[slug]",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Comma-separated values match any."
+          },
+          {
+            "name": "fields[demo-tenants]",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/vnd.api+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DemoTenantsListDocument"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        },
+        "operationId": "listDemoTenants",
+        "summary": "List the demos",
+        "description": "Every tenant that is marked as a demo, oldest first, also those an operator created; never another tenant. Only for the service that manages the demos (`platform.demos.service`); without it the operation is 404.",
+        "servers": [
+          {
+            "url": "https://{internalHost}",
+            "description": "Internal address (`platform.internalAddress`): only services of the installation reach it, with their client certificate. At every other address the operation is 404.",
+            "variables": {
+              "internalHost": {
+                "default": "fundus-platform:3000"
+              }
+            }
+          }
+        ],
+        "security": [
+          {
+            "productJwt": []
+          }
+        ],
+        "x-fundus-permission": "demos"
+      },
+      "post": {
+        "tags": ["demos"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKeyRequired"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/vnd.api+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DemoTenantsDocument"
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "422": {
+            "$ref": "#/components/responses/Unprocessable"
+          }
+        },
+        "operationId": "createDemoTenant",
+        "summary": "Create a demo to fill with example data",
+        "description": "Creates a tenant that is marked as a demo, never another one, at `<slug>.<baseDomain>`, with the products of `platform.demos.products`. It starts in the phase `filling` with an invented owner (`exampleOwner`), an active user whose address must be at a domain reserved for examples (`example.com`, RFC 2606; 422 otherwise); no mail is sent. While it is `filling`, the token endpoint gives the service a JWT for any of its invented people (`jwt-bearer`, valid 15 seconds), and a new user or invitation with a real address is 422. A slug that is taken is 409 `slug_taken`, an address the installation reserves 409 `host_reserved`. `Idempotency-Key` is required: the same request again answers the same demo. Only for the service that manages the demos (`platform.demos.service`); without it the operation is 404.",
+        "servers": [
+          {
+            "url": "https://{internalHost}",
+            "description": "Internal address (`platform.internalAddress`): only services of the installation reach it, with their client certificate. At every other address the operation is 404.",
+            "variables": {
+              "internalHost": {
+                "default": "fundus-platform:3000"
+              }
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/vnd.api+json": {
+              "schema": {
+                "$ref": "#/components/schemas/DemoTenantsCreateDocument"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "productJwt": []
+          }
+        ],
+        "x-fundus-permission": "demos",
+        "x-fundus-events": [
+          "platform.tenant.created",
+          "platform.tenant.ready",
+          "platform.role.created",
+          "platform.product.enabled",
+          "platform.user.created",
+          "platform.role.assigned"
+        ]
+      }
+    },
+    "/api/platform/v1/demo-tenants/{id}": {
+      "get": {
+        "tags": ["demos"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          },
+          {
+            "name": "fields[demo-tenants]",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/vnd.api+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DemoTenantsDocument"
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        },
+        "operationId": "getDemoTenant",
+        "summary": "Get a demo",
+        "description": "A tenant that is no demo is 404, like one that does not exist. Only for the service that manages the demos (`platform.demos.service`); without it the operation is 404.",
+        "servers": [
+          {
+            "url": "https://{internalHost}",
+            "description": "Internal address (`platform.internalAddress`): only services of the installation reach it, with their client certificate. At every other address the operation is 404.",
+            "variables": {
+              "internalHost": {
+                "default": "fundus-platform:3000"
+              }
+            }
+          }
+        ],
+        "security": [
+          {
+            "productJwt": []
+          }
+        ],
+        "x-fundus-permission": "demos"
+      },
+      "patch": {
+        "tags": ["demos"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          },
+          {
+            "$ref": "#/components/parameters/IfMatch"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/vnd.api+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DemoTenantsDocument"
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "412": {
+            "$ref": "#/components/responses/PreconditionFailed"
+          },
+          "422": {
+            "$ref": "#/components/responses/Unprocessable"
+          },
+          "428": {
+            "$ref": "#/components/responses/PreconditionRequired"
+          }
+        },
+        "operationId": "updateDemoTenant",
+        "summary": "Suspend, reactivate, delete, extend or hand over a demo",
+        "description": "A tenant that is no demo is 404, like one that does not exist, and nothing about it changes. `status` follows the rules for operators (`updateTenant`), the final deletion included; `expiresAt` moves the end date to another one in the future.\n\n`phase` goes only forward (409 otherwise). `closing` ends the filling: from the answer on, the service gets no JWT for anyone in the demo. No sooner than 30 seconds later (`handOverAllowedAt`, 409 before), when the last one has expired, `handed_over` together with `owner` and `expiresAt` hands the demo over: in one transaction it ends every session, OAuth grant, token, delegation and credential of the demo, creates `owner` as an active user without any mail and makes it the only owner. `owner` needs a real address. `phase` and `status` do not change together (422). Only for the service that manages the demos (`platform.demos.service`); without it the operation is 404.",
+        "servers": [
+          {
+            "url": "https://{internalHost}",
+            "description": "Internal address (`platform.internalAddress`): only services of the installation reach it, with their client certificate. At every other address the operation is 404.",
+            "variables": {
+              "internalHost": {
+                "default": "fundus-platform:3000"
+              }
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/vnd.api+json": {
+              "schema": {
+                "$ref": "#/components/schemas/DemoTenantsUpdateDocument"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "productJwt": []
+          }
+        ],
+        "x-fundus-permission": "demos",
+        "x-fundus-events": [
+          "platform.tenant.updated",
+          "platform.tenant.purge_due",
+          "platform.session.revoked",
+          "platform.authorized_application.revoked",
+          "platform.delegation.revoked",
+          "platform.service_account_credential.revoked",
+          "platform.user.created",
+          "platform.role.assigned",
+          "platform.role.unassigned"
+        ]
+      }
+    },
     "/api/platform/v1/events": {
       "get": {
         "tags": ["events"],
@@ -15718,6 +16035,17 @@
           "maxLength": 255
         }
       },
+      "IdempotencyKeyRequired": {
+        "name": "Idempotency-Key",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 255
+        },
+        "description": "Repeating the request with the same key gives the stored answer."
+      },
       "IfMatch": {
         "name": "If-Match",
         "in": "header",
@@ -16897,7 +17225,7 @@
       },
       "ClientCredentialsRequest": {
         "type": "object",
-        "description": "A service's JWT for itself and one tenant (policy § 9.7 (3)). The service\nauthenticates as its own service account: `client_id` is its slug, and it\nsends the secret referenced in `fundus.config.yaml` as HTTP Basic or a\nsigned assertion with the keys configured for it.\n\n**The tenant is named in `resource`** as\n`urn:fundus:tenant:<tenantId>` (RFC 8707: the token is meant for the\ntenant). Services know the `tenantId` from the JWT and events, not the\ntenant host, so the URN is accepted on every host, including the operator\naddress and the internal service address. On a tenant host, `resource` may be\nomitted and defaults to that tenant; naming another tenant there is\n`invalid_target`.\n\n**The receiver is named in `audience`**: `platform` (the default), `gateway`\nfor the way out of the gateway, or another service of the installation that\nthe tenant has enabled. A service whose\nproduct the tenant disabled still gets a JWT for `platform`, so that it can\ndelete its data.\n\nServices cache one JWT per tenant and receiver until shortly before `exp`.\n\n**A service account of a tenant** signs in the same way, with `client_id` its id (UUID), the client secret it created as HTTP Basic or a signed assertion with a public key it registered, at the tenant host or with `resource` naming its tenant. It gets an opaque access token (`fcat_…`) instead of a JWT, without a refresh token, for `audience` `platform` or one product the tenant enabled. The token only works for that receiver.\n",
+        "description": "A service's JWT for itself and one tenant (policy § 9.7 (3)). The service\nauthenticates as its own service account: `client_id` is its slug, and it\nsends the secret referenced in `fundus.config.yaml` as HTTP Basic or a\nsigned assertion with the keys configured for it.\n\n**The tenant is named in `resource`** as\n`urn:fundus:tenant:<tenantId>` (RFC 8707: the token is meant for the\ntenant). Services know the `tenantId` from the JWT and events, not the\ntenant host, so the URN is accepted on every host, including the operator\naddress and the internal service address. On a tenant host, `resource` may be\nomitted and defaults to that tenant; naming another tenant there is\n`invalid_target`.\n\n**The receiver is named in `audience`**: `platform` (the default), `gateway`\nfor the way out of the gateway, or another service of the installation that\nthe tenant has enabled. A service whose\nproduct the tenant disabled still gets a JWT for `platform`, so that it can\ndelete its data.\n\n**The service that manages the demos** (`platform.demos.service`) names the installation instead, `urn:fundus:installation`, at the internal address and with `private_key_jwt` only. Its JWT has no `tenantId` and works only for the operations for demos (`/demo-tenants`). For every other client this `resource` is `invalid_target`.\n\nServices cache one JWT per tenant and receiver until shortly before `exp`.\n\n**A service account of a tenant** signs in the same way, with `client_id` its id (UUID), the client secret it created as HTTP Basic or a signed assertion with a public key it registered, at the tenant host or with `resource` naming its tenant. It gets an opaque access token (`fcat_…`) instead of a JWT, without a refresh token, for `audience` `platform` or one product the tenant enabled. The token only works for that receiver.\n",
         "required": ["grant_type"],
         "properties": {
           "grant_type": {
@@ -16905,7 +17233,7 @@
           },
           "resource": {
             "type": "string",
-            "pattern": "^urn:fundus:tenant:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+            "pattern": "^urn:fundus:(installation|tenant:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$",
             "examples": ["urn:fundus:tenant:019a2f64-7c1e-7b3a-9f2d-5c8e1a4b6d70"]
           },
           "audience": {
@@ -17744,6 +18072,249 @@
                   },
                   "confirmedAt": {
                     "$ref": "#/components/schemas/Timestamp"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "DemoPerson": {
+        "description": "An owner of a demo as the operations for demos receive it.",
+        "type": "object",
+        "required": ["email", "displayName"],
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "maxLength": 254
+          },
+          "displayName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          }
+        }
+      },
+      "DemoTenants": {
+        "type": "object",
+        "required": ["type", "id", "attributes"],
+        "properties": {
+          "type": {
+            "const": "demo-tenants"
+          },
+          "id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "attributes": {
+            "$ref": "#/components/schemas/DemoTenantsAttributes"
+          },
+          "relationships": {
+            "type": "object",
+            "properties": {
+              "exampleOwner": {
+                "type": "object",
+                "required": ["data"],
+                "description": "The invented owner, until the demo is handed over.",
+                "properties": {
+                  "data": {
+                    "type": "object",
+                    "required": ["type", "id"],
+                    "properties": {
+                      "type": {
+                        "const": "users"
+                      },
+                      "id": {
+                        "$ref": "#/components/schemas/Id"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "links": {
+            "type": "object",
+            "properties": {
+              "self": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "DemoTenantsAttributes": {
+        "description": "A demo as the service that manages the demos sees it.",
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "slug": {
+            "type": "string",
+            "pattern": "^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$",
+            "description": "Short name of the demo, a DNS label; unique in the installation."
+          },
+          "host": {
+            "type": "string",
+            "description": "The full address of the demo, `host` or `host:port`.",
+            "readOnly": true
+          },
+          "status": {
+            "type": "string",
+            "enum": ["setting_up", "active", "suspended", "deletion_due", "being_deleted"],
+            "description": "The states of every tenant, see `TenantsAttributes`."
+          },
+          "phase": {
+            "type": "string",
+            "enum": ["filling", "closing", "handed_over"],
+            "description": "`filling`: the service fills the demo in the name of invented people. `closing`: nobody acts in it any more. `handed_over`: its owner has it; also every demo an operator created."
+          },
+          "expiresAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "When the demo ends. Nothing happens by itself then."
+          },
+          "handOverAllowedAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "From when on the demo can be handed over, 30 seconds after `closing` began; only while it is `closing`.",
+            "readOnly": true
+          },
+          "markedForDeletionAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "When the demo was marked for deletion; absent unless it is `deletion_due` or `being_deleted`.",
+            "readOnly": true
+          },
+          "finalDeletionAllowedAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "From when on the final deletion can be started.",
+            "readOnly": true
+          },
+          "unconfirmedServices": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "While the demo is `being_deleted`: the slugs of the services that have not confirmed yet.",
+            "readOnly": true
+          },
+          "createdAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "readOnly": true
+          },
+          "updatedAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "readOnly": true
+          }
+        }
+      },
+      "DemoTenantsCreateDocument": {
+        "type": "object",
+        "required": ["data"],
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": ["type", "attributes"],
+            "properties": {
+              "type": {
+                "const": "demo-tenants"
+              },
+              "attributes": {
+                "type": "object",
+                "required": ["name", "slug", "expiresAt", "exampleOwner"],
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120
+                  },
+                  "slug": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$",
+                    "description": "Short name of the demo, a DNS label; unique in the installation. The address is `<slug>.<baseDomain>`."
+                  },
+                  "defaultLocale": {
+                    "type": "string",
+                    "enum": ["en", "de"]
+                  },
+                  "expiresAt": {
+                    "$ref": "#/components/schemas/Timestamp",
+                    "description": "When the demo ends, in the future."
+                  },
+                  "exampleOwner": {
+                    "$ref": "#/components/schemas/DemoPerson",
+                    "writeOnly": true,
+                    "description": "The invented owner the demo is created with; its address must be at a domain reserved for examples (`example.com`, RFC 2606)."
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "DemoTenantsDocument": {
+        "type": "object",
+        "required": ["data"],
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/DemoTenants"
+          }
+        }
+      },
+      "DemoTenantsListDocument": {
+        "type": "object",
+        "required": ["data"],
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DemoTenants"
+            }
+          },
+          "links": {
+            "$ref": "#/components/schemas/ListLinks"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ListMeta"
+          }
+        }
+      },
+      "DemoTenantsUpdateDocument": {
+        "type": "object",
+        "required": ["data"],
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": ["type", "id", "attributes"],
+            "properties": {
+              "type": {
+                "const": "demo-tenants"
+              },
+              "id": {
+                "$ref": "#/components/schemas/Id"
+              },
+              "attributes": {
+                "type": "object",
+                "properties": {
+                  "status": {
+                    "type": "string",
+                    "enum": ["active", "suspended", "deletion_due", "being_deleted"],
+                    "description": "As for operators: `active` and `suspended` reactivate and suspend, `deletion_due` marks the demo for deletion, `suspended` cancels that, `being_deleted` starts the final deletion. Not together with `phase`."
+                  },
+                  "expiresAt": {
+                    "$ref": "#/components/schemas/Timestamp",
+                    "description": "Moves the end of the demo to another date in the future; required with `phase: handed_over`."
+                  },
+                  "phase": {
+                    "type": "string",
+                    "enum": ["filling", "closing", "handed_over"],
+                    "description": "Only forward: `closing` ends the filling with example data, `handed_over` hands the demo over to its `owner`."
+                  },
+                  "owner": {
+                    "$ref": "#/components/schemas/DemoPerson",
+                    "writeOnly": true,
+                    "description": "Who gets the demo; only and always with `phase: handed_over`. A real address, not one reserved for examples."
                   }
                 }
               }
@@ -18917,7 +19488,7 @@
       },
       "JwtBearerRequest": {
         "type": "object",
-        "description": "A service's JWT for a user outside a request (RFC 7523 §2.1, policy § 9.7 (2)). The service authenticates as its own service account with `private_key_jwt` only (with its secret it is `unauthorized_client`) and presents an assertion it signed with the same keys. The platform issues the JWT only while SpiceDB holds the user's delegation to the service (`POST /auth/delegations`) that names the receiver; otherwise `invalid_grant`. The new JWT has the user as `sub`, the calling service in `act` and as `client_id`, and the receiver as `aud`.\n\n**The assertion** is a JWT signed with a key configured for the service: `iss` its slug, `sub` the id of the user, `tenantId` the user's tenant (on a tenant host it may be left out and must otherwise match), `aud` the issuer of the host or the URL of this endpoint, `exp` at most five minutes away, and a `jti` that is used once.\n",
+        "description": "A service's JWT for a user outside a request (RFC 7523 §2.1, policy § 9.7 (2)). The service authenticates as its own service account with `private_key_jwt` only (with its secret it is `unauthorized_client`) and presents an assertion it signed with the same keys. The platform issues the JWT only while SpiceDB holds the user's delegation to the service (`POST /auth/delegations`) that names the receiver; otherwise `invalid_grant`. The new JWT has the user as `sub`, the calling service in `act` and as `client_id`, and the receiver as `aud`.\n\n**The one exception to the delegation** is a demo that is being filled with example data: the service that manages the demos gets a JWT, valid 15 seconds, for any of its invented people, at the internal address only.\n\n**The assertion** is a JWT signed with a key configured for the service: `iss` its slug, `sub` the id of the user, `tenantId` the user's tenant (on a tenant host it may be left out and must otherwise match), `aud` the issuer of the host or the URL of this endpoint, `exp` at most five minutes away, and a `jti` that is used once.\n",
         "required": ["grant_type", "assertion", "audience"],
         "properties": {
           "grant_type": {

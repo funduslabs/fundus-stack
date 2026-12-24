@@ -9,6 +9,10 @@ import { z } from "zod";
  * a receiver the delegation names. The new JWT has the user as `sub`, the
  * calling service in `act` and the receiver as `aud`.
  *
+ * The one exception to the delegation is a demo that is being filled with
+ * example data: the service that manages the demos gets a JWT, valid 15
+ * seconds, for any of its invented people, at the internal address only.
+ *
  * The OpenAPI component `JwtBearerRequest`.
  */
 export const jwtBearerRequestSchema = z.object({
