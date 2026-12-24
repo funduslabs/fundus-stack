@@ -50,6 +50,7 @@ Then(
 Then("neither replica has written a file", async function () {
   for (const name of ["replica-1", "replica-2"]) {
     const { service } = await serviceOf(name);
+    // The last file the build writes: every other file of the image is at most as new.
     const found = await service.container.exec([
       "find",
       "/",
@@ -57,7 +58,7 @@ Then("neither replica has written a file", async function () {
       "-type",
       "f",
       "-newer",
-      "/app/.output/server/index.mjs",
+      "/app/.output/nitro.json",
       "-not",
       "-path",
       "/proc/*",
