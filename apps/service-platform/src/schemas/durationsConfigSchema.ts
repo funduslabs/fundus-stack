@@ -122,7 +122,7 @@ export const durationsConfigSchema = z
     signingKeyRotation: durationSchema.prefault("30d"),
     /** `max-age` of the JWKS; a key is published twice this long before it signs and after it stopped. */
     jwksMaxAge: durationSchema.prefault("5m"),
-    /** How often the manifests of the products are fetched again. */
+    /** How often the manifests of the products are fetched again; one that could not be fetched yet is tried again within seconds. */
     manifestRefresh: durationSchema.prefault("1m"),
     /** How long fetching one product manifest may take. */
     manifestTimeout: durationSchema.prefault("5s"),

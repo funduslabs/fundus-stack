@@ -1,4 +1,3 @@
-import { setTimeout as sleep } from "node:timers/promises";
 import { attempt, type IResult } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { assertApplicationRole } from "../repositories/assertApplicationRole.ts";
@@ -24,7 +23,7 @@ import { useStartState } from "../clients/useStartState.ts";
  * operators and SpiceDB (all start
  * steps retried until they succeed), wraps the data keys again after a master
  * key rotation, then reads the manifests again every
- * `durations.manifestRefresh`. The server answers meanwhile;
+ * `durations.manifestRefresh`, sooner while a product misses its manifest. The server answers meanwhile;
  * `GET /api/platform/v1/health/ready` fails until both steps are done.
  *
  * @param context - The work context with the database, SpiceDB and the logger.
@@ -100,16 +99,13 @@ async function applyProducts(
   return input.syncOperators(context);
 }
 
-/** Reads the manifests again every `durations.manifestRefresh` until the service stops. */
+/** Reads the manifests again after each `waitForRefresh` until the service stops. */
 async function refreshPeriodically(
   context: IWorkContext,
   options: { readonly input: IStartApplicationArgs; readonly signal: AbortSignal },
 ): Promise<void> {
   while (!options.signal.aborted) {
-    // Shutdown aborts the wait; the loop then ends.
-    await attempt(() =>
-      sleep(usePlatformConfig().durations.manifestRefresh, undefined, { signal: options.signal }),
-    );
+    await options.input.waitForRefresh(options.signal);
     if (options.signal.aborted) return;
     const refreshed = await attempt(() => options.input.refreshProducts(context));
     const error = refreshed.isOk
