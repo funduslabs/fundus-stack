@@ -260,7 +260,9 @@ Every scenario starts with `Given the service is ready for the contract
 tests`, which runs the `prepare` option (e.g. creating the tenant whose
 host `hostOf` names). The operations come from the `/_openapi.json` the run
 saved (`saveOpenApiDocument`); the requests are recorded with
-`recordApiCall` like the service's own. With `requestHeaders`, every request carries
+`recordApiCall` like the service's own. A service with operations that exist only at another address, such as one
+inside the installation, leaves them out of `authentication` with `isServed` and calls them in a scenario of its own with
+the same steps, for which `isServed` names exactly them and `send` reaches that address. With `requestHeaders`, every request carries
 the headers it returns besides its own, computed for each request: a service
 behind a gateway that limits requests per client address passes an
 `X-Forwarded-For` of its own for each one.

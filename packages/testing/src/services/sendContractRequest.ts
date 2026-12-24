@@ -19,8 +19,9 @@ export async function sendContractRequest(
 ): Promise<IResult<IHttpExchange, IError<"invalid_config" | "not_found">>> {
   const { world, options } = input;
   const headers = { ...options.requestHeaders?.(), ...input.headers };
-  const response = await sendHttpRequest({
-    port: options.service(world).port,
+  const { port, send = sendHttpRequest } = options.service(world);
+  const response = await send({
+    port,
     host: input.host,
     method: input.method,
     path: input.path,

@@ -7,7 +7,8 @@ import { sendContractRequest } from "./sendContractRequest.ts";
 
 /**
  * Calls every operation of the service's OpenAPI document that requires
- * credentials once, with the given `Authorization` (or none), without a
+ * credentials, and that the service serves where the scenario calls it
+ * (`isServed`), once, with the given `Authorization` (or none), without a
  * body, on the host the service names for it, and keeps the exchanges as
  * the scenario's sweep. Path parameters are ids no tenant has, so a
  * request that got past authentication could not find anything. `not_found`
@@ -23,7 +24,9 @@ export async function sweepCredentialOperations(
   const service = options.service(world);
   const read = readApiOperations(options.coverageDirectory);
   if (!read.isOk) return read;
-  const operations = read.value.filter((operation) => operation.security.length > 0);
+  const operations = read.value.filter(
+    (operation) => operation.security.length > 0 && service.isServed?.(operation) !== false,
+  );
   if (operations.length === 0) {
     return err({ code: "not_found", detail: "No operation of the service requires credentials." });
   }
