@@ -21,14 +21,22 @@ import { mailAddressOf } from "../../support/mailAddressOf.ts";
 
 /** Creates a tenant of the scenario and remembers its id as `{<alias>.id}`. */
 async function createTenant(world: PlatformWorld, input: ScenarioTenantInput): Promise<TenantFixture> {
-  const tenant = await createTenantThroughApi(world.environment, {
-    alias: input.alias,
-    slug: `${input.alias.toLowerCase()}-${world.scenarioId}`,
-    ...(input.host === undefined ? {} : { host: input.host }),
-    ownerEmail: input.ownerEmail,
-    isMfaRequired: input.isMfaRequired,
-    ...(input.expiresAt === undefined ? {} : { expiresAt: input.expiresAt }),
-  });
+  const { environment, servicePort } = world;
+  const service =
+    input.isThroughOwnService === true && servicePort !== undefined
+      ? { ...environment.service, port: servicePort }
+      : environment.service;
+  const tenant = await createTenantThroughApi(
+    { ...environment, service },
+    {
+      alias: input.alias,
+      slug: `${input.alias.toLowerCase()}-${world.scenarioId}`,
+      ...(input.host === undefined ? {} : { host: input.host }),
+      ownerEmail: input.ownerEmail,
+      isMfaRequired: input.isMfaRequired,
+      ...(input.expiresAt === undefined ? {} : { expiresAt: input.expiresAt }),
+    },
+  );
   world.tenants.set(input.alias, tenant);
   world.values.set(`${input.alias}.id`, tenant.id);
   world.values.set(`${input.alias}.slug`, tenant.slug);
@@ -47,6 +55,7 @@ async function createOrganizationWithOwner(
     ownerEmail: email,
     isMfaRequired: input.isMfaRequired,
     ...(input.expiresAt === undefined ? {} : { expiresAt: input.expiresAt }),
+    ...(input.isThroughOwnService === undefined ? {} : { isThroughOwnService: input.isThroughOwnService }),
   });
   world.tenants.set(input.alias, { ...tenant, ownerAlias: input.owner });
   const client = createTestClient();
@@ -95,6 +104,31 @@ Given(
   "a demo {string} that ends at {string} with the owner {string}",
   async function (this: PlatformWorld, alias: string, expiresAt: string, owner: string) {
     await createOrganizationWithOwner(this, { alias, owner, isMfaRequired: false, expiresAt });
+  },
+);
+
+Given(
+  "the service of the scenario created the demo {string} with the owner {string}",
+  async function (this: PlatformWorld, alias: string, owner: string) {
+    await createOrganizationWithOwner(this, {
+      alias,
+      owner,
+      isMfaRequired: false,
+      expiresAt: "2099-01-01T00:00:00.000Z",
+      isThroughOwnService: true,
+    });
+  },
+);
+
+Given(
+  "the service of the scenario created the organization {string} with the owner {string}",
+  async function (this: PlatformWorld, alias: string, owner: string) {
+    await createOrganizationWithOwner(this, {
+      alias,
+      owner,
+      isMfaRequired: false,
+      isThroughOwnService: true,
+    });
   },
 );
 

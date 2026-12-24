@@ -1,6 +1,7 @@
 /**
  * @file `When` steps of a self-hosted installation with `platform.setup`
- * (table rows `address`, `organisation` and `owner`, an alias), its owner's
+ * (table rows `address`, `organisation` and `owner`, an alias, or for a start
+ * that fails `ownerEmail` and optionally `demoDomain`), its owner's
  * invitation and the server commands.
  */
 import { interpolate } from "@fundusstack/testing";
@@ -97,7 +98,7 @@ When(
   async function (this: PlatformWorld, table: DataTable) {
     const { environment } = this;
     const name = `invalid-setup-${this.scenarioId}`;
-    const { address, organisation, ownerEmail } = table.rowsHash();
+    const { address, organisation, ownerEmail, demoDomain } = table.rowsHash();
     try {
       await startReplica(this, {
         name,
@@ -108,6 +109,9 @@ When(
           directory: environment.runDirectory,
           fileName: `${name}.yaml`,
           setting: { path: ["platform", "setup"], value: { address, organisation, ownerEmail } },
+          ...(demoDomain === undefined
+            ? {}
+            : { settings: [{ path: ["platform", "demos", "baseDomain"], value: demoDomain }] }),
         }),
         runDirectory: environment.runDirectory,
         network: environment.network,

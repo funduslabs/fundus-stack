@@ -12,4 +12,6 @@ export interface ScenarioTenantInput {
   readonly isMfaRequired: boolean;
   /** When the demo ends; the tenant is no demo when absent. */
   readonly expiresAt?: string;
+  /** Whether the service the scenario started creates it, with that service's settings, instead of the shared one. */
+  readonly isThroughOwnService?: boolean;
 }

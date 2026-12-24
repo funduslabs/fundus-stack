@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { clientJwksSchema } from "./clientJwksSchema.ts";
+import { hostAddressSchema } from "./hostAddressSchema.ts";
 import { serviceSlugSchema } from "./serviceSlugSchema.ts";
 
 /**
@@ -10,6 +11,13 @@ import { serviceSlugSchema } from "./serviceSlugSchema.ts";
  */
 export const demosConfigSchema = z
   .object({
+    /**
+     * The domain every demo is directly below: `acme` becomes
+     * `acme.<demos.baseDomain>`. No other tenant gets an address there, and
+     * `platform.reservedHosts` holds there too. Without it demos are
+     * addressed like every tenant.
+     */
+    baseDomain: hostAddressSchema.optional(),
     /** The slugs of the products a demo has enabled from its creation. */
     products: z
       .array(z.string())
