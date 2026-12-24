@@ -4,9 +4,9 @@
  * its internal address, with a JWT for the installation or in the name of an
  * invented person of a demo it fills.
  */
-import { Given, When } from "@cucumber/cucumber";
+import { Given, Then, When } from "@cucumber/cucumber";
 import { readJsonPointer } from "@fundusstack/testing";
-import { equal } from "node:assert/strict";
+import { deepEqual, equal } from "node:assert/strict";
 import { setTimeout as delay } from "node:timers/promises";
 import { createTestClient } from "../../support/createTestClient.ts";
 import { callAsDemoService } from "../../support/demos/callAsDemoService.ts";
@@ -178,5 +178,15 @@ Given(
   "I remember an assertion of the service for demos as {string}",
   async function (this: PlatformWorld, name: string) {
     this.values.set(name, await signDemoAssertion(this, {}));
+  },
+);
+
+Then(
+  "the scenario called exactly the operations {string} for demos",
+  function (this: PlatformWorld, operationIds: string) {
+    const called = this.exchanges.flatMap(({ operation }) =>
+      operation?.path.startsWith("/api/platform/v1/demo-tenants") === true ? [operation.operationId] : [],
+    );
+    deepEqual([...new Set(called)].toSorted(), operationIds.split(",").toSorted());
   },
 );

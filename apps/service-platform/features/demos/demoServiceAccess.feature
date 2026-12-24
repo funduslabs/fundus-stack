@@ -59,6 +59,17 @@ Feature: Who is the service for demos
     When a service sends GET "/api/platform/v1/demo-tenants" to the internal address
     Then the response status is 401
 
+  Scenario: Without valid credentials each of its operations is 401 where it exists
+    The steps of the contract feature `authentication`, which calls every other operation at its public address.
+    Given the platform has a service for demos
+    When every operation that requires credentials is called without credentials
+    Then every one of them answered 401
+    And the scenario called exactly the operations "listDemoTenants,createDemoTenant,getDemoTenant,updateDemoTenant" for demos
+    When every operation that requires credentials is called with the bearer token "not-a-token"
+    Then every one of them answered 401
+    When every operation that requires credentials is called with a JWT signed by an unknown key
+    Then every one of them answered 401
+
   Scenario: Either of its two keys proves the service, and nothing else does
     Given the platform has a service for demos
     And an organization "customer" with the owner "alice"
@@ -129,6 +140,12 @@ Feature: Who is the service for demos
     Then the response status is 404
     And the response matches the documented schema
     When I send GET "/api/platform/v1/demo-tenants" to tenant "acme"
+    Then the response status is 404
+    When I send POST "/api/platform/v1/demo-tenants" to tenant "acme"
+    Then the response status is 404
+    When I send GET "/api/platform/v1/demo-tenants/{acme.id}" to tenant "acme"
+    Then the response status is 404
+    When I send PATCH "/api/platform/v1/demo-tenants/{acme.id}" to tenant "acme"
     Then the response status is 404
     Given "olga" is signed in as an operator
     When "olga" sends GET "/api/platform/v1/demo-tenants"
