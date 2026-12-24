@@ -1,7 +1,6 @@
 import { err, type IResult, ok } from "@fundusstack/core";
 import { isNormalizedPath } from "@fundusstack/manifest";
 import type { IRequestError } from "@fundusstack/server";
-import { fallbackPathOf } from "../../../accessLog/fallbackPathOf.ts";
 import { recordAccessTarget } from "../../../accessLog/recordAccessTarget.ts";
 import { useGatewayConfig } from "../../../clients/useGatewayConfig.ts";
 import { useInternalTransport } from "../../../clients/useInternalTransport.ts";
@@ -12,6 +11,7 @@ import { forwardWithinRateLimits } from "../../../rateLimits/forwardWithinRateLi
 import { useServiceOperations } from "../clients/useServiceOperations.ts";
 import { INTERNAL_OPERATION_PATH } from "../constants/INTERNAL_OPERATION_PATH.ts";
 import type { IServeServiceAddressArgs } from "../interfaces/IServeServiceAddressArgs.ts";
+import { refuseAtServiceAddress } from "./refuseAtServiceAddress.ts";
 import { withheldHeadersOf } from "./withheldHeadersOf.ts";
 
 /** Headers of an answer that carry a credential; there is no session at this address. */
@@ -38,19 +38,16 @@ export async function serveServiceAddress(
   input: IServeServiceAddressArgs,
 ): Promise<IResult<Response, IRequestError>> {
   const { event, fields, rawPath, address } = input;
-  const { pathname } = event.url;
   const api = `/api/${address.slug}`;
   const isOfService = rawPath.startsWith(`${api}/`) && isNormalizedPath(rawPath);
-  const fallback = fallbackPathOf(pathname, isOfService ? address.slug : undefined);
-  recordAccessTarget(event, { fallback });
   const documentUrl = new URL(`/${DOCUMENT_PATH}/${versionOf(rawPath)}`, address.url).href;
   const operation = { documentUrl, slug: address.slug, method: fields.request.method, path: rawPath };
   const isServed =
     isOfService &&
     !INTERNAL_OPERATION_PATH.test(rawPath) &&
     (await useServiceOperations().isServed(operation));
-  if (!isServed) return err({ code: "not_found", detail: `No operation has the path ${pathname}.` });
-  recordAccessTarget(event, { documentUrl, fallback });
+  if (!isServed) return err(refuseAtServiceAddress(event, isOfService ? address.slug : undefined));
+  recordAccessTarget(event, { documentUrl, fallback: `${api}/{path}` });
   const caller = { clientAddress: fields.clientAddress };
   return ok(
     await forwardWithinRateLimits({ service: address.slug, caller }, async () =>

@@ -57,6 +57,12 @@ export async function startEnvironment(): Promise<TestEnvironment> {
           clusterNetworks: [CLUSTER_NETWORK],
           blockedNetworks: [BLOCKED_NETWORK],
         },
+        durations: {
+          // Short, so that a stalled request and the age of a service's document can be tested by waiting.
+          forwardTimeout: "5s",
+          serviceDocumentRefresh: "500ms",
+          serviceDocumentMaxAge: "4s",
+        },
         // The service whose limit a scenario uses up.
         rateLimits: { services: { limited: { perClient: 2 } } },
         valkey: { url: valkey.endpoint.networkUrl },

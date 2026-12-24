@@ -14,7 +14,8 @@ const MAX_ENTRIES = 10_000;
 /**
  * The addresses of the installation (note "Tenancy", Addressing): the
  * gateway asks `service-platform` what the `Host` of a request is
- * (`X-Fundus-Lookup: address` with `X-Fundus-Admission: 1`, no credential)
+ * (`X-Fundus-Lookup: address` with `X-Fundus-Admission: 1`, no credential and
+ * no other header of the client, so none can make the lookup fail)
  * and keeps the answer for `durations.tenantCache` in the memory of this
  * replica, also the answer that a host is no address. A suspension or a new
  * address therefore reaches the gateway within that time; the platform
@@ -60,7 +61,7 @@ async function lookUp(context: IAddressBookContext, fields: IRequestFields): Pro
     service: "service-platform",
     method: "GET",
     headers: { "x-fundus-lookup": "address", "x-fundus-admission": "1" },
-    withhold: new Set(["cookie", "authorization"]),
+    withhold: new Set([...fields.request.headers.keys()].filter((name) => name !== "host")),
   });
   if (answer.status === 404) {
     await answer.body?.cancel();

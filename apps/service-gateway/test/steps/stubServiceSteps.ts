@@ -1,10 +1,13 @@
 /**
  * @file Steps on the address of the stub service: what the service received,
- * requests that must reach nobody, and the access log entry of an answer.
+ * requests that must reach nobody, its changing document, slow and large
+ * bodies, and the access log entry of an answer.
  */
-import { deepStrictEqual, strictEqual } from "node:assert/strict";
+import { deepStrictEqual, ok, strictEqual } from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { type DataTable, Then } from "@cucumber/cucumber";
+import { request as httpRequest } from "node:http";
+import { setTimeout as sleep } from "node:timers/promises";
+import { type DataTable, Given, Then, When } from "@cucumber/cucumber";
 import { formatExchange, requireLastExchange, sendHttpRequest, waitUntil } from "@fundusstack/testing";
 import type { GatewayWorld } from "../support/interfaces/GatewayWorld.ts";
 
@@ -80,5 +83,65 @@ Then(
       { timeoutMs: LOG_TIMEOUT_MS, description: "the access log entry", intervalMs: 50 },
     );
     deepStrictEqual([entry["path"], entry["status"]], [path, response.status]);
+  },
+);
+
+Given(
+  "the document of the service {string} is {word}",
+  async function (this: GatewayWorld, slug: string, state: string) {
+    strictEqual(slug, "changing", "Only the document of the stub service `changing` changes.");
+    await this.environment.stubPlatform.changeDocument(state);
+  },
+);
+
+When("{int} milliseconds pass", async function (this: GatewayWorld, milliseconds: number) {
+  await sleep(milliseconds);
+});
+
+/** Repeats a letter as the body of the next request. */
+Given("the request body has {int} bytes", function (this: GatewayWorld, bytes: number) {
+  this.pendingRequest = { ...this.pendingRequest, body: "x".repeat(bytes) };
+});
+
+/** Adds a header of its own to the next request, too long for the lookup if the gateway passed it on. */
+Given("the request has a header of {int} bytes", function (this: GatewayWorld, bytes: number) {
+  this.pendingRequest = {
+    ...this.pendingRequest,
+    headers: { ...this.pendingRequest.headers, "x-long": "x".repeat(bytes) },
+  };
+});
+
+/** Sends the headers and the first byte of a body, and never the rest; compares the status of the answer. */
+Then(
+  "a POST to {string} at {string} whose body stalls is answered with {int}",
+  { timeout: 20_000 },
+  async function (this: GatewayWorld, path: string, host: string, expected: number) {
+    const status = await new Promise<number | undefined>((resolve, reject) => {
+      const outgoing = httpRequest({
+        host: "127.0.0.1",
+        port: this.environment.gateway.port,
+        method: "POST",
+        path,
+        headers: { host, "content-length": "10" },
+      });
+      outgoing.once("response", (incoming) => {
+        resolve(incoming.statusCode);
+        outgoing.destroy();
+      });
+      outgoing.once("error", reject);
+      outgoing.write("x");
+    });
+    strictEqual(status, expected);
+  },
+);
+
+Then(
+  "GET {string} at {string} is answered with {int} within {int} milliseconds",
+  async function (this: GatewayWorld, path: string, host: string, status: number, milliseconds: number) {
+    const startedAt = Date.now();
+    const { gateway } = this.environment;
+    const response = await sendHttpRequest({ port: gateway.port, method: "GET", host, path, headers: {} });
+    strictEqual(response.status, status);
+    ok(Date.now() - startedAt < milliseconds, `It took ${Date.now() - startedAt} ms.`);
   },
 );

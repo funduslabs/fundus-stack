@@ -245,7 +245,7 @@ others exist. Start over with `docker compose down -v`.
 ## A service with an address of its own
 
 Uncomment `serviceAddresses` in `fundus.config.yaml` and recreate the `platform` service: the gateway then serves the
-operations that the service declares `public` for this address at `http://signup.localhost:3000/api/signup/…`, without a
+operations that the service declares `public` for `https://{serviceAddress}` at `http://signup.localhost:3000/api/signup/…`, without a
 sign-in, and nothing else there
 ([rules](../../apps/service-gateway/README.md#addresses-of-single-services)). Like a product, the service is reached over
 mutual TLS only (`./generate-certificates.sh signup`).

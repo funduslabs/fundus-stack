@@ -14,6 +14,7 @@ import { useServerApplication } from "../clients/useServerApplication.ts";
 import { useTelemetry } from "../clients/useTelemetry.ts";
 import { useTenantTransport } from "../clients/useTenantTransport.ts";
 import { useWayOutGuards } from "../clients/useWayOutGuards.ts";
+import { useServiceHosts } from "../clients/useServiceHosts.ts";
 import { startWayOut } from "../modules/wayOut/services/startWayOut.ts";
 
 /**
@@ -56,6 +57,7 @@ export default definePlugin((nitroApp) => {
     useExchangeCache().close();
     useRateLimitCounter().close();
     useModuleFileCache().close();
+    useServiceHosts().close();
     await useTelemetry().shutdown();
   });
 });

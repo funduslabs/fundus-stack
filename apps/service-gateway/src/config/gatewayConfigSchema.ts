@@ -106,6 +106,20 @@ export const gatewayConfigSchema = z
          * `0ms` asks on every request.
          */
         tenantCache: durationSchema.prefault("5s"),
+        /**
+         * How long the gateway uses the OpenAPI document of a service with an address of its own before it reads it
+         * again: a withdrawn operation is refused within this time.
+         */
+        serviceDocumentRefresh: durationSchema
+          .pipe(z.number().min(1, "Must be at least 1ms."))
+          .prefault("1m"),
+        /**
+         * How old that document may get while it cannot be read again. After it, nothing is served at the address, so
+         * an operation the service withdrew meanwhile does not stay public.
+         */
+        serviceDocumentMaxAge: durationSchema
+          .pipe(z.number().min(1, "Must be at least 1ms."))
+          .prefault("15m"),
         /** The window in which `rateLimits` are counted. */
         rateLimitWindow: durationSchema.pipe(z.number().min(1_000, "Must be at least 1s.")).prefault("1m"),
         /** How long `service-platform` may take to answer a readiness check. */
