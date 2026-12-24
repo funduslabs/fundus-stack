@@ -44,6 +44,13 @@ config:
     # its own hosts: a label under `baseDomain` (`www` reserves
     # `www.<baseDomain>`) and `demos.baseDomain`, or a full host name. The list replaces the default:
     # reservedHosts: [www, mail, smtp, api, admin, operator, mailpit, smoke]
+    # A service with a public address of its own, for people who have no tenant
+    # yet: the gateway serves its public operations there and nothing else. The
+    # Ingress serves the host too, and no tenant can have it.
+    # serviceAddresses:
+    #   - host: api.example.com
+    #     slug: signup
+    #     url: "https://{{ .Release.Name }}-service-signup:3000/api/signup"
     # Email addresses that sign in on the operator address to create tenants.
     operators: []
     # Self-hosted, without operators: the one tenant of the installation,

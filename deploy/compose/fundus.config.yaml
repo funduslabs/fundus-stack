@@ -48,6 +48,12 @@ platform:
   # operatorAddress: ${env:FUNDUS_OPERATOR_ADDRESS}
   # operators:
   #   - operator@example.com
+  # A service with a public address of its own, whose public operations people
+  # reach without a tenant (README: A service with an address of its own).
+  # serviceAddresses:
+  #   - host: signup.localhost:3000
+  #     slug: signup
+  #     url: https://host.docker.internal:4100/api/signup
   # Every system mail goes through the queue of the platform to the one mail
   # service of the installation (README: Mail): the SMTP mail service of
   # compose.yaml unless MAIL_SERVICE_URL names another. Both sides share the
