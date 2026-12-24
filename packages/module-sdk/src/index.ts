@@ -37,6 +37,7 @@ export { on } from "./services/on.ts";
 export { usePublish } from "./hooks/usePublish.ts";
 export { useEvent } from "./hooks/useEvent.ts";
 export { useLanguage } from "./hooks/useLanguage.ts";
+export { useFeature } from "./hooks/useFeature.ts";
 export { useTheme } from "./hooks/useTheme.ts";
 export type { IEvent } from "./interfaces/IEvent.ts";
 export type { IEventDirection } from "./interfaces/IEventDirection.ts";
@@ -47,6 +48,7 @@ export type { IPayloadOf } from "./interfaces/IPayloadOf.ts";
 export type { IEventHandler } from "./interfaces/IEventHandler.ts";
 export type { IListenerHandler } from "./interfaces/IListenerHandler.ts";
 export type { IPublish } from "./interfaces/IPublish.ts";
+export type { IFeature } from "./interfaces/IFeature.ts";
 export type { ITheme } from "./interfaces/ITheme.ts";
 export type {
   Platform,

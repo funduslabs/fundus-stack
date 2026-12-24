@@ -3,6 +3,7 @@ export { TestPlatformProvider } from "./providers/TestPlatformProvider.tsx";
 export { ModuleRouteStory } from "./components/ModuleRouteStory.tsx";
 export { PluginStory } from "./components/PluginStory.tsx";
 export { createModulePagesRouter } from "./services/createModulePagesRouter.ts";
+export type { IDemoModeState } from "./interfaces/IDemoModeState.ts";
 export type { ICreateTestPlatformArgs } from "./interfaces/ICreateTestPlatformArgs.ts";
 export type { ITestPlatform } from "./interfaces/ITestPlatform.ts";
 export type { ITestEvent } from "./interfaces/ITestEvent.ts";
