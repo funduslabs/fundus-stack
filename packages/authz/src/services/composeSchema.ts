@@ -4,12 +4,13 @@ import { assignedRelationOf } from "./assignedRelationOf.ts";
 import { customerServiceDefinitions } from "./customerServiceDefinitions.ts";
 import type { IComposeSchemaArgs } from "../interfaces/IComposeSchemaArgs.ts";
 import { secretDefinitions } from "./secretDefinitions.ts";
+import { installationDefinitions } from "./installationDefinitions.ts";
 import { rolePermissionRelationOf } from "./rolePermissionRelationOf.ts";
 import { spiceDbPermissionNameOf } from "./spiceDbPermissionNameOf.ts";
 import { tenantPermissionOf } from "./tenantPermissionOf.ts";
 
-/** The definitions of the directory, delegations, products, operators and the installation. */
-const INSTALLATION_DEFINITIONS = `/** A user of one tenant; self is the user itself, which may always see itself. */
+/** The definitions of the directory, delegations and products. */
+const DIRECTORY_DEFINITIONS = `/** A user of one tenant; self is the user itself, which may always see itself. */
 definition user {
   relation tenant: tenant
   relation self: user
@@ -77,18 +78,6 @@ definition product {
   relation principal: user:* | service_account:*
   relation person: user:*
 }
-
-/** An operator of the installation: a person who runs it, listed in its configuration and in no tenant. */
-definition operator {}
-
-/** The installation itself, the one object of its definition; its operators hold the permission operator. */
-definition installation {
-  /** An operator that is listed in the configuration of the installation. */
-  relation member: operator
-
-  /** Manage the tenants of the installation and the products enabled for them. */
-  permission operator = member
-}
 `;
 
 /**
@@ -129,7 +118,10 @@ definition installation {
  * other subjects. The operators of the
  * installation are no members of a tenant: each is an `operator` that is a
  * `member` of the one `installation`, which gives it the permission
- * `operator`. A `delegation` lets the service account of a service act for a
+ * `operator`; the service account of the service the configuration names for
+ * demos is its `demo_manager`, which gives it `manage_demos`. While a demo is
+ * being filled, that service account is also the `filler` of the tenant and
+ * may act for its invented people (policy § 9.7 (2)). A `delegation` lets the service account of a service act for a
  * user outside a request (policy § 9.7 (2)): its `delegate` expires with
  * it, and it holds only while the user and the service are members of the
  * tenant, only for the receivers it names.
@@ -145,7 +137,8 @@ export function composeSchema(input: IComposeSchemaArgs): string {
     roleDefinitionOf(input),
     customerServiceDefinitions(),
     secretDefinitions(),
-    INSTALLATION_DEFINITIONS,
+    DIRECTORY_DEFINITIONS,
+    installationDefinitions(),
   ].join("\n\n");
   const fragments = input.products.map((product) => product.fragment.trim()).filter((text) => text !== "");
   return [base, ...fragments].join("\n\n");
@@ -163,11 +156,15 @@ definition tenant {
   relation service: service_account
   /** The service accounts of the tenant's customer services, each writing only below its own slug. */
   relation event_publisher: service_account
+  /** The service that fills this demo with example data; only while it is being filled, written by the platform alone. */
+  relation filler: service_account
 ${namespaces.map((namespace) => `  relation enabled_${namespace}: product`).join("\n")}
 ${input.permissions.map((permission) => assignedRelationOf(permission)).join("\n")}
 
   /** An active holder of the built-in role owner. */
   permission is_owner = owner & member
+  /** Act in the name of every person of the tenant, who are all invented while the demo is being filled. */
+  permission fill = filler
   /** Ask what another subject may do: whoever may view access, a service while the tenant has it enabled, and a customer service. */
   permission platform_check_access = platform_view_access + (service & member) + (event_publisher & member)
   /** Read relationships: whoever may view access, and every service and customer service, which reads only its own. */
