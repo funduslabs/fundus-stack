@@ -13,6 +13,7 @@ import type { IGiveInvitedRolesArgs } from "./IGiveInvitedRolesArgs.ts";
 import type { IRemoveSubjectAssignmentsArgs } from "./IRemoveSubjectAssignmentsArgs.ts";
 import type { ITakenAssignments } from "./ITakenAssignments.ts";
 import type { IAssertTeamAccessHeldArgs } from "./IAssertTeamAccessHeldArgs.ts";
+import type { IEndAdministrationArgs } from "./IEndAdministrationArgs.ts";
 import type { ITransferOwnershipArgs } from "./ITransferOwnershipArgs.ts";
 import type { IProductSlug } from "./IProductSlug.ts";
 import type { ITenantTransaction } from "./ITenantTransaction.ts";
@@ -39,6 +40,11 @@ export interface IAccessOperations {
   readonly transferOwnership: (
     context: IRequestContext,
     input: ITransferOwnershipArgs,
+  ) => Promise<IResult<void, IRequestError>>;
+  /** Takes the administration of a demo from everybody who has it. */
+  readonly endAdministration: (
+    context: IRequestContext,
+    input: IEndAdministrationArgs,
   ) => Promise<IResult<void, IRequestError>>;
   /** Removes every assignment of a user, team or service account that is deleted. */
   readonly removeSubjectAssignments: (

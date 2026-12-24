@@ -34,6 +34,17 @@ Given("the platform has a service for demos", { timeout: 90_000 }, async functio
 });
 
 Given(
+  "the platform has a service for demos and waits {string} for the end of a request",
+  { timeout: 90_000 },
+  async function (this: PlatformWorld, requestBody: string) {
+    await startInternalReplica(this, [
+      ...demoServiceSettings(),
+      { path: ["platform", "durations", "requestBody"], value: requestBody },
+    ]);
+  },
+);
+
+Given(
   "the service for demos created the demo {string} with the invented owner {string}",
   async function (this: PlatformWorld, alias: string, owner: string) {
     const slug = `${alias.toLowerCase()}-${this.scenarioId}`;

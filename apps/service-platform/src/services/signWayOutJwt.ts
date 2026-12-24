@@ -4,6 +4,7 @@ import type { ITenant } from "../interfaces/ITenant.ts";
 import { PLATFORM_SLUG } from "../constants/PLATFORM_SLUG.ts";
 import { tenantIssuerOf } from "./tenantIssuerOf.ts";
 import type { ISignedJwt } from "../interfaces/ISignedJwt.ts";
+import { serviceJwtSecondsOf } from "./serviceJwtSecondsOf.ts";
 import { signServiceJwt } from "./signServiceJwt.ts";
 
 /**
@@ -21,5 +22,6 @@ export async function signWayOutJwt(tenant: ITenant): Promise<IResult<ISignedJwt
     subject: PLATFORM_SLUG,
     clientId: PLATFORM_SLUG,
     tenantId: tenant.id,
+    lifetimeSeconds: serviceJwtSecondsOf(tenant),
   });
 }

@@ -27,7 +27,7 @@ defineRouteMeta({
     tags: ["demos"],
     summary: "Suspend, reactivate, delete, extend or hand over a demo",
     description:
-      "A tenant that is no demo is 404, like one that does not exist, and nothing about it changes. `status` follows the rules for operators (`updateTenant`), the final deletion included; `expiresAt` moves the end date to another one in the future.\n\n`phase` goes only forward (409 otherwise). `closing` ends the filling: from the answer on, the service gets no JWT for anyone in the demo. No sooner than 30 seconds later (`handOverAllowedAt`, 409 before), when the last one has expired, `handed_over` together with `owner` and `expiresAt` hands the demo over: in one transaction it ends every session, OAuth grant, token, delegation and credential of the demo, creates `owner` as an active user without any mail and makes it the only owner. `owner` needs a real address. `phase` and `status` do not change together (422). Only for the service that manages the demos (`platform.demos.service`); without it the operation is 404.",
+      "A tenant that is no demo is 404, like one that does not exist, and nothing about it changes. `status` follows the rules for operators (`updateTenant`), the final deletion included; `expiresAt` moves the end date to another one in the future.\n\n`phase` goes only forward (409 otherwise). `closing` ends the filling: it ends every session, OAuth grant, token, delegation and credential of the demo, a request that is still running is refused (409), and from the answer on nobody acts in the demo and the service gets no JWT for anyone in it. Repeating `closing` applies what is left of it. No sooner than 30 seconds later (`handOverAllowedAt`, 409 before), when the last one has expired, `handed_over` together with `owner` and `expiresAt` hands the demo over: in one transaction it takes every administrative role and permission from the invented people, creates `owner` as an active user without any mail and makes it the only owner. `owner` needs a real address. `phase` and `status` do not change together (422). Only for the service that manages the demos (`platform.demos.service`); without it the operation is 404.",
     servers: [
       {
         url: "https://{internalHost}",
@@ -71,6 +71,8 @@ defineRouteMeta({
       "platform.user.created",
       "platform.role.assigned",
       "platform.role.unassigned",
+      "platform.permission.unassigned",
+      "platform.role.updated",
     ],
   },
 });

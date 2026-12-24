@@ -4,6 +4,7 @@ import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { GATEWAY_NAME } from "../../../constants/GATEWAY_NAME.ts";
 import { operatorIssuerOf } from "../../../services/operatorIssuerOf.ts";
 import { SERVICE_JWT_SECONDS } from "../../../constants/SERVICE_JWT_SECONDS.ts";
+import { serviceJwtSecondsOf } from "../../../services/serviceJwtSecondsOf.ts";
 import { signServiceJwt } from "../../../services/signServiceJwt.ts";
 import { tenantIssuerOf } from "../../../services/tenantIssuerOf.ts";
 import type { ITenant } from "../../../interfaces/ITenant.ts";
@@ -68,14 +69,16 @@ export async function exchangeGatewayCredential(
   const receiver = await assertGatewayReceiver(context, { tenantId: tenant.id, audience: body.audience });
   if (!receiver.isOk) return receiver;
   context.identifyCaller({ sub: principal.value.id, tenantId: tenant.id });
+  const lifetimeSeconds = serviceJwtSecondsOf(tenant);
   const signed = await signServiceJwt({
+    lifetimeSeconds,
     issuer: tenantIssuerOf(tenant),
     audience: body.audience,
     subject: principal.value.id,
     tenantId: tenant.id,
     clientId: clientIdOf(principal.value),
   });
-  return signed.isOk ? ok(serviceTokenOf(signed.value.token)) : signed;
+  return signed.isOk ? ok(serviceTokenOf(signed.value.token, lifetimeSeconds)) : signed;
 }
 
 /**
@@ -113,16 +116,16 @@ async function exchangeOperatorSession(
     subject: principal.value.id,
     clientId: SESSION_CLIENT_ID,
   });
-  return signed.isOk ? ok(serviceTokenOf(signed.value.token)) : signed;
+  return signed.isOk ? ok(serviceTokenOf(signed.value.token, SERVICE_JWT_SECONDS)) : signed;
 }
 
 /** The answer of the token endpoint with a JWT. */
-function serviceTokenOf(token: string): IServiceToken {
+function serviceTokenOf(token: string, lifetimeSeconds: number): IServiceToken {
   return {
     access_token: token,
     issued_token_type: "urn:ietf:params:oauth:token-type:access_token",
     token_type: "Bearer",
-    expires_in: SERVICE_JWT_SECONDS,
+    expires_in: lifetimeSeconds,
   };
 }
 

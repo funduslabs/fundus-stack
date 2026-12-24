@@ -23,6 +23,9 @@ import { tenantChangesOf } from "./tenantChangesOf.ts";
 import { toDemoTenantResource } from "./toDemoTenantResource.ts";
 import { viewOfTenant } from "./viewOfTenant.ts";
 
+/** `reason` of everything the end of the filling ends. */
+const CLOSING_REASON = "demo_filling_ended";
+
 /** What a new phase changes in the row besides the phase. */
 const PHASE_COLUMNS: Readonly<Record<NonNullable<ITenantChanges["phase"]>, () => ITenantChanges>> = {
   closing: () => ({ closedAt: databaseClock() }),
@@ -32,8 +35,9 @@ const PHASE_COLUMNS: Readonly<Record<NonNullable<ITenantChanges["phase"]>, () =>
 /**
  * Changes a demo for the service that manages the demos: its status by the
  * rules for operators (`assertStatusChange`), its end date, or its phase.
- * `closing` ends the filling: the service can act in nobody's name any more,
- * in SpiceDB before this answers. `handed_over` hands the demo over
+ * `closing` ends the filling: it ends every credential and token of the demo,
+ * and the service can act in nobody's name any more, in SpiceDB before this
+ * answers. Repeating it applies what is left. `handed_over` hands the demo over
  * (`handOverDemo`), no sooner than 30 seconds later.
  *
  * The demo mark is read in the transaction that makes the change, with the
@@ -81,8 +85,8 @@ async function changeDemo(
   if (!matches.isOk) return matches;
   const changes = await demoChangesOf(transaction, current, input.document.data.attributes);
   if (!changes.isOk) return changes;
-  if (Object.keys(changes.value).length === 0) return ok(view);
   const { phase } = changes.value;
+  if (Object.keys(changes.value).length === 0) return ok(view);
   const updated = await applyTenantChanges(transaction, {
     actor: principalActorOf(context),
     current,
@@ -94,7 +98,7 @@ async function changeDemo(
   return entered.isOk ? updated : entered;
 }
 
-/** What the attributes change in the locked demo, only where the value differs, or why it is refused. */
+/** What the attributes change in the locked demo, only where the value differs, or why it is refused; `closing` deletes the filler. */
 async function demoChangesOf(
   transaction: ITenantTransaction,
   current: ITenant,
@@ -111,27 +115,34 @@ async function demoChangesOf(
   if (phase === undefined) return ok(changes);
   const possible = await assertPhaseChange(transaction, current, phase);
   if (!possible.isOk) return possible;
+  // Also when `closing` is repeated: an earlier deletion may have been given up.
+  if (phase === "closing") await queueFillerDeletion(transaction);
   return ok(phase === "filling" || phase === current.phase ? changes : { ...changes, phase });
 }
 
-/** What a new phase does besides the row: `closing` deletes the filler, `handed_over` hands the demo over. */
+/** What a new phase does besides the row: `closing` ends all access (the deletion of the filler is queued with the change), `handed_over` hands the demo over. */
 async function enterPhase(
   context: IRequestContext,
   transaction: ITenantTransaction,
   input: IUpdateDemoTenantArgs & { readonly phase: NonNullable<ITenantChanges["phase"]> },
 ): Promise<IResult<void, IRequestError>> {
   const { owner } = input.document.data.attributes;
+  const { operations } = input;
+  const actor = principalActorOf(context);
   if (input.phase === "closing") {
-    await enqueueRelationshipDelete(transaction, {
-      filter: { resourceType: "tenant", resourceId: input.tenantId, relation: "filler" },
-    });
-  } else {
-    if (owner === undefined) return err(internalError("A demo is handed over without an owner."));
-    const { operations } = input;
-    const actor = principalActorOf(context);
-    const handedOver = await handOverDemo(context, { transaction, owner, actor, operations });
-    if (!handedOver.isOk) return handedOver;
+    return operations.identity.endTenantAccess(transaction, { actor, reason: CLOSING_REASON });
   }
+  if (owner === undefined) return err(internalError("A demo is handed over without an owner."));
+  const handedOver = await handOverDemo(context, { transaction, owner, actor, operations });
+  if (!handedOver.isOk) return handedOver;
   await reserveQueuedRelationships(transaction);
   return ok(undefined);
+}
+
+/** Queues the deletion of every filler of the demo, for the request to apply before it answers. */
+async function queueFillerDeletion(transaction: ITenantTransaction): Promise<void> {
+  await enqueueRelationshipDelete(transaction, {
+    filter: { resourceType: "tenant", resourceId: transaction.tenantId, relation: "filler" },
+  });
+  await reserveQueuedRelationships(transaction);
 }

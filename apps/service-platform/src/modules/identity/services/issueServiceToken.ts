@@ -1,7 +1,7 @@
 import { err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
-import { SERVICE_JWT_SECONDS } from "../../../constants/SERVICE_JWT_SECONDS.ts";
+import { serviceJwtSecondsOf } from "../../../services/serviceJwtSecondsOf.ts";
 import { signServiceJwt } from "../../../services/signServiceJwt.ts";
 import { tenantIssuerOf } from "../../../services/tenantIssuerOf.ts";
 import type { IIssueServiceTokenArgs } from "../interfaces/IIssueServiceTokenArgs.ts";
@@ -25,7 +25,8 @@ const TENANT_RESOURCE = /^urn:fundus:tenant:(.+)$/u;
  * that is being deleted gets one for `platform` alone, to confirm the
  * deletion with. The JWT has
  * the slug of the service as `sub` and `client_id`, the tenant, the receiver
- * as `aud`, and is valid 60 seconds.
+ * as `aud`, and is valid 60 seconds
+ * (`serviceJwtSecondsOf`).
  *
  * @param context - The request.
  * @param input - The form body.
@@ -50,7 +51,9 @@ export async function issueServiceToken(
     canBeDisabled: true,
   });
   if (!receiver.isOk) return receiver;
+  const lifetimeSeconds = serviceJwtSecondsOf(tenant.value);
   const jwt = await signServiceJwt({
+    lifetimeSeconds,
     issuer: tenantIssuerOf(tenant.value),
     audience,
     subject: service.value.slug,
@@ -58,7 +61,7 @@ export async function issueServiceToken(
     clientId: service.value.slug,
   });
   if (!jwt.isOk) return jwt;
-  return ok({ access_token: jwt.value.token, token_type: "Bearer", expires_in: SERVICE_JWT_SECONDS });
+  return ok({ access_token: jwt.value.token, token_type: "Bearer", expires_in: lifetimeSeconds });
 }
 
 /** The tenant `resource` names, or the host's; another one than the host's, or the installation, is `invalid_target`. */

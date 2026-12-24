@@ -1,6 +1,7 @@
 import { err, type IResult } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { findTenantBySlug } from "../repositories/findTenantBySlug.ts";
+import { slugTakenError } from "./slugTakenError.ts";
 import { hostTakenError } from "./hostTakenError.ts";
 
 /**
@@ -14,9 +15,5 @@ export async function takenTenantError(input: {
   readonly host: string;
 }): Promise<IResult<never, IRequestError>> {
   if ((await findTenantBySlug(input.slug)) === undefined) return err(hostTakenError(input.host));
-  return err({
-    code: "slug_taken",
-    detail: `The slug ${input.slug} is taken.`,
-    source: { pointer: "/data/attributes/slug" },
-  });
+  return err(slugTakenError(input.slug));
 }

@@ -61,7 +61,8 @@ export async function authenticateProductJwt(
       credential: claims.act === undefined ? { type: "serviceCredential", tokenId: claims.jti } : credential,
     };
   }
-  if (!isUuid(claims.sub)) return undefined;
+  // While a demo is `closing`, no person and no account acts in it, whatever token it still has.
+  if (!isUuid(claims.sub) || input.tenant.phase === "closing") return undefined;
   const subject = { subjectId: claims.sub, credential };
   return withTenantTransaction(context, {
     tenantId,

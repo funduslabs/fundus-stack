@@ -10,4 +10,6 @@ export interface InternalCall {
   readonly headers?: Readonly<Record<string, string>>;
   /** The body, JSON:API unless a header says otherwise; `{name}` is a remembered value. */
   readonly body?: string;
+  /** Holds back the last byte of the body until it settles. */
+  readonly holdBack?: Promise<void>;
 }

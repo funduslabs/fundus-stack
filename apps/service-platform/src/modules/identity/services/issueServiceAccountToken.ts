@@ -5,7 +5,7 @@ import { hashToken } from "../../../services/hashToken.ts";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { findRegisteredProduct } from "../../../services/findRegisteredProduct.ts";
-import { assertPhaseUnchanged } from "../../../services/assertPhaseUnchanged.ts";
+import { assertCredentialsPossible } from "../../../services/assertCredentialsPossible.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import { isProductEnabled } from "../../../services/isProductEnabled.ts";
 import type { ITenant } from "../../../interfaces/ITenant.ts";
@@ -41,6 +41,8 @@ export async function issueServiceAccountToken(
 ): Promise<IResult<IServiceAccountAccessToken, IRequestError>> {
   const tenant = requestTenantOf(context);
   if (!tenant.isOk) return tenant;
+  const possible = assertCredentialsPossible(context);
+  if (!possible.isOk) return err(oauthError("invalid_grant", possible.error.detail));
   const { body, account } = input;
   const credential = await authenticateServiceAccountClient(context, { body, account });
   if (!credential.isOk) return credential;
@@ -51,8 +53,6 @@ export async function issueServiceAccountToken(
   const stored = await runTenantTransaction(context, {
     tenantId: tenant.value.id,
     work: async (transaction) => {
-      const unchanged = await assertPhaseUnchanged(context, transaction);
-      if (!unchanged.isOk) return err(oauthError("invalid_grant", unchanged.error.detail));
       await insertServiceAccountToken(transaction, {
         id: createUuidV7(),
         tokenHash: hashToken(secret),

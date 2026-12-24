@@ -2,21 +2,22 @@
  * @file `Given` steps for the session ID the gateway exchanges and the JWT
  * it gets for it.
  */
-import { Given } from "@cucumber/cucumber";
+import { Given, Then } from "@cucumber/cucumber";
 import { SESSION_COOKIE_NAMES } from "@fundusstack/server";
-import { ok } from "node:assert/strict";
+import { ok, strictEqual } from "node:assert/strict";
+import { decodeJwt } from "jose";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";
 import { createTestClient } from "../../support/createTestClient.ts";
 import { sendHttpsRequest } from "../../support/http/sendHttpsRequest.ts";
 import { requirePrincipal } from "../../support/requirePrincipal.ts";
 import { requireTenant } from "../../support/requireTenant.ts";
 
-/** Exchanges a session ID for a JWT for the platform, as the gateway does with its client certificate. */
+/** Exchanges a session ID, or the access token of a service account, for a JWT for the platform, as the gateway does with its client certificate. */
 async function exchangeSession(
   world: PlatformWorld,
-  input: { readonly host: string; readonly session: string },
+  input: { readonly host: string; readonly session: string; readonly type?: "session_id" | "access_token" },
 ): Promise<string> {
-  const { host, session } = input;
+  const { host, session, type = "session_id" } = input;
   const { certificates, platform } = world.environment;
   const answer = await sendHttpsRequest({
     port: platform.port,
@@ -29,7 +30,7 @@ async function exchangeSession(
       grant_type: "urn:ietf:params:oauth:grant-type:token-exchange",
       client_id: "service-gateway",
       subject_token: session,
-      subject_token_type: "urn:fundus:params:oauth:token-type:session_id",
+      subject_token_type: `urn:${type === "session_id" ? "fundus" : "ietf"}:params:oauth:token-type:${type}`,
       audience: "platform",
     }).toString(),
     tls: { authorityFile: certificates.authorityFile, client: certificates.gateway },
@@ -73,5 +74,22 @@ Given(
     const session = jar?.[1].get(SESSION_COOKIE_NAMES.operator);
     ok(jar !== undefined && session !== undefined, `"${alias}" has no operator session.`);
     this.values.set(`${alias}.jwt`, await exchangeSession(this, { host: jar[0], session }));
+  },
+);
+
+Given(
+  "I remember the gateway's JWT for the access token of {string} in {string} as {string}",
+  async function (this: PlatformWorld, account: string, tenant: string, name: string) {
+    const session = this.values.get(`${account}.token`) ?? "";
+    const { host } = requireTenant(this, tenant);
+    this.values.set(name, await exchangeSession(this, { host, session, type: "access_token" }));
+  },
+);
+
+Then(
+  "the JWT {string} is valid for {int} seconds",
+  function (this: PlatformWorld, name: string, seconds: number) {
+    const { iat = 0, exp = 0 } = decodeJwt(this.values.get(name) ?? "");
+    strictEqual(exp - iat, seconds);
   },
 );

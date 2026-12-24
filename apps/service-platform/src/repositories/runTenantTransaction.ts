@@ -1,6 +1,8 @@
-import type { IResult } from "@fundusstack/core";
+import { err, type IResult } from "@fundusstack/core";
 import { formatTraceparent, type IRequestError } from "@fundusstack/server";
 import { sql } from "drizzle-orm";
+import type { ITenantTransaction } from "../interfaces/ITenantTransaction.ts";
+import { phaseChangeOf } from "./phaseChangeOf.ts";
 import type { IDatabaseContext } from "../interfaces/IDatabaseContext.ts";
 import type { ITenantTransactionWork } from "../interfaces/ITenantTransactionWork.ts";
 import { TENANT_ID_SETTING } from "../constants/TENANT_ID_SETTING.ts";
@@ -18,6 +20,8 @@ import { usePlatformOutbox } from "../clients/usePlatformOutbox.ts";
  * rolls back when the work returns `err(…)` (`runTransaction`). Services
  * own this call; repositories get the transaction, and record in it the
  * credentials they revoke, which the gateway forgets.
+ * A request whose demo moved to another phase since it was authenticated is
+ * refused before the work (`phaseChangeOf`).
  *
  * @param context - The pool and the span of the work.
  * @param input - The tenant and the work.
@@ -30,7 +34,7 @@ export function runTenantTransaction<TValue, TError extends IRequestError>(
   return runTransaction(useDatabase(), async (database) => {
     await database.execute(sql`select set_config(${TENANT_ID_SETTING}, ${input.tenantId}, true)`);
     const revokedCredentialHashes: string[] = [];
-    const result = await input.work({
+    const transaction: ITenantTransaction = {
       tenantId: input.tenantId,
       database,
       outbox: usePlatformOutbox(),
@@ -38,7 +42,10 @@ export function runTenantTransaction<TValue, TError extends IRequestError>(
         revokedCredentialHashes.push(...hashes);
       },
       ...(context.trace === undefined ? {} : { traceparent: formatTraceparent(context.trace) }),
-    });
+    };
+    const changed = await phaseChangeOf(context, transaction);
+    if (changed !== undefined) return err(changed);
+    const result = await input.work(transaction);
     if (result.isOk && revokedCredentialHashes.length > 0) {
       await useExchangeRefusals()(revokedCredentialHashes);
     }
