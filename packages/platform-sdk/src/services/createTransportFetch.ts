@@ -118,7 +118,11 @@ async function sendWith(
   const traceparent = input.traceparent?.();
   if (traceparent !== undefined) headers.set("traceparent", traceparent);
   // The issuer must be a tenant of the platform even when the request goes to the internal address.
-  const origin = tenantOrigin(input.platformUrl, credential.issuer);
+  const origin = tenantOrigin({
+    platformUrl: input.platformUrl,
+    ...(input.demoPlatformUrl === undefined ? {} : { demoPlatformUrl: input.demoPlatformUrl }),
+    issuer: credential.issuer,
+  });
   if (!origin.isOk) return toErrorResponse(origin.error);
   return context.send(retarget({ ...outgoing, origin: context.internalOrigin ?? origin.value, headers }));
 }

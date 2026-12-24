@@ -1108,7 +1108,7 @@ export interface paths {
     put?: never;
     /**
      * Create a demo to fill with example data
-     * @description Creates a tenant that is marked as a demo, never another one, at `<slug>.<baseDomain>`, with the products of `platform.demos.products`. It starts in the phase `filling` with an invented owner (`exampleOwner`), an active user whose address must be at a domain reserved for examples (`example.com`, RFC 2606; 422 otherwise); no mail is sent. While it is `filling`, the token endpoint gives the service a JWT for any of its invented people (`jwt-bearer`, valid 15 seconds), and a new user or invitation with a real address is 422. A slug or address that is taken, whoever has it, is 409 `slug_taken`, an address the installation reserves 409 `host_reserved`. `Idempotency-Key` is required: the same request again answers the same demo. Only for the service that manages the demos (`platform.demos.service`); without it the operation is 404.
+     * @description Creates a tenant that is marked as a demo, never another one, at `<slug>.<demos.baseDomain>` (`<slug>.<baseDomain>` without `platform.demos.baseDomain`), with the products of `platform.demos.products`. It starts in the phase `filling` with an invented owner (`exampleOwner`), an active user whose address must be at a domain reserved for examples (`example.com`, RFC 2606; 422 otherwise); no mail is sent. While it is `filling`, the token endpoint gives the service a JWT for any of its invented people (`jwt-bearer`, valid 15 seconds), and a new user or invitation with a real address is 422. A slug or address that is taken, whoever has it, is 409 `slug_taken`, an address the installation reserves 409 `host_reserved`. `Idempotency-Key` is required: the same request again answers the same demo. Only for the service that manages the demos (`platform.demos.service`); without it the operation is 404.
      */
     post: operations["createDemoTenant"];
     delete?: never;
@@ -2750,7 +2750,7 @@ export interface paths {
     put?: never;
     /**
      * Create a tenant and invite its owner
-     * @description The tenant is reached at its `host`, or at `<slug>.<baseDomain>` when `host` is left out. A slug or an address that is taken is 409 (`slug_taken`, `host_taken`; the host name of the operator address is always taken). An address the installation reserves for its own hosts (`platform.reservedHosts`, by default `www`, `mail`, `smtp`, `api`, `admin`, `operator`, `mailpit` and `smoke` under `baseDomain`) is 409 `host_reserved`, and no tenant is created. A new tenant has no identity provider, so `settings.security.isSsoEnforced: true` is 409 `identity_provider_required`. `isDemo: true` creates a demo, a tenant with an end date: it needs `expiresAt` in the future, and only a demo has one (422 with `source.pointer`); whether a tenant is a demo cannot be changed afterwards. The tenant is `setting_up` until its roles and relationships exist, and `active` when the answer comes in the normal case; a step that fails is repeated and `platform.tenant.ready` tells when the tenant is `active`.
+     * @description The tenant is reached at its `host`, or at `<slug>.<baseDomain>` when `host` is left out. A slug or an address that is taken is 409 (`slug_taken`, `host_taken`; the host name of the operator address is always taken). An address the installation reserves for its own hosts (`platform.reservedHosts`, by default `www`, `mail`, `smtp`, `api`, `admin`, `operator`, `mailpit` and `smoke` under `baseDomain` and `demos.baseDomain`) is 409 `host_reserved`, and no tenant is created. With `platform.demos.baseDomain` a demo is at `<slug>.<demos.baseDomain>`: another `host` for a demo is 422, and every other tenant at or below that domain 409 `host_reserved`. A new tenant has no identity provider, so `settings.security.isSsoEnforced: true` is 409 `identity_provider_required`. `isDemo: true` creates a demo, a tenant with an end date: it needs `expiresAt` in the future, and only a demo has one (422 with `source.pointer`); whether a tenant is a demo cannot be changed afterwards. The tenant is `setting_up` until its roles and relationships exist, and `active` when the answer comes in the normal case; a step that fails is repeated and `platform.tenant.ready` tells when the tenant is `active`.
      */
     post: operations["createTenant"];
     delete?: never;
@@ -3780,7 +3780,7 @@ export interface components {
         type: "demo-tenants";
         attributes: {
           name: string;
-          /** @description Short name of the demo, a DNS label; unique in the installation. The address is `<slug>.<baseDomain>`. */
+          /** @description Short name of the demo, a DNS label; unique in the installation. The address is `<slug>.<demos.baseDomain>`, or `<slug>.<baseDomain>` without `platform.demos.baseDomain`. */
           slug: string;
           /** @enum {string} */
           defaultLocale?: "en" | "de";
@@ -6162,7 +6162,7 @@ export interface components {
           name: string;
           /** @description Short name of the tenant, a DNS label; unique in the installation. */
           slug: string;
-          /** @description The full address of the tenant, `host` or `host:port`; unique in the installation. Without it the address is `<slug>.<baseDomain>`, which needs `platform.baseDomain`. */
+          /** @description The full address of the tenant, `host` or `host:port`; unique in the installation. Without it the address is `<slug>.<baseDomain>`, which needs `platform.baseDomain`; for a demo it is `<slug>.<demos.baseDomain>` when `platform.demos.baseDomain` is configured, and no other address is accepted then. */
           host?: string;
           /**
            * @description Changed by operators only.

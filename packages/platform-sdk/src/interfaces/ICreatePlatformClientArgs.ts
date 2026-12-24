@@ -5,10 +5,17 @@ import type { IClientTransport } from "./IClientTransport.ts";
 export interface ICreatePlatformClientArgs {
   /**
    * The platform's base URL (`https://example.com`). Requests go to the
-   * origin of the credential's tenant issuer, which must be this host or
-   * one of its subdomains.
+   * origin of the credential's tenant issuer, which must be this host, one
+   * of its direct subdomains, or one of those of `demoPlatformUrl`.
    */
   readonly platformUrl: string;
+  /**
+   * The URL of the domain the demos of the installation are below
+   * (`https://<platform.demos.baseDomain>`, e.g. `https://demo.example.com`),
+   * when it has one. A credential of a demo is then accepted as well; without
+   * it only tenants of `platformUrl` are. `moduleFetch` does not use it.
+   */
+  readonly demoPlatformUrl?: string;
   /**
    * The platform's address inside the installation
    * (`https://<platform.internalAddress>`, e.g. `https://fundus-platform:3000`).

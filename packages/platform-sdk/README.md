@@ -12,7 +12,7 @@ is [`@fundusstack/api-client`](../api-client/README.md); the types and
 
 | Export                                  | Purpose                                                                                                                         |
 | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| `createPlatformClient`                  | `createPlatformClient({ platformUrl, transport, fetch?, traceparent? })` → `{ authz, … }`                                       |
+| `createPlatformClient`                  | `createPlatformClient({ platformUrl, demoPlatformUrl?, transport, fetch?, traceparent? })` → `{ authz, … }`                     |
 | `createServiceCredentials`              | The JWTs of a service: `.forTenant` for itself, `.exchange` for its caller, `.forUser`                                          |
 | `moduleFetch`                           | Transport of a product module in the browser: `moduleFetch(usePlatform().fetch)`                                                |
 | `createSecretClient`                    | Resolves the secrets bound to a service and caches them in memory (see [Secrets](#secrets))                                     |
@@ -140,7 +140,7 @@ const userPlatform = createPlatformClient({ platformUrl, transport: keyed.forUse
 
   The token requests and every call then go to that origin; the platform
   takes the tenant from the JWT. A credential is still sent only when its
-  `iss` is a tenant of `platformUrl`. An `internalUrl` that is not `https`
+  `iss` is a tenant of `platformUrl` or `demoPlatformUrl`. An `internalUrl` that is not `https`
   is refused (`bad_request`), and so is one for `moduleFetch`.
 
 - **Module in the browser:** `moduleFetch(usePlatform().fetch)` sends the
@@ -151,9 +151,39 @@ const userPlatform = createPlatformClient({ platformUrl, transport: keyed.forUse
   it has. Redirects are refused here too. Event delivery needs a server
   transport, so `events.publish` is refused (`forbidden`).
 - **Tenant routing:** requests go to the origin of the token's `iss` (the
-  tenant issuer). It must be the host of `platformUrl` or a direct subdomain
-  of it with the same scheme, so a token never leaves the platform.
+  tenant issuer). It must be the host of `platformUrl`, a direct subdomain
+  of it, or a direct subdomain of `demoPlatformUrl`, with the same scheme and port, so a token never leaves the platform.
   Redirects are not followed, so a request body never leaves it either.
+
+### An installation with a domain for demos
+
+An installation can have its demos below a domain of their own (`platform.demos.baseDomain` of `service-platform`), beside
+the domain of its other tenants or below it. A service that works for demos has to know both, or the SDK refuses every
+call for a demo (`unauthenticated`) before it is sent:
+
+```ts
+const platform = createPlatformClient({
+  platformUrl: "https://dev.example.com", // https://<platform.baseDomain>
+  demoPlatformUrl: "https://demo.example.com", // https://<platform.demos.baseDomain>
+  transport: credentials.forTenant(tenantId),
+});
+```
+
+What a service has to do:
+
+1. **Configuration:** take the URL of the domain as an optional setting of its own, with the scheme and port that tenants
+   are reached at. Without it nothing changes.
+2. **Pass `demoPlatformUrl` everywhere it passes `platformUrl` to one of these:** `createPlatformClient`,
+   `createSecretClient`, `createSecretBinder`, `handleDeletionEvent`, and `platformEventTarget` and
+   `platformRelationshipTarget` of `@fundusstack/events-server`. A service that no demo uses needs it for
+   `handleDeletionEvent` too: the platform waits for its confirmation before it deletes a demo.
+3. **Change nothing else:** `createServiceCredentials` and `createPlatformJwtVerifier` ask the platform at one address,
+   which takes every tenant. The issuer to expect in a JWT is still that of its tenant (`https://<tenant-host>/`); a check
+   of its own that compares a host with the base domain has to accept both domains, as below.
+
+Accepted are the host of `platformUrl` and the direct subdomains of both domains. Everything else is refused: a deeper
+level (`a.b.demo.example.com`), a name that only ends alike (`evil-demo.example.com`), another scheme or port, and the
+domain of the demos itself, which is no tenant.
 
 ## Resources
 
@@ -430,7 +460,7 @@ servers; create each once per process.
 ```ts
 import { createSecretBinder, createSecretClient } from "@fundusstack/platform-sdk";
 
-// `connection`: platformUrl, and internalUrl, fetch and traceparent as above.
+// `connection`: platformUrl, and demoPlatformUrl, internalUrl, fetch and traceparent as above.
 const secrets = createSecretClient({ ...connection, credentials });
 const binder = createSecretBinder({
   ...connection,

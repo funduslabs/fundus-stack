@@ -42,6 +42,7 @@ export async function handleDeletionEvent(
 function clientOf(input: IHandleDeletionEventArgs): IPlatformClient {
   return createPlatformClient({
     platformUrl: input.platformUrl,
+    ...(input.demoPlatformUrl === undefined ? {} : { demoPlatformUrl: input.demoPlatformUrl }),
     transport: input.credentials.forTenant(input.event.tenantId),
     ...(input.fetch === undefined ? {} : { fetch: input.fetch }),
   });

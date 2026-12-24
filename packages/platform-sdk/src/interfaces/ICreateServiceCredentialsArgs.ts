@@ -5,8 +5,8 @@ import type { IServiceClientAuthentication } from "./IServiceClientAuthenticatio
 export interface ICreateServiceCredentialsArgs {
   /**
    * The platform's base URL (`https://example.com`), whose token endpoint
-   * takes every tenant. Tenant API calls are only sent to this host or one
-   * of its subdomains.
+   * takes every tenant, demos on a domain of their own included. Which
+   * tenants API calls are sent to is decided by the client (`createPlatformClient`).
    */
   readonly platformUrl: string;
   /**
