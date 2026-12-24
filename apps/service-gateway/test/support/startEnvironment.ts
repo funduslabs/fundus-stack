@@ -57,6 +57,8 @@ export async function startEnvironment(): Promise<TestEnvironment> {
           clusterNetworks: [CLUSTER_NETWORK],
           blockedNetworks: [BLOCKED_NETWORK],
         },
+        // The service whose limit a scenario uses up.
+        rateLimits: { services: { limited: { perClient: 2 } } },
         valkey: { url: valkey.endpoint.networkUrl },
         http: { trustedProxies: [await subnetOf(network), DOCKER_BRIDGES, "127.0.0.1", "::1"] },
       },

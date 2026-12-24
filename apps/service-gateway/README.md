@@ -6,19 +6,20 @@ existing proxy. The image is `ghcr.io/funduslabs/service-gateway`, published for
 
 ## What it does
 
-| Request                                                                          | Answer                                                                                                                                                                   |
-| -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `GET /health/live`, `GET /health/ready`, `GET /version`                          | its own, as JSON:API: ready when `service-platform` answers its readiness check and `app-platform` the host page                                                         |
-| any other request to a host that is no address of the installation               | `404` `not_found`, the same as for an unknown path ([below](#addresses))                                                                                                 |
-| any other request to the address of a suspended tenant                           | `403`: below `/api/` the error `tenant_suspended`, everywhere else a page that asks people to contact us                                                                 |
-| on the operator address, anything but an operation of the platform for operators | `404` `not_found`, as is an operation for operators only on the address of a tenant                                                                                      |
-| on the operator address, `/api/<slug>/…` of a service of the operators           | admitted by `service-platform` (`platform.operatorServices`), then forwarded to the service with the operator's JWT for its slug as bearer token ([below](#addresses))   |
-| `/api/<slug>/…` of a product (every slug but `platform`)                         | refused with `400` when the path as sent is not in normalized form; otherwise admitted by `service-platform`, then forwarded to the product with its JWT as bearer token |
-| `/api/platform/…`, an operation outside the authorisation server                 | forwarded to `service-platform` with a platform JWT instead of the session cookie or opaque token ([below](#credentials))                                                |
-| `/api/<slug>/v1/proxy/<target>/…` of a service                                   | admitted by `service-platform`, then forwarded to the target of the [gateway route](#gateway-routes) over mutual TLS with the tenant's client certificate                |
-| `/_modules/<slug>/<path>`                                                        | a file of a module of the tenant, from the module's server ([below](#module-proxy))                                                                                      |
-| `/_modules/_check/<slug>/<path>`                                                 | a file of a customer module of the tenant, also a switched-off one, for its checks in the administration ([below](#module-proxy))                                        |
-| everything else: the authorisation server, `/.well-known/…`, the host page       | forwarded to `service-platform` unchanged                                                                                                                                |
+| Request                                                                          | Answer                                                                                                                                                                                   |
+| -------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /health/live`, `GET /health/ready`, `GET /version`                          | its own, as JSON:API: ready when `service-platform` answers its readiness check and `app-platform` the host page                                                                         |
+| any other request to a host that is no address of the installation               | `404` `not_found`, the same as for an unknown path ([below](#addresses))                                                                                                                 |
+| any other request to the address of a suspended tenant                           | `403`: below `/api/` the error `tenant_suspended`, everywhere else a page that asks people to contact us                                                                                 |
+| on the operator address, anything but an operation of the platform for operators | `404` `not_found`, as is an operation for operators only on the address of a tenant                                                                                                      |
+| any request to the [address of a service](#addresses-of-single-services)         | forwarded to that service, without any credential, when its OpenAPI document declares the operation `public` for the address; everything else `404`, `/health/*` and `/version` included |
+| on the operator address, `/api/<slug>/…` of a service of the operators           | admitted by `service-platform` (`platform.operatorServices`), then forwarded to the service with the operator's JWT for its slug as bearer token ([below](#addresses))                   |
+| `/api/<slug>/…` of a product (every slug but `platform`)                         | refused with `400` when the path as sent is not in normalized form; otherwise admitted by `service-platform`, then forwarded to the product with its JWT as bearer token                 |
+| `/api/platform/…`, an operation outside the authorisation server                 | forwarded to `service-platform` with a platform JWT instead of the session cookie or opaque token ([below](#credentials))                                                                |
+| `/api/<slug>/v1/proxy/<target>/…` of a service                                   | admitted by `service-platform`, then forwarded to the target of the [gateway route](#gateway-routes) over mutual TLS with the tenant's client certificate                                |
+| `/_modules/<slug>/<path>`                                                        | a file of a module of the tenant, from the module's server ([below](#module-proxy))                                                                                                      |
+| `/_modules/_check/<slug>/<path>`                                                 | a file of a customer module of the tenant, also a switched-off one, for its checks in the administration ([below](#module-proxy))                                                        |
+| everything else: the authorisation server, `/.well-known/…`, the host page       | forwarded to `service-platform` unchanged                                                                                                                                                |
 
 A write with a session cookie whose `Origin` is not the requested host is `403` `forbidden`, before anything else (policy § 9.4 (2)).
 Every request it forwards counts against the [rate limits](#rate-limits) of its caller.
@@ -45,6 +46,8 @@ platform checks the tenant on every request anyway.
   list is `404` like an unknown path; without an operator session the platform's `401` is the answer. Every other
   request there, a product, a customer service, a gateway route, the host page or the files of modules included, is
   `404`.
+- **The address of a service** (`platform.serviceAddresses`) reaches the public operations of that service and nothing else
+  ([below](#addresses-of-single-services)).
 - **The address of a tenant** reaches no operation whose `servers` name only `operatorHost` (`404`).
 - **A product or extension that is not enabled** answers exactly as one that does not exist and as an unknown path.
 - **A JWT of another address.** The services take the tenant from the JWT alone, never from `Host`. So a bearer JWT
@@ -54,6 +57,37 @@ platform checks the tenant on every request anyway.
 
 The host of a request is the one of its target when the client sends an absolute target (`GET http://host/path`), whatever
 its `Host` header says (RFC 9112 § 3.2.2); the services get that host.
+
+## Addresses of single services
+
+The platform can give a service an address of its own (`platform.serviceAddresses`), for operations that serve people who
+have no tenant yet (policy § 9.5 (9); `src/modules/serviceAddress/`). A middleware before the module proxy, the host page
+and the forwarding answers every request there, so nothing else can:
+
+- **What is served.** An operation below `/api/<slug>/` that the service's OpenAPI document
+  (`/.well-known/fundus-openapi/v<N>` at the root of the origin of its `url`) declares for this address: its
+  `x-fundus-permission` is `public`, and its `servers`, else those of the path or the document, name the variable
+  `{serviceAddress}` (`https://{serviceAddress}`). So `public` alone, for the inside of the installation or by mistake, puts
+  nothing on the internet. Also `OPTIONS` on the path of such an operation, and `HEAD` for a `GET`.
+- **What is not.** Everything else is `404`: other operations and methods of the service, its health checks, version and
+  documents whatever they declare, every other service, the platform, modules, pages, and the gateway's own `/health/*` and
+  `/version` (they stay reachable at an IP address or `localhost`, where probes ask, without a lookup).
+- **The path** is judged and forwarded exactly as sent: another case, a trailing slash, an encoded letter or slash, `//` or
+  a dot segment is another path, so `404`. Where two templates fit (`/items/{id}`, `/items/export`), both must be served.
+- **The document** is read at the first request that needs it and again every minute, so an operation that is no longer
+  public is refused at most a minute later. While it cannot be read, the last one holds; while it was never read, nothing is
+  served and it is tried again after 5 seconds.
+- **No credential in either direction.** The service gets no cookie, no `Authorization`, and no header that claims another
+  client address, path or method (`X-Fundus-*`, `X-Forwarded-*`, `Forwarded`, `X-Real-IP`, `X-HTTP-Method-Override`, …). Its
+  `Set-Cookie` and `Authorization` do not reach the client. There is no session, so neither `Origin` nor a JWT is checked.
+- **CORS** is the service's own: its answers pass unchanged and the gateway adds none. A script of another origin therefore
+  cannot read what the gateway answers itself (`404`, `429`, `502`, `504`).
+- **The client address** is in `X-Forwarded-For`, as the only entry: the one the gateway determined, which a client cannot
+  choose as long as `http.trustedProxies` names nothing but the proxies in front. The service uses it for limits of its own
+  when it trusts the gateway as a proxy.
+- **Limits.** Every forwarded request, `OPTIONS` included, counts per client address (`rateLimits.perClient`, or
+  `rateLimits.services.<slug>.perClient`). Timeouts, mutual TLS and the access log are those of every other request. The
+  gateway limits no body anywhere: the service limits what it reads.
 
 ## Credentials
 
@@ -143,14 +177,15 @@ logged), and the entry is written after the answer, so reading it never holds a 
 
 **A path without a template** is logged with a template in which every part the client chose is a parameter:
 
-| Request                                                        | `path`                                                                                                                            |
-| -------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| an admitted call to a product that its document lacks          | `/api/<slug>/{path}`                                                                                                              |
-| `/api/platform/…` that the platform's document lacks           | `/api/platform/{path}`                                                                                                            |
-| a customer service (`/api/x-<name>/…`)                         | `/api/x-{name}/{path}`: a tenant chose the name, and its server, which a tenant entered, publishes no document the gateway trusts |
-| any other `/api/<slug>/…`, also a product that is not admitted | `/api/{slug}/{path}`                                                                                                              |
-| the files of modules (`/_modules/…`)                           | `/_modules/{path}`                                                                                                                |
-| everything else: the host page and its routes, `/_internal/…`  | `/{path}`                                                                                                                         |
+| Request                                                               | `path`                                                                                                                            |
+| --------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| an admitted call to a product that its document lacks                 | `/api/<slug>/{path}`                                                                                                              |
+| a refused request below `/api/<slug>/` at the address of that service | `/api/<slug>/{path}`                                                                                                              |
+| `/api/platform/…` that the platform's document lacks                  | `/api/platform/{path}`                                                                                                            |
+| a customer service (`/api/x-<name>/…`)                                | `/api/x-{name}/{path}`: a tenant chose the name, and its server, which a tenant entered, publishes no document the gateway trusts |
+| any other `/api/<slug>/…`, also a product that is not admitted        | `/api/{slug}/{path}`                                                                                                              |
+| the files of modules (`/_modules/…`)                                  | `/_modules/{path}`                                                                                                                |
+| everything else: the host page and its routes, `/_internal/…`         | `/{path}`                                                                                                                         |
 
 Every answer it forwards carries `Via: 1.1 fundus-gateway`.
 
@@ -415,7 +450,9 @@ hooks (`test/support/hooks.ts`) start, once per run and on a network of their ow
 (the host page), a stub platform and the gateway in front of them, without TLS. The stub platform
 (`test/containers/stubPlatform.mjs`, a server of the test's own in a container) answers the gateway's address lookups
 and token exchanges, serves the platform's OpenAPI document and records what the gateway sends, so the scenarios check
-the forwarded credentials (`credentialForwarding.feature`) and which host a request is for (`requestTarget.feature`). The gateway has no OpenAPI document of its own yet, so its
+the forwarded credentials (`credentialForwarding.feature`) and which host a request is for (`requestTarget.feature`). In the
+same container runs a stub service with an address of its own (`stubService.mjs`), for what reaches it and what does not
+(`serviceAddresses.feature`). The gateway has no OpenAPI document of its own yet, so its
 scenarios carry no `@operation` tags and `features:check` does not cover it.
 
 The Cucumber features of `service-platform` run through the gateway too: the test environment starts the platform on a

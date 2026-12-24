@@ -63,7 +63,9 @@ const INTERNAL_PATH = /^\/(?:_|%5f)internal(?:\/|%2f|$)/iu;
  * only the operations of the platform whose `servers` name it and the
  * services of the operators, which the platform admits; the address
  * of a tenant reaches no operation that only the operator address serves.
- * Both are `404` like an unknown path. A JWT a client sends must be of the
+ * Both are `404` like an unknown path. A request to the address of a service
+ * (`platform.serviceAddresses`) never gets here: `serveServiceAddress` answers
+ * it before. A JWT a client sends must be of the
  * address (`assertJwtOfAddress`, `401`): the services take the tenant from
  * it alone.
  *
@@ -99,7 +101,8 @@ export const forwardMiddleware: Middleware = async (event, next) => {
   if (INTERNAL_PATH.test(event.url.pathname) || INTERNAL_PATH.test(rawPath))
     throw notFound(event.url.pathname);
   const address = await useAddressBook().addressOf(fields);
-  if (address === undefined) throw notFound(event.url.pathname);
+  // `serveServiceAddress` answers everything at the address of a service; nothing here serves one.
+  if (address === undefined || address.address === "service") throw notFound(event.url.pathname);
   if (address.address === "tenant" && address.isSuspended) {
     recordAccessTarget(event, { tenantId: address.tenantId });
     return suspendedAnswer({ method: event.req.method, path: event.url.pathname });

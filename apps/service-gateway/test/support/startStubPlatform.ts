@@ -6,11 +6,17 @@ import type { StubPlatform } from "./interfaces/StubPlatform.ts";
 /** The stub platform's server, which the container runs. */
 const SERVER_FILE = fileURLToPath(new URL("../containers/stubPlatform.mjs", import.meta.url));
 
+/** The stub service, which runs in the same container. */
+const SERVICE_FILE = fileURLToPath(new URL("../containers/stubService.mjs", import.meta.url));
+
 /** The OpenAPI document of `service-platform`, the one the platform serves. */
 const OPENAPI_FILE = fileURLToPath(new URL("../../../service-platform/openapi/v1.json", import.meta.url));
 
 /** Port of the stub platform in its container. */
 const PORT = 8080;
+
+/** Ports of the stub service: with its OpenAPI document, and without one. */
+const SERVICE_PORTS = { documented: 8081, unread: 8082 } as const;
 
 /** Name of the stub platform on the run's network. */
 const NAME = "stub-platform";
@@ -25,7 +31,8 @@ const SETTLE_TIMEOUT_MS = 5000;
  * Starts the stub platform (`test/containers/stubPlatform.mjs`, policy 06
  * § 6.3 (10)) in a container on the run's network at
  * `http://stub-platform:8080`, its port also published on a free port of
- * the host for the test's marks. Its records arrive with its log;
+ * the host for the test's marks. The stub service (`stubService.mjs`) runs
+ * beside it, on ports of its own. Its records arrive with its log;
  * `settle` sends a mark and waits for it, so every record before the mark
  * has arrived.
  */
@@ -33,6 +40,7 @@ export async function startStubPlatform(input: { readonly network: StartedNetwor
   let requests: ISentRequest[] = [];
   let exchanges: ISentRequest[] = [];
   let issued: string[] = [];
+  let serviceRequests: ISentRequest[] = [];
   const marks = new Set<number>();
   let nextMark = 0;
   let pending = "";
@@ -41,11 +49,13 @@ export async function startStubPlatform(input: { readonly network: StartedNetwor
       readonly request?: ISentRequest;
       readonly exchange?: ISentRequest;
       readonly issued?: string;
+      readonly serviceRequest?: ISentRequest;
       readonly mark?: number;
     };
     if (recorded.request !== undefined) requests.push(recorded.request);
     if (recorded.exchange !== undefined) exchanges.push(recorded.exchange);
     if (recorded.issued !== undefined) issued.push(recorded.issued);
+    if (recorded.serviceRequest !== undefined) serviceRequests.push(recorded.serviceRequest);
     if (recorded.mark !== undefined) marks.add(recorded.mark);
   };
   const localPort = await findFreePort();
@@ -54,11 +64,14 @@ export async function startStubPlatform(input: { readonly network: StartedNetwor
     .withNetworkAliases(NAME)
     .withCopyFilesToContainer([
       { source: SERVER_FILE, target: "/app/server.mjs", mode: 0o644 },
+      { source: SERVICE_FILE, target: "/app/stubService.mjs", mode: 0o644 },
       { source: OPENAPI_FILE, target: "/app/openapi.json", mode: 0o644 },
     ])
     .withEnvironment({
       PORT: String(PORT),
       OPERATOR_HOST: STUB_OPERATOR_HOST,
+      SERVICE_PORT: String(SERVICE_PORTS.documented),
+      UNREAD_SERVICE_PORT: String(SERVICE_PORTS.unread),
       OPENAPI_FILE: "/app/openapi.json",
     })
     .withCommand(["node", "/app/server.mjs"])
@@ -77,6 +90,7 @@ export async function startStubPlatform(input: { readonly network: StartedNetwor
     requests: () => requests,
     exchanges: () => exchanges,
     issued: () => issued,
+    serviceRequests: () => serviceRequests,
     settle: async () => {
       const mark = nextMark;
       nextMark += 1;
@@ -92,6 +106,7 @@ export async function startStubPlatform(input: { readonly network: StartedNetwor
       requests = [];
       exchanges = [];
       issued = [];
+      serviceRequests = [];
     },
     stop: async () => {
       await container.stop();
