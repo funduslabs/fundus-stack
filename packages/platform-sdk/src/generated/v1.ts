@@ -1093,6 +1093,56 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/platform/v1/demo-tenants": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List the demos
+     * @description Every tenant that is marked as a demo, oldest first, also those an operator created; never another tenant. Only for the service that manages the demos (`platform.demos.service`); without it the operation is 404.
+     */
+    get: operations["listDemoTenants"];
+    put?: never;
+    /**
+     * Create a demo to fill with example data
+     * @description Creates a tenant that is marked as a demo, never another one, at `<slug>.<baseDomain>`, with the products of `platform.demos.products`. It starts in the phase `filling` with an invented owner (`exampleOwner`), an active user whose address must be at a domain reserved for examples (`example.com`, RFC 2606; 422 otherwise); no mail is sent. While it is `filling`, the token endpoint gives the service a JWT for any of its invented people (`jwt-bearer`, valid 15 seconds), and a new user or invitation with a real address is 422. A slug that is taken is 409 `slug_taken`, an address the installation reserves 409 `host_reserved`. `Idempotency-Key` is required: the same request again answers the same demo. Only for the service that manages the demos (`platform.demos.service`); without it the operation is 404.
+     */
+    post: operations["createDemoTenant"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/platform/v1/demo-tenants/{id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get a demo
+     * @description A tenant that is no demo is 404, like one that does not exist. Only for the service that manages the demos (`platform.demos.service`); without it the operation is 404.
+     */
+    get: operations["getDemoTenant"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * Suspend, reactivate, delete, extend or hand over a demo
+     * @description A tenant that is no demo is 404, like one that does not exist, and nothing about it changes. `status` follows the rules for operators (`updateTenant`), the final deletion included; `expiresAt` moves the end date to another one in the future.
+     *
+     *     `phase` goes only forward (409 otherwise). `closing` ends the filling: from the answer on, the service gets no JWT for anyone in the demo. No sooner than 30 seconds later (`handOverAllowedAt`, 409 before), when the last one has expired, `handed_over` together with `owner` and `expiresAt` hands the demo over: in one transaction it ends every session, OAuth grant, token, delegation and credential of the demo, creates `owner` as an active user without any mail and makes it the only owner. `owner` needs a real address. `phase` and `status` do not change together (422). Only for the service that manages the demos (`platform.demos.service`); without it the operation is 404.
+     */
+    patch: operations["updateDemoTenant"];
+    trace?: never;
+  };
   "/api/platform/v1/events": {
     parameters: {
       query?: never;
@@ -3278,6 +3328,8 @@ export interface components {
      *     product the tenant disabled still gets a JWT for `platform`, so that it can
      *     delete its data.
      *
+     *     **The service that manages the demos** (`platform.demos.service`) names the installation instead, `urn:fundus:installation`, at the internal address and with `private_key_jwt` only. Its JWT has no `tenantId` and works only for the operations for demos (`/demo-tenants`). For every other client this `resource` is `invalid_target`.
+     *
      *     Services cache one JWT per tenant and receiver until shortly before `exp`.
      *
      *     **A service account of a tenant** signs in the same way, with `client_id` its id (UUID), the client secret it created as HTTP Basic or a signed assertion with a public key it registered, at the tenant host or with `resource` naming its tenant. It gets an opaque access token (`fcat_…`) instead of a JWT, without a refresh token, for `audience` `platform` or one product the tenant enabled. The token only works for that receiver.
@@ -3621,6 +3673,109 @@ export interface components {
           /** @enum {string} */
           eventType: "platform.tenant.purge_due" | "platform.product.purge_due";
           confirmedAt: components["schemas"]["Timestamp"];
+        };
+      };
+    };
+    /** @description An owner of a demo as the operations for demos receive it. */
+    DemoPerson: {
+      /** Format: email */
+      email: string;
+      displayName: string;
+    };
+    DemoTenants: {
+      /** @constant */
+      type: "demo-tenants";
+      id: components["schemas"]["Id"];
+      attributes: components["schemas"]["DemoTenantsAttributes"];
+      relationships?: {
+        /** @description The invented owner, until the demo is handed over. */
+        exampleOwner?: {
+          data: {
+            /** @constant */
+            type: "users";
+            id: components["schemas"]["Id"];
+          };
+        };
+      };
+      links?: {
+        self?: string;
+      };
+    };
+    /** @description A demo as the service that manages the demos sees it. */
+    DemoTenantsAttributes: {
+      name?: string;
+      /** @description Short name of the demo, a DNS label; unique in the installation. */
+      slug?: string;
+      /** @description The full address of the demo, `host` or `host:port`. */
+      readonly host?: string;
+      /**
+       * @description The states of every tenant, see `TenantsAttributes`.
+       * @enum {string}
+       */
+      status?: "setting_up" | "active" | "suspended" | "deletion_due" | "being_deleted";
+      /**
+       * @description `filling`: the service fills the demo in the name of invented people. `closing`: nobody acts in it any more. `handed_over`: its owner has it; also every demo an operator created.
+       * @enum {string}
+       */
+      phase?: "filling" | "closing" | "handed_over";
+      /** @description When the demo ends. Nothing happens by itself then. */
+      expiresAt?: components["schemas"]["Timestamp"];
+      /** @description From when on the demo can be handed over, 30 seconds after `closing` began; only while it is `closing`. */
+      readonly handOverAllowedAt?: components["schemas"]["Timestamp"];
+      /** @description When the demo was marked for deletion; absent unless it is `deletion_due` or `being_deleted`. */
+      readonly markedForDeletionAt?: components["schemas"]["Timestamp"];
+      /** @description From when on the final deletion can be started. */
+      readonly finalDeletionAllowedAt?: components["schemas"]["Timestamp"];
+      /** @description While the demo is `being_deleted`: the slugs of the services that have not confirmed yet. */
+      readonly unconfirmedServices?: string[];
+      readonly createdAt?: components["schemas"]["Timestamp"];
+      readonly updatedAt?: components["schemas"]["Timestamp"];
+    };
+    DemoTenantsCreateDocument: {
+      data: {
+        /** @constant */
+        type: "demo-tenants";
+        attributes: {
+          name: string;
+          /** @description Short name of the demo, a DNS label; unique in the installation. The address is `<slug>.<baseDomain>`. */
+          slug: string;
+          /** @enum {string} */
+          defaultLocale?: "en" | "de";
+          /** @description When the demo ends, in the future. */
+          expiresAt: components["schemas"]["Timestamp"];
+          /** @description The invented owner the demo is created with; its address must be at a domain reserved for examples (`example.com`, RFC 2606). */
+          exampleOwner: components["schemas"]["DemoPerson"];
+        };
+      };
+    };
+    DemoTenantsDocument: {
+      data: components["schemas"]["DemoTenants"];
+    };
+    DemoTenantsListDocument: {
+      data: components["schemas"]["DemoTenants"][];
+      links?: components["schemas"]["ListLinks"];
+      meta?: components["schemas"]["ListMeta"];
+    };
+    DemoTenantsUpdateDocument: {
+      data: {
+        /** @constant */
+        type: "demo-tenants";
+        id: components["schemas"]["Id"];
+        attributes: {
+          /**
+           * @description As for operators: `active` and `suspended` reactivate and suspend, `deletion_due` marks the demo for deletion, `suspended` cancels that, `being_deleted` starts the final deletion. Not together with `phase`.
+           * @enum {string}
+           */
+          status?: "active" | "suspended" | "deletion_due" | "being_deleted";
+          /** @description Moves the end of the demo to another date in the future; required with `phase: handed_over`. */
+          expiresAt?: components["schemas"]["Timestamp"];
+          /**
+           * @description Only forward: `closing` ends the filling with example data, `handed_over` hands the demo over to its `owner`.
+           * @enum {string}
+           */
+          phase?: "filling" | "closing" | "handed_over";
+          /** @description Who gets the demo; only and always with `phase: handed_over`. A real address, not one reserved for examples. */
+          owner?: components["schemas"]["DemoPerson"];
         };
       };
     };
@@ -4111,6 +4266,8 @@ export interface components {
     };
     /**
      * @description A service's JWT for a user outside a request (RFC 7523 §2.1, policy § 9.7 (2)). The service authenticates as its own service account with `private_key_jwt` only (with its secret it is `unauthorized_client`) and presents an assertion it signed with the same keys. The platform issues the JWT only while SpiceDB holds the user's delegation to the service (`POST /auth/delegations`) that names the receiver; otherwise `invalid_grant`. The new JWT has the user as `sub`, the calling service in `act` and as `client_id`, and the receiver as `aud`.
+     *
+     *     **The one exception to the delegation** is a demo that is being filled with example data: the service that manages the demos gets a JWT, valid 15 seconds, for any of its invented people, at the internal address only.
      *
      *     **The assertion** is a JWT signed with a key configured for the service: `iss` its slug, `sub` the id of the user, `tenantId` the user's tenant (on a tenant host it may be left out and must otherwise match), `aud` the issuer of the host or the URL of this endpoint, `exp` at most five minutes away, and a `jti` that is used once.
      */
@@ -6535,6 +6692,8 @@ export interface components {
     Consistency: string;
     Id: components["schemas"]["Id"];
     IdempotencyKey: string;
+    /** @description Repeating the request with the same key gives the stored answer. */
+    IdempotencyKeyRequired: string;
     /** @description Strong `ETag` of the resource. */
     IfMatch: string;
     /** @description Strong `ETag` of the resource. A `DELETE` that ends access does not require it; when sent, a mismatch is 412. */
@@ -8504,6 +8663,140 @@ export interface operations {
       };
       404: components["responses"]["NotFound"];
       429: components["responses"]["TooManyRequests"];
+    };
+  };
+  listDemoTenants: {
+    parameters: {
+      query?: {
+        "page[size]"?: components["parameters"]["PageSize"];
+        /** @description Cursor from `links.next`. */
+        "page[after]"?: components["parameters"]["PageAfter"];
+        /** @description Cursor from `links.prev`. */
+        "page[before]"?: components["parameters"]["PageBefore"];
+        /** @description Comma-separated values match any. */
+        "filter[status]"?: string;
+        /** @description Comma-separated values match any. */
+        "filter[slug]"?: string;
+        "fields[demo-tenants]"?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/vnd.api+json": components["schemas"]["DemoTenantsListDocument"];
+        };
+      };
+      400: components["responses"]["BadRequest"];
+      401: components["responses"]["Unauthorized"];
+      403: components["responses"]["Forbidden"];
+      404: components["responses"]["NotFound"];
+    };
+  };
+  createDemoTenant: {
+    parameters: {
+      query?: never;
+      header: {
+        /** @description Repeating the request with the same key gives the stored answer. */
+        "Idempotency-Key": components["parameters"]["IdempotencyKeyRequired"];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/vnd.api+json": components["schemas"]["DemoTenantsCreateDocument"];
+      };
+    };
+    responses: {
+      /** @description Created */
+      201: {
+        headers: {
+          ETag: components["headers"]["ETag"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/vnd.api+json": components["schemas"]["DemoTenantsDocument"];
+        };
+      };
+      400: components["responses"]["BadRequest"];
+      401: components["responses"]["Unauthorized"];
+      403: components["responses"]["Forbidden"];
+      404: components["responses"]["NotFound"];
+      409: components["responses"]["Conflict"];
+      422: components["responses"]["Unprocessable"];
+    };
+  };
+  getDemoTenant: {
+    parameters: {
+      query?: {
+        "fields[demo-tenants]"?: string;
+      };
+      header?: never;
+      path: {
+        id: components["parameters"]["Id"];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          ETag: components["headers"]["ETag"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/vnd.api+json": components["schemas"]["DemoTenantsDocument"];
+        };
+      };
+      401: components["responses"]["Unauthorized"];
+      403: components["responses"]["Forbidden"];
+      404: components["responses"]["NotFound"];
+    };
+  };
+  updateDemoTenant: {
+    parameters: {
+      query?: never;
+      header: {
+        /** @description Strong `ETag` of the resource. */
+        "If-Match": components["parameters"]["IfMatch"];
+      };
+      path: {
+        id: components["parameters"]["Id"];
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/vnd.api+json": components["schemas"]["DemoTenantsUpdateDocument"];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          ETag: components["headers"]["ETag"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/vnd.api+json": components["schemas"]["DemoTenantsDocument"];
+        };
+      };
+      401: components["responses"]["Unauthorized"];
+      403: components["responses"]["Forbidden"];
+      404: components["responses"]["NotFound"];
+      409: components["responses"]["Conflict"];
+      412: components["responses"]["PreconditionFailed"];
+      422: components["responses"]["Unprocessable"];
+      428: components["responses"]["PreconditionRequired"];
     };
   };
   streamEvents: {
