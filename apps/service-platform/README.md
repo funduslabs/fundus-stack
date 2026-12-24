@@ -473,8 +473,24 @@ domain too. Services of the installation that call the platform for tenants need
 member and service of a tenant whether features are off (`isDemoModeActive`: a demo that is no longer `filling`), which ones
 (`offFeaturesOf`: `DEMO_FEATURES` of the platform and the `demoFeatures` of every product's manifest) and the
 `demos.contactUrl`. An operation of the platform refuses a feature of `DEMO_FEATURES` with `assertFeature` in the
-transaction of its change: `403` `feature_off_in_demo`. The list is still empty. How a product uses it:
+transaction of its change: `403` `feature_off_in_demo`. How a product uses it:
 [Features that are off in demos](../../.docs/demo-features.md).
+
+Off are all ways to connect a system of one's own or to store a credential, for the owner too:
+
+| Feature                      | Operations                                                                                                              |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `add_webhooks`               | `createWebhookSubscription`, `updateWebhookSubscription`, `rotateSecretWebhookSubscription`, `redeliverWebhookDelivery` |
+| `connect_secret_sources`     | `createSecretSource`, `updateSecretSource`, `testSecretSource`                                                          |
+| `connect_identity_providers` | `createIdentityProvider`, `updateIdentityProvider`, `testIdentityProvider`                                              |
+| `connect_customer_services`  | `createCustomerService`, `updateCustomerService`                                                                        |
+| `add_customer_modules`       | `createCustomerModule`, `updateCustomerModule`                                                                          |
+| `store_secrets`              | `createSecret`, `updateSecret`, `importSecretFolder`                                                                    |
+
+Reading and deleting stay possible. **A new operation that takes an outside address or a credential of the customer belongs
+in this table**: it changes data only through `runFeatureTransaction`, which checks the tenant's row in the transaction of
+the change, however long ago the request was authenticated. One that calls another system or takes a key before that
+transaction asks `assertFeatureBeforeCall` first as well, so nothing leaves the platform for a refused request.
 
 The scenarios are in `features/demos/` and the files `demo*.feature` of `test/database/`.
 

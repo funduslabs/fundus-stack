@@ -23,7 +23,7 @@ defineRouteMeta({
     tags: ["identity-providers"],
     summary: "Update, disable or enable an identity provider",
     description:
-      "Needs `platform.manage_identity_providers` (403). `issuer` and `scopes` follow the rules of adding a provider (422); another provider's `issuer` and `clientId` is 409 `conflict`. `clientSecret` replaces the stored secret and sets `clientSecretUpdatedAt`; it is never returned. While the organization enforces single sign-on, disabling its last active provider is 409 `identity_provider_required`.",
+      "Needs `platform.manage_identity_providers` (403). `issuer` and `scopes` follow the rules of adding a provider (422); another provider's `issuer` and `clientId` is 409 `conflict`. `clientSecret` replaces the stored secret and sets `clientSecretUpdatedAt`; it is never returned. While the organization enforces single sign-on, disabling its last active provider is 409 `identity_provider_required`. In a demo it is 403 `feature_off_in_demo`.",
     servers: [{ url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } }],
     parameters: [{ $ref: "#/components/parameters/Id" }, { $ref: "#/components/parameters/IfMatch" }],
     requestBody: {

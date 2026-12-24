@@ -57,6 +57,30 @@ Then(
   },
 );
 
+Given("the database says that {string} is no demo", async function (this: PlatformWorld, alias: string) {
+  const { id } = requireTenant(this, alias);
+  await useDatabase(superuserUrl(this), (sql) =>
+    sql.begin(async (transaction) => {
+      // The trigger that keeps the mark is off for this transaction only.
+      await transaction`set local session_replication_role = replica`;
+      await transaction`update platform.tenancy_tenant set is_demo = false, expires_at = null, closed_at = null where id = ${id}`;
+    }),
+  );
+});
+
+Given(
+  "the database says that {string} is a handed over demo again",
+  async function (this: PlatformWorld, alias: string) {
+    const { id } = requireTenant(this, alias);
+    await useDatabase(superuserUrl(this), (sql) =>
+      sql.begin(async (transaction) => {
+        await transaction`set local session_replication_role = replica`;
+        await transaction`update platform.tenancy_tenant set is_demo = true, expires_at = now() + interval '14 days', closed_at = now() where id = ${id}`;
+      }),
+    );
+  },
+);
+
 When(
   "the filling of {string} ends while a service sends {word} {string} to the internal address",
   async function (this: PlatformWorld, alias: string, method: string, path: string) {

@@ -22,7 +22,7 @@ defineRouteMeta({
     tags: ["webhooks"],
     summary: "Deliver the event again",
     description:
-      "Creates a new delivery of the same event, with the same `webhook-id`, and `redeliveryOf` pointing at this one. A disabled subscription is a 409 `subscription_disabled`. Needs `platform.manage_webhooks` (403).",
+      "Creates a new delivery of the same event, with the same `webhook-id`, and `redeliveryOf` pointing at this one. A disabled subscription is a 409 `subscription_disabled`. Needs `platform.manage_webhooks` (403). In a demo it is 403 `feature_off_in_demo`.",
     servers: [{ url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } }],
     parameters: [{ $ref: "#/components/parameters/Id" }, { $ref: "#/components/parameters/IdempotencyKey" }],
     responses: {

@@ -1,9 +1,10 @@
 import { createUuidV7, type IResult } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
+import { assertFeatureBeforeCall } from "../../../services/assertFeatureBeforeCall.ts";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { applyQueuedRelationships } from "../../../repositories/applyQueuedRelationships.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
-import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
+import { runFeatureTransaction } from "../../../services/runFeatureTransaction.ts";
 import { principalActorOf } from "../../../services/principalActorOf.ts";
 import type { ICreateSecretArgs } from "../interfaces/ICreateSecretArgs.ts";
 import type { ISecret } from "../interfaces/ISecret.ts";
@@ -30,21 +31,23 @@ export async function createSecret(
   const folder = await readPermittedFolder(context, { ...input, permission: "write" });
   if (!folder.isOk) return folder;
   const { tenantId, id: folderId } = folder.value;
-  const id = createUuidV7();
+  const available = await assertFeatureBeforeCall(context, tenantId, "store_secrets");
+  if (!available.isOk) return available;
   const keys = await readSealingKeys(context, tenantId);
   if (!keys.isOk) return keys;
-  const place = { tenantId, folderId, secretId: id };
+  const place = { tenantId, folderId, secretId: createUuidV7() };
   const sealed = sealValue(keys.value, { place, plaintext: input.value });
   if (!sealed.isOk) return sealed;
-  const secret = await runTenantTransaction(context, {
+  const secret = await runFeatureTransaction(context, {
     tenantId,
+    feature: "store_secrets",
     work: async (transaction): Promise<IResult<ISecret, IRequestError>> => {
       const allowed = await assertEntryAllowed(transaction, { folderId });
       if (!allowed.isOk) return allowed;
       const stored = await storeSecret(transaction, {
         ...sealed.value,
         ...secretEditorOf(context),
-        id,
+        id: place.secretId,
         folderId,
         name: input.name,
         description: input.description ?? "",

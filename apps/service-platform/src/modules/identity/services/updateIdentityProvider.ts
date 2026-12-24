@@ -1,9 +1,10 @@
 import { type IResult, ok } from "@fundusstack/core";
 import { checkDocumentId, type IRequestError } from "@fundusstack/server";
 import { assertHandedOver } from "../../../services/assertHandedOver.ts";
+import { assertFeatureBeforeCall } from "../../../services/assertFeatureBeforeCall.ts";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import type { ITenant } from "../../../interfaces/ITenant.ts";
-import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
+import { runFeatureTransaction } from "../../../services/runFeatureTransaction.ts";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import type { IIdentityProvider } from "../interfaces/IIdentityProvider.ts";
@@ -40,12 +41,15 @@ export async function updateIdentityProvider(
   if (!permitted.isOk) return permitted;
   const possible = assertHandedOver(context);
   if (!possible.isOk) return possible;
+  const available = await assertFeatureBeforeCall(context, tenant.value.id, "connect_identity_providers");
+  if (!available.isOk) return available;
   const settings = assertIdentityProviderSettings(attributes);
   if (!settings.isOk) return settings;
   const clientSecret = await encryptedSecretOf(tenant.value, input);
   if (!clientSecret.isOk) return clientSecret;
-  return runTenantTransaction(context, {
+  return runFeatureTransaction(context, {
     tenantId: tenant.value.id,
+    feature: "connect_identity_providers",
     work: (transaction) =>
       changeIdentityProvider(context, transaction, {
         ...input,

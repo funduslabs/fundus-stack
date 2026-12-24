@@ -1,7 +1,7 @@
 /**
  * @file Database test (policy 06 § 6.6) of `assertFeature`, with which the
  * platform refuses its own features in demos: it runs the function in a
- * transaction of the application role, with a feature of the test.
+ * transaction of the application role.
  */
 import { createUuidV7, type IResult } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
@@ -9,24 +9,23 @@ import { postgresUrl, useDatabase } from "@fundusstack/testing";
 import { drizzle } from "drizzle-orm/postgres-js";
 import { deepEqual, equal } from "node:assert/strict";
 import { Then } from "@cucumber/cucumber";
+import { DEMO_FEATURES } from "../../../src/constants/DEMO_FEATURES.ts";
 import type { ITenantTransaction } from "../../../src/interfaces/ITenantTransaction.ts";
 import { assertFeature } from "../../../src/services/assertFeature.ts";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";
 import { requireTenant } from "../../support/requireTenant.ts";
 
-/** The feature the scenarios ask for, declared as `DEMO_FEATURES` declares those of the platform. */
-const TEST_FEATURES = [
-  { name: "add_webhooks", title: { en: "Add webhooks", de: "Webhooks hinzufügen" } },
-] as const;
+/** The feature the scenarios ask for. */
+const FEATURE = "add_webhooks";
 
 /** Asks for the feature in a transaction of the tenant, as an operation of the platform does. */
 function askFor(world: PlatformWorld, name: string, tenantId: string): Promise<IResult<void, IRequestError>> {
-  equal(name, TEST_FEATURES[0].name);
+  equal(name, FEATURE);
   const { postgres } = world.environment;
   return useDatabase(postgresUrl({ endpoint: postgres, role: postgres.application }), (sql) =>
     drizzle({ client: sql }).transaction((database) => {
       const transaction = { tenantId, database } as unknown as ITenantTransaction;
-      return assertFeature(transaction, { features: TEST_FEATURES, name: "add_webhooks" });
+      return assertFeature(transaction, { features: DEMO_FEATURES, name: FEATURE });
     }),
   );
 }

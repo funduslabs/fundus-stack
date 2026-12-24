@@ -1,6 +1,7 @@
 import type { IResult } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { assertHandedOver } from "../../../services/assertHandedOver.ts";
+import { assertFeatureBeforeCall } from "../../../services/assertFeatureBeforeCall.ts";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
 import type { IWebhookTarget } from "../interfaces/IWebhookTarget.ts";
@@ -27,6 +28,8 @@ export async function assertSubscriptionAttributes(
   if (!permitted.isOk) return permitted;
   const possible = assertHandedOver(context);
   if (!possible.isOk) return possible;
+  const available = await assertFeatureBeforeCall(context, tenantId, "add_webhooks");
+  if (!available.isOk) return available;
   const target = assertWebhookTarget(attributes);
   if (!target.isOk) return target;
   return assertEnabledEventTypes(context, { tenantId, eventTypes: attributes.eventTypes });

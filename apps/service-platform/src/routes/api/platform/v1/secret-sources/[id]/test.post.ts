@@ -14,7 +14,7 @@ defineRouteMeta({
     tags: ["secrets"],
     summary: "Test the connection to a secret source",
     description:
-      "Asks the source for its status with a JWT of the platform, as every read does. `meta.state` says what the source answered just now: `ok` with the version of the contract, `unavailable`, `unauthorized` (it refused the platform) or `incompatible`. The answer is 200 whatever the source says.",
+      "Asks the source for its status with a JWT of the platform, as every read does. `meta.state` says what the source answered just now: `ok` with the version of the contract, `unavailable`, `unauthorized` (it refused the platform) or `incompatible`. The answer is 200 whatever the source says. In a demo it is 403 `feature_off_in_demo`.",
     servers: [{ url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } }],
     parameters: [{ $ref: "#/components/parameters/Id" }],
     responses: {

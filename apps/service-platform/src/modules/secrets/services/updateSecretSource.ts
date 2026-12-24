@@ -1,9 +1,11 @@
 import { err, type IResult, ok } from "@fundusstack/core";
 import { checkDocumentId, type IRequestError } from "@fundusstack/server";
 import { assertHandedOver } from "../../../services/assertHandedOver.ts";
+import { assertFeatureBeforeCall } from "../../../services/assertFeatureBeforeCall.ts";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
+import type { ITenant } from "../../../interfaces/ITenant.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
-import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
+import { runFeatureTransaction } from "../../../services/runFeatureTransaction.ts";
 import { principalActorOf } from "../../../services/principalActorOf.ts";
 import { permittedSourceTenantOf } from "./permittedSourceTenantOf.ts";
 import { incompatibleSourceError } from "../errors/incompatibleSourceError.ts";
@@ -34,16 +36,18 @@ export async function updateSecretSource(
   if (!tenant.isOk) return tenant;
   const possible = assertHandedOver(context);
   if (!possible.isOk) return possible;
+  const available = await assertFeatureBeforeCall(context, tenant.value.id, "connect_secret_sources");
+  if (!available.isOk) return available;
   const read = await readSecretSource(context, input);
   if (!read.isOk) return read;
   const changes = sourceChangesOf(read.value, input.attributes);
   if (!changes.isOk) return changes;
-  const { url } = changes.value;
-  const state = url === undefined ? undefined : await checkSource(context, tenant.value, { url });
+  const state = await stateOfNewUrl(context, tenant.value, changes.value.url);
   if (state?.status === "incompatible") return err(incompatibleSourceError());
   const changed = Object.keys(changes.value);
-  return runTenantTransaction(context, {
+  return runFeatureTransaction(context, {
     tenantId: tenant.value.id,
+    feature: "connect_secret_sources",
     work: async (transaction): Promise<IResult<ICheckedSecretSource, IRequestError>> => {
       const current = await lockCurrentSource(transaction, input);
       if (!current.isOk) return current;
@@ -61,4 +65,13 @@ export async function updateSecretSource(
       return ok({ source: source.value, ...(state === undefined ? {} : { state }) });
     },
   });
+}
+
+/** What the source answers at its new URL; nothing when it keeps the old one, which is not asked. */
+async function stateOfNewUrl(
+  context: IRequestContext,
+  tenant: ITenant,
+  url: string | undefined,
+): Promise<ICheckedSecretSource["state"]> {
+  return url === undefined ? undefined : checkSource(context, tenant, { url });
 }

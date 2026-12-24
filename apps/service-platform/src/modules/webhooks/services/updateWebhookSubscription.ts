@@ -1,6 +1,6 @@
 import { type IResult, ok } from "@fundusstack/core";
 import { checkDocumentId, type IRequestError } from "@fundusstack/server";
-import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
+import { runFeatureTransaction } from "../../../services/runFeatureTransaction.ts";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
@@ -36,8 +36,9 @@ export async function updateWebhookSubscription(
   if (!document.isOk) return document;
   const checked = await assertSubscriptionAttributes(context, tenant.value.id, attributes);
   if (!checked.isOk) return checked;
-  return runTenantTransaction(context, {
+  return runFeatureTransaction(context, {
     tenantId: tenant.value.id,
+    feature: "add_webhooks",
     work: (transaction) => changeSubscription(context, transaction, input),
   });
 }

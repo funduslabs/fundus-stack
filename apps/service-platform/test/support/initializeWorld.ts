@@ -41,6 +41,7 @@ export function initializeWorld(
   world.jwksServers = [];
   world.backgroundRequests = [];
   world.simultaneousStatuses = [];
+  world.simultaneousErrorCodes = [];
   world.heldRequests = new Map();
   world.pendingRequest = { headers: {} };
   world.exchanges = [];

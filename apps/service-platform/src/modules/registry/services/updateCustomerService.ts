@@ -1,8 +1,8 @@
 import { err, type IResult, ok } from "@fundusstack/core";
 import { checkDocumentId, checkIfMatch, type IRequestError } from "@fundusstack/server";
 import { notFoundError } from "../../../errors/notFoundError.ts";
-import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import { assertHandedOver } from "../../../services/assertHandedOver.ts";
+import { runFeatureTransaction } from "../../../services/runFeatureTransaction.ts";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
 import { applyQueuedRelationships } from "../../../repositories/applyQueuedRelationships.ts";
@@ -53,8 +53,9 @@ export async function updateCustomerService(
   if (!target.isOk) return target;
   const account = await assertNewAccount(context, serviceAccountId);
   if (!account.isOk) return account;
-  const customerService = await runTenantTransaction(context, {
+  const customerService = await runFeatureTransaction(context, {
     tenantId: tenantId.value,
+    feature: "connect_customer_services",
     work: (transaction) => changeCustomerService(context, transaction, input),
   });
   if (!customerService.isOk) return customerService;

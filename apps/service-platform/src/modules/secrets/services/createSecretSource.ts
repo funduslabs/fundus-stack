@@ -1,9 +1,10 @@
 import { createUuidV7, err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { assertHandedOver } from "../../../services/assertHandedOver.ts";
+import { assertFeatureBeforeCall } from "../../../services/assertFeatureBeforeCall.ts";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
-import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
+import { runFeatureTransaction } from "../../../services/runFeatureTransaction.ts";
 import { principalActorOf } from "../../../services/principalActorOf.ts";
 import { incompatibleSourceError } from "../errors/incompatibleSourceError.ts";
 import type { ICheckedSecretSource } from "../interfaces/ICheckedSecretSource.ts";
@@ -32,12 +33,15 @@ export async function createSecretSource(
   if (!tenant.isOk) return tenant;
   const possible = assertHandedOver(context);
   if (!possible.isOk) return possible;
+  const available = await assertFeatureBeforeCall(context, tenant.value.id, "connect_secret_sources");
+  if (!available.isOk) return available;
   const url = sourceUrlOf(input);
   if (!url.isOk) return url;
   const state = await checkSource(context, tenant.value, { url: url.value });
   if (state.status === "incompatible") return err(incompatibleSourceError());
-  return runTenantTransaction(context, {
+  return runFeatureTransaction(context, {
     tenantId: tenant.value.id,
+    feature: "connect_secret_sources",
     work: async (transaction): Promise<IResult<ICheckedSecretSource, IRequestError>> => {
       const source = await insertSecretSource(transaction, {
         ...input,

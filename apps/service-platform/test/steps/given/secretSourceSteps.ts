@@ -111,3 +111,7 @@ Then(
     equal(matching.length, count);
   },
 );
+
+Then("the secret source received no request", async function (this: PlatformWorld) {
+  equal(await (await sourceOf(this)).requestCount(), 0);
+});

@@ -1,4 +1,4 @@
-import type { IHttpExchange } from "@fundusstack/testing";
+import { type IHttpExchange, readJsonPointer } from "@fundusstack/testing";
 import type { PlatformWorld } from "../interfaces/PlatformWorld.ts";
 
 /** Many requests at once, and one of somebody else meanwhile. */
@@ -12,11 +12,14 @@ interface SendAtOnceInput {
 }
 
 /**
- * Sends many requests at once and remembers their statuses; the platform
- * must answer the request of somebody else meanwhile.
+ * Sends many requests at once and remembers their statuses and error codes;
+ * the platform must answer the request of somebody else meanwhile.
  */
 export async function sendAtOnce(world: PlatformWorld, input: SendAtOnceInput): Promise<void> {
   const sent = Promise.all(Array.from({ length: input.count }, () => input.send()));
   const [exchanges] = await Promise.all([sent, input.sendMeanwhile()]);
   world.simultaneousStatuses = exchanges.map(({ response }) => response.status);
+  world.simultaneousErrorCodes = exchanges.map(({ response }) =>
+    readJsonPointer(response.json, "/errors/0/code"),
+  );
 }

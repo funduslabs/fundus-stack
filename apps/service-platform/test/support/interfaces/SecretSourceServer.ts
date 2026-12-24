@@ -22,6 +22,8 @@ export interface SecretSourceServer {
   readonly setAvailable: (isAvailable: boolean) => Promise<void>;
   /** The secrets it resolved, oldest first. */
   readonly resolutions: () => Promise<readonly SourceSecretPlace[]>;
+  /** How many requests reached it, whatever they asked for. */
+  readonly requestCount: () => Promise<number>;
   /** The container, stopped after the scenario. */
   readonly container: StartedTestContainer;
 }

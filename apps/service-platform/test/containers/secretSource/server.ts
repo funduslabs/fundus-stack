@@ -12,7 +12,8 @@
  *
  * `CONTROL_PORT` takes the changes of a scenario: `POST /secrets`,
  * `/removals` and `/availability`, each with the argument of the fake
- * source's method as JSON, and `GET /resolutions` answers what it resolved.
+ * source's method as JSON. `GET /resolutions` answers what it resolved, and
+ * `GET /requests` how many requests reached it.
  */
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { startFakeSecretSource } from "@fundusstack/testing";
@@ -49,7 +50,11 @@ function ownAnswerOf(target: string): { readonly status: number; readonly body: 
   return { status: 200, body: { data, links: { next: null } } };
 }
 
+/** How many requests reached the source. */
+let requests = 0;
+
 createServer((request, response) => {
+  requests += 1;
   void (async () => {
     const own = ownAnswerOf(request.url ?? "/");
     if (own !== undefined) return answer(response, own.status, own.body);
@@ -65,6 +70,7 @@ createServer((request, response) => {
 
 createServer((request, response) => {
   void (async () => {
+    if (request.url === "/requests") return answer(response, 200, requests);
     if (request.method === "GET") return answer(response, 200, source.resolutions);
     const input = JSON.parse(await textOf(request));
     if (request.url === "/secrets") source.setSecret(input);

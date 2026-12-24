@@ -22,7 +22,7 @@ defineRouteMeta({
     tags: ["customer-modules"],
     summary: "Register a customer module",
     description:
-      "Registers a module of the user interface that the customer runs itself. `slug` starts with `x-` and is unique in the organization (409 `customer_module_slug_taken`); it never changes. `url` must be `https` without user name, password, query or fragment, otherwise 422 with `source.pointer`. A module is loaded only through the module proxy of this organization, over mTLS, from the next page load on. Needs `platform.manage_modules`, which only the owner holds until an organization assigns it.",
+      "Registers a module of the user interface that the customer runs itself. `slug` starts with `x-` and is unique in the organization (409 `customer_module_slug_taken`); it never changes. `url` must be `https` without user name, password, query or fragment, otherwise 422 with `source.pointer`. A module is loaded only through the module proxy of this organization, over mTLS, from the next page load on. Needs `platform.manage_modules`, which only the owner holds until an organization assigns it. In a demo it is 403 `feature_off_in_demo`.",
     servers: [{ url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } }],
     parameters: [{ $ref: "#/components/parameters/IdempotencyKey" }],
     requestBody: {

@@ -23,7 +23,7 @@ defineRouteMeta({
     tags: ["secrets"],
     summary: "Change a secret source",
     description:
-      "Everything but the slug. A new `url` follows the rules of registering a source and is asked for its status first. `meta.state` says what the source answered just now: `ok` with the version of the contract, `unavailable`, `unauthorized` (it refused the platform) or `incompatible`.",
+      "Everything but the slug. A new `url` follows the rules of registering a source and is asked for its status first. `meta.state` says what the source answered just now: `ok` with the version of the contract, `unavailable`, `unauthorized` (it refused the platform) or `incompatible`. In a demo it is 403 `feature_off_in_demo`.",
     servers: [{ url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } }],
     parameters: [{ $ref: "#/components/parameters/Id" }, { $ref: "#/components/parameters/IfMatch" }],
     requestBody: {

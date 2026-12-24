@@ -92,6 +92,14 @@ Then("each of these requests is answered {int}", function (this: PlatformWorld, 
 });
 
 Then(
+  "each of these requests is answered {int} with the error {string}",
+  function (this: PlatformWorld, status: number, code: string) {
+    deepEqual([...new Set(this.simultaneousStatuses)], [status]);
+    deepEqual([...new Set(this.simultaneousErrorCodes)], [code]);
+  },
+);
+
+Then(
   "one of these requests is answered {int} and every other {int}",
   function (this: PlatformWorld, first: number, others: number) {
     const [one, ...rest] = this.simultaneousStatuses.toSorted(

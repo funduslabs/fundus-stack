@@ -1,8 +1,9 @@
 import { err, type IResult, ok } from "@fundusstack/core";
 import { checkDocumentId, type IRequestError } from "@fundusstack/server";
+import { assertFeatureBeforeCall } from "../../../services/assertFeatureBeforeCall.ts";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
-import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
+import { runFeatureTransaction } from "../../../services/runFeatureTransaction.ts";
 import { internalError } from "../../../services/internalError.ts";
 import { principalActorOf } from "../../../services/principalActorOf.ts";
 import type { ISecret } from "../interfaces/ISecret.ts";
@@ -32,10 +33,13 @@ export async function updateSecret(
   if (!document.isOk) return document;
   const permitted = await readPermittedSecret(context, { ...input, permission: "write" });
   if (!permitted.isOk) return permitted;
+  const available = await assertFeatureBeforeCall(context, permitted.value.tenantId, "store_secrets");
+  if (!available.isOk) return available;
   const changes = await secretChangesOf(context, permitted.value, input);
   if (!changes.isOk) return changes;
-  return runTenantTransaction(context, {
+  return runFeatureTransaction(context, {
     tenantId: permitted.value.tenantId,
+    feature: "store_secrets",
     work: async (transaction): Promise<IResult<ISecret, IRequestError>> => {
       const current = await lockCurrentSecret(transaction, input);
       const changed = changedNamesOf(changes.value);

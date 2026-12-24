@@ -1,8 +1,9 @@
 import { type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
+import { assertFeatureBeforeCall } from "../../../services/assertFeatureBeforeCall.ts";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { applyQueuedRelationships } from "../../../repositories/applyQueuedRelationships.ts";
-import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
+import { runFeatureTransaction } from "../../../services/runFeatureTransaction.ts";
 import type { IImportSecretsArgs } from "../interfaces/IImportSecretsArgs.ts";
 import type { ISecretImport } from "../interfaces/ISecretImport.ts";
 import { envEntriesOf } from "./envEntriesOf.ts";
@@ -24,13 +25,16 @@ export async function importSecrets(
 ): Promise<IResult<ISecretImport, IRequestError>> {
   const folder = await readPermittedFolder(context, { ...input, permission: "write" });
   if (!folder.isOk) return folder;
+  const { tenantId } = folder.value;
+  const available = await assertFeatureBeforeCall(context, tenantId, "store_secrets");
+  if (!available.isOk) return available;
   const entries = envEntriesOf(input.content);
   if (!entries.isOk) return entries;
-  const { tenantId } = folder.value;
   const keys = await readSealingKeys(context, tenantId);
   if (!keys.isOk) return keys;
-  const names = await runTenantTransaction(context, {
+  const names = await runFeatureTransaction(context, {
     tenantId,
+    feature: "store_secrets",
     work: (transaction) =>
       storeEnvEntries(context, transaction, {
         folder: folder.value,

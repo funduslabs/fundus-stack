@@ -53,6 +53,38 @@ Feature: The database holds the limits of a demo that is filled
     And the response is the error "conflict"
     And the database has no open credential in "acme"
 
+  @replica
+  Scenario: An identity provider of the demo signs in no invented person either
+    Given the platform has a service for demos
+    And the service for demos created the demo "acme" with the invented owner "ida"
+    And the service for demos ended the filling of "acme"
+    And the filling of "acme" ended long enough ago to hand it over
+    And the service for demos hands "acme" over to "paula"
+    And the response status is 200
+    And "paula" signs in to "acme" again
+    # Nobody can add a provider to a demo, so the tenant is none while the scenario does.
+    And the database says that "acme" is no demo
+    And "paula" added the test identity provider "Invented" to "acme" for the email domain "example.com"
+    And "paula" added the test identity provider "Real" to "acme" for the email domain "mail.test"
+    And the database says that "acme" is a handed over demo again
+    And I start a single sign-on with "Invented" to tenant "acme"
+    When I come back from the identity provider as "sso-ida" with the claims:
+      | email          | {ida.email} |
+      | email_verified | true        |
+    Then the response status is 302
+    And the redirect parameter "error" is "sso_failed"
+    When I send GET "/api/platform/v1/auth/sessions/current" to tenant "acme"
+    Then the response status is 401
+    # The same way works for a real person.
+    Given I start a single sign-on with "Real" to tenant "acme"
+    When I come back from the identity provider as "sso-paula" with the claims:
+      | email          | {paula.email} |
+      | email_verified | true          |
+    Then the response status is 302
+    When I send GET "/api/platform/v1/auth/sessions/current" to tenant "acme"
+    Then the response status is 200
+    And the response value "/data/attributes/email" is "{paula.email}"
+
   Scenario: The table refuses every phase but the next one, and any for a customer
     Given an organization "customer" with the owner "alice"
     And a demo "tryout" that ends at "2099-01-01T00:00:00.000Z"

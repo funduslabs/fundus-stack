@@ -21,13 +21,19 @@ Feature: Whether features are switched off because the organization is a demo
     And the response matches the documented schema
 
   @operation:getDemoMode:200
-  Scenario: The features of the manifests are off in a demo, for people and services alike
+  Scenario: The features of the platform and of the manifests are off in a demo, for people and services alike
     Given a demo "tryout" that ends at "2099-01-01T00:00:00.000Z" with the owner "bob"
     When "bob" sends GET "/api/platform/v1/organization/demo-mode" to tenant "tryout"
     Then the response status is 200
     And the response value "/data/attributes/isActive" is "true"
-    And the response value "/data/attributes/offFeatures/0" is "notes.import_files"
-    And the response has no value "/data/attributes/offFeatures/1"
+    And the response value "/data/attributes/offFeatures/0" is "platform.add_webhooks"
+    And the response value "/data/attributes/offFeatures/1" is "platform.connect_secret_sources"
+    And the response value "/data/attributes/offFeatures/2" is "platform.connect_identity_providers"
+    And the response value "/data/attributes/offFeatures/3" is "platform.connect_customer_services"
+    And the response value "/data/attributes/offFeatures/4" is "platform.add_customer_modules"
+    And the response value "/data/attributes/offFeatures/5" is "platform.store_secrets"
+    And the response value "/data/attributes/offFeatures/6" is "notes.import_files"
+    And the response has no value "/data/attributes/offFeatures/7"
     # The installation names no address.
     And the response has no value "/data/attributes/contactUrl"
     And the response matches the documented schema
@@ -63,7 +69,7 @@ Feature: Whether features are switched off because the organization is a demo
     When a service sends GET "/api/platform/v1/organization/demo-mode" to the internal address
     Then the response status is 200
     And the response value "/data/attributes/isActive" is "true"
-    And the response value "/data/attributes/offFeatures/0" is "notes.import_files"
+    And the response value "/data/attributes/offFeatures/6" is "notes.import_files"
     And the response value "/data/attributes/contactUrl" is "https://example.com/contact"
     Given the filling of "acme" ended long enough ago to hand it over
     When the service for demos hands "acme" over to "paula"
