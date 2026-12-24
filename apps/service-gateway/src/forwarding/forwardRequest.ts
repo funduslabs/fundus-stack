@@ -34,7 +34,7 @@ const DROPPED_RESPONSE_HEADERS: readonly string[] = [
 ] as const;
 
 /**
- * Forwards the request to a service: the same method, host, query and body,
+ * Forwards the request to a service: the same method, requested host, query and body,
  * the trace context of the gateway, and the address of the
  * client. Request and answer are streamed, not buffered (Streamable HTTP
  * and server-sent events). A service that cannot be reached is `502`
@@ -69,6 +69,8 @@ function requestHeadersOf(input: IForwardRequestArgs): Record<string, string> {
   fields.request.headers.forEach((value, name) => {
     if (!DROPPED_REQUEST_HEADERS.includes(name) && input.withhold?.has(name) !== true) headers[name] = value;
   });
+  // The host the address was looked up for: an absolute request target counts, not a `Host` that differs from it.
+  if (headers["host"] !== undefined) headers["host"] = fields.url.host;
   headers["traceparent"] = formatTraceparent(fields.trace);
   headers["x-forwarded-for"] = fields.clientAddress;
   headers["x-forwarded-host"] = fields.url.host;

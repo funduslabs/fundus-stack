@@ -52,6 +52,9 @@ platform checks the tenant on every request anyway.
   with `tenantId` at the operator address, or one whose payload cannot be read, is `401` `unauthenticated`, the body the
   platform sends (`assertJwtOfAddress`; read, not verified: the platform verifies it).
 
+The host of a request is the one of its target when the client sends an absolute target (`GET http://host/path`), whatever
+its `Host` header says (RFC 9112 § 3.2.2); the services get that host.
+
 ## Credentials
 
 On every operation of the platform that takes a JWT, which is every one that is neither public nor of its
@@ -412,7 +415,7 @@ hooks (`test/support/hooks.ts`) start, once per run and on a network of their ow
 (the host page), a stub platform and the gateway in front of them, without TLS. The stub platform
 (`test/containers/stubPlatform.mjs`, a server of the test's own in a container) answers the gateway's address lookups
 and token exchanges, serves the platform's OpenAPI document and records what the gateway sends, so the scenarios check
-the forwarded credentials (`credentialForwarding.feature`). The gateway has no OpenAPI document of its own yet, so its
+the forwarded credentials (`credentialForwarding.feature`) and which host a request is for (`requestTarget.feature`). The gateway has no OpenAPI document of its own yet, so its
 scenarios carry no `@operation` tags and `features:check` does not cover it.
 
 The Cucumber features of `service-platform` run through the gateway too: the test environment starts the platform on a
