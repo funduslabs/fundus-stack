@@ -42,7 +42,9 @@ image is `node /app/serve.mjs health`.
 1. **Bootstrap after sign-in.** Reads the user, the tenant and the
    effective permissions (`GET /auth/me?include=effectivePermissions`,
    `GET /organization`), the language and theme saved on the account
-   (`GET /auth/me?fields[users]=locale,theme`) and the modules of the tenant
+   (`GET /auth/me?fields[users]=locale,theme`), the demo mode of the tenant
+   (`GET /organization/demo-mode`, for `useFeature`; the console also starts
+   when it cannot be read) and the modules of the tenant
    (`GET /organization/modules`), in the platform's fixed order: the modules
    of the installation that are enabled for the tenant, then the customer
    modules in the order of their registration. The list names no address.

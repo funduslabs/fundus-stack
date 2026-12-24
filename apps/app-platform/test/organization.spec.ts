@@ -441,3 +441,29 @@ test.describe("navigation", () => {
     ).toBeVisible();
   });
 });
+
+test.describe("a feature of a module that is off in demos", () => {
+  const story = (name: string) => `routes-organization-settings--${name}`;
+
+  test("gives way to the shared element with the link of the installation", async ({ page }) => {
+    await openStory(page, story("organization-settings-in-demo"));
+    await expect(page.getByText("“Import files” is not available in this demo")).toBeVisible();
+    await expect(page.getByRole("link", { name: "Talk to us" })).toHaveAttribute(
+      "href",
+      "https://example.com/contact",
+    );
+    await expect(page.getByRole("button", { name: "Import files" })).toHaveCount(0);
+  });
+
+  for (const [name, tenant] of [
+    ["organization-settings", "a tenant that is no demo"],
+    ["organization-settings-in-demo-of-others", "a demo in which only another product declares it"],
+    ["organization-settings-with-unknown-demo-mode", "a tenant whose mode the platform does not say"],
+  ] as const) {
+    test(`stays in ${tenant}`, async ({ page }) => {
+      await openStory(page, story(name));
+      await expect(page.getByRole("button", { name: "Import files" })).toBeVisible();
+      await expect(page.getByRole("link", { name: "Talk to us" })).toHaveCount(0);
+    });
+  }
+});
