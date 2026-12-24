@@ -19,6 +19,12 @@ export const demosConfigSchema = z
         "Every product may appear once in demos.products.",
       ),
     /**
+     * Where people ask about a feature that is off in demos: a web page or a
+     * `mailto:` address, which the user interface links in place of the
+     * feature. Without it there is no link.
+     */
+    contactUrl: z.url({ protocol: /^(?:https?|mailto)$/u }).optional(),
+    /**
      * The one service that manages the demos. It is no product: it
      * authenticates with `private_key_jwt` only, at the internal address only.
      */

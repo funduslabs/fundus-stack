@@ -1212,6 +1212,62 @@
           }
         }
       },
+      "DemoModes": {
+        "type": "object",
+        "required": ["type", "id", "attributes"],
+        "properties": {
+          "type": {
+            "const": "demo-modes"
+          },
+          "id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "attributes": {
+            "$ref": "#/components/schemas/DemoModesAttributes"
+          },
+          "links": {
+            "type": "object",
+            "properties": {
+              "self": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "DemoModesAttributes": {
+        "type": "object",
+        "properties": {
+          "isActive": {
+            "type": "boolean",
+            "description": "Whether the features that are off in demos are off here: `true` for a demo from the end of its filling on, `false` for every other tenant.",
+            "readOnly": true
+          },
+          "offFeatures": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The features that are off, `<slug>.<name>`: those the platform and the products of the installation declare. Empty when `isActive` is `false`.",
+            "readOnly": true
+          },
+          "contactUrl": {
+            "type": "string",
+            "format": "uri",
+            "description": "Where people ask about a feature that is off. Absent when the installation names no address, and when `isActive` is `false`.",
+            "readOnly": true
+          }
+        }
+      },
+      "DemoModesDocument": {
+        "type": "object",
+        "required": ["data"],
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/DemoModes"
+          }
+        }
+      },
       "ClientCredentialsRequest": {
         "type": "object",
         "description": "A service's JWT for itself and one tenant (policy § 9.7 (3)). The service\nauthenticates as its own service account: `client_id` is its slug, and it\nsends the secret referenced in `fundus.config.yaml` as HTTP Basic or a\nsigned assertion with the keys configured for it.\n\n**The tenant is named in `resource`** as\n`urn:fundus:tenant:<tenantId>` (RFC 8707: the token is meant for the\ntenant). Services know the `tenantId` from the JWT and events, not the\ntenant host, so the URN is accepted on every host, including the operator\naddress and the internal service address. On a tenant host, `resource` may be\nomitted and defaults to that tenant; naming another tenant there is\n`invalid_target`.\n\n**The receiver is named in `audience`**: `platform` (the default), `gateway`\nfor the way out of the gateway, or another service of the installation that\nthe tenant has enabled. A service whose\nproduct the tenant disabled still gets a JWT for `platform`, so that it can\ndelete its data.\n\n**The service that manages the demos** (`platform.demos.service`) names the installation instead, `urn:fundus:installation`, at the internal address and with `private_key_jwt` only. Its JWT has no `tenantId` and works only for the operations for demos (`/demo-tenants`). For every other client this `resource` is `invalid_target`.\n\nServices cache one JWT per tenant and receiver until shortly before `exp`.\n\n**A service account of a tenant** signs in the same way, with `client_id` its id (UUID), the client secret it created as HTTP Basic or a signed assertion with a public key it registered, at the tenant host or with `resource` naming its tenant. It gets an opaque access token (`fcat_…`) instead of a JWT, without a refresh token, for `audience` `platform` or one product the tenant enabled. The token only works for that receiver.\n",

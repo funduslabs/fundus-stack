@@ -407,6 +407,7 @@ platform:
   operatorAddress: operator.example.com # issues the JWT for the installation
   baseDomain: example.com # completes the slug of a demo
   demos:
+    contactUrl: https://example.com/contact # optional: "Talk to us" where a feature is off in demos
     products: [mcp-gateway] # enabled in every demo from its creation; each one is in platform.products
     service:
       slug: demo # no product and no operator service has it
@@ -448,7 +449,14 @@ every demo that is `filling` or `closing`, remove `demos.service` and start this
 relationship of the service. Removing the configuration alone leaves unfinished demos as they are: nobody can fill or
 hand them over then, and an operator deletes them.
 
-The scenarios are in `features/demos/` and `test/database/demoHandOver.feature`.
+**Features that are off in demos.** `GET /organization/demo-mode` (`getDemoMode`, `x-fundus-permission: self`) tells every
+member and service of a tenant whether features are off (`isDemoModeActive`: a demo that is no longer `filling`), which ones
+(`offFeaturesOf`: `DEMO_FEATURES` of the platform and the `demoFeatures` of every product's manifest) and the
+`demos.contactUrl`. An operation of the platform refuses a feature of `DEMO_FEATURES` with `assertFeature` in the
+transaction of its change: `403` `feature_off_in_demo`. The list is still empty. How a product uses it:
+[Features that are off in demos](../../.docs/demo-features.md).
+
+The scenarios are in `features/demos/` and the files `demo*.feature` of `test/database/`.
 
 ## Testing
 
