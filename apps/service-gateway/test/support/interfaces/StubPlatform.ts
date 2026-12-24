@@ -14,6 +14,8 @@ export interface StubPlatform {
   readonly serviceRequests: () => readonly ISentRequest[];
   /** Waits until everything it received so far is in its records. */
   readonly settle: () => Promise<void>;
+  /** Sets the OpenAPI document of the stub service `changing`: `published`, `withdrawn` or `unreadable`. */
+  readonly changeDocument: (state: string) => Promise<void>;
   /** Forgets its records. */
   readonly clear: () => void;
   /** Stops it. */

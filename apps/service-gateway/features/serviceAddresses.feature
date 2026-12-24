@@ -2,7 +2,7 @@ Feature: The address of a service leads to its public operations and to nothing 
   `platform.serviceAddresses` gives a service an address of its own, for
   people who have no tenant yet (policy § 9.5 (9)). The gateway forwards only
   the operations below `/api/<slug>/` that the OpenAPI document of the service
-  declares `public` for this address, and `OPTIONS` on their paths; everything
+  declares `public` and whose own `servers` name this address, and `OPTIONS` on their paths; everything
   else is `404`. The platform and the service here are stubs that record what
   they get: `sample.service.test` is the address of the service `sample`.
 
@@ -82,7 +82,8 @@ Feature: The address of a service leads to its public operations and to nothing 
       | x-original-url         |                     |
 
   Scenario: Everything that is no public operation of the service is not found
-    `reports` and `jobs` are declared public, but for other addresses; the
+    `reports` and `jobs` are declared public, but for other addresses, and
+    `drafts` for none itself, though the whole document names this one; the
     health checks, the version and the document never belong here; `export`
     is not public, though the template `items/{id}` beside it is.
     Then every one of these requests to "sample.service.test" is answered with 404 and reaches nobody:
@@ -98,6 +99,8 @@ Feature: The address of a service leads to its public operations and to nothing 
       | OPTIONS | /api/sample/v1/members                        |
       | GET     | /api/sample/v1/reports                        |
       | GET     | /api/sample/v1/jobs                           |
+      | GET     | /api/sample/v1/drafts                         |
+      | OPTIONS | /api/sample/v1/drafts                         |
       | GET     | /api/sample/v1/unknown                        |
       | GET     | /api/sample/v1/secrets                        |
       | GET     | /api/sample/v1/health/live                    |
@@ -175,15 +178,117 @@ Feature: The address of a service leads to its public operations and to nothing 
     And the stub service received 0 requests
 
   Scenario Outline: The Host header in another spelling is the same address or none (<host>)
+    `items/7` is public, so a `404` here means that the host leads nowhere.
+    Given the request header "Host" is "<host>"
+    When I send GET "/api/sample/v1/items/7" through that gateway
+    Then the response status is <status>
+    And the stub service received <count> requests
+    And the stub platform received no request
     Given the request header "Host" is "<host>"
     When I send GET "/api/sample/v1/members" through that gateway
-    Then the response status is <status>
-    And the stub service received 0 requests
+    Then the response status is 404
+    And the stub service received <count> requests
 
     Examples:
-      | host                    | status |
-      | SAMPLE.Service.Test     | 404    |
-      | sample.service.test:80  | 404    |
+      | host                      | status | count |
+      | SAMPLE.Service.Test       | 200    | 1     |
+      | sample.service.test:80    | 200    | 1     |
+      | sample.service.test.      | 404    | 0     |
+      | sample.service.test:4000  | 404    | 0     |
+      | x.sample.service.test     | 404    | 0     |
+
+  Scenario: A template with a parameter in a part of a segment protects its operation
+    `orders/{id}:cancel` and `items/{id}.pdf` are not public, the templates
+    `orders/{id}` and `items/{id}` beside them are. `codes/{id}:redeem` is public, but the gateway
+    never serves such a template.
+    Then every one of these requests to "sample.service.test" is answered with 404 and reaches nobody:
+      | method  | path                                |
+      | POST    | /api/sample/v1/orders/7:cancel      |
+      | POST    | /api/sample/v1/orders/7%3Acancel    |
+      | POST    | /api/sample/v1/orders/7%3acancel    |
+      | GET     | /api/sample/v1/items/7.pdf          |
+      | HEAD    | /api/sample/v1/items/7.pdf          |
+      | POST    | /api/sample/v1/codes/7:redeem       |
+      | OPTIONS | /api/sample/v1/codes/7:redeem       |
+    When I send POST "/api/sample/v1/orders/7" through that gateway
+    Then the response status is 200
+    And the stub service received POST "/api/sample/v1/orders/7"
+
+  Scenario: A path that cannot be decoded is a bad request, as at every address
+    Then every one of these requests to "sample.service.test" is answered with 400 and reaches nobody:
+      | method | path                     |
+      | GET    | /api/sample/v1/items/%zz |
+
+  Scenario: The servers of a path count for its operations
+    When I send GET "/api/sample/v1/notices" through that gateway
+    Then the response status is 200
+
+  Scenario: The gateway's own paths are never served at a service address, whatever happens to the lookup
+    The lookup of `broken.service.test` fails. A long header does not reach the
+    lookup, so nobody can make it fail.
+    Then every one of these requests to "broken.service.test" is answered with 404 and reaches nobody:
+      | method | path          |
+      | GET    | /version      |
+      | GET    | /health/live  |
+      | GET    | /health/ready |
+    And every one of these requests to "broken.service.test" is answered with 502 and reaches nobody:
+      | method | path                    |
+      | POST   | /api/broken/v1/requests |
+      | GET    | /                       |
+    Given the request has a header of 15900 bytes
+    And the request header "Host" is "sample.service.test"
+    When I send GET "/api/sample/v1/members" through that gateway
+    Then the response status is 404
+    Given the request has a header of 15900 bytes
+    And the request header "Host" is "sample.service.test"
+    When I send GET "/version" through that gateway
+    Then the response status is 404
+
+  Scenario: The gateway's own paths wait for nothing at any other host
+    The platform never answers what `silent.stub.test` is.
+    Then GET "/health/live" at "silent.stub.test" is answered with 200 within 1000 milliseconds
+    And GET "/version" at "silent.stub.test" is answered with 200 within 1000 milliseconds
+
+  Scenario: An operation is public only as long as the service says so
+    The gateway reads the document again after half a second here, and an
+    unreadable one counts until it is four seconds old.
+    Given the document of the service "changing" is published
+    And the request header "Host" is "changing.service.test"
+    When I send POST "/api/changing/v1/requests" through that gateway
+    Then the response status is 200
+    Given the document of the service "changing" is withdrawn
+    When 600 milliseconds pass
+    Given the request header "Host" is "changing.service.test"
+    When I send POST "/api/changing/v1/requests" through that gateway
+    Then the response status is 404
+    Given the document of the service "changing" is published
+    When 600 milliseconds pass
+    Given the request header "Host" is "changing.service.test"
+    When I send POST "/api/changing/v1/requests" through that gateway
+    Then the response status is 200
+    Given the document of the service "changing" is unreadable
+    When 1000 milliseconds pass
+    Given the request header "Host" is "changing.service.test"
+    When I send POST "/api/changing/v1/requests" through that gateway
+    Then the response status is 200
+    When 3500 milliseconds pass
+    Given the request header "Host" is "changing.service.test"
+    When I send POST "/api/changing/v1/requests" through that gateway
+    Then the response status is 404
+    Given the document of the service "changing" is published
+    When 600 milliseconds pass
+    Given the request header "Host" is "changing.service.test"
+    When I send POST "/api/changing/v1/requests" through that gateway
+    Then the response status is 200
+
+  Scenario: A large body passes, a stalled one ends
+    The gateway limits no body: the service has to. One that does not go on
+    ends with `durations.forwardTimeout`.
+    Given the request body has 20000000 bytes
+    When I send POST "/api/sample/v1/uploads" through that gateway
+    Then the response status is 200
+    And the stub service received the body "<20000000 bytes>"
+    And a POST to "/api/sample/v1/uploads" at "sample.service.test" whose body stalls is answered with 504
 
   Scenario Outline: A request to switch the protocol stays a plain request (<upgrade>)
     Given the request header "Connection" is "Upgrade"

@@ -6,9 +6,13 @@
  * - `/api/platform/v1/health/*`: `200`.
  * - The gateway's lookup of an address (`x-fundus-lookup: address` with
  *   `x-fundus-admission: 1`): `OPERATOR_HOST` is the operator address, every
- *   other host the address of the active tenant `stub`, but for
- *   `<slug>.service.test`, the address of the stub service (`stubService.mjs`)
- *   for the slug, on `SERVICE_PORT`, or of `unread`, on `UNREAD_SERVICE_PORT`.
+ *   other host the address of the active tenant `stub`, but for the names of
+ *   `SERVICE_PORTS` below `service.test`, each the address of the stub service
+ *   (`stubService.mjs`). Another spelling of such a name, also with a port or a
+ *   trailing dot, is no address (`404`). The lookup fails with `503` for
+ *   `broken.service.test` and is never answered for `silent.stub.test`.
+ * - The gateway's lookup of the hosts of all service addresses
+ *   (`x-fundus-lookup: service-addresses`).
  * - `/.well-known/fundus-openapi/v1`: the platform's OpenAPI document of
  *   `OPENAPI_FILE`.
  * - The gateway's token exchange (`client_id` `service-gateway`, audience
@@ -17,6 +21,8 @@
  *   `…unknown`), `400 invalid_grant` for any other.
  * - `/__test/mark/<n>`: `204`; the test's marker that every record before it
  *   has reached the log.
+ * - `/__test/changing-document/<state>`: `204`; from now on the document of the
+ *   service `changing` is `published`, `withdrawn` or `unreadable`.
  * - Anything else: `200` with `{}`.
  *
  * It writes what it received as JSON lines on stdout, which the test reads
@@ -28,12 +34,13 @@
  */
 import { readFileSync } from "node:fs";
 import { createServer } from "node:http";
-import { startStubService } from "./stubService.mjs";
+import { changingDocumentOf, SAMPLE_DOCUMENT, startStubService } from "./stubService.mjs";
 
 const port = Number(process.env.PORT);
 const operatorHost = process.env.OPERATOR_HOST;
-const servicePort = Number(process.env.SERVICE_PORT);
-const unreadServicePort = Number(process.env.UNREAD_SERVICE_PORT);
+
+/** The services with an address of their own, `<slug>.service.test`, and the port of each. */
+const SERVICE_PORTS = { sample: 8081, limited: 8081, unread: 8082, changing: 8083, broken: 8081 };
 const openApiDocument = readFileSync(process.env.OPENAPI_FILE, "utf8");
 
 /** The session IDs and tokens the stub knows: they start like this and end with the scenario's id. */
@@ -45,8 +52,11 @@ const TOKEN_PATH = "/api/platform/v1/auth/oauth/token";
 /** Where the test marks the log. */
 const MARK_PATH = /^\/__test\/mark\/(\d+)$/u;
 
-/** The address of a service, `<slug>.service.test`. */
-const SERVICE_HOST = /^([a-z]+)\.service\.test$/u;
+/** Where the test changes the document of `changing`. */
+const CHANGING_DOCUMENT_PATH = /^\/__test\/changing-document\/(published|withdrawn|unreadable)$/u;
+
+/** The state of the document of `changing`. */
+let changingDocument = "published";
 
 /** Number of JWTs issued so far. */
 let issuedCount = 0;
@@ -86,15 +96,22 @@ async function readRequest(incoming) {
   };
 }
 
-/** What a host is: a service address, the operator address or the address of the one tenant. */
-function addressOf(host) {
-  const slug = SERVICE_HOST.exec(host)?.[1];
+/** Answers what a host is: a service address, the operator address, the address of the one tenant or none. */
+async function answerAddress(response, host) {
+  if (host === "silent.stub.test") return;
+  if (host === "broken.service.test") return answer(response, 503, "{}");
+  const slug = Object.keys(SERVICE_PORTS).find((name) => host === `${name}.service.test`);
   if (slug !== undefined) {
-    const servedAt = slug === "unread" ? unreadServicePort : servicePort;
-    return { address: "service", slug, url: `http://stub-platform:${servedAt}/api/${slug}` };
+    const url = `http://stub-platform:${SERVICE_PORTS[slug]}/api/${slug}`;
+    return answer(response, 200, JSON.stringify({ address: "service", slug, url }));
   }
-  if (host === operatorHost) return { address: "operator" };
-  return { address: "tenant", tenantId: "stub", isSuspended: false };
+  // The gateway's server names a host it cannot read `_invalid_`.
+  if (host === "_invalid_" || /\.service\.test/iu.test(host)) return answer(response, 404, "{}");
+  const address =
+    host.split(":")[0] === operatorHost
+      ? { address: "operator" }
+      : { address: "tenant", tenantId: "stub", isSuspended: false };
+  return answer(response, 200, JSON.stringify(address));
 }
 
 /** Answers with a JSON body. */
@@ -105,6 +122,11 @@ function answer(response, status, body) {
 /** Answers one request as described in the file comment. */
 async function serve(incoming, response) {
   const request = await readRequest(incoming);
+  const state = CHANGING_DOCUMENT_PATH.exec(request.path)?.[1];
+  if (state !== undefined) {
+    changingDocument = state;
+    return response.writeHead(204).end();
+  }
   const mark = MARK_PATH.exec(request.path);
   if (mark !== null) {
     record({ mark: Number(mark[1]) });
@@ -112,7 +134,11 @@ async function serve(incoming, response) {
   }
   if (request.path.startsWith("/api/platform/v1/health/")) return answer(response, 200, "{}");
   if (request.headers["x-fundus-lookup"] === "address" && request.headers["x-fundus-admission"] === "1") {
-    return answer(response, 200, JSON.stringify(addressOf(request.host.split(":")[0])));
+    return answerAddress(response, request.host);
+  }
+  if (request.headers["x-fundus-lookup"] === "service-addresses") {
+    const hosts = Object.keys(SERVICE_PORTS).map((slug) => `${slug}.service.test`);
+    return answer(response, 200, JSON.stringify({ hosts }));
   }
   if (request.path === "/.well-known/fundus-openapi/v1") {
     // The gateway reads it without a client address; a client's request it forwards carries one.
@@ -147,5 +173,12 @@ createServer((incoming, response) => {
   });
 }).listen(port, () => process.stdout.write(`listening on ${port}\n`));
 
-startStubService({ port: servicePort, isDocumented: true, readRequest, record });
-startStubService({ port: unreadServicePort, isDocumented: false, readRequest, record });
+startStubService({ port: SERVICE_PORTS.sample, documentOf: () => SAMPLE_DOCUMENT, readRequest, record });
+startStubService({ port: SERVICE_PORTS.unread, documentOf: () => undefined, readRequest, record });
+startStubService({
+  port: SERVICE_PORTS.changing,
+  documentOf: () =>
+    changingDocument === "unreadable" ? undefined : changingDocumentOf(changingDocument === "published"),
+  readRequest,
+  record,
+});

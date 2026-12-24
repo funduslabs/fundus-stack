@@ -15,9 +15,6 @@ const OPENAPI_FILE = fileURLToPath(new URL("../../../service-platform/openapi/v1
 /** Port of the stub platform in its container. */
 const PORT = 8080;
 
-/** Ports of the stub service: with its OpenAPI document, and without one. */
-const SERVICE_PORTS = { documented: 8081, unread: 8082 } as const;
-
 /** Name of the stub platform on the run's network. */
 const NAME = "stub-platform";
 
@@ -70,8 +67,6 @@ export async function startStubPlatform(input: { readonly network: StartedNetwor
     .withEnvironment({
       PORT: String(PORT),
       OPERATOR_HOST: STUB_OPERATOR_HOST,
-      SERVICE_PORT: String(SERVICE_PORTS.documented),
-      UNREAD_SERVICE_PORT: String(SERVICE_PORTS.unread),
       OPENAPI_FILE: "/app/openapi.json",
     })
     .withCommand(["node", "/app/server.mjs"])
@@ -101,6 +96,10 @@ export async function startStubPlatform(input: { readonly network: StartedNetwor
         description: "the stub platform's records",
         intervalMs: 20,
       });
+    },
+    changeDocument: async (state) => {
+      const answer = await fetch(`http://127.0.0.1:${localPort}/__test/changing-document/${state}`);
+      if (answer.status !== 204) throw new Error(`The stub platform refused the state: ${answer.status}`);
     },
     clear: () => {
       requests = [];
