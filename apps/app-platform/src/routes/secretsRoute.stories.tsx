@@ -1,5 +1,5 @@
 import type { Meta } from "@storybook/react-vite";
-import { ADMIN, MEMBER, type Persona } from "../../test/fixtures/platformFixtures.ts";
+import { ADMIN, IN_DEMO, MEMBER, type Persona } from "../../test/fixtures/platformFixtures.ts";
 import { at, routeMeta } from "../../test/fixtures/routeStories.tsx";
 
 const meta = { ...routeMeta, title: "Routes/Secrets" } satisfies Meta;
@@ -94,4 +94,25 @@ export const SecretMissing = at({ path: secretAt("secret://payments/GONE"), head
 export const SecretInGerman = at(
   { path: secretAt("secret://payments/STRIPE_API_KEY"), heading: "STRIPE_API_KEY" },
   { persona: GERMAN },
+);
+
+/** A demo: folders can be created, but no secret, also not through the address. */
+export const SecretsInDemo = at({ path: "/secrets?action=create", heading: "Secrets" }, IN_DEMO);
+
+/** The same in German. */
+export const SecretsInDemoInGerman = at(
+  { path: "/secrets", heading: "Secrets" },
+  { ...IN_DEMO, persona: GERMAN },
+);
+
+/** A demo, for a member who could not store a secret anyway: nothing to explain. */
+export const SecretsInDemoAsMember = at(
+  { path: "/secrets", heading: "Secrets" },
+  { ...IN_DEMO, persona: MEMBER, secretRights: ["list", "use"], secretPaths: ["/payments"] },
+);
+
+/** A demo: the secret can be read and deleted, its value not replaced. */
+export const SecretInDemo = at(
+  { path: secretAt("secret://payments/STRIPE_API_KEY"), heading: "STRIPE_API_KEY" },
+  IN_DEMO,
 );

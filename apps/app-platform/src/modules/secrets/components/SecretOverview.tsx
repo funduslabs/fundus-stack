@@ -1,4 +1,6 @@
 import type { JSX } from "react";
+import { FeatureOffNotice } from "../../../components/FeatureOffNotice.tsx";
+import { PLATFORM_FEATURES } from "../../../constants/PLATFORM_FEATURES.ts";
 import type { ISecretOverviewProps } from "../interfaces/ISecretOverviewProps.ts";
 import { SecretActions } from "./SecretActions.tsx";
 import { SecretFacts } from "./SecretFacts.tsx";
@@ -16,6 +18,9 @@ import { SecretValue } from "./SecretValue.tsx";
 export function SecretOverview({ detail, retrievedAt }: ISecretOverviewProps): JSX.Element {
   return (
     <SecretShell path={detail.path} title={detail.name} actions={<SecretActions detail={detail} />}>
+      {detail.entryPath === undefined && detail.rights.includes("write") && (
+        <FeatureOffNotice feature={PLATFORM_FEATURES.storeSecrets} />
+      )}
       <div className="flex flex-col gap-8">
         <SecretFacts detail={detail} retrievedAt={retrievedAt} />
         <SecretValue detail={detail} />

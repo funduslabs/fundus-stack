@@ -4,6 +4,9 @@ import { Button, Page, PageHeader } from "@fundusstack/ui";
 import { useNavigate } from "@tanstack/react-router";
 import { Plus } from "lucide-react";
 import { type JSX, useRef, useState } from "react";
+import { FeatureOffNotice } from "../../../components/FeatureOffNotice.tsx";
+import { PLATFORM_FEATURES } from "../../../constants/PLATFORM_FEATURES.ts";
+import { useIsFeatureOff } from "../../../hooks/useIsFeatureOff.ts";
 import { useWebhooksText } from "../hooks/useWebhooksText.ts";
 import { CreateWebhookDialog } from "./CreateWebhookDialog.tsx";
 import type { ICreatedWebhook } from "../interfaces/ICreatedWebhook.ts";
@@ -19,6 +22,7 @@ import { webhookPathOf } from "../services/webhookPathOf.ts";
  */
 export function WebhookList(): JSX.Element {
   const t = useWebhooksText();
+  const isOff = useIsFeatureOff(PLATFORM_FEATURES.addWebhooks);
   const navigate = useNavigate();
   const [isCreating, setIsCreating] = useState(false);
   useRequestedAction("create", () => setIsCreating(true));
@@ -33,7 +37,7 @@ export function WebhookList(): JSX.Element {
     setCreated(undefined);
     if (id !== undefined) void navigate({ to: webhookPathOf(id) });
   };
-  const add = (
+  const add = !isOff && (
     <Button ref={addButton} variant="primary" onClick={() => setIsCreating(true)}>
       <Plus aria-hidden />
       {t("add")}
@@ -42,9 +46,10 @@ export function WebhookList(): JSX.Element {
   return (
     <Page>
       <PageHeader title={t("title")} actions={add} />
+      <FeatureOffNotice feature={PLATFORM_FEATURES.addWebhooks} />
       <WebhooksTable />
       <CreateWebhookDialog
-        open={isCreating}
+        open={isCreating && !isOff}
         onOpenChange={setIsCreating}
         returnFocusTo={addButton}
         onCreated={handleCreated}

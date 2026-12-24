@@ -7,6 +7,8 @@ import {
 } from "@fundusstack/ui";
 import { Ellipsis, FileUp, Trash2 } from "lucide-react";
 import type { JSX } from "react";
+import { PLATFORM_FEATURES } from "../../../constants/PLATFORM_FEATURES.ts";
+import { useIsFeatureOff } from "../../../hooks/useIsFeatureOff.ts";
 import { useMenuChoice } from "../hooks/useMenuChoice.ts";
 import { useSecretsText } from "../hooks/useSecretsText.ts";
 import type { IFolderMenuProps } from "../interfaces/IFolderMenuProps.ts";
@@ -23,7 +25,8 @@ export function FolderMenu({
   onAsk,
 }: IFolderMenuProps): JSX.Element | null {
   const t = useSecretsText();
-  const canImport = entryPath === undefined && rights.includes("write");
+  const isOff = useIsFeatureOff(PLATFORM_FEATURES.storeSecrets);
+  const canImport = entryPath === undefined && rights.includes("write") && !isOff;
   const canDelete = rights.includes("manage") && path !== "/" && folder?.attributes.path === path;
   const { trigger, choose, handleCloseAutoFocus } = useMenuChoice(onAsk);
   if (!canImport && !canDelete) return null;

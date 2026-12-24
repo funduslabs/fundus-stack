@@ -1,6 +1,6 @@
 import type { Meta } from "@storybook/react-vite";
 import { http, HttpResponse } from "msw";
-import { MEMBER } from "../../test/fixtures/platformFixtures.ts";
+import { IN_DEMO, MEMBER } from "../../test/fixtures/platformFixtures.ts";
 import { platformHandlers } from "../../test/fixtures/platformHandlers.ts";
 import type { RouteParameter } from "../../test/fixtures/RouteStory.tsx";
 import { at, routeMeta, type RouteStoryObj } from "../../test/fixtures/routeStories.tsx";
@@ -92,3 +92,9 @@ export const AddIdentityProviderIssuerRefused: RouteStoryObj = {
     },
   },
 };
+
+/** A demo: no provider can be added, also not through the address. */
+export const IdentityProvidersInDemo = at(
+  { path: `${PATH}?action=create`, heading: "Identity providers" },
+  IN_DEMO,
+);

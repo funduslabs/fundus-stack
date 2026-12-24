@@ -1,6 +1,8 @@
 import { Button } from "@fundusstack/ui";
 import { Pause, Pencil, Play, Trash2 } from "lucide-react";
 import type { JSX } from "react";
+import { PLATFORM_FEATURES } from "../../../constants/PLATFORM_FEATURES.ts";
+import { useIsFeatureOff } from "../../../hooks/useIsFeatureOff.ts";
 import { ConfirmButton } from "../../../components/ConfirmButton.tsx";
 import { useDeleteIdentityProvider } from "../hooks/useDeleteIdentityProvider.ts";
 import { useIdentityProvidersText } from "../hooks/useIdentityProvidersText.ts";
@@ -9,7 +11,8 @@ import type { IIdentityProviderActionsProps } from "../interfaces/IIdentityProvi
 
 /**
  * The actions of a provider: editing it, enabling or disabling it, and
- * deleting it after a confirmation.
+ * deleting it after a confirmation; only the deletion where identity
+ * providers are off.
  *
  * @param props The provider and what opens its form.
  * @returns The buttons.
@@ -20,24 +23,23 @@ export function IdentityProviderActions({
   onEdit,
 }: IIdentityProviderActionsProps): JSX.Element {
   const t = useIdentityProvidersText();
+  const isOff = useIsFeatureOff(PLATFORM_FEATURES.connectIdentityProviders);
   const setStatus = useSetIdentityProviderStatus(provider);
   const remove = useDeleteIdentityProvider(provider);
   const isActive = provider.status === "active";
   const isBusy = setStatus.isPending || remove.isPending;
   return (
     <div className="flex flex-wrap gap-2">
-      <Button ref={editButton} disabled={isBusy} onClick={onEdit}>
-        <Pencil aria-hidden />
-        {t("detailEdit")}
-      </Button>
-      <Button
-        isLoading={setStatus.isPending}
-        disabled={isBusy}
-        onClick={() => setStatus.mutate(isActive ? "disabled" : "active")}
-      >
-        {isActive ? <Pause aria-hidden /> : <Play aria-hidden />}
-        {t(isActive ? "detailDisable" : "detailEnable")}
-      </Button>
+      {!isOff && (
+        <ChangeButtons
+          isActive={isActive}
+          isBusy={isBusy}
+          isPending={setStatus.isPending}
+          editButton={editButton}
+          onEdit={onEdit}
+          onToggle={() => setStatus.mutate(isActive ? "disabled" : "active")}
+        />
+      )}
       <ConfirmButton
         variant="danger"
         tone="danger"
@@ -51,5 +53,30 @@ export function IdentityProviderActions({
         {t("detailDelete")}
       </ConfirmButton>
     </div>
+  );
+}
+
+/** Editing the provider, and enabling or disabling it. */
+function ChangeButtons(
+  props: Pick<IIdentityProviderActionsProps, "editButton" | "onEdit"> & {
+    readonly isActive: boolean;
+    readonly isBusy: boolean;
+    readonly isPending: boolean;
+    readonly onToggle: () => void;
+  },
+): JSX.Element {
+  const { isActive, isBusy } = props;
+  const t = useIdentityProvidersText();
+  return (
+    <>
+      <Button ref={props.editButton} disabled={isBusy} onClick={props.onEdit}>
+        <Pencil aria-hidden />
+        {t("detailEdit")}
+      </Button>
+      <Button isLoading={props.isPending} disabled={isBusy} onClick={props.onToggle}>
+        {isActive ? <Pause aria-hidden /> : <Play aria-hidden />}
+        {t(isActive ? "detailDisable" : "detailEnable")}
+      </Button>
+    </>
   );
 }

@@ -1,6 +1,6 @@
 import type { Meta } from "@storybook/react-vite";
 import { http, HttpResponse, type RequestHandler } from "msw";
-import { ADMIN, type Persona, webhookDeliveries } from "../../test/fixtures/platformFixtures.ts";
+import { ADMIN, IN_DEMO, type Persona, webhookDeliveries } from "../../test/fixtures/platformFixtures.ts";
 import { platformHandlers } from "../../test/fixtures/platformHandlers.ts";
 import type { RouteParameter } from "../../test/fixtures/RouteStory.tsx";
 import { at, routeMeta, type RouteStoryObj } from "../../test/fixtures/routeStories.tsx";
@@ -102,3 +102,9 @@ export const WebhookNotFound = at({
   path: "/organization/webhooks/01900000-000f-7676-8f6e-650000000000",
   heading: "Webhooks",
 });
+
+/** A demo: the subscription can be read and deleted, not changed. */
+export const WebhookInDemo = at(
+  { path: `/organization/webhooks/${SIEM}`, heading: "https://siem.kestrel.example/fundus" },
+  IN_DEMO,
+);

@@ -1,4 +1,6 @@
 import type { JSX } from "react";
+import { FeatureOffNotice } from "../../../components/FeatureOffNotice.tsx";
+import { PLATFORM_FEATURES } from "../../../constants/PLATFORM_FEATURES.ts";
 import { DeliveryLog } from "./DeliveryLog.tsx";
 import type { IWebhookOverviewProps } from "../interfaces/IWebhookOverviewProps.ts";
 import { WebhookActions } from "./WebhookActions.tsx";
@@ -43,6 +45,7 @@ export function WebhookOverview({
       description={subscription.description}
       actions={actions}
     >
+      <FeatureOffNotice feature={PLATFORM_FEATURES.addWebhooks} />
       <WebhookDisabledNotice subscription={subscription} />
       <WebhookSummary subscription={subscription} />
       <DeliveryLog subscriptionId={subscription.id} isActive={isActive} />

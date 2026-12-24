@@ -1,6 +1,9 @@
 import { useCustomerService } from "@fundusstack/platform-sdk/react";
 import { Skeleton } from "@fundusstack/ui";
 import type { JSX } from "react";
+import { FeatureOffNotice } from "../../../components/FeatureOffNotice.tsx";
+import { PLATFORM_FEATURES } from "../../../constants/PLATFORM_FEATURES.ts";
+import { useIsFeatureOff } from "../../../hooks/useIsFeatureOff.ts";
 import type { ICustomerServiceDetailProps } from "../interfaces/ICustomerServiceDetailProps.ts";
 import { CustomerServiceFailure } from "./CustomerServiceFailure.tsx";
 import { CustomerServiceManifestSection } from "./CustomerServiceManifestSection.tsx";
@@ -18,6 +21,7 @@ import { ToggleCustomerServiceButton } from "./ToggleCustomerServiceButton.tsx";
  * @returns The page.
  */
 export function CustomerServiceDetail({ id }: ICustomerServiceDetailProps): JSX.Element {
+  const isOff = useIsFeatureOff(PLATFORM_FEATURES.connectCustomerServices);
   const service = useCustomerService(id);
   if (service.isError)
     return <CustomerServiceFailure error={service.error} onRetry={() => void service.refetch()} />;
@@ -30,15 +34,16 @@ export function CustomerServiceDetail({ id }: ICustomerServiceDetailProps): JSX.
   }
   const actions = (
     <>
-      <ToggleCustomerServiceButton service={service.data} />
+      {!isOff && <ToggleCustomerServiceButton service={service.data} />}
       <RemoveCustomerServiceButton service={service.data} />
     </>
   );
   return (
     <CustomerServiceShell title={service.data.name ?? service.data.slug} actions={actions}>
+      <FeatureOffNotice feature={PLATFORM_FEATURES.connectCustomerServices} />
       <CustomerServiceOverview service={service.data} />
       <CustomerServiceManifestSection service={service.data} />
-      <CustomerServiceSettings key={service.data.etag} service={service.data} />
+      {!isOff && <CustomerServiceSettings key={service.data.etag} service={service.data} />}
     </CustomerServiceShell>
   );
 }

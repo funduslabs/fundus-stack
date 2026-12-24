@@ -1,6 +1,9 @@
 import type { IVersionedIdentityProvider } from "@fundusstack/platform-sdk";
 import { toast } from "@fundusstack/ui";
 import { type JSX, useRef, useState } from "react";
+import { FeatureOffNotice } from "../../../components/FeatureOffNotice.tsx";
+import { PLATFORM_FEATURES } from "../../../constants/PLATFORM_FEATURES.ts";
+import { useIsFeatureOff } from "../../../hooks/useIsFeatureOff.ts";
 import { useIdentityProviderTest } from "../hooks/useIdentityProviderTest.ts";
 import { useIdentityProvidersText } from "../hooks/useIdentityProvidersText.ts";
 import type { IIdentityProviderOverviewProps } from "../interfaces/IIdentityProviderOverviewProps.ts";
@@ -20,6 +23,7 @@ import { IdentityProviderTestResult } from "./IdentityProviderTestResult.tsx";
  */
 export function IdentityProviderOverview({ provider }: IIdentityProviderOverviewProps): JSX.Element {
   const t = useIdentityProvidersText();
+  const isOff = useIsFeatureOff(PLATFORM_FEATURES.connectIdentityProviders);
   const { test, run } = useIdentityProviderTest(provider.id);
   const [isEditing, setIsEditing] = useState(false);
   const editButton = useRef<HTMLButtonElement>(null);
@@ -29,7 +33,7 @@ export function IdentityProviderOverview({ provider }: IIdentityProviderOverview
   };
   const actions = (
     <div className="flex flex-wrap gap-2">
-      <IdentityProviderTestButton isTesting={test.isPending} onTest={run} />
+      {!isOff && <IdentityProviderTestButton isTesting={test.isPending} onTest={run} />}
       <IdentityProviderActions
         provider={provider}
         editButton={editButton}
@@ -44,6 +48,7 @@ export function IdentityProviderOverview({ provider }: IIdentityProviderOverview
       description={provider.issuer}
       actions={actions}
     >
+      <FeatureOffNotice feature={PLATFORM_FEATURES.connectIdentityProviders} />
       <IdentityProviderSummary provider={provider} />
       <IdentityProviderTestResult test={test} />
       <IdentityProviderDialog

@@ -3,6 +3,9 @@ import { Button, Page, PageHeader } from "@fundusstack/ui";
 import { Link } from "@tanstack/react-router";
 import { Plus } from "lucide-react";
 import { type JSX, useState } from "react";
+import { FeatureOffNotice } from "../../../components/FeatureOffNotice.tsx";
+import { PLATFORM_FEATURES } from "../../../constants/PLATFORM_FEATURES.ts";
+import { useIsFeatureOff } from "../../../hooks/useIsFeatureOff.ts";
 import { SECRETS_PATH } from "../../../constants/SECRETS_PATH.ts";
 import { useSecretsText } from "../hooks/useSecretsText.ts";
 import { CreateSourceDialog } from "./CreateSourceDialog.tsx";
@@ -15,6 +18,7 @@ import { SourcesTable } from "./SourcesTable.tsx";
  */
 export function SourceList(): JSX.Element {
   const t = useSecretsText();
+  const isOff = useIsFeatureOff(PLATFORM_FEATURES.connectSecretSources);
   const [isCreating, setIsCreating] = useState(false);
   function handleCreate(): void {
     setIsCreating(true);
@@ -27,13 +31,16 @@ export function SourceList(): JSX.Element {
         title={t("sourcesTitle")}
         description={t("sourcesDescription")}
         actions={
-          <Button variant="primary" onClick={handleCreate}>
-            <Plus aria-hidden /> {t("sourceCreate")}
-          </Button>
+          !isOff && (
+            <Button variant="primary" onClick={handleCreate}>
+              <Plus aria-hidden /> {t("sourceCreate")}
+            </Button>
+          )
         }
       />
+      <FeatureOffNotice feature={PLATFORM_FEATURES.connectSecretSources} />
       <SourcesTable />
-      <CreateSourceDialog isShown={isCreating} onOpenChange={setIsCreating} />
+      <CreateSourceDialog isShown={isCreating && !isOff} onOpenChange={setIsCreating} />
     </Page>
   );
 }

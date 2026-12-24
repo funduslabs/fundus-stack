@@ -4,6 +4,9 @@ import { Button, Page, PageHeader, toast } from "@fundusstack/ui";
 import { useNavigate } from "@tanstack/react-router";
 import { Plus } from "lucide-react";
 import { type JSX, useRef, useState } from "react";
+import { FeatureOffNotice } from "../../../components/FeatureOffNotice.tsx";
+import { PLATFORM_FEATURES } from "../../../constants/PLATFORM_FEATURES.ts";
+import { useIsFeatureOff } from "../../../hooks/useIsFeatureOff.ts";
 import { useIdentityProvidersText } from "../hooks/useIdentityProvidersText.ts";
 import { identityProviderPathOf } from "../services/identityProviderPathOf.ts";
 import { IdentityProviderDialog } from "./IdentityProviderDialog.tsx";
@@ -17,6 +20,7 @@ import { IdentityProvidersTable } from "./IdentityProvidersTable.tsx";
  */
 export function IdentityProviderList(): JSX.Element {
   const t = useIdentityProvidersText();
+  const isOff = useIsFeatureOff(PLATFORM_FEATURES.connectIdentityProviders);
   const navigate = useNavigate();
   const [isCreating, setIsCreating] = useState(false);
   useRequestedAction("create", () => setIsCreating(true));
@@ -26,7 +30,7 @@ export function IdentityProviderList(): JSX.Element {
     toast(t("created"), { variant: "success" });
     void navigate({ to: identityProviderPathOf(saved.id) });
   };
-  const add = (
+  const add = !isOff && (
     <Button ref={addButton} variant="primary" onClick={() => setIsCreating(true)}>
       <Plus aria-hidden />
       {t("add")}
@@ -35,9 +39,10 @@ export function IdentityProviderList(): JSX.Element {
   return (
     <Page>
       <PageHeader title={t("title")} description={t("description")} actions={add} />
+      <FeatureOffNotice feature={PLATFORM_FEATURES.connectIdentityProviders} />
       <IdentityProvidersTable />
       <IdentityProviderDialog
-        open={isCreating}
+        open={isCreating && !isOff}
         onOpenChange={setIsCreating}
         returnFocusTo={addButton}
         onSaved={handleSaved}

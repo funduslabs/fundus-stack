@@ -13,8 +13,8 @@ import type { ISourceStatusProps } from "../interfaces/ISourceStatusProps.ts";
  */
 export function SourceStatus({ sourceId }: ISourceStatusProps): JSX.Element {
   const t = useSecretsText();
-  const { data, isPending } = useSourceState(sourceId);
-  if (isPending) return <Skeleton className="h-6 w-24" />;
+  const { data, isLoading } = useSourceState(sourceId);
+  if (isLoading) return <Skeleton className="h-6 w-24" />;
   if (data === undefined) return <Badge>{t("sourceState_unknown")}</Badge>;
   return (
     <Badge tone={SOURCE_STATE_TONES[data.status]} hasDot>

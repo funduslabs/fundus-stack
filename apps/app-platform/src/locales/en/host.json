@@ -203,5 +203,13 @@
     "from": "from {{url}}",
     "switchOff": "Switch off",
     "unavailableDescription": "The local module does not answer at its address. Start its development server, allow this page to reach your local network if the browser asks, and reload. Your profile explains what else to check."
+  },
+  "demoFeatures": {
+    "add_webhooks": "Webhooks",
+    "connect_secret_sources": "Secret sources",
+    "connect_identity_providers": "Identity providers",
+    "connect_customer_services": "Customer services",
+    "add_customer_modules": "Customer modules",
+    "store_secrets": "Store secrets"
   }
 }

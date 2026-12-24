@@ -2,6 +2,8 @@ import { useRequestedAction } from "@fundusstack/module-sdk";
 import { Button } from "@fundusstack/ui";
 import { FolderPlus, Plus } from "lucide-react";
 import { type JSX, useState } from "react";
+import { PLATFORM_FEATURES } from "../../../constants/PLATFORM_FEATURES.ts";
+import { useIsFeatureOff } from "../../../hooks/useIsFeatureOff.ts";
 import { useSecretsText } from "../hooks/useSecretsText.ts";
 import type { IFolderDialog } from "../interfaces/IFolderDialog.ts";
 import type { IOpenFolderProps } from "../interfaces/IOpenFolderProps.ts";
@@ -20,8 +22,9 @@ import { FolderMenu } from "./FolderMenu.tsx";
 export function FolderActions({ open }: IOpenFolderProps): JSX.Element {
   const t = useSecretsText();
   const [dialog, setDialog] = useState<IFolderDialog>();
+  const isOff = useIsFeatureOff(PLATFORM_FEATURES.storeSecrets);
   const isInternal = open.entryPath === undefined;
-  const canWrite = isInternal && open.rights.includes("write");
+  const canWrite = isInternal && open.rights.includes("write") && !isOff;
   function handleClose(): void {
     setDialog(undefined);
   }
