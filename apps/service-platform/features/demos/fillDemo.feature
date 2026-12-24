@@ -87,15 +87,35 @@ Feature: The service for demos fills a demo in the name of invented people
     When "olga" sends POST "/api/platform/v1/tenants/{acme.id}/reset-owner-access"
     Then the response status is 422
     And no mail was sent to "mallory.{scenario}@mail.test"
-    # An identity provider could vouch for anyone after the hand-over.
+
+  @operation:updateWebhookSubscription:409 @operation:updateCustomerModule:409 @operation:updateSecretSource:409
+  Scenario Outline: Nothing is set up that could act or listen after the hand-over (<case>)
     Given the service for demos acts as "ida" in "acme"
     And the request body is:
       """
-      { "data": { "type": "identity-providers", "attributes": { "name": "Own", "issuer": "https://idp.example.com", "clientId": "demo", "clientSecret": "demo-secret" } } }
+      { "data": { "type": "<type>", "attributes": <attributes> } }
       """
-    When a service sends POST "/api/platform/v1/identity-providers" to the internal address
+    When a service sends POST "/api/platform/v1/<path>" to the internal address
     Then the response status is 409
     And the response is the error "conflict"
+    Given the service for demos acts as "ida" in "acme"
+    And the request header "If-Match" is "*"
+    And the request body is:
+      """
+      { "data": { "type": "<type>", "id": "01900000-0000-7000-8000-000000000000", "attributes": { "<attribute>": "<value>" } } }
+      """
+    When a service sends PATCH "/api/platform/v1/<path>/01900000-0000-7000-8000-000000000000" to the internal address
+    Then the response status is 409
+    And the response is the error "conflict"
+    And the response matches the documented schema
+
+    Examples:
+      | case | type | path | attribute | value | attributes |
+      | an identity provider | identity-providers | identity-providers | status | active | { "name": "Own", "issuer": "https://idp.example.com", "clientId": "demo", "clientSecret": "demo-secret" } |
+      | a webhook subscription | webhook-subscriptions | webhook-subscriptions | status | active | { "url": "https://hooks.example.com", "eventTypes": ["*"] } |
+      | a customer module | customer-modules | organization/customer-modules | status | active | { "slug": "x-own", "name": "Own", "url": "https://modules.example.com/x-own/mf-manifest.json" } |
+      | a customer service | customer-services | organization/customer-services | status | active | { "slug": "x-own", "url": "https://service.example.com", "certificateAuthority": "none" } |
+      | a secret source | secret-sources | secret-sources | name | Other | { "slug": "own", "name": "Own", "url": "https://secrets.example.com" } |
 
   Scenario: Nobody signs in as an invented person while the demo is being filled
     When I started a sign-in of "ida" to tenant "acme"

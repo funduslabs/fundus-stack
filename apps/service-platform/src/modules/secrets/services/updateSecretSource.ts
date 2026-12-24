@@ -1,10 +1,11 @@
 import { err, type IResult, ok } from "@fundusstack/core";
 import { checkDocumentId, type IRequestError } from "@fundusstack/server";
+import { assertHandedOver } from "../../../services/assertHandedOver.ts";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import { principalActorOf } from "../../../services/principalActorOf.ts";
-import { requestTenantOf } from "../../../services/requestTenantOf.ts";
+import { permittedSourceTenantOf } from "./permittedSourceTenantOf.ts";
 import { incompatibleSourceError } from "../errors/incompatibleSourceError.ts";
 import type { ICheckedSecretSource } from "../interfaces/ICheckedSecretSource.ts";
 import type { IUpdateSecretSourceArgs } from "../interfaces/IUpdateSecretSourceArgs.ts";
@@ -29,8 +30,10 @@ export async function updateSecretSource(
 ): Promise<IResult<ICheckedSecretSource, IRequestError>> {
   const document = checkDocumentId({ documentId: input.documentId, resourceId: input.sourceId });
   if (!document.isOk) return document;
-  const tenant = requestTenantOf(context);
+  const tenant = await permittedSourceTenantOf(context);
   if (!tenant.isOk) return tenant;
+  const possible = assertHandedOver(context);
+  if (!possible.isOk) return possible;
   const read = await readSecretSource(context, input);
   if (!read.isOk) return read;
   const changes = sourceChangesOf(read.value, input.attributes);

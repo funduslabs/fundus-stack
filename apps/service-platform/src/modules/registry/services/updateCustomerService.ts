@@ -2,6 +2,7 @@ import { err, type IResult, ok } from "@fundusstack/core";
 import { checkDocumentId, checkIfMatch, type IRequestError } from "@fundusstack/server";
 import { notFoundError } from "../../../errors/notFoundError.ts";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
+import { assertHandedOver } from "../../../services/assertHandedOver.ts";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
 import { applyQueuedRelationships } from "../../../repositories/applyQueuedRelationships.ts";
@@ -46,6 +47,8 @@ export async function updateCustomerService(
   if (!document.isOk) return document;
   const tenantId = await permittedTenantIdOf(context, { permission: "platform.manage_services" });
   if (!tenantId.isOk) return tenantId;
+  const possible = assertHandedOver(context);
+  if (!possible.isOk) return possible;
   const target = assertCustomerServiceTarget(data.attributes ?? {});
   if (!target.isOk) return target;
   const account = await assertNewAccount(context, serviceAccountId);

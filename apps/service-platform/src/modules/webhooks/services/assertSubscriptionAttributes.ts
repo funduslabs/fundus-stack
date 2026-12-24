@@ -1,5 +1,6 @@
 import type { IResult } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
+import { assertHandedOver } from "../../../services/assertHandedOver.ts";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
 import type { IWebhookTarget } from "../interfaces/IWebhookTarget.ts";
@@ -24,6 +25,8 @@ export async function assertSubscriptionAttributes(
 ): Promise<IResult<void, IRequestError>> {
   const permitted = await assertTenantPermission(context, { permission: "platform.manage_webhooks" });
   if (!permitted.isOk) return permitted;
+  const possible = assertHandedOver(context);
+  if (!possible.isOk) return possible;
   const target = assertWebhookTarget(attributes);
   if (!target.isOk) return target;
   return assertEnabledEventTypes(context, { tenantId, eventTypes: attributes.eventTypes });

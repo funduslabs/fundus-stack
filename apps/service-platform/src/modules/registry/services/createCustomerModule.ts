@@ -1,6 +1,7 @@
 import { createUuidV7, err, type IResult, ok } from "@fundusstack/core";
 import type { IRequestError } from "@fundusstack/server";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
+import { assertHandedOver } from "../../../services/assertHandedOver.ts";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
 import { principalActorOf } from "../../../services/principalActorOf.ts";
@@ -28,6 +29,8 @@ export async function createCustomerModule(
 ): Promise<IResult<ICustomerModule, IRequestError>> {
   const tenantId = await permittedTenantIdOf(context, { permission: "platform.manage_modules" });
   if (!tenantId.isOk) return tenantId;
+  const possible = assertHandedOver(context);
+  if (!possible.isOk) return possible;
   const url = assertCustomerModuleUrl(input.url);
   if (!url.isOk) return url;
   return runTenantTransaction(context, {
