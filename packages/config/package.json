@@ -1,6 +1,6 @@
 {
   "name": "@fundusstack/config",
-  "version": "0.4.12",
+  "version": "0.4.13",
   "description": "Loads and validates one section of fundus.config.yaml, with secret references and durations.",
   "license": "Apache-2.0",
   "repository": {

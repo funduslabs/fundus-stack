@@ -1,5 +1,12 @@
 # @fundusstack/manifest
 
+## 0.12.1
+
+### Patch Changes
+
+- Updated dependencies [d94c2ce]
+  - @fundusstack/core@0.20.0
+
 ## 0.12.0
 
 ### Minor Changes

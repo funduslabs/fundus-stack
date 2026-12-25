@@ -1,5 +1,21 @@
 # @fundusstack/platform-sdk
 
+## 0.40.0
+
+### Minor Changes
+
+- 42b6eef: `POST /api/platform/v1/organization/demo-contact-requests` reports that somebody opened "Talk to us" in place of a feature that is off
+  in a demo. It becomes the event `platform.demo.contact_requested` with the feature and without the user. It is off unless the installation sets `platform.demos.shouldReportContact`; `isContactReported` of the
+  demo mode says so.
+- 0e2bc8e: The owner of a demo is asked once whether they want a guided tour. `GET` and `PATCH /api/platform/v1/auth/me/tour-choice` read and
+  store the answer for the signed-in user, and `platform.tour_choice.updated` reports it without naming anybody.
+
+### Patch Changes
+
+- Updated dependencies [d94c2ce]
+  - @fundusstack/core@0.20.0
+  - @fundusstack/api-client@0.5.10
+
 ## 0.39.0
 
 ### Minor Changes

@@ -1,5 +1,12 @@
 # @fundusstack/api-client
 
+## 0.5.10
+
+### Patch Changes
+
+- Updated dependencies [d94c2ce]
+  - @fundusstack/core@0.20.0
+
 ## 0.5.9
 
 ### Patch Changes
