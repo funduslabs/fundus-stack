@@ -7,9 +7,10 @@ import type { ITenantTransaction } from "../interfaces/ITenantTransaction.ts";
  * an identity provider, and deactivating, deleting or taking the flag from a
  * break-glass user. Each of them counts what is left after taking this
  * lock, so two of them cannot both remove the last one. An advisory lock,
- * not a row lock: the changes lock their own row first and this lock after
- * it, enforcing takes it before the tenant's row, and no holder of this lock
- * waits for a row, so they cannot deadlock.
+ * not a row lock: every change locks its rows first, the tenant's among them
+ * (enforcing locks it, a change of a feature that is off in demos shares it),
+ * and this lock after them, and no holder of this lock waits for a row, so they
+ * cannot deadlock.
  *
  * @param transaction - The transaction of the tenant, which holds the lock until it ends.
  */

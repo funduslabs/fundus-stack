@@ -53,10 +53,6 @@ async function changeOrganization(
   transaction: ITenantTransaction,
   input: IUpdateOrganizationArgs,
 ): Promise<IResult<ITenant, IRequestError>> {
-  // Before the tenant's row: holders of this lock never wait for a row (`lockSsoSignIn`).
-  if (input.document.data.attributes.settings?.security?.isSsoEnforced === true) {
-    await lockSsoSignIn(transaction);
-  }
   const current = await lockTenant(transaction);
   if (current === undefined) {
     return err(internalError(`Tenant ${transaction.tenantId} vanished during the update.`));
@@ -66,6 +62,10 @@ async function changeOrganization(
     currentEtag: computeEtag(toOrganizationResource(current)),
   });
   if (!matches.isOk) return matches;
+  // After the tenant's row, which a change of an identity provider shares before it (`lockSsoSignIn`).
+  if (input.document.data.attributes.settings?.security?.isSsoEnforced === true) {
+    await lockSsoSignIn(transaction);
+  }
   const changes = organizationChangesOf(current, input.document.data.attributes);
   const changed = Object.keys(changes);
   if (changed.length === 0) return ok(current);
