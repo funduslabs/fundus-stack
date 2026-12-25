@@ -115,6 +115,18 @@ Given(
   },
 );
 
+Given(
+  'the installation reports clicks on "Talk to us"',
+  { timeout: 150_000 },
+  async function (this: PlatformWorld) {
+    await startReplicaBehindGateway(this, {
+      name: `demo-contact-${this.scenarioId}`,
+      config: { settings: [{ path: ["platform", "demos"], value: { shouldReportContact: true } }] },
+      readyTimeoutMs: 120_000,
+    });
+  },
+);
+
 /**
  * Creates one tenant per row (`kind` `demo` or `tenant`, `slug` and
  * optionally `host`) and compares the answer: the address of a created
@@ -349,5 +361,25 @@ When(
       ...(body === undefined ? {} : { body }),
     };
     await sendWhileServing(this, { count, customer, send: () => sendToInternalAddress(this, call) });
+  },
+);
+
+When(
+  '{string} reports {int} clicks on "Talk to us" at {string} in {string}',
+  async function (this: PlatformWorld, principal: string, count: number, feature: string, tenant: string) {
+    this.simultaneousStatuses = [];
+    for (let click = 0; click < count; click += 1) {
+      this.pendingRequest = {
+        headers: { "content-type": "application/vnd.api+json" },
+        body: JSON.stringify({ data: { type: "demo-contact-requests", attributes: { feature } } }),
+      };
+      const { response } = await sendScenarioRequest(this, {
+        principal,
+        method: "POST",
+        path: "/api/platform/v1/organization/demo-contact-requests",
+        tenant,
+      });
+      this.simultaneousStatuses = [...this.simultaneousStatuses, response.status];
+    }
   },
 );

@@ -7,4 +7,5 @@ export const demoModeSchema: z.ZodType<IDemoMode> = z.object({
   isActive: z.boolean(),
   offFeatures: z.array(z.string()),
   contactUrl: z.string().exactOptional(),
+  isContactReported: z.boolean().exactOptional(),
 });

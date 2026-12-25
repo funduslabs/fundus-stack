@@ -12,6 +12,7 @@ export const demoModesDocumentSchema = z.object({
       isActive: z.boolean().optional(),
       offFeatures: z.array(z.string()).optional(),
       contactUrl: z.url().optional(),
+      isContactReported: z.boolean().optional(),
     }),
     links: z.object({ self: z.string() }).optional(),
   }),

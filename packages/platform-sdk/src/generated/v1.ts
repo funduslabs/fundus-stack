@@ -1538,6 +1538,26 @@ export interface paths {
     patch: operations["updateCustomerService"];
     trace?: never;
   };
+  "/api/platform/v1/organization/demo-contact-requests": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Report a click on "Talk to us" in a demo
+     * @description The user interface sends it when a person opens the contact link in place of a feature that is off (`contactUrl` of `getDemoMode`). `feature` is one of the `offFeatures` (422). Only people can report (403), and only while the demo mode is active and the installation wants to know (`isContactReported` of `getDemoMode`, 409). An organization reports at most 10 an hour (429). It becomes the event `platform.demo.contact_requested` with the feature and nothing about the user; nothing else is stored, so there is nothing to read.
+     */
+    post: operations["createDemoContactRequest"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/platform/v1/organization/demo-mode": {
     parameters: {
       query?: never;
@@ -3720,6 +3740,29 @@ export interface components {
         };
       };
     };
+    DemoContactRequestsCreateDocument: {
+      data: {
+        /** @constant */
+        type: "demo-contact-requests";
+        attributes: {
+          /**
+           * @description The full name of the feature, one of `offFeatures` of the demo mode.
+           * @example notes.import_files
+           */
+          feature: string;
+        };
+      };
+    };
+    DemoContactRequestsDocument: {
+      data: {
+        /** @constant */
+        type: "demo-contact-requests";
+        id: components["schemas"]["Id"];
+        attributes: {
+          feature: string;
+        };
+      };
+    };
     DemoModes: {
       /** @constant */
       type: "demo-modes";
@@ -3739,6 +3782,8 @@ export interface components {
        * @description Where people ask about a feature that is off. Absent when the installation names no address, and when `isActive` is `false`.
        */
       readonly contactUrl?: string;
+      /** @description Whether the user interface reports a click on the link to `contactUrl` (`createDemoContactRequest`). `true` or absent. */
+      readonly isContactReported?: boolean;
     };
     DemoModesDocument: {
       data: components["schemas"]["DemoModes"];
@@ -9979,6 +10024,39 @@ export interface operations {
       412: components["responses"]["PreconditionFailed"];
       422: components["responses"]["Unprocessable"];
       428: components["responses"]["PreconditionRequired"];
+      429: components["responses"]["TooManyRequests"];
+    };
+  };
+  createDemoContactRequest: {
+    parameters: {
+      query?: never;
+      header?: {
+        "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/vnd.api+json": components["schemas"]["DemoContactRequestsCreateDocument"];
+      };
+    };
+    responses: {
+      /** @description Created */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/vnd.api+json": components["schemas"]["DemoContactRequestsDocument"];
+        };
+      };
+      400: components["responses"]["BadRequest"];
+      401: components["responses"]["Unauthorized"];
+      403: components["responses"]["Forbidden"];
+      404: components["responses"]["NotFound"];
+      409: components["responses"]["Conflict"];
+      422: components["responses"]["Unprocessable"];
       429: components["responses"]["TooManyRequests"];
     };
   };

@@ -6,7 +6,8 @@ import { internalSubscriberSecretOf } from "../webhooks/internalSubscriberSecret
  * product: `wiki` (the test product of that name) and `service-operator`
  * (a service that is no product), which also gets the events of the
  * operators' own sessions, sign-ins, authenticator apps and recovery codes
- * and the resets of their access, and the answers to the question for a tour.
+ * and the resets of their access, and the answers to the question for a tour
+ * and the clicks on "Talk to us".
  * The secrets are test values only.
  */
 export function testInternalSubscribers(stubProductUrl: string): Record<string, unknown>[] {
@@ -34,6 +35,7 @@ export function testInternalSubscribers(stubProductUrl: string): Record<string, 
         "platform.operator_recovery_codes.*",
         "platform.operator.access_reset",
         "platform.tour_choice.*",
+        "platform.demo.*",
       ],
       secret: internalSubscriberSecretOf("service-operator"),
     },

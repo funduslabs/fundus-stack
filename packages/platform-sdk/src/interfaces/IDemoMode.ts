@@ -8,4 +8,6 @@ export interface IDemoMode {
   readonly offFeatures: readonly string[];
   /** Where people ask about a feature that is off; absent when the installation names no address or the mode is not active. */
   readonly contactUrl?: string;
+  /** Whether the installation wants to know when somebody opens `contactUrl`; absent when it does not. */
+  readonly isContactReported?: boolean;
 }

@@ -48,6 +48,7 @@ describe("demoMode.get", () => {
       isActive: true,
       offFeatures: ["notes.import_files"],
       contactUrl: "https://example.com/contact",
+      isContactReported: true,
     };
     server.use(http.get(DEMO_MODE, () => demoMode(attributes)));
     expect(await callerOf().demoMode.get()).toEqual({ isOk: true, value: { id: TENANT, ...attributes } });
