@@ -1,12 +1,14 @@
 // What is compiled into the WebAssembly of @cf-wasm/photon, which reads the logos people upload:
 //
 //   node scripts/scanImageLibrary.ts           checks the installed version, as `pnpm scan:dependencies` in CI does
-//   node scripts/scanImageLibrary.ts --write   writes the notices again, after an update of the package
+//   node scripts/scanImageLibrary.ts --write   fetches the lock file and writes the notices again, after an update
 //
 // Trivy and scanDependencies.ts see only the npm package. npm states the commit it was built from (its provenance), and
-// the Cargo.lock of that commit names every Rust package. The script asks OSV for their known faults, checks their
-// licences (05 Dependencies § 5.8) and that the notices, which the image ships, hold each of them.
+// the Cargo.lock of that commit names every Rust package. imageLibrary/ holds that file with its commit and hash, so
+// that a check needs no download of it. The script asks OSV for their known faults, checks their licences
+// (05 Dependencies § 5.8) and that the notices, which the image ships, hold each of them.
 import { spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
@@ -18,6 +20,16 @@ import { allowed } from "./licences.ts";
 interface Crate {
   readonly name: string;
   readonly version: string;
+}
+
+/** Where the lock file comes from, and what it must be. */
+interface Source {
+  /** The version of @cf-wasm/photon it belongs to. */
+  readonly version: string;
+  /** The commit of cf-wasm/cf-wasm that npm says this version was built from. */
+  readonly commit: string;
+  /** SHA-256 of the lock file. */
+  readonly sha256: string;
 }
 
 /** Faults that do not concern us, each with the reason. */
@@ -55,6 +67,9 @@ const NOTICE_LINE = /^- (\S+) (\S+): (.+)$/gmu;
 
 process.chdir(git("rev-parse", "--show-toplevel").trim());
 const NOTICES = "apps/service-platform/IMAGE-LIBRARY-NOTICES.txt";
+/** The Cargo.lock; under its own name Trivy would report every package in it as one of ours. */
+const LOCK = "scripts/imageLibrary/photon.lock";
+const SOURCE = "scripts/imageLibrary/source.json";
 
 const failures: string[] = [];
 const wasm = createRequire(join(process.cwd(), "apps/service-platform/package.json")).resolve(
@@ -62,9 +77,10 @@ const wasm = createRequire(join(process.cwd(), "apps/service-platform/package.js
 );
 const folder = join(dirname(wasm), "../..");
 const { version } = JSON.parse(readFileSync(join(folder, "package.json"), "utf8")) as { version: string };
-const crates = await cratesOf(version);
-
-if (process.argv.includes("--write")) writeNotices(crates);
+const isWriting = process.argv.includes("--write");
+if (isWriting) await writeLock(version);
+const crates = cratesOf(version);
+if (isWriting) writeNotices(crates);
 
 const compiled = readFileSync(wasm).toString("latin1");
 if (!compiled.includes("miniz_oxide-"))
@@ -96,8 +112,29 @@ console.log(
   `${crates.length} Rust packages in @cf-wasm/photon ${version} pass § 5.8 and have no fault that concerns us.`,
 );
 
-/** The Rust packages of a version of the library: those of the Cargo.lock at the commit npm says it was built from. */
-async function cratesOf(release: string): Promise<readonly Crate[]> {
+/** The Rust packages of the lock file, which must be the one of the given version of the library. */
+function cratesOf(release: string): readonly Crate[] {
+  const source = JSON.parse(readFileSync(SOURCE, "utf8")) as Source;
+  if (source.version !== release) {
+    console.error(
+      `${LOCK} belongs to @cf-wasm/photon ${source.version}, installed is ${release}; run this script with --write.`,
+    );
+    process.exit(1);
+  }
+  const lock = readFileSync(LOCK, "utf8");
+  if (sha256Of(lock) !== source.sha256) {
+    console.error(`${LOCK} is not the file of commit ${source.commit}: its hash differs from ${SOURCE}.`);
+    process.exit(1);
+  }
+  const packages = [...lock.matchAll(/name = "(.+)"\nversion = "(.+)"\nsource = "registry/gu)];
+  if (packages.length === 0) throw new Error(`${LOCK} names no package.`);
+  return packages
+    .map(([, name = "", found = ""]) => ({ name, version: found }))
+    .filter(({ name }) => !(name in NOT_COMPILED));
+}
+
+/** Fetches the Cargo.lock at the commit npm says the version was built from, and writes it with its source. */
+async function writeLock(release: string): Promise<void> {
   const { attestations } = await json<{
     attestations: readonly { predicateType: string; bundle: { dsseEnvelope: { payload: string } } }[];
   }>(`https://registry.npmjs.org/-/npm/v1/attestations/@cf-wasm%2fphoton@${release}`);
@@ -105,14 +142,18 @@ async function cratesOf(release: string): Promise<readonly Crate[]> {
   const statement = Buffer.from(provenance?.bundle.dsseEnvelope.payload ?? "", "base64").toString();
   const commit = /"gitCommit":\s*"([0-9a-f]{40})"/u.exec(statement)?.[1];
   if (commit === undefined) throw new Error(`npm names no commit for @cf-wasm/photon ${release}.`);
-  const lock = await answerOf(
+  const answer = await answerOf(
     `https://raw.githubusercontent.com/cf-wasm/cf-wasm/${commit}/packages/photon/crate/Cargo.lock`,
   );
-  const packages = [...(await lock.text()).matchAll(/name = "(.+)"\nversion = "(.+)"\nsource = "registry/gu)];
-  if (packages.length === 0) throw new Error("The Cargo.lock names no package.");
-  return packages
-    .map(([, name = "", found = ""]) => ({ name, version: found }))
-    .filter(({ name }) => !(name in NOT_COMPILED));
+  const lock = await answer.text();
+  const source: Source = { version: release, commit, sha256: sha256Of(lock) };
+  writeFileSync(LOCK, lock);
+  writeFileSync(SOURCE, `${JSON.stringify(source, null, 2)}\n`);
+}
+
+/** The SHA-256 of a text in hexadecimal. */
+function sha256Of(text: string): string {
+  return createHash("sha256").update(text).digest("hex");
 }
 
 /** The known faults of the packages, but those of ACCEPTED. */
