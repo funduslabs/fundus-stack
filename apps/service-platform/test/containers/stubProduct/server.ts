@@ -66,8 +66,11 @@ const MODULE_FILE_PATTERN = /^\/modules\/notes\/([^?]+)/;
 /** How long `/…/slow` takes, longer than the gateway's `durations.forwardTimeout` in the tests. */
 const SLOW_MS = FORWARD_TIMEOUT_MS + 1000;
 
-/** How a product's manifest fails: unreachable (`503`) or a manifest the platform refuses. */
-type ManifestFailure = "unavailable" | "invalid";
+/** How a product's manifest fails: unreachable (`503`), a manifest the platform refuses, or one for another platform version. */
+type ManifestFailure = "unavailable" | "invalid" | "earlier" | "later";
+
+/** The platform range of a product's earlier and later version: no platform under test has either. */
+const OTHER_PLATFORMS = { earlier: "^0.1", later: "^0.9999" } as const;
 
 let failuresByPath = new Map<string, number>();
 let manifestFailures = new Map<string, ManifestFailure>();
@@ -106,7 +109,9 @@ function answerWithManifest(
     response.writeHead(404).end();
     return;
   }
-  response.writeHead(200, json).end(JSON.stringify(manifest));
+  const other =
+    failure === "earlier" || failure === "later" ? { requiredPlatformVersion: OTHER_PLATFORMS[failure] } : {};
+  response.writeHead(200, json).end(JSON.stringify(Object.assign({}, manifest, other)));
 }
 
 /** Answers with a file of the sample module, `302` for `redirect.js`, `404` when there is none. */

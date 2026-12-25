@@ -24,7 +24,7 @@ import { useStartState } from "../clients/useStartState.ts";
  * operators and SpiceDB (all start
  * steps retried until they succeed), wraps the data keys again after a master
  * key rotation, then reads the manifests again every
- * `durations.manifestRefresh`, sooner while a product misses its manifest. The server answers meanwhile;
+ * `durations.manifestRefresh`, sooner while a product is off. The server answers meanwhile;
  * `GET /api/platform/v1/health/ready` fails until both steps are done.
  *
  * @param context - The work context with the database, SpiceDB and the logger.

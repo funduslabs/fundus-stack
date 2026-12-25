@@ -11,6 +11,7 @@ import { deleteNonPersonGrants } from "./deleteNonPersonGrants.ts";
 import { deleteRemovedProducts } from "./deleteRemovedProducts.ts";
 import { deleteRetiredRelationships } from "./deleteRetiredRelationships.ts";
 import { schemaOf } from "./schemaOf.ts";
+import { SCHEMA_REFUSED_REASON } from "../constants/SCHEMA_REFUSED_REASON.ts";
 import { retryQueuedRelationships } from "../../../repositories/retryQueuedRelationships.ts";
 import { spiceDbFailure } from "../../../services/spiceDbFailure.ts";
 import { useProductRegistry } from "../../../clients/useProductRegistry.ts";
@@ -84,7 +85,7 @@ function fallBack(product: IRegisteredProduct, stored: IFundusManifest | undefin
   return {
     ...rest,
     status: "incompatible",
-    reason: "SpiceDB refused its schema",
+    reason: SCHEMA_REFUSED_REASON,
     ...(stored === undefined ? {} : { manifest: stored }),
   };
 }
