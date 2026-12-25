@@ -1,0 +1,57 @@
+import {
+  Button,
+  Card,
+  CardHeader,
+  Dialog,
+  DialogBody,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  Text,
+} from "@fundusstack/ui";
+import type { JSX } from "react";
+import { useHost } from "../hooks/useHost.ts";
+import type { ITourOfferDialogProps } from "../interfaces/ITourOfferDialogProps.ts";
+
+/** Nobody opened the dialog: with the focus on a button, a key pressed for the page would answer it. */
+function focusDialog(event: Event): void {
+  event.preventDefault();
+  if (event.currentTarget instanceof HTMLElement) event.currentTarget.focus();
+}
+
+/**
+ * The question whether somebody wants a tour or explores on their own.
+ *
+ * @param props See {@link ITourOfferDialogProps}.
+ * @returns The open dialog.
+ */
+export function TourOfferDialog({ tour, onAnswer }: ITourOfferDialogProps): JSX.Element {
+  const { i18n } = useHost();
+  const handleOpenChange = (isOpen: boolean): void => {
+    if (!isOpen) onAnswer("exploration");
+  };
+  return (
+    <Dialog open onOpenChange={handleOpenChange}>
+      <DialogContent onOpenAutoFocus={focusDialog}>
+        <DialogHeader>
+          <DialogTitle>{i18n.t("tours.question")}</DialogTitle>
+          <DialogDescription>{i18n.t("tours.description")}</DialogDescription>
+        </DialogHeader>
+        <DialogBody className="flex flex-col gap-4">
+          <Card>
+            <CardHeader title={tour.title} description={tour.description} className="pb-5" />
+          </Card>
+          <Text tone="muted">{i18n.t("tours.later")}</Text>
+        </DialogBody>
+        <DialogFooter>
+          <Button onClick={() => onAnswer("exploration")}>{i18n.t("tours.explore")}</Button>
+          <Button variant="primary" onClick={() => onAnswer("tour")}>
+            {i18n.t("tours.start")}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}

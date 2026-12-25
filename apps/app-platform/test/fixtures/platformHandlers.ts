@@ -41,9 +41,14 @@ export interface PlatformHandlersOptions extends NotificationHandlersOptions, Se
   readonly isSsoEnforced?: boolean;
   /** What the platform says about the demo mode; `inactive` by default, `unknown` answers `503`. */
   readonly demoMode?: IDemoModeState;
+  /** What the platform says about a tour: never asked by default; `failing` answers `503`, `read-only` refuses the answer. */
+  readonly tourChoice?: TourChoiceState;
   /** Users who are break-glass accounts; none by default. */
   readonly breakGlassUserIds?: readonly string[];
 }
+
+/** Whether the signed-in user still has to be asked for a tour, or what they answered. */
+export type TourChoiceState = "never" | "asked" | "tour" | "exploration" | "failing" | "read-only";
 
 /** A JSON:API document, with the `ETag` of a single resource. */
 function document(body: unknown, init: { status?: number; etag?: string } = {}) {
@@ -767,6 +772,7 @@ export function platformHandlers(options: PlatformHandlersOptions = {}): Request
     // Customer services and the organization's certificate authority.
     certificateAuthorityHandler(),
     demoModeHandler(options.demoMode),
+    ...tourChoiceHandlers(persona.userId, options.tourChoice),
     ...collection(`${ORGANIZATION}/customer-services`, customerServices, ({ data }) => {
       const attributes = data?.attributes ?? {};
       const taken = customerServices.items.map((item) => String(item.attributes?.["slug"]));
@@ -885,6 +891,41 @@ function demoModeHandler(mode: IDemoModeState = { status: "inactive" }): Request
     const attributes = { offFeatures: [], ...active, isActive: status === "active" };
     return document({ data: { type: "demo-modes", id: fixtures.organization.id, attributes } });
   });
+}
+
+/** `GET` and `PATCH /auth/me/tour-choice`; the answers the platform got are kept on the page (`storyTourChoices`), for the module tests. */
+function tourChoiceHandlers(userId: string, initial: TourChoiceState = "never"): RequestHandler[] {
+  let state = initial;
+  Reflect.set(window, "storyTourChoices", []);
+  const answer = () =>
+    document(
+      {
+        data: {
+          type: "tour-choices",
+          id: userId,
+          attributes: {
+            isAsked: state === "asked" || state === "read-only",
+            ...(state === "tour" || state === "exploration" ? { choice: state } : {}),
+          },
+        },
+      },
+      { etag: `"${state}"` },
+    );
+  return [
+    http.get(`${API}/auth/me/tour-choice`, () =>
+      state === "failing" ? refuse(503, "unavailable", "Service unavailable.") : answer(),
+    ),
+    http.patch(`${API}/auth/me/tour-choice`, async ({ request }) => {
+      if (state === "never") return refuse(409, "conflict", "Only the owner of a demo is asked.");
+      if (state === "read-only") return refuse(503, "unavailable", "Service unavailable.");
+      if (request.headers.get("if-match") !== `"${state}"`)
+        return refuse(412, "precondition_failed", "It changed meanwhile.");
+      const { data } = await bodyOf(request);
+      state = data?.attributes?.["choice"] === "tour" ? "tour" : "exploration";
+      Reflect.set(window, "storyTourChoices", [...Reflect.get(window, "storyTourChoices"), state]);
+      return answer();
+    }),
+  ];
 }
 
 /**

@@ -79,8 +79,9 @@ image is `node /app/serve.mjs health`.
    (`platform.navigation.items`), its commands
    (`platform.command-menu.commands`), its cards on the home page
    (`platform.home.widgets`), its sections of the organization settings
-   (`platform.organization-settings.sections`) and the addresses it offers
-   in every `UrlField` (`platform.url-sources`). The host reads them with `usePlugin`; it reads
+   (`platform.organization-settings.sections`), the addresses it offers
+   in every `UrlField` (`platform.url-sources`) and its guided tours
+   (`platform.tours`, see [Tours](#tours)). The host reads them with `usePlugin`; it reads
    nothing about navigation, commands or slots from a service manifest. A
    module with an enabled plugin of `platform.routes` is listed in the
    product switcher and on the home page. A `component` plugin loads lazily
@@ -455,6 +456,19 @@ role with its `ETag`, and one hook per change):
   `Idempotency-Key`, the same one for a retry of the same payload.
 - End-to-end: `apps/service-platform/features/flows/organizationAccessScreens.feature`.
 
+## Tours
+
+In a demo the host offers the guided tours of the modules (`platform.tours`). `useModuleTours` gives them only while the demo mode
+is active, so for every other tenant, in an unknown mode and without a tour there is no question, no entry and no request.
+
+- **The question** (`components/TourOffer.tsx`, on the home page) comes once, when the platform says `isAsked`
+  (`GET /auth/me/tour-choice`): only the owner the demo was made for. It names the first tour. Closing it means exploring alone. The
+  answer is stored with `PATCH /auth/me/tour-choice`; when that fails, the user goes on all the same and is asked at the next visit.
+- **The menus**: every tour is in the user menu and in the command menu, for invited colleagues too. When the owner starts a tour
+  there, it changes their answer.
+
+The stories are those of the home page (`TourOffered` and the ones after it), the module tests `test/tours.spec.ts`.
+
 ## Command menu
 
 The search in the middle of the top bar, or ⌘K or Ctrl+K anywhere in the console,
@@ -469,7 +483,7 @@ types and by the permissions that show each entry:
   and opens its dialog (`invite` on the users page, `create` on teams,
   roles, service accounts and webhooks).
 - **Go to**: every page of the console: the host's pages and every module's navigation, whichever the sidebar shows.
-- **Account**: profile, my applications and sign out.
+- **Account**: profile, my applications, the [tours](#tours) and sign out.
 - **Search results**: from two characters on, users, teams, roles, service
   accounts, applications and webhooks the platform finds
   (`entitySearches.ts`, five of each, only of the kinds whose permission the
@@ -603,7 +617,7 @@ root route.
   `test/fixtures/sampleModules.tsx` serves module configurations from
   memory, the sample module `notes` (pages, navigation, a command, a home
   widget and an extension point for one banner) and the mock products
-  `mcp-gateway` and `connector`; `legacy` fails to load, and `reports` is
+  `mcp-gateway` and `connector`; `x-guide` offers a tour (`modulesWithTour`); `legacy` fails to load, and `reports` is
   a product not enabled for the organization (only the products overview
   shows it). The stories of module loading add the modules of the module
   tests to the list (`platformHandlers({ modules })`).
