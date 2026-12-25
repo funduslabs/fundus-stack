@@ -58,8 +58,14 @@ async function runWithDurations(
     ...world.environment,
     service: gateway,
     identity: {
-      ...identity,
       harnessOperator: { ...identity.harnessOperator, client: createTestClient(), sessionExpiresAt: 0 },
+      // The count of the run, not a copy: an address claimed twice runs into the limit of sign-ins per address.
+      get claimedOperators() {
+        return identity.claimedOperators;
+      },
+      set claimedOperators(count) {
+        identity.claimedOperators = count;
+      },
     },
   };
 }
