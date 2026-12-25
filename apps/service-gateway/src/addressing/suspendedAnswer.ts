@@ -1,4 +1,6 @@
 import { FundusError } from "@fundusstack/core";
+import { endedDemoPageOf } from "./endedDemoPageOf.ts";
+import type { IEndedDemo } from "./interfaces/IEndedDemo.ts";
 
 /** `/api/` and what follows it: the paths that answer as an API. */
 const API_PATH = /^\/api(?:\/|$)/u;
@@ -22,16 +24,21 @@ const SUSPENDED_PAGE = `<!doctype html>
  * The answer at the address of a suspended tenant (note "Tenancy", States of
  * a tenant): `403`, below
  * `/api/` the error `tenant_suspended`, everywhere else a page that asks
- * people to contact us.
+ * people to contact us, or the page of an ended demo (`endedDemoPageOf`).
  *
- * @param input - The method of the request, as a `HEAD` gets no page, and its path.
+ * @param input - The method of the request, as a `HEAD` gets no page, its path, and what is known of an ended demo.
  * @returns The `403` page; below `/api/` it throws `tenant_suspended` instead.
  */
-export function suspendedAnswer(input: { readonly method: string; readonly path: string }): Response {
+export function suspendedAnswer(input: {
+  readonly method: string;
+  readonly path: string;
+  readonly endedDemo: IEndedDemo | undefined;
+}): Response {
   if (API_PATH.test(input.path)) {
     throw new FundusError("tenant_suspended", "The organisation is suspended.", { status: 403 });
   }
-  return new Response(input.method === "HEAD" ? null : SUSPENDED_PAGE, {
+  const page = input.endedDemo === undefined ? SUSPENDED_PAGE : endedDemoPageOf(input.endedDemo);
+  return new Response(input.method === "HEAD" ? null : page, {
     status: 403,
     headers: {
       "content-type": "text/html; charset=utf-8",

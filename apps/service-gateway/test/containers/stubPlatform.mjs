@@ -9,7 +9,8 @@
  *   other host the address of the active tenant `stub`, but for the names of
  *   `SERVICE_PORTS` below `service.test`, each the address of the stub service
  *   (`stubService.mjs`). Another spelling of such a name, also with a port or a
- *   trailing dot, is no address (`404`). The lookup fails with `503` for
+ *   trailing dot, is no address (`404`). The names of `SHUT_TENANTS` below
+ *   `shut.test` are the addresses of suspended tenants and ended demos. The lookup fails with `503` for
  *   `broken.service.test` and is never answered for `silent.stub.test`.
  * - The gateway's lookup of the hosts of all service addresses
  *   (`x-fundus-lookup: service-addresses`).
@@ -41,6 +42,27 @@ const operatorHost = process.env.OPERATOR_HOST;
 
 /** The services with an address of their own, `<slug>.service.test`, and the port of each. */
 const SERVICE_PORTS = { sample: 8081, limited: 8081, unread: 8082, changing: 8083, broken: 8081 };
+
+/**
+ * What the lookup adds for the suspended tenants and ended demos, `<name>.shut.test`: `customer` as from every
+ * platform, also one that knows no ended demo, `unknown` as from a newer one.
+ */
+const SHUT_TENANTS = {
+  customer: {},
+  english: {
+    endedDemo: {
+      locale: "en",
+      keptUntil: "2099-01-24",
+      contactUrl: "https://example.com/contact?a=1&b='\"<i>",
+    },
+  },
+  german: { endedDemo: { locale: "de", keptUntil: "2099-01-24", contactUrl: "mailto:demos@example.com" } },
+  dateless: { endedDemo: { locale: "en", contactUrl: "https://example.com/contact" } },
+  contactless: { endedDemo: { locale: "en", keptUntil: "2099-01-24" } },
+  bare: { endedDemo: { locale: "de" } },
+  deleting: { isSuspended: false, endedDemo: { locale: "en", contactUrl: "https://example.com/contact" } },
+  unknown: { endedDemo: { locale: "fr", keptUntil: "soon" } },
+};
 const openApiDocument = readFileSync(process.env.OPENAPI_FILE, "utf8");
 
 /** The session IDs and tokens the stub knows: they start like this and end with the scenario's id. */
@@ -104,6 +126,11 @@ async function answerAddress(response, host) {
   if (slug !== undefined) {
     const url = `http://stub-platform:${SERVICE_PORTS[slug]}/api/${slug}`;
     return answer(response, 200, JSON.stringify({ address: "service", slug, url }));
+  }
+  const shut = host.endsWith(".shut.test") ? SHUT_TENANTS[host.split(".")[0]] : undefined;
+  if (shut !== undefined) {
+    const tenant = { address: "tenant", tenantId: "shut", isSuspended: true, ...shut };
+    return answer(response, 200, JSON.stringify(tenant));
   }
   // The gateway's server names a host it cannot read `_invalid_`.
   if (host === "_invalid_" || /\.service\.test/iu.test(host)) return answer(response, 404, "{}");

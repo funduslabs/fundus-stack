@@ -11,6 +11,7 @@ existing proxy. The image is `ghcr.io/funduslabs/service-gateway`, published for
 | `GET /health/live`, `GET /health/ready`, `GET /version`                          | its own, as JSON:API: ready when `service-platform` answers its readiness check and named the addresses of services, and `app-platform` answers the host page                            |
 | any other request to a host that is no address of the installation               | `404` `not_found`, the same as for an unknown path ([below](#addresses))                                                                                                                 |
 | any other request to the address of a suspended tenant                           | `403`: below `/api/` the error `tenant_suspended`, everywhere else a page that asks people to contact us                                                                                 |
+| any other request to the address of an ended demo                                | `403`: below `/api/` the error `tenant_suspended`, everywhere else a page that says so ([below](#addresses))                                                                             |
 | on the operator address, anything but an operation of the platform for operators | `404` `not_found`, as is an operation for operators only on the address of a tenant                                                                                                      |
 | any request to the [address of a service](#addresses-of-single-services)         | forwarded to that service, without any credential, when its OpenAPI document declares the operation `public` for the address; everything else `404`, `/health/*` and `/version` included |
 | on the operator address, `/api/<slug>/…` of a service of the operators           | admitted by `service-platform` (`platform.operatorServices`), then forwarded to the service with the operator's JWT for its slug as bearer token ([below](#addresses))                   |
@@ -38,6 +39,11 @@ platform checks the tenant on every request anyway.
 - **A suspended tenant** (also one marked for deletion): `403`, below `/api/` the error `tenant_suspended`, everywhere
   else a page that asks people to contact us. A tenant that is still being set up has no address yet; one being deleted
   still reaches the platform, which serves only the services that confirm the deletion.
+- **An ended demo**, which the platform names in its answer (`endedDemo`): the same `403`, but the page says in the language of
+  the demo that it has ended, until when its data is kept and where to ask, the last two when the platform names them
+  (`endedDemoPageOf`). It names neither the organisation nor a person, needs no script and loads nothing. While the demo is
+  being deleted, the page stands in place of the host page and every other path still reaches the platform. A platform that sends no
+  `endedDemo`, or one the gateway cannot read, leaves the page of a suspended tenant.
 - **The operator address** reaches the operations of the platform whose `servers` in its OpenAPI document name
   `operatorHost`, and the services of the operators that the platform lists in `platform.operatorServices`, such as
   `service-operator` at `/api/operator/…`. For such a call the gateway exchanges the operator's session, and nothing
@@ -459,7 +465,7 @@ hooks (`test/support/hooks.ts`) start, once per run and on a network of their ow
 and token exchanges, serves the platform's OpenAPI document and records what the gateway sends, so the scenarios check
 the forwarded credentials (`credentialForwarding.feature`) and which host a request is for (`requestTarget.feature`). In the
 same container runs a stub service with an address of its own (`stubService.mjs`), for what reaches it and what does not
-(`serviceAddresses.feature`). The gateway has no OpenAPI document of its own yet, so its
+(`serviceAddresses.feature`). `endedDemo.feature` checks the pages of ended demos and suspended tenants. The gateway has no OpenAPI document of its own yet, so its
 scenarios carry no `@operation` tags and `features:check` does not cover it.
 
 The Cucumber features of `service-platform` run through the gateway too: the test environment starts the platform on a
