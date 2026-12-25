@@ -167,6 +167,14 @@
                 "baseDomain": {
                   "type": "string",
                   "description": "The domain every demo is directly below, when demos have one of their own."
+                },
+                "contactUrl": {
+                  "type": "string",
+                  "description": "Where people ask about a feature that is off in demos and at the address of an ended demo: a web page or a mailto: address."
+                },
+                "keptAfterEnd": {
+                  "type": "string",
+                  "description": "How long the service of the demos keeps the data of an ended demo, such as 30d. Only for the date on the page at its address; it deletes nothing."
                 }
               }
             },

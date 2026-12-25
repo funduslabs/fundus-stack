@@ -38,8 +38,12 @@ config:
     # baseDomain: fundus.example.com
     # Demos can have a domain of their own, which no other tenant gets an
     # address below; list it in the hosts of the Ingress too.
+    # At the address of an ended demo people read until when its data is kept
+    # (`keptAfterEnd`, which deletes nothing) and where to ask (`contactUrl`).
     # demos:
     #   baseDomain: demo.example.com
+    #   contactUrl: https://example.com/contact
+    #   keptAfterEnd: 30d
     # The host names no tenant may have, because the installation uses them for
     # its own hosts: a label under `baseDomain` (`www` reserves
     # `www.<baseDomain>`) and `demos.baseDomain`, or a full host name. The list replaces the default:
