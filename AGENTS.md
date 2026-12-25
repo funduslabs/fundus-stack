@@ -32,7 +32,7 @@ pnpm install
 pnpm check:push                    # OpenAPI, format, lint, secrets, shell and YAML, types, tests, build (pre-push hook, needs Docker)
 pnpm check                         # check:push, then the Cucumber features, the database tests and the module tests
 pnpm check:smoke                   # check:push, the smoke tests and the module tests (CI, except on release/*)
-pnpm check:commits <base> <head>   # message, scope, secrets, changesets and breaking changes of every commit
+pnpm check:commits <base> <head>   # message, scope, secrets, changesets, migrations and breaking changes of every commit
 pnpm scan:dependencies             # Trivy over the installed dependencies, as CI runs it (needs its online database)
 pnpm test:smoke                    # the features of service-platform tagged @smoke, a quick check while developing (needs Docker)
 pnpm test:features                 # Cucumber features of the services (needs Docker)
@@ -41,7 +41,7 @@ pnpm test:modules                  # Playwright module tests against the built S
 pnpm openapi:export                # after a change to route metadata: rewrite apps/service-platform/openapi/v1.json
 pnpm format                        # oxfmt
 pnpm lint                          # oxlint
-pnpm test:lint-rules               # tests of the rules of scripts/oxlintPlugin.ts
+pnpm test:lint-rules               # tests of the rules of scripts/oxlintPlugin.ts and the check of the migrations
 pnpm knip                          # unused files, exports, dependencies
 pnpm storybook                     # Storybook of the UI package on port 6006
 pnpm changeset                     # record a change to a published package
