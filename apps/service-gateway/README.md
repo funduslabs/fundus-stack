@@ -41,7 +41,8 @@ platform checks the tenant on every request anyway.
   still reaches the platform, which serves only the services that confirm the deletion.
 - **An ended demo**, which the platform names in its answer (`endedDemo`): the same `403`, but the page says in the language of
   the demo that it has ended, until when its data is kept and where to ask, the last two when the platform names them
-  (`endedDemoPageOf`). It names neither the organisation nor a person, needs no script and loads nothing. While the demo is
+  (`endedDemoPageOf`). It names neither the organisation nor a person, needs no script and loads nothing; its Content
+  Security Policy allows its one inline style by hash (`endedDemoPolicy`) and nothing else. While the demo is
   being deleted, the page stands in place of the host page and every other path still reaches the platform. A platform that sends no
   `endedDemo`, or one the gateway cannot read, leaves the page of a suspended tenant.
 - **The operator address** reaches the operations of the platform whose `servers` in its OpenAPI document name

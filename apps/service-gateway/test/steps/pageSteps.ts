@@ -4,11 +4,16 @@
  */
 import { requireLastExchange } from "@fundusstack/testing";
 import { doesNotMatch, ok, strictEqual } from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { Then } from "@cucumber/cucumber";
 import type { GatewayWorld } from "../support/interfaces/GatewayWorld.ts";
 
-/** What makes a page run a script or load something. */
-const ACTIVE_CONTENT = /<(?:script|style|link|img|iframe|form)\b|\bsrc\s*=|\son\w+\s*=|\sstyle\s*=|url\(/iu;
+/** What makes a page run a script or load something, or styles it past its one `<style>`. */
+const ACTIVE_CONTENT =
+  /<(?:script|link|img|iframe|form)\b|\bsrc\s*=|\son\w+\s*=|\sstyle\s*=|url\(|@import|@font-face/iu;
+
+/** The policy of a page that allows nothing. */
+const CLOSED_POLICY = "default-src 'none'; frame-ancestors 'none'; base-uri 'none'";
 
 /** The page of the last answer. */
 function pageOf(world: GatewayWorld): string {
@@ -37,10 +42,26 @@ Then("the page has no link", function (this: GatewayWorld) {
   doesNotMatch(pageOf(this), /<a\b/iu);
 });
 
-Then("the page runs and loads nothing", function (this: GatewayWorld) {
-  doesNotMatch(pageOf(this), ACTIVE_CONTENT);
-  strictEqual(
-    requireLastExchange(this).response.headers["content-security-policy"],
-    "default-src 'none'; frame-ancestors 'none'; base-uri 'none'",
-  );
+/** The `Content-Security-Policy` of the last answer. */
+function policyOf(world: GatewayWorld): string | undefined {
+  return requireLastExchange(world).response.headers["content-security-policy"];
+}
+
+Then("the page has no style, runs and loads nothing", function (this: GatewayWorld) {
+  const page = pageOf(this);
+  doesNotMatch(page, ACTIVE_CONTENT);
+  doesNotMatch(page, /<style\b/iu);
+  strictEqual(policyOf(this), CLOSED_POLICY);
+});
+
+/** The hash is computed from the page as a browser does, and the whole policy is compared, so nothing else can be allowed. */
+Then("the policy of the page allows its one style and nothing else", function (this: GatewayWorld) {
+  const page = pageOf(this);
+  doesNotMatch(page, ACTIVE_CONTENT);
+  const styles = [...page.matchAll(/<style\b[^>]*>(.*?)<\/style>/gisu)].map((match) => match[1] ?? "");
+  strictEqual(styles.length, 1, page);
+  const hash = createHash("sha256")
+    .update(styles[0] ?? "", "utf8")
+    .digest("base64");
+  strictEqual(policyOf(this), `${CLOSED_POLICY}; style-src 'sha256-${hash}'`);
 });

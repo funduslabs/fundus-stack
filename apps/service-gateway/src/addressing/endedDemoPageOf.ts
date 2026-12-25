@@ -1,3 +1,4 @@
+import { ENDED_DEMO_STYLE } from "./ENDED_DEMO_STYLE.ts";
 import { ENDED_DEMO_TEXTS } from "./ENDED_DEMO_TEXTS.ts";
 import { escapeHtml } from "./escapeHtml.ts";
 import type { IEndedDemo } from "./interfaces/IEndedDemo.ts";
@@ -6,7 +7,8 @@ import type { IEndedDemo } from "./interfaces/IEndedDemo.ts";
  * The page a browser gets at the address of an ended demo, in the language of
  * the demo: that it has ended, until when its data is kept and where to ask,
  * the last two only when they are known. It names neither the organisation nor
- * a person, needs no script and loads nothing. The link sends no `Referer`,
+ * a person, needs no script and loads nothing. Its one inline style is what
+ * its policy allows (`endedDemoPolicy`), and it reads the same without. The link sends no `Referer`,
  * because the address of a demo can name its company.
  *
  * @param endedDemo - What the platform tells about the demo.
@@ -33,6 +35,7 @@ export function endedDemoPageOf(endedDemo: IEndedDemo): string {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>${texts.title}</title>
+<style>${ENDED_DEMO_STYLE}</style>
 </head>
 <body>
 <main>

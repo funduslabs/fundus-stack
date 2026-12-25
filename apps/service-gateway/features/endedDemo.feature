@@ -25,7 +25,7 @@ Feature: The address of an ended demo says that the demo has ended
       Do you have questions, or would you like to carry on? Talk to us
       """
     And the page links "https://example.com/contact?a=1&amp;b=&#39;&quot;&lt;i&gt;"
-    And the page runs and loads nothing
+    And the policy of the page allows its one style and nothing else
 
   Scenario: The page in German
     Given the request header "Host" is "german.shut.test"
@@ -39,7 +39,7 @@ Feature: The address of an ended demo says that the demo has ended
       Haben Sie Fragen oder möchten Sie weitermachen? Sprechen Sie mit uns
       """
     And the page links "mailto:demos@example.com"
-    And the page runs and loads nothing
+    And the policy of the page allows its one style and nothing else
 
   Scenario: Without a day, without an address and without both the page leaves them out
     Given the request header "Host" is "dateless.shut.test"
@@ -114,7 +114,7 @@ Feature: The address of an ended demo says that the demo has ended
       This organisation is suspended
       Nobody can sign in here at the moment. Please contact us to have it reactivated.
       """
-    And the page runs and loads nothing
+    And the page has no style, runs and loads nothing
 
     Examples:
       | tenant   |
