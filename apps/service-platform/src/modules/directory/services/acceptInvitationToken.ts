@@ -21,7 +21,8 @@ import { deleteMailsOfTopic } from "../../../repositories/deleteMailsOfTopic.ts"
  * user, marks the invitation accepted, writes the user's SpiceDB
  * relationships (tenant, self, member) through the outbox, gives it the
  * invitation's roles (`platform.role.assigned`), adds it to the invitation's teams,
- * and emits `platform.user.created`. The relationships are reserved for the
+ * and emits `platform.user.created`. The owner an operator invited to a demo
+ * is asked once whether they want a tour. The relationships are reserved for the
  * caller (`reserveQueuedRelationships`), which applies them after the commit.
  * Returns `undefined` when the token is
  * unknown, used, expired, its address already has a user or is that of an
@@ -44,6 +45,8 @@ export async function acceptInvitationToken(
     id: createUuidV7(),
     email: invitation.email,
     displayName: input.displayName,
+    // Nobody of the tenant sent the invitation of an operator, so it is for the owner of the demo and no colleague.
+    isAskedForTour: tenant.isDemo && invitation.invitedBy === null,
   });
   if (user === undefined) return ok(undefined);
   await markInvitationAccepted(transaction, { invitationId: invitation.id, userId: user.id, at: new Date() });

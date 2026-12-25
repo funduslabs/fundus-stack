@@ -13,7 +13,7 @@ const REASON = "demo_handed_over";
  * grants and tokens, delegations, credentials of service accounts), which the
  * end of the filling did already, takes every administrative role and
  * permission from the invented people, teams and service accounts, and creates
- * the owner as an active user without any mail and the only owner. The row of the demo must be
+ * the owner as an active user without any mail and the only owner, who is asked once whether they want a tour. The row of the demo must be
  * `handed_over` already, since a real address is refused before.
  *
  * @param context - The request.
@@ -29,6 +29,6 @@ export async function handOverDemo(
   if (!ended.isOk) return ended;
   const administration = await operations.access.endAdministration(context, { transaction, actor });
   if (!administration.isOk) return administration;
-  const owner = await addDemoOwner(context, input);
+  const owner = await addDemoOwner(context, { ...input, isAskedForTour: true });
   return owner.isOk ? ok(undefined) : owner;
 }

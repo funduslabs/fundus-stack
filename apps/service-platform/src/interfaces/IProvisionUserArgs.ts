@@ -14,4 +14,6 @@ export interface IProvisionUserArgs {
   readonly displayName: string;
   /** Who creates the user, the `actor` of the event; the user itself when absent. */
   readonly actor?: IActor;
+  /** Whether the user is asked once if they want a tour: the person a demo is handed over to. */
+  readonly isAskedForTour?: boolean;
 }

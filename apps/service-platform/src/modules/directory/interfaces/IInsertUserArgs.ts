@@ -16,4 +16,6 @@ export interface IInsertUserArgs {
   readonly isBreakGlass?: boolean | undefined;
   /** Id in an identity provider. */
   readonly externalId?: string | null | undefined;
+  /** Whether the user is asked once if they want a tour; only the owner of a demo is. */
+  readonly isAskedForTour?: boolean | undefined;
 }

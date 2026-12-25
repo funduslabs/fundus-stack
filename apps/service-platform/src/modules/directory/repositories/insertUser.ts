@@ -27,6 +27,7 @@ export async function insertUser(
       ...(input.status === undefined ? {} : { status: input.status }),
       ...(input.isBreakGlass === undefined ? {} : { isBreakGlass: input.isBreakGlass }),
       ...(input.externalId === undefined ? {} : { externalId: input.externalId }),
+      ...(input.isAskedForTour === true ? { tourChoice: "open" } : {}),
     })
     .onConflictDoNothing()
     .returning();

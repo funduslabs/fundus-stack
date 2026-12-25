@@ -1567,6 +1567,147 @@
         "x-fundus-events": ["platform.user.updated"]
       }
     },
+    "/api/platform/v1/auth/me/tour-choice": {
+      "get": {
+        "tags": ["auth"],
+        "parameters": [
+          {
+            "name": "fields[tour-choices]",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              }
+            },
+            "content": {
+              "application/vnd.api+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TourChoicesDocument"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        },
+        "operationId": "getTourChoice",
+        "summary": "Get your choice between a tour and exploring",
+        "description": "Whether the calling user still has to be asked if they want a guided tour (`isAsked`), and what they answered (`choice`). Only the owner a demo was made for is asked, once: for everyone else `isAsked` is `false` and there is no `choice`. Whether a tour is offered at all is up to the modules of the console.",
+        "servers": [
+          {
+            "url": "https://{tenantHost}",
+            "variables": {
+              "tenantHost": {
+                "default": "acme.example.com"
+              }
+            }
+          }
+        ],
+        "security": [
+          {
+            "productJwt": []
+          }
+        ],
+        "x-fundus-permission": "self"
+      },
+      "patch": {
+        "tags": ["auth"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IfMatch"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/vnd.api+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TourChoicesDocument"
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "412": {
+            "$ref": "#/components/responses/PreconditionFailed"
+          },
+          "422": {
+            "$ref": "#/components/responses/Unprocessable"
+          },
+          "428": {
+            "$ref": "#/components/responses/PreconditionRequired"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        },
+        "operationId": "updateTourChoice",
+        "summary": "Choose between a tour and exploring",
+        "description": "Stores the answer of the calling user, `tour` or `exploration`; it can be changed later, but not taken back. The user is the session's: `data.id` must be the caller's own id (422). Whoever is never asked, as everyone but the owner a demo was made for, gets 409. The event carries the answer and nothing about the user.",
+        "servers": [
+          {
+            "url": "https://{tenantHost}",
+            "variables": {
+              "tenantHost": {
+                "default": "acme.example.com"
+              }
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/vnd.api+json": {
+              "schema": {
+                "$ref": "#/components/schemas/TourChoicesUpdateDocument"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "productJwt": []
+          }
+        ],
+        "x-fundus-permission": "self",
+        "x-fundus-events": ["platform.tour_choice.updated"]
+      }
+    },
     "/api/platform/v1/auth/mfa-factors": {
       "get": {
         "tags": ["mfa"],
@@ -24404,6 +24545,83 @@
           }
         }
       },
+      "TourChoices": {
+        "type": "object",
+        "required": ["type", "id", "attributes"],
+        "properties": {
+          "type": {
+            "const": "tour-choices"
+          },
+          "id": {
+            "$ref": "#/components/schemas/Id",
+            "description": "The calling user's own id."
+          },
+          "attributes": {
+            "$ref": "#/components/schemas/TourChoicesAttributes"
+          },
+          "links": {
+            "type": "object",
+            "properties": {
+              "self": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "TourChoicesAttributes": {
+        "type": "object",
+        "properties": {
+          "isAsked": {
+            "type": "boolean",
+            "description": "Whether the user still has to be asked: only the owner a demo was made for, until they answered."
+          },
+          "choice": {
+            "type": "string",
+            "enum": ["tour", "exploration"],
+            "description": "What the user answered; absent without an answer."
+          }
+        }
+      },
+      "TourChoicesDocument": {
+        "type": "object",
+        "required": ["data"],
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/TourChoices"
+          }
+        }
+      },
+      "TourChoicesUpdateDocument": {
+        "type": "object",
+        "required": ["data"],
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": ["type", "id", "attributes"],
+            "properties": {
+              "type": {
+                "const": "tour-choices"
+              },
+              "id": {
+                "$ref": "#/components/schemas/Id",
+                "description": "The calling user's own id."
+              },
+              "attributes": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["choice"],
+                "properties": {
+                  "choice": {
+                    "type": "string",
+                    "enum": ["tour", "exploration"]
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
       "UserCreateMeta": {
         "type": "object",
         "properties": {
@@ -25197,6 +25415,7 @@
     "platform.tenant.ready",
     "platform.tenant.updated",
     "platform.token.revoked",
+    "platform.tour_choice.updated",
     "platform.user.created",
     "platform.user.deactivated",
     "platform.user.deleted",

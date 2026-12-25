@@ -338,6 +338,30 @@ export interface paths {
     patch: operations["updateMe"];
     trace?: never;
   };
+  "/api/platform/v1/auth/me/tour-choice": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get your choice between a tour and exploring
+     * @description Whether the calling user still has to be asked if they want a guided tour (`isAsked`), and what they answered (`choice`). Only the owner a demo was made for is asked, once: for everyone else `isAsked` is `false` and there is no `choice`. Whether a tour is offered at all is up to the modules of the console.
+     */
+    get: operations["getTourChoice"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * Choose between a tour and exploring
+     * @description Stores the answer of the calling user, `tour` or `exploration`; it can be changed later, but not taken back. The user is the session's: `data.id` must be the caller's own id (422). Whoever is never asked, as everyone but the owner a demo was made for, gets 409. The event carries the answer and nothing about the user.
+     */
+    patch: operations["updateTourChoice"];
+    trace?: never;
+  };
   "/api/platform/v1/auth/mfa-factors": {
     parameters: {
       query?: never;
@@ -6326,6 +6350,40 @@ export interface components {
       /** @description The signed assertion of a service with `private_key_jwt` (RFC 7523). */
       client_assertion?: string;
     };
+    TourChoices: {
+      /** @constant */
+      type: "tour-choices";
+      /** @description The calling user's own id. */
+      id: components["schemas"]["Id"];
+      attributes: components["schemas"]["TourChoicesAttributes"];
+      links?: {
+        self?: string;
+      };
+    };
+    TourChoicesAttributes: {
+      /** @description Whether the user still has to be asked: only the owner a demo was made for, until they answered. */
+      isAsked?: boolean;
+      /**
+       * @description What the user answered; absent without an answer.
+       * @enum {string}
+       */
+      choice?: "tour" | "exploration";
+    };
+    TourChoicesDocument: {
+      data: components["schemas"]["TourChoices"];
+    };
+    TourChoicesUpdateDocument: {
+      data: {
+        /** @constant */
+        type: "tour-choices";
+        /** @description The calling user's own id. */
+        id: components["schemas"]["Id"];
+        attributes: {
+          /** @enum {string} */
+          choice: "tour" | "exploration";
+        };
+      };
+    };
     UserCreateMeta: {
       /**
        * @description `false` creates the user without a welcome email, for bulk provisioning (SCIM). The user can still sign in with an email code.
@@ -7459,6 +7517,69 @@ export interface operations {
       401: components["responses"]["Unauthorized"];
       403: components["responses"]["Forbidden"];
       404: components["responses"]["NotFound"];
+      412: components["responses"]["PreconditionFailed"];
+      422: components["responses"]["Unprocessable"];
+      428: components["responses"]["PreconditionRequired"];
+      429: components["responses"]["TooManyRequests"];
+    };
+  };
+  getTourChoice: {
+    parameters: {
+      query?: {
+        "fields[tour-choices]"?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          ETag: components["headers"]["ETag"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/vnd.api+json": components["schemas"]["TourChoicesDocument"];
+        };
+      };
+      401: components["responses"]["Unauthorized"];
+      404: components["responses"]["NotFound"];
+      429: components["responses"]["TooManyRequests"];
+    };
+  };
+  updateTourChoice: {
+    parameters: {
+      query?: never;
+      header: {
+        /** @description Strong `ETag` of the resource. */
+        "If-Match": components["parameters"]["IfMatch"];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/vnd.api+json": components["schemas"]["TourChoicesUpdateDocument"];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          ETag: components["headers"]["ETag"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/vnd.api+json": components["schemas"]["TourChoicesDocument"];
+        };
+      };
+      400: components["responses"]["BadRequest"];
+      401: components["responses"]["Unauthorized"];
+      403: components["responses"]["Forbidden"];
+      404: components["responses"]["NotFound"];
+      409: components["responses"]["Conflict"];
       412: components["responses"]["PreconditionFailed"];
       422: components["responses"]["Unprocessable"];
       428: components["responses"]["PreconditionRequired"];
