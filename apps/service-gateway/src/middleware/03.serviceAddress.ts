@@ -1,3 +1,4 @@
+import { attempt } from "@fundusstack/core";
 import { readRequestFields, toHttpError } from "@fundusstack/server";
 import { defineMiddleware } from "nitro";
 import { useAddressBook } from "../clients/useAddressBook.ts";
@@ -20,10 +21,14 @@ export default defineMiddleware(async (event, next) => {
   if (!read.isOk) throw toHttpError(read.error);
   const fields = read.value;
   if (!useServiceHosts().has(fields.url.host.toLowerCase())) return next();
-  if (OWN_PATHS.includes(event.url.pathname)) throw toHttpError(refuseAtServiceAddress(event));
-  const address = await useAddressBook().addressOf(fields);
-  if (address?.address !== "service") throw toHttpError(refuseAtServiceAddress(event));
-  const answer = await serveServiceAddress({ event, fields, rawPath: rawPathOf(event), address });
-  if (!answer.isOk) throw toHttpError(answer.error);
-  return answer.value;
+  const found = await attempt(() => useAddressBook().addressOf(fields));
+  const address = found.isOk ? found.value : undefined;
+  if (address?.address === "service") {
+    const answer = await serveServiceAddress({ event, fields, rawPath: rawPathOf(event), address });
+    if (!answer.isOk) throw toHttpError(answer.error);
+    return answer.value;
+  }
+  if (!found.isOk && !OWN_PATHS.includes(event.url.pathname)) throw found.error;
+  const service = fields.url.host.toLowerCase();
+  throw toHttpError(await refuseAtServiceAddress({ event, fields, service, isOfService: false }));
 });

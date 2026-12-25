@@ -25,14 +25,15 @@ const CREDENTIAL_HEADERS = ["set-cookie", "authorization"] as const;
  * health checks, the version and the OpenAPI documents included. The path is
  * judged and forwarded exactly as it was sent, and must be in normalized form.
  *
- * The service gets no cookie, no `Authorization` and no header that names
- * another client, path or method (`withheldHeadersOf`); `X-Forwarded-For`
- * holds the client address the gateway determined. Of its answer only
+ * Of the client's headers the service gets only `ALLOWED_HEADERS`, so no
+ * cookie, no `Authorization` and none that names another client, path or
+ * method; `X-Forwarded-For` holds the client address the gateway determined. Of its answer only
  * `Set-Cookie` and `Authorization` are held back, so CORS is the service's own.
- * The request counts against the limit per client address of the service.
+ * The request counts against the limit per client address of the service, a
+ * refused one in a counter of its own (`refuseAtServiceAddress`).
  *
  * @param input - The request, its raw path and the address it came to.
- * @returns The answer of the service, or `not_found`.
+ * @returns The answer of the service, `not_found` or `rate_limited`.
  */
 export async function serveServiceAddress(
   input: IServeServiceAddressArgs,
@@ -46,7 +47,9 @@ export async function serveServiceAddress(
     isOfService &&
     !INTERNAL_OPERATION_PATH.test(rawPath) &&
     (await useServiceOperations().isServed(operation));
-  if (!isServed) return err(refuseAtServiceAddress(event, isOfService ? address.slug : undefined));
+  if (!isServed) {
+    return err(await refuseAtServiceAddress({ event, fields, service: address.slug, isOfService }));
+  }
   recordAccessTarget(event, { documentUrl, fallback: `${api}/{path}` });
   const caller = { clientAddress: fields.clientAddress };
   return ok(
