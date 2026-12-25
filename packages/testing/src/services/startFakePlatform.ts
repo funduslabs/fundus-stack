@@ -26,6 +26,7 @@ import { valueOrThrow } from "./valueOrThrow.ts";
  * answers `404` for an organisation that has not enabled the product,
  * checks permissions and forwards to the product with a fresh product JWT.
  * The manifest and its SpiceDB fragment must be valid, as the platform demands.
+ * It listens only once it can answer; until then a connection is refused.
  *
  * @param input - The product's manifest and client secret, its URL, and an optional SpiceDB and port.
  * @returns The running fake platform: its URL and issuer, what the steps set up and read, and `stop`.
@@ -36,12 +37,14 @@ export async function startFakePlatform(input: IStartFakePlatformArgs): Promise<
   const spiceDb = input.spiceDb ?? ownSpiceDb?.endpoint;
   if (spiceDb === undefined) throw new Error("No SpiceDB.");
   const productPrincipals = productPrincipalsOf(manifest.slug);
-  // Requests reach the server only after `state` exists: this function returns its URL once `state` is written.
-  const server = createFakePlatformServer(() => state);
-  await new Promise<void>((resolve) => server.listen(input.port ?? 0, "127.0.0.1", resolve));
-  const port = listeningPortOf(server);
-  const url = `http://127.0.0.1:${port}`;
-  const issuer = `${url}/`;
+  valueOrThrow(await writeSchema({ spiceDb }, fakePlatformSchemaOf(manifest, namespace)));
+  valueOrThrow(await touchRelationships({ spiceDb }, productPrincipals));
+  // The issuer has the port, which is known once the server listens; the signer reads it at each use.
+  let issuer = "";
+  const signer = await createFakeSigner(() => issuer);
+  // Last, and nothing is awaited afterwards: whoever knows the port, such as a service of another run, may ask at once.
+  const { server, port, url } = await startListening(input.port ?? 0);
+  issuer = `${url}/`;
   let productUrl = input.productUrl;
   const state: IFakePlatformState = {
     spiceDb,
@@ -50,11 +53,10 @@ export async function startFakePlatform(input: IStartFakePlatformArgs): Promise<
     clientSecret: input.clientSecret,
     issuer,
     productUrl: () => productUrl,
-    signer: await createFakeSigner(() => issuer),
+    signer,
     ...emptyRecords(),
   };
-  valueOrThrow(await writeSchema(state, fakePlatformSchemaOf(manifest, namespace)));
-  valueOrThrow(await touchRelationships(state, productPrincipals));
+  serveRequests(server, state);
   const setProductUrl = (next: string): void => {
     productUrl = next;
   };
@@ -70,11 +72,21 @@ export async function startFakePlatform(input: IStartFakePlatformArgs): Promise<
   });
 }
 
-/** The HTTP server of the fake platform, which routes every request with the state `stateOf` returns. */
-function createFakePlatformServer(stateOf: () => IFakePlatformState): Server {
-  return createServer((request, response) => {
+/** An HTTP server on 127.0.0.1 that listens but serves nothing yet; port `0` takes a free one. */
+async function startListening(
+  wanted: number,
+): Promise<{ readonly server: Server; readonly port: number; readonly url: string }> {
+  const server = createServer();
+  await new Promise<void>((resolve) => server.listen(wanted, "127.0.0.1", resolve));
+  const port = listeningPortOf(server);
+  return { server, port, url: `http://127.0.0.1:${port}` };
+}
+
+/** Routes every request that reaches the server, with the state of the fake platform. */
+function serveRequests(server: Server, state: IFakePlatformState): void {
+  server.on("request", (request, response) => {
     void routeFakeRequest({
-      state: stateOf(),
+      state,
       request,
       response,
       url: new URL(request.url ?? "/", `http://${request.headers.host ?? "127.0.0.1"}`),
