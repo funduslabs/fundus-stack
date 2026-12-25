@@ -89,7 +89,12 @@ async function renewCode(
       codeHash: claim.value.codeHash,
       expiresAt,
       resendsRemaining,
-      resendAvailableAt: nextResendAt(resendsRemaining, now),
+      resendAvailableAt: nextResendAt({
+        resendsRemaining,
+        now,
+        expiresAt,
+        nextMailInMs: claim.value.nextMailInMs,
+      }),
     },
   });
 }

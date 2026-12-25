@@ -54,6 +54,7 @@ spec:
           annotations:
             summary: The sign-in codes of the day are used up for new browsers.
             description: >-
-              {{ "{{" }} $labels.job {{ "}}" }} refused sign-ins in the last 15m, because the limit of sign-in codes a day
-              (platform.rateLimits.signInCodesPerDay) is reached. Somebody may be asking for the codes of others.
+              {{ "{{" }} $labels.job {{ "}}" }} withheld sign-in codes in the last 15m, because the limit a day
+              (platform.rateLimits.signInCodesPerDay) is reached. The sign-in does not say so, because that would tell
+              which addresses have an account. Somebody may be asking for the codes of others.
 {{- end }}

@@ -69,6 +69,7 @@ async function verifyInTransaction(
     !(await spendSignInCode(realm, signIn.value))
   )
     return recordSignInFailure(context, { ...step, pointer: CODE_POINTER });
+  // It stays used when the transaction fails after this: the person asks for a new one, but nobody uses one twice.
   // The code is used up: a mail with it that still waits is not sent.
   await deleteMailsOfTopic(transaction, { kind: "sign-in-code", topics: [signIn.value.id] });
   const mfaStep = await decideMfaStep(context, { transaction, realm, subjectId });

@@ -139,6 +139,18 @@ test.describe("LoginScreen: email code", () => {
     await expect(page.getByText("You can send a new code now.")).toBeAttached();
   });
 
+  test("says after a minute what to do when no email came", async ({ page }) => {
+    await page.clock.install({ time: new Date("2026-12-02T10:00:00Z") });
+    await openStory(page, story("email-code"));
+    const note = page.getByText(
+      "No email? Try again later, or use a browser you have signed in with before.",
+    );
+    await page.clock.runFor(59_000);
+    await expect(note).toBeHidden();
+    await page.clock.runFor(1_000);
+    await expect(note).toBeVisible();
+  });
+
   test("enables the resend even if its time passed before the first tick", async ({ page }) => {
     await page.clock.install({ time: new Date("2026-12-02T10:00:00Z") });
     await openStory(page, story("email-code"));

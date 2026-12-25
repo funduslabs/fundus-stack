@@ -4,6 +4,7 @@ import { SIX_DIGITS } from "../constants/SIX_DIGITS.ts";
 import { useCodeFor } from "../hooks/useCodeFor.ts";
 import type { IEmailCodeStepProps } from "../interfaces/IEmailCodeStepProps.ts";
 import { CodeInput } from "./CodeInput.tsx";
+import { CodeMissingNote } from "./CodeMissingNote.tsx";
 import { ResendButton } from "./ResendButton.tsx";
 import { SubmitButton } from "./SubmitButton.tsx";
 
@@ -11,7 +12,7 @@ import { SubmitButton } from "./SubmitButton.tsx";
  * The step that asks for the 6-digit code from the email.
  *
  * @param props See {@link IEmailCodeStepProps}.
- * @returns The code form and the button that sends a new code.
+ * @returns The code form, the button that sends a new code and what to do when none comes.
  */
 export function EmailCodeStep(props: IEmailCodeStepProps): JSX.Element {
   const { step, isPending, isAttemptsShown, onEmailCodeSubmit } = props;
@@ -44,6 +45,7 @@ export function EmailCodeStep(props: IEmailCodeStepProps): JSX.Element {
         </SubmitButton>
       </form>
       <ResendButton key={step.resendAvailableAt} {...props} resendAvailableAt={step.resendAvailableAt} />
+      <CodeMissingNote key={step.email} />
     </>
   );
 }

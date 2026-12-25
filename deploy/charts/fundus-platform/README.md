@@ -540,11 +540,11 @@ service-platform:
       labels: { release: kube-prometheus-stack } # whatever your Prometheus selects rules by
 ```
 
-| Alert                     | Fires when                                                                                                                                                       |
-| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `FundusMailQueueLagging`  | the oldest waiting mail is older than `mailLagSeconds` (120) for `mailLagFor` (1m): about 4 minutes after a sign-in code was written, before it expires after 10 |
-| `FundusMailsLost`         | a mail was refused for good, expired or unreadable in the last `mailLostWindow` (15m)                                                                            |
-| `FundusSignInCodesUsedUp` | a sign-in was refused in the last 15 minutes because `rateLimits.signInCodesPerDay` is reached; known browsers and operators still get codes                     |
+| Alert                     | Fires when                                                                                                                                                                         |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `FundusMailQueueLagging`  | the oldest waiting mail is older than `mailLagSeconds` (120) for `mailLagFor` (1m): about 4 minutes after a sign-in code was written, before it expires after 10                   |
+| `FundusMailsLost`         | a mail was refused for good, expired or unreadable in the last `mailLostWindow` (15m)                                                                                              |
+| `FundusSignInCodesUsedUp` | a sign-in code was withheld in the last 15 minutes because `rateLimits.signInCodesPerDay` is reached, which the sign-in does not say; known browsers and operators still get codes |
 
 Both read the platform's metrics (the service README lists them), and the log of the platform names every mail refused
 or expired by its id and kind, never by its recipient. With the defaults, keep the scrape interval at 30 seconds or

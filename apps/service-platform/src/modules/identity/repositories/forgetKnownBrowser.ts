@@ -7,7 +7,7 @@ import { identitySignIn } from "../tables/identitySignIn.ts";
  * cookie proves nothing any more.
  *
  * @param transaction - The transaction of the tenant or operator partition the session belongs to.
- * @param input - The session that is signed out.
+ * @param input - The session that ends.
  */
 export async function forgetKnownBrowser(
   transaction: ITenantTransaction,
