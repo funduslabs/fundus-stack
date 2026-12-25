@@ -2,7 +2,7 @@ import { createResourceDocument } from "@fundusstack/server";
 import type { IOperationResult } from "@fundusstack/server";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import type { IToSignInResultArgs } from "../interfaces/IToSignInResultArgs.ts";
-import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
+import { knownBrowserLifetimeOf } from "./knownBrowserLifetimeOf.ts";
 import { toInteractionCookie } from "./toInteractionCookie.ts";
 import { toKnownBrowserCookie } from "./toKnownBrowserCookie.ts";
 import { toSessionCookie } from "./toSessionCookie.ts";
@@ -50,7 +50,7 @@ export function toSignInResult(context: IRequestContext, input: IToSignInResultA
         : [
             toKnownBrowserCookie({
               value: `${outcome.signIn.id}.${outcome.knownBrowserToken}`,
-              maxAgeMs: usePlatformConfig().durations.sessionRetention,
+              maxAgeMs: knownBrowserLifetimeOf(outcome.realm),
             }),
           ]),
     ],

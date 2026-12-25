@@ -3,6 +3,7 @@ import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import type { ISignInCodeLane } from "../interfaces/ISignInCodeLane.ts";
 import type { ISignInCodeLaneOfArgs } from "../interfaces/ISignInCodeLaneOfArgs.ts";
 import { isKnownBrowser } from "./isKnownBrowser.ts";
+import { knownBrowserLifetimeOf } from "./knownBrowserLifetimeOf.ts";
 import { KNOWN_BROWSER_COOKIE_NAME } from "./KNOWN_BROWSER_COOKIE_NAME.ts";
 
 /**
@@ -18,6 +19,8 @@ export async function signInCodeLaneOf(
   input: ISignInCodeLaneOfArgs,
 ): Promise<ISignInCodeLane> {
   const { transaction, realm, email } = input;
-  const cookie = readCookie(context.request, KNOWN_BROWSER_COOKIE_NAME);
+  // A demo that ended knows no browser any more, whatever cookie comes.
+  const cookie =
+    knownBrowserLifetimeOf(realm) === 0 ? undefined : readCookie(context.request, KNOWN_BROWSER_COOKIE_NAME);
   return { realm, email, isKnownBrowser: await isKnownBrowser(transaction, { cookie, email }) };
 }

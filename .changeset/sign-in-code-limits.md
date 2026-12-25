@@ -20,7 +20,8 @@ person out of a browser they signed in with before. The people in a demo cannot 
   cause, their sign-in codes included, and `platform.rateLimits.allDemosMailsPerDay` those of all demos together. All are off by
   default.
 - A browser that signed in with the address in the last 30 days has pauses and limits of its own. It gets the new cookie
-  `fundus_known_browser`, which names nobody and ends with the sign-out and when the session is revoked.
+  `fundus_known_browser`, which names nobody and ends with the sign-out, when the session is revoked and, in a demo, with the
+  demo. The addresses are counted under a keyed hash.
 - When a sign-in is refused for longer than a minute, the page says from when it is possible again.
 - New metric `fundus_platform_sign_in_refusals_total{limit}`, and in the chart `service-platform` the alert
   `FundusSignInCodesUsedUp`.

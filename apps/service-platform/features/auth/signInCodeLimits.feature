@@ -348,3 +348,11 @@ Feature: Limits of the mails with sign-in codes
     When "gil" sends POST "/api/platform/v1/organization/invitations" to tenant "gamma"
     Then the response status is 429
     And the response is the error "mail_limit_reached"
+
+  @operation:verifyEmailCodeSignIn:200
+  Scenario: A demo knows a browser no longer than it runs
+    Given a demo "tryout" that ends in 2 days with the owner "tess"
+    And I use the browser "home"
+    And I started a sign-in of "tess" to tenant "tryout"
+    When I verified the emailed code of "tess" at tenant "tryout"
+    Then the cookie "fundus_known_browser" of the response lasts at most 2 days
