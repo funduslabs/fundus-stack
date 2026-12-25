@@ -1,5 +1,11 @@
 # @fundusstack/server
 
+## 0.31.0
+
+### Minor Changes
+
+- 5f1fa7f: `clientNetworkOf` returns what a limit per client address counts by: the IPv4 address, or the /64 network of an IPv6 address.
+
 ## 0.30.2
 
 ### Patch Changes
