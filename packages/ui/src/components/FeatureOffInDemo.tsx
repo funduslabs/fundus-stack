@@ -3,7 +3,7 @@ import type { JSX } from "react";
 import { useUiTranslation } from "../hooks/useUiTranslation.ts";
 import type { IFeatureOffInDemoProps } from "../interfaces/IFeatureOffInDemoProps.ts";
 import { Alert } from "./Alert.tsx";
-import { Button } from "./Button.tsx";
+import { DemoContactLink } from "./DemoContactLink.tsx";
 import { EmptyState } from "./EmptyState.tsx";
 
 /**
@@ -17,6 +17,7 @@ import { EmptyState } from "./EmptyState.tsx";
 export function FeatureOffInDemo({
   feature,
   contactUrl,
+  onContact,
   variant = "page",
   ...props
 }: IFeatureOffInDemoProps): JSX.Element {
@@ -24,11 +25,7 @@ export function FeatureOffInDemo({
   const title =
     feature === undefined ? t("featureOffInDemo.title") : t("featureOffInDemo.titleOf", { feature });
   const contact = contactUrl !== undefined && (
-    <Button asChild size={variant === "page" ? "md" : "sm"}>
-      <a href={contactUrl} target="_blank" rel="noopener noreferrer">
-        {t("featureOffInDemo.contact")}
-      </a>
-    </Button>
+    <DemoContactLink url={contactUrl} onOpen={onContact} size={variant === "page" ? "md" : "sm"} />
   );
   if (variant === "inline") {
     return (
