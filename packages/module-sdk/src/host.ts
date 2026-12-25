@@ -23,6 +23,7 @@ export {
   PlatformRuntimeProvider,
   type IPlatformRuntimeProviderProps,
 } from "./providers/PlatformRuntimeProvider.tsx";
+export { usePlatformRuntime } from "./hooks/usePlatformRuntime.ts";
 export type { IDemoModeState } from "./interfaces/IDemoModeState.ts";
 export type { IPlatformRuntime } from "./interfaces/IPlatformRuntime.ts";
 export type { ICreatePlatformRuntimeArgs } from "./interfaces/ICreatePlatformRuntimeArgs.ts";

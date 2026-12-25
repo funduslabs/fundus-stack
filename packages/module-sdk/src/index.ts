@@ -10,6 +10,7 @@ export { platformCommands } from "./extensionPoints/platformCommands.ts";
 export { platformHomeWidgets } from "./extensionPoints/platformHomeWidgets.ts";
 export { platformOrganizationSettingsSections } from "./extensionPoints/platformOrganizationSettingsSections.ts";
 export { platformUrlSources } from "./extensionPoints/platformUrlSources.ts";
+export { platformTours } from "./extensionPoints/platformTours.ts";
 export type { IModule } from "./interfaces/IModule.ts";
 export type { IModuleListener } from "./interfaces/IModuleListener.ts";
 export type { IExtensionPoint } from "./interfaces/IExtensionPoint.ts";
