@@ -105,7 +105,11 @@ export const forwardMiddleware: Middleware = async (event, next) => {
   if (address === undefined || address.address === "service") throw notFound(event.url.pathname);
   if (address.address === "tenant" && address.isSuspended) {
     recordAccessTarget(event, { tenantId: address.tenantId });
-    return suspendedAnswer({ method: event.req.method, path: event.url.pathname });
+    return suspendedAnswer({
+      method: event.req.method,
+      path: event.url.pathname,
+      endedDemo: address.endedDemo,
+    });
   }
   assertJwtOfAddress({ authorization: fields.request.headers.get("authorization"), address });
   return forwardToService({ event, fields, rawPath, address });

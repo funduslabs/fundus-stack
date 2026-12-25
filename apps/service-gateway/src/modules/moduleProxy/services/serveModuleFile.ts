@@ -53,7 +53,8 @@ export async function serveModuleFile(args: IServeModuleFileArgs): Promise<IResu
   const address = await useAddressBook().addressOf(fields);
   if (address?.address !== "tenant") return err(NOT_FOUND);
   recordAccessTarget(args.event, { tenantId: address.tenantId });
-  if (address.isSuspended) return ok(suspendedAnswer({ method, path: args.event.url.pathname }));
+  const { isSuspended, endedDemo } = address;
+  if (isSuspended) return ok(suspendedAnswer({ method, path: args.event.url.pathname, endedDemo }));
   return file.value.isCheck ? serveFileForCheck(args, file.value) : serveFileOfModuleList(args, file.value);
 }
 
