@@ -22,6 +22,22 @@ Then(
   },
 );
 
+// Operators have one address in every scenario, so what the mail lists tells whose it is.
+Then(
+  "{string} receives a mail with the subject {string} that contains {string}",
+  async function (this: PlatformWorld, alias: string, subject: string, template: string) {
+    const to = this.principals.get(alias)?.email ?? mailAddressOf(alias, this.scenarioId);
+    const text = interpolate(template, this.values);
+    this.lastMail = await waitUntil(
+      () =>
+        mailboxOf(this.environment.webhookReceiver, to).find(
+          (mail) => mail.subject === subject && mail.text.includes(text),
+        ),
+      { timeoutMs: 10_000, description: `a mail to ${to} with the subject "${subject}" and "${text}"` },
+    );
+  },
+);
+
 // Absence can only be checked at a moment: wait for a mail sent later first.
 Then(
   "{string} has received no mail with the subject {string}",

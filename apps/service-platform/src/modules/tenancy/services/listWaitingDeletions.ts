@@ -18,7 +18,9 @@ import { consoleLinkOf } from "./consoleLinkOf.ts";
  * Every tenant marked for deletion or being deleted, and every disabled
  * product whose data waits to be deleted in a tenant that is neither (the
  * tenant's entry covers those), each with the link to its page of the
- * operators' console (`consoleLinkOf`).
+ * operators' console (`consoleLinkOf`). Demos and their products are left out
+ * when a service manages them (`platform.demos.service`): it deletes them
+ * without an operator.
  *
  * @param context - The context of the work, used to read each tenant's state.
  * @param language - The language of the entries.
@@ -29,14 +31,15 @@ export async function listWaitingDeletions(
   language: IMailLanguage,
 ): Promise<IWaitingDeletions> {
   const texts = DELETION_REMINDER_MAIL_TEXTS[language];
-  const tenants = await listTenantsAwaitingDeletion();
+  const shouldLeaveOutDemos = usePlatformConfig().demos.service !== undefined;
+  const tenants = await listTenantsAwaitingDeletion({ shouldLeaveOutDemos });
   const items: IDeletionReminderItem[] = [];
   for (const tenant of tenants) items.push(await tenantItemOf(context, { tenant, language }));
   const products: ITenantProductDeletion[] = [];
   for (const deletion of await listAllProductDeletions()) {
     if (tenants.some((tenant) => tenant.id === deletion.tenantId)) continue;
     const tenant = await findTenantById({ tenantId: deletion.tenantId });
-    if (tenant === undefined) continue;
+    if (tenant === undefined || (shouldLeaveOutDemos && tenant.isDemo)) continue;
     products.push(deletion);
     const values = { name: tenant.name, slug: tenant.slug, product: deletion.product };
     items.push({

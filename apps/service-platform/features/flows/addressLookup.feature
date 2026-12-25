@@ -2,8 +2,8 @@ Feature: The gateway looks up what the host of a request is
   `service-gateway` asks with the headers `X-Fundus-Lookup: address` and
   `X-Fundus-Admission: 1` what the `Host` of a request is, before it reads
   any credential: the operator address, the stored address of a tenant with
-  the tenant's id and whether it is suspended, or no address of the
-  installation (`404`). A tenant that is still being set up has no address
+  the tenant's id and whether it is suspended, with `endedDemo` for a demo that
+  has ended, or no address of the installation (`404`). A tenant that is still being set up has no address
   yet. Only the gateway asks: it removes both headers from the requests of
   clients.
 
@@ -50,6 +50,31 @@ Feature: The gateway looks up what the host of a request is
     Then the response status is 200
     And the response value "/tenantId" is "{acme.id}"
     And the response value "/isSuspended" is "true"
+    And the response has no value "/endedDemo"
+
+  Scenario: Only a demo that is marked for deletion has ended
+    An installation without `platform.demos.keptAfterEnd` and `contactUrl` gives neither.
+    Given a demo "tryout" that ends at "2099-01-01T00:00:00.000Z"
+    And a demo "paused" that ends at "2099-01-01T00:00:00.000Z"
+    And "olga" sets the status of tenant "tryout" to "deletion_due"
+    And "olga" sets the status of tenant "paused" to "suspended"
+    And "olga" sets the status of tenant "acme" to "deletion_due"
+    And the requests of the scenario go to the platform behind the gateway
+    And the request header "X-Fundus-Lookup" is "address"
+    And the request header "X-Fundus-Admission" is "1"
+    When I send GET "/" to tenant "tryout"
+    Then the response value "/isSuspended" is "true"
+    And the response value "/endedDemo" is '{"locale":"en"}'
+    Given the request header "X-Fundus-Lookup" is "address"
+    And the request header "X-Fundus-Admission" is "1"
+    When I send GET "/" to tenant "paused"
+    Then the response value "/isSuspended" is "true"
+    And the response has no value "/endedDemo"
+    Given the request header "X-Fundus-Lookup" is "address"
+    And the request header "X-Fundus-Admission" is "1"
+    When I send GET "/" to tenant "acme"
+    Then the response value "/isSuspended" is "true"
+    And the response has no value "/endedDemo"
 
   Scenario: The address lookup is the gateway's own
     Given the requests of the scenario go to the platform behind the gateway
