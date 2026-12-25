@@ -1,5 +1,17 @@
 # @fundusstack/ui
 
+## 3.10.0
+
+### Minor Changes
+
+- d3d932f: `Logo` shows the logo of an organization whole, in its own proportions, on the background it can be seen on, with the initials
+  as fallback.
+
+### Patch Changes
+
+- Updated dependencies [54b0eff]
+  - @fundusstack/core@0.21.0
+
 ## 3.9.0
 
 ### Minor Changes

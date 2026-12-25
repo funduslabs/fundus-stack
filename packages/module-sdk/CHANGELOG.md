@@ -1,5 +1,17 @@
 # @fundusstack/module-sdk
 
+## 0.82.0
+
+### Patch Changes
+
+- Updated dependencies [54b0eff]
+- Updated dependencies [046f27b]
+- Updated dependencies [d3d932f]
+  - @fundusstack/core@0.21.0
+  - @fundusstack/platform-sdk@0.41.0
+  - @fundusstack/ui@3.10.0
+  - @fundusstack/secrets@0.15.4
+
 ## 0.81.0
 
 ### Minor Changes
