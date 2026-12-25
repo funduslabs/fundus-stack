@@ -7,6 +7,7 @@
 import { findFreePort, waitUntil } from "@fundusstack/testing";
 import { ok } from "node:assert/strict";
 import { Given } from "@cucumber/cucumber";
+import { createTestClient } from "../../support/createTestClient.ts";
 import { callAsClient } from "../../support/http/callAsClient.ts";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";
 import { requirePrincipal } from "../../support/requirePrincipal.ts";
@@ -51,8 +52,17 @@ async function runWithDurations(
   });
   const gateway = world.replicas[0];
   ok(gateway !== undefined, "The service has no gateway.");
-  // Sign-ins and the harness helpers go to this service from now on.
-  world.environment = { ...world.environment, service: gateway };
+  const { identity } = world.environment;
+  // Sign-ins and the harness helpers go to this service from now on, where the harness operator has
+  // a session of its own: the one of the run's service stays for the other scenarios.
+  world.environment = {
+    ...world.environment,
+    service: gateway,
+    identity: {
+      ...identity,
+      harnessOperator: { ...identity.harnessOperator, client: createTestClient(), sessionExpiresAt: 0 },
+    },
+  };
 }
 
 Given(

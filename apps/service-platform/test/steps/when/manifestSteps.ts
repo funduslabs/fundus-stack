@@ -3,6 +3,7 @@
  * serving one, serves a refused one or serves it again, and waiting until
  * the platform has read it since.
  */
+import { ok } from "node:assert/strict";
 import { waitUntil } from "@fundusstack/testing";
 import { When } from "@cucumber/cucumber";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";
@@ -18,6 +19,14 @@ When(
   "the product {string} serves an invalid manifest",
   async function (this: PlatformWorld, product: string) {
     await this.environment.stubProduct.failManifest(product, "invalid");
+  },
+);
+
+When(
+  "the product {string} serves the manifest of its version for the {word} platform",
+  async function (this: PlatformWorld, product: string, platform: string) {
+    ok(platform === "earlier" || platform === "later", `No platform is ${platform}: use earlier or later.`);
+    await this.environment.stubProduct.failManifest(product, platform);
   },
 );
 

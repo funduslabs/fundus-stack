@@ -13,7 +13,7 @@ export interface IStartApplicationArgs {
   readonly outboxConsumers: IOutboxConsumers;
   /** Reads the products' manifests and writes the composed SpiceDB schema (registry); repeated after each `waitForRefresh`. */
   readonly refreshProducts: (context: IWorkContext) => Promise<IResult<void, IRequestError>>;
-  /** Waits until the manifests are due again: `durations.manifestRefresh`, or less while a product misses its manifest (registry). */
+  /** Waits until the manifests are due again: `durations.manifestRefresh`, or less while a product is off (registry). */
   readonly waitForRefresh: (signal: AbortSignal) => Promise<void>;
   /** Creates the tenant of `platform.setup` or applies its address, once after the first `refreshProducts` and before `syncEnabledProducts` (tenancy). */
   readonly applySetup: (context: IWorkContext) => Promise<IResult<void, IRequestError>>;
