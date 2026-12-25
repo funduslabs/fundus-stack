@@ -54,8 +54,9 @@ export const gatewayConfigSchema = z
      * forwards to a service, counted in `valkey` for every replica together.
      * A caller the gateway authenticated counts per tenant and per credential
      * (session or token); every other request, the sign-in and the token
-     * endpoint among them, per client address. Each service has counters of
-     * its own.
+     * endpoint among them, per client address, of IPv6 per /64 network. Each
+     * service has counters of its own, and at an address of its own one more
+     * for the requests the gateway refuses there.
      */
     rateLimits: z
       .object({

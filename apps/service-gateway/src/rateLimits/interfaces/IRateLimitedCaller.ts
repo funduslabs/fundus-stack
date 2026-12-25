@@ -9,4 +9,6 @@ export type IRateLimitedCaller =
   | {
       /** The address of a client without a credential that authenticates anybody. */
       readonly clientAddress: string;
+      /** Whether the gateway refuses the request itself; such requests have a counter of their own. */
+      readonly isRefused?: boolean;
     };

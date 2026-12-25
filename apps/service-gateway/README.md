@@ -89,16 +89,23 @@ and the forwarding answers every request there, so nothing else can:
 - **The document** is read at the first request that needs it and again after `durations.serviceDocumentRefresh` (1 minute),
   so an operation that is no longer public is refused within that time. While it cannot be read, the last one holds until
   it is `durations.serviceDocumentMaxAge` (15 minutes) old. After that, and while it was never read, nothing is served.
-- **No credential in either direction.** The service gets no cookie, no `Authorization`, and no header that claims another
-  client address, path or method (`X-Fundus-*`, `X-Forwarded-*`, `Forwarded`, `X-Real-IP`, `X-HTTP-Method-Override`, …). Its
-  `Set-Cookie` and `Authorization` do not reach the client. There is no session, so neither `Origin` nor a JWT is checked.
+- **Headers.** Of the client's headers the service gets only `Accept`, `Accept-Language`, `Content-Type`, `Origin`,
+  `Access-Control-Request-Method`, `Access-Control-Request-Headers`, `If-Match`, `If-None-Match` and `Idempotency-Key`
+  (`ALLOWED_HEADERS`), besides what the gateway sets itself: `traceparent`, which continues the client's trace, and
+  `X-Forwarded-For`, `-Host` and `-Proto`. Everything else stays behind, also `User-Agent`, `Referer`, `Accept-Encoding`
+  (answers are not compressed), `Last-Event-ID` and `Content-Length` (a body arrives chunked, so the service has to
+  count its bytes). A service that needs another header gets it through that list, with a scenario.
+- **No credential in either direction.** So the service gets no cookie and no `Authorization`, and nothing that claims
+  another client address, path or method. Its `Set-Cookie` and `Authorization` do not reach the client. There is no
+  session, so neither `Origin` nor a JWT is checked.
 - **CORS** is the service's own: its answers pass unchanged and the gateway adds none. A script of another origin therefore
   cannot read what the gateway answers itself (`404`, `429`, `502`, `504`).
 - **The client address** is in `X-Forwarded-For`, as the only entry: the one the gateway determined, which a client cannot
   choose as long as `http.trustedProxies` names nothing but the proxies in front. The service uses it for limits of its own
   when it trusts the gateway as a proxy.
 - **Limits.** Every forwarded request, `OPTIONS` included, counts per client address (`rateLimits.perClient`, or
-  `rateLimits.services.<slug>.perClient`). Timeouts, mutual TLS and the access log are those of every other request. The
+  `rateLimits.services.<slug>.perClient`). A refused one counts too, against the same number in a
+  [counter of its own](#refused-requests). Timeouts, mutual TLS and the access log are those of every other request. The
   gateway limits no body anywhere: the service limits what it reads.
 
 ## Credentials
@@ -386,12 +393,16 @@ note "API gateway", Certificate authorities of customers):
 The gateway counts every request it forwards to a service (note "API gateway", Responsibilities): an operation of the
 platform, a call to a product, a customer service or a gateway route. It does not count its own `/health/*` and
 `/version`, the host page, the files of modules and requests it refuses before it knows the service (an unknown host,
-a suspended tenant). It counts per window of `durations.rateLimitWindow` (1 minute):
+a suspended tenant); what it refuses at the [address of a service](#refused-requests) counts. It counts per window of `durations.rateLimitWindow` (1 minute):
 
 | Caller                                                                                                                                                                                           | Limits                                                                                                 |
 | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------ |
 | a session or token the gateway exchanged for a JWT (every operation of the platform that takes a JWT, every admitted call)                                                                       | `rateLimits.perTenant` per tenant (none for an operator) and `rateLimits.perCredential` per credential |
 | every other request: no credential, one that authenticates nobody, the sign-in, the token endpoint and the other operations of the authorisation server, a call the platform's admission refuses | `rateLimits.perClient` per client address                                                              |
+
+A client address is the whole IPv4 address, but of IPv6 the /64 network (`clientNetworkOf` of
+[`@fundusstack/server`](../../packages/server/README.md)): one connection usually has a whole one and could take a new address
+for every request. An IPv4 address in IPv6 form counts as IPv4. Who holds more networks, such as a /48, has a limit for each.
 
 So users behind one company address do not share a limit once they are signed in. The limit of sign-ins per email
 address stays in `service-platform`, which knows the address. Every service has counters of its own, the platform
@@ -409,6 +420,33 @@ its first request and its key ends with it. A Valkey that does not answer counts
 the headers, and a warning is logged, so that the installation stays reachable. Without `valkey.url` every replica
 counts in its own memory.
 
+The key of a counter per client holds the address or network, which is personal data. It exists only in Valkey, or the memory of the
+replica, until the window ends, and is never logged: an error of Valkey is logged without its message and command.
+
+### Refused requests
+
+At the [address of a service](#addresses-of-single-services) every request the gateway refuses with `404` counts per
+client address, with the headers `RateLimit` and `RateLimit-Policy` (`"refused";q=120;w=60`); beyond the limit it is `429`. The
+limit is the `perClient` of the service, but the counter is another one than that of the served requests. Why, with
+`perClient: 120`, a page that asks 20 times a minute and at worst a preflight for each (40 requests a minute):
+
+| Behind one address, in one minute                      | One counter for both                       | A counter of its own                    |
+| ------------------------------------------------------ | ------------------------------------------ | --------------------------------------- |
+| two such pages, and somebody opens the address by hand | 82 of 120 (`/` and `/favicon.ico` are two) | 80 of 120 served, 2 of 120 refused      |
+| three such pages, and one `404`                        | 121: somebody gets `429`                   | 120 of 120 served, 1 of 120 refused     |
+| a scanner that tries 1,000 paths                       | everybody gets `429` until the window ends | the scanner gets `429`, the pages go on |
+
+The price is that one client address can cause twice the limit, 240 answers a minute before `429`, and the half that is refused
+never reaches the service. Whoever sends many _served_ requests still uses up the limit of the others behind the
+same address: no limit per address can tell them apart.
+
+Refusals elsewhere do not count: an unknown host, a suspended tenant, a module file without a session. A `429` there would
+cost as much as the answer it replaces, since the work, the lookup of the host or of a made-up session, comes before the
+refusal. Refusing the lookup of the host itself would shut out everybody behind the same address, because the gateway asks again for every host after
+`durations.tenantCache`. While the platform cannot say which service an address leads to, `/health/*` and `/version` there
+count under the host, with the general `rateLimits.perClient`. A path that cannot be decoded (`/%zz`) is `400` before the gateway
+does anything, so it counts nowhere.
+
 ## Latency
 
 A forwarded request to a local echo server (Node 24, one process each, keep-alive) took 0.12 ms at the median and 0.46 ms
@@ -420,34 +458,34 @@ measurement is FUN-165.
 
 The section `gateway` of `fundus.config.yaml` (`FUNDUS_CONFIG`, see `fundus.config.yaml` in this folder):
 
-| Key                                 | Default | Meaning                                                                                                                        |
-| ----------------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| `platformUrl`                       | —       | Base URL of `service-platform`, e.g. `http://platform:3000`                                                                    |
-| `appPlatformUrl`                    | —       | Base URL of `app-platform`, e.g. `http://app-platform:8080` ([Host page](#host-page))                                          |
-| `valkey.url`                        | —       | The platform's Valkey; without it no exchanged JWT is cached and every replica counts its own rate limits                      |
-| `logLevel`                          | `info`  | Minimum level of the JSON log lines                                                                                            |
-| `http.trustedProxies`               | `[]`    | Addresses, or networks in CIDR notation, whose `X-Forwarded-For` names the client                                              |
-| `durations.forwardTimeout`          | `30s`   | Time for status and headers of an answer (at most `4m`)                                                                        |
-| `durations.forwardIdleTimeout`      | `1m`    | Silence that closes a streamed answer but SSE (at most `4m`)                                                                   |
-| `durations.eventStreamIdleTimeout`  | `75s`   | Silence that closes server-sent events (at most `4m`)                                                                          |
-| `durations.revocationCheck`         | `5s`    | How often an event stream checks whether its credential is revoked                                                             |
-| `durations.tenantCache`             | `5s`    | How long what a host is stays cached; `0ms` asks every time                                                                    |
-| `durations.serviceDocumentRefresh`  | `1m`    | How long the document of a [service with an address of its own](#addresses-of-single-services) is used before it is read again |
-| `durations.serviceDocumentMaxAge`   | `15m`   | How old it may get while it cannot be read; then nothing is served at the address                                              |
-| `durations.rateLimitWindow`         | `1m`    | The window of the [rate limits](#rate-limits) (at least `1s`)                                                                  |
-| `rateLimits.perTenant`              | `6000`  | Requests per tenant, window and service                                                                                        |
-| `rateLimits.perCredential`          | `600`   | Requests per session or token, window and service                                                                              |
-| `rateLimits.perClient`              | `600`   | Requests without a credential that authenticates anybody, per client address, window and service                               |
-| `rateLimits.services.<slug>`        | `{}`    | `perTenant`, `perCredential` and `perClient` of one service, over the ones above                                               |
-| `durations.readinessTimeout`        | `2s`    | Time `service-platform` and `app-platform` have to answer the readiness check                                                  |
-| `telemetry`                         | —       | OTLP export (off) and the Prometheus endpoint (`9464`; a taken port stops the start), as in `service-platform`                 |
-| `tls`                               | off     | Mutual TLS to the platform and the products ([above](#mutual-tls))                                                             |
-| `wayOut.port`                       | —       | Port of the [way out](#way-out); required                                                                                      |
-| `wayOut.host`                       | all     | Address it listens on                                                                                                          |
-| `wayOut.clusterNetworks`            | —       | Networks of the installation's cluster, never reached; required                                                                |
-| `wayOut.blockedNetworks`            | `[]`    | Further addresses and networks never reached                                                                                   |
-| `wayOut.shouldBlockPrivateNetworks` | `false` | Whether all private networks are blocked too                                                                                   |
-| `wayOut.nat64Prefixes`              | `[]`    | NAT64 `/96` prefixes of the installation, checked as IPv4                                                                      |
+| Key                                 | Default | Meaning                                                                                                                                                                |
+| ----------------------------------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `platformUrl`                       | —       | Base URL of `service-platform`, e.g. `http://platform:3000`                                                                                                            |
+| `appPlatformUrl`                    | —       | Base URL of `app-platform`, e.g. `http://app-platform:8080` ([Host page](#host-page))                                                                                  |
+| `valkey.url`                        | —       | The platform's Valkey; without it no exchanged JWT is cached and every replica counts its own rate limits                                                              |
+| `logLevel`                          | `info`  | Minimum level of the JSON log lines                                                                                                                                    |
+| `http.trustedProxies`               | `[]`    | Addresses, or networks in CIDR notation, whose `X-Forwarded-For` names the client                                                                                      |
+| `durations.forwardTimeout`          | `30s`   | Time for status and headers of an answer (at most `4m`)                                                                                                                |
+| `durations.forwardIdleTimeout`      | `1m`    | Silence that closes a streamed answer but SSE (at most `4m`)                                                                                                           |
+| `durations.eventStreamIdleTimeout`  | `75s`   | Silence that closes server-sent events (at most `4m`)                                                                                                                  |
+| `durations.revocationCheck`         | `5s`    | How often an event stream checks whether its credential is revoked                                                                                                     |
+| `durations.tenantCache`             | `5s`    | How long what a host is stays cached; `0ms` asks every time                                                                                                            |
+| `durations.serviceDocumentRefresh`  | `1m`    | How long the document of a [service with an address of its own](#addresses-of-single-services) is used before it is read again                                         |
+| `durations.serviceDocumentMaxAge`   | `15m`   | How old it may get while it cannot be read; then nothing is served at the address                                                                                      |
+| `durations.rateLimitWindow`         | `1m`    | The window of the [rate limits](#rate-limits) (at least `1s`)                                                                                                          |
+| `rateLimits.perTenant`              | `6000`  | Requests per tenant, window and service                                                                                                                                |
+| `rateLimits.perCredential`          | `600`   | Requests per session or token, window and service                                                                                                                      |
+| `rateLimits.perClient`              | `600`   | Requests without a credential that authenticates anybody, per client address (IPv6: /64 network), window and service; at the address of a service as many refused ones |
+| `rateLimits.services.<slug>`        | `{}`    | `perTenant`, `perCredential` and `perClient` of one service, over the ones above                                                                                       |
+| `durations.readinessTimeout`        | `2s`    | Time `service-platform` and `app-platform` have to answer the readiness check                                                                                          |
+| `telemetry`                         | —       | OTLP export (off) and the Prometheus endpoint (`9464`; a taken port stops the start), as in `service-platform`                                                         |
+| `tls`                               | off     | Mutual TLS to the platform and the products ([above](#mutual-tls))                                                                                                     |
+| `wayOut.port`                       | —       | Port of the [way out](#way-out); required                                                                                                                              |
+| `wayOut.host`                       | all     | Address it listens on                                                                                                                                                  |
+| `wayOut.clusterNetworks`            | —       | Networks of the installation's cluster, never reached; required                                                                                                        |
+| `wayOut.blockedNetworks`            | `[]`    | Further addresses and networks never reached                                                                                                                           |
+| `wayOut.shouldBlockPrivateNetworks` | `false` | Whether all private networks are blocked too                                                                                                                           |
+| `wayOut.nat64Prefixes`              | `[]`    | NAT64 `/96` prefixes of the installation, checked as IPv4                                                                                                              |
 
 ## Tests
 

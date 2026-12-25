@@ -3,7 +3,7 @@
  * the gateway. Values in `{name}` are replaced by remembered values when a
  * request is sent.
  */
-import { Given, When } from "@cucumber/cucumber";
+import { type DataTable, Given, When } from "@cucumber/cucumber";
 import { interpolate, sendHttpRequest } from "@fundusstack/testing";
 import type { GatewayWorld } from "../support/interfaces/GatewayWorld.ts";
 
@@ -18,6 +18,14 @@ Given("the request header {string} is {string}", function (this: GatewayWorld, n
   this.pendingRequest = {
     ...this.pendingRequest,
     headers: { ...this.pendingRequest.headers, [name.toLowerCase()]: value },
+  };
+});
+
+Given("the next request carries these headers:", function (this: GatewayWorld, table: DataTable) {
+  const headers = table.hashes().map(({ header = "", value = "" }) => [header.toLowerCase(), value]);
+  this.pendingRequest = {
+    ...this.pendingRequest,
+    headers: { ...this.pendingRequest.headers, ...Object.fromEntries(headers) },
   };
 });
 

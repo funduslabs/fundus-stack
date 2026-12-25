@@ -40,6 +40,27 @@ Then("the stub service received these headers:", async function (this: GatewayWo
   }
 });
 
+/** Compares the names of the headers of the last request the stub service received with the only ones it may have. */
+Then(
+  "the stub service received no other headers than:",
+  async function (this: GatewayWorld, table: DataTable) {
+    const { stubPlatform } = this.environment;
+    await stubPlatform.settle();
+    const allowed = new Set(table.hashes().map(({ header }) => header));
+    const names = Object.keys(stubPlatform.serviceRequests().at(-1)?.headers ?? {});
+    deepStrictEqual(
+      names.filter((name) => !allowed.has(name)),
+      [],
+    );
+  },
+);
+
+Then("the stub service received the trace {string}", async function (this: GatewayWorld, traceId: string) {
+  const { stubPlatform } = this.environment;
+  await stubPlatform.settle();
+  strictEqual(stubPlatform.serviceRequests().at(-1)?.headers["traceparent"]?.split("-")[1], traceId);
+});
+
 Then("the stub service received {int} request(s)", async function (this: GatewayWorld, count: number) {
   const { stubPlatform } = this.environment;
   await stubPlatform.settle();
@@ -67,6 +88,26 @@ Then(
     strictEqual(stubPlatform.exchanges().length, 0);
   },
 );
+
+/** Sends one request per row in order, each from the client address of its row, and compares the status. */
+Then(
+  "these requests to {string} are answered:",
+  async function (this: GatewayWorld, host: string, table: DataTable) {
+    const { gateway } = this.environment;
+    for (const { client = "", method = "", path = "", status } of table.hashes()) {
+      const request = { method, host, path, headers: { "x-forwarded-for": client } };
+      const response = await sendHttpRequest({ port: gateway.port, ...request });
+      this.recordExchange({ request, response });
+      strictEqual(response.status, Number(status), formatExchange({ request, response }));
+    }
+  },
+);
+
+/** Reads the whole log of the run, so it covers the scenarios before this one too. */
+Then("the log of the gateway names none of:", function (this: GatewayWorld, table: DataTable) {
+  const log = readFileSync(this.environment.gateway.logFile, "utf8").toLowerCase();
+  for (const { text = "" } of table.hashes()) ok(!log.includes(text), `The log names ${text}.`);
+});
 
 Then(
   "the access log names the path {string} of the answer",

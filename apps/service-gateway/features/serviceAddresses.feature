@@ -31,6 +31,78 @@ Feature: The address of a service leads to its public operations and to nothing 
     And the access log names the path "/api/sample/v1/requests" of the answer
     And the stub platform received no request
 
+  Scenario: Of the headers a browser sends, the service gets the ones it needs and no other
+    The request is the one of a form on a website. A service that needs one
+    more header gets it only once it is in `ALLOWED_HEADERS` and here.
+    Given the next request carries these headers:
+      | header             | value                                  |
+      | Accept             | */*                                    |
+      | Accept-Encoding    | gzip, deflate, br, zstd                |
+      | Accept-Language    | de-DE,de;q=0.9                         |
+      | Cache-Control      | no-cache                               |
+      | Content-Type       | application/vnd.api+json               |
+      | Idempotency-Key    | key-2                                  |
+      | If-Match           | "etag-1"                               |
+      | If-None-Match      | "etag-2"                               |
+      | Origin             | https://website.test                   |
+      | Referer            | https://website.test/demo?email=a@b.c  |
+      | Sec-CH-UA-Platform | "macOS"                                |
+      | Sec-Fetch-Mode     | cors                                   |
+      | Traceparent        | 00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01 |
+      | Tracestate         | vendor=1                               |
+      | User-Agent         | Mozilla/5.0                            |
+      | X-Unknown          | 1                                      |
+    And the request body is "a body"
+    When I send POST "/api/sample/v1/requests" through that gateway
+    Then the response status is 200
+    And the stub service received the body "a body"
+    And the stub service received these headers:
+      | header            | value                    |
+      | accept            | */*                      |
+      | accept-language   | de-DE,de;q=0.9           |
+      | content-type      | application/vnd.api+json |
+      | idempotency-key   | key-2                    |
+      | if-match          | "etag-1"                 |
+      | if-none-match     | "etag-2"                 |
+      | origin            | https://website.test     |
+      | x-forwarded-host  | sample.service.test      |
+      | x-forwarded-proto | http                     |
+    And the stub service received the trace "0af7651916cd43dd8448eb211c80319c"
+    And the stub service received no other headers than:
+      | header            |
+      | accept            |
+      | accept-language   |
+      | content-type      |
+      | idempotency-key   |
+      | if-match          |
+      | if-none-match     |
+      | origin            |
+      | traceparent       |
+      | x-forwarded-for   |
+      | x-forwarded-host  |
+      | x-forwarded-proto |
+      | host              |
+      | connection        |
+      | transfer-encoding |
+
+  Scenario: The preflight of a browser reaches the service whole
+    Given the next request carries these headers:
+      | header                         | value                        |
+      | Accept                         | */*                          |
+      | Access-Control-Request-Headers | content-type,idempotency-key |
+      | Access-Control-Request-Method  | POST                         |
+      | Origin                         | https://website.test         |
+      | Sec-Fetch-Mode                 | cors                         |
+    When I send OPTIONS "/api/sample/v1/requests" through that gateway
+    Then the response status is 204
+    And the stub service received these headers:
+      | header                         | value                        |
+      | accept                         | */*                          |
+      | access-control-request-headers | content-type,idempotency-key |
+      | access-control-request-method  | POST                         |
+      | origin                         | https://website.test         |
+      | sec-fetch-mode                 |                              |
+
   Scenario: The browser asks the service before a request
     Given the request header "Origin" is "https://website.test"
     And the request header "Access-Control-Request-Method" is "POST"
@@ -67,6 +139,11 @@ Feature: The address of a service leads to its public operations and to nothing 
     And the request header "X-Fundus-Admission" is "1"
     And the request header "X-HTTP-Method-Override" is "DELETE"
     And the request header "X-Original-URL" is "/api/sample/v1/members"
+    And the request header "Fly-Client-IP" is "198.51.100.66"
+    And the request header "X-Original-Forwarded-For" is "198.51.100.66"
+    And the request header "X-Original-Host" is "evil.test"
+    And the request header "X-Client-Cert" is "evil"
+    And the request header "X-Forwarded" is "for=198.51.100.66"
     When I send POST "/api/sample/v1/requests" through that gateway
     Then the response status is 200
     And the stub service received these headers:
@@ -80,6 +157,11 @@ Feature: The address of a service leads to its public operations and to nothing 
       | x-fundus-admission     |                     |
       | x-http-method-override |                     |
       | x-original-url         |                     |
+      | fly-client-ip          |                     |
+      | x-original-forwarded-for |                   |
+      | x-original-host        |                     |
+      | x-client-cert          |                     |
+      | x-forwarded            |                     |
 
   Scenario: Everything that is no public operation of the service is not found
     `reports` and `jobs` are declared public, but for other addresses, and
@@ -353,6 +435,60 @@ Feature: The address of a service leads to its public operations and to nothing 
     And the request header "X-Forwarded-For" is "203.0.113.11"
     When I send POST "/api/limited/v1/requests" through that gateway
     Then the response status is 200
+
+  Scenario: The addresses of one IPv6 network share a limit, two networks do not
+    One connection usually has a whole /64 network. An IPv4 address in IPv6
+    form is that IPv4 address.
+    Then these requests to "limited.service.test" are answered:
+      | client                | method | path                     | status |
+      | 2001:db8:1:1::1       | POST   | /api/limited/v1/requests | 200    |
+      | 2001:db8:1:1:a:b:c:d  | POST   | /api/limited/v1/requests | 200    |
+      | 2001:DB8:1:1::3       | POST   | /api/limited/v1/requests | 429    |
+      | 2001:db8:1:2::1       | POST   | /api/limited/v1/requests | 200    |
+      | 203.0.113.20          | POST   | /api/limited/v1/requests | 200    |
+      | ::ffff:203.0.113.20   | POST   | /api/limited/v1/requests | 200    |
+      | ::ffff:cb00:7114      | POST   | /api/limited/v1/requests | 429    |
+      | ::ffff:203.0.113.21   | POST   | /api/limited/v1/requests | 200    |
+
+  Scenario: Refused requests are limited too, and shut nobody out of the service
+    They have a counter of their own: whoever causes them behind a shared
+    address takes nothing from the others there.
+    Then these requests to "limited.service.test" are answered:
+      | client          | method | path                     | status |
+      | 203.0.113.30    | GET    | /favicon.ico             | 404    |
+      | 203.0.113.30    | GET    | /version                 | 404    |
+      | 203.0.113.30    | GET    | /api/limited/v1/unknown  | 429    |
+      | 203.0.113.30    | GET    | /health/live             | 429    |
+      | 203.0.113.30    | POST   | /api/limited/v1/requests | 200    |
+      | 203.0.113.30    | POST   | /api/limited/v1/requests | 200    |
+      | 203.0.113.30    | POST   | /api/limited/v1/requests | 429    |
+      | 203.0.113.31    | GET    | /                        | 404    |
+      | 2001:db8:3:1::1 | GET    | /                        | 404    |
+      | 2001:db8:3:1::2 | GET    | /                        | 404    |
+      | 2001:db8:3:1::3 | GET    | /                        | 429    |
+      | 2001:db8:3:2::1 | GET    | /                        | 404    |
+
+  Scenario: A refused request names its limit
+    Given the request header "Host" is "limited.service.test"
+    And the request header "X-Forwarded-For" is "203.0.113.40"
+    When I send GET "/api/limited/v1/unknown" through that gateway
+    Then the response status is 404
+    And the response header "ratelimit-policy" is '"refused";q=2;w=60'
+    And the response header "ratelimit" is '"refused";r=1;t=60'
+
+  Scenario: No address of a client is in the log, nor its network
+    Then these requests to "limited.service.test" are answered:
+      | client          | method | path                     | status |
+      | 2001:db8:4:1::1 | POST   | /api/limited/v1/requests | 200    |
+      | 2001:db8:4:1::1 | GET    | /                        | 404    |
+      | 2001:db8:4:1::1 | GET    | /                        | 404    |
+      | 2001:db8:4:1::1 | GET    | /                        | 429    |
+      | 203.0.113.50    | GET    | /                        | 404    |
+    And the access log names the path "/{path}" of the answer
+    And the log of the gateway names none of:
+      | text         |
+      | 2001:db8:    |
+      | 203.0.113.   |
 
   Scenario: The gateway's own health checks stay reachable for probes
     Given the request header "Host" is "127.0.0.1"
