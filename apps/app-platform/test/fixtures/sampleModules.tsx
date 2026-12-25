@@ -100,7 +100,12 @@ function NotesSettings() {
     <div className="flex flex-col items-start gap-4">
       <p>{text.retention}</p>
       {importFiles.status === "off" ? (
-        <FeatureOffInDemo variant="inline" feature={text.importFiles} contactUrl={importFiles.contactUrl} />
+        <FeatureOffInDemo
+          variant="inline"
+          feature={text.importFiles}
+          contactUrl={importFiles.contactUrl}
+          onContact={importFiles.onContact}
+        />
       ) : (
         <Button>{text.importFiles}</Button>
       )}

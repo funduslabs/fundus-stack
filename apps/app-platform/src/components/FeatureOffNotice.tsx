@@ -21,6 +21,7 @@ export function FeatureOffNotice({ feature }: IPlatformFeature): JSX.Element | n
       className="mb-6"
       feature={i18n.t(`demoFeatures.${feature}`)}
       contactUrl={state.contactUrl}
+      onContact={state.onContact}
     />
   );
 }

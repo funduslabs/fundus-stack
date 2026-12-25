@@ -772,6 +772,7 @@ export function platformHandlers(options: PlatformHandlersOptions = {}): Request
     // Customer services and the organization's certificate authority.
     certificateAuthorityHandler(),
     demoModeHandler(options.demoMode),
+    demoContactHandler(),
     ...tourChoiceHandlers(persona.userId, options.tourChoice),
     ...collection(`${ORGANIZATION}/customer-services`, customerServices, ({ data }) => {
       const attributes = data?.attributes ?? {};
@@ -890,6 +891,20 @@ function demoModeHandler(mode: IDemoModeState = { status: "inactive" }): Request
     const { status, ...active } = mode;
     const attributes = { offFeatures: [], ...active, isActive: status === "active" };
     return document({ data: { type: "demo-modes", id: fixtures.organization.id, attributes } });
+  });
+}
+
+/** `POST /organization/demo-contact-requests`, `503` for webhooks; the features reported are kept on the page (`storyDemoContacts`), for the module tests. */
+function demoContactHandler(): RequestHandler {
+  Reflect.set(window, "storyDemoContacts", []);
+  return http.post(`${ORGANIZATION}/demo-contact-requests`, async ({ request }) => {
+    const feature = (await bodyOf(request)).data?.attributes?.["feature"];
+    Reflect.set(window, "storyDemoContacts", [...Reflect.get(window, "storyDemoContacts"), feature]);
+    if (feature === "platform.add_webhooks") return refuse(503, "unavailable", "Service unavailable.");
+    return document(
+      { data: { type: "demo-contact-requests", id: crypto.randomUUID(), attributes: { feature } } },
+      { status: 201 },
+    );
   });
 }
 

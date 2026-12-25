@@ -12,6 +12,6 @@ import type { IPlatformClient } from "@fundusstack/platform-sdk";
 export async function readDemoMode(client: Pick<IPlatformClient, "demoMode">): Promise<IDemoModeState> {
   const mode = await client.demoMode.get();
   if (!mode.isOk) return { status: "unknown" };
-  const { isActive, offFeatures, contactUrl } = mode.value;
-  return isActive ? { status: "active", offFeatures, contactUrl } : { status: "inactive" };
+  const { isActive, offFeatures, contactUrl, isContactReported } = mode.value;
+  return isActive ? { status: "active", offFeatures, contactUrl, isContactReported } : { status: "inactive" };
 }
