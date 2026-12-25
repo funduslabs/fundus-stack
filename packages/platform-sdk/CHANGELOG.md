@@ -1,5 +1,27 @@
 # @fundusstack/platform-sdk
 
+## 0.39.0
+
+### Minor Changes
+
+- aa1c0c4: `demoPlatformUrl` of `createPlatformClient`, `createSecretClient`, `createSecretBinder` and `handleDeletionEvent` names the
+  domain the demos of the installation are below. A credential of a direct subdomain of it is then accepted as one of a tenant;
+  look-alike hosts, deeper levels and the domain itself are refused. Without it nothing changes.
+- 1327755: `createRequireFeature(features)` refuses the features a service declares as off in demos: `403` `feature_off_in_demo` in a
+  demo, `503` `demo_mode_unknown` when the platform does not say whether it is one. The client has `demoMode.get()`.
+- f708eaf: The generated types know the operations `/demo-tenants` of the service that manages demos, and the `resource`
+  `urn:fundus:installation` of the client credentials grant.
+- f712034: The generated types have `privacyNoticeUrls` of `GET /auth/sign-in-methods`.
+
+### Patch Changes
+
+- a8159cc: The description of `updateDemoTenant` in the generated types says what `503` `relationships_not_applied` means and that a hand-over can be repeated.
+- 236a164: The documentation in the generated types says which operations are `403` `feature_off_in_demo` in a demo.
+- Updated dependencies [0c47665]
+- Updated dependencies [ea9efee]
+  - @fundusstack/core@0.19.0
+  - @fundusstack/api-client@0.5.9
+
 ## 0.38.0
 
 ### Minor Changes

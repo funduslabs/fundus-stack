@@ -1,5 +1,18 @@
 # @fundusstack/ui
 
+## 3.8.0
+
+### Minor Changes
+
+- 7d3a9bd: `FeatureOffInDemo` stands in place of a feature that is off in a demo: an explanation in English or German and, with a
+  `contactUrl`, the link "Talk to us".
+
+### Patch Changes
+
+- Updated dependencies [0c47665]
+- Updated dependencies [ea9efee]
+  - @fundusstack/core@0.19.0
+
 ## 3.7.1
 
 ### Patch Changes

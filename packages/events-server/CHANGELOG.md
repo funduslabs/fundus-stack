@@ -1,5 +1,26 @@
 # @fundusstack/events-server
 
+## 0.12.0
+
+### Minor Changes
+
+- 32d6e67: `platformEventTarget` and `platformRelationshipTarget` take `demoPlatformUrl`, the domain the demos of the installation are
+  below, so that messages of demos are delivered there.
+
+### Patch Changes
+
+- Updated dependencies [aa1c0c4]
+- Updated dependencies [a8159cc]
+- Updated dependencies [0c47665]
+- Updated dependencies [1327755]
+- Updated dependencies [f708eaf]
+- Updated dependencies [236a164]
+- Updated dependencies [f712034]
+- Updated dependencies [ea9efee]
+  - @fundusstack/platform-sdk@0.39.0
+  - @fundusstack/core@0.19.0
+  - @fundusstack/server@0.30.2
+
 ## 0.11.2
 
 ### Patch Changes

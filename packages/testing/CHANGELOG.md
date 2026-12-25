@@ -1,5 +1,27 @@
 # @fundusstack/testing
 
+## 0.37.0
+
+### Minor Changes
+
+- 2abe5ed: `IContractService` has two optional members for a service with operations that exist only at another address: `isServed` leaves
+  them out of the contract feature `authentication`, and `send` lets a scenario of the service call exactly them there with the
+  same steps. Nothing changes for a service that sets neither.
+- 2c8b61b: The fake platform answers `GET /organization/demo-mode`: `setDemoMode` and the steps `the organization {string} is a demo`
+  and `the platform does not say whether the organization {string} is a demo` choose between a demo, no demo and no answer.
+
+### Patch Changes
+
+- Updated dependencies [0c47665]
+- Updated dependencies [201361d]
+- Updated dependencies [598c2bb]
+- Updated dependencies [ea9efee]
+- Updated dependencies [5a0ff92]
+  - @fundusstack/core@0.19.0
+  - @fundusstack/manifest@0.12.0
+  - @fundusstack/authz@0.15.0
+  - @fundusstack/mtls@0.6.8
+
 ## 0.36.2
 
 ### Patch Changes

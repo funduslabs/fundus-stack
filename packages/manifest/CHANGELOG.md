@@ -1,5 +1,18 @@
 # @fundusstack/manifest
 
+## 0.12.0
+
+### Minor Changes
+
+- 201361d: The manifest has the optional member `demoFeatures`: the features of a product that are off in demos, each with a `name` and
+  a `title`. A product that lists any needs a `requiredPlatformVersion` that knows the member.
+
+### Patch Changes
+
+- Updated dependencies [0c47665]
+- Updated dependencies [ea9efee]
+  - @fundusstack/core@0.19.0
+
 ## 0.11.2
 
 ### Patch Changes

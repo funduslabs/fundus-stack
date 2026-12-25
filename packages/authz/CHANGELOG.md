@@ -1,5 +1,19 @@
 # @fundusstack/authz
 
+## 0.15.0
+
+### Minor Changes
+
+- 598c2bb: The base schema knows the service that manages demos: the relation `demo_manager` and the permission `manage_demos` of
+  `installation`, and the relation `filler` with the permission `fill` of `tenant`.
+- 5a0ff92: Every call to SpiceDB has a time limit: 5 seconds, and 30 seconds for `writeSchema` and `deleteRelationships`. A SpiceDB that takes the connection and hangs fails the call instead of holding up the caller for good.
+
+### Patch Changes
+
+- Updated dependencies [0c47665]
+- Updated dependencies [ea9efee]
+  - @fundusstack/core@0.19.0
+
 ## 0.14.1
 
 ### Patch Changes

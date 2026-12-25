@@ -1,5 +1,29 @@
 # @fundusstack/service-gateway
 
+## 0.80.0
+
+### Minor Changes
+
+- d505be1: At the address of an ended demo people read, in English or German, that it has ended, until when its data is kept and where to
+  ask. It needs a `service-platform` that sends `endedDemo`; with an older one, and for every other suspended tenant, the page
+  stays as it is.
+- 9b13c20: At the address of a service (`platform.serviceAddresses`) the gateway forwards only the operations that are `public` in the
+  service's OpenAPI document and whose own `servers`, or those of their path, name `https://{serviceAddress}`, and `OPTIONS` on
+  their paths, without any credential; everything else is `404`. New settings: `durations.serviceDocumentRefresh` (`1m`) and
+  `durations.serviceDocumentMaxAge` (`15m`), after which a document that cannot be read no longer counts. The lookup of an
+  address no longer carries the headers of the client.
+
+### Patch Changes
+
+- Updated dependencies [0c47665]
+- Updated dependencies [201361d]
+- Updated dependencies [ea9efee]
+  - @fundusstack/core@0.19.0
+  - @fundusstack/manifest@0.12.0
+  - @fundusstack/config@0.4.12
+  - @fundusstack/mtls@0.6.8
+  - @fundusstack/server@0.30.2
+
 ## 0.79.1
 
 ### Patch Changes
