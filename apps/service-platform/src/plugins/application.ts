@@ -21,6 +21,7 @@ import { startDataDeletionWorker } from "../modules/tenancy/services/startDataDe
 import { startCustomerManifestWorker } from "../modules/registry/services/startCustomerManifestWorker.ts";
 import { startTenantDeletionWorker } from "../modules/tenancy/services/startTenantDeletionWorker.ts";
 import { listTenantIds } from "../repositories/listTenantIds.ts";
+import { useDatabase } from "../clients/useDatabase.ts";
 import { startSessionPurgeWorker } from "../modules/identity/services/startSessionPurgeWorker.ts";
 import { syncOperators } from "../modules/identity/services/syncOperators.ts";
 import { startWebhookDeliveryWorker } from "../modules/webhooks/services/startWebhookDeliveryWorker.ts";
@@ -176,7 +177,7 @@ function startModules(serviceContext: IWorkContext): IRunningApplication {
       }),
     syncEnabledProducts: async (context) =>
       syncEnabledProducts(context, {
-        tenantIds: await listTenantIds(),
+        tenantIds: await listTenantIds(useDatabase()),
         isTenantChangeable,
         dropNonPersonAssignments: ACCESS_OPERATIONS.dropNonPersonAssignments,
         restoreRolePermissions: ACCESS_OPERATIONS.restoreRolePermissions,

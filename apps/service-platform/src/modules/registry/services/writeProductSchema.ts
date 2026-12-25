@@ -32,7 +32,7 @@ import { useSpiceDb } from "../../../clients/useSpiceDb.ts";
  * schema is accepted.
  *
  * @param context - The logger and span of the work.
- * @param input - The products read now, the leaving and the removed ones and the stored manifests.
+ * @param input - The connection of the refresh, the products read now, the leaving and the removed ones and the stored manifests.
  * @returns The products as written, or a `500` with SpiceDB's error as the cause.
  */
 export async function writeProductSchema(
@@ -59,13 +59,13 @@ async function writeChanged(
   context: IWorkContext,
   input: IWriteProductSchemaArgs,
 ): Promise<IResult<void, IRequestError>> {
-  const { products, removedSlugs, operations } = input;
+  const { database, products, removedSlugs, operations } = input;
   const registered = [...products, ...input.leaving];
   const schema = schemaOf(registered);
   if (schema === useProductRegistry().schema) return ok(undefined);
   const retired = await deleteRetiredRelationships();
   if (!retired.isOk) return retired;
-  const removed = await deleteRemovedProducts(context, { registered, removedSlugs, operations });
+  const removed = await deleteRemovedProducts(context, { database, registered, removedSlugs, operations });
   if (!removed.isOk) return removed;
   const grants = await deleteNonPersonGrants(products);
   if (!grants.isOk) return grants;
@@ -74,7 +74,7 @@ async function writeChanged(
   const updates = [...toProductPrincipalUpdates(products), ...toNamespaceWriterUpdates(products)];
   const relationships = updates.length > 0 ? await writeRelationships(useSpiceDb(), { updates }) : ok("");
   if (!relationships.isOk) return err(spiceDbFailure(relationships.error));
-  await retryQueuedRelationships();
+  await retryQueuedRelationships(database);
   useProductRegistryStore().write({ ...useProductRegistry(), schema });
   return ok(undefined);
 }

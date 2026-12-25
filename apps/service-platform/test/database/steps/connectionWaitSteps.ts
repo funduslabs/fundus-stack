@@ -3,6 +3,7 @@
  * how long a transaction waits for a connection.
  */
 import { attempt } from "@fundusstack/core";
+import { setTimeout as sleep } from "node:timers/promises";
 import { deepEqual, equal, ok } from "node:assert/strict";
 import { After, Given, Then, When } from "@cucumber/cucumber";
 import { sql } from "drizzle-orm";
@@ -14,11 +15,24 @@ import { applicationUrl } from "../../support/database/applicationUrl.ts";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";
 
 /** The pool of the scenario and what became of its transactions. */
-const scenario: { pool?: IPlatformDatabase; codes: string[]; innerRuns: number; countedBefore: number } = {
+const scenario: {
+  pool?: IPlatformDatabase;
+  codes: string[];
+  nested: string[];
+  innerRuns: number;
+  countedBefore: number;
+} = {
   codes: [],
+  nested: [],
   innerRuns: 0,
   countedBefore: 0,
 };
+
+/** What became of work with the pool: `committed`, or the code of its error. */
+async function codeOf(work: () => Promise<unknown>): Promise<string> {
+  const outcome = await attempt(work);
+  return outcome.isOk ? "committed" : requestErrorOf(outcome.error).code;
+}
 
 /** The pool of the scenario, or a failure when it created none. */
 function requirePool(): IPlatformDatabase {
@@ -30,7 +44,12 @@ Given(
   "a pool of {int} connections for which a transaction waits {int} milliseconds",
   function (this: PlatformWorld, poolSize: number, connectionWait: number) {
     const url = applicationUrl(this);
-    scenario.pool = createDatabase({ url, ownerUrl: url, poolSize, connectionWait });
+    scenario.pool = createDatabase({
+      url,
+      poolSize,
+      connectionWait,
+      onNested: ({ statement }) => scenario.nested.push(statement),
+    });
     scenario.countedBefore = useConnectionWaits().exceeded();
   },
 );
@@ -42,9 +61,9 @@ When("{int} transactions of that pool are open and each opens another one", asyn
   const allOpen = new Promise<void>((resolve) => {
     markAllOpen = resolve;
   });
-  const outcomes = await Promise.all(
+  scenario.codes = await Promise.all(
     Array.from({ length: count }, () =>
-      attempt(() =>
+      codeOf(() =>
         pool.transaction(async () => {
           open += 1;
           if (open === count) markAllOpen();
@@ -56,9 +75,77 @@ When("{int} transactions of that pool are open and each opens another one", asyn
       ),
     ),
   );
-  scenario.codes = outcomes.map((outcome) =>
-    outcome.isOk ? "committed" : requestErrorOf(outcome.error).code,
-  );
+});
+
+When("a transaction of that pool is open and a query asks for a connection", async function () {
+  const pool = requirePool();
+  let end = (): void => {};
+  const mayEnd = new Promise<void>((resolve) => {
+    end = resolve;
+  });
+  await new Promise<void>((resolve, reject) => {
+    pool
+      .transaction(async () => {
+        resolve();
+        await mayEnd;
+      })
+      .catch(reject);
+  });
+  scenario.codes = [await codeOf(() => pool.execute(sql`select 1`))];
+  end();
+});
+
+Then("the query fails with {string}", function (code: string) {
+  deepEqual(scenario.codes, [code]);
+});
+
+When(
+  "a query and a transaction of that pool each take {int} milliseconds",
+  async function (milliseconds: number) {
+    const pool = requirePool();
+    const slow = sql`select pg_sleep(${milliseconds / 1000})`;
+    scenario.codes = await Promise.all([
+      codeOf(() => pool.execute(slow)),
+      codeOf(() => pool.transaction((transaction) => transaction.execute(slow))),
+    ]);
+  },
+);
+
+Then("both end without an error", function () {
+  deepEqual(scenario.codes, ["committed", "committed"]);
+});
+
+When("a transaction of that pool takes another transaction and a query of the pool", async function () {
+  const pool = requirePool();
+  await pool.transaction(async () => {
+    await pool.transaction((transaction) => transaction.execute(sql`select 1`));
+    await pool.execute(sql`select 2 as nested`);
+  });
+});
+
+When(
+  "a transaction of that pool uses a savepoint and starts work that asks for a connection after its end",
+  async function () {
+    const pool = requirePool();
+    const started: Promise<unknown>[] = [];
+    await pool.transaction(async (transaction) => {
+      await transaction.transaction((savepoint) => savepoint.execute(sql`select 1`));
+      started.push(sleep(300).then(() => pool.execute(sql`select 1`)));
+    });
+    await Promise.all(started);
+  },
+);
+
+Then(
+  "{int} nested connections are reported, one of them for {string}",
+  function (count: number, statement: string) {
+    equal(scenario.nested.length, count);
+    equal(scenario.nested.filter((nested) => nested === statement).length, 1);
+  },
+);
+
+Then("{int} nested connections are reported", function (count: number) {
+  equal(scenario.nested.length, count);
 });
 
 Then("each of them fails with {string} and none of the others runs", function (code: string) {
@@ -89,5 +176,6 @@ Then("the Prometheus endpoint shows {string}", async function (this: PlatformWor
 After(async function () {
   await scenario.pool?.$client.end({ timeout: 5 });
   delete scenario.pool;
+  scenario.nested = [];
   scenario.innerRuns = 0;
 });

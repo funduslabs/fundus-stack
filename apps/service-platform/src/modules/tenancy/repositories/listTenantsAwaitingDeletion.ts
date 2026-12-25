@@ -1,19 +1,21 @@
 import { and, asc, eq, inArray } from "drizzle-orm";
 import type { ITenantAwaitingDeletion } from "../interfaces/ITenantAwaitingDeletion.ts";
 import { tenancyTenant } from "../../../tables/tenancyTenant.ts";
-import { useDatabase } from "../../../clients/useDatabase.ts";
+import type { IPlatformTransaction } from "../../../interfaces/IPlatformTransaction.ts";
 
 /**
  * The tenants that are marked for deletion or being deleted, by slug
  * (`tenancy_tenant` has no row-level security).
  *
+ * @param database - The open transaction to read with.
  * @param input - Whether demos are left out.
  * @returns The tenants with their status and when they were marked and last reminded of.
  */
-export async function listTenantsAwaitingDeletion(input: {
-  readonly shouldLeaveOutDemos: boolean;
-}): Promise<ITenantAwaitingDeletion[]> {
-  const rows = await useDatabase()
+export async function listTenantsAwaitingDeletion(
+  database: IPlatformTransaction,
+  input: { readonly shouldLeaveOutDemos: boolean },
+): Promise<ITenantAwaitingDeletion[]> {
+  const rows = await database
     .select({
       id: tenancyTenant.id,
       slug: tenancyTenant.slug,
