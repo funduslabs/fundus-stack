@@ -11,5 +11,7 @@ export type IDemoModeState =
       readonly offFeatures: readonly string[];
       /** Where people ask about a feature that is off; absent when the installation names no address. */
       readonly contactUrl?: string | undefined;
+      /** Whether the installation wants to know when somebody opens `contactUrl`; it does not by default. */
+      readonly isContactReported?: boolean | undefined;
     }
   | { readonly status: "unknown" };

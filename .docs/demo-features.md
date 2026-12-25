@@ -95,7 +95,14 @@ export function ImportButton({ onImport }: IImportButtonProps): JSX.Element {
   const { t } = useTranslation();
   const feature = useFeature("import_files" satisfies IDemoFeatureName);
   if (feature.status === "off") {
-    return <FeatureOffInDemo variant="inline" feature={t("importFiles")} contactUrl={feature.contactUrl} />;
+    return (
+      <FeatureOffInDemo
+        variant="inline"
+        feature={t("importFiles")}
+        contactUrl={feature.contactUrl}
+        onContact={feature.onContact}
+      />
+    );
   }
   return <Button onClick={onImport}>{t("importFiles")}</Button>;
 }
@@ -110,6 +117,11 @@ export function ImportButton({ onImport }: IImportButtonProps): JSX.Element {
 `FeatureOffInDemo` explains in English or German that the feature is off and links to "Talk to us" when the installation
 names an address (`contactUrl`). Without one it shows only the explanation. `variant="page"`, the default, stands in place of
 a page or form, `inline` in place of a button.
+
+`onContact` reports that somebody opened "Talk to us" and at which feature. It is absent unless the installation switched the report on
+(`shouldReportContact`), and then nothing is sent. The link does not wait for it and works when the report
+fails. The platform turns it into the event `platform.demo.contact_requested` with `feature` as its only data: no user, not even an
+ID. Only internal subscribers of the installation receive it, and what they do with it is up to them.
 
 The host reads the state once, with the session. The module's slug is added by `useFeature`, so two products may use the
 same name.
@@ -161,11 +173,12 @@ export const NotebooksInDemo: Story = {
 `GET /api/platform/v1/organization/demo-mode` (`getDemoMode`, `x-fundus-permission: self`) answers for the tenant of the
 caller's JWT, and nothing else in the request has a say:
 
-| Attribute     | Content                                                                                                        |
-| ------------- | -------------------------------------------------------------------------------------------------------------- |
-| `isActive`    | `true` for a tenant marked as a demo, from the end of its filling on; `false` for every other tenant           |
-| `offFeatures` | `<slug>.<name>` of every feature that the platform and the installed products declare; empty unless `isActive` |
-| `contactUrl`  | `platform.demos.contactUrl` of the configuration; absent without it or unless `isActive`                       |
+| Attribute           | Content                                                                                                        |
+| ------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `isActive`          | `true` for a tenant marked as a demo, from the end of its filling on; `false` for every other tenant           |
+| `offFeatures`       | `<slug>.<name>` of every feature that the platform and the installed products declare; empty unless `isActive` |
+| `contactUrl`        | `platform.demos.contactUrl` of the configuration; absent without it or unless `isActive`                       |
+| `isContactReported` | `true` if `platform.demos.shouldReportContact` is and the mode is active; else absent                          |
 
 The features come from the manifests of the products of the installation. Customer services and customer modules cannot
 declare any.
@@ -174,6 +187,7 @@ declare any.
 platform:
   demos:
     contactUrl: https://example.com/contact # or mailto:sales@example.com
+    shouldReportContact: true # false by default
 ```
 
 The platform declares its own features in `DEMO_FEATURES` of `apps/service-platform`. Its operations refuse them with

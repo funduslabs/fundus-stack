@@ -1,12 +1,19 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { useFeature, useLanguage, usePlatform, useTheme, useUrlSource } from "@fundusstack/module-sdk";
+import {
+  type IFeature,
+  useFeature,
+  useLanguage,
+  usePlatform,
+  useTheme,
+  useUrlSource,
+} from "@fundusstack/module-sdk";
 import {
   createPlatformRuntime,
   PlatformProvider,
   PlatformRuntimeProvider,
 } from "@fundusstack/module-sdk/host";
-import { createTestPlatform, type IDemoModeState } from "@fundusstack/module-sdk/testing";
+import { createTestPlatform, type IDemoModeState, type ITestPlatform } from "@fundusstack/module-sdk/testing";
 
 // How the hooks behave in a page is tested by the module tests of the providers.
 
@@ -27,12 +34,15 @@ describe("the hooks of a module", () => {
 
 describe("useFeature", () => {
   /** What `useFeature` returns in the module `notes` with this demo mode. */
-  function featureWith(demoMode?: IDemoModeState): unknown {
-    const test = createTestPlatform({
-      module: { slug: "notes" },
-      ...(demoMode !== undefined && { demoMode }),
-    });
-    let feature: unknown;
+  function featureWith(demoMode?: IDemoModeState): IFeature | undefined {
+    return featureOn(
+      createTestPlatform({ module: { slug: "notes" }, ...(demoMode !== undefined && { demoMode }) }),
+    );
+  }
+
+  /** What `useFeature` returns on a test platform. */
+  function featureOn(test: ITestPlatform): IFeature | undefined {
+    let feature: IFeature | undefined;
     function Probe() {
       feature = useFeature("import_files");
       return null;
@@ -55,8 +65,38 @@ describe("useFeature", () => {
   it("is off in a demo that lists it, with the address of the installation if there is one", () => {
     const offFeatures = ["mcp-gateway.connect_servers", "notes.import_files"];
     const contactUrl = "https://example.com/contact";
-    expect(featureWith({ status: "active", offFeatures, contactUrl })).toEqual({ status: "off", contactUrl });
+    expect(featureWith({ status: "active", offFeatures, contactUrl })).toEqual({
+      status: "off",
+      contactUrl,
+    });
     expect(featureWith({ status: "active", offFeatures })).toEqual({ status: "off" });
+  });
+
+  it("reports a click on the contact, if the installation wants to know, with the full name of the feature, and drops a report that fails", async () => {
+    let answer = (): Response => new Response(null, { status: 201 });
+    const test = createTestPlatform({
+      module: { slug: "notes" },
+      demoMode: { status: "active", offFeatures: ["notes.import_files"], isContactReported: true },
+      fetch: async () => answer(),
+    });
+    const feature = featureOn(test);
+    if (feature?.status !== "off" || feature.onContact === undefined) throw new Error("Nothing is reported.");
+    feature.onContact();
+    await expect.poll(() => test.requests.length).toBe(1);
+    const [request] = test.requests;
+    expect(request?.method).toBe("POST");
+    expect(new URL(request?.url ?? "", "https://a.example").pathname).toBe(
+      "/api/platform/v1/organization/demo-contact-requests",
+    );
+    expect(await request?.clone().json()).toEqual({
+      data: { type: "demo-contact-requests", attributes: { feature: "notes.import_files" } },
+    });
+    answer = () => {
+      throw new Error("The platform is down.");
+    };
+    // A rejection nobody handles would fail the test run.
+    expect(feature.onContact()).toBeUndefined();
+    await expect.poll(() => test.requests.length).toBe(2);
   });
 
   it("is on in a demo that lists only others, also one of the same name of another product", () => {
