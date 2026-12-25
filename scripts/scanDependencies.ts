@@ -8,22 +8,7 @@ import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { parse } from "yaml";
 import { git } from "./git.ts";
-
-/** § 5.8: the licences a shipped dependency may have. */
-const allowedLicences = new Set([
-  "MIT",
-  "MIT-0",
-  "ISC",
-  "0BSD",
-  "BSD-2-Clause",
-  "BSD-3-Clause",
-  "Apache-2.0",
-  "BlueOak-1.0.0",
-  "CC0-1.0",
-  "Unlicense",
-  "MPL-2.0",
-  "OFL-1.1",
-]);
+import { allowed } from "./licences.ts";
 
 interface Importer {
   dependencies?: Record<string, { version: string }>;
@@ -121,40 +106,3 @@ if (failures.length > 0) {
   process.exit(1);
 }
 console.log(`${named.size} dependencies pass the scans of § 5.7 and § 5.8.`);
-
-/** Whether an SPDX licence expression allows use under a listed licence. */
-function allowed(expression: string): boolean {
-  const tokens = expression.match(/\(|\)|[^\s()]+/g) ?? [];
-  let position = 0;
-  // or := and ("OR" and)*; and := term ("AND" term)*; term := "(" or ")" | id ["WITH" id]
-  const or = (): boolean => {
-    let result = and();
-    while (tokens[position] === "OR") {
-      position++;
-      result = and() || result;
-    }
-    return result;
-  };
-  const and = (): boolean => {
-    let result = term();
-    while (tokens[position] === "AND") {
-      position++;
-      result = term() && result;
-    }
-    return result;
-  };
-  const term = (): boolean => {
-    const token = tokens[position++];
-    if (token === "(") {
-      const result = or();
-      return tokens[position++] === ")" && result;
-    }
-    // An exception changes the licence, so it is no longer the listed one.
-    if (tokens[position] === "WITH") {
-      position += 2;
-      return false;
-    }
-    return token !== undefined && allowedLicences.has(token);
-  };
-  return or() && position === tokens.length;
-}

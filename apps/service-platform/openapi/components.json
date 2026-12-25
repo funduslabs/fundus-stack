@@ -372,6 +372,16 @@
           }
         }
       },
+      "RequestTooLarge": {
+        "description": "The request body is too large (`code`: `request_too_large`).",
+        "content": {
+          "application/vnd.api+json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorDocument"
+            }
+          }
+        }
+      },
       "PreconditionRequired": {
         "description": "`If-Match` is missing (`code`: `precondition_required`).",
         "content": {
@@ -429,6 +439,16 @@
       },
       "Unauthorized": {
         "description": "No valid credential (`code`: `unauthenticated`).",
+        "content": {
+          "application/vnd.api+json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorDocument"
+            }
+          }
+        }
+      },
+      "Unavailable": {
+        "description": "The platform is busy; try again in a moment (`code`: `unavailable`).",
         "content": {
           "application/vnd.api+json": {
             "schema": {
@@ -4254,6 +4274,87 @@
           "updatedAt": {
             "$ref": "#/components/schemas/Timestamp",
             "readOnly": true
+          }
+        }
+      },
+      "Logos": {
+        "type": "object",
+        "required": ["type", "id", "attributes"],
+        "properties": {
+          "type": {
+            "const": "logos"
+          },
+          "id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "attributes": {
+            "$ref": "#/components/schemas/LogosAttributes"
+          },
+          "links": {
+            "type": "object",
+            "properties": {
+              "self": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "LogosAttributes": {
+        "type": "object",
+        "properties": {
+          "image": {
+            "type": ["string", "null"],
+            "contentEncoding": "base64",
+            "contentMediaType": "image/png",
+            "description": "The logo, always a PNG of at most 512 × 128 pixels, in base64; `null` without a logo."
+          },
+          "background": {
+            "type": "string",
+            "enum": ["light", "dark"],
+            "readOnly": true,
+            "description": "The background the logo can be seen on: `dark` for a white logo, else `light`. Absent without a logo."
+          }
+        }
+      },
+      "LogosDocument": {
+        "type": "object",
+        "required": ["data"],
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/Logos"
+          }
+        }
+      },
+      "LogosUpdateDocument": {
+        "type": "object",
+        "required": ["data"],
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": ["type", "id", "attributes"],
+            "properties": {
+              "type": {
+                "const": "logos"
+              },
+              "id": {
+                "$ref": "#/components/schemas/Id"
+              },
+              "attributes": {
+                "type": "object",
+                "required": ["image"],
+                "additionalProperties": false,
+                "properties": {
+                  "image": {
+                    "type": ["string", "null"],
+                    "minLength": 1,
+                    "maxLength": 1398104,
+                    "contentEncoding": "base64",
+                    "description": "A PNG, JPEG or WebP file in base64; `null` removes the logo."
+                  }
+                }
+              }
+            }
           }
         }
       },

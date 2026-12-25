@@ -6,7 +6,8 @@
     "test",
     "nitro.config.ts",
     "drizzle.config.ts",
-    "rolldown.commands.config.ts"
+    "rolldown.commands.config.ts",
+    "rolldown.logos.config.ts"
   ],
   "exclude": ["test/fixtures"]
 }

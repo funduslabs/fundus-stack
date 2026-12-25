@@ -50,6 +50,7 @@ export const TENANT_DATA_TABLES: readonly ITenantDataTable[] = [
   { table: "registry_product_deletion" },
   { table: "trust_tenant_authority" },
   { table: "data_key" },
+  { table: "tenancy_logo" },
   { table: "tenancy_deletion_confirmation" },
   { table: "mail_message" },
   { table: "outbox_message" },

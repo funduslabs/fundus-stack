@@ -203,8 +203,10 @@ resources:
   requests:
     cpu: 100m
     memory: 256Mi
+  # The service itself takes up to about 370 MiB under load, and the child
+  # process that converts an uploaded logo up to about 220 MiB more, one at a time.
   limits:
-    memory: 512Mi
+    memory: 768Mi
 
 # The platform is ready once migrated, the manifests read and the SpiceDB
 # schema written (/api/platform/v1/health/ready); /api/platform/v1/health/live

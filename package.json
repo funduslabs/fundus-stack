@@ -29,7 +29,7 @@
     "features:check": "turbo run features:check",
     "check:commits": "node scripts/checkCommits.ts",
     "test:lint-rules": "node --test scripts/oxlintPlugin.test.ts scripts/migrationJournals.test.ts",
-    "scan:dependencies": "node scripts/scanDependencies.ts",
+    "scan:dependencies": "node scripts/scanDependencies.ts && node scripts/scanImageLibrary.ts",
     "changeset": "changeset",
     "changeset:version": "node scripts/addBundledChangesets.ts && changeset version && node scripts/syncChartVersion.ts && pnpm format",
     "release": "scripts/release.sh",
