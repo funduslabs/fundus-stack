@@ -22,3 +22,13 @@ Feature: A body that a service does not read harms nobody else
     When a client sends 6 bodies of 100000 bytes to "/api/sample/v1/half-read" at "sample.service.test" in parts
     Then every one of them is answered with 413
     And 12 POSTs to "/api/sample/v1/requests" at "sample.service.test" are answered with 200 without a wait
+
+  Scenario: The answer of a service that closes the connection while the body is sent
+    When a client sends 60 bodies of 5000000 bytes to "/api/sample/v1/closing" at "sample.service.test"
+    Then every one of them is answered with 413
+    And 12 POSTs to "/api/sample/v1/requests" at "sample.service.test" are answered with 200 without a wait
+
+  Scenario: A service that closes the connection without an answer
+    When a client sends 6 bodies of 5000000 bytes to "/api/sample/v1/cut-off" at "sample.service.test"
+    Then every one of them is answered with 502
+    And 12 POSTs to "/api/sample/v1/requests" at "sample.service.test" are answered with 200 without a wait

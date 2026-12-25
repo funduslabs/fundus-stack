@@ -169,6 +169,7 @@ of validity and 5 of clock tolerance). A JWT of a product that was already issue
   keeps a connection only when the body was surely read: there was none, or it was sent completely before the answer,
   has at most 64 KiB and was not refused (status below `400`). Otherwise it closes the connection after the answer. The
   rest of the client's body is discarded, so that the client's own connection stays usable.
+  When the service closes the connection while the body is still being sent, its answer reaches the client all the same.
 - **Trace context.** The gateway continues the `traceparent` of the client or starts a new trace, passes its own
   span on as `traceparent` and returns `traceresponse`. The trace id is the only correlation id (§ 10.7 (5)): no
   `X-Request-Id` is read or set.
