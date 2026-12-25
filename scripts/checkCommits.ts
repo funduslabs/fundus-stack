@@ -4,6 +4,7 @@ import { spawnSync } from "node:child_process";
 import { checkChangesets } from "./changesets.ts";
 import { checkScope } from "./commitScope.ts";
 import { fileAt, git, gitList } from "./git.ts";
+import { checkMigrations } from "./migrationJournals.ts";
 import { breakingChange, openApiDocument } from "./openApi.ts";
 
 const [baseName, headName, ...rest] = process.argv.slice(2);
@@ -16,7 +17,8 @@ process.chdir(git("rev-parse", "--show-toplevel").trim());
 const resolve = (name: string) => git("rev-parse", "--verify", "--end-of-options", `${name}^{commit}`).trim();
 const head = resolve(headName);
 // Where the two parted, so a base that moved on adds nothing to the range.
-const base = git("merge-base", resolve(baseName), head).trim();
+const target = resolve(baseName);
+const base = git("merge-base", target, head).trim();
 const range = `${base}..${head}`;
 
 /** Runs a tool that prints its own findings; true when it passed. */
@@ -41,7 +43,7 @@ for (const commit of commits) {
 }
 
 if (commits.length > 0) {
-  failures.push(...checkChangesets(base, head));
+  failures.push(...checkChangesets(base, head), ...checkMigrations(target, head));
   if (!run("pnpm", ["exec", "commitlint", "--from", base, "--to", head])) {
     failures.push("commitlint rejects a commit message.");
   }
