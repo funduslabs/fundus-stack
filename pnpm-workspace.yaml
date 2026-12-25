@@ -7,6 +7,7 @@ packages:
 # One version per dependency across the whole stack.
 # Packages reference these with "catalog:".
 catalog:
+  "@cf-wasm/photon": ^0.4.2
   "@changesets/cli": ^3.0.3
   "@cucumber/cucumber": ^13.3.0
   "@commitlint/cli": ^21.2.4

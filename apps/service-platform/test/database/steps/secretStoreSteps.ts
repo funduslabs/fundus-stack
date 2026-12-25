@@ -4,21 +4,15 @@
  * and the keys of the tenant.
  */
 import { createUuidV7 } from "@fundusstack/core";
-import { postgresUrl, queryAsTenant, useDatabase, waitUntil } from "@fundusstack/testing";
-import { equal, ok } from "node:assert/strict";
+import { queryAsTenant, useDatabase, waitUntil } from "@fundusstack/testing";
+import { equal } from "node:assert/strict";
 import { Given, Then, When } from "@cucumber/cucumber";
 import { applicationUrl } from "../../support/database/applicationUrl.ts";
+import { installationUrl } from "../../support/database/installationUrl.ts";
 import { superuserUrl } from "../../support/database/superuserUrl.ts";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";
 import { testProducts } from "../../support/service/testProducts.ts";
 import { requireTenant } from "../../support/requireTenant.ts";
-
-/** The superuser's connection URL to the PostgreSQL of the scenario's fresh installation. */
-function installationUrl(world: PlatformWorld): string {
-  const postgres = world.installation?.postgres;
-  ok(postgres !== undefined, "The scenario has no installation of its own: add Given a fresh installation.");
-  return postgresUrl({ endpoint: postgres, role: postgres.superuser });
-}
 
 When(
   "the encrypted value of the secret {string} is copied to the secret {string}",

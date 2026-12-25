@@ -6,6 +6,9 @@ settings:
 
 catalogs:
   default:
+    '@cf-wasm/photon':
+      specifier: ^0.4.2
+      version: 0.4.2
     '@changesets/cli':
       specifier: ^3.0.3
       version: 3.0.3
@@ -454,6 +457,9 @@ importers:
 
   apps/service-platform:
     dependencies:
+      '@cf-wasm/photon':
+        specifier: 'catalog:'
+        version: 0.4.2
       '@fundusstack/authz':
         specifier: workspace:^
         version: link:../../packages/authz
@@ -1550,6 +1556,12 @@ packages:
 
   '@balena/dockerignore@1.0.2':
     resolution: {integrity: sha512-wMue2Sy4GAVTk6Ic4tJVcnfdau+gx2EnG7S+uAEe+TWJFqE4YoWN4/H8MSLj4eYJKxGg26lZwboEniNiNwZQ6Q==}
+
+  '@cf-wasm/internals@0.2.1':
+    resolution: {integrity: sha512-7B/kSUSuL5P4gC0cGrgJFeIvk67BSZdsDliq7SiSOeKRdp24QpFa0KbOYtyzQp5Wk5wlcN8jGrovFimR/a4lNw==}
+
+  '@cf-wasm/photon@0.4.2':
+    resolution: {integrity: sha512-3KcuSPoWa9C4r+7x6mbpphYSUfYbdxJ7IOXGOHTKAbqYscnPCYOa9y0h5MXBxRINdXQ9vfms3htvF4rqWAGgig==}
 
   '@changesets/apply-release-plan@8.1.1':
     resolution: {integrity: sha512-nk2Hbq3M9NeHMdaIRBDvawKrQJzXB9sGyBUE5yWnIKtvdcNCPj75zBekJYr0gTT2ecJH3eFeTrc8eisPImcv0Q==}
@@ -7504,6 +7516,12 @@ snapshots:
       '@babel/helper-validator-identifier': 7.29.7
 
   '@balena/dockerignore@1.0.2': {}
+
+  '@cf-wasm/internals@0.2.1': {}
+
+  '@cf-wasm/photon@0.4.2':
+    dependencies:
+      '@cf-wasm/internals': 0.2.1
 
   '@changesets/apply-release-plan@8.1.1':
     dependencies:

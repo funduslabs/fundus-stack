@@ -36,6 +36,16 @@ Feature: A demo from its creation to the use by the prospect
       """
     When a service sends POST "/api/platform/v1/webhook-subscriptions" to the internal address
     Then the response status is 409
+    # The filling sets the logo as the invented owner, with no right of its own.
+    Given the service for demos acts as "ida" in "acme"
+    When a service sends GET "/api/platform/v1/organization/logo" to the internal address
+    Then the response status is 200
+    And I remember the response header "ETag" as "logoEtag"
+    Given the service for demos acts as "ida" in "acme"
+    And the request header "If-Match" is "{logoEtag}"
+    And the request body sets the logo of "acme" to the file "square.png"
+    When a service sends PATCH "/api/platform/v1/organization/logo" to the internal address
+    Then the response status is 200
     # The hand-over.
     Given the service for demos ended the filling of "acme"
     And the filling of "acme" ended long enough ago to hand it over
@@ -50,6 +60,15 @@ Feature: A demo from its creation to the use by the prospect
     When "paula" sends GET "/api/platform/v1/organization/teams" to tenant "acme"
     Then the response status is 200
     And the response contains "Example Sales"
+    When "paula" sends GET "/api/platform/v1/organization/logo" to tenant "acme"
+    Then the logo is a PNG of 128 × 128 pixels without metadata
+    # It is no system of their own, so the owner may change it like in every organization.
+    Given I remember the response header "ETag" as "logoEtag"
+    And the request header "If-Match" is "{logoEtag}"
+    And the request body sets the logo of "acme" to the file "white.png"
+    When "paula" sends PATCH "/api/platform/v1/organization/logo" to tenant "acme"
+    Then the response status is 200
+    And the response value "/data/attributes/background" is "dark"
     # The product of the demo works.
     When "paula" sends GET "/api/notes/items" to tenant "acme"
     Then the response status is 200

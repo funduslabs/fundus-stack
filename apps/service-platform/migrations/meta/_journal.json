@@ -386,6 +386,13 @@
       "when": 1798224715526,
       "tag": "0054_tour_choice",
       "breakpoints": true
+    },
+    {
+      "idx": 55,
+      "version": "7",
+      "when": 1798225483362,
+      "tag": "0055_tenancy_logo",
+      "breakpoints": true
     }
   ]
 }

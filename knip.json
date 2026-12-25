@@ -10,7 +10,9 @@
       "entry": [
         "src/plugins/*.ts",
         "src/commands.ts",
+        "src/modules/tenancy/services/convertLogo.ts",
         "rolldown.commands.config.ts",
+        "rolldown.logos.config.ts",
         "src/errorHandler.ts",
         "src/middleware/*.ts",
         "src/routes/**/*.ts",
