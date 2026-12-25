@@ -1,5 +1,18 @@
 # @fundusstack/ui
 
+## 3.9.0
+
+### Minor Changes
+
+- f06c99c: `FeatureOffInDemo` has `onContact`, called when somebody opens "Talk to us".
+- 9bc0c25: A minute into the step `email-code`, `LoginScreen` tells everybody what to do when no email with a code came. The host must not
+  say that none was sent, because that would tell who has an account.
+
+### Patch Changes
+
+- Updated dependencies [d94c2ce]
+  - @fundusstack/core@0.20.0
+
 ## 3.8.0
 
 ### Minor Changes

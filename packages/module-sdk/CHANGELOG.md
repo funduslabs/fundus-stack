@@ -1,5 +1,26 @@
 # @fundusstack/module-sdk
 
+## 0.81.0
+
+### Minor Changes
+
+- a930000: `useFeature` returns `onContact` for a feature that is off in a demo. Pass it to `FeatureOffInDemo` next to `contactUrl`, so the platform
+  learns at which feature somebody opened "Talk to us". It is absent when the installation does not want to know.
+- 2d486be: A module can offer a guided tour through its own pages with the new extension point `platformTours` (`platform.tours`): `title`,
+  `description`, `path` and an optional `action`. The host offers tours in demos only.
+
+### Patch Changes
+
+- Updated dependencies [f06c99c]
+- Updated dependencies [42b6eef]
+- Updated dependencies [9bc0c25]
+- Updated dependencies [d94c2ce]
+- Updated dependencies [0e2bc8e]
+  - @fundusstack/ui@3.9.0
+  - @fundusstack/platform-sdk@0.40.0
+  - @fundusstack/core@0.20.0
+  - @fundusstack/secrets@0.15.3
+
 ## 0.80.2
 
 No changes in this release.
