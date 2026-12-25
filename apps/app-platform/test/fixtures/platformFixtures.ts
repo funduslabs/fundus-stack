@@ -1137,11 +1137,12 @@ export const certificateAuthority: Schema<"CertificateAuthorities"> = {
   },
 };
 
-/** An organization that is a demo: every feature of the platform that is off there, and where "Talk to us" leads. */
+/** An organization that is a demo: every feature of the platform that is off there, and where "Talk to us" leads, whose clicks the installation wants to know. */
 export const IN_DEMO: { readonly demoMode: IDemoModeState } = {
   demoMode: {
     status: "active",
     offFeatures: Object.values(PLATFORM_FEATURES).map((name) => `platform.${name}`),
     contactUrl: "https://example.com/contact",
+    isContactReported: true,
   },
 };

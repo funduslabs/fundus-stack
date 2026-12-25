@@ -126,3 +126,37 @@ test("the explanation is in German for a German user", async ({ page }) => {
   await openStory(page, "routes-secrets--secrets-in-demo-in-german");
   await expect(page.getByText(/Secrets speichern/u)).toBeVisible();
 });
+
+for (const { id, feature, how } of [
+  { id: "customer-services--customer-services", feature: "platform.connect_customer_services", how: "" },
+  { id: "webhooks--webhooks", feature: "platform.add_webhooks", how: ", also when the report fails" },
+]) {
+  test(`"Talk to us" opens the contact and reports ${feature}${how}`, async ({ page, context }) => {
+    await context.route(CONTACT, (route) => route.fulfill({ contentType: "text/html", body: "Contact" }));
+    await openStory(page, `routes-${id}-in-demo`);
+    const opened = context.waitForEvent("page");
+    await page.getByRole("link", { name: "Talk to us" }).click();
+    await expect(await opened).toHaveURL(CONTACT);
+    await expect
+      .poll(() => page.evaluate(() => Reflect.get(window, "storyDemoContacts") as unknown))
+      .toEqual([feature]);
+    await expect(page.getByRole("link", { name: "Talk to us" })).toBeVisible();
+    await expect(page.getByRole("status")).toHaveCount(0);
+  });
+}
+
+test('"Talk to us" opens the contact and sends nothing unless the installation wants to know', async ({
+  page,
+  context,
+}) => {
+  const sent: string[] = [];
+  page.on("request", (request) => {
+    if (request.url().includes("/demo-contact-requests")) sent.push(request.url());
+  });
+  await context.route(CONTACT, (route) => route.fulfill({ contentType: "text/html", body: "Contact" }));
+  await openStory(page, "routes-webhooks--webhooks-in-demo-without-report");
+  const opened = context.waitForEvent("page");
+  await page.getByRole("link", { name: "Talk to us" }).click();
+  await expect(await opened).toHaveURL(CONTACT);
+  expect(sent).toEqual([]);
+});

@@ -89,3 +89,15 @@ export const WebhooksInDemo = at(
   { path: "/organization/webhooks?action=create", heading: "Webhooks" },
   IN_DEMO,
 );
+
+/** The installation does not want to know about clicks on "Talk to us", which is the default. */
+export const WebhooksInDemoWithoutReport = at(
+  { path: "/organization/webhooks", heading: "Webhooks" },
+  {
+    demoMode: {
+      status: "active",
+      offFeatures: ["platform.add_webhooks"],
+      contactUrl: "https://example.com/contact",
+    },
+  },
+);
