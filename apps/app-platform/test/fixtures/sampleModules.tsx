@@ -8,6 +8,7 @@ import {
   platformNavigationItems,
   platformOrganizationSettingsSections,
   platformRoutes,
+  platformTours,
   platformUrlSources,
   type,
   useFeature,
@@ -258,6 +259,41 @@ const partners = defineModule({
   ],
 });
 
+/** The first page of `x-guide`, which says that its tour runs once it was started. */
+function GuidePage() {
+  const [isTourOpen, setIsTourOpen] = useState(false);
+  useRequestedAction("start-tour", () => setIsTourOpen(true));
+  const [page] = mcpGatewayPages;
+  if (page === undefined) return null;
+  return (
+    <MockListPage page={page}>{isTourOpen && <Alert tone="info">Step 1 of the tour</Alert>}</MockListPage>
+  );
+}
+
+/** A module that offers a guided tour through its page. */
+const guide = defineModule({
+  slug: "x-guide",
+  version: "1.0.0",
+  platform: PLATFORM,
+  plugins: [
+    definePlugin(platformRoutes, {
+      load: async () =>
+        mockRoutes(mcpGatewayPages.slice(0, 1), { [mcpGatewayPages[0]?.path ?? ""]: GuidePage }),
+    }),
+    definePlugin(platformTours, {
+      meta: {
+        title: { en: "Tour of the servers", de: "Tour durch die Server" },
+        description: {
+          en: "Approve a server, block another and see who used which. About five minutes.",
+          de: "Geben Sie einen Server frei, sperren Sie einen anderen und sehen Sie, wer welchen benutzt hat. Etwa fünf Minuten.",
+        },
+        path: `/${mcpGatewayPages[0]?.path ?? ""}`,
+        action: "start-tour",
+      },
+    }),
+  ],
+});
+
 /** What each remote's `./module` answers. */
 const exposed: Readonly<Record<string, () => Promise<unknown>>> = {
   "fundus_notes/module": async () => ({ default: notes }),
@@ -276,6 +312,7 @@ const exposed: Readonly<Record<string, () => Promise<unknown>>> = {
   "fundus_x_banner_a/module": async () => ({ default: bannerModule("x-banner-a", "Banner of Banner A") }),
   "fundus_x_banner_b/module": async () => ({ default: bannerModule("x-banner-b", "Banner of Banner B") }),
   "fundus_x_partners/module": async () => ({ default: partners }),
+  "fundus_x_guide/module": async () => ({ default: guide }),
   "fundus_x_stale/module": async () => ({ default: stale }),
   "fundus_x_outdated/module": async () => ({ default: outdated }),
   "fundus_x_duplicate/module": async () => ({ default: duplicate }),
@@ -300,7 +337,7 @@ const CHECK_REMOTE = /__check_[0-9a-f]+\//u;
  * `x-banner-b` (both want the one banner), `x-outdated` (a plugin for a
  * version of the banner that is not offered), `x-stale` (a file of its old
  * version is gone), `x-duplicate` (two pages at one address), `x-partners`
- * (a source of addresses for the URL fields),
+ * (a source of addresses for the URL fields), `x-guide` (a guided tour),
  * `x-draft` (a local module with a new slug, a banner of `notes`), and for
  * the checks of the administration `x-invoices` (passes), `x-renamed` (its
  * configuration names another slug), `x-faulty` (defective) and

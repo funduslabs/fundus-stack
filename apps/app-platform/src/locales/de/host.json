@@ -213,5 +213,12 @@
     "connect_customer_services": "Eigene Dienste",
     "add_customer_modules": "Eigene Module",
     "store_secrets": "Secrets speichern"
+  },
+  "tours": {
+    "question": "Wie möchten Sie beginnen?",
+    "description": "Lassen Sie sich herumführen, oder sehen Sie sich selbst um.",
+    "later": "Sie können die Tour jederzeit oben rechts in Ihrem Kontomenü starten.",
+    "start": "Tour starten",
+    "explore": "Ich sehe mich selbst um"
   }
 }

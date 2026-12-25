@@ -716,6 +716,12 @@ export const modulesWithUrlSource: Schema<"Modules">[] = [
   moduleOf("x-partners", "Partners", modules.length),
 ];
 
+/** The modules of a tenant with one that offers a guided tour. */
+export const modulesWithTour: Schema<"Modules">[] = [
+  ...modules,
+  moduleOf("x-guide", "Guide", modules.length),
+];
+
 export const applications: Schema<"Applications">[] = [
   {
     type: "applications",

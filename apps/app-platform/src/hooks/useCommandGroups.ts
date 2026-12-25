@@ -11,6 +11,7 @@ import { useEntitySearch } from "./useEntitySearch.ts";
 import { useHost } from "./useHost.ts";
 import { useModuleNavigation } from "./useModuleNavigation.ts";
 import { useOpenModules } from "./useOpenModules.ts";
+import { useTours } from "./useTours.ts";
 
 /**
  * The command menu's groups for what the user typed: the actions of the
@@ -24,6 +25,7 @@ import { useOpenModules } from "./useOpenModules.ts";
 export function useCommandGroups(search: string): ICommandGroups {
   const host = useHost();
   const navigate = useNavigate();
+  const tours = useTours();
   const { results, isSearching } = useEntitySearch(search);
   const ofModules: IModuleCommands = {
     modules: useOpenModules(),
@@ -48,7 +50,7 @@ export function useCommandGroups(search: string): ICommandGroups {
       {
         id: "account",
         heading: i18n.t("commandMenu.groups.account"),
-        items: commandAccountItemsOf(host, go),
+        items: commandAccountItemsOf(host, tours, go),
       },
       ...results.map((found) => commandResultGroupOf(found, i18n, go)),
     ],

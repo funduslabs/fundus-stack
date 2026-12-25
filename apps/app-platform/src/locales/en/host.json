@@ -213,5 +213,12 @@
     "connect_customer_services": "Customer services",
     "add_customer_modules": "Customer modules",
     "store_secrets": "Store secrets"
+  },
+  "tours": {
+    "question": "How would you like to start?",
+    "description": "Take a guided tour, or look around by yourself.",
+    "later": "You can start the tour at any time from your account menu at the top right.",
+    "start": "Show me around",
+    "explore": "I’ll explore on my own"
   }
 }

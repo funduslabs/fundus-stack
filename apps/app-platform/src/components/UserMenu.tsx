@@ -7,18 +7,21 @@ import {
   DropdownMenuTrigger,
 } from "@fundusstack/ui";
 import { useNavigate } from "@tanstack/react-router";
-import { AppWindow, LogOut, UserRound } from "lucide-react";
+import { AppWindow, LogOut, Route, UserRound } from "lucide-react";
 import type { JSX } from "react";
 import { useHost } from "../hooks/useHost.ts";
+import { useTours } from "../hooks/useTours.ts";
 
 /**
- * The signed-in user's avatar at the right of the top bar, with their profile, applications and sign-out.
+ * The signed-in user's avatar at the right of the top bar, with their profile, applications,
+ * the tours the modules offer in a demo, and sign-out.
  *
  * @returns The menu.
  */
 export function UserMenu(): JSX.Element {
   const { i18n, session, signOut } = useHost();
   const navigate = useNavigate();
+  const tours = useTours();
   const name = session.principal.displayName;
   function handleProfileSelect(): void {
     void navigate({ to: "/account/profile" });
@@ -40,6 +43,11 @@ export function UserMenu(): JSX.Element {
         <DropdownMenuItem onSelect={handleApplicationsSelect}>
           <AppWindow aria-hidden="true" /> {i18n.t("shell.myApplications")}
         </DropdownMenuItem>
+        {tours.map(({ key, title, start }) => (
+          <DropdownMenuItem key={key} onSelect={start}>
+            <Route aria-hidden="true" /> {title}
+          </DropdownMenuItem>
+        ))}
         <DropdownMenuItem onSelect={signOut}>
           <LogOut aria-hidden="true" /> {i18n.t("shell.signOut")}
         </DropdownMenuItem>

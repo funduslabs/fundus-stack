@@ -5,10 +5,12 @@ import { useHost } from "../hooks/useHost.ts";
 import { useOpenModules } from "../hooks/useOpenModules.ts";
 import { HomeModuleList } from "./HomeModuleList.tsx";
 import { HomeWidgets } from "./HomeWidgets.tsx";
+import { TourOffer } from "./TourOffer.tsx";
 
 /**
  * The overview across all modules: per module the user can open its
- * pages, and the cards of the plugins of `platform.home.widgets`.
+ * pages, and the cards of the plugins of `platform.home.widgets`. The owner
+ * of a demo is asked here once whether they want a tour.
  *
  * @returns The page.
  */
@@ -28,6 +30,7 @@ export function HomePage(): JSX.Element {
         <HomeModuleList modules={modules} />
       )}
       <HomeWidgets />
+      <TourOffer />
     </Page>
   );
 }
