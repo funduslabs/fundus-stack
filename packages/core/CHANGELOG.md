@@ -1,5 +1,13 @@
 # @fundusstack/core
 
+## 0.19.0
+
+### Minor Changes
+
+- 0c47665: `ERROR_CODES` has `feature_off_in_demo` (`403`) and `demo_mode_unknown` (`503`), with which a service refuses a feature that is
+  off in demos.
+- ea9efee: New error code `request_timeout` (`408`): a request did not arrive completely in time.
+
 ## 0.18.0
 
 ### Minor Changes

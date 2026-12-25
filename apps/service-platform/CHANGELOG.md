@@ -1,5 +1,66 @@
 # @fundusstack/service-platform
 
+## 0.80.0
+
+### Minor Changes
+
+- ccad094: Demos can have a base domain of their own, `platform.demos.baseDomain`, beside `platform.baseDomain` or below it: every demo
+  is directly below it, whoever creates it, and no other tenant is there (`422` and `409` `host_reserved`). The names of
+  `platform.reservedHosts` and the operator address belong to no tenant on either domain. Without the setting nothing changes.
+  Services that work for demos need the domain too: `demoPlatformUrl` of `@fundusstack/platform-sdk`.
+- 8610ee7: The hand-over of a demo fails clearly and can be repeated: `PATCH /demo-tenants/{id}` answers `503` `relationships_not_applied` while SpiceDB does not have the new access rights, and a repeated `handed_over` with the same owner applies what is left.
+  A request that does not arrive within `platform.durations.requestBody` is answered `408` `request_timeout`, simultaneous changes of the organization in a demo that is being filled no longer end in `500`, and the service warns at the start when `durations.requestBody` is 30 seconds or more while a service manages demos.
+- e4f5b96: `GET /organization/demo-mode` says whether features are off because the tenant is a demo, which ones (from the
+  `demoFeatures` of the manifests) and where to ask about them (`platform.demos.contactUrl`). It is active for a demo once
+  its filling has ended, and never for any other tenant.
+- 2ad1ad0: A service of the installation can manage demos without an operator: `platform.demos.service` names its slug and public keys,
+  `platform.demos.products` the products every demo has. Off by default. The operations `/demo-tenants` answer only at the
+  internal address, need the new permission `manage_demos` and reach only tenants marked as demos (`404` for every other). The
+  service creates a demo with an invented owner, gets JWTs of 15 seconds in the name of its invented people while the demo is
+  being filled, and hands it over in two phases that end everything the filling could still use. Until then the demo gets no
+  identity provider, webhook subscription, customer service, customer module or secret source (`409`). Nobody signs in as an
+  invented person. The table of the tenants gets the columns `phase`, `closed_at` and `example_owner_id`.
+
+  For every installation: a request to the platform that has not arrived completely within the new `durations.requestBody` (15
+  seconds) is cut off. Before a downgrade, finish or delete demos that are being filled and remove `demos.service` (see the
+  README).
+
+- ef1f61f: The lookup of an address tells the gateway when a demo has ended (`endedDemo`): its language, `platform.demos.contactUrl` and,
+  with the new setting `platform.demos.keptAfterEnd`, the day until which its data is kept. The setting starts, delays and
+  allows no deletion. With `platform.demos.service` the weekly reminder of the operators leaves out demos, which that service
+  deletes.
+- aa87b66: In a demo, the platform refuses with `403` `feature_off_in_demo` to add or change webhooks, secret sources, identity
+  providers, customer services, customer modules and stored secrets, for the owner too. Reading and deleting stay possible;
+  every other tenant is unaffected.
+- f712034: `platform.privacy` is a new optional section: the address of the privacy notice (`noticeUrls`) and who is responsible
+  (`controller`), each in English and German. With it every mail of a demo links the notice below it, in HTML and plain
+  text and in the language of the mail, and says who is responsible; an invitation to a demo also says that the address
+  came from the person who invited and what it is used for. `scope: all` links the notice in every mail of the
+  installation. `GET /auth/sign-in-methods` has it as `privacyNoticeUrls`. Without the section the mails are as before.
+- c25a68d: A service of the installation can have a public address of its own, for people who have no tenant yet:
+  `platform.serviceAddresses` (`host`, `slug`, `url`). No tenant can have such a host, on `baseDomain` or `demos.baseDomain`
+  (`409` `host_reserved`). Without the setting nothing changes. It needs the `service-gateway` of the same release.
+
+### Patch Changes
+
+- b92d407: A replica that starts before a product answers has the product's manifest within seconds. It used to try again only after `durations.manifestRefresh` (1 minute); until then the product was off on this replica, and MCP clients could not sign in for it (`invalid_target`), although other replicas knew it. The replica now tries again after 1 second, then after twice as long each time, at most every 10 seconds.
+- a7c641b: A deployment that raises the platform and its products to a new minor version turns the products off for seconds instead of about a minute. A replica that still met a product's old version read its manifest again only after `durations.manifestRefresh`; until then every call to the product answered `503` `product_unavailable`, also long after the deployment. It now reads the manifest of a product that does not fit again after 1 second, then after twice as long each time, at most every 10 seconds. A product that does not fit is still off at once and stays off, with the reason in `statusReason`.
+- Updated dependencies [32d6e67]
+- Updated dependencies [0c47665]
+- Updated dependencies [201361d]
+- Updated dependencies [598c2bb]
+- Updated dependencies [ea9efee]
+- Updated dependencies [5a0ff92]
+  - @fundusstack/events-server@0.12.0
+  - @fundusstack/core@0.19.0
+  - @fundusstack/manifest@0.12.0
+  - @fundusstack/authz@0.15.0
+  - @fundusstack/secrets@0.15.2
+  - @fundusstack/mail@0.1.1
+  - @fundusstack/config@0.4.12
+  - @fundusstack/mtls@0.6.8
+  - @fundusstack/server@0.30.2
+
 ## 0.79.1
 
 ### Patch Changes

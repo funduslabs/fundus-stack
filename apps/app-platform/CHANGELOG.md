@@ -1,5 +1,34 @@
 # @fundusstack/module-platform
 
+## 0.28.0
+
+### Minor Changes
+
+- f5f97b9: The console reads the demo mode of the tenant with the session and passes it to every module.
+- d3b943a: In a demo, the console explains that own systems and secrets are off and links to "Talk to us", in place of the buttons and
+  forms, also when a page is opened directly or from the command menu.
+- f712034: The sign-in and the page that accepts an invitation link the privacy notice of the installation when the platform names
+  one (`platform.privacy`).
+
+### Patch Changes
+
+- Updated dependencies [aa1c0c4]
+- Updated dependencies [a8159cc]
+- Updated dependencies [0c47665]
+- Updated dependencies [e4e5e14]
+- Updated dependencies [1327755]
+- Updated dependencies [7d3a9bd]
+- Updated dependencies [f708eaf]
+- Updated dependencies [b9d95e6]
+- Updated dependencies [236a164]
+- Updated dependencies [f712034]
+- Updated dependencies [ea9efee]
+  - @fundusstack/platform-sdk@0.39.0
+  - @fundusstack/core@0.19.0
+  - @fundusstack/module-sdk@0.80.0
+  - @fundusstack/ui@3.8.0
+  - @fundusstack/secrets@0.15.2
+
 ## 0.27.8
 
 ### Patch Changes

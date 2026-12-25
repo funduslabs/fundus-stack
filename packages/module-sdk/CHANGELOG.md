@@ -1,5 +1,29 @@
 # @fundusstack/module-sdk
 
+## 0.80.0
+
+### Minor Changes
+
+- e4e5e14: `useFeature(name)` tells a module whether a feature that is off in demos is available, with the address for questions. The
+  test platform and the story helpers take `demoMode`, `createPlatformRuntime` too.
+- b9d95e6: `SecretField` shows the explanation and "Talk to us" in place of the form of a new secret in a demo.
+
+### Patch Changes
+
+- Updated dependencies [aa1c0c4]
+- Updated dependencies [a8159cc]
+- Updated dependencies [0c47665]
+- Updated dependencies [1327755]
+- Updated dependencies [7d3a9bd]
+- Updated dependencies [f708eaf]
+- Updated dependencies [236a164]
+- Updated dependencies [f712034]
+- Updated dependencies [ea9efee]
+  - @fundusstack/platform-sdk@0.39.0
+  - @fundusstack/core@0.19.0
+  - @fundusstack/ui@3.8.0
+  - @fundusstack/secrets@0.15.2
+
 ## 0.79.1
 
 No changes in this release.

@@ -1,5 +1,16 @@
 # @fundusstack/mail
 
+## 0.1.1
+
+### Patch Changes
+
+- Updated dependencies [32d6e67]
+- Updated dependencies [0c47665]
+- Updated dependencies [ea9efee]
+  - @fundusstack/events-server@0.12.0
+  - @fundusstack/core@0.19.0
+  - @fundusstack/secrets@0.15.2
+
 ## 0.1.0
 
 ### Minor Changes
