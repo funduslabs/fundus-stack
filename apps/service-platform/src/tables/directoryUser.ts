@@ -22,6 +22,8 @@ export const directoryUser = platformSchema
       locale: text("locale", { enum: ["en", "de"] }),
       /** Theme of the console the user chose; null until the user chooses one. */
       theme: text("theme", { enum: ["system", "light", "dark"] }),
+      /** `open` for the owner of a demo until they answer whether they want a tour, then the answer; null for everyone who is never asked. */
+      tourChoice: text("tour_choice", { enum: ["open", "tour", "exploration"] }),
       /** `active` or `deactivated`. */
       status: text("status", { enum: ["active", "deactivated"] })
         .notNull()

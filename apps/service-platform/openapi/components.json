@@ -85,6 +85,7 @@
     "platform.tenant.ready",
     "platform.tenant.updated",
     "platform.token.revoked",
+    "platform.tour_choice.updated",
     "platform.user.created",
     "platform.user.deactivated",
     "platform.user.deleted",
@@ -3588,6 +3589,83 @@
         },
         "additionalProperties": {
           "type": "string"
+        }
+      },
+      "TourChoices": {
+        "type": "object",
+        "required": ["type", "id", "attributes"],
+        "properties": {
+          "type": {
+            "const": "tour-choices"
+          },
+          "id": {
+            "$ref": "#/components/schemas/Id",
+            "description": "The calling user's own id."
+          },
+          "attributes": {
+            "$ref": "#/components/schemas/TourChoicesAttributes"
+          },
+          "links": {
+            "type": "object",
+            "properties": {
+              "self": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "TourChoicesAttributes": {
+        "type": "object",
+        "properties": {
+          "isAsked": {
+            "type": "boolean",
+            "description": "Whether the user still has to be asked: only the owner a demo was made for, until they answered."
+          },
+          "choice": {
+            "type": "string",
+            "enum": ["tour", "exploration"],
+            "description": "What the user answered; absent without an answer."
+          }
+        }
+      },
+      "TourChoicesDocument": {
+        "type": "object",
+        "required": ["data"],
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/TourChoices"
+          }
+        }
+      },
+      "TourChoicesUpdateDocument": {
+        "type": "object",
+        "required": ["data"],
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": ["type", "id", "attributes"],
+            "properties": {
+              "type": {
+                "const": "tour-choices"
+              },
+              "id": {
+                "$ref": "#/components/schemas/Id",
+                "description": "The calling user's own id."
+              },
+              "attributes": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["choice"],
+                "properties": {
+                  "choice": {
+                    "type": "string",
+                    "enum": ["tour", "exploration"]
+                  }
+                }
+              }
+            }
+          }
         }
       },
       "MeUpdateDocument": {

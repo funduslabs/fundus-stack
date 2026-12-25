@@ -36,6 +36,7 @@ export async function provisionUser(
     id: createUuidV7(),
     email: input.email,
     displayName: input.displayName,
+    isAskedForTour: input.isAskedForTour,
   });
   if (user === undefined) return ok(undefined);
   await enqueueRelationshipWrite(transaction, {

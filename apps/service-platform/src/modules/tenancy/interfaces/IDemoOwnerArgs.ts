@@ -12,6 +12,8 @@ export interface IDemoOwnerArgs {
   readonly transaction: ITenantTransaction;
   /** The owner. */
   readonly owner: IDemoPerson;
+  /** Whether the owner is asked once if they want a tour, as a real person is and an invented one is not. */
+  readonly isAskedForTour?: boolean;
   /** Who adds it, for the events. */
   readonly actor: IActor;
   /** The steps of the other modules. */

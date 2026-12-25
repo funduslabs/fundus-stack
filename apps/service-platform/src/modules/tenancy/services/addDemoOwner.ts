@@ -19,7 +19,13 @@ export async function addDemoOwner(
 ): Promise<IResult<string, IRequestError>> {
   const { transaction, actor, operations } = input;
   const { displayName, email } = input.owner;
-  const person = { transaction, displayName, email: email.toLowerCase(), actor };
+  const person = {
+    transaction,
+    displayName,
+    email: email.toLowerCase(),
+    actor,
+    isAskedForTour: input.isAskedForTour ?? false,
+  };
   const user = await operations.directory.provisionUser(context, person);
   if (!user.isOk) return user;
   if (user.value === undefined) {

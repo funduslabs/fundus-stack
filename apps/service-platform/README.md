@@ -604,6 +604,13 @@ in this table**: it changes data only through `runFeatureTransaction`, which che
 the change, however long ago the request was authenticated. One that calls another system or takes a key before that
 transaction asks `assertFeatureBeforeCall` first as well, so nothing leaves the platform for a refused request.
 
+**Tour or exploration.** The owner a demo was made for is asked once whether they want a guided tour: whoever the demo is handed
+over to, or accepts the invitation an operator sent for a demo. `directory_user.tour_choice` is `open` for them until they answer,
+then `tour` or `exploration`; it is null for everyone else, also for a further owner somebody of the demo invites.
+`GET` and `PATCH /auth/me/tour-choice` (`getTourChoice`, `updateTourChoice`, `x-fundus-permission: self`) read and store it for the
+user of the session alone; whoever is never asked gets `409`. `platform.tour_choice.updated` carries `choice` and has the `system` as
+its actor, so it names nobody. The scenarios are in `features/auth/`.
+
 The scenarios are in `features/demos/` and the files `demo*.feature` of `test/database/`.
 
 ## Testing
