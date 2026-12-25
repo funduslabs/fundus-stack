@@ -2,6 +2,7 @@ import http, { type ClientRequest, type IncomingMessage } from "node:http";
 import https, { type Agent, type RequestOptions } from "node:https";
 import { isIP } from "node:net";
 import type { ISendRequestArgs } from "./interfaces/ISendRequestArgs.ts";
+import { keepReadingAfterFailedWrite } from "../services/keepReadingAfterFailedWrite.ts";
 import { nodeStreamOf } from "../services/nodeStreamOf.ts";
 import { usePlainAgents } from "../clients/usePlainAgents.ts";
 
@@ -22,7 +23,9 @@ const READ_AT_ONCE_BYTES = 65_536;
  * the service closes the connection. So a connection whose body may not have
  * been read is closed after the answer instead of being kept
  * (`isBodyRead`), whatever the service does. The rest of the client's body is
- * discarded, for the same reason: the client's connection is kept too.
+ * discarded, for the same reason: the client's connection is kept too. A
+ * service may also close the connection itself while the body is sent; its
+ * answer counts all the same (`keepReadingAfterFailedWrite`).
  *
  * @param input - The transport, the agent of a tenant's server, the base
  *   address and path, method, headers, body and the signal that aborts it.
@@ -44,6 +47,7 @@ export function sendRequest(input: ISendRequestArgs): Promise<IncomingMessage> {
   return new Promise((resolve, reject) => {
     // Node frames the body of GET, DELETE and the like only when told to.
     const request = (isHttps ? https : http).request(options);
+    keepReadingAfterFailedWrite(request);
     const sent = sendBody(request, input.body);
     request.once("response", (answer) => {
       if (!isBodyRead({ request, answer, sentBytes: sent.bytes })) request.shouldKeepAlive = false;

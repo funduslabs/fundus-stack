@@ -4,6 +4,7 @@ import http, { type ClientRequest, type IncomingMessage } from "node:http";
 import https from "node:https";
 import { wayOutError } from "../errors/wayOutError.ts";
 import type { IOpenTargetArgs } from "../interfaces/IOpenTargetArgs.ts";
+import { keepReadingAfterFailedWrite } from "../../../services/keepReadingAfterFailedWrite.ts";
 import { nodeStreamOf } from "../../../services/nodeStreamOf.ts";
 
 /**
@@ -56,6 +57,7 @@ function send(args: IOpenTargetArgs, stalled: AbortSignal, onProgress: () => voi
     });
     // No connection is used twice, so every call is resolved and checked.
     request.shouldKeepAlive = false;
+    keepReadingAfterFailedWrite(request);
     request.once("response", resolve);
     // Stays for errors after the answer began, which the answer's own stream reports.
     request.on("error", reject);
