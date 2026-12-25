@@ -1,6 +1,8 @@
 import { FundusError } from "@fundusstack/core";
+import { endedDemoPolicy } from "./endedDemoPolicy.ts";
 import { endedDemoPageOf } from "./endedDemoPageOf.ts";
 import type { IEndedDemo } from "./interfaces/IEndedDemo.ts";
+import { SHUT_PAGE_POLICY } from "./SHUT_PAGE_POLICY.ts";
 
 /** `/api/` and what follows it: the paths that answer as an API. */
 const API_PATH = /^\/api(?:\/|$)/u;
@@ -43,7 +45,7 @@ export function suspendedAnswer(input: {
     headers: {
       "content-type": "text/html; charset=utf-8",
       "cache-control": "no-store",
-      "content-security-policy": "default-src 'none'; frame-ancestors 'none'; base-uri 'none'",
+      "content-security-policy": input.endedDemo === undefined ? SHUT_PAGE_POLICY : endedDemoPolicy(),
       "x-content-type-options": "nosniff",
     },
   });
