@@ -279,12 +279,14 @@ up to 222 MiB resident. The service itself took up to 373 MiB under its full tes
 chart gives the pod 768 MiB.
 
 **The packages inside the library.** Trivy and Renovate see `@cf-wasm/photon` only. `node scripts/scanImageLibrary.ts`, part of
-`pnpm scan:dependencies` and so of every CI run, takes the commit the package was built from out of its provenance on npm and
-reads the `Cargo.lock` of that commit. It fails on a package whose licence policy § 5.8 does not list or that is missing in
+`pnpm scan:dependencies` and so of every CI run, reads the `Cargo.lock` of the commit the package was built from. That file is kept
+in `scripts/imageLibrary/` with its commit and hash, so only the question for known faults needs the network. The script fails when
+the file belongs to another version than the installed one or was changed, on a package whose licence policy § 5.8 does not list or that is missing in
 `IMAGE-LIBRARY-NOTICES.txt`, and on a fault OSV knows, unless the script says why it does not concern us. It also shows that
 `zlib-rs`, whose licence (Zlib) § 5.8 does not list, is in the lock file but not in the WebAssembly: neither its name nor the
 messages every port of zlib holds are there. The image ships the notices beside the library, because MIT and BSD ask for it.
-After an update of the library, `node scripts/scanImageLibrary.ts --write` writes them again. When a fault concerns the decoder
+After an update of the library, `node scripts/scanImageLibrary.ts --write` takes the new commit out of the provenance on npm, fetches
+its lock file and writes both and the notices again. When a fault concerns the decoder
 of a format and no release fixes it, take the format out of `logoFormatOf`.
 
 **The way back to a version without logos.** That version refuses to delete a tenant while it finds a table with `tenant_id` it does
