@@ -17,6 +17,7 @@ import { importSecretFolderPathSchema } from "../../../../../../modules/secrets/
 import { importSecretFolderHeadersSchema } from "../../../../../../modules/secrets/schemas/importSecretFolderHeadersSchema.ts";
 import { secretFoldersImportDocumentSchema } from "../../../../../../modules/secrets/schemas/secretFoldersImportDocumentSchema.ts";
 import { importSecretFolderResponse200Schema } from "../../../../../../modules/secrets/schemas/importSecretFolderResponse200Schema.ts";
+import { ENV_IMPORT_MAX_BYTES } from "../../../../../../modules/secrets/constants/ENV_IMPORT_MAX_BYTES.ts";
 import { emptyQuerySchema } from "../../../../../../schemas/emptyQuerySchema.ts";
 
 defineRouteMeta({
@@ -70,7 +71,11 @@ defineRouteMeta({
 /** `POST /secret-folders/{id}/import`: imports a `.env` file into a folder. */
 export default defineHandler({
   middleware: [
-    ...operationMiddleware({ operationId: "importSecretFolder", security: [["productJwt"]] }),
+    ...operationMiddleware({
+      operationId: "importSecretFolder",
+      security: [["productJwt"]],
+      maxBodyBytes: ENV_IMPORT_MAX_BYTES,
+    }),
     idempotency({ fingerprintKeyOf }),
     operationResponses({
       "200": {

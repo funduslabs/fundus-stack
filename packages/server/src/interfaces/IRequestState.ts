@@ -13,6 +13,8 @@ export interface IRequestState {
   readonly operationId?: string;
   /** How the route writes its errors; JSON:API (`application/vnd.api+json`) when unset. */
   readonly errorFormat?: IErrorFormat;
+  /** How many bytes the request body may have; 1 MiB when unset. */
+  readonly maxBodyBytes?: number;
 }
 
 declare module "h3" {

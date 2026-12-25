@@ -7,9 +7,11 @@
  * behaviour (durations are short in tests).
  */
 import { interpolate, readJsonPointer, waitUntil } from "@fundusstack/testing";
+import { randomUUID } from "node:crypto";
 import { setTimeout as sleep } from "node:timers/promises";
 import { When } from "@cucumber/cucumber";
 import { createTestClient } from "../../support/createTestClient.ts";
+import { postStreamedBody } from "../../support/http/postStreamedBody.ts";
 import { sendScenarioRequest } from "../../support/http/sendScenarioRequest.ts";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";
 
@@ -116,5 +118,13 @@ When(
         cause: error,
       });
     }
+  },
+);
+
+When(
+  /^a body of (\d+) bytes without a length is posted (with|without) an Idempotency-Key to "([^"]+)" of tenant "([^"]+)"$/u,
+  async function (this: PlatformWorld, bytes: string, key: string, path: string, tenant: string) {
+    const headers = key === "with" ? { "idempotency-key": randomUUID() } : {};
+    await postStreamedBody(this, { tenant, path, bytes: Number(bytes), headers });
   },
 );

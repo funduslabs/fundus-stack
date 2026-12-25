@@ -21,7 +21,7 @@ const PERMISSIONS = { operator: "operator", demos: "manage_demos" } as const;
  * `operationResponses(...)`. Rate limits are counted by `service-gateway`
  * before the request gets here.
  *
- * @param input - The operationId, error format, security, permission and tenant handling of the operation.
+ * @param input - The operationId, error format, body limit, security, permission and tenant handling of the operation.
  * @returns The route middleware in order.
  */
 export function operationMiddleware(input: IOperationMiddlewareArgs): Middleware[] {
@@ -30,6 +30,7 @@ export function operationMiddleware(input: IOperationMiddlewareArgs): Middleware
     describeOperation({
       operationId: input.operationId,
       ...(input.errorFormat === undefined ? {} : { errorFormat: input.errorFormat }),
+      ...(input.maxBodyBytes === undefined ? {} : { maxBodyBytes: input.maxBodyBytes }),
     }),
     ...(permission === "demos" ? [requireDemosAddress()] : []),
     resolveTenant({

@@ -89,11 +89,11 @@ proxy) are h3 `Middleware`s (`import type { Middleware } from "nitro/h3"`).
 
 ## Route middleware of an operation
 
-| Export                 | Order | Purpose                                                                                                                                                                                                                                                                    |
-| ---------------------- | ----- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `describeOperation`    | first | Records the `operationId` of `defineRouteMeta` and the `IErrorFormat` for the error log, the error handler and idempotency                                                                                                                                                 |
-| `runIdempotentRequest` | later | `Idempotency-Key`: replay, `422` reused, `409` in use; scoped by `scopeOf` and the `operationId`; `replay: "conflict"` keeps no response (secrets) and answers a retry with `409`; `fingerprintKeyOf` makes the stored fingerprint an HMAC, for bodies that carry a secret |
-| `respondToOperation`   | last  | `406` for `Accept`; writes the handler's `IOperationResult` (media type, headers, cookies, `ETag`); validates it if on                                                                                                                                                     |
+| Export                 | Order | Purpose                                                                                                                                                                                                                                                                                                                       |
+| ---------------------- | ----- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `describeOperation`    | first | Records the `operationId` of `defineRouteMeta`, the `IErrorFormat` and the limit of the request body (`maxBodyBytes`) for the error log, the error handler, the readers of the body and idempotency                                                                                                                           |
+| `runIdempotentRequest` | later | `Idempotency-Key`: replay, `422` reused, `409` in use, `413` for a body above the limit of the operation; scoped by `scopeOf` and the `operationId`; `replay: "conflict"` keeps no response (secrets) and answers a retry with `409`; `fingerprintKeyOf` makes the stored fingerprint an HMAC, for bodies that carry a secret |
+| `respondToOperation`   | last  | `406` for `Accept`; writes the handler's `IOperationResult` (media type, headers, cookies, `ETag`); validates it if on                                                                                                                                                                                                        |
 
 `describeOperation` is a middleware. `runIdempotentRequest(event, next, input)` and `respondToOperation(event, next,
 input)` return an `IResult`, so a route runs them in a middleware of its own that throws the failure with
@@ -146,12 +146,13 @@ export default definePlugin((nitroApp) => {
 
 ## Input readers
 
-| Export                     | Purpose                                                                                                                 |
-| -------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `readValidatedPath`        | The path parameters, URL-decoded; a parameter that does not match is `404` `not_found`                                  |
-| `readValidatedQuery`       | Query with JSON:API `400`s (undeclared parameter, one error per issue); a repeated parameter counts with its last value |
-| `readValidatedHeaders`     | The documented headers (lower-case keys): `428` for a missing required `If-Match`, `400` with `source.header`           |
-| `readValidatedRequestBody` | `415` for another media type, `400` with `source.pointer` (or the route's `validationError`, e.g. OAuth codes)          |
+| Export                     | Purpose                                                                                                                                                                                                                                                                         |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `readValidatedPath`        | The path parameters, URL-decoded; a parameter that does not match is `404` `not_found`                                                                                                                                                                                          |
+| `readValidatedQuery`       | Query with JSON:API `400`s (undeclared parameter, one error per issue); a repeated parameter counts with its last value                                                                                                                                                         |
+| `readValidatedHeaders`     | The documented headers (lower-case keys): `428` for a missing required `If-Match`, `400` with `source.header`                                                                                                                                                                   |
+| `readValidatedRequestBody` | `415` for another media type, `400` with `source.pointer` (or the route's `validationError`, e.g. OAuth codes), `413` above the limit of the operation                                                                                                                          |
+| `readRequestText`          | The body as text, `413` `request_too_large` above the `maxBodyBytes` of `describeOperation` (1 MiB by default), counted as the bytes arrive; `shouldKeepBody` reads a copy, for a middleware before the handler. Read a whole body only with this or `readValidatedRequestBody` |
 
 The readers take zod schemas, which coerce strings themselves
 (`z.coerce.number()`, `z.stringbool()`), and return an `IResult`. A handler returns an

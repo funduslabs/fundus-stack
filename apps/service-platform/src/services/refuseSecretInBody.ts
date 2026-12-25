@@ -1,4 +1,4 @@
-import { toHttpError } from "@fundusstack/server";
+import { readRequestText, toHttpError } from "@fundusstack/server";
 import type { Middleware } from "nitro/h3";
 import { oauthError } from "../errors/oauthError.ts";
 
@@ -11,7 +11,9 @@ import { oauthError } from "../errors/oauthError.ts";
  */
 export function refuseSecretInBody(): Middleware {
   return async (event, next) => {
-    const form = new URLSearchParams(await event.req.clone().text());
+    const body = await readRequestText(event, { shouldKeepBody: true });
+    if (!body.isOk) return toHttpError(body.error);
+    const form = new URLSearchParams(body.value);
     if (form.has("client_secret")) {
       return toHttpError(oauthError("invalid_client", "Send the client secret with HTTP Basic."));
     }

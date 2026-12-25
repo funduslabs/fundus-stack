@@ -15,6 +15,7 @@ import {
   type IIdempotencyStore,
   JSON_API_MEDIA_TYPE,
   readRequestFields,
+  readRequestText,
   readValidatedHeaders,
   readValidatedPath,
   readValidatedQuery,
@@ -205,6 +206,23 @@ function createApp(): H3 {
           ),
       ],
       handler: () => ({ status: 201, document: { secret: "shown-once" } }),
+    }),
+  );
+  app.post(
+    "/files",
+    defineHandler({
+      middleware: [
+        describeOperation({ operationId: "createFile", maxBodyBytes: 2_097_152 }),
+        async (event, next) =>
+          orThrow(
+            await runIdempotentRequest(event, next, {
+              scopeOf: () => "all",
+              retentionOf: () => 60_000,
+              storeOf: () => application.idempotencyStore,
+            }),
+          ),
+      ],
+      handler: async (event) => String(orThrow(await readRequestText(event)).length),
     }),
   );
   return app;
@@ -420,5 +438,87 @@ describe("response middleware", () => {
     expect(first).toBe(retry);
     expect(first).not.toBe(other);
     expect(first).not.toBe(createHash("sha256").update(`POST /secrets\n${body}`).digest("base64url"));
+  });
+});
+
+describe("the limit of a request body", () => {
+  const KIB = 1024;
+
+  /** A request whose body arrives in chunks of 64 KiB, and how many bytes of it were taken so far. */
+  function streamedRequest(path: string, bytes: number, headers: Record<string, string> = {}) {
+    const taken = { bytes: 0 };
+    const body = new ReadableStream<Uint8Array>(
+      {
+        pull: (controller) => {
+          if (taken.bytes >= bytes) {
+            controller.close();
+            return;
+          }
+          const chunk = new Uint8Array(Math.min(64 * KIB, bytes - taken.bytes)).fill(120);
+          taken.bytes += chunk.byteLength;
+          controller.enqueue(chunk);
+        },
+      },
+      { highWaterMark: 0 },
+    );
+    const request = new Request(`http://localhost${path}`, {
+      method: "POST",
+      headers: { "content-type": "application/x-www-form-urlencoded", ...headers },
+      body,
+      duplex: "half",
+    } as RequestInit);
+    return { request, taken };
+  }
+
+  it.each([
+    ["without a key", {}],
+    ["with an Idempotency-Key", { "idempotency-key": "key-1" }],
+    ["with a wrong Content-Length", { "content-length": "10" }],
+    ["with a key and a wrong Content-Length", { "idempotency-key": "key-1", "content-length": "10" }],
+  ])("refuses a body of 64 MiB %s and stops reading it", async (_, headers) => {
+    const { request, taken } = streamedRequest("/oauth/token", 64 * KIB * KIB, headers);
+    const response = await createApp().fetch(request);
+    expect(response.status).toBe(413);
+    expect(response.headers.get("connection")).toBe("close");
+    expect(taken.bytes).toBeLessThan(3 * KIB * KIB);
+  });
+
+  it("reads a body slightly above the limit to its end and keeps the connection", async () => {
+    const { request, taken } = streamedRequest("/oauth/token", 1200 * KIB, { "idempotency-key": "key-1" });
+    const response = await createApp().fetch(request);
+    expect(response.status).toBe(413);
+    expect(response.headers.has("connection")).toBe(false);
+    expect(taken.bytes).toBe(1200 * KIB);
+  });
+
+  it("refuses a declared length above the limit without reading anything", async () => {
+    const { request, taken } = streamedRequest("/oauth/token", 2048 * KIB, {
+      "content-length": String(2048 * KIB),
+    });
+    expect((await createApp().fetch(request)).status).toBe(413);
+    expect(taken.bytes).toBe(0);
+  });
+
+  it("stores nothing for the key of a refused body", async () => {
+    const app = createApp();
+    const refused = streamedRequest("/oauth/token", 1200 * KIB, { "idempotency-key": "key-1" });
+    expect((await app.fetch(refused.request)).status).toBe(413);
+    const accepted = await app.fetch(
+      new Request("http://localhost/oauth/token", {
+        method: "POST",
+        headers: { "content-type": "application/x-www-form-urlencoded", "idempotency-key": "key-1" },
+        body: "grant_type=client_credentials",
+      }),
+    );
+    expect(accepted.status).toBe(200);
+  });
+
+  it("takes the limit an operation names, with and without a key", async () => {
+    const read = async (headers: Record<string, string>, bytes: number) =>
+      (await createApp().fetch(streamedRequest("/files", bytes, headers).request)).status;
+    expect(await read({}, 2048 * KIB)).toBe(200);
+    expect(await read({ "idempotency-key": "key-1" }, 2048 * KIB)).toBe(200);
+    expect(await read({}, 2049 * KIB)).toBe(413);
+    expect(await read({ "idempotency-key": "key-1" }, 2049 * KIB)).toBe(413);
   });
 });

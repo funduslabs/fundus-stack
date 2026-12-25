@@ -13,6 +13,8 @@ export { readValidatedQuery } from "./services/readValidatedQuery.ts";
 export { readValidatedPath } from "./services/readValidatedPath.ts";
 export { readValidatedHeaders } from "./services/readValidatedHeaders.ts";
 export { readValidatedRequestBody } from "./services/readValidatedRequestBody.ts";
+export { readRequestText } from "./services/readRequestText.ts";
+export type { IReadRequestTextArgs } from "./interfaces/IReadRequestTextArgs.ts";
 export { respondToOperation } from "./services/respondToOperation.ts";
 export type { IErrorHandler } from "./interfaces/IErrorHandler.ts";
 export type { IErrorHandlerSettings } from "./interfaces/IErrorHandlerSettings.ts";

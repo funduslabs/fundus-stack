@@ -5,6 +5,7 @@ import { createValidationError } from "../errors/createValidationError.ts";
 import type { IRequestError } from "../interfaces/IRequestError.ts";
 import { hasOnlyJsonApiParameters } from "./hasOnlyJsonApiParameters.ts";
 import { JSON_API_MEDIA_TYPE } from "../constants/JSON_API_MEDIA_TYPE.ts";
+import { readRequestText } from "./readRequestText.ts";
 import { parseMediaType } from "./parseMediaType.ts";
 import { findRequestState } from "./findRequestState.ts";
 import type { IReadValidatedRequestBodyArgs } from "../interfaces/IReadValidatedRequestBodyArgs.ts";
@@ -23,6 +24,7 @@ const FORM_MEDIA_TYPE = "application/x-www-form-urlencoded";
  *   choice of the validation error.
  * @returns The parsed body, or `unsupported_media_type` (`415`) for another
  *   media type (or JSON:API with parameters other than `ext`/`profile`),
+ *   `request_too_large` (`413`) above the limit of the operation (`readRequestText`),
  *   `invalid_request` (`400`) for a missing required body, malformed JSON or
  *   a document that does not match the schema (one error per issue with
  *   `source.pointer`, or the error `validationError` chooses, e.g. the OAuth
@@ -32,7 +34,9 @@ export async function readValidatedRequestBody<TOutput>(
   event: H3Event,
   input: IReadValidatedRequestBodyArgs<z.ZodType<TOutput>>,
 ): Promise<IResult<TOutput, IRequestError>> {
-  const text = await event.req.text();
+  const read = await readRequestText(event);
+  if (!read.isOk) return read;
+  const text = read.value;
   if (text === "") return readEmptyBody(input.schema);
   const contentType = checkContentType(event.req.headers.get("content-type"), input.contentType);
   if (!contentType.isOk) return contentType;

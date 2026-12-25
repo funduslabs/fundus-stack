@@ -9,4 +9,6 @@ export interface IOperationDescription {
   readonly operationId: string;
   /** How its errors are written; JSON:API in `application/vnd.api+json` when omitted. */
   readonly errorFormat?: IErrorFormat;
+  /** How many bytes its request body may have, `413` above; 1 MiB when omitted. */
+  readonly maxBodyBytes?: number;
 }
