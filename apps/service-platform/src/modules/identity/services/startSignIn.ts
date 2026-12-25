@@ -60,7 +60,7 @@ export async function startSignIn(
       const mailed = await mailSignInCode(context, transaction, { ...lane.value, ...claimed.value, ...mail });
       if (!mailed.isOk) return mailed;
       return insertSignIn(transaction, {
-        ...newSignInOf(now, expiresAt),
+        ...newSignInOf(now, expiresAt, claimed.value.claim),
         id: signInId,
         principalType: realm.value.kind,
         email,
@@ -98,13 +98,18 @@ async function claimNewCode(
 }
 
 /** The status, attempts, resends and expiry of a new sign-in whose code was sent now. */
-function newSignInOf(now: number, expiresAt: Date) {
+function newSignInOf(now: number, expiresAt: Date, claim: ISignInCodeClaim) {
   const config = usePlatformConfig();
   return {
     status: "code_sent" as const,
     attemptsRemaining: config.signIn.maxAttempts,
     resendsRemaining: config.signIn.maxResends,
-    resendAvailableAt: nextResendAt(config.signIn.maxResends, now),
+    resendAvailableAt: nextResendAt({
+      resendsRemaining: config.signIn.maxResends,
+      now,
+      expiresAt,
+      nextMailInMs: claim.nextMailInMs,
+    }),
     expiresAt,
   };
 }

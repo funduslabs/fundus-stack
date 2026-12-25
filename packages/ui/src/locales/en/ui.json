@@ -150,6 +150,7 @@
     "resendIn": "Send a new code in {{seconds}} s",
     "resendAvailable": "You can send a new code now.",
     "resendExhausted": "No more codes can be sent for this sign-in. Use another address to start again.",
+    "codeMissing": "No email? Try again later, or use a browser you have signed in with before.",
     "restart": "Use another address",
     "mfaTitle": "Two-factor authentication",
     "mfaDescription": "Enter the 6-digit code from your authenticator app.",

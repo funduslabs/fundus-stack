@@ -25,9 +25,11 @@ const answerSchema = z.tuple([z.enum(["new", "shared", "code_pause", "full"]), z
  * code that is out, which the person has in their mailbox, for as long after
  * its mail as `durations.signInCode`: so somebody else who asks for codes
  * locks nobody out. Once it was used, a new browser gets a new one instead,
- * which looks the same from outside. Without one, or once a limit a day is
- * reached (`signInCodeBudgetsOf`), it is `429` with `Retry-After`.
- * Nothing here depends on whether the address can sign in.
+ * which looks the same from outside. Without one it is `429` with
+ * `Retry-After`, and so it is in a known browser once a limit a day of the
+ * demos is reached (`signInCodeBudgetsOf`). Nothing here depends on whether
+ * the address can sign in, and nothing on the limit of the installation,
+ * which would tell it.
  *
  * @param input - The realm, the address, whether the browser is known and the hash of a new code.
  * @returns The code of the sign-in, the `429`, or `internal` when Valkey does not answer.
@@ -37,7 +39,8 @@ export async function claimSignInCode(
 ): Promise<IResult<ISignInCodeClaim, IRequestError>> {
   const { durations } = usePlatformConfig();
   const keys = signInCodeKeysOf(input);
-  const { name, budgets } = signInCodeBudgetsOf(input);
+  // The limit of the installation shows only in `countSignInCode`, never in an answer.
+  const budgets = input.isKnownBrowser ? signInCodeBudgetsOf(input).budgets : [];
   const answer = await attempt(() =>
     useValkey().eval(
       CLAIM_SIGN_IN_CODE_SCRIPT,
@@ -56,15 +59,12 @@ export async function claimSignInCode(
       ...budgets.map(({ limit }) => limit),
     ),
   );
-  if (!answer.isOk) {
-    const detail = "The request could not be completed.";
-    return err({ code: "internal", detail, cause: answer.error });
-  }
+  if (!answer.isOk)
+    return err({ code: "internal", detail: "The request could not be completed.", cause: answer.error });
   const [outcome, codeHash, waitMs] = answerSchema.parse(answer.value);
-  if (outcome === "new" || outcome === "shared") return ok({ codeHash, isNew: outcome === "new" });
-  useSignInRefusals().add(1, {
-    limit: outcome === "full" ? name : outcome,
-  });
+  if (outcome === "new" || outcome === "shared")
+    return ok({ codeHash, isNew: outcome === "new", nextMailInMs: waitMs });
+  useSignInRefusals().add(1, { limit: outcome === "full" ? "demo" : outcome });
   return err({
     code: "rate_limited",
     detail: "No code can be sent yet; try again later.",

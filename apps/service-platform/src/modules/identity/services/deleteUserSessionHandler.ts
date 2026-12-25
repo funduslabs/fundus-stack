@@ -1,5 +1,6 @@
 import { type IResult, ok } from "@fundusstack/core";
 import type { IOperationResult, IRequestError } from "@fundusstack/server";
+import { toKnownBrowserCookie } from "./toKnownBrowserCookie.ts";
 import { toSessionCookie } from "./toSessionCookie.ts";
 import { deleteUserSession } from "./deleteUserSession.ts";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
@@ -7,7 +8,7 @@ import type { IDeleteUserSessionRequest } from "../interfaces/IDeleteUserSession
 
 /**
  * `DELETE /organization/users/{userId}/sessions/{id}`: revokes one
- * session; for the caller's own session the cookie is cleared, as at
+ * session; for the caller's own session the cookies are cleared, as at
  * sign-out.
  *
  * @param context - The context of the request.
@@ -27,6 +28,9 @@ export async function deleteUserSessionHandler(
   if (!revoked.value.isCurrent) return ok({ status: 204 });
   return ok({
     status: 204,
-    cookies: [toSessionCookie(context, { realm: revoked.value.realm, token: "", maxAgeMs: 0 })],
+    cookies: [
+      toSessionCookie(context, { realm: revoked.value.realm, token: "", maxAgeMs: 0 }),
+      toKnownBrowserCookie({ value: "", maxAgeMs: 0 }),
+    ],
   });
 }

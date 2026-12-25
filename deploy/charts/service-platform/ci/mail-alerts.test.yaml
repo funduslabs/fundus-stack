@@ -70,7 +70,7 @@ tests:
       - eval_time: 20m
         alertname: FundusMailsLost
         exp_alerts: []
-  # The first sign-in refused by the limit of the installation fires; other limits do not.
+  # The first code withheld by the limit of the installation fires; other limits do not.
   - interval: 1m
     input_series:
       - series: 'fundus_platform_sign_in_refusals_total{namespace="fundus", job="fundus-service-platform-metrics", instance="a", limit="installation"}'
@@ -91,5 +91,6 @@ tests:
             exp_annotations:
               summary: The sign-in codes of the day are used up for new browsers.
               description: >-
-                fundus-service-platform-metrics refused sign-ins in the last 15m, because the limit of sign-in codes a
-                day (platform.rateLimits.signInCodesPerDay) is reached. Somebody may be asking for the codes of others.
+                fundus-service-platform-metrics withheld sign-in codes in the last 15m, because the limit a day
+                (platform.rateLimits.signInCodesPerDay) is reached. The sign-in does not say so, because that would tell
+                which addresses have an account. Somebody may be asking for the codes of others.

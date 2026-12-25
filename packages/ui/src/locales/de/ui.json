@@ -150,6 +150,7 @@
     "resendIn": "Neuen Code senden in {{seconds}} s",
     "resendAvailable": "Sie können jetzt einen neuen Code senden.",
     "resendExhausted": "Für diese Anmeldung können keine weiteren Codes gesendet werden. Beginnen Sie mit einer anderen Adresse neu.",
+    "codeMissing": "Keine E-Mail? Versuchen Sie es später erneut oder in einem Browser, in dem Sie sich schon einmal angemeldet haben.",
     "restart": "Andere Adresse verwenden",
     "mfaTitle": "Zwei-Faktor-Authentifizierung",
     "mfaDescription": "Geben Sie den 6-stelligen Code aus Ihrer Authenticator-App ein.",

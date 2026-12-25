@@ -1,19 +1,17 @@
 import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
+import type { INextResendAtArgs } from "../interfaces/INextResendAtArgs.ts";
 
 /**
- * When the code of a sign-in can be sent again: after the pause that follows
- * its own mails (`claimSignInCode`), so it tells nothing about other
- * sign-ins of the address.
+ * When the code of a sign-in can be sent again: once the address can get
+ * another mail (`claimSignInCode`), so a resend never goes without one, and
+ * no sooner than `durations.signInCodeResend`.
  *
- * @param resendsRemaining - The resends the sign-in has left.
- * @param now - Now, in milliseconds.
- * @returns The time, or `null` when no resend is left.
+ * @param input - The resends left, now, when the sign-in expires and the wait for the next mail.
+ * @returns The time, or `null` when no resend is left or the sign-in expires before.
  */
-export function nextResendAt(resendsRemaining: number, now: number): Date | null {
-  if (resendsRemaining <= 0) return null;
-  const { durations, signIn } = usePlatformConfig();
-  const grown = durations.signInCodeResend * 4 ** Math.max(0, signIn.maxResends - resendsRemaining);
-  return new Date(
-    now + Math.max(durations.signInCodeResend, Math.min(grown, durations.signInCodePauseLimit)),
-  );
+export function nextResendAt(input: INextResendAtArgs): Date | null {
+  if (input.resendsRemaining <= 0) return null;
+  const { signInCodeResend } = usePlatformConfig().durations;
+  const at = new Date(input.now + Math.max(signInCodeResend, input.nextMailInMs));
+  return at < input.expiresAt ? at : null;
 }

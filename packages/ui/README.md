@@ -182,7 +182,9 @@ calls `onSsoSignIn`). There are no passwords, and MFA is a step the server
 decides, not a method. `isBreakGlassOnly` on the
 `email-code` method puts the code form behind an emergency-account entry,
 and `disabledActions` turns off the step's `submit` or the `resend` alone
-while a rate limit (`Retry-After`) lasts. `isPending` disables the form while a request is in progress.
+while a rate limit (`Retry-After`) lasts. A minute into the
+`email-code` step the screen tells everybody what to do when no email came, since the host must not say that none was
+sent. `isPending` disables the form while a request is in progress.
 
 The screen is the module `src/modules/login/`: one component per step (`EmailStep`, `EmailCodeStep`,
 `MfaStep`, `MfaNameStep`, `MfaScanStep`, `RecoveryCodesStep`) and the small parts they share, so each
