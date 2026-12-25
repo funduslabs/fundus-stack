@@ -6,9 +6,23 @@ import { nodeStreamOf } from "../services/nodeStreamOf.ts";
 import { usePlainAgents } from "../clients/usePlainAgents.ts";
 
 /**
+ * Up to this many bytes of a body a service has taken out of the connection
+ * when it answers, whether it wants them or not: a server reads that much at
+ * once.
+ */
+const READ_AT_ONCE_BYTES = 65_536;
+
+/**
  * Sends the request and resolves with the answer as soon as its status and
  * headers are there. Over mutual TLS a plain `http:` base is refused before
  * anything is sent.
+ *
+ * A service may answer without reading the whole body. The rest is still in
+ * the connection then, and the next request on it would wait behind it until
+ * the service closes the connection. So a connection whose body may not have
+ * been read is closed after the answer instead of being kept
+ * (`isBodyRead`), whatever the service does. The rest of the client's body is
+ * discarded, for the same reason: the client's connection is kept too.
  *
  * @param input - The transport, the agent of a tenant's server, the base
  *   address and path, method, headers, body and the signal that aborts it.
@@ -30,9 +44,13 @@ export function sendRequest(input: ISendRequestArgs): Promise<IncomingMessage> {
   return new Promise((resolve, reject) => {
     // Node frames the body of GET, DELETE and the like only when told to.
     const request = (isHttps ? https : http).request(options);
-    request.once("response", resolve);
-    request.once("error", reject);
-    sendBody(request, input.body);
+    const sent = sendBody(request, input.body);
+    request.once("response", (answer) => {
+      if (!isBodyRead({ request, answer, sentBytes: sent.bytes })) request.shouldKeepAlive = false;
+      resolve(answer);
+    });
+    // Also after the answer, when the connection closes under the rest of the body.
+    request.on("error", reject);
   });
 }
 
@@ -57,13 +75,47 @@ function requestOptionsOf(input: ISendRequestArgs, agent: Agent | http.Agent): R
   };
 }
 
-/** Ends the request at once without a body, else streams the body into it. */
-function sendBody(request: ClientRequest, body: ReadableStream<Uint8Array> | null): void {
+/**
+ * Whether the service has surely read the body when its answer begins:
+ * there was none, or all of it was sent before, it is so small that a
+ * server reads it at once, and the service did not refuse the request. A
+ * body that was sent only lies in the buffers of the operating systems;
+ * nothing tells whether the service took it from there.
+ */
+function isBodyRead(input: {
+  readonly request: ClientRequest;
+  readonly answer: IncomingMessage;
+  readonly sentBytes: number;
+}): boolean {
+  const { request, answer, sentBytes } = input;
+  if (!request.writableFinished) return false;
+  return sentBytes === 0 || (sentBytes <= READ_AT_ONCE_BYTES && (answer.statusCode ?? 500) < 400);
+}
+
+/**
+ * Ends the request at once without a body, else streams the body into it;
+ * once the request is over, what is left of the body is read and discarded.
+ *
+ * @returns How many bytes of the body were sent so far.
+ */
+function sendBody(
+  request: ClientRequest,
+  body: ReadableStream<Uint8Array> | null,
+): { readonly bytes: number } {
+  const sent = { bytes: 0 };
   if (body === null) {
     request.end();
-    return;
+    return sent;
   }
   const source = nodeStreamOf(body);
   source.once("error", (error) => request.destroy(error));
+  source.on("data", (chunk: Uint8Array) => {
+    sent.bytes += chunk.byteLength;
+  });
   source.pipe(request);
+  request.once("close", () => {
+    source.unpipe(request);
+    source.resume();
+  });
+  return sent;
 }

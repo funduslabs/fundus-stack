@@ -164,6 +164,11 @@ of validity and 5 of clock tolerance). A JWT of a product that was already issue
   `: ping` every `durations.eventStreamHeartbeat`, 25 s), and silence longer than three of them means the service
   hangs. Keep the limit above the heartbeat of every service behind the gateway. A client that goes away cancels the
   request to the service. A service that cannot be reached is `502`, one that is too slow `504`.
+- **Unread bodies.** A service may answer before it has read the whole request body, such as with `413`. What it left
+  is still in the connection, and the next request on it, perhaps somebody else's, would wait behind it. So the gateway
+  keeps a connection only when the body was surely read: there was none, or it was sent completely before the answer,
+  has at most 64 KiB and was not refused (status below `400`). Otherwise it closes the connection after the answer. The
+  rest of the client's body is discarded, so that the client's own connection stays usable.
 - **Trace context.** The gateway continues the `traceparent` of the client or starts a new trace, passes its own
   span on as `traceparent` and returns `traceresponse`. The trace id is the only correlation id (§ 10.7 (5)): no
   `X-Request-Id` is read or set.

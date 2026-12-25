@@ -8,7 +8,8 @@
  * It answers every other request with `200` (`OPTIONS` with `204`), with CORS
  * headers, a cookie and an `Authorization`, also one no document declares, so
  * a request the gateway should have refused shows. `…/stream` answers one
- * server-sent event. A long body is recorded as its number of bytes.
+ * server-sent event. `…/half-read` stops reading a body after its first bytes, answers `413` and leaves the connection
+ * open, so the rest of the body is still in it. A long body is recorded as its number of bytes.
  */
 import { createServer } from "node:http";
 
@@ -42,6 +43,7 @@ export const SAMPLE_DOCUMENT = {
     "/api/sample/v1/codes/{id}:redeem": { post: SERVED },
     "/api/sample/v1/notices": { servers: ADDRESS, get: PUBLIC },
     "/api/sample/v1/uploads": { post: SERVED },
+    "/api/sample/v1/half-read": { post: SERVED },
     "/api/sample/v1/stream": { get: SERVED },
     "/api/sample/v1/members": { get: { "x-fundus-permission": "read_members" }, post: {} },
     "/api/sample/v1/drafts": { get: PUBLIC },
@@ -83,6 +85,13 @@ export function startStubService({ port, documentOf, readRequest, record }) {
 
   /** Answers one request as described in the file comment. */
   async function serve(incoming, response) {
+    if (incoming.url.endsWith("/half-read")) {
+      incoming.once("data", () => {
+        incoming.pause();
+        response.writeHead(413, { ...ANSWER_HEADERS, "content-type": "application/json" }).end("{}");
+      });
+      return;
+    }
     const request = await readRequest(incoming);
     // The gateway reads the document without a client address; a request it forwards carries one.
     if (request.headers["x-forwarded-for"] === undefined && request.path.startsWith("/.well-known/")) {
