@@ -5742,6 +5742,13 @@ export interface components {
         id: string;
         name: string;
       }[];
+      /** @description The address of the privacy notice the screen links, by language. `null` when the installation links none here: `platform.privacy` is not set, or only for demos and the organization is none. */
+      readonly privacyNoticeUrls: {
+        /** Format: uri */
+        en: string;
+        /** Format: uri */
+        de: string;
+      } | null;
     };
     SignInMethodsDocument: {
       data: components["schemas"]["SignInMethods"];

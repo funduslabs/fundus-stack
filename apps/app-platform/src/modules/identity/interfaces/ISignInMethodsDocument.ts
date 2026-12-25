@@ -6,6 +6,7 @@ export interface ISignInMethodsDocument {
       readonly isEmailCodeAvailable?: unknown;
       readonly isSsoEnforced?: unknown;
       readonly identityProviders?: unknown;
+      readonly privacyNoticeUrls?: unknown;
     };
   };
 }

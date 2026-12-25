@@ -2,6 +2,7 @@ import { type IResult, ok } from "@fundusstack/core";
 import type { IKeyRing } from "@fundusstack/secrets";
 import type { IRequestError } from "@fundusstack/server";
 import type { IMailBatch } from "../interfaces/IMailBatch.ts";
+import type { IMailPartition } from "../interfaces/IMailPartition.ts";
 import type { INewMail } from "../interfaces/INewMail.ts";
 import type { IQueuedMailRow } from "../interfaces/IQueuedMailRow.ts";
 import type { ITenantTransaction } from "../interfaces/ITenantTransaction.ts";
@@ -17,22 +18,22 @@ import { queuedMailRowOf } from "./queuedMailRowOf.ts";
  * each mail is queued encrypted in the transaction, for the worker
  * `mailDelivery` to hand to the mail service of `platform.mail.service`.
  *
- * @param tenantId - The tenant the mails belong to, or the operator partition.
+ * @param partition - The tenant the mails belong to and whether it is a demo, or the operators.
  * @returns The mails of the change, or why the key ring cannot be read.
  */
-export async function openMailBatch(tenantId: string): Promise<IResult<IMailBatch, IRequestError>> {
-  const ring = await keyRingOf(mailKeyOwnerOf(tenantId));
-  return ring.isOk ? ok(queuedMailBatch(ring.value)) : ring;
+export async function openMailBatch(partition: IMailPartition): Promise<IResult<IMailBatch, IRequestError>> {
+  const ring = await keyRingOf(mailKeyOwnerOf(partition.id));
+  return ring.isOk ? ok(queuedMailBatch(ring.value, partition)) : ring;
 }
 
 /** The mails of a change: encrypted with the key ring and queued in its transaction. */
-function queuedMailBatch(keyRing: IKeyRing): IMailBatch {
+function queuedMailBatch(keyRing: IKeyRing, partition: IMailPartition): IMailBatch {
   const write = async (
     transaction: ITenantTransaction,
     mail: INewMail,
     insert: (transaction: ITenantTransaction, row: IQueuedMailRow) => Promise<void>,
   ): Promise<IResult<void, IRequestError>> => {
-    const row = queuedMailRowOf(keyRing, transaction.tenantId, mail);
+    const row = queuedMailRowOf(keyRing, partition, mail);
     if (!row.isOk) return row;
     await insert(transaction, row.value);
     return ok(undefined);

@@ -44,7 +44,7 @@ export async function createTenant(
   const host = newTenantHostOf(input);
   if (!host.isOk) return host;
   const tenantId = createUuidV7();
-  const mails = await openMailBatch(tenantId);
+  const mails = await openMailBatch({ id: tenantId, isDemo: input.isDemo === true });
   if (!mails.isOk) return mails;
   const creation = await runTenantTransaction(context, {
     tenantId,

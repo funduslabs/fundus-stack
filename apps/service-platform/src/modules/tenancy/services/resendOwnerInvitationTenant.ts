@@ -27,7 +27,7 @@ export async function resendOwnerInvitationTenant(
 ): Promise<IResult<ITenant, IRequestError>> {
   const tenant = await readTenant(context, input);
   if (!tenant.isOk) return tenant;
-  const mails = await openMailBatch(tenant.value.id);
+  const mails = await openMailBatch(tenant.value);
   if (!mails.isOk) return mails;
   const invited = await reissueOwnerInvitationOfTenant(context, {
     directory: input.directory,

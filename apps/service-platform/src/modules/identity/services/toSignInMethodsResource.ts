@@ -5,7 +5,7 @@ import type { ISignInMethods } from "../interfaces/ISignInMethods.ts";
 /**
  * Turns what a host offers for signing in into its `sign-in-methods` resource.
  *
- * @param methods - The id of the realm, whether single sign-on is enforced and the providers.
+ * @param methods - The id of the realm, whether single sign-on is enforced, the providers and the privacy notice.
  * @returns The JSON:API resource.
  */
 export function toSignInMethodsResource(methods: ISignInMethods): IJsonApiResource {
@@ -19,6 +19,7 @@ export function toSignInMethodsResource(methods: ISignInMethods): IJsonApiResour
         id: provider.id,
         name: provider.name,
       })),
+      privacyNoticeUrls: methods.privacyNoticeUrls,
     },
     links: { self: "/api/platform/v1/auth/sign-in-methods" },
   };

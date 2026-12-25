@@ -100,6 +100,7 @@
   "signInRecoveryCodesLostDescription": "Die Wiederherstellungscodes können nicht erneut angezeigt werden. Wenn Sie die App verlieren, kann eine Administratorin oder ein Administrator Ihrer Organisation sie zurücksetzen.",
   "signInContinue": "Weiter",
   "signInRetry": "Erneut versuchen",
+  "privacyNotice": "Datenschutzerklärung",
   "signInAgain": "Melden Sie sich erneut an, um fortzufahren.",
   "pageTitleSignIn": "Anmelden · Fundus",
   "pageTitleConsent": "Zugriff erlauben · Fundus",

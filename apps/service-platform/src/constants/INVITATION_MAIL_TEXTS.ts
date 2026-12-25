@@ -9,6 +9,8 @@ export const INVITATION_MAIL_TEXTS = {
     validity: "The invitation is valid for {days} days.",
     validityOneDay: "The invitation is valid for 1 day.",
     unexpected: "If you did not expect this invitation, ignore this mail.",
+    addressSource:
+      "We received your address from the person who invited you. We use it for this invitation and, if you accept it, for your account in {organization}.",
   },
   de: {
     subject: "Einladung zu {organization}",
@@ -19,5 +21,7 @@ export const INVITATION_MAIL_TEXTS = {
     validity: "Die Einladung ist {days} Tage gültig.",
     validityOneDay: "Die Einladung ist 1 Tag gültig.",
     unexpected: "Falls Sie diese Einladung nicht erwartet haben, ignorieren Sie diese E-Mail.",
+    addressSource:
+      "Ihre Adresse haben wir von der Person erhalten, die Sie eingeladen hat. Wir nutzen sie für diese Einladung und, wenn Sie sie annehmen, für Ihr Konto in {organization}.",
   },
 } as const;

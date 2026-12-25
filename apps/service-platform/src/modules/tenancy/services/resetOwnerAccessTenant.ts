@@ -25,7 +25,7 @@ export async function resetOwnerAccessTenant(
 ): Promise<IResult<ITenant, IRequestError>> {
   const tenant = await readTenant(context, input);
   if (!tenant.isOk) return tenant;
-  const mails = await openMailBatch(tenant.value.id);
+  const mails = await openMailBatch(tenant.value);
   if (!mails.isOk) return mails;
   const reset = await resetOwnerAccessOfTenant(context, {
     directory: input.directory,

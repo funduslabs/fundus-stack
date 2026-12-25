@@ -1,3 +1,4 @@
+import type { IPrivacyNotice } from "../../../interfaces/IPrivacyNotice.ts";
 import type { IIdentityProviderName } from "./IIdentityProviderName.ts";
 
 /**
@@ -10,4 +11,6 @@ export interface ISignInMethods {
   readonly isSsoEnforced: boolean;
   /** The active identity providers of the tenant. */
   readonly identityProviders: readonly IIdentityProviderName[];
+  /** The address of the privacy notice the screen links, by language; null for none. */
+  readonly privacyNoticeUrls: IPrivacyNotice["urls"] | null;
 }

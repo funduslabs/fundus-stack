@@ -1,7 +1,7 @@
+import type { IMailFooter } from "../interfaces/IMailFooter.ts";
 import type { IMailLanguage } from "../interfaces/IMailLanguage.ts";
 import type { IMailMessage } from "../interfaces/IMailMessage.ts";
 import { MAIL_FONT_STACK } from "../constants/MAIL_FONT_STACK.ts";
-import { MAIL_FRAME_TEXTS } from "../constants/MAIL_FRAME_TEXTS.ts";
 import { MAIL_HTML_HEAD_STYLE } from "../constants/MAIL_HTML_HEAD_STYLE.ts";
 import { escapeHtml } from "./escapeHtml.ts";
 import { mailCardHtmlOf } from "./mailCardHtmlOf.ts";
@@ -15,10 +15,11 @@ import { mailCardHtmlOf } from "./mailCardHtmlOf.ts";
  * pixel. Every text is escaped (`escapeHtml`).
  *
  * @param message - What the mail says.
- * @param language - The language of the mail, for `lang` and the footer.
+ * @param language - The language of the mail, for `lang`.
+ * @param footer - What stands below the card.
  * @returns A complete HTML document.
  */
-export function mailHtmlOf(message: IMailMessage, language: IMailLanguage): string {
+export function mailHtmlOf(message: IMailMessage, language: IMailLanguage, footer: IMailFooter): string {
   const page = `font-family:${MAIL_FONT_STACK};margin:0;padding:0;background-color:#f5f4ef;`;
   return [
     "<!doctype html>",
@@ -35,7 +36,7 @@ export function mailHtmlOf(message: IMailMessage, language: IMailLanguage): stri
     "</head>",
     `<body class="fm-bg" style="${page}">`,
     previewHtmlOf(message.preview),
-    frameHtmlOf(mailCardHtmlOf(message, language), MAIL_FRAME_TEXTS[language].footer),
+    frameHtmlOf(mailCardHtmlOf(message, language, footer), footer),
     "</body>",
     "</html>",
   ].join("\n");
@@ -48,7 +49,7 @@ function previewHtmlOf(preview: string): string {
 }
 
 /** The canvas with the wordmark, the card and the footer, centred. */
-function frameHtmlOf(card: string, footer: string): string {
+function frameHtmlOf(card: string, footer: IMailFooter): string {
   const table = 'role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"';
   const wordmark = "font-size:20px;line-height:24px;font-weight:700;letter-spacing:-0.3px;color:#18181b;";
   const footerStyle = "padding:16px 4px 0;font-size:12px;line-height:18px;color:#85847b;";
@@ -59,9 +60,21 @@ function frameHtmlOf(card: string, footer: string): string {
     `<tr><td style="padding:0 4px 16px;"><span class="fm-fg" style="${wordmark}">Fundus</span>` +
       '<span style="font-size:20px;line-height:24px;font-weight:700;color:#fa500f;">.</span></td></tr>',
     `<tr><td>${card}</td></tr>`,
-    `<tr><td class="fm-muted" style="${footerStyle}">${escapeHtml(footer)}</td></tr>`,
+    `<tr><td class="fm-muted" style="${footerStyle}">${escapeHtml(footer.text)}</td></tr>`,
+    ...privacyHtmlOf(footer),
     "</table>",
     "</td></tr>",
     "</table>",
   ].join("\n");
+}
+
+/** The row below the footer with who is responsible and the link to the privacy notice; none without a notice. */
+function privacyHtmlOf({ controller, privacyNotice }: IMailFooter): string[] {
+  if (privacyNotice === undefined) return [];
+  const style = "padding:4px 4px 0;font-size:12px;line-height:18px;color:#55555e;";
+  const link =
+    `<a class="fm-muted" href="${escapeHtml(privacyNotice.url)}" target="_blank" style="color:#55555e;">` +
+    `${escapeHtml(privacyNotice.label)}</a>`;
+  const lines = [...(controller === undefined ? [] : [escapeHtml(controller)]), link];
+  return [`<tr><td class="fm-muted" style="${style}">${lines.join("<br>")}</td></tr>`];
 }

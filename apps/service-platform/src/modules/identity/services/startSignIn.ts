@@ -12,6 +12,7 @@ import type { IStartSignInArgs } from "../interfaces/IStartSignInArgs.ts";
 import { insertSignIn } from "../repositories/insertSignIn.ts";
 import { findSignInSubject } from "./findSignInSubject.ts";
 import { partitionOf } from "../../../services/partitionOf.ts";
+import { mailPartitionOf } from "../../../services/mailPartitionOf.ts";
 import { openMailBatch } from "../../../services/openMailBatch.ts";
 import { queueSignInCodeMail } from "./queueSignInCodeMail.ts";
 import { signInRealmFor } from "./signInRealmFor.ts";
@@ -43,7 +44,7 @@ export async function startSignIn(
   const codeHash = await hashCode(code);
   const now = Date.now();
   const expiresAt = new Date(now + usePlatformConfig().durations.signInCode);
-  const mails = await openMailBatch(partitionOf(realm.value));
+  const mails = await openMailBatch(mailPartitionOf(realm.value));
   if (!mails.isOk) return mails;
   const signIn = await runRealmTransaction(context, {
     realm: realm.value,

@@ -418,6 +418,38 @@ test.describe("the consent screen", () => {
   });
 });
 
+for (const { story, name, url } of [
+  {
+    story: "routes-sign-in--sign-in-with-privacy-notice",
+    name: "Privacy notice",
+    url: "https://kestrel.example/privacy",
+  },
+  {
+    story: "routes-sign-in--sign-in-with-privacy-notice-in-german",
+    name: "Datenschutzerklärung",
+    url: "https://kestrel.example/datenschutz",
+  },
+  {
+    story: "routes-accept-invitation--accept-invitation-with-privacy-notice",
+    name: "Privacy notice",
+    url: "https://kestrel.example/privacy",
+  },
+]) {
+  test(`links the privacy notice the installation names: ${story}`, async ({ page }) => {
+    await openStory(page, story);
+    await expect(page.getByRole("link", { name })).toHaveAttribute("href", url);
+    await expectSettledAccessible(page);
+  });
+}
+
+test("links no privacy notice when the installation names none", async ({ page }) => {
+  await openStory(page, "routes-sign-in--sign-in");
+  await expect(
+    page.getByRole("button", { name: "Continue" }).or(page.getByRole("textbox")).first(),
+  ).toBeVisible();
+  await expect(page.getByRole("link")).toHaveCount(0);
+});
+
 test.describe("accepting an invitation", () => {
   test("says the link is incomplete without a token", async ({ page }) => {
     await openStory(page, "routes-accept-invitation--accept-invitation-without-token");

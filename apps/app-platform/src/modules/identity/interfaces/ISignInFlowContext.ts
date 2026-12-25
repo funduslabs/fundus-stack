@@ -1,7 +1,8 @@
-import type { IAuthMethod, ILoginAction, ILoginStep } from "@fundusstack/ui";
+import type { ILoginAction, ILoginStep } from "@fundusstack/ui";
 import type { Dispatch, SetStateAction } from "react";
 import type { IIdentityTranslate } from "./IIdentityTranslate.ts";
 import type { IPendingSignIn } from "./IPendingSignIn.ts";
+import type { ISignInOffer } from "./ISignInOffer.ts";
 import type { ISignInRequests } from "./ISignInRequests.ts";
 
 /** What the steps of the sign-in flow read and change. */
@@ -18,8 +19,8 @@ export interface ISignInFlowContext {
   readonly returnTo: string;
   /** Leaves for an identity provider's address. */
   readonly onRedirect: (url: string) => void;
-  /** Shows the sign-in methods of the address. */
-  readonly setMethods: (methods: readonly IAuthMethod[]) => void;
+  /** Shows the sign-in methods and the privacy notice of the address. */
+  readonly setOffer: (offer: ISignInOffer) => void;
   /** The sign-in in progress. */
   readonly signIn: () => IPendingSignIn | undefined;
   /** Keeps the sign-in in progress, in memory and in the history entry, or drops it. */

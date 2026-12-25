@@ -100,6 +100,7 @@
   "signInRecoveryCodesLostDescription": "Its recovery codes could not be shown again. If you lose the app, an administrator of your organization can reset it.",
   "signInContinue": "Continue",
   "signInRetry": "Try again",
+  "privacyNotice": "Privacy notice",
   "signInAgain": "Sign in again to continue.",
   "pageTitleSignIn": "Sign in · Fundus",
   "pageTitleConsent": "Allow access · Fundus",

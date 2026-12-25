@@ -178,6 +178,45 @@
                 }
               }
             },
+            "privacy": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["noticeUrls", "controller"],
+              "properties": {
+                "noticeUrls": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["en", "de"],
+                  "properties": {
+                    "en": {
+                      "type": "string"
+                    },
+                    "de": {
+                      "type": "string"
+                    }
+                  },
+                  "description": "The address of the privacy notice, by language."
+                },
+                "controller": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["en", "de"],
+                  "properties": {
+                    "en": {
+                      "type": "string"
+                    },
+                    "de": {
+                      "type": "string"
+                    }
+                  },
+                  "description": "Who is responsible for the personal data in demos, by language."
+                },
+                "scope": {
+                  "enum": ["demos", "all"],
+                  "description": "Where the notice is linked: only in demos (the default), or in every mail and on every sign-in."
+                }
+              }
+            },
             "reservedHosts": {
               "type": "array",
               "items": {

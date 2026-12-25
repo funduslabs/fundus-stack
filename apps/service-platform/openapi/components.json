@@ -7720,7 +7720,7 @@
       },
       "SignInMethodsAttributes": {
         "type": "object",
-        "required": ["isEmailCodeAvailable", "isSsoEnforced", "identityProviders"],
+        "required": ["isEmailCodeAvailable", "isSsoEnforced", "identityProviders", "privacyNoticeUrls"],
         "properties": {
           "isEmailCodeAvailable": {
             "type": "boolean",
@@ -7747,6 +7747,22 @@
                 "name": {
                   "type": "string"
                 }
+              }
+            }
+          },
+          "privacyNoticeUrls": {
+            "type": ["object", "null"],
+            "description": "The address of the privacy notice the screen links, by language. `null` when the installation links none here: `platform.privacy` is not set, or only for demos and the organization is none.",
+            "readOnly": true,
+            "required": ["en", "de"],
+            "properties": {
+              "en": {
+                "type": "string",
+                "format": "uri"
+              },
+              "de": {
+                "type": "string",
+                "format": "uri"
               }
             }
           }

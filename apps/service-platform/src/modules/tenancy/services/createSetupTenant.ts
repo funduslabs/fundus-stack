@@ -35,7 +35,7 @@ export async function createSetupTenant(
   input: ICreateSetupTenantArgs,
 ): Promise<IResult<void, IRequestError>> {
   const tenantId = createUuidV7();
-  const mails = await openMailBatch(tenantId);
+  const mails = await openMailBatch({ id: tenantId, isDemo: false });
   if (!mails.isOk) return mails;
   const creation = await runTenantTransaction(context, {
     tenantId,
