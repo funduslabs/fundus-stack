@@ -26,6 +26,10 @@ Feature: A service with a public address of its own
     Given the request header "Host" is "api-{scenario}.demos.test:4000"
     When I send GET "/api/front/v1/members"
     Then the response status is 404
+    # Public, but its own `servers` do not name the address.
+    Given the request header "Host" is "api-{scenario}.demos.test:4000"
+    When I send GET "/api/front/v1/drafts"
+    Then the response status is 404
     And the stub product received no request below "/api/"
     Given the request header "Host" is "api-{scenario}.demos.test:4000"
     And the request header "Authorization" is "Bearer fcat_{scenario}"
@@ -58,6 +62,76 @@ Feature: A service with a public address of its own
       | kind   | slug           | host | status | answer                                     |
       | tenant | api-{scenario} |      | 409    | host_reserved                              |
       | demo   | api-{scenario} |      | 201    | api-{scenario}.demos.test:{servicePort}    |
+
+  Scenario: The address lies below the domain of the demos, beside them (the demos configured first)
+    `reservedHosts` does not name `api` here: the address alone keeps the host.
+    Given the service "front" has the address "api.demos.test:{servicePort}", and the demos of the installation are below "demos.test:{servicePort}"
+    And "olga" is signed in as an operator
+    Then "olga" creating these tenants is answered with:
+      | kind   | slug                 | host                      | status | answer                              |
+      | demo   | api                  |                           | 409    | host_reserved                       |
+      | demo   | named-{scenario}     | api.demos.test            | 409    | host_reserved                       |
+      | demo   | port-{scenario}      | api.demos.test:4000       | 409    | host_reserved                       |
+      | tenant | other-{scenario}     | api.demos.test:4000       | 409    | host_reserved                       |
+      | demo   | tryout-{scenario}    |                           | 201    | tryout-{scenario}.{demoDomain}      |
+    Given the request header "Host" is "api.demos.test:{servicePort}"
+    And the request body is:
+      """
+      {}
+      """
+    When I send POST "/api/front/v1/requests?a={scenario}"
+    Then the response status is 200
+    And the stub product received POST "/api/front/v1/requests?a={scenario}" without credentials
+    Given the request header "Host" is "api.demos.test:{servicePort}"
+    When I send GET "/.well-known/oauth-authorization-server"
+    Then the response status is 404
+    Given the request header "Host" is "tryout-{scenario}.demos.test:{servicePort}"
+    When I send GET "/.well-known/oauth-authorization-server"
+    Then the response status is 200
+    Given the request header "Host" is "tryout-{scenario}.demos.test:{servicePort}"
+    When I send GET "/api/front/v1/requests"
+    Then the response status is 401
+
+  Scenario: The address lies below the domain of the demos, beside them (the address configured first)
+    `reservedHosts` does not name `api` here: the address alone keeps the host.
+    Given the demos of the installation are below "demos.test:{servicePort}", and the configuration names before them that the service "front" has the address "api.demos.test:{servicePort}"
+    And "olga" is signed in as an operator
+    Then "olga" creating these tenants is answered with:
+      | kind   | slug                 | host                      | status | answer                              |
+      | demo   | api                  |                           | 409    | host_reserved                       |
+      | demo   | named-{scenario}     | api.demos.test            | 409    | host_reserved                       |
+      | demo   | port-{scenario}      | api.demos.test:4000       | 409    | host_reserved                       |
+      | tenant | other-{scenario}     | api.demos.test:4000       | 409    | host_reserved                       |
+      | demo   | tryout-{scenario}    |                           | 201    | tryout-{scenario}.{demoDomain}      |
+    Given the request header "Host" is "api.demos.test:{servicePort}"
+    And the request body is:
+      """
+      {}
+      """
+    When I send POST "/api/front/v1/requests?a={scenario}"
+    Then the response status is 200
+    And the stub product received POST "/api/front/v1/requests?a={scenario}" without credentials
+    Given the request header "Host" is "api.demos.test:{servicePort}"
+    When I send GET "/.well-known/oauth-authorization-server"
+    Then the response status is 404
+    Given the request header "Host" is "tryout-{scenario}.demos.test:{servicePort}"
+    When I send GET "/.well-known/oauth-authorization-server"
+    Then the response status is 200
+    Given the request header "Host" is "tryout-{scenario}.demos.test:{servicePort}"
+    When I send GET "/api/front/v1/requests"
+    Then the response status is 401
+
+  @operation:createDemoTenant:409
+  Scenario: The service for demos cannot create a demo with the address either
+    Given the platform has a service for demos below the domain "demos.test:{servicePort}", where the service "front" has the address "api.demos.test:{servicePort}"
+    And the request header "Idempotency-Key" is "address-{scenario}"
+    And the request body is:
+      """
+      { "data": { "type": "demo-tenants", "attributes": { "name": "Acme", "slug": "api", "expiresAt": "2099-01-01T00:00:00.000Z", "exampleOwner": { "email": "ida@example.com", "displayName": "Ida" } } } }
+      """
+    When the service for demos sends POST "/api/platform/v1/demo-tenants"
+    Then the response status is 409
+    And the response is the error "host_reserved"
 
   Scenario Outline: A setting that cannot work stops the start (<case>)
     When the service is started with the setting "platform.serviceAddresses" set to the JSON '<addresses>'
