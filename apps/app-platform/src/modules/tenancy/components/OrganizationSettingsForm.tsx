@@ -5,6 +5,7 @@ import { PLATFORM_PERMISSIONS } from "../../../constants/PLATFORM_PERMISSIONS.ts
 import { useHost } from "../../../hooks/useHost.ts";
 import type { IOrganizationSettingsFormProps } from "../interfaces/IOrganizationSettingsFormProps.ts";
 import { OrganizationGeneralSection } from "./OrganizationGeneralSection.tsx";
+import { OrganizationLogoSection } from "./OrganizationLogoSection.tsx";
 import { OrganizationSecuritySection } from "./OrganizationSecuritySection.tsx";
 import { useOrganizationSettingsForm } from "../hooks/useOrganizationSettingsForm.ts";
 
@@ -34,6 +35,7 @@ export function OrganizationSettingsForm({ organization }: IOrganizationSettings
         canEdit={canEdit}
         onChange={form.change}
       />
+      <OrganizationLogoSection canEdit={canEdit} />
       <OrganizationSecuritySection
         draft={form.draft}
         canEdit={canEdit}

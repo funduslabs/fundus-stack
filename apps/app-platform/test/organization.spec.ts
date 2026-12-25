@@ -467,3 +467,119 @@ test.describe("a feature of a module that is off in demos", () => {
     });
   }
 });
+
+test.describe("the logo", () => {
+  /** A file of the user's device; the fixtures answer every upload with the wide logo. */
+  const file = (content: string, name = "logo.png") => ({
+    name,
+    mimeType: name.endsWith(".svg") ? "image/svg+xml" : "image/png",
+    buffer: Buffer.from(content),
+  });
+  const banner = (page: Page) => page.locator("[data-slot=app-shell-top-bar]");
+
+  test("is shown before it is saved, then in the navigation, and can be removed", async ({ page }) => {
+    const sent = recordRequests(page);
+    await openStory(page, "routes-organization-settings--organization-settings");
+    await expect(page.getByText("No logo yet. The navigation shows the initials.")).toBeVisible();
+    await page.getByLabel("Logo file").setInputFiles(file("a logo"));
+    const dialog = page.getByRole("dialog", { name: "Use this logo?" });
+    await dialog.getByRole("button", { name: "Save logo" }).click();
+    await expect(dialog).toBeHidden();
+    await expect(toasts(page).getByText("Logo saved")).toBeVisible();
+    await expect(banner(page).locator("[data-slot=logo] img")).toBeVisible();
+    const patch = find(sent, "PATCH", `${API}/logo`);
+    expect(patch?.headers["if-match"]).toBe('"1"');
+    expect(patch?.body).toMatchObject({
+      data: { type: "logos", attributes: { image: btoa("a logo") } },
+    });
+
+    await page.getByRole("button", { name: "Remove logo" }).click();
+    const confirm = page.getByRole("alertdialog", { name: "Remove the logo?" });
+    await confirm.getByRole("button", { name: "Remove logo" }).click();
+    await expect(toasts(page).getByText("Logo removed")).toBeVisible();
+    await expect(banner(page).locator("[data-initials=KL]")).toBeVisible();
+    const removal = sent.filter((request) => request.method === "PATCH")[1];
+    expect(removal?.headers["if-match"]).toBe('"2"');
+    expect(removal?.body).toMatchObject({ data: { attributes: { image: null } } });
+  });
+
+  test("says in the dialog why the platform refuses a file, and keeps the old one", async ({ page }) => {
+    await openStory(page, "routes-organization-settings--organization-settings-with-light-logo");
+    await page.getByLabel("Logo file").setInputFiles(file("refused"));
+    const dialog = page.getByRole("dialog", { name: "Use this logo?" });
+    await dialog.getByRole("button", { name: "Save logo" }).click();
+    await expect(dialog.getByText(/^This file is damaged\./u)).toBeVisible();
+    await dialog.getByRole("button", { name: "Cancel" }).last().click();
+    await expect(banner(page).locator("[data-slot=logo] img")).toHaveAttribute("data-background", "dark");
+  });
+
+  test("becomes a PNG in the browser when it is an SVG, and nothing of the SVG is uploaded", async ({
+    page,
+  }) => {
+    const sent = recordRequests(page);
+    const outside: string[] = [];
+    page.on("request", (request) => {
+      if (request.url().includes("outside.example")) outside.push(request.url());
+    });
+    await openStory(page, "routes-organization-settings--organization-settings");
+    await expect(
+      page.getByText(/An SVG becomes a PNG in your browser before it is uploaded\./u),
+    ).toBeVisible();
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 100" width="200" height="100" onload="window.logoRan = true">
+      <script>window.logoRan = true</script>
+      <image href="https://outside.example/logo.png" width="10" height="10"/>
+      <rect width="200" height="100" fill="#1f4b99"/><text x="20" y="60" fill="#fff">Kestrel</text>
+    </svg>`;
+    await page.getByLabel("Logo file").setInputFiles(file(svg, "logo.svg"));
+    const dialog = page.getByRole("dialog", { name: "Use this logo?" });
+    await expect(
+      dialog.getByText("Your browser turned the SVG into this PNG.", { exact: false }),
+    ).toBeVisible();
+    await dialog.getByRole("button", { name: "Save logo" }).click();
+    await expect(dialog).toBeHidden();
+    const body = find(sent, "PATCH", `${API}/logo`)?.body as { data: { attributes: { image: string } } };
+    const png = Buffer.from(body.data.attributes.image, "base64");
+    expect(png.toString("latin1", 1, 4)).toBe("PNG");
+    expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([256, 128]);
+    expect(await page.evaluate(() => Reflect.get(window, "logoRan"))).toBeUndefined();
+    expect(outside).toEqual([]);
+  });
+
+  test("says so when the browser cannot draw an SVG", async ({ page }) => {
+    await openStory(page, "routes-organization-settings--organization-settings");
+    await page.getByLabel("Logo file").setInputFiles(file("<svg", "logo.svg"));
+    await expect(page.getByText(/^Your browser cannot turn this file into an image\./u)).toBeVisible();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+  });
+
+  test("is shown in the organization menu above the name when both do not fit side by side", async ({
+    page,
+  }) => {
+    await openStory(page, "routes-organization-settings--organization-settings-with-wide-logo");
+    await page.getByRole("button", { name: "Kestrel Logistics, organization" }).click();
+    const menu = page.getByRole("menu");
+    const logo = await menu.locator("[data-slot=logo] img").boundingBox();
+    const name = await menu.getByText("Kestrel Logistics", { exact: true }).boundingBox();
+    expect(name?.y).toBeGreaterThanOrEqual((logo?.y ?? 0) + (logo?.height ?? 0));
+  });
+
+  test("does not send a file that is too large", async ({ page }) => {
+    const sent = recordRequests(page);
+    await openStory(page, "routes-organization-settings--organization-settings");
+    await page.getByLabel("Logo file").setInputFiles(file("x".repeat(1_048_577)));
+    await expect(page.getByText("This file is larger than 1 MB. Choose a smaller one.")).toBeVisible();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    expect(find(sent, "PATCH", `${API}/logo`)).toBeUndefined();
+  });
+
+  test("is shown to a member without the buttons to change it", async ({ page }) => {
+    await openStory(page, "routes-organization-settings--organization-settings-with-logo-as-member");
+    await expect(page.getByRole("main").getByRole("img", { name: "Kestrel Logistics" })).toBeVisible();
+    await expect(page.getByRole("button", { name: /logo/iu })).toHaveCount(0);
+  });
+
+  test("gives way to the initials when it cannot be read", async ({ page }) => {
+    await openStory(page, "routes-organization-settings--organization-settings-with-unavailable-logo");
+    await expect(banner(page).locator("[data-initials=KL]")).toBeVisible();
+  });
+});
