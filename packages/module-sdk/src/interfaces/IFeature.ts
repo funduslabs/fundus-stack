@@ -12,5 +12,7 @@ export type IFeature =
       readonly status: "off";
       /** The address for "Talk to us"; absent when the installation names none. */
       readonly contactUrl?: string | undefined;
+      /** Reports that somebody opened "Talk to us"; hand it to `FeatureOffInDemo`. Absent when the installation does not want to know. */
+      readonly onContact?: (() => void) | undefined;
     }
   | { readonly status: "unknown" };

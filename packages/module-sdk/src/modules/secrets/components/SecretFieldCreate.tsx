@@ -1,5 +1,6 @@
 import { FeatureOffInDemo, type ISecretDraft, SecretCreateForm } from "@fundusstack/ui";
 import type { JSX } from "react";
+import { useDemoContact } from "../../../hooks/useDemoContact.ts";
 import { usePlatformRuntime } from "../../../hooks/usePlatformRuntime.ts";
 import { useCreateSecret } from "../hooks/useCreateSecret.ts";
 import { STORE_SECRETS_FEATURE } from "../constants/STORE_SECRETS_FEATURE.ts";
@@ -16,12 +17,13 @@ import type { ISecretFieldCreateProps } from "../interfaces/ISecretFieldCreatePr
 export function SecretFieldCreate(props: ISecretFieldCreateProps): JSX.Element {
   const { path, suggestedName, onCreated, onCancel } = props;
   const { demoMode } = usePlatformRuntime();
+  const reportContact = useDemoContact(STORE_SECRETS_FEATURE);
   const { mutate, isPending, error } = useCreateSecret();
   function handleSubmit({ name, value }: ISecretDraft): void {
     mutate({ path, name, value }, { onSuccess: () => onCreated({ path, name }) });
   }
   if (demoMode.status === "active" && demoMode.offFeatures.includes(STORE_SECRETS_FEATURE)) {
-    return <FeatureOffInDemo variant="inline" contactUrl={demoMode.contactUrl} />;
+    return <FeatureOffInDemo variant="inline" contactUrl={demoMode.contactUrl} onContact={reportContact} />;
   }
   return (
     <SecretCreateForm
