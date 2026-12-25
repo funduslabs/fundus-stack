@@ -11,6 +11,8 @@ export interface ISignInFlowContext {
   readonly requests: ISignInRequests;
   /** The texts of the screen. */
   readonly t: IIdentityTranslate;
+  /** A time as date and time in the language of the screen. */
+  readonly formatTime: (time: Date) => string;
   /** Seconds of the last `Retry-After`. */
   readonly retryAfter: () => number | undefined;
   /** The session exists: go to the return target. */

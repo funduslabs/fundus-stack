@@ -3,8 +3,12 @@ import type { ILoginAction } from "@fundusstack/ui";
 import { DEFAULT_RETRY_AFTER_SECONDS } from "../constants/DEFAULT_RETRY_AFTER_SECONDS.ts";
 import type { ISignInFlowContext } from "../interfaces/ISignInFlowContext.ts";
 import { pointsToCode } from "./pointsToCode.ts";
+import { refusedForText } from "./refusedForText.ts";
 import { rereadSignIn } from "./rereadSignIn.ts";
 import { restartSignIn } from "./restartSignIn.ts";
+
+/** How long the form stays off after a `429` at most. */
+const LONGEST_SUBMIT_PAUSE_SECONDS = 60;
 
 /**
  * Handles a failed call by operation and error code: turns
@@ -22,8 +26,10 @@ export async function recoverSignIn(
 ): Promise<void> {
   if (!(failure instanceof FundusError)) return flow.setError(flow.t("signInUnavailable"));
   if (failure.status === 429) {
-    flow.disableFor(action, flow.retryAfter() ?? DEFAULT_RETRY_AFTER_SECONDS);
-    return flow.setError(flow.t("signInRateLimited"));
+    const seconds = flow.retryAfter() ?? DEFAULT_RETRY_AFTER_SECONDS;
+    // A long wait is for one address; the user can enter another meanwhile.
+    flow.disableFor(action, action === "submit" ? Math.min(seconds, LONGEST_SUBMIT_PAUSE_SECONDS) : seconds);
+    return flow.setError(refusedForText(flow, seconds));
   }
   // The host's own retry went wrong: the attempt does not count.
   if (failure.code === "idempotency_key_reused" || failure.code === "idempotency_key_in_use") {

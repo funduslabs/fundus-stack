@@ -15,6 +15,8 @@ export interface ISignInOutcome {
   readonly interactionSecret?: string;
   /** The session, when the sign-in completed. */
   readonly issuedSession?: IIssuedSession;
+  /** The token by which the browser is known at its next sign-in, when the sign-in completed. */
+  readonly knownBrowserToken?: string;
   /** The `otpauth://` URI of an authenticator app being enrolled. */
   readonly otpauthUri?: string;
   /** Recovery codes of an authenticator app that was just activated. */

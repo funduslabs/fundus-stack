@@ -91,6 +91,7 @@
   "signInExpired": "The code has expired. Start again with your email address.",
   "signInGone": "This sign-in is no longer valid. Start again with your email address.",
   "signInRateLimited": "Too many attempts. Wait a moment, then try again.",
+  "signInCodeLater": "No sign-in code can be sent right now. Try again from {{time}}.",
   "signInInvalid": "Check your entry and try again.",
   "signInUnavailable": "The platform could not be reached. Try again in a moment.",
   "signInSsoFailed": "Single sign-on did not work. Try again, or ask an administrator of your organization.",

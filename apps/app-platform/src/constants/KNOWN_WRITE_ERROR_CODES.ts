@@ -11,6 +11,7 @@ export const KNOWN_WRITE_ERROR_CODES = [
   "not_found",
   "forbidden",
   "permission_missing",
+  "mail_limit_reached",
   "rate_limited",
   "unavailable",
 ] as const;

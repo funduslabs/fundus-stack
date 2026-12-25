@@ -23,6 +23,8 @@ export async function startReplicaWithMailService(
     readonly url?: string;
     /** Durations of the replica, such as `signInCode`, over those of the tests. */
     readonly durations?: Readonly<Record<string, string>>;
+    /** Other settings of `platform` by their dotted path, such as `rateLimits.signInCodesPerDay`. */
+    readonly settings?: Readonly<Record<string, unknown>>;
   } = {},
 ): Promise<IServiceContainer> {
   const { webhookReceiver } = world.environment;
@@ -30,6 +32,10 @@ export async function startReplicaWithMailService(
   if (input.url === undefined) await webhookReceiver.respondWith(path, 202);
   const durations = Object.entries(input.durations ?? {}).map(([name, value]) => ({
     path: ["platform", "durations", name],
+    value,
+  }));
+  const settings = Object.entries(input.settings ?? {}).map(([path, value]) => ({
+    path: ["platform", ...path.split(".")],
     value,
   }));
   const prometheusPort = await findFreePort();
@@ -47,6 +53,7 @@ export async function startReplicaWithMailService(
         },
         { path: ["platform", "rateLimits", "signInsPerAddress"], value: 1000 },
         ...durations,
+        ...settings,
       ],
     },
   });

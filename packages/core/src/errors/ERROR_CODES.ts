@@ -131,6 +131,7 @@ export const ERROR_CODES = {
   tool_schema_too_large: { status: 422, title: "Tool schema too large" },
   validation_failed: { status: 422, title: "Validation failed" },
   precondition_required: { status: 428, title: "Precondition required" },
+  mail_limit_reached: { status: 429, title: "Mail limit reached" },
   rate_limited: { status: 429, title: "Too many requests" },
   client_closed_request: { status: 499, title: "Client closed request" },
   upstream_cancelled: { status: 499, title: "Upstream request cancelled" },

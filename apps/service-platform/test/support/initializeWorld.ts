@@ -37,6 +37,7 @@ export function initializeWorld(
     ["webhookReceiverByName", byLoopbackName(webhookReceiverUrlOf(environment, world.scenarioId))],
   ]);
   world.client = createTestClient();
+  world.browsers = new Map();
   world.clientKeys = new Map();
   world.jwksServers = [];
   world.backgroundRequests = [];

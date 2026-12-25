@@ -4,6 +4,7 @@ import { emitEvent } from "../../../repositories/emitEvent.ts";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import type { ISignInRealm } from "../../../interfaces/ISignInRealm.ts";
 import type { IIfMatchCondition } from "../../../interfaces/IIfMatchCondition.ts";
+import { forgetKnownBrowser } from "../repositories/forgetKnownBrowser.ts";
 import { updateSession } from "../repositories/updateSession.ts";
 import { eventTypeOf } from "./eventTypeOf.ts";
 import { loadCurrentSession } from "./loadCurrentSession.ts";
@@ -12,7 +13,8 @@ import { realmOfPrincipal } from "../../../services/realmOfPrincipal.ts";
 import { runRealmTransaction } from "../../../services/runRealmTransaction.ts";
 
 /**
- * Signs out: revokes the session of the request and emits
+ * Signs out: revokes the session of the request, forgets the browser that
+ * signed in (`isKnownBrowser`) and emits
  * `platform.session.revoked` (`platform.operator_session.revoked`). Returns the realm, whose
  * cookie the handler clears. `If-Match` is not required; when sent, a
  * mismatch is `412` (policy 08 § 8.10 (4)).
@@ -40,6 +42,7 @@ export async function endCurrentSession(
       }
       const revoked = await updateSession(transaction, { sessionId: id, changes: { revokedAt: new Date() } });
       if (!revoked.isOk) return revoked;
+      await forgetKnownBrowser(transaction, { sessionId: id });
       await emitEvent(transaction, {
         type: eventTypeOf(realm.value, "session.revoked"),
         actor: { type: "user", id: subjectId },

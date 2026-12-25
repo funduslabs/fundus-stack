@@ -14,6 +14,7 @@ import { loadSignIn } from "./loadSignIn.ts";
 import { mayCompleteEmailCode } from "./mayCompleteEmailCode.ts";
 import { recordSignInFailure } from "./recordSignInFailure.ts";
 import { signInRealmOfHost } from "./signInRealmOfHost.ts";
+import { spendSignInCode } from "./spendSignInCode.ts";
 import { unwrapVerification } from "./unwrapVerification.ts";
 import { runRealmTransaction } from "../../../services/runRealmTransaction.ts";
 import { deleteMailsOfTopic } from "../../../repositories/deleteMailsOfTopic.ts";
@@ -24,7 +25,8 @@ const CODE_POINTER = "/data/attributes/code";
 /**
  * Verifies the emailed code of a sign-in in `code_sent`. A right code
  * completes the sign-in with a session, or moves it to `mfa_required` or
- * `mfa_enrollment_required`; a wrong one uses an attempt, emits
+ * `mfa_enrollment_required`, and is used up for every sign-in that shares it
+ * (`spendSignInCode`); a wrong one uses an attempt, emits
  * `platform.sign_in.failed` and is `422`.
  *
  * @param context - The context of the request.
@@ -58,9 +60,14 @@ async function verifyInTransaction(
   const step = { transaction, realm, signIn: signIn.value };
   // The hash check runs for every address, so the answer takes as long whether or not it can sign in.
   const isMatch = await verifyCode({ code: input.code, hash: signIn.value.codeHash });
-  const subjectId = signIn.value.subjectId;
+  const { subjectId } = signIn.value;
   // A subject that may no longer use an email code fails like a wrong code, so the answer reveals nothing.
-  if (subjectId === null || !isMatch || !(await mayCompleteEmailCode({ transaction, realm, subjectId })))
+  if (
+    subjectId === null ||
+    !isMatch ||
+    !(await mayCompleteEmailCode({ transaction, realm, subjectId })) ||
+    !(await spendSignInCode(realm, signIn.value))
+  )
     return recordSignInFailure(context, { ...step, pointer: CODE_POINTER });
   // The code is used up: a mail with it that still waits is not sent.
   await deleteMailsOfTopic(transaction, { kind: "sign-in-code", topics: [signIn.value.id] });

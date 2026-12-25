@@ -5,6 +5,7 @@ import type { ISignInFlowContext } from "../interfaces/ISignInFlowContext.ts";
 import type { ISignInFlowState } from "../interfaces/ISignInFlowState.ts";
 import type { ISignInOffer } from "../interfaces/ISignInOffer.ts";
 import type { IUseSignInFlowArgs } from "../interfaces/IUseSignInFlowArgs.ts";
+import { formatDateTime } from "../../../services/formatDateTime.ts";
 import { rememberSignIn } from "../services/rememberSignIn.ts";
 import { useAuthText } from "./useAuthText.ts";
 import { useDisabledActions } from "./useDisabledActions.ts";
@@ -39,6 +40,7 @@ export function useSignInFlowContext(
   const flow: ISignInFlowContext = {
     requests,
     t,
+    formatTime: (time) => formatDateTime(args.language, time.toISOString()),
     retryAfter: args.retryAfter,
     onComplete: args.onComplete,
     returnTo: args.returnTo ?? "/",

@@ -372,6 +372,13 @@
       "when": 1798123883889,
       "tag": "0052_demo_phase",
       "breakpoints": true
+    },
+    {
+      "idx": 53,
+      "version": "7",
+      "when": 1798210379365,
+      "tag": "0053_known_browser",
+      "breakpoints": true
     }
   ]
 }

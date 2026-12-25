@@ -83,6 +83,9 @@ export const SignInWithRemovedProvider = signingIn(SIGN_IN, {
 /** The platform refuses to start a sign-in for 20 seconds (`429`, `Retry-After: 20`). */
 export const SignInRateLimited = signingIn(SIGN_IN, { start: rateLimited(20) });
 
+/** No further code goes out for two hours (`429`, `Retry-After: 7200`). */
+export const SignInWithoutCode = signingIn(SIGN_IN, { start: rateLimited(7200) });
+
 /** Wrong codes: one attempt is left after the first, the sign-in failed after the second. */
 export const SignInWithWrongCodes = signingIn(SIGN_IN, {
   verifyEmailCode: wrongCode,

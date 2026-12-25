@@ -70,3 +70,26 @@ tests:
       - eval_time: 20m
         alertname: FundusMailsLost
         exp_alerts: []
+  # The first sign-in refused by the limit of the installation fires; other limits do not.
+  - interval: 1m
+    input_series:
+      - series: 'fundus_platform_sign_in_refusals_total{namespace="fundus", job="fundus-service-platform-metrics", instance="a", limit="installation"}'
+        values: "0 0 0 0 0 1 1 1 1 1"
+      - series: 'fundus_platform_sign_in_refusals_total{namespace="fundus", job="fundus-service-platform-metrics", instance="a", limit="code_pause"}'
+        values: "0+3x9"
+    alert_rule_test:
+      - eval_time: 4m
+        alertname: FundusSignInCodesUsedUp
+        exp_alerts: []
+      - eval_time: 6m
+        alertname: FundusSignInCodesUsedUp
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              namespace: fundus
+              job: fundus-service-platform-metrics
+            exp_annotations:
+              summary: The sign-in codes of the day are used up for new browsers.
+              description: >-
+                fundus-service-platform-metrics refused sign-ins in the last 15m, because the limit of sign-in codes a
+                day (platform.rateLimits.signInCodesPerDay) is reached. Somebody may be asking for the codes of others.
