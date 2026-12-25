@@ -46,6 +46,8 @@ export interface PlatformWorld extends IWorld {
   values: Map<string, string>;
   /** The scenario's own client ("I" in the steps): address and cookies. */
   client: TestClient;
+  /** Further browsers of the scenario by name; `client` is the one in use. */
+  browsers: Map<string, TestClient>;
   /** Requests started without waiting for their answer (`I start sending …`), oldest first. */
   backgroundRequests: Promise<IHttpExchange>[];
   /** The statuses of the requests the last step sent at once. */

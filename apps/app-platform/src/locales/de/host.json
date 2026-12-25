@@ -85,6 +85,7 @@
       "not_found": "Das gibt es nicht mehr, oder du darfst es nicht ändern.",
       "forbidden": "Das darfst du nicht.",
       "permission_missing": "Das darfst du nicht.",
+      "mail_limit_reached": "Die Einladungen für 24 Stunden sind aufgebraucht. Versuch es morgen noch einmal.",
       "rate_limited": "Zu viele Anfragen. Versuch es gleich noch einmal.",
       "unavailable": "Die Plattform ist nicht erreichbar. Versuch es gleich noch einmal.",
       "failed": "Die Änderung ist fehlgeschlagen. Versuch es noch einmal."
@@ -147,6 +148,7 @@
     "managed_externally": "Dieser Benutzer wird von einem Connector gepflegt; ändern Sie ihn dort.",
     "invalid_request": "Die Eingabe ist ungültig. Prüfen Sie sie und versuchen Sie es erneut.",
     "validation_failed": "Die Eingabe ist ungültig. Prüfen Sie sie und versuchen Sie es erneut.",
+    "mail_limit_reached": "Die Einladungen für 24 Stunden sind aufgebraucht. Versuchen Sie es morgen erneut.",
     "rate_limited": "Zu viele Anfragen. Warten Sie kurz und versuchen Sie es erneut.",
     "unavailable": "Die Plattform ist nicht erreichbar. Versuchen Sie es gleich noch einmal.",
     "name_taken": "Dieser Name ist bereits vergeben.",

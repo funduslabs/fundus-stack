@@ -85,6 +85,7 @@
       "not_found": "It no longer exists, or you may not change it.",
       "forbidden": "You may not do this.",
       "permission_missing": "You may not do this.",
+      "mail_limit_reached": "The invitations for 24 hours are used up. Try again tomorrow.",
       "rate_limited": "Too many requests. Try again in a moment.",
       "unavailable": "The platform could not be reached. Try again in a moment.",
       "failed": "The change failed. Try again."
@@ -147,6 +148,7 @@
     "managed_externally": "This user is maintained by a connector; change them there.",
     "invalid_request": "The entry is not valid. Check it and try again.",
     "validation_failed": "The entry is not valid. Check it and try again.",
+    "mail_limit_reached": "The invitations for 24 hours are used up. Try again tomorrow.",
     "rate_limited": "Too many requests. Wait a moment and try again.",
     "unavailable": "The platform could not be reached. Try again in a moment.",
     "name_taken": "This name is already taken.",

@@ -1,12 +1,14 @@
 import { type IResult, ok } from "@fundusstack/core";
 import type { IOperationResult, IRequestError } from "@fundusstack/server";
+import { toKnownBrowserCookie } from "./toKnownBrowserCookie.ts";
 import { toSessionCookie } from "./toSessionCookie.ts";
 import { endCurrentSession } from "./endCurrentSession.ts";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import type { IDeleteCurrentSessionRequest } from "../interfaces/IDeleteCurrentSessionRequest.ts";
 
 /**
- * `DELETE /auth/sessions/current`: signs out and clears the session cookie.
+ * `DELETE /auth/sessions/current`: signs out and clears the session cookie
+ * and the cookie of a known browser.
  *
  * @param context - The context of the request.
  * @param input - The validated request.
@@ -20,6 +22,9 @@ export async function deleteCurrentSessionHandler(
   if (!realm.isOk) return realm;
   return ok({
     status: 204,
-    cookies: [toSessionCookie(context, { realm: realm.value, token: "", maxAgeMs: 0 })],
+    cookies: [
+      toSessionCookie(context, { realm: realm.value, token: "", maxAgeMs: 0 }),
+      toKnownBrowserCookie({ value: "", maxAgeMs: 0 }),
+    ],
   });
 }

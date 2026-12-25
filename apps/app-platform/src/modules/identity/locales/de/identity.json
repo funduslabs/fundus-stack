@@ -91,6 +91,7 @@
   "signInExpired": "Der Code ist abgelaufen. Beginnen Sie erneut mit Ihrer E-Mail-Adresse.",
   "signInGone": "Diese Anmeldung ist nicht mehr gültig. Beginnen Sie erneut mit Ihrer E-Mail-Adresse.",
   "signInRateLimited": "Zu viele Versuche. Warten Sie einen Moment und versuchen Sie es dann erneut.",
+  "signInCodeLater": "Im Moment können wir keinen Anmeldecode senden. Versuchen Sie es ab {{time}} erneut.",
   "signInInvalid": "Prüfen Sie Ihre Eingabe und versuchen Sie es erneut.",
   "signInUnavailable": "Die Plattform ist nicht erreichbar. Versuchen Sie es gleich noch einmal.",
   "signInSsoFailed": "Die Single Sign-on-Anmeldung hat nicht geklappt. Versuchen Sie es erneut oder wenden Sie sich an eine Administratorin oder einen Administrator Ihrer Organisation.",

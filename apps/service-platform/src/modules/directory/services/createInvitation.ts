@@ -13,6 +13,7 @@ import type { IInvitedUser } from "../../../interfaces/IInvitedUser.ts";
 import { findOpenInvitationByEmail } from "../repositories/findOpenInvitationByEmail.ts";
 import { findUserByEmail } from "../../../repositories/findUserByEmail.ts";
 import { alreadyMemberError } from "./alreadyMemberError.ts";
+import { countInvitationMail } from "./countInvitationMail.ts";
 import { inviteUser } from "./inviteUser.ts";
 import { openMailBatch } from "../../../services/openMailBatch.ts";
 import { queueInvitationMail } from "../../../services/queueInvitationMail.ts";
@@ -30,7 +31,7 @@ import { assertTeamsExist } from "./assertTeamsExist.ts";
  * also need `platform.manage_access` and every permission they confer,
  * teams `platform.manage_teams` (`403` `permission_not_held`). An address
  * with a user or a pending invitation is `409`; unknown teams or roles are
- * `422`.
+ * `422`; more a day than the tenant may send is `429` (`countInvitationMail`).
  *
  * @param context - The context of the request.
  * @param input - The validated document and the writes of access.
@@ -100,6 +101,8 @@ async function inviteWithMail(
 ): Promise<IResult<IInvitedUser, IRequestError>> {
   const invited = await inviteUser({ ...input, transaction });
   if (!invited.isOk) return invited;
+  const counted = await countInvitationMail(context);
+  if (!counted.isOk) return counted;
   const queued = await queueInvitationMail(transaction, { ...input, ...invited.value });
   if (!queued.isOk) return queued;
   await emitEvent(transaction, {

@@ -13,6 +13,7 @@ import type { IInvitation } from "../../../interfaces/IInvitation.ts";
 import type { IInvitationId } from "../interfaces/IInvitationId.ts";
 import { lockInvitation } from "../repositories/lockInvitation.ts";
 import { updateInvitationRow } from "../repositories/updateInvitationRow.ts";
+import { countInvitationMail } from "./countInvitationMail.ts";
 import { invitationNotPendingError } from "./invitationNotPendingError.ts";
 import { openMailBatch } from "../../../services/openMailBatch.ts";
 import { queueInvitationMail } from "../../../services/queueInvitationMail.ts";
@@ -24,7 +25,8 @@ import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
  * Sends a pending or expired invitation again with a new link and a new
  * expiry (`durations.invitation`); the old link stops working. Emits
  * `platform.invitation.resent`. Needs `platform.manage_users` (`403`); an
- * accepted or revoked invitation is `409`.
+ * accepted or revoked invitation is `409`, more a day than the tenant may
+ * send `429` (`countInvitationMail`).
  *
  * @param context - The context of the request.
  * @param input - The invitation.
@@ -74,6 +76,8 @@ async function announceResend(
   transaction: ITenantTransaction,
   input: IQueueInvitationMailArgs,
 ): Promise<IResult<void, IRequestError>> {
+  const counted = await countInvitationMail(context);
+  if (!counted.isOk) return counted;
   const queued = await queueInvitationMail(transaction, input);
   if (!queued.isOk) return queued;
   await emitEvent(transaction, {

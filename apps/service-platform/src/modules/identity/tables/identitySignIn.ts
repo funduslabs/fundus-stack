@@ -65,6 +65,8 @@ export const identitySignIn = platformSchema
       returnTo: text("return_to"),
       /** The session the completed sign-in created. */
       sessionId: uuidColumn("session_id"),
+      /** SHA-256 of the token by which the browser that completed the sign-in is known; null once it signed out. */
+      knownBrowserHash: text("known_browser_hash"),
       /** When the sign-in started. */
       createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
       /** When the sign-in last changed. */

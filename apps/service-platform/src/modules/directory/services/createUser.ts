@@ -18,6 +18,7 @@ import { toNewUserRelationships } from "./toNewUserRelationships.ts";
 import { findUserByExternalId } from "../repositories/findUserByExternalId.ts";
 import { insertUser } from "../repositories/insertUser.ts";
 import { alreadyMemberError } from "./alreadyMemberError.ts";
+import { countInvitationMail } from "./countInvitationMail.ts";
 import { externalIdTakenError } from "./externalIdTakenError.ts";
 import { joinTeams } from "./joinTeams.ts";
 import { requirePermissionHeld } from "./requirePermissionHeld.ts";
@@ -126,12 +127,22 @@ async function storeUser(
   const given = await giveRoles(context, { transaction, input, userId: user.id });
   if (!given.isOk) return given;
   await joinTeams(context, { transaction, userId: user.id, teamIds: teams, actor });
-  if (input.welcome !== undefined) {
-    const queued = await queueWelcomeMail(transaction, { ...input.welcome, user });
-    if (!queued.isOk) return queued;
-  }
+  const welcomed = await welcomeUser(context, transaction, { welcome: input.welcome, user });
+  if (!welcomed.isOk) return welcomed;
   await reserveQueuedRelationships(transaction);
   return ok(user);
+}
+
+/** Queues the welcome mail, if one is to go out and the tenant may send another today (`countInvitationMail`). */
+async function welcomeUser(
+  context: IRequestContext,
+  transaction: ITenantTransaction,
+  input: { readonly welcome: Omit<IQueueWelcomeMailArgs, "user"> | undefined; readonly user: IUser },
+): Promise<IResult<void, IRequestError>> {
+  if (input.welcome === undefined) return ok(undefined);
+  const counted = await countInvitationMail(context);
+  if (!counted.isOk) return counted;
+  return queueWelcomeMail(transaction, { ...input.welcome, user: input.user });
 }
 
 /** Refuses an address the tenant does not allow now (`422`) and an `externalId` another user of the tenant has (`409`). */

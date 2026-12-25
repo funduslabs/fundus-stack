@@ -8,4 +8,6 @@ export interface IQueueSignInCodeMailArgs extends Omit<ISignInCodeMailArgs, "lan
   readonly mails: IMailBatch;
   /** Where the sign-in belongs, for the language of the mail. */
   readonly realm: ISignInRealm;
+  /** Whether the mail goes out (`countSignInCode`). */
+  readonly isMailed: boolean;
 }

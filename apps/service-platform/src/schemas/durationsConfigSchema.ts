@@ -12,8 +12,18 @@ export const durationsConfigSchema = z
     requestBody: durationSchema.prefault("15s"),
     /** How long an emailed sign-in code is valid. */
     signInCode: durationSchema.prefault("10m"),
-    /** Minimum time between two resends of a sign-in code. */
+    /**
+     * Pause after the first mail with a sign-in code to an address before the
+     * next; four times as long after every further one, up to
+     * `signInCodePauseLimit`. Within it a sign-in takes the code that is out.
+     */
     signInCodeResend: durationSchema.prefault("30s"),
+    /**
+     * Longest pause between two mails with a sign-in code to one address. Up to
+     * the life of a code (`signInCode`) nobody waits, because a code is out all
+     * the time; longer pauses cap the mails a day further (`2h`: 16).
+     */
+    signInCodePauseLimit: durationSchema.prefault("10m"),
     /** How long a sign-in counts as recent for operations that need reauthentication. */
     reauthentication: durationSchema.prefault("10m"),
     /** How long an unwrapped data key is kept in memory. */
@@ -38,7 +48,7 @@ export const durationsConfigSchema = z
       })
       .optional(),
     /** Window in which `rateLimits.signInsPerAddress` is counted. */
-    signInAddressWindow: durationSchema.prefault("10m"),
+    signInAddressWindow: durationSchema.prefault("1h"),
     /** How often `lastActiveAt` of a session is updated at most. */
     sessionActivity: durationSchema.prefault("1m"),
     /** How long expired sessions and sign-ins are kept before they are deleted. */

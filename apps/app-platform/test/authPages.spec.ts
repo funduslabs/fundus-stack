@@ -207,6 +207,22 @@ test.describe("the sign-in", () => {
     expect(await savedSignIn(page)).toBeUndefined();
   });
 
+  test("says when the next sign-in code goes out, and lets the user enter another address", async ({
+    page,
+  }) => {
+    await page.clock.install({ time: new Date("2027-01-15T10:00:00") });
+    await openStory(page, "routes-sign-in--sign-in-without-code");
+    await page.getByLabel("Email").fill("ada@kestrel.example");
+    const submit = page.getByRole("button", { name: "Continue with email" });
+    await submit.click();
+    await expect(page.getByRole("alert")).toHaveText(
+      /^No sign-in code can be sent right now\. Try again from Jan 15, 2027, 12:0\d\sPM\.$/u,
+    );
+    await expect(submit).toBeDisabled();
+    await page.clock.fastForward(60_000);
+    await expect(submit).toBeEnabled();
+  });
+
   test("turns the action off for the Retry-After of a 429", async ({ page }) => {
     await page.clock.install();
     await openStory(page, "routes-sign-in--sign-in-rate-limited");

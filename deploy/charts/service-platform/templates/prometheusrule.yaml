@@ -44,4 +44,16 @@ spec:
               left the queue of {{ "{{" }} $labels.job {{ "}}" }} as {{ "{{" }} $labels.outcome {{ "}}" }}
               in the last {{ $rule.mailLostWindow }}, without reaching the mail service. The log of the
               platform names each by its id and kind.
+        # `platform.rateLimits.signInCodesPerDay` is reached: users in new
+        # browsers get no sign-in code until the codes of the last 24 hours
+        # are fewer. Known browsers and operators still get theirs.
+        - alert: FundusSignInCodesUsedUp
+          expr: sum by (namespace, job) (increase(fundus_platform_sign_in_refusals_total{ {{- $selector -}}, limit="installation"}[15m])) > 0
+          labels:
+            severity: warning
+          annotations:
+            summary: The sign-in codes of the day are used up for new browsers.
+            description: >-
+              {{ "{{" }} $labels.job {{ "}}" }} refused sign-ins in the last 15m, because the limit of sign-in codes a day
+              (platform.rateLimits.signInCodesPerDay) is reached. Somebody may be asking for the codes of others.
 {{- end }}

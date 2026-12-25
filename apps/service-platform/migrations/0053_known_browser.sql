@@ -1,0 +1,1 @@
+ALTER TABLE "platform"."identity_sign_in" ADD COLUMN "known_browser_hash" text;

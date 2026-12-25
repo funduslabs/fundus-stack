@@ -84,6 +84,7 @@ export function createTestConfig(input: TestConfigInput): Record<string, unknown
         dataKeyCache: "1s",
         signInCode: "10m",
         signInCodeResend: "1s",
+        signInCodePauseLimit: "1s",
         reauthentication: "10m",
         session: "1m",
         sessionPurge: "200ms",

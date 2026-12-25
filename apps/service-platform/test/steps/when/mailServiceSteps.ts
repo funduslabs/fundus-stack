@@ -30,6 +30,18 @@ Given(
 );
 
 Given(
+  "the requests of the scenario go to a replica whose mails go to the stand-in mail service, with the settings:",
+  { timeout: 90_000 },
+  async function (this: PlatformWorld, table: DataTable) {
+    const settings = Object.entries(table.rowsHash()).map(([path, value]) => [
+      path,
+      /^\d+$/u.test(value) ? Number(value) : value,
+    ]);
+    await startReplicaWithMailService(this, { settings: Object.fromEntries(settings) });
+  },
+);
+
+Given(
   "the requests of the scenario go to a replica whose mail service cannot be reached",
   { timeout: 90_000 },
   async function (this: PlatformWorld) {
