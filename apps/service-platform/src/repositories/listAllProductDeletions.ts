@@ -1,6 +1,6 @@
-import { withProductDeletionTransaction } from "./withProductDeletionTransaction.ts";
+import { useDatabase } from "../clients/useDatabase.ts";
 import type { ITenantProductDeletion } from "../interfaces/ITenantProductDeletion.ts";
-import { registryProductDeletion } from "../tables/registryProductDeletion.ts";
+import { readProductDeletions } from "./readProductDeletions.ts";
 
 /**
  * The disabled products of every tenant whose data waits to be deleted, for the workers.
@@ -8,5 +8,5 @@ import { registryProductDeletion } from "../tables/registryProductDeletion.ts";
  * @returns The pending deletions of all tenants, each with its tenant.
  */
 export function listAllProductDeletions(): Promise<ITenantProductDeletion[]> {
-  return withProductDeletionTransaction((database) => database.select().from(registryProductDeletion));
+  return useDatabase().transaction(readProductDeletions);
 }

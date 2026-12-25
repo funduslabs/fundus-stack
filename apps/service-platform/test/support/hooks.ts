@@ -3,7 +3,9 @@
  * stubs, service), a fresh world per scenario, and the last exchanges and
  * the logs of the services and its replicas of a failed scenario printed
  * to stderr (the progress formatter does not show attachments), and
- * whatever a scenario changed in the shared environment undone after it.
+ * whatever a scenario changed in the shared environment undone after it. A
+ * scenario also fails when a platform took a second database connection inside
+ * a transaction meanwhile (`nestedConnectionsOf`).
  * At most one scenario tagged `@replica` runs at a time: the workers share
  * the memory of one machine, and replicas that several workers start at
  * once are its highest peaks. A scenario tagged `@exclusive` runs alone.
@@ -22,6 +24,7 @@ import {
 import { closeRealBrowser } from "./browser/realBrowser.ts";
 import { cleanUpScenario } from "./cleanUpScenario.ts";
 import { initializeWorld } from "./initializeWorld.ts";
+import { nestedConnectionsOf } from "./nestedConnectionsOf.ts";
 import type { PlatformWorld } from "./interfaces/PlatformWorld.ts";
 import type { TestEnvironment } from "./interfaces/TestEnvironment.ts";
 import { EXCLUSIVE_TAG } from "./exclusiveTag.ts";
@@ -54,6 +57,12 @@ setParallelCanAssign(
     (!isExclusive(pickle) || running.length === 0) &&
     (!startsReplicas(pickle) || !running.some(startsReplicas)),
 );
+
+/** Fails when one of the logs has a new report of a second connection inside a transaction. */
+function failOnNestedConnections(logFiles: readonly string[]): void {
+  const nested = nestedConnectionsOf(logFiles);
+  if (nested.length > 0) throw new Error(`Nested database connections:\n${nested.join("\n")}`);
+}
 
 /** The environment of this Cucumber process, set by `BeforeAll`. */
 let environment: TestEnvironment | undefined;
@@ -89,10 +98,18 @@ After(function (this: PlatformWorld, { result }) {
 });
 
 After({ timeout: 30_000 }, async function (this: PlatformWorld) {
+  // Read after the replicas stopped, so their logs are complete.
+  const logFiles = this.replicas.map(({ logFile }) => logFile);
   await cleanUpScenario(this);
+  failOnNestedConnections([
+    ...(environment === undefined ? [] : [environment.platform.logFile]),
+    ...logFiles,
+  ]);
 });
 
 AfterAll({ timeout: 60_000 }, async () => {
   await closeRealBrowser();
-  if (environment !== undefined) await stopEnvironment(environment);
+  if (environment === undefined) return;
+  await stopEnvironment(environment);
+  failOnNestedConnections([environment.platform.logFile]);
 });

@@ -1,5 +1,6 @@
 import type { IResult } from "@fundusstack/core";
 import { type IListPage, pageRowsInMemory, readListPage, type IRequestError } from "@fundusstack/server";
+import { useDatabase } from "../../../clients/useDatabase.ts";
 import { findTenantsByIds } from "../../../repositories/findTenantsByIds.ts";
 import { listAllProductDeletions } from "../../../repositories/listAllProductDeletions.ts";
 import type { IListTenantProductDeletionsRequest } from "../interfaces/IListTenantProductDeletionsRequest.ts";
@@ -18,7 +19,9 @@ export async function listTenantProductDeletions(
   query: IListTenantProductDeletionsRequest["query"],
 ): Promise<IResult<IListPage<IPendingProductDeletion>, IRequestError>> {
   const deletions = await listAllProductDeletions();
-  const tenants = await findTenantsByIds([...new Set(deletions.map((deletion) => deletion.tenantId))]);
+  const tenants = await findTenantsByIds(useDatabase(), [
+    ...new Set(deletions.map((deletion) => deletion.tenantId)),
+  ]);
   const rows = deletions.flatMap((deletion) => {
     const tenant = tenants.find((candidate) => candidate.id === deletion.tenantId);
     return tenant === undefined ? [] : [{ deletion, tenant }];

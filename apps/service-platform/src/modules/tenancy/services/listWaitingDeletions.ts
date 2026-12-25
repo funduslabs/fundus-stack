@@ -1,10 +1,11 @@
-import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
+import { runAsTenant } from "../../../repositories/runAsTenant.ts";
 import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 import type { IWorkContext } from "../../../interfaces/IWorkContext.ts";
 import type { IMailLanguage } from "../../../interfaces/IMailLanguage.ts";
-import { listAllProductDeletions } from "../../../repositories/listAllProductDeletions.ts";
+import type { IPlatformTransaction } from "../../../interfaces/IPlatformTransaction.ts";
+import { readProductDeletions } from "../../../repositories/readProductDeletions.ts";
 import type { ITenantProductDeletion } from "../../../interfaces/ITenantProductDeletion.ts";
-import { findTenantById } from "../../../repositories/findTenantById.ts";
+import { findTenantsByIds } from "../../../repositories/findTenantsByIds.ts";
 import { fillMailText } from "../../../services/fillMailText.ts";
 import { listTenantsAwaitingDeletion } from "../repositories/listTenantsAwaitingDeletion.ts";
 import type { ITenantAwaitingDeletion } from "../interfaces/ITenantAwaitingDeletion.ts";
@@ -20,25 +21,29 @@ import { consoleLinkOf } from "./consoleLinkOf.ts";
  * tenant's entry covers those), each with the link to its page of the
  * operators' console (`consoleLinkOf`). Demos and their products are left out
  * when a service manages them (`platform.demos.service`): it deletes them
- * without an operator.
+ * without an operator. Everything is read in the open transaction.
  *
  * @param context - The context of the work, used to read each tenant's state.
- * @param language - The language of the entries.
+ * @param input - The open transaction and the language of the entries.
  * @returns The entries of the reminder and the tenants and products they list.
  */
 export async function listWaitingDeletions(
   context: IWorkContext,
-  language: IMailLanguage,
+  input: { readonly database: IPlatformTransaction; readonly language: IMailLanguage },
 ): Promise<IWaitingDeletions> {
+  const { database, language } = input;
   const texts = DELETION_REMINDER_MAIL_TEXTS[language];
   const shouldLeaveOutDemos = usePlatformConfig().demos.service !== undefined;
-  const tenants = await listTenantsAwaitingDeletion({ shouldLeaveOutDemos });
+  const tenants = await listTenantsAwaitingDeletion(database, { shouldLeaveOutDemos });
   const items: IDeletionReminderItem[] = [];
-  for (const tenant of tenants) items.push(await tenantItemOf(context, { tenant, language }));
+  for (const tenant of tenants) items.push(await tenantItemOf(context, { ...input, tenant }));
   const products: ITenantProductDeletion[] = [];
-  for (const deletion of await listAllProductDeletions()) {
-    if (tenants.some((tenant) => tenant.id === deletion.tenantId)) continue;
-    const tenant = await findTenantById({ tenantId: deletion.tenantId });
+  const deletions = (await readProductDeletions(database)).filter(
+    (deletion) => !tenants.some((tenant) => tenant.id === deletion.tenantId),
+  );
+  const others = await findTenantsByIds(database, [...new Set(deletions.map(({ tenantId }) => tenantId))]);
+  for (const deletion of deletions) {
+    const tenant = others.find(({ id }) => id === deletion.tenantId);
     if (tenant === undefined || (shouldLeaveOutDemos && tenant.isDemo)) continue;
     products.push(deletion);
     const values = { name: tenant.name, slug: tenant.slug, product: deletion.product };
@@ -56,16 +61,21 @@ export async function listWaitingDeletions(
 /** The entry of a tenant: since when it is marked, or which services its deletion waits for. */
 async function tenantItemOf(
   context: IWorkContext,
-  input: { readonly tenant: ITenantAwaitingDeletion; readonly language: IMailLanguage },
+  input: {
+    readonly database: IPlatformTransaction;
+    readonly tenant: ITenantAwaitingDeletion;
+    readonly language: IMailLanguage;
+  },
 ): Promise<IDeletionReminderItem> {
-  const { tenant, language } = input;
+  const { database, tenant, language } = input;
   const texts = DELETION_REMINDER_MAIL_TEXTS[language];
   const markedAt = tenant.markedForDeletionAt ?? new Date();
   const state =
     tenant.status === "being_deleted"
       ? fillMailText(texts.beingDeleted, {
           services: (
-            await withTenantTransaction(context, {
+            await runAsTenant(context, {
+              database,
               tenantId: tenant.id,
               work: (transaction) => unconfirmedServicesOf(transaction),
             })

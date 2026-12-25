@@ -6,7 +6,7 @@ import { deleteProductDeletion } from "../../../repositories/deleteProductDeleti
 import { emitEvent } from "../../../repositories/emitEvent.ts";
 import { listTenantIds } from "../../../repositories/listTenantIds.ts";
 import { lockTenantProducts } from "../../../repositories/lockTenantProducts.ts";
-import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
+import { runAsTenant } from "../../../repositories/runAsTenant.ts";
 import type { IDeleteTenantsProductArgs } from "../interfaces/IDeleteTenantsProductArgs.ts";
 import { deleteEnabledProduct } from "../repositories/deleteEnabledProduct.ts";
 
@@ -24,17 +24,20 @@ const SYSTEM_ACTOR = { type: "system" } as const;
  * of the product are the caller's.
  *
  * @param context - The logger and span of the work.
- * @param input - The slug of the product and the writes of the other modules.
+ * @param input - The connection of the refresh, the slug of the product and the writes of the other modules.
  */
 export async function deleteTenantsProduct(
   context: IWorkContext,
   input: IDeleteTenantsProductArgs,
 ): Promise<void> {
-  for (const tenantId of await listTenantIds()) {
-    await withTenantTransaction(context, {
-      tenantId,
-      work: (transaction) => deleteTenantProduct(transaction, input),
-    });
+  for (const tenantId of await listTenantIds(input.database)) {
+    await input.database.transaction((database) =>
+      runAsTenant(context, {
+        database,
+        tenantId,
+        work: (transaction) => deleteTenantProduct(transaction, input),
+      }),
+    );
   }
 }
 

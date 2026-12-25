@@ -28,7 +28,7 @@ import { removedProductFiltersOf } from "./removedProductFiltersOf.ts";
  * failure.
  *
  * @param context - The logger and span of the work.
- * @param input - The registered products, the slugs of the removed ones and the writes of the other modules.
+ * @param input - The connection of the refresh, the registered products, the slugs of the removed ones and the writes of the other modules.
  * @returns Nothing, or a `500` with SpiceDB's error as the cause.
  */
 export async function deleteRemovedProducts(
@@ -39,9 +39,9 @@ export async function deleteRemovedProducts(
   const stored = schema.isOk ? schema.value : "";
   const removed = await removedProductsOf(stored, input);
   if (!removed.isOk) return removed;
+  const { database, operations } = input;
   for (const { slug } of removed.value) {
-    if (slug !== undefined)
-      await deleteTenantsProduct(context, { product: slug, operations: input.operations });
+    if (slug !== undefined) await deleteTenantsProduct(context, { database, product: slug, operations });
   }
   for (const filter of removed.value.flatMap((product) => removedProductFiltersOf(stored, product))) {
     const deleted = await deleteRelationships(useSpiceDb(), { filter });

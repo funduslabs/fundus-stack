@@ -4,6 +4,7 @@ import type { IRequestError } from "@fundusstack/server";
 import { useDataKeys } from "../clients/useDataKeys.ts";
 import type { IWorkContext } from "../interfaces/IWorkContext.ts";
 import { listTenantIds } from "../repositories/listTenantIds.ts";
+import { useDatabase } from "../clients/useDatabase.ts";
 
 /**
  * Wraps the data keys of the installation and of every tenant with the
@@ -13,7 +14,7 @@ import { listTenantIds } from "../repositories/listTenantIds.ts";
  * @returns Nothing, or why a key could not be wrapped.
  */
 export async function rewrapDataKeys(context: IWorkContext): Promise<IResult<void, IRequestError>> {
-  const owners = [INSTALLATION_KEY_OWNER, ...(await listTenantIds())];
+  const owners = [INSTALLATION_KEY_OWNER, ...(await listTenantIds(useDatabase()))];
   const rewrapped = await useDataKeys().rewrap(owners);
   if (!rewrapped.isOk) return err(rewrapped.error);
   if (rewrapped.value > 0) {
