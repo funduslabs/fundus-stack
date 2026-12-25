@@ -3,6 +3,7 @@ import { createLogger, err, type ILogEntry, ok } from "@fundusstack/core";
 import {
   applySparseFieldsets,
   checkIfMatch,
+  clientNetworkOf,
   computeEtag,
   createCollectionDocument,
   decodeCursor,
@@ -173,6 +174,24 @@ function sourceOf(chunks: readonly (readonly [number, string])[]) {
   );
   return { stream, state };
 }
+
+describe("clientNetworkOf", () => {
+  it.each([
+    ["203.0.113.9", "203.0.113.9"],
+    ["::ffff:203.0.113.9", "203.0.113.9"],
+    ["::FFFF:cb00:7109", "203.0.113.9"],
+    ["2001:db8:1:2::1", "2001:db8:1:2::/64"],
+    ["2001:0DB8:0001:0002:ffff:ffff:ffff:ffff", "2001:db8:1:2::/64"],
+    ["2001:db8::1", "2001:db8:0:0::/64"],
+    ["2001:db8:1:3::1", "2001:db8:1:3::/64"],
+    ["fe80::1%eth0", "fe80:0:0:0::/64"],
+    ["::1", "0:0:0:0::/64"],
+    ["unknown", "unknown"],
+    ["", ""],
+  ])("counts %s as %s", (address, expected) => {
+    expect(clientNetworkOf(address)).toBe(expected);
+  });
+});
 
 describe("limitIdleTime", () => {
   it("relays a stream longer than the idle timeout while chunks keep coming", async () => {
