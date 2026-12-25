@@ -35,6 +35,13 @@ export const demosConfigSchema = z
      */
     contactUrl: z.url({ protocol: /^(?:https?|mailto)$/u }).optional(),
     /**
+     * Whether a click on the link to `contactUrl` in place of a feature is
+     * reported as `platform.demo.contact_requested`, with the feature and
+     * without the user. Off by default: whoever switches it on knows what the
+     * clicks are used for.
+     */
+    shouldReportContact: z.boolean().default(false),
+    /**
      * How long the service of the demos keeps the data of an ended demo,
      * counted from its mark for deletion: only for the date on the page at its
      * address. It starts, delays and allows no deletion. Without it the page

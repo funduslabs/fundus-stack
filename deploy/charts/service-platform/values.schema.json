@@ -172,6 +172,10 @@
                   "type": "string",
                   "description": "Where people ask about a feature that is off in demos and at the address of an ended demo: a web page or a mailto: address."
                 },
+                "shouldReportContact": {
+                  "type": "boolean",
+                  "description": "Whether a click on \"Talk to us\" in place of a feature becomes the event platform.demo.contact_requested, with the feature and without the user. Off by default."
+                },
                 "keptAfterEnd": {
                   "type": "string",
                   "description": "How long the service of the demos keeps the data of an ended demo, such as 30d. Only for the date on the page at its address; it deletes nothing."

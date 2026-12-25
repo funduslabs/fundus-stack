@@ -502,6 +502,7 @@ platform:
   demos:
     baseDomain: demo.example.net # optional: the domain of the demos, see below
     contactUrl: https://example.com/contact # optional: "Talk to us" where a feature is off in demos and when a demo has ended
+    shouldReportContact: true # optional, off by default: report clicks on "Talk to us", see below
     keptAfterEnd: 30d # optional: how long the service keeps the data of an ended demo, see below
     products: [mcp-gateway] # enabled in every demo from its creation; each one is in platform.products
     service:
@@ -603,6 +604,13 @@ Reading and deleting stay possible. **A new operation that takes an outside addr
 in this table**: it changes data only through `runFeatureTransaction`, which checks the tenant's row in the transaction of
 the change, however long ago the request was authenticated. One that calls another system or takes a key before that
 transaction asks `assertFeatureBeforeCall` first as well, so nothing leaves the platform for a refused request.
+
+**A click on "Talk to us".** `POST /organization/demo-contact-requests` (`createDemoContactRequest`, `x-fundus-permission: self`, only
+for people) reports that somebody opened the contact link in place of a feature that is off. It takes only the name of one of the
+`offFeatures`, only while the demo mode is active, only when the installation switched it on with
+`demos.shouldReportContact` (off by default; `isContactReported` of `getDemoMode` tells the user interface), and at most 10 an hour per tenant (`DEMO_CONTACT_LIMIT`). It becomes
+`platform.demo.contact_requested` with `feature` and the `system` as its actor; neither the event nor the counter names the user, and
+nothing else is stored.
 
 **Tour or exploration.** The owner a demo was made for is asked once whether they want a guided tour: whoever the demo is handed
 over to, or accepts the invitation an operator sent for a demo. `directory_user.tour_choice` is `open` for them until they answer,

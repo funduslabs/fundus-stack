@@ -13,7 +13,7 @@ import { offFeaturesOf } from "./offFeaturesOf.ts";
  */
 export function toDemoModeResource(tenant: ITenant): IJsonApiResource {
   const isActive = isDemoModeActive(tenant);
-  const { contactUrl } = usePlatformConfig().demos;
+  const { contactUrl, shouldReportContact } = usePlatformConfig().demos;
   return {
     type: "demo-modes",
     id: tenant.id,
@@ -21,6 +21,7 @@ export function toDemoModeResource(tenant: ITenant): IJsonApiResource {
       isActive,
       offFeatures: isActive ? offFeaturesOf() : [],
       ...(isActive && contactUrl !== undefined ? { contactUrl } : {}),
+      ...(isActive && shouldReportContact ? { isContactReported: true } : {}),
     },
     links: { self: "/api/platform/v1/organization/demo-mode" },
   };

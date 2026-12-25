@@ -7258,6 +7258,79 @@
         "x-fundus-events": ["platform.customer_service.updated"]
       }
     },
+    "/api/platform/v1/organization/demo-contact-requests": {
+      "post": {
+        "tags": ["organization"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/vnd.api+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DemoContactRequestsDocument"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "422": {
+            "$ref": "#/components/responses/Unprocessable"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        },
+        "operationId": "createDemoContactRequest",
+        "summary": "Report a click on \"Talk to us\" in a demo",
+        "description": "The user interface sends it when a person opens the contact link in place of a feature that is off (`contactUrl` of `getDemoMode`). `feature` is one of the `offFeatures` (422). Only people can report (403), and only while the demo mode is active and the installation wants to know (`isContactReported` of `getDemoMode`, 409). An organization reports at most 10 an hour (429). It becomes the event `platform.demo.contact_requested` with the feature and nothing about the user; nothing else is stored, so there is nothing to read.",
+        "servers": [
+          {
+            "url": "https://{tenantHost}",
+            "variables": {
+              "tenantHost": {
+                "default": "acme.example.com"
+              }
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/vnd.api+json": {
+              "schema": {
+                "$ref": "#/components/schemas/DemoContactRequestsCreateDocument"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "productJwt": []
+          }
+        ],
+        "x-fundus-permission": "self",
+        "x-fundus-events": ["platform.demo.contact_requested"]
+      }
+    },
     "/api/platform/v1/organization/demo-mode": {
       "get": {
         "tags": ["organization"],
@@ -18290,6 +18363,62 @@
           }
         }
       },
+      "DemoContactRequestsCreateDocument": {
+        "type": "object",
+        "required": ["data"],
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": ["type", "attributes"],
+            "properties": {
+              "type": {
+                "const": "demo-contact-requests"
+              },
+              "attributes": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["feature"],
+                "properties": {
+                  "feature": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200,
+                    "description": "The full name of the feature, one of `offFeatures` of the demo mode.",
+                    "examples": ["notes.import_files"]
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "DemoContactRequestsDocument": {
+        "type": "object",
+        "required": ["data"],
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": ["type", "id", "attributes"],
+            "properties": {
+              "type": {
+                "const": "demo-contact-requests"
+              },
+              "id": {
+                "$ref": "#/components/schemas/Id"
+              },
+              "attributes": {
+                "type": "object",
+                "required": ["feature"],
+                "properties": {
+                  "feature": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
       "DemoModes": {
         "type": "object",
         "required": ["type", "id", "attributes"],
@@ -18333,6 +18462,11 @@
             "type": "string",
             "format": "uri",
             "description": "Where people ask about a feature that is off. Absent when the installation names no address, and when `isActive` is `false`.",
+            "readOnly": true
+          },
+          "isContactReported": {
+            "type": "boolean",
+            "description": "Whether the user interface reports a click on the link to `contactUrl` (`createDemoContactRequest`). `true` or absent.",
             "readOnly": true
           }
         }
@@ -25347,6 +25481,7 @@
     "platform.customer_service.updated",
     "platform.delegation.created",
     "platform.delegation.revoked",
+    "platform.demo.contact_requested",
     "platform.gateway_route.created",
     "platform.gateway_route.deleted",
     "platform.gateway_route.updated",

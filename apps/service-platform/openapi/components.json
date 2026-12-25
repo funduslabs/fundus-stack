@@ -17,6 +17,7 @@
     "platform.customer_service.updated",
     "platform.delegation.created",
     "platform.delegation.revoked",
+    "platform.demo.contact_requested",
     "platform.gateway_route.created",
     "platform.gateway_route.deleted",
     "platform.gateway_route.updated",
@@ -1257,6 +1258,67 @@
             "format": "uri",
             "description": "Where people ask about a feature that is off. Absent when the installation names no address, and when `isActive` is `false`.",
             "readOnly": true
+          },
+          "isContactReported": {
+            "type": "boolean",
+            "description": "Whether the user interface reports a click on the link to `contactUrl` (`createDemoContactRequest`). `true` or absent.",
+            "readOnly": true
+          }
+        }
+      },
+      "DemoContactRequestsCreateDocument": {
+        "type": "object",
+        "required": ["data"],
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": ["type", "attributes"],
+            "properties": {
+              "type": {
+                "const": "demo-contact-requests"
+              },
+              "attributes": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["feature"],
+                "properties": {
+                  "feature": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200,
+                    "description": "The full name of the feature, one of `offFeatures` of the demo mode.",
+                    "examples": ["notes.import_files"]
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "DemoContactRequestsDocument": {
+        "type": "object",
+        "required": ["data"],
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": ["type", "id", "attributes"],
+            "properties": {
+              "type": {
+                "const": "demo-contact-requests"
+              },
+              "id": {
+                "$ref": "#/components/schemas/Id"
+              },
+              "attributes": {
+                "type": "object",
+                "required": ["feature"],
+                "properties": {
+                  "feature": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
           }
         }
       },
