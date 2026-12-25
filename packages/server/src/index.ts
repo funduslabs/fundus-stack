@@ -24,6 +24,7 @@ export type { IRespondToOperationArgs } from "./interfaces/IRespondToOperationAr
 export type { ICreateRequestFieldsMiddlewareArgs } from "./interfaces/ICreateRequestFieldsMiddlewareArgs.ts";
 export type { IErrorFormat } from "./interfaces/IErrorFormat.ts";
 
+export { clientNetworkOf } from "./services/clientNetworkOf.ts";
 export { formatTraceparent } from "./services/formatTraceparent.ts";
 export { readBearerToken } from "./services/readBearerToken.ts";
 export { limitIdleTime } from "./modules/streams/services/limitIdleTime.ts";

@@ -292,7 +292,11 @@ the service, as JSON:API documents with `Cache-Control: no-store` and the
 `parseSort`, `parseFilters`, `parseInclude`, `parseFieldsets`,
 `applySparseFieldsets`, `splitList`, `computeEtag`, `checkIfMatch`,
 `checkDocumentId`, `jsonApiMediaType`, `readCookie`, `serializeCookie`,
-`readBearerToken`, `formatTraceparent`.
+`readBearerToken`, `formatTraceparent`, `clientNetworkOf`.
+
+`clientNetworkOf(clientAddress)` is what a limit per client address counts by: the IPv4 address, also of one in IPv6
+form, or the /64 network of an IPv6 address, which one connection usually has to itself. It is as personal as the
+address, so it is never logged.
 
 `readListPage` reads a keyset page through `readRows`, which may return a
 result when reading can fail. `filterListRows` is such a `readRows` for a
