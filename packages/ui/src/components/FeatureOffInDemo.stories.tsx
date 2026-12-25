@@ -1,10 +1,11 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { fn } from "storybook/test";
 import { FeatureOffInDemo } from "./FeatureOffInDemo.tsx";
 
 const meta: Meta<typeof FeatureOffInDemo> = {
   title: "Feedback/FeatureOffInDemo",
   component: FeatureOffInDemo,
-  args: { feature: "Import files", contactUrl: "https://example.com/contact" },
+  args: { feature: "Import files", contactUrl: "https://example.com/contact", onContact: fn() },
 };
 
 export default meta;

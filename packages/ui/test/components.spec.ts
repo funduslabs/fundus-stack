@@ -305,6 +305,26 @@ test.describe("FeatureOffInDemo", () => {
     });
   }
 
+  test("says when somebody opens the link, with the mouse, its middle button or the keyboard", async ({
+    page,
+  }) => {
+    await openStory(page, "feedback-featureoffindemo--default");
+    // The page of the link is not opened in the test.
+    await page.evaluate(() => {
+      for (const type of ["click", "auxclick"])
+        document.addEventListener(type, (event) => event.preventDefault());
+    });
+    const link = page.getByRole("link", { name: "Talk to us" });
+    await link.click();
+    expect(await storyArgCalls(page, "onContact")).toHaveLength(1);
+    await link.click({ button: "middle" });
+    expect(await storyArgCalls(page, "onContact")).toHaveLength(2);
+    await link.press("Enter");
+    expect(await storyArgCalls(page, "onContact")).toHaveLength(3);
+    await link.click({ button: "right" });
+    expect(await storyArgCalls(page, "onContact")).toHaveLength(3);
+  });
+
   for (const name of ["without-link", "inline-without-link"]) {
     test(`shows only the explanation without an address (${name})`, async ({ page }) => {
       await openStory(page, `feedback-featureoffindemo--${name}`);
