@@ -1,5 +1,12 @@
 # @fundusstack/ext-service-smtp-mail
 
+## 0.2.4
+
+### Patch Changes
+
+- Updated dependencies [216669a]
+  - @fundusstack/server@0.32.0
+
 ## 0.2.3
 
 ### Patch Changes
