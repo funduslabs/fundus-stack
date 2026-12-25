@@ -1637,6 +1637,30 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/platform/v1/organization/logo": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get the logo of your organization
+     * @description The logo as a PNG in base64, at most 512 × 128 pixels, and the background it can be seen on. Without a logo `image` is `null` and `background` is absent.
+     */
+    get: operations["getOrganizationLogo"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * Set, change or remove the logo of your organization
+     * @description Needs `platform.manage_organization` (403). `image` is a PNG, JPEG or WebP file of at most 1 MiB in base64 (413), or `null` to remove the logo. The platform keeps only a PNG of at most 512 × 128 pixels that it draws from the file. It goes by the content of the file and refuses with 422: another format, SVG among them (`image_format_unsupported`), more than 8,000,000 pixels (`image_dimensions_exceeded`), an image that shows nothing (`image_blank`) and a file it cannot read (`image_unreadable`). A tenant may have 10 files converted in 10 minutes (429). 503 `unavailable` while another file of the tenant, or those of several others, are being converted, or when the conversion takes too long.
+     */
+    patch: operations["updateOrganizationLogo"];
+    trace?: never;
+  };
   "/api/platform/v1/organization/modules": {
     parameters: {
       query?: never;
@@ -4478,6 +4502,38 @@ export interface components {
     } & {
       [key: string]: string;
     };
+    Logos: {
+      /** @constant */
+      type: "logos";
+      id: components["schemas"]["Id"];
+      attributes: components["schemas"]["LogosAttributes"];
+      links?: {
+        self?: string;
+      };
+    };
+    LogosAttributes: {
+      /** @description The logo, always a PNG of at most 512 × 128 pixels, in base64; `null` without a logo. */
+      image?: string | null;
+      /**
+       * @description The background the logo can be seen on: `dark` for a white logo, else `light`. Absent without a logo.
+       * @enum {string}
+       */
+      readonly background?: "light" | "dark";
+    };
+    LogosDocument: {
+      data: components["schemas"]["Logos"];
+    };
+    LogosUpdateDocument: {
+      data: {
+        /** @constant */
+        type: "logos";
+        id: components["schemas"]["Id"];
+        attributes: {
+          /** @description A PNG, JPEG or WebP file in base64; `null` removes the logo. */
+          image: string | null;
+        };
+      };
+    };
     MeUpdateDocument: {
       data: {
         /** @constant */
@@ -6791,6 +6847,15 @@ export interface components {
       };
       content?: never;
     };
+    /** @description The request body is too large (`code`: `request_too_large`). */
+    RequestTooLarge: {
+      headers: {
+        [name: string]: unknown;
+      };
+      content: {
+        "application/vnd.api+json": components["schemas"]["ErrorDocument"];
+      };
+    };
     /** @description The secret source refused the platform (`secret_source_auth_failed`) or answered outside its contract (`secret_source_rejected`). */
     SecretSourceFailed: {
       headers: {
@@ -6823,6 +6888,15 @@ export interface components {
     };
     /** @description No valid credential (`code`: `unauthenticated`). */
     Unauthorized: {
+      headers: {
+        [name: string]: unknown;
+      };
+      content: {
+        "application/vnd.api+json": components["schemas"]["ErrorDocument"];
+      };
+    };
+    /** @description The platform is busy; try again in a moment (`code`: `unavailable`). */
+    Unavailable: {
       headers: {
         [name: string]: unknown;
       };
@@ -10255,6 +10329,69 @@ export interface operations {
       404: components["responses"]["NotFound"];
       409: components["responses"]["Conflict"];
       429: components["responses"]["TooManyRequests"];
+    };
+  };
+  getOrganizationLogo: {
+    parameters: {
+      query?: {
+        "fields[logos]"?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          ETag: components["headers"]["ETag"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/vnd.api+json": components["schemas"]["LogosDocument"];
+        };
+      };
+      401: components["responses"]["Unauthorized"];
+      403: components["responses"]["Forbidden"];
+      404: components["responses"]["NotFound"];
+      429: components["responses"]["TooManyRequests"];
+    };
+  };
+  updateOrganizationLogo: {
+    parameters: {
+      query?: never;
+      header: {
+        /** @description Strong `ETag` of the resource. */
+        "If-Match": components["parameters"]["IfMatch"];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/vnd.api+json": components["schemas"]["LogosUpdateDocument"];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          ETag: components["headers"]["ETag"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/vnd.api+json": components["schemas"]["LogosDocument"];
+        };
+      };
+      401: components["responses"]["Unauthorized"];
+      403: components["responses"]["Forbidden"];
+      412: components["responses"]["PreconditionFailed"];
+      413: components["responses"]["RequestTooLarge"];
+      422: components["responses"]["Unprocessable"];
+      428: components["responses"]["PreconditionRequired"];
+      429: components["responses"]["TooManyRequests"];
+      503: components["responses"]["Unavailable"];
     };
   };
   listModules: {
