@@ -154,7 +154,12 @@
     "name_taken": "This name is already taken.",
     "credential_limit_reached": "The account already has two credentials. Revoke one first.",
     "identity_provider_required": "Single sign-on is enforced, so the organization needs at least one active identity provider. Stop enforcing it in the organization settings first.",
-    "break_glass_user_required": "Single sign-on is enforced, so the organization needs at least one active emergency account."
+    "break_glass_user_required": "Single sign-on is enforced, so the organization needs at least one active emergency account.",
+    "request_too_large": "The file is too large. Choose a smaller one.",
+    "image_format_unsupported": "This is no PNG, JPEG or WebP file.",
+    "image_dimensions_exceeded": "This image has too many pixels. Upload a smaller version.",
+    "image_blank": "This image shows nothing. Choose another one.",
+    "image_unreadable": "This file is damaged. Export it again, or upload another one."
   },
   "users": {
     "title": "Users"

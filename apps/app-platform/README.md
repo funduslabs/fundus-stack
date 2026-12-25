@@ -122,7 +122,7 @@ image is `node /app/serve.mjs health`.
      admins also see the authenticator apps (admins reset one), browser
      sessions, and end them.
    - `/organization/settings` (`platform.manage_organization` in the
-     sidebar): name, default language, enforced single sign-on, accounts
+     sidebar): name, default language, the logo, enforced single sign-on, accounts
      created at the first single sign-on (just-in-time provisioning) and
      whether an authenticator app is required; read-only for everyone else.
      Choosing to enforce single sign-on reads the active users and warns
@@ -134,7 +134,13 @@ image is `node /app/serve.mjs health`.
      (`useTenancyText`); `useOrganizationSettings` reads the organisation
      once with its `ETag` and `useSaveOrganizationSettings` sends the
      `PATCH` with `If-Match`. `platform.manage_organization` is in the shared
-     `PLATFORM_PERMISSIONS`.
+     `PLATFORM_PERMISSIONS`. The logo is saved on its own (`LogoChooser`): a
+     chosen file is shown in a dialog before it is saved (an SVG as the PNG the
+     browser draws from it, `drawSvg`, because the platform takes none), and why the platform
+     refuses it stays there. `useOrganizationLogo` gives it to the settings, the top
+     bar and the organization menu (`OrganizationLogo`), so a change shows at
+     once; other open pages read it again when they get the focus. Without a
+     logo, and when it cannot be read, the initials stand in for it.
    - `/organization/service-accounts` (`platform.manage_service_accounts`
      in the sidebar): the service accounts with status, owner and expiry;
      creating one (owner, optional expiry).

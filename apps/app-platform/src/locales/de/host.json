@@ -154,7 +154,12 @@
     "name_taken": "Dieser Name ist bereits vergeben.",
     "credential_limit_reached": "Das Konto hat bereits zwei Zugangsdaten. Widerrufen Sie zuerst eines.",
     "identity_provider_required": "Single Sign-on ist erzwungen, daher braucht die Organisation mindestens einen aktiven Identitätsanbieter. Heben Sie die Pflicht zuerst in den Organisationseinstellungen auf.",
-    "break_glass_user_required": "Single Sign-on ist erzwungen, daher braucht die Organisation mindestens ein aktives Notfallkonto."
+    "break_glass_user_required": "Single Sign-on ist erzwungen, daher braucht die Organisation mindestens ein aktives Notfallkonto.",
+    "request_too_large": "Die Datei ist zu groß. Wählen Sie eine kleinere.",
+    "image_format_unsupported": "Das ist keine PNG-, JPEG- oder WebP-Datei.",
+    "image_dimensions_exceeded": "Dieses Bild hat zu viele Pixel. Laden Sie eine kleinere Fassung hoch.",
+    "image_blank": "Auf diesem Bild ist nichts zu sehen. Wählen Sie ein anderes.",
+    "image_unreadable": "Diese Datei ist beschädigt. Exportieren Sie sie neu oder laden Sie eine andere hoch."
   },
   "users": {
     "title": "Benutzer"

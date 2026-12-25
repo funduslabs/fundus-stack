@@ -1,6 +1,5 @@
 import {
   AppShellTopBarItem,
-  Avatar,
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuSeparator,
@@ -10,11 +9,12 @@ import { Fragment, type JSX } from "react";
 import { useHost } from "../hooks/useHost.ts";
 import { hostNavigationOf } from "../services/hostNavigationOf.ts";
 import { sectionsOf } from "../services/sectionsOf.ts";
+import { OrganizationLogo } from "./OrganizationLogo.tsx";
 import { OrganizationMenuItem } from "./OrganizationMenuItem.tsx";
 import { TenantName } from "./TenantName.tsx";
 
 /**
- * The organization menu at the left of the top bar: the tenant's name; its
+ * The organization menu at the left of the top bar: the tenant's logo and name; its
  * menu lists the organization's pages the user may see (users, teams,
  * roles, settings and so on). The sidebar shows those pages only inside the
  * organization's area. Without any of them the name is plain text.
@@ -40,9 +40,9 @@ export function OrganizationMenu(): JSX.Element {
         </AppShellTopBarItem>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" className="w-60">
-        <div className="flex min-w-0 items-center gap-2.5 px-2.5 py-2">
-          <Avatar name={name} shape="square" size="lg" />
-          <span className="truncate text-md font-semibold">{name}</span>
+        <div className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1.5 px-2.5 py-2">
+          <OrganizationLogo size="lg" isDecorative />
+          <span className="max-w-full truncate text-md font-semibold">{name}</span>
         </div>
         {sectionsOf(pages).map(({ section, entries }) => (
           <Fragment key={section ?? "other"}>

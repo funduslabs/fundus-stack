@@ -2,6 +2,7 @@ import type { IDemoModeState } from "@fundusstack/module-sdk/testing";
 import { http, HttpResponse, type RequestHandler } from "msw";
 import { localModuleRefusalOf, moduleRefusalOf } from "./customerModuleHandlers.ts";
 import { certificateAuthorityHandler, refusalOf } from "./customerServiceHandlers.ts";
+import { LOGOS } from "./logoFixtures.ts";
 import { type NotificationHandlersOptions, notificationHandlers } from "./notificationHandlers.ts";
 import * as fixtures from "./platformFixtures.ts";
 import { ADMIN, type Assignment, type Persona } from "./platformFixtures.ts";
@@ -20,6 +21,9 @@ interface Resource {
   attributes?: Record<string, unknown>;
   relationships?: Record<string, { data?: unknown }>;
 }
+
+/** A logo of `logoFixtures.ts`. */
+type LogoFixture = (typeof LOGOS)[keyof typeof LOGOS];
 
 /** A resource identifier of a linkage, with its `meta`. */
 interface Linkage {
@@ -43,6 +47,8 @@ export interface PlatformHandlersOptions extends NotificationHandlersOptions, Se
   readonly demoMode?: IDemoModeState;
   /** What the platform says about a tour: never asked by default; `failing` answers `503`, `read-only` refuses the answer. */
   readonly tourChoice?: TourChoiceState;
+  /** The logo of the organization; none by default, `unavailable` answers `503`. */
+  readonly logo?: LogoFixture | "unavailable";
   /** Users who are break-glass accounts; none by default. */
   readonly breakGlassUserIds?: readonly string[];
 }
@@ -774,6 +780,7 @@ export function platformHandlers(options: PlatformHandlersOptions = {}): Request
     demoModeHandler(options.demoMode),
     demoContactHandler(),
     ...tourChoiceHandlers(persona.userId, options.tourChoice),
+    ...logoHandlers(options.logo),
     ...collection(`${ORGANIZATION}/customer-services`, customerServices, ({ data }) => {
       const attributes = data?.attributes ?? {};
       const taken = customerServices.items.map((item) => String(item.attributes?.["slug"]));
@@ -881,6 +888,37 @@ export function platformHandlers(options: PlatformHandlersOptions = {}): Request
     }),
     ...collection(`${API}/webhook-deliveries`, deliveries),
     ...secretHandlers(() => access.permissions, options),
+  ];
+}
+
+/**
+ * The logo of the organization. As the platform does, a change needs `If-Match`; it answers every upload with
+ * the wide logo, and refuses the word "refused" in base64 as it refuses a damaged file.
+ */
+function logoHandlers(initial?: LogoFixture | "unavailable"): RequestHandler[] {
+  let logo: LogoFixture | undefined = initial === "unavailable" ? undefined : initial;
+  let version = 1;
+  const answer = () =>
+    document(
+      { data: { type: "logos", id: fixtures.organization.id, attributes: logo ?? { image: null } } },
+      { etag: `"${version}"` },
+    );
+  return [
+    http.get(`${ORGANIZATION}/logo`, () =>
+      initial === "unavailable" ? refuse(503, "unavailable", "Service unavailable.") : answer(),
+    ),
+    http.patch(`${ORGANIZATION}/logo`, async ({ request }) => {
+      if (request.headers.get("if-match") !== `"${version}"`) {
+        return refuse(412, "precondition_failed", "It changed meanwhile.");
+      }
+      const image = (await bodyOf(request)).data?.attributes?.image;
+      if (image === btoa("refused")) {
+        return refuse(422, "image_unreadable", "The file is damaged or too complex to be read.");
+      }
+      logo = image === null ? undefined : LOGOS.wide;
+      version += 1;
+      return answer();
+    }),
   ];
 }
 
