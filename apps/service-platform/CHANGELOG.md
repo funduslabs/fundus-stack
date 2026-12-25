@@ -1,5 +1,27 @@
 # @fundusstack/service-platform
 
+## 0.82.0
+
+### Minor Changes
+
+- 9bd119e: Every tenant can have a logo: `GET /organization/logo` reads it, `PATCH /organization/logo` sets, changes or removes it. The
+  platform accepts PNG, JPEG and WebP, never keeps or serves the uploaded file, and stores a small PNG that a child process with an
+  empty environment, no access to files and limited memory and time draws from it. The memory limit of the chart rises to 768 MiB for
+  this conversion. The way back to an earlier version is in the README.
+
+### Patch Changes
+
+- Updated dependencies [54b0eff]
+  - @fundusstack/core@0.21.0
+  - @fundusstack/authz@0.15.2
+  - @fundusstack/config@0.4.14
+  - @fundusstack/events-server@0.12.4
+  - @fundusstack/mail@0.1.3
+  - @fundusstack/manifest@0.12.2
+  - @fundusstack/mtls@0.6.10
+  - @fundusstack/secrets@0.15.4
+  - @fundusstack/server@0.32.2
+
 ## 0.81.0
 
 ### Minor Changes
