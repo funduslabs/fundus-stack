@@ -33,6 +33,7 @@ is `@fundusstack/module-sdk` ([README](../packages/module-sdk/README.md)).
 | `platform.home.widgets`                   | 1       | `component` | yes      | `load` with a card on the home page, without props                                                            |
 | `platform.organization-settings.sections` | 1       | `component` | yes      | `title` (`en`, `de`) and `load` with a section of the organization settings, without props                    |
 | `platform.url-sources`                    | 1       | `value`     | yes      | `title` (`en`, `de`), optional `isClientCertificateRequired`, and `load` with a function that loads addresses |
+| `platform.tours`                          | 1       | `meta`      | yes      | `title`, `description` (`en`, `de`), `path` below `/<slug>`, optional `action`: a guided tour                 |
 
 - A module that has an enabled plugin of `platform.routes` is listed in the product switcher and on the home page,
   under the name of its registration. Its navigation items are its sidebar group and its pages in the command
@@ -51,6 +52,10 @@ is `@fundusstack/module-sdk` ([README](../packages/module-sdk/README.md)).
   source loads: [The URL field](../packages/module-sdk/README.md#the-url-field).
 - An address of a source with `isClientCertificateRequired` switches the client certificate of a secret source on and
   locks it.
+- Tours are offered only while the demo mode is active. The host asks the owner of a demo once, on the home page, whether they want
+  the first tour, and lists every tour in the user menu and the command menu, for invited colleagues too. Without a plugin, for every
+  other tenant and while the mode is unknown nothing of a tour is visible. A start opens `path`, with `?action=<action>` when there is
+  one; the steps, continuing and starting again belong to the module ([Tours](../packages/module-sdk/README.md#tours)).
 
 The host provides no plugins for extension points of other owners.
 

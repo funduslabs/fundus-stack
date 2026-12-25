@@ -5,6 +5,7 @@ import {
   isLanguage,
   localizedText,
   platformCommands,
+  platformTours,
   SUPPORTED_LANGUAGES,
   type,
 } from "@fundusstack/module-sdk";
@@ -54,6 +55,15 @@ describe("the definitions of a module", () => {
     expect(localizedText.safeParse({ en: "Costs", de: "Kosten" }).success).toBe(true);
     expect(localizedText.safeParse({ en: "Costs" }).success).toBe(false);
     expect(localizedText.safeParse({ en: "", de: "Kosten" }).success).toBe(false);
+  });
+
+  it("platformTours takes a title, a description and a path of the module, with or without an action", () => {
+    const texts = { title: { en: "Tour", de: "Tour" }, description: { en: "Short.", de: "Kurz." } };
+    const { meta } = platformTours;
+    expect(meta.safeParse({ ...texts, path: "/" }).success).toBe(true);
+    expect(meta.safeParse({ ...texts, path: "/notebooks", action: "start-tour" }).success).toBe(true);
+    expect(meta.safeParse({ ...texts, path: "https://example.com" }).success).toBe(false);
+    expect(meta.safeParse({ title: texts.title, path: "/" }).success).toBe(false);
   });
 
   it("speaks English and German", () => {
