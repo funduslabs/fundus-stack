@@ -413,7 +413,7 @@ owner of the address, and without telling who has an account (`src/modules/ident
 A **known browser** completed a sign-in with the address at this tenant before (`isKnownBrowser`). It has pauses of its own,
 which end when its code is used and grow only after 10 mails (`2h`: at most 25 in 24 hours), sign-ins of its own (20) and no
 part in the limit of the installation, so a stranger can use up nothing of it. It proves itself with the cookie
-`fundus_known_browser` (`HttpOnly`, `Secure`, `Path=/api/platform/v1/auth`, 30 days, `durations.sessionRetention`), which holds
+`fundus_known_browser` (`HttpOnly`, `Secure`, `Path=/api/platform/v1/auth`, 30 days, `durations.sessionRetention`, and in a demo no longer than the demo runs, `knownBrowserLifetimeOf`), which holds
 the ID of the sign-in and a random token and names nobody; the token is stored as SHA-256 with the sign-in and deleted with it.
 The browser is forgotten when its session is ended before it expires: signed out, or revoked by anybody. The cookie opens
 nothing: the code is still needed. Operators have the pauses of every address, but no part in the limit of the installation.
@@ -428,7 +428,8 @@ What these limits do **not** prevent, and what to know:
   still learn a little from the limit of the installation: whether their own code arrives tells whether a place was left.
 - A code is used up before the sign-in is stored. When the database fails in between, the right code counts as wrong
   afterwards, and the person asks for a new one.
-- Which codes were used, and all counts, are only in Valkey. After a loss of its data the limits start again, and a code can be
+- Which codes were used, and all counts, are only in Valkey, under a keyed hash of the address and the client network
+  (`counterIdOf`, HMAC-SHA-256 with a key derived from `mail.service.secret`), for at most 24 hours. A new secret starts them again. After a loss of its data the limits start again, and a code can be
   used a second time while it is valid.
 
 **Metric:** `fundus_platform_sign_in_refusals_total{limit}` counts the refusals (`address`: too many sign-ins; `code_pause`;

@@ -297,6 +297,16 @@ Then(
   },
 );
 
+Then(
+  "the cookie {string} of the response lasts at most {int} days",
+  function (this: PlatformWorld, name: string, days: number) {
+    const cookie = this.exchanges.at(-1)?.response.cookies.find((value) => value.startsWith(`${name}=`));
+    const maxAge = Number(/Max-Age=(\d+)/u.exec(cookie ?? "")?.[1]);
+    // It lasts almost as long, so it was not simply dropped.
+    ok(maxAge <= days * 86_400 && maxAge > (days - 1) * 86_400, `The cookie is ${cookie}.`);
+  },
+);
+
 Then("the response asks to wait at least {int} seconds", function (this: PlatformWorld, seconds: number) {
   const waits = Number(this.exchanges.at(-1)?.response.headers["retry-after"]);
   ok(waits >= seconds, `Retry-After is ${waits}.`);

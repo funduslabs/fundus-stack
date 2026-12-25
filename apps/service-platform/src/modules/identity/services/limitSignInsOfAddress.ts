@@ -6,6 +6,7 @@ import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { enforceRateLimit } from "../../../services/enforceRateLimit.ts";
 import { partitionOf } from "../../../services/partitionOf.ts";
 import type { ISignInCodeLane } from "../interfaces/ISignInCodeLane.ts";
+import { counterIdOf } from "./counterIdOf.ts";
 import { signInNetworkOf } from "./signInNetworkOf.ts";
 
 /** How many times `rateLimits.signInsPerAddress` an address has over all networks, and a known browser alone. */
@@ -27,11 +28,15 @@ export async function limitSignInsOfAddress(
   input: ISignInCodeLane,
 ): Promise<IResult<void, IRequestError>> {
   const { signInsPerAddress } = usePlatformConfig().rateLimits;
-  const address = `${partitionOf(input.realm)}:${input.email}`;
+  const partition = partitionOf(input.realm);
+  const address = `${partition}:${counterIdOf(input.email)}`;
   const ofAll = signInsPerAddress * ALL_NETWORKS_FACTOR;
   if (input.isKnownBrowser) return countSignIn({ key: `sign-in-known:${address}`, limit: ofAll });
   const network = signInNetworkOf(context.clientAddress);
-  const ofNetwork = await countSignIn({ key: `sign-in:${address}:${network}`, limit: signInsPerAddress });
+  const ofNetwork = await countSignIn({
+    key: `sign-in-network:${partition}:${counterIdOf(input.email, network)}`,
+    limit: signInsPerAddress,
+  });
   // A refused sign-in takes none of the others' places.
   return ofNetwork.isOk ? countSignIn({ key: `sign-in:${address}`, limit: ofAll }) : ofNetwork;
 }

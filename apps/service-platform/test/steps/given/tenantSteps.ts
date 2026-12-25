@@ -101,6 +101,14 @@ Given(
 );
 
 Given(
+  "a demo {string} that ends in {int} days with the owner {string}",
+  async function (this: PlatformWorld, alias: string, days: number, owner: string) {
+    const expiresAt = new Date(Date.now() + days * 86_400_000).toISOString();
+    await createOrganizationWithOwner(this, { alias, owner, isMfaRequired: false, expiresAt });
+  },
+);
+
+Given(
   "a demo {string} that ends at {string} with the owner {string}",
   async function (this: PlatformWorld, alias: string, expiresAt: string, owner: string) {
     await createOrganizationWithOwner(this, { alias, owner, isMfaRequired: false, expiresAt });
