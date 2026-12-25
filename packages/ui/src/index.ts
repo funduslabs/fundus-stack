@@ -108,6 +108,7 @@ export { Input } from "./components/Input.tsx";
 export { Kbd, KbdShortcut } from "./components/Kbd.tsx";
 export { Label } from "./components/Label.tsx";
 export { Link } from "./components/Link.tsx";
+export { Logo } from "./components/Logo.tsx";
 export { NavigationIcon } from "./components/NavigationIcon.tsx";
 export { Pagination } from "./components/Pagination.tsx";
 export {
@@ -214,6 +215,7 @@ export type { IInputProps } from "./interfaces/IInputProps.ts";
 export type { IKbdShortcutProps } from "./interfaces/IKbdShortcutProps.ts";
 export type { ILabelProps } from "./interfaces/ILabelProps.ts";
 export type { ILinkProps } from "./interfaces/ILinkProps.ts";
+export type { ILogoProps } from "./interfaces/ILogoProps.ts";
 export type { INavigationIconName } from "./interfaces/INavigationIconName.ts";
 export type { INavigationIconProps } from "./interfaces/INavigationIconProps.ts";
 export type { IPaginationProps } from "./interfaces/IPaginationProps.ts";

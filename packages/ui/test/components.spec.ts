@@ -339,3 +339,18 @@ test.describe("FeatureOffInDemo", () => {
     await expect(page.getByRole("link", { name: "Sprechen Sie mit uns" })).toBeVisible();
   });
 });
+
+test.describe("Logo", () => {
+  test("shows a wide logo whole, in its own proportions", async ({ page }) => {
+    await openStory(page, "components-logo--very-wide");
+    const box = await page.getByRole("img", { name: "Kestrel Logistics" }).boundingBox();
+    expect(box?.width).toBe(176);
+    await expect(page.getByRole("img", { name: "Kestrel Logistics" })).toHaveCSS("object-fit", "contain");
+  });
+
+  test("falls back to the initials when it cannot be loaded", async ({ page }) => {
+    await openStory(page, "components-logo--broken");
+    await expect(page.locator("[data-initials=KL]")).toBeVisible();
+    await expect(page.getByRole("img")).toHaveCount(0);
+  });
+});
