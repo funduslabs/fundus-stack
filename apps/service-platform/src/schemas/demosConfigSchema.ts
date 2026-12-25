@@ -1,3 +1,4 @@
+import { durationSchema } from "@fundusstack/config";
 import { z } from "zod";
 import { clientJwksSchema } from "./clientJwksSchema.ts";
 import { hostAddressSchema } from "./hostAddressSchema.ts";
@@ -29,9 +30,17 @@ export const demosConfigSchema = z
     /**
      * Where people ask about a feature that is off in demos: a web page or a
      * `mailto:` address, which the user interface links in place of the
-     * feature. Without it there is no link.
+     * feature, and the page at the address of an ended demo. Without it there
+     * is no link.
      */
     contactUrl: z.url({ protocol: /^(?:https?|mailto)$/u }).optional(),
+    /**
+     * How long the service of the demos keeps the data of an ended demo,
+     * counted from its mark for deletion: only for the date on the page at its
+     * address. It starts, delays and allows no deletion. Without it the page
+     * names no date.
+     */
+    keptAfterEnd: durationSchema.optional(),
     /**
      * The one service that manages the demos. It is no product: it
      * authenticates with `private_key_jwt` only, at the internal address only.

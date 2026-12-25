@@ -8,6 +8,7 @@ import type { ITenant } from "../interfaces/ITenant.ts";
 import type { IOperationsContext } from "../interfaces/IOperationsContext.ts";
 import { readOperationsContext } from "./readOperationsContext.ts";
 import { authenticateJwtCaller } from "./authenticateJwtCaller.ts";
+import { endedDemoOf } from "./endedDemoOf.ts";
 import { isOperatorHost } from "./isOperatorHost.ts";
 import { usePlatformConfig } from "../clients/usePlatformConfig.ts";
 
@@ -74,7 +75,9 @@ async function lookupAddress(context: IOperationsContext): Promise<IResult<Respo
   if (tenant === undefined || access === undefined) {
     return err({ code: "not_found", detail: `${context.url.hostname} is no address of this installation.` });
   }
-  return ok(Response.json({ address: "tenant", tenantId: tenant.id, isSuspended: access === "suspended" }));
+  const isSuspended = access === "suspended";
+  const endedDemo = endedDemoOf(tenant);
+  return ok(Response.json({ address: "tenant", tenantId: tenant.id, isSuspended, endedDemo }));
 }
 
 /**
@@ -128,7 +131,8 @@ async function lookupWayOutCaller(
  *   address of a service (`platform.serviceAddresses`) with its slug and
  *   internal URL, `{ address: "tenant", tenantId, isSuspended }`
  *   for the stored address of a tenant that is served or suspended
- *   (`ADDRESS_ACCESS`), `404` for any other host. Only with
+ *   (`ADDRESS_ACCESS`), with `endedDemo: { locale, keptUntil?, contactUrl? }`
+ *   for a demo that has ended (`endedDemoOf`), `404` for any other host. Only with
  *   `X-Fundus-Admission: 1`; it needs no credential, as every host answers
  *   the same through the gateway.
  * - `service-addresses`: `{ hosts }`, the host of every address of a service

@@ -10,7 +10,8 @@
 # service with a public address of its own under `serviceAddresses` (host, slug, url). The
 # service that manages demos goes under `demos.service` (slug, jwks), with the
 # products of every demo in `demos.products`; none locally, so it is off. The
-# address of "Talk to us" for features that are off in demos is `demos.contactUrl`.
+# address of "Talk to us" for features that are off in demos, and at the address
+# of an ended demo, is `demos.contactUrl`; `demos.keptAfterEnd` dates that page.
 platform:
   logLevel: debug
   # The operators sign in at their own address; a tenant created with just a

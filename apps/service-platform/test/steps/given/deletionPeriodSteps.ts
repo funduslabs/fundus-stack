@@ -2,14 +2,16 @@
  * @file `Given` steps of a platform with a short deletion period (and
  * reminder period) on the scenario's fresh installation, so a final deletion
  * and the operators' reminder are reached through the API alone, and of a
- * tenant its operator created there.
+ * tenant or demo its operator created there.
  */
 import { findFreePort, waitUntil } from "@fundusstack/testing";
 import { ok } from "node:assert/strict";
 import { Given } from "@cucumber/cucumber";
 import { createTestClient } from "../../support/createTestClient.ts";
 import { callAsClient } from "../../support/http/callAsClient.ts";
+import { demoServiceSettings } from "../../support/demos/demoServiceSettings.ts";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";
+import type { WriteTestConfigInput } from "../../support/interfaces/WriteTestConfigInput.ts";
 import { requirePrincipal } from "../../support/requirePrincipal.ts";
 import { startReplicaBehindGateway } from "../../support/service/startReplicaBehindGateway.ts";
 import { testBaseHost } from "../../support/testBaseHost.ts";
@@ -24,26 +26,23 @@ interface TenantDocument {
 
 /**
  * Starts the scenario's own service on its fresh installation with these
- * durations and, if given, this language of the operators' mails, and sends
- * everything there from now on.
+ * durations and further settings, and sends everything there from now on.
  */
 async function runWithDurations(
   world: PlatformWorld,
   durations: Readonly<Record<string, string>>,
-  operatorLanguage?: string,
+  further: NonNullable<WriteTestConfigInput["settings"]> = [],
 ): Promise<void> {
   ok(world.installation !== undefined, "Short durations need Given a fresh installation.");
   await startReplicaBehindGateway(world, {
     name: `deletion-${world.scenarioId}`,
     config: {
       settings: [
+        ...further,
         ...Object.entries(durations).map(([name, value]) => ({
           path: ["platform", "durations", name],
           value,
         })),
-        ...(operatorLanguage === undefined
-          ? []
-          : [{ path: ["platform", "mail", "operatorLanguage"], value: operatorLanguage }]),
       ],
     },
     readyTimeoutMs: 120_000,
@@ -85,7 +84,9 @@ Given(
   "the service runs on that installation with reminders every {string} and the operators' mails in {string}",
   { timeout: 150_000 },
   async function (this: PlatformWorld, reminder: string, language: string) {
-    await runWithDurations(this, { deletionPeriod: "30d", deletionReminder: reminder }, language);
+    await runWithDurations(this, { deletionPeriod: "30d", deletionReminder: reminder }, [
+      { path: ["platform", "mail", "operatorLanguage"], value: language },
+    ]);
   },
 );
 
@@ -98,9 +99,21 @@ Given(
 );
 
 Given(
-  "{string} created the tenant {string}",
-  async function (this: PlatformWorld, operator: string, alias: string) {
+  "the service runs on that installation with a service for demos and reminders every {string}",
+  { timeout: 150_000 },
+  async function (this: PlatformWorld, reminder: string) {
+    await runWithDurations(this, { deletionPeriod: "30d", deletionReminder: reminder }, [
+      ...demoServiceSettings(),
+      { path: ["platform", "internalAddress"], value: "platform.internal:3000" },
+    ]);
+  },
+);
+
+Given(
+  /^"([^"]+)" created the (tenant|demo) "([^"]+)"$/u,
+  async function (this: PlatformWorld, operator: string, kind: string, alias: string) {
     const { client } = requirePrincipal(this, operator);
+    const demo = kind === "demo" ? { isDemo: true, expiresAt: "2099-01-01T00:00:00.000Z" } : {};
     const slug = `${alias}-${this.scenarioId}`;
     const created = (await callAsClient({
       environment: this.environment,
@@ -111,7 +124,12 @@ Given(
       body: {
         data: {
           type: "tenants",
-          attributes: { name: alias, slug, ownerEmail: `${alias}-owner.${this.scenarioId}@mail.test` },
+          attributes: {
+            name: alias,
+            slug,
+            ownerEmail: `${alias}-owner.${this.scenarioId}@mail.test`,
+            ...demo,
+          },
         },
       },
       expectedStatus: 201,
