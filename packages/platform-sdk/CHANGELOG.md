@@ -1,5 +1,17 @@
 # @fundusstack/platform-sdk
 
+## 0.41.0
+
+### Minor Changes
+
+- 046f27b: The generated types contain the operations `getOrganizationLogo` and `updateOrganizationLogo`.
+
+### Patch Changes
+
+- Updated dependencies [54b0eff]
+  - @fundusstack/core@0.21.0
+  - @fundusstack/api-client@0.5.11
+
 ## 0.40.0
 
 ### Minor Changes

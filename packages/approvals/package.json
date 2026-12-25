@@ -1,6 +1,6 @@
 {
   "name": "@fundusstack/approvals",
-  "version": "0.6.9",
+  "version": "0.6.10",
   "description": "Approval requests with configurable four-eyes decisions for Fundus products: pure domain rules, persisted and emitted by the product.",
   "license": "Apache-2.0",
   "repository": {

@@ -1,5 +1,19 @@
 # @fundusstack/service-gateway
 
+## 0.82.0
+
+### Patch Changes
+
+- 9919f4f: A service may refuse a large body and close the connection while the gateway still sends the rest, such as with `413`. Its
+  answer now always reaches the client. Under load it was lost now and then, and the client got `502` `bad_gateway`. The same holds
+  for servers that are called through the way out.
+- Updated dependencies [54b0eff]
+  - @fundusstack/core@0.21.0
+  - @fundusstack/config@0.4.14
+  - @fundusstack/manifest@0.12.2
+  - @fundusstack/mtls@0.6.10
+  - @fundusstack/server@0.32.2
+
 ## 0.81.0
 
 ### Patch Changes
