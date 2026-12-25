@@ -2,10 +2,12 @@ import { Alert, AuthLayout } from "@fundusstack/ui";
 import { type FormEvent, type JSX, useState } from "react";
 import { useAcceptInvitation } from "../hooks/useAcceptInvitation.ts";
 import { useAuthText } from "../hooks/useAuthText.ts";
+import { usePrivacyNoticeUrls } from "../hooks/usePrivacyNoticeUrls.ts";
 import type { IAcceptInvitationFormProps } from "../interfaces/IAcceptInvitationFormProps.ts";
 import { invitationErrorOf } from "../services/invitationErrorOf.ts";
 import { AcceptInvitationButton } from "./AcceptInvitationButton.tsx";
 import { DisplayNameField } from "./DisplayNameField.tsx";
+import { PrivacyNoticeLink } from "./PrivacyNoticeLink.tsx";
 
 /**
  * The name others see, and the button that accepts the invitation with
@@ -17,12 +19,10 @@ import { DisplayNameField } from "./DisplayNameField.tsx";
 export function AcceptInvitationForm(props: IAcceptInvitationFormProps): JSX.Element {
   const { i18n, api, retryAfter, token, onComplete, onSignIn } = props;
   const t = useAuthText(i18n.language);
+  const noticeUrls = usePrivacyNoticeUrls(api);
   const [displayName, setDisplayName] = useState("");
   const name = displayName.trim();
   const acceptance = useAcceptInvitation({ api, retryAfter, onComplete, onSignIn });
-  function handleNameChange(value: string): void {
-    setDisplayName(value);
-  }
   function handleSubmit(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault();
     if (!acceptance.isPending && !acceptance.isBlocked && name !== "") acceptance.accept(token, name);
@@ -32,6 +32,7 @@ export function AcceptInvitationForm(props: IAcceptInvitationFormProps): JSX.Ele
       data-page="accept-invitation"
       title={t("invitationTitle")}
       description={t("invitationDescription")}
+      footer={noticeUrls && <PrivacyNoticeLink language={i18n.language} urls={noticeUrls} />}
     >
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
         {acceptance.failure !== undefined && (
@@ -43,7 +44,7 @@ export function AcceptInvitationForm(props: IAcceptInvitationFormProps): JSX.Ele
           language={i18n.language}
           value={displayName}
           disabled={acceptance.isPending}
-          onChange={handleNameChange}
+          onChange={setDisplayName}
         />
         <AcceptInvitationButton
           language={i18n.language}

@@ -1,5 +1,6 @@
 import type { Meta } from "@storybook/react-vite";
 import {
+  PRIVACY_NOTICE_URLS,
   rateLimited,
   refusal,
   SIGN_IN_RECOVERY_CODES,
@@ -23,6 +24,16 @@ export const SignIn = signingIn(SIGN_IN, { methods: [signInMethods([])] });
 export const SignInInGerman = at(
   { path: "/sign-in", heading: "Bei Fundus anmelden", language: "de" },
   signedOut,
+);
+
+/** The installation links its privacy notice, as in demos. */
+export const SignInWithPrivacyNotice = signingIn(SIGN_IN, {
+  methods: [signInMethods([], false, PRIVACY_NOTICE_URLS)],
+});
+
+export const SignInWithPrivacyNoticeInGerman = signingIn(
+  { path: "/sign-in", heading: "Bei Fundus anmelden", language: "de" },
+  { methods: [signInMethods([], false, PRIVACY_NOTICE_URLS)] },
 );
 
 /** A page of the console without a session: the sign-in, which returns to it afterwards. */

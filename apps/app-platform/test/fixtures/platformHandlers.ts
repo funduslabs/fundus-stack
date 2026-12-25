@@ -526,6 +526,7 @@ export function platformHandlers(options: PlatformHandlersOptions = {}): Request
             identityProviders: identityProviders.items
               .filter((provider) => provider.attributes?.["status"] === "active")
               .map((provider) => ({ id: provider.id, name: provider.attributes?.["name"] })),
+            privacyNoticeUrls: null,
           },
         },
       }),

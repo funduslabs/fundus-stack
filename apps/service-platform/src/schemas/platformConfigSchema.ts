@@ -13,6 +13,7 @@ import { httpConfigSchema } from "./httpConfigSchema.ts";
 import { operatorsConfigSchema } from "./operatorsConfigSchema.ts";
 import { operatorServicesConfigSchema } from "./operatorServicesConfigSchema.ts";
 import { mailConfigSchema } from "./mailConfigSchema.ts";
+import { privacyConfigSchema } from "./privacyConfigSchema.ts";
 import { mfaConfigSchema } from "./mfaConfigSchema.ts";
 import { valkeyConfigSchema } from "./valkeyConfigSchema.ts";
 import { webhooksConfigSchema } from "./webhooksConfigSchema.ts";
@@ -126,6 +127,8 @@ const platformSettingsSchema = z.object({
   demos: demosConfigSchema,
   /** Outgoing mail: sign-in codes and invitations. */
   mail: mailConfigSchema,
+  /** The privacy notice the mails and the sign-in link, and who is responsible in demos; neither without it. */
+  privacy: privacyConfigSchema,
   /** Authenticator apps (TOTP). */
   mfa: mfaConfigSchema,
   /** Valkey: realtime fan-out between replicas (pub/sub). */

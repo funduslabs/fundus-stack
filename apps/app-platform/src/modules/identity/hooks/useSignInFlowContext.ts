@@ -1,8 +1,9 @@
-import type { IAuthMethod, ILoginStep } from "@fundusstack/ui";
+import type { ILoginStep } from "@fundusstack/ui";
 import { useCallback, useRef, useState } from "react";
 import type { IPendingSignIn } from "../interfaces/IPendingSignIn.ts";
 import type { ISignInFlowContext } from "../interfaces/ISignInFlowContext.ts";
 import type { ISignInFlowState } from "../interfaces/ISignInFlowState.ts";
+import type { ISignInOffer } from "../interfaces/ISignInOffer.ts";
 import type { IUseSignInFlowArgs } from "../interfaces/IUseSignInFlowArgs.ts";
 import { rememberSignIn } from "../services/rememberSignIn.ts";
 import { useAuthText } from "./useAuthText.ts";
@@ -22,7 +23,7 @@ export function useSignInFlowContext(
   const t = useAuthText(args.language);
   const signIn = useRef<IPendingSignIn | undefined>(undefined);
   const [step, setStep] = useState<ILoginStep | undefined>(undefined);
-  const [methods, setMethods] = useState<readonly IAuthMethod[] | undefined>(undefined);
+  const [offer, setOffer] = useState<ISignInOffer | undefined>(undefined);
   // The platform names no reason, so neither does the screen.
   const [error, setError] = useState<string | undefined>(
     args.hasSsoFailed === true ? t("signInSsoFailed") : undefined,
@@ -42,7 +43,7 @@ export function useSignInFlowContext(
     onComplete: args.onComplete,
     returnTo: args.returnTo ?? "/",
     onRedirect: args.onRedirect ?? leaveFor,
-    setMethods,
+    setOffer,
     signIn: () => signIn.current,
     remember,
     setStep,
@@ -52,7 +53,7 @@ export function useSignInFlowContext(
     setHasLostRecoveryCodes,
     disableFor,
   };
-  return [flow, { methods, step, hasLostRecoveryCodes, isStalled, error, isPending, disabledActions }];
+  return [flow, { offer, step, hasLostRecoveryCodes, isStalled, error, isPending, disabledActions }];
 }
 
 /**

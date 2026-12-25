@@ -13,6 +13,7 @@ import { useDatabase } from "../../../clients/useDatabase.ts";
 import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 import { openMailBatch } from "../../../services/openMailBatch.ts";
 import { operatorIdOf } from "../../../services/operatorIdOf.ts";
+import { OPERATOR_MAIL_PARTITION } from "../../../constants/OPERATOR_MAIL_PARTITION.ts";
 import { OPERATOR_PARTITION } from "../../../constants/OPERATOR_PARTITION.ts";
 import type { IMailBatch } from "../../../interfaces/IMailBatch.ts";
 import type { INewMail } from "../../../interfaces/INewMail.ts";
@@ -30,7 +31,7 @@ import type { INewMail } from "../../../interfaces/INewMail.ts";
  */
 export async function sendDeletionReminders(context: IWorkContext): Promise<void> {
   if (usePlatformConfig().operators.length === 0) return;
-  const mails = await openMailBatch(OPERATOR_PARTITION);
+  const mails = await openMailBatch(OPERATOR_MAIL_PARTITION);
   if (!mails.isOk) {
     context.logger.warn("deletion reminder not queued", { code: mails.error.code });
     return;

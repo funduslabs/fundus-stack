@@ -80,8 +80,21 @@ const IDENTITY_PROVIDER_IDS: Readonly<Record<string, string>> = {
   "Kestrel Okta": "01900000-0009-7737-846f-727900000002",
 };
 
-/** `GET /auth/sign-in-methods` with the identity providers `names`, single sign-on enforced if `isSsoEnforced`. */
-export function signInMethods(names: readonly string[], isSsoEnforced = false): Answer {
+/** The privacy notice an installation of the stories links. */
+export const PRIVACY_NOTICE_URLS = {
+  en: "https://kestrel.example/privacy",
+  de: "https://kestrel.example/datenschutz",
+} as const;
+
+/**
+ * `GET /auth/sign-in-methods` with the identity providers `names`, single sign-on enforced if `isSsoEnforced`
+ * and the privacy notice `privacyNoticeUrls`.
+ */
+export function signInMethods(
+  names: readonly string[],
+  isSsoEnforced = false,
+  privacyNoticeUrls: typeof PRIVACY_NOTICE_URLS | null = null,
+): Answer {
   return () =>
     document({
       data: {
@@ -91,6 +104,7 @@ export function signInMethods(names: readonly string[], isSsoEnforced = false): 
           isEmailCodeAvailable: true,
           isSsoEnforced,
           identityProviders: names.map((name) => ({ id: IDENTITY_PROVIDER_IDS[name], name })),
+          privacyNoticeUrls,
         },
       },
     });

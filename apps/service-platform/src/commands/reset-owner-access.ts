@@ -39,7 +39,7 @@ export default async function resetOwnerAccess(
   const found = await tenantOf(slug);
   if (!found.isOk) return found;
   const tenant = found.value;
-  const mails = await openMailBatch(tenant.id);
+  const mails = await openMailBatch(tenant);
   if (!mails.isOk) return mails;
   const result = await resetOwnerAccessOfTenant(context, {
     mails: mails.value,

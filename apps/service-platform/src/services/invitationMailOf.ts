@@ -13,7 +13,8 @@ const DAY_MS = 86_400_000;
  * about the invitation, so a mail with a newer link replaces it, and
  * expiring with the invitation. The token is in the fragment, so it never
  * reaches a server log. The link takes the scheme of the public addresses
- * (`publicScheme`), like every issuer.
+ * (`publicScheme`), like every issuer. In a demo it also says where the
+ * address came from and what it is used for.
  *
  * @param input - The recipient, the language, the organization's name and host, the token, the invitation and its expiry.
  * @returns The mail to queue.
@@ -38,6 +39,7 @@ export function invitationMailOf(input: IInvitationMailArgs): INewMail {
         url: `${publicScheme}://${input.host}/invitations/accept#token=${input.token}`,
       },
       notes: [days === 1 ? texts.validityOneDay : fillMailText(texts.validity, { days }), texts.unexpected],
+      addressSource: fillMailText(texts.addressSource, { organization }),
     },
     expiresAt: input.expiresAt,
   };

@@ -1,10 +1,12 @@
 import type { IMailAction } from "../interfaces/IMailAction.ts";
+import type { IMailFooter } from "../interfaces/IMailFooter.ts";
 import type { IMailItem } from "../interfaces/IMailItem.ts";
 import type { IMailLanguage } from "../interfaces/IMailLanguage.ts";
 import type { IMailMessage } from "../interfaces/IMailMessage.ts";
 import { MAIL_CODE_FONT_STACK } from "../constants/MAIL_CODE_FONT_STACK.ts";
 import { MAIL_FRAME_TEXTS } from "../constants/MAIL_FRAME_TEXTS.ts";
 import { escapeHtml } from "./escapeHtml.ts";
+import { mailNotesOf } from "./mailNotesOf.ts";
 
 /** The attributes of a table used only for layout. */
 const LAYOUT_TABLE = 'role="presentation" cellpadding="0" cellspacing="0" border="0"';
@@ -21,9 +23,10 @@ const LINK = "color:#c23700;word-break:break-all;";
  *
  * @param message - What the mail says.
  * @param language - The language of the mail, for the line before a written-out link.
+ * @param footer - What stands below the card, which decides about one of the notes (`mailNotesOf`).
  * @returns The HTML of the card, a table cell's content.
  */
-export function mailCardHtmlOf(message: IMailMessage, language: IMailLanguage): string {
+export function mailCardHtmlOf(message: IMailMessage, language: IMailLanguage, footer: IMailFooter): string {
   const card = "background-color:#ffffff;border:1px solid #e4e3de;border-radius:8px;padding:32px;";
   const heading = "margin:0 0 16px;font-size:22px;line-height:30px;font-weight:700;color:#18181b;";
   const note = "margin:16px 0 0;font-size:14px;line-height:21px;color:#55555e;";
@@ -35,7 +38,9 @@ export function mailCardHtmlOf(message: IMailMessage, language: IMailLanguage): 
     ...(message.code === undefined ? [] : [codeHtmlOf(message.code)]),
     ...(message.items === undefined || message.items.length === 0 ? [] : [itemsHtmlOf(message.items)]),
     ...(message.action === undefined ? [] : [actionHtmlOf(message.action, language)]),
-    ...message.notes.map((text) => `<p class="fm-muted" style="${note}">${escapeHtml(text)}</p>`),
+    ...mailNotesOf(message, footer).map(
+      (text) => `<p class="fm-muted" style="${note}">${escapeHtml(text)}</p>`,
+    ),
     "</td>",
     "</tr></table>",
   ].join("\n");

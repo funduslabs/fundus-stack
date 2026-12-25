@@ -49,7 +49,7 @@ export async function createUser(
   if (!tenant.isOk) return tenant;
   const permitted = await checkCreationPermissions(context, input);
   if (!permitted.isOk) return permitted;
-  const mails = await openMailBatch(tenant.value.id);
+  const mails = await openMailBatch(tenant.value);
   if (!mails.isOk) return mails;
   const welcome =
     input.document.meta?.shouldSendWelcomeEmail === false

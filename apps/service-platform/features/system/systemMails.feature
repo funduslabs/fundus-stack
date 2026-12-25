@@ -23,6 +23,7 @@ Feature: System mails in the language of their reader, as HTML and plain text
     And the mail contains "This mail was sent automatically by Fundus."
     And the HTML of the mail shows the code of its plain text on its own
     And the HTML of the mail contains "<title>Your sign-in code</title>"
+    And the mail names no privacy notice and nobody responsible
     And the mail loads nothing from outside
 
   Scenario: A sign-in code in German, the language the user chose
@@ -82,6 +83,7 @@ Feature: System mails in the language of their reader, as HTML and plain text
     And the mail contains "Einladung annehmen: http://{acme.host}/invitations/accept#token="
     And the mail contains "Die Einladung ist 1 Tag gültig."
     And the HTML of the mail contains ">Einladung annehmen</a>"
+    And the mail names no privacy notice and nobody responsible
     And the HTML of the mail contains "href=\"http://{acme.host}/invitations/accept#token="
     And the mail loads nothing from outside
 
@@ -131,6 +133,7 @@ Feature: System mails in the language of their reader, as HTML and plain text
     And the mail contains "An account was created for you in acme on Fundus."
     And the mail contains "Sign in: http://{acme.host}/sign-in"
     And the HTML of the mail contains ">Sign in</a>"
+    And the mail names no privacy notice and nobody responsible
     And the mail loads nothing from outside
 
   Scenario: A welcome mail in the default language of the organization for a user who chose none

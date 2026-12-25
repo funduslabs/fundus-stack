@@ -34,6 +34,13 @@ service-platform:
         url: http://spicedb.authz.svc:8443
       mail:
         from: Fundus <no-reply@example.com>
+      privacy:
+        noticeUrls:
+          en: https://example.com/privacy
+          de: https://example.com/datenschutz
+        controller:
+          en: Example Ltd
+          de: Example GmbH
     sections:
       products:
         example:

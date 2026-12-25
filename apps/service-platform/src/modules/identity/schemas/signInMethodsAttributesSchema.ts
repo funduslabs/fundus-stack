@@ -22,4 +22,10 @@ export const signInMethodsAttributesSchema = z.object({
    * Read-only: set by the server, ignored in requests.
    */
   identityProviders: z.array(z.object({ id: z.uuid(), name: z.string() })),
+  /**
+   * The address of the privacy notice the screen links, by language; null when the installation links none here (`platform.privacy`).
+   *
+   * Read-only: set by the server, ignored in requests.
+   */
+  privacyNoticeUrls: z.object({ en: z.url(), de: z.url() }).nullable(),
 });

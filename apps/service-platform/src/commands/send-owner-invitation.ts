@@ -26,7 +26,7 @@ export default async function sendOwnerInvitation(
       detail: "platform.setup has created no tenant. Operators send an invitation again with the API.",
     });
   }
-  const mails = await openMailBatch(tenant.id);
+  const mails = await openMailBatch(tenant);
   if (!mails.isOk) return mails;
   const invited = await reissueOwnerInvitationOfTenant(context, {
     directory: DIRECTORY_OPERATIONS,

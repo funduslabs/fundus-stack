@@ -1,9 +1,12 @@
 import { createUuidV7 } from "@fundusstack/core";
 import type { IMail } from "@fundusstack/mail";
 import type { IMailMessage } from "../interfaces/IMailMessage.ts";
+import { OPERATOR_MAIL_PARTITION } from "../constants/OPERATOR_MAIL_PARTITION.ts";
 import { TEST_MAIL_TEXTS } from "../constants/TEST_MAIL_TEXTS.ts";
+import { mailFooterOf } from "./mailFooterOf.ts";
 import { mailHtmlOf } from "./mailHtmlOf.ts";
 import { mailTextOf } from "./mailTextOf.ts";
+import { privacyNoticeOf } from "./privacyNoticeOf.ts";
 import { senderOf } from "./senderOf.ts";
 import { usePlatformConfig } from "../clients/usePlatformConfig.ts";
 
@@ -31,14 +34,15 @@ export function testMailOf(to: string): IMail {
     paragraphs: [texts.intro],
     notes: [texts.note],
   };
+  const footer = mailFooterOf(language, privacyNoticeOf(OPERATOR_MAIL_PARTITION));
   return {
     id: createUuidV7(),
     kind: "test",
     sender: senderOf(mail.from),
     recipient: { address: to },
     subject: message.subject,
-    html: mailHtmlOf(message, language),
-    text: mailTextOf(message, language),
+    html: mailHtmlOf(message, language, footer),
+    text: mailTextOf(message, footer),
     language,
     expiresAt: new Date(Date.now() + TEST_MAIL_LIFETIME_MS).toISOString(),
   };

@@ -22,6 +22,7 @@ Feature: Sign-in methods of an address
     And the response value "/data/attributes/isEmailCodeAvailable" is "true"
     And the response value "/data/attributes/isSsoEnforced" is "false"
     And the response value "/data/attributes/identityProviders" is "[{\"id\":\"{Okta}\",\"name\":\"Okta\"},{\"id\":\"{Entra}\",\"name\":\"Entra\"}]"
+    And the response value "/data/attributes/privacyNoticeUrls" is "null"
 
   @operation:getSignInMethods:200
   Scenario: An organization that enforces single sign-on says so

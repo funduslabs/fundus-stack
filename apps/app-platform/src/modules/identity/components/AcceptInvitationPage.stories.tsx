@@ -1,5 +1,12 @@
 import type { Meta } from "@storybook/react-vite";
-import { rateLimited, refusal, signInIn, signingIn } from "../../../../test/fixtures/authPageHandlers.ts";
+import {
+  PRIVACY_NOTICE_URLS,
+  rateLimited,
+  refusal,
+  signInIn,
+  signingIn,
+  signInMethods,
+} from "../../../../test/fixtures/authPageHandlers.ts";
 import { at, routeMeta, signedOut } from "../../../../test/fixtures/routeStories.tsx";
 
 const meta = { ...routeMeta, title: "Routes/Accept invitation" } satisfies Meta;
@@ -9,6 +16,11 @@ export default meta;
 const ACCEPT = { path: "/invitations/accept#token=story-invitation", heading: "Join your organization" };
 
 export const AcceptInvitation = at(ACCEPT, signedOut);
+
+/** The installation links its privacy notice, as in demos. */
+export const AcceptInvitationWithPrivacyNotice = signingIn(ACCEPT, {
+  methods: [signInMethods([], false, PRIVACY_NOTICE_URLS)],
+});
 
 /** The organization requires an authenticator app, which the new user sets up next. */
 export const AcceptInvitationWithMfa = signingIn(ACCEPT, {

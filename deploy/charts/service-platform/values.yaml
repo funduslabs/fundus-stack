@@ -69,6 +69,17 @@ config:
     #   from: Fundus <no-reply@example.com>
     #   # Language of the mails to operators, who belong to no organization: en or de.
     #   operatorLanguage: en
+    # The privacy notice the mails and the sign-in link, and who is responsible
+    # in demos, by language. Without it nothing names one. `scope` is `demos`
+    # (the default) or `all`: every mail and every sign-in.
+    # privacy:
+    #   noticeUrls:
+    #     en: https://example.com/privacy
+    #     de: https://example.com/datenschutz
+    #   controller:
+    #     en: Example Ltd
+    #     de: Example GmbH
+    #   scope: demos
     # spiceDb:
     #   url: http://spicedb.spicedb.svc:8443
     # The gateway's X-Forwarded-For is trusted from global.fundus.clusterNetworks.

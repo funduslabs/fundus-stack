@@ -39,7 +39,7 @@ export async function resendInvitation(
   const permitted = await assertTenantPermission(context, { permission: "platform.manage_users" });
   if (!permitted.isOk) return permitted;
   const token = createOpaqueToken();
-  const mails = await openMailBatch(tenant.value.id);
+  const mails = await openMailBatch(tenant.value);
   if (!mails.isOk) return mails;
   const resent = await runTenantTransaction(context, {
     tenantId: tenant.value.id,

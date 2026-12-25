@@ -15,8 +15,8 @@ import { queueSignInCodeMail } from "./queueSignInCodeMail.ts";
 import type { ISignInRealm } from "../../../interfaces/ISignInRealm.ts";
 import { signInRealmOfHost } from "./signInRealmOfHost.ts";
 import { runRealmTransaction } from "../../../services/runRealmTransaction.ts";
+import { mailPartitionOf } from "../../../services/mailPartitionOf.ts";
 import { openMailBatch } from "../../../services/openMailBatch.ts";
-import { partitionOf } from "../../../services/partitionOf.ts";
 import type { IMailBatch } from "../../../interfaces/IMailBatch.ts";
 import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 
@@ -37,7 +37,7 @@ export async function resendCodeSignIn(
   if (!realm.isOk) return realm;
   const code = createEmailCode();
   const codeHash = await hashCode(code);
-  const mails = await openMailBatch(partitionOf(realm.value));
+  const mails = await openMailBatch(mailPartitionOf(realm.value));
   if (!mails.isOk) return mails;
   const signIn = await runRealmTransaction(context, {
     realm: realm.value,

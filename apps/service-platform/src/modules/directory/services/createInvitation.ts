@@ -49,7 +49,7 @@ export async function createInvitation(
     const held = await requirePermissionHeld(context, { permission: "platform.manage_teams", detail });
     if (!held.isOk) return held;
   }
-  const mails = await openMailBatch(tenant.value.id);
+  const mails = await openMailBatch(tenant.value);
   if (!mails.isOk) return mails;
   const invitationMail = {
     mails: mails.value,

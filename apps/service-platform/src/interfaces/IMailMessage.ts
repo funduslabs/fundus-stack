@@ -23,4 +23,10 @@ export interface IMailMessage {
   readonly items?: readonly IMailItem[] | undefined;
   /** Small print after them, such as what to do with an unexpected mail. */
   readonly notes: readonly string[];
+  /**
+   * Where the address came from and what it is used for, in a mail to someone
+   * who did not give it themselves; the last note, only in the mails of a
+   * demo, whose footer names who "we" are.
+   */
+  readonly addressSource?: string | undefined;
 }
