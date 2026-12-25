@@ -5,6 +5,7 @@ import { readIdempotencyKeyHeader } from "./readIdempotencyKeyHeader.ts";
 import { runIdempotently } from "./runIdempotently.ts";
 import type { IRequestError } from "../interfaces/IRequestError.ts";
 import type { IRunIdempotentRequestArgs } from "../interfaces/IRunIdempotentRequestArgs.ts";
+import { readRequestText } from "./readRequestText.ts";
 import { findRequestState } from "./findRequestState.ts";
 
 /**
@@ -20,7 +21,8 @@ import { findRequestState } from "./findRequestState.ts";
  * @param input - The store, scope, retention and replay of the service.
  * @returns The result of the route or the stored response, or
  *   `idempotency_key_reused` (`422`) for another request with the same key,
- *   `idempotency_key_in_use` (`409`) while the first still runs.
+ *   `idempotency_key_in_use` (`409`) while the first still runs, or
+ *   `request_too_large` (`413`), before anything is stored, above the limit of the operation.
  */
 export async function runIdempotentRequest(
   event: H3Event,
@@ -35,6 +37,8 @@ export async function runIdempotentRequest(
   }
   const fingerprintKey = await input.fingerprintKeyOf?.(event);
   if (fingerprintKey?.isOk === false) return fingerprintKey;
+  const body = await readRequestText(event, { shouldKeepBody: true });
+  if (!body.isOk) return body;
   const store = input.storeOf(event);
   const storeKey = `${input.scopeOf(event)}:${state.operationId}:${key}`;
   const releaseOnError = onError(async () => {
@@ -43,7 +47,7 @@ export async function runIdempotentRequest(
   return runIdempotently({
     store,
     storeKey,
-    fingerprint: await fingerprintRequest(state.fields, fingerprintKey?.value),
+    fingerprint: fingerprintRequest({ ...state.fields, body: body.value }, fingerprintKey?.value),
     retentionMs: input.retentionOf(event),
     ...(input.replay === undefined ? {} : { replay: input.replay }),
     run: async () => {

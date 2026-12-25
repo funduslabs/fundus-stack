@@ -805,7 +805,8 @@ The template for a new operation is
    operations is in `src/modules/<module>/schemas/`, that of a component of
    several modules in `src/schemas/`.
 5. **Middleware:** `...operationMiddleware({ operationId, servers, security,
-   errorFormat? })` (`servers` and `security` as in the metadata), then
+   errorFormat?, maxBodyBytes? })` (a request body above `maxBodyBytes`,
+   1 MiB by default, is `413`; `servers` and `security` as in the metadata), then
    `idempotency()` for a creating `POST` with `Idempotency-Key`, and last
    `operationResponses({ "<status>": { contentType, schema, headers } })`
    with the successful responses (`406`, writing, `ETag` when `headers`

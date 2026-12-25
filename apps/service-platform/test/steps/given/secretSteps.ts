@@ -112,3 +112,12 @@ Given("the request body imports {int} secrets", function (this: PlatformWorld, c
     body: JSON.stringify({ data: { type: "secret-folders", attributes: { content } } }),
   };
 });
+
+Given(
+  "the request body imports a file of {int} empty lines and one secret",
+  function (this: PlatformWorld, lines: number) {
+    const content = `${"\n".repeat(lines)}API_KEY=test-value`;
+    const body = JSON.stringify({ data: { type: "secret-folders", attributes: { content } } });
+    this.pendingRequest = { ...this.pendingRequest, body };
+  },
+);

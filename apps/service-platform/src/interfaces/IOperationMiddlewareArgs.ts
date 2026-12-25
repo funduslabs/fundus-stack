@@ -24,4 +24,6 @@ export interface IOperationMiddlewareArgs {
   readonly permission?: "operator" | "demos";
   /** How errors are written, when not as JSON:API in `application/vnd.api+json` (OAuth, `application/json`, HTML). */
   readonly errorFormat?: IErrorFormat;
+  /** How many bytes the request body may have; 1 MiB when omitted. */
+  readonly maxBodyBytes?: number;
 }
