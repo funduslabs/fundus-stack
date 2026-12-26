@@ -1,9 +1,10 @@
+import { RATE_LIMIT_STATUS } from "../constants/RATE_LIMIT_STATUS.ts";
 import type { IApiCall } from "../interfaces/IApiCall.ts";
 import type { IApiCoverage } from "../interfaces/IApiCoverage.ts";
 import type { IApiOperation } from "../interfaces/IApiOperation.ts";
 import type { IOperationCoverage } from "../interfaces/IOperationCoverage.ts";
 
-/** A status code the gate counts; `default` and ranges like `4XX` are not counted. */
+/** A single status code, unlike `default` and ranges like `4XX`, which the gate does not count. */
 const COUNTED_STATUS = /^\d{3}$/;
 
 /** Status of the shared `notImplemented` handler. */
@@ -12,7 +13,8 @@ const NOT_IMPLEMENTED = "501";
 /**
  * Compares the recorded calls with the operations of the OpenAPI document: per operation the
  * documented statuses that were hit and missed, the statuses received that
- * the document does not list, and whether the operation is built yet.
+ * the document does not list, and whether the operation is built yet. A
+ * documented `429` (`RATE_LIMIT_STATUS`) is not counted, hit or not.
  *
  * @param operations - The operations of the OpenAPI document with their documented statuses.
  * @param calls - The calls the Cucumber processes recorded, each with the status it received.
@@ -31,7 +33,8 @@ export function computeApiCoverage(
   }
   const coverage = operations.map((operation): IOperationCoverage => {
     const statuses = received.get(operation.operationId) ?? new Set<string>();
-    const documented = Object.keys(operation.responses).filter((status) => COUNTED_STATUS.test(status));
+    const listed = Object.keys(operation.responses).filter((status) => COUNTED_STATUS.test(status));
+    const documented = listed.filter((status) => status !== RATE_LIMIT_STATUS);
     const hit = documented.filter((status) => statuses.has(status));
     const missing = documented.filter((status) => !statuses.has(status));
     const hasSucceeded = hit.some((status) => status.startsWith("2") || status.startsWith("3"));
@@ -43,7 +46,7 @@ export function computeApiCoverage(
       hit,
       missing,
       undocumented: [...statuses]
-        .filter((status) => !documented.includes(status) && status !== NOT_IMPLEMENTED)
+        .filter((status) => !listed.includes(status) && status !== NOT_IMPLEMENTED)
         .toSorted(),
       isNotImplemented: statuses.has(NOT_IMPLEMENTED),
       state: missing.length === 0 ? "complete" : hasSucceeded ? "implemented" : "pending",

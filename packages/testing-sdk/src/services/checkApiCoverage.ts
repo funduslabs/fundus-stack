@@ -14,8 +14,9 @@ import { readApiOperations } from "./readApiOperations.ts";
  * the recorded calls with the operations and documented statuses of the
  * `/_openapi.json` the run saved from the service (`saveOpenApiDocument`)
  * and writes `api-coverage.json` to the coverage folder. The gate passed
- * when every documented status of every operation was hit (`default` and
- * ranges such as `4XX` are not counted; there is no exception list). Fails
+ * when every documented status of every operation was hit (`default`, ranges
+ * such as `4XX` and `429`, `RATE_LIMIT_STATUS`, are not counted; there is no
+ * exception list). Fails
  * when the run saved no document.
  *
  * @param input - The coverage folder.

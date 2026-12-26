@@ -63,6 +63,32 @@ describe("findScenarioTagProblems", () => {
     ).toEqual([]);
   });
 
+  it("accepts a documented 429 with and without a scenario, and no 429 the operation does not document", () => {
+    const limited = {
+      paths: {
+        "/api/orders/v1/orders": {
+          get: { operationId: "listOrders", responses: { "200": {}, "429": {} } },
+          post: { operationId: "createOrder", responses: { "201": {} } },
+        },
+      },
+    };
+    const problemsOf = (tags: string) =>
+      findScenarioTagProblems({
+        documents: [limited],
+        features: [{ path: "a.feature", text: `Feature: Orders\n\n  ${tags}\n  Scenario: All\n` }],
+      });
+    expect(problemsOf("@operation:listOrders:200 @operation:createOrder:201")).toEqual([]);
+    expect(
+      problemsOf("@operation:listOrders:200 @operation:listOrders:429 @operation:createOrder:201"),
+    ).toEqual([]);
+    expect(problemsOf("@operation:listOrders:429 @operation:createOrder:201")).toEqual([
+      "No scenario is tagged @operation:listOrders:200.",
+    ]);
+    expect(
+      problemsOf("@operation:listOrders:200 @operation:createOrder:201 @operation:createOrder:429"),
+    ).toEqual(["a.feature:3: @operation:createOrder:429 names nothing the OpenAPI documents describe."]);
+  });
+
   it("names a tag of nothing documented, and a pending tag that is tagged by now or names nothing", () => {
     const text = `${complete}\n  @operation:createOrder:500\n  Scenario: Gone\n    Given nothing\n`;
     expect(
