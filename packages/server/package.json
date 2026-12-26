@@ -23,7 +23,7 @@
         "default": "./dist/index.js"
       }
     },
-    "access": "restricted",
+    "access": "public",
     "registry": "https://registry.npmjs.org/"
   },
   "scripts": {
