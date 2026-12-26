@@ -142,6 +142,12 @@ describe("a sample module in a sample host", () => {
         );
         // usePlatform() of the host's module SDK, in a page the plugin loaded lazily.
         expect(page.textContent).toBe("Hello Ada from sample");
+        expect(page.getAttribute("data-page-theme")).toBe("dark");
+        // One toast store for both: a second copy of the components would keep the module's toast to itself.
+        await waitFor(
+          () => dom.window.document.body.textContent?.includes("A toast of the module"),
+          () => `no toast in the host's toaster: ${JSON.stringify(errors)}`,
+        );
         // The range of the installed module SDK, set by the build: the module's source has none.
         const [major, minor] = platformVersion.split(".");
         expect(dom.window.fundusSmoke).toEqual({ mounted: true, platform: `^${major}.${minor}` });
