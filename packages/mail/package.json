@@ -1,6 +1,6 @@
 {
   "name": "@fundusstack/mail",
-  "version": "0.1.3",
+  "version": "0.84.0",
   "description": "The open contract of the mail service through which the platform hands over its system mails, with its signed client and what a mail service needs to receive a mail.",
   "license": "Apache-2.0",
   "repository": {

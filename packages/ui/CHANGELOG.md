@@ -1,5 +1,12 @@
 # @fundusstack/ui
 
+## 0.84.0
+
+### Minor Changes
+
+- Everything in the repository now has one version: every package, image and chart. The version of this package goes back from
+  3.10.2 to 0.84.0, so raise it by hand: 0.84.0 is the newer one.
+
 ## 3.10.2
 
 ### Patch Changes
