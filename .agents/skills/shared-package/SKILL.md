@@ -26,19 +26,21 @@ A shared package never depends on a product or on an app of this repository.
 1. Copy a small package such as `packages/authz` and rename the folder; the package name follows the folder
    name.
 2. Keep from the copy: `"type": "module"`, `exports` → `./src/index.ts`, `publishConfig.exports` →
-   `./dist/index.{js,d.ts}`, `publishConfig.registry`, `files: ["dist"]`, `license: Apache-2.0`,
+   `./dist/index.{js,d.ts}`, `publishConfig.registry`, `publishConfig.access: public`, the `version` that every package has, `files: ["dist"]`, `license: Apache-2.0`,
    `repository.directory`, the scripts `build` (tsdown), `typecheck`, `test` and `publint`.
 3. Add external dependencies to the `catalog:` in `pnpm-workspace.yaml` first.
 4. Write a README that says what the package is for and lists its exports.
 5. Add the package to the package table in the root `README.md`.
+6. Tell an owner of the organisation: before the first release with the package, they publish it once by hand and let
+   npm trust `release.yml` for it.
 
 ## Changing a package
 
 - Export everything public from `src/index.ts`; nothing else is public API.
 - Write tests for every exported function.
 - Keep the README of the package in step with its exports.
-- Add a changeset (`pnpm changeset`): patch for fixes, minor for additions, major for breaking changes, and
-  `!` in the commit message of a breaking change.
+- Add a changeset (`pnpm changeset`): patch for fixes, minor for additions and breaking changes, and `!` in the
+  commit message of a breaking change. While the version is below 1.0.0, `check:commits` rejects `major`.
 
 ## Done when
 
