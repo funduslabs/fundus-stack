@@ -119,11 +119,14 @@ Given(
   'the installation reports clicks on "Talk to us"',
   { timeout: 150_000 },
   async function (this: PlatformWorld) {
+    const prometheusPort = await findFreePort();
     await startReplicaBehindGateway(this, {
+      prometheusPort,
       name: `demo-contact-${this.scenarioId}`,
       config: { settings: [{ path: ["platform", "demos"], value: { shouldReportContact: true } }] },
       readyTimeoutMs: 120_000,
     });
+    this.replicaMetricsUrls.push(`http://127.0.0.1:${prometheusPort}/metrics`);
   },
 );
 
