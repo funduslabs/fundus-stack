@@ -1,6 +1,6 @@
 import { ok } from "node:assert/strict";
 import { Then } from "@cucumber/cucumber";
-import { createUuidV7 } from "@fundusstack/core";
+import { createUuidV7 } from "@fundusstack/platform-sdk/core";
 import type { IExchangeWorld } from "../interfaces/IExchangeWorld.ts";
 import { queryAsTenant } from "./queryAsTenant.ts";
 import { useDatabase } from "./useDatabase.ts";

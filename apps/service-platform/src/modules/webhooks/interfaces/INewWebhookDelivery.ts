@@ -1,4 +1,4 @@
-import type { IEventEnvelope } from "@fundusstack/core";
+import type { IEventEnvelope } from "@fundusstack/platform-sdk/core";
 
 /**
  * A delivery of one event to one subscriber, to schedule: a tenant

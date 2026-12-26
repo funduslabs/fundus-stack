@@ -1,4 +1,4 @@
-import { err, type IError, type IResult, ok } from "@fundusstack/core";
+import { err, type IError, type IResult, ok } from "@fundusstack/platform-sdk/core";
 import type { IApiOperation } from "../interfaces/IApiOperation.ts";
 import type { IApiOperationOfArgs } from "../interfaces/IApiOperationOfArgs.ts";
 import type { IApiResponse } from "../interfaces/IApiResponse.ts";

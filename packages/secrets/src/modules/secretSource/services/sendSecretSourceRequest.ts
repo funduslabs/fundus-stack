@@ -1,4 +1,4 @@
-import { attempt, err, type IError, type IResult } from "@fundusstack/core";
+import { attempt, err, type IError, type IResult } from "@fundusstack/platform-sdk/core";
 import type { ISendSecretSourceRequestArgs } from "../interfaces/ISendSecretSourceRequestArgs.ts";
 
 const TIMEOUT_MS = 10_000;

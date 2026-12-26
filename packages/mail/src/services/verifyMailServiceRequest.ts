@@ -1,4 +1,4 @@
-import { err, type IError, type IResult, ok } from "@fundusstack/core";
+import { err, type IError, type IResult, ok } from "@fundusstack/platform-sdk/core";
 import { verifyWebhookSignature } from "@fundusstack/events-server";
 import { MAIL_REQUEST_TOLERANCE_SECONDS } from "../constants/MAIL_REQUEST_TOLERANCE_SECONDS.ts";
 import type { IVerifyMailServiceRequestArgs } from "../interfaces/IVerifyMailServiceRequestArgs.ts";

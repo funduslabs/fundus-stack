@@ -1,5 +1,5 @@
 import { readSchema, spiceDbPermissionNameOf, type IRelationship } from "@fundusstack/authz";
-import { err, type IResult, ok } from "@fundusstack/core";
+import { err, type IResult, ok } from "@fundusstack/platform-sdk/core";
 import type { IRequestError } from "@fundusstack/server";
 import { catalogPermissions } from "../../../services/catalogPermissions.ts";
 import { spiceDbFailure } from "../../../services/spiceDbFailure.ts";

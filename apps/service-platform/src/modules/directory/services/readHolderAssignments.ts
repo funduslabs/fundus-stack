@@ -1,4 +1,4 @@
-import { err, type IResult } from "@fundusstack/core";
+import { err, type IResult } from "@fundusstack/platform-sdk/core";
 import type { IListPage, IRequestError } from "@fundusstack/server";
 import { notFoundError } from "../../../errors/notFoundError.ts";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";

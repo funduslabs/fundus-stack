@@ -1,4 +1,4 @@
-import type { IActor } from "@fundusstack/core";
+import type { IActor } from "@fundusstack/platform-sdk/core";
 
 /** Whether two actors are the same principal (same type and id; the display name does not count).
  *

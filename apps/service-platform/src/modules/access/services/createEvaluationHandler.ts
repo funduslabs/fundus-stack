@@ -1,4 +1,4 @@
-import { createUuidV7, type IResult, ok } from "@fundusstack/core";
+import { createUuidV7, type IResult, ok } from "@fundusstack/platform-sdk/core";
 import { createResourceDocument, type IOperationResult, type IRequestError } from "@fundusstack/server";
 import { evaluatePermissions } from "./evaluatePermissions.ts";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";

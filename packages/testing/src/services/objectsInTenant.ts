@@ -1,5 +1,5 @@
 import { checkBulkPermissions } from "@fundusstack/authz";
-import { err, type IResult, ok } from "@fundusstack/core";
+import { err, type IResult, ok } from "@fundusstack/platform-sdk/core";
 import type { IFakeError } from "../interfaces/IFakeError.ts";
 import type { IObjectsInTenantArgs } from "../interfaces/IObjectsInTenantArgs.ts";
 import { spiceDbFailure } from "./spiceDbFailure.ts";

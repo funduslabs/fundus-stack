@@ -1,4 +1,4 @@
-import { err, type IResult, ok } from "@fundusstack/core";
+import { err, type IResult, ok } from "@fundusstack/platform-sdk/core";
 import type { Platform } from "@fundusstack/module-sdk";
 import { createModulePagesRoute } from "@fundusstack/module-sdk/host";
 import type { AnyRoute } from "@tanstack/react-router";

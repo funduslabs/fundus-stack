@@ -1,4 +1,4 @@
-import { type IMemoized, memoize } from "@fundusstack/core";
+import { type IMemoized, memoize } from "@fundusstack/platform-sdk/core";
 import { createAddressAuthorities } from "../transport/createAddressAuthorities.ts";
 import { createAddressAuthorityCache } from "../transport/createAddressAuthorityCache.ts";
 import type { IAddressAuthorities } from "../transport/interfaces/IAddressAuthorities.ts";

@@ -1,4 +1,4 @@
-import { attempt } from "@fundusstack/core";
+import { attempt } from "@fundusstack/platform-sdk/core";
 import type { ILimitIdleTimeArgs } from "../interfaces/ILimitIdleTimeArgs.ts";
 
 /** The longest delay `setTimeout` keeps; longer ones fire at once. */

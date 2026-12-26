@@ -1,4 +1,4 @@
-import { type IMemoized, memoize } from "@fundusstack/core";
+import { type IMemoized, memoize } from "@fundusstack/platform-sdk/core";
 import type { ITlsIdentity } from "../interfaces/ITlsIdentity.ts";
 import type { ITlsMaterial } from "../interfaces/ITlsMaterial.ts";
 

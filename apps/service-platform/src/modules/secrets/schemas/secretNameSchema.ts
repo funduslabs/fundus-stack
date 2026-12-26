@@ -1,4 +1,4 @@
-import { isSecretName } from "@fundusstack/secrets";
+import { isSecretName } from "@fundusstack/platform-sdk/secrets";
 import { z } from "zod";
 
 /** The name of a secret: a valid name of an environment variable. */

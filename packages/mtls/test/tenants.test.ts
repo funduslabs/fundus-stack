@@ -1,7 +1,7 @@
 import { X509Certificate } from "node:crypto";
 import { request as httpsRequest, type Agent } from "node:https";
 import { inspect } from "node:util";
-import { ok, type IError, type IResult } from "@fundusstack/core";
+import { ok, type IError, type IResult } from "@fundusstack/platform-sdk/core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   createCertificateAuthority,

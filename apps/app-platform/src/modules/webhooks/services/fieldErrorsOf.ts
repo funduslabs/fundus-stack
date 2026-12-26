@@ -1,4 +1,4 @@
-import { FundusError } from "@fundusstack/core";
+import { FundusError } from "@fundusstack/platform-sdk/core";
 import type { IWebhooksTranslate } from "../interfaces/IWebhooksTranslate.ts";
 import type { IWebhookFieldErrors } from "../interfaces/IWebhookFieldErrors.ts";
 

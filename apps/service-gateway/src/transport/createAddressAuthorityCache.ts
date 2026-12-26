@@ -1,4 +1,4 @@
-import { attempt, attemptSync, type ILogger } from "@fundusstack/core";
+import { attempt, attemptSync, type ILogger } from "@fundusstack/platform-sdk/core";
 import { ADDRESS_AUTHORITY_CACHE_MS, addressAuthorityKeysOf } from "@fundusstack/server";
 import { Valkey } from "iovalkey";
 import { addressAuthorityAnswerSchema } from "../schemas/addressAuthorityAnswerSchema.ts";

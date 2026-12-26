@@ -6,14 +6,13 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import document from "@fundusstack/secrets/secretSource.v1.json" with { type: "json" };
 import {
   createSecretSourceClient as createSecretSourceClientResult,
-  isSecretName,
-  isSecretPath,
   type ISecretSourceFetch,
   type ISecretSourceTokenRequest,
   SECRET_RESOLUTION_BATCH_SIZE,
   SECRET_SOURCE_CONTRACT_VERSION,
   secretSourceUrlSchema,
 } from "@fundusstack/secrets";
+import { isSecretName, isSecretPath } from "@fundusstack/platform-sdk/secrets";
 import { contractSchemaOf } from "./support/contractSchemaOf.ts";
 import { unwrapped } from "./support/unwrapped.ts";
 

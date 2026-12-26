@@ -1,4 +1,4 @@
-import { type IMemoized, memoize } from "@fundusstack/core";
+import { type IMemoized, memoize } from "@fundusstack/platform-sdk/core";
 import type { ITelemetry } from "@fundusstack/server";
 import { useTelemetry } from "./useTelemetry.ts";
 

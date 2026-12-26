@@ -1,4 +1,4 @@
-import { ok } from "@fundusstack/core";
+import { ok } from "@fundusstack/platform-sdk/core";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import type { IEventConsumer } from "../../../interfaces/IEventConsumer.ts";
 import { lockOpenCredentialsOfServiceAccount } from "../repositories/lockOpenCredentialsOfServiceAccount.ts";

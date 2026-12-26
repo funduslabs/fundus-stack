@@ -3,7 +3,7 @@
  * telemetry of a service with its Prometheus endpoint on the port of the
  * first argument, as a service does at start, and keeps running.
  */
-import { createLogger } from "@fundusstack/core";
+import { createLogger } from "@fundusstack/platform-sdk/core";
 import { createTelemetry, telemetryConfigSchema } from "@fundusstack/server";
 
 createTelemetry({

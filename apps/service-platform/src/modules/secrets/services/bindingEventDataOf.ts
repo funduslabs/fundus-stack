@@ -1,4 +1,4 @@
-import { formatSecretUri } from "@fundusstack/secrets";
+import { formatSecretUri } from "@fundusstack/platform-sdk/secrets";
 import type { ISecretBinding } from "../interfaces/ISecretBinding.ts";
 
 /**

@@ -1,4 +1,4 @@
-import type { IResult } from "@fundusstack/core";
+import type { IResult } from "@fundusstack/platform-sdk/core";
 import type { IRequestError } from "./IRequestError.ts";
 import type { IIdempotencyRecord } from "./IIdempotencyRecord.ts";
 

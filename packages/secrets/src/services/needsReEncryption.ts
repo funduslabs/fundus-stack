@@ -1,4 +1,4 @@
-import { type IError, type IResult, ok } from "@fundusstack/core";
+import { type IError, type IResult, ok } from "@fundusstack/platform-sdk/core";
 import { parseCiphertext } from "./parseCiphertext.ts";
 import type { INeedsReEncryptionArgs } from "../interfaces/INeedsReEncryptionArgs.ts";
 

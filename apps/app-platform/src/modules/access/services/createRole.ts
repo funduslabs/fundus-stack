@@ -1,4 +1,4 @@
-import { err, type IResult, ok } from "@fundusstack/core";
+import { err, type IResult, ok } from "@fundusstack/platform-sdk/core";
 import type { PlatformFetch } from "@fundusstack/module-sdk";
 import { sendJsonApi } from "../../../services/sendJsonApi.ts";
 import type { ICreateRoleArgs } from "../interfaces/ICreateRoleArgs.ts";

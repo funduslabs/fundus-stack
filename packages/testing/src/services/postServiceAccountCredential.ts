@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import { createUuidV7, err, type IResult, ok } from "@fundusstack/core";
+import { createUuidV7, err, type IResult, ok } from "@fundusstack/platform-sdk/core";
 import { z } from "zod";
 import type { IFakeCredential } from "../interfaces/IFakeCredential.ts";
 import type { IFakeError } from "../interfaces/IFakeError.ts";

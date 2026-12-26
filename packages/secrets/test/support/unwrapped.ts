@@ -1,4 +1,4 @@
-import { FundusError, type IError, type IResult } from "@fundusstack/core";
+import { FundusError, type IError, type IResult } from "@fundusstack/platform-sdk/core";
 
 /** The value type of a result. */
 type ValueOf<TResult> = TResult extends { readonly isOk: true; readonly value: infer TValue }

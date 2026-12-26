@@ -1,4 +1,4 @@
-import { attempt } from "@fundusstack/core";
+import { attempt } from "@fundusstack/platform-sdk/core";
 import type { ILoginAction } from "@fundusstack/ui";
 import type { ISignInDocument } from "../interfaces/ISignInDocument.ts";
 import type { ISignInFlowContext } from "../interfaces/ISignInFlowContext.ts";

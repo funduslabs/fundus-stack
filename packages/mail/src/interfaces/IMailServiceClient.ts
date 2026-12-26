@@ -1,4 +1,4 @@
-import type { IError, IResult } from "@fundusstack/core";
+import type { IError, IResult } from "@fundusstack/platform-sdk/core";
 import type { IMail } from "./IMail.ts";
 import type { IMailHandoverError } from "./IMailHandoverError.ts";
 import type { IMailServiceStatus } from "./IMailServiceStatus.ts";

@@ -1,4 +1,4 @@
-import type { IActor } from "@fundusstack/core";
+import type { IActor } from "@fundusstack/platform-sdk/core";
 
 /**
  * A product to disable for the transaction's tenant.

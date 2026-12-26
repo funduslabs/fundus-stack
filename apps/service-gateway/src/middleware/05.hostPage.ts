@@ -1,4 +1,4 @@
-import { isNormalizedPath } from "@fundusstack/manifest";
+import { isNormalizedPath } from "@fundusstack/platform-sdk/manifest";
 import { readRequestFields, toHttpError } from "@fundusstack/server";
 import { defineMiddleware } from "nitro";
 import { rawPathOf } from "../forwarding/rawPathOf.ts";

@@ -1,5 +1,5 @@
 import { checkPermission } from "@fundusstack/authz";
-import { err, type IResult, ok } from "@fundusstack/core";
+import { err, type IResult, ok } from "@fundusstack/platform-sdk/core";
 import type { IRequestError } from "@fundusstack/server";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
 import { hasTenantPermission } from "../../../services/hasTenantPermission.ts";

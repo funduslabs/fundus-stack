@@ -1,5 +1,5 @@
-import { isUuid } from "@fundusstack/core";
-import type { IManifestSecret } from "@fundusstack/manifest";
+import { isUuid } from "@fundusstack/platform-sdk/core";
+import type { IManifestSecret } from "@fundusstack/platform-sdk/manifest";
 import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
 import { findCustomerServiceOfAccount } from "../../../repositories/findCustomerServiceOfAccount.ts";
 import { findEnabledProduct } from "../../../repositories/findEnabledProduct.ts";

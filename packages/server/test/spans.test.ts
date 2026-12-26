@@ -1,4 +1,4 @@
-import { err, ok } from "@fundusstack/core";
+import { err, ok } from "@fundusstack/platform-sdk/core";
 import { SpanKind, SpanStatusCode } from "@opentelemetry/api";
 import {
   InMemorySpanExporter,

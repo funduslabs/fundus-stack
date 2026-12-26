@@ -1,4 +1,4 @@
-import type { IEventEnvelope } from "@fundusstack/core";
+import type { IEventEnvelope } from "@fundusstack/platform-sdk/core";
 
 /**
  * The event as it leaves the installation, for a tenant subscription or the

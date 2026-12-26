@@ -1,5 +1,5 @@
 import type { IncomingMessage } from "node:http";
-import type { IResult } from "@fundusstack/core";
+import type { IResult } from "@fundusstack/platform-sdk/core";
 import type { IFakeError } from "../interfaces/IFakeError.ts";
 import { parseJsonObject } from "./parseJsonObject.ts";
 import { readBody } from "./readBody.ts";

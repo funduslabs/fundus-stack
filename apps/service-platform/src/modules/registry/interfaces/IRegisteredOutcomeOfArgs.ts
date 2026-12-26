@@ -1,5 +1,5 @@
 import type { IProductConfig } from "../../../interfaces/IProductConfig.ts";
-import type { IFundusManifest } from "@fundusstack/manifest";
+import type { IFundusManifest } from "@fundusstack/platform-sdk/manifest";
 import type { IManifestReading } from "./IManifestReading.ts";
 import type { IStoredProduct } from "./IStoredProduct.ts";
 

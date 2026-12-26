@@ -1,5 +1,5 @@
-import { err, type IResult, ok } from "@fundusstack/core";
-import { parseSecretUri } from "@fundusstack/secrets";
+import { err, type IResult, ok } from "@fundusstack/platform-sdk/core";
+import { parseSecretUri } from "@fundusstack/platform-sdk/secrets";
 import type { IRequestError } from "@fundusstack/server";
 import { permissionMissingError } from "../../../errors/permissionMissingError.ts";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";

@@ -1,4 +1,4 @@
-import type { IResult } from "@fundusstack/core";
+import type { IResult } from "@fundusstack/platform-sdk/core";
 import { decryptSecret } from "../../../services/decryptSecret.ts";
 import type { IDecryptSecret } from "../../../interfaces/IDecryptSecret.ts";
 import type { ISecretError } from "../../../interfaces/ISecretError.ts";

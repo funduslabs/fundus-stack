@@ -1,4 +1,4 @@
-import { attempt, err, type IResult, ok } from "@fundusstack/core";
+import { attempt, err, type IResult, ok } from "@fundusstack/platform-sdk/core";
 import { type JWTPayload, jwtVerify } from "jose";
 import { ID_TOKEN_ALGORITHMS } from "../constants/ID_TOKEN_ALGORITHMS.ts";
 import type { IProviderIdentity } from "../interfaces/IProviderIdentity.ts";

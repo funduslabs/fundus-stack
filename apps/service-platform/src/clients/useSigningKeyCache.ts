@@ -1,4 +1,4 @@
-import { type IMemoized, memoize } from "@fundusstack/core";
+import { type IMemoized, memoize } from "@fundusstack/platform-sdk/core";
 import { createSigningKeyCache } from "../services/createSigningKeyCache.ts";
 import type { ISigningKeyCache } from "../interfaces/ISigningKeyCache.ts";
 

@@ -1,4 +1,4 @@
-import { attempt, createUuidV7, err, type IError, type IResult, ok } from "@fundusstack/core";
+import { attempt, createUuidV7, err, type IError, type IResult, ok } from "@fundusstack/platform-sdk/core";
 import { isInternalAddress } from "@fundusstack/secrets";
 import { z } from "zod";
 import type { IMail } from "../interfaces/IMail.ts";

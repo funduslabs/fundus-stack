@@ -1,5 +1,5 @@
 import { STATUS_CODES, type ServerResponse } from "node:http";
-import { ERROR_CODES } from "@fundusstack/core";
+import { ERROR_CODES } from "@fundusstack/platform-sdk/core";
 import { FAKE_PLATFORM_ERROR_HEADER } from "../constants/FAKE_PLATFORM_ERROR_HEADER.ts";
 import { sendJson } from "./sendJson.ts";
 import type { IFakeError } from "../interfaces/IFakeError.ts";

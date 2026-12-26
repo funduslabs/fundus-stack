@@ -1,4 +1,4 @@
-import { attemptSync, err, type IError, type IResult, ok } from "@fundusstack/core";
+import { attemptSync, err, type IError, type IResult, ok } from "@fundusstack/platform-sdk/core";
 import type { z } from "zod";
 import type { IMail } from "../interfaces/IMail.ts";
 import type { IReceiveMailArgs } from "../interfaces/IReceiveMailArgs.ts";

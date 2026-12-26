@@ -1,4 +1,4 @@
-import { err, type IError, type IResult, ok } from "@fundusstack/core";
+import { err, type IError, type IResult, ok } from "@fundusstack/platform-sdk/core";
 import type { IKeyRing } from "../interfaces/IKeyRing.ts";
 import { useKeyMaterial } from "../clients/useKeyMaterial.ts";
 

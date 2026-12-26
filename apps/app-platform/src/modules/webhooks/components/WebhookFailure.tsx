@@ -1,4 +1,4 @@
-import { FundusError } from "@fundusstack/core";
+import { FundusError } from "@fundusstack/platform-sdk/core";
 import { EmptyState } from "@fundusstack/ui";
 import { Webhook } from "lucide-react";
 import type { JSX } from "react";

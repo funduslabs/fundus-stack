@@ -1,4 +1,4 @@
-import { type IResult, ok } from "@fundusstack/core";
+import { type IResult, ok } from "@fundusstack/platform-sdk/core";
 import { createCollectionDocument, type IOperationResult, type IRequestError } from "@fundusstack/server";
 import { toAssigneeIdentifier } from "./toAssigneeIdentifier.ts";
 import { listPermissionAssignees } from "./listPermissionAssignees.ts";

@@ -1,4 +1,4 @@
-import { attempt, err, type IError, type IResult, isErrorCode, ok } from "@fundusstack/core";
+import { attempt, err, type IError, type IResult, isErrorCode, ok } from "@fundusstack/platform-sdk/core";
 import { WAY_OUT_HEADERS } from "../constants/WAY_OUT_HEADERS.ts";
 
 /**

@@ -2,7 +2,7 @@
  * @file Database test (policy 06 § 6.6) of the lock of background jobs: what
  * their connections hold in PostgreSQL while they run.
  */
-import { attempt } from "@fundusstack/core";
+import { attempt } from "@fundusstack/platform-sdk/core";
 import { useDatabase, waitUntil } from "@fundusstack/testing";
 import { deepEqual, equal, ok } from "node:assert/strict";
 import { randomInt } from "node:crypto";

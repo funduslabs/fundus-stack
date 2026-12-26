@@ -1,4 +1,4 @@
-import type { IResult } from "@fundusstack/core";
+import type { IResult } from "@fundusstack/platform-sdk/core";
 import type { IRelationshipDeleteDelivery } from "./IRelationshipDeleteDelivery.ts";
 import type { IRelationshipWriteDelivery } from "./IRelationshipWriteDelivery.ts";
 

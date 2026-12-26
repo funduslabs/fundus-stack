@@ -1,4 +1,4 @@
-import { err, type IResult, ok } from "@fundusstack/core";
+import { err, type IResult, ok } from "@fundusstack/platform-sdk/core";
 import type { IRequestError } from "../interfaces/IRequestError.ts";
 import type { IIdempotencyRecord } from "../interfaces/IIdempotencyRecord.ts";
 import type { IRunIdempotentlyArgs } from "../interfaces/IRunIdempotentlyArgs.ts";

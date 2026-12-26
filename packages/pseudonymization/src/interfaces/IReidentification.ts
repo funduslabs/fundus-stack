@@ -1,4 +1,4 @@
-import type { IEventEnvelope } from "@fundusstack/core";
+import type { IEventEnvelope } from "@fundusstack/platform-sdk/core";
 
 /** The result of a re-identification. */
 export interface IReidentification {

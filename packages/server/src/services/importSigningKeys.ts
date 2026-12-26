@@ -1,4 +1,4 @@
-import { attempt, err, type IResult, ok } from "@fundusstack/core";
+import { attempt, err, type IResult, ok } from "@fundusstack/platform-sdk/core";
 import { type CryptoKey, importJWK, type JWK } from "jose";
 import { jwksDocumentSchema } from "../schemas/jwksDocumentSchema.ts";
 

@@ -1,4 +1,4 @@
-import type { IResult } from "@fundusstack/core";
+import type { IResult } from "@fundusstack/platform-sdk/core";
 import type { IListQuery } from "./IListQuery.ts";
 import type { IListRowsRequest } from "./IListRowsRequest.ts";
 import type { IRequestError } from "./IRequestError.ts";

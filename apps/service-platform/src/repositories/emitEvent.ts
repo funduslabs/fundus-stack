@@ -1,4 +1,4 @@
-import type { IEventEnvelope } from "@fundusstack/core";
+import type { IEventEnvelope } from "@fundusstack/platform-sdk/core";
 import type { ITenantTransaction } from "../interfaces/ITenantTransaction.ts";
 import type { IEmitEventArgs } from "../interfaces/IEmitEventArgs.ts";
 import { outboxTransactionOf } from "../services/outboxTransactionOf.ts";

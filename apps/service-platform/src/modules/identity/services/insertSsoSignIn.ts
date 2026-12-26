@@ -1,4 +1,4 @@
-import { createUuidV7, type IResult } from "@fundusstack/core";
+import { createUuidV7, type IResult } from "@fundusstack/platform-sdk/core";
 import type { IRequestError } from "@fundusstack/server";
 import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";

@@ -1,5 +1,5 @@
 import { KeyObject } from "node:crypto";
-import { ok, type IError, type IResult } from "@fundusstack/core";
+import { ok, type IError, type IResult } from "@fundusstack/platform-sdk/core";
 import { generateKeyPair } from "./generateKeyPair.ts";
 import type { IIssueCertificateArgs } from "../interfaces/IIssueCertificateArgs.ts";
 import type { IIssuedCertificate } from "../interfaces/IIssuedCertificate.ts";

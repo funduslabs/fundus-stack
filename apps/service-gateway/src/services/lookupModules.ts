@@ -1,4 +1,4 @@
-import type { IResult } from "@fundusstack/core";
+import type { IResult } from "@fundusstack/platform-sdk/core";
 import type { IRequestError } from "@fundusstack/server";
 import type { ILookupModulesArgs } from "../interfaces/ILookupModulesArgs.ts";
 import type { IModuleLookup } from "../interfaces/IModuleLookup.ts";

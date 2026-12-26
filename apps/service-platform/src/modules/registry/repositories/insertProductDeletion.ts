@@ -1,4 +1,4 @@
-import { createUuidV7 } from "@fundusstack/core";
+import { createUuidV7 } from "@fundusstack/platform-sdk/core";
 import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
 import type { IProductSlug } from "../../../interfaces/IProductSlug.ts";
 import { registryProductDeletion } from "../../../tables/registryProductDeletion.ts";

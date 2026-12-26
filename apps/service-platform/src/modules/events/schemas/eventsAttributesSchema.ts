@@ -1,4 +1,4 @@
-import { actorSchema } from "@fundusstack/core";
+import { actorSchema } from "@fundusstack/platform-sdk/core";
 import { z } from "zod";
 import { audienceSchema } from "./audienceSchema.ts";
 import { idSchema } from "../../../schemas/idSchema.ts";

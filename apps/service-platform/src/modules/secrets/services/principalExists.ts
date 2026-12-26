@@ -1,4 +1,4 @@
-import { isUuid } from "@fundusstack/core";
+import { isUuid } from "@fundusstack/platform-sdk/core";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
 import { findEnabledProduct } from "../../../repositories/findEnabledProduct.ts";

@@ -1,4 +1,4 @@
-import { err, type IResult } from "@fundusstack/core";
+import { err, type IResult } from "@fundusstack/platform-sdk/core";
 import type { IRequestError } from "@fundusstack/server";
 import { findTenantBySlug } from "../repositories/findTenantBySlug.ts";
 import { slugTakenError } from "./slugTakenError.ts";

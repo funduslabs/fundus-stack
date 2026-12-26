@@ -1,4 +1,4 @@
-import { FundusError } from "@fundusstack/core";
+import { FundusError } from "@fundusstack/platform-sdk/core";
 import type { IAddress } from "./interfaces/IAddress.ts";
 
 /** `Authorization: Bearer` with a compact JWT. */

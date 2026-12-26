@@ -1,4 +1,4 @@
-import { attemptSync, isUuid } from "@fundusstack/core";
+import { attemptSync, isUuid } from "@fundusstack/platform-sdk/core";
 import { WAY_OUT_AUDIENCE } from "@fundusstack/server";
 import { decodeJwt } from "jose";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";

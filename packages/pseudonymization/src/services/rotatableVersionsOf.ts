@@ -1,4 +1,4 @@
-import { err, type IError, type IResult, ok } from "@fundusstack/core";
+import { err, type IError, type IResult, ok } from "@fundusstack/platform-sdk/core";
 import { checkNotPurged } from "./checkNotPurged.ts";
 import { keyVersionsOf } from "./keyVersionsOf.ts";
 import type { IKeyVersions } from "../interfaces/IKeyVersions.ts";

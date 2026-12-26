@@ -1,4 +1,4 @@
-import { ok } from "@fundusstack/core";
+import { ok } from "@fundusstack/platform-sdk/core";
 import type { IIdempotencyRecord } from "../interfaces/IIdempotencyRecord.ts";
 import type { IIdempotencyStore } from "../interfaces/IIdempotencyStore.ts";
 

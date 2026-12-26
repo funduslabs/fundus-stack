@@ -1,4 +1,4 @@
-import type { IActor } from "@fundusstack/core";
+import type { IActor } from "@fundusstack/platform-sdk/core";
 
 /** What a re-identification approval is checked against. */
 export interface IApprovalCheck {

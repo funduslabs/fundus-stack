@@ -1,5 +1,5 @@
 {
-  "extends": "@fundusstack/tsconfig/react-library.json",
+  "extends": "@fundusstack/platform-sdk/tsconfig/react.json",
   "compilerOptions": {
     "declaration": true,
     "isolatedDeclarations": true

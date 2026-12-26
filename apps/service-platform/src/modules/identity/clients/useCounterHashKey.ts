@@ -1,5 +1,5 @@
 import { hkdfSync } from "node:crypto";
-import { type IMemoized, memoize } from "@fundusstack/core";
+import { type IMemoized, memoize } from "@fundusstack/platform-sdk/core";
 import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 
 /** What the key is for, so that it is no key of anything else made of the same secret. */

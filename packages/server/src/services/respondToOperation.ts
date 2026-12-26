@@ -1,4 +1,4 @@
-import { type IResult, ok } from "@fundusstack/core";
+import { type IResult, ok } from "@fundusstack/platform-sdk/core";
 import type { H3Event } from "h3";
 import type { IRequestError } from "../interfaces/IRequestError.ts";
 import { checkOperationResult } from "./checkOperationResult.ts";

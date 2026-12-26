@@ -1,4 +1,4 @@
-import { isUuid, ok } from "@fundusstack/core";
+import { isUuid, ok } from "@fundusstack/platform-sdk/core";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
 import type { IEventConsumer } from "../../../interfaces/IEventConsumer.ts";

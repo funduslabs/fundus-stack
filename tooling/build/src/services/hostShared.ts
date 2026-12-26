@@ -1,4 +1,4 @@
-import { err, type IError, type IResult, ok } from "@fundusstack/core";
+import { err, type IError, type IResult, ok } from "@fundusstack/platform-sdk/core";
 import { SHARED_SINGLETONS } from "@fundusstack/module-sdk/build";
 
 import { installedVersion } from "./installedVersion.ts";

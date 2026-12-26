@@ -3920,7 +3920,7 @@ export interface components {
       /** @example 404 */
       status: string;
       /**
-       * @description FundusError code from @fundusstack/core.
+       * @description FundusError code from @fundusstack/platform-sdk/core.
        * @example not_found
        */
       code: string;

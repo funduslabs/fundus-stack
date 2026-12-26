@@ -1,4 +1,4 @@
-import type { IEventEnvelope } from "@fundusstack/core";
+import type { IEventEnvelope } from "@fundusstack/platform-sdk/core";
 
 /**
  * An endpoint of the service that receives Standard Webhooks, e.g. the

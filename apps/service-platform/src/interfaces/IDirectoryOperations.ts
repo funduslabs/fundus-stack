@@ -1,4 +1,4 @@
-import type { IResult } from "@fundusstack/core";
+import type { IResult } from "@fundusstack/platform-sdk/core";
 import type { IRequestError } from "@fundusstack/server";
 import type { IHolderExistsArgs } from "./IHolderExistsArgs.ts";
 import type { IRequestContext } from "./IRequestContext.ts";

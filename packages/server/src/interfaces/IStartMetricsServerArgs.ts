@@ -1,4 +1,4 @@
-import type { ILogger } from "@fundusstack/core";
+import type { ILogger } from "@fundusstack/platform-sdk/core";
 import type { PrometheusExporter } from "@opentelemetry/exporter-prometheus";
 import type { IPrometheusConfig } from "./IPrometheusConfig.ts";
 

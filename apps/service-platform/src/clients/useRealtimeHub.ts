@@ -1,4 +1,4 @@
-import { type IMemoized, memoize } from "@fundusstack/core";
+import { type IMemoized, memoize } from "@fundusstack/platform-sdk/core";
 import { createRealtimeHub } from "../services/createRealtimeHub.ts";
 import type { IRealtimeHub } from "../interfaces/IRealtimeHub.ts";
 import { useLogger } from "./useLogger.ts";

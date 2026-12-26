@@ -1,4 +1,4 @@
-import type { IResult, ILogger } from "@fundusstack/core";
+import type { IResult, ILogger } from "@fundusstack/platform-sdk/core";
 import type { IClaimedMessage } from "./IClaimedMessage.ts";
 import type { IMessageFailure } from "./IMessageFailure.ts";
 

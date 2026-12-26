@@ -1,4 +1,4 @@
-import type { IResult } from "@fundusstack/core";
+import type { IResult } from "@fundusstack/platform-sdk/core";
 import type { IRequestError } from "@fundusstack/server";
 import type { IQueueInvitationMailArgs } from "../interfaces/IQueueInvitationMailArgs.ts";
 import type { ITenantTransaction } from "../interfaces/ITenantTransaction.ts";

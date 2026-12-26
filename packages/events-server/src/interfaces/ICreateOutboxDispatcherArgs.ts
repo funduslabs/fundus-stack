@@ -1,4 +1,4 @@
-import type { ILogger } from "@fundusstack/core";
+import type { ILogger } from "@fundusstack/platform-sdk/core";
 import type { ITelemetry } from "@fundusstack/server";
 import type { IOutbox } from "./IOutbox.ts";
 import type { IOutboxExecute } from "./IOutboxExecute.ts";

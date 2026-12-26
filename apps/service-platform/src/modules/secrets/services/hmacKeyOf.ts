@@ -1,4 +1,4 @@
-import type { IResult } from "@fundusstack/core";
+import type { IResult } from "@fundusstack/platform-sdk/core";
 import { generateDataKey } from "@fundusstack/secrets";
 import type { IRequestError } from "@fundusstack/server";
 import type { IDatabaseContext } from "../../../interfaces/IDatabaseContext.ts";

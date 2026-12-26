@@ -1,4 +1,4 @@
-import type { IResult } from "@fundusstack/core";
+import type { IResult } from "@fundusstack/platform-sdk/core";
 import { callSpiceDb } from "./callSpiceDb.ts";
 import type { ISpiceDbContext } from "../interfaces/ISpiceDbContext.ts";
 import type { ISpiceDbError } from "../interfaces/ISpiceDbError.ts";

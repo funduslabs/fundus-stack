@@ -1,4 +1,4 @@
-import { err, type IResult, ok } from "@fundusstack/core";
+import { err, type IResult, ok } from "@fundusstack/platform-sdk/core";
 import type { IRequestError } from "@fundusstack/server";
 import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";

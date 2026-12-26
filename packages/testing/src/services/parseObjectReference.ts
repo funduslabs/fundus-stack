@@ -1,5 +1,5 @@
 import type { IObjectReference } from "@fundusstack/authz";
-import { err, type IResult, ok } from "@fundusstack/core";
+import { err, type IResult, ok } from "@fundusstack/platform-sdk/core";
 import type { IErrorSource } from "../interfaces/IErrorSource.ts";
 import type { IFakeError } from "../interfaces/IFakeError.ts";
 

@@ -1,4 +1,4 @@
-import { createLogger, FundusError, type ILogEntry } from "@fundusstack/core";
+import { createLogger, FundusError, type ILogEntry } from "@fundusstack/platform-sdk/core";
 import { defineHandler, H3 } from "h3";
 import { describe, expect, it, vi } from "vitest";
 import {

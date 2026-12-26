@@ -1,4 +1,4 @@
-import { FundusError } from "@fundusstack/core";
+import { FundusError } from "@fundusstack/platform-sdk/core";
 import { useMutation } from "@tanstack/react-query";
 import { JSON_API_WRITE } from "../constants/JSON_API_WRITE.ts";
 import type { IEnvFile } from "../interfaces/IEnvFile.ts";

@@ -1,4 +1,4 @@
-import { type IResult, ok } from "@fundusstack/core";
+import { type IResult, ok } from "@fundusstack/platform-sdk/core";
 import type { IRequestError } from "@fundusstack/server";
 import type { IReadSourcePageArgs } from "../interfaces/IReadSourcePageArgs.ts";
 import { ROOT_PATH } from "../constants/ROOT_PATH.ts";

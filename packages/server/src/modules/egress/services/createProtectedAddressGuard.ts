@@ -1,5 +1,5 @@
 import { BlockList, isIP } from "node:net";
-import { attempt, err, type IError, type IResult, ok } from "@fundusstack/core";
+import { attempt, err, type IError, type IResult, ok } from "@fundusstack/platform-sdk/core";
 import type { IRequestError } from "../../../interfaces/IRequestError.ts";
 import { createAddressGuard } from "./createAddressGuard.ts";
 import type { IAddressGuard } from "../interfaces/IAddressGuard.ts";

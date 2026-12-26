@@ -1,5 +1,5 @@
 import { composeSchema } from "@fundusstack/authz";
-import type { IFundusManifest } from "@fundusstack/manifest";
+import type { IFundusManifest } from "@fundusstack/platform-sdk/manifest";
 import { PLATFORM_PERMISSIONS } from "../constants/PLATFORM_PERMISSIONS.ts";
 
 /**

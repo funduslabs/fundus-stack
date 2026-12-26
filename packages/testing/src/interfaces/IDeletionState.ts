@@ -1,5 +1,5 @@
 import type { IFakeDeletionEventType } from "./IFakeDeletionEventType.ts";
-import type { IEventEnvelope } from "@fundusstack/core";
+import type { IEventEnvelope } from "@fundusstack/platform-sdk/core";
 
 /** What the deletion steps of one scenario keep between steps. */
 export interface IDeletionState {

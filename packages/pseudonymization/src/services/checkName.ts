@@ -1,4 +1,4 @@
-import { err, type IError, type IResult, ok } from "@fundusstack/core";
+import { err, type IError, type IResult, ok } from "@fundusstack/platform-sdk/core";
 
 /** A schema, prefix or role name that is safe inside double quotes. */
 const NAME_PATTERN = /^[a-z][a-z0-9_]{0,40}$/u;

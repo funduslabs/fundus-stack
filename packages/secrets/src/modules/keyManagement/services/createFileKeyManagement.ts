@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { attemptSync, err, type IError, type IResult, ok } from "@fundusstack/core";
+import { attemptSync, err, type IError, type IResult, ok } from "@fundusstack/platform-sdk/core";
 import { createKeyRing } from "../../../services/createKeyRing.ts";
 import { decryptSecret } from "../../../services/decryptSecret.ts";
 import { encryptSecret } from "../../../services/encryptSecret.ts";

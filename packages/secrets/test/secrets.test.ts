@@ -5,18 +5,13 @@ import {
   createKeyRing as createKeyRingResult,
   decryptSecret as decryptSecretResult,
   encryptSecret as encryptSecretResult,
-  formatSecretUri,
   generateDataKey,
   keyRingSchema,
   needsReEncryption as needsReEncryptionResult,
-  isSecretName,
-  isSecretPath,
-  parseSecretUri,
   reEncryptSecret as reEncryptSecretResult,
   redactSecrets,
   secretUriSchema,
 } from "@fundusstack/secrets";
-import * as reference from "@fundusstack/secrets/reference";
 import { unwrapped } from "./support/unwrapped.ts";
 
 /** `createKeyRing` of the package, giving its value and throwing its error. */
@@ -202,78 +197,10 @@ describe("rotation", () => {
   });
 });
 
-describe("secret references", () => {
-  it("parses references", () => {
-    expect(parseSecretUri("secret://payments/db/DB_PASSWORD")).toEqual({
-      folder: "/payments/db",
-      name: "DB_PASSWORD",
-    });
-    expect(parseSecretUri("secret://_TOKEN")).toEqual({ folder: "/", name: "_TOKEN" });
-    expect(parseSecretUri("secret://a.b/c-d/e_f/KEY_2")).toEqual({ folder: "/a.b/c-d/e_f", name: "KEY_2" });
-  });
-
-  it("rejects anything else", () => {
-    for (const text of [
-      "",
-      "payments/db/DB_PASSWORD",
-      "secret:payments/DB_PASSWORD",
-      "secret://",
-      "secret:///DB_PASSWORD",
-      "secret://payments/",
-      "secret://payments//DB_PASSWORD",
-      "secret://payments/../DB_PASSWORD",
-      "secret://./DB_PASSWORD",
-      "secret://payments/db_password",
-      "secret://payments/1PASSWORD",
-      "secret://payments/DB-PASSWORD",
-      "secret://pay ments/DB_PASSWORD",
-      "secret://payments/DB_PASSWORD?x=1",
-      "secret://payments/DB_PASSWORD#x",
-      `secret://${"a".repeat(512)}/KEY`,
-      `secret://payments/${"A".repeat(129)}`,
-      "other://secret/mcp/github#token",
-      "${env:TOKEN}",
-    ]) {
-      expect(parseSecretUri(text)).toBeUndefined();
-    }
-  });
-
-  it("formats references back to the same text", () => {
-    for (const text of ["secret://payments/db/DB_PASSWORD", "secret://TOKEN"]) {
-      const uri = parseSecretUri(text);
-      expect(uri && formatSecretUri(uri)).toBe(text);
-    }
-  });
-
-  it("are the same helpers in the entry for browsers", () => {
-    expect({ ...reference }).toEqual({ formatSecretUri, isSecretName, isSecretPath, parseSecretUri });
-  });
-
+describe("secretUriSchema", () => {
   it("validates references in schemas", () => {
     expect(secretUriSchema.parse("secret://app/KEY")).toEqual({ folder: "/app", name: "KEY" });
     expect(secretUriSchema.safeParse("other://kv/app#key").error?.issues[0]?.message).toMatch(/secret:\/\//);
-  });
-
-  it("checks names and paths", () => {
-    expect(["A", "_", "DB_PASSWORD", "K2", "A".repeat(128)].every(isSecretName)).toBe(true);
-    expect(["", "a", "2A", "A-B", "A.B", "A".repeat(129)].some(isSecretName)).toBe(false);
-    expect(["/", "/a", "/a/b.c/d-e_f", `/${"a".repeat(511)}`].every(isSecretPath)).toBe(true);
-    expect(
-      [
-        "",
-        "a",
-        "a/b",
-        "/a/",
-        "//",
-        "/a//b",
-        "/.",
-        "/..",
-        "/a/../b",
-        "/a b",
-        "/ä",
-        `/${"a".repeat(512)}`,
-      ].some(isSecretPath),
-    ).toBe(false);
   });
 });
 

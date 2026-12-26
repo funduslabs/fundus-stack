@@ -1,4 +1,4 @@
-import { FundusError } from "@fundusstack/core";
+import { FundusError } from "@fundusstack/platform-sdk/core";
 import { toast } from "@fundusstack/ui";
 import { errorText } from "../../../services/errorText.ts";
 import { useHost } from "../../../hooks/useHost.ts";

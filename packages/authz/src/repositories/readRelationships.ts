@@ -1,4 +1,4 @@
-import { type IResult, ok } from "@fundusstack/core";
+import { type IResult, ok } from "@fundusstack/platform-sdk/core";
 import type { IReadRelationshipsArgs } from "../interfaces/IReadRelationshipsArgs.ts";
 import type { IReadRelationshipsFilter } from "../interfaces/IReadRelationshipsFilter.ts";
 import type { IReadRelationshipsLine } from "../interfaces/IReadRelationshipsLine.ts";

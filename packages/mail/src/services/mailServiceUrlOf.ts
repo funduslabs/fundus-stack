@@ -1,4 +1,4 @@
-import { err, type IError, type IResult, ok } from "@fundusstack/core";
+import { err, type IError, type IResult, ok } from "@fundusstack/platform-sdk/core";
 
 /**
  * The checked URL of a mail service, without a trailing `/`: HTTPS, or HTTP

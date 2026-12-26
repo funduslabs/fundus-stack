@@ -1,5 +1,5 @@
 import type { IRelationshipFilter, IRelationshipUpdate } from "@fundusstack/authz";
-import type { IError, IResult } from "@fundusstack/core";
+import type { IError, IResult } from "@fundusstack/platform-sdk/core";
 import { defineOutbox } from "@fundusstack/events-server";
 import type { IPlatformOutbox } from "../interfaces/IPlatformOutbox.ts";
 import { CONSUMERS_TARGET } from "../constants/CONSUMERS_TARGET.ts";

@@ -1,4 +1,4 @@
-import type { IResult } from "@fundusstack/core";
+import type { IResult } from "@fundusstack/platform-sdk/core";
 import type { IFakeError } from "../interfaces/IFakeError.ts";
 import type { IFakeRequest } from "../interfaces/IFakeRequest.ts";
 import { answerAuthorizedResources } from "./answerAuthorizedResources.ts";

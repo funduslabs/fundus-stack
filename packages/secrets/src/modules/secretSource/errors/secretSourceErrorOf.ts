@@ -1,4 +1,4 @@
-import { attempt, type IError } from "@fundusstack/core";
+import { attempt, type IError } from "@fundusstack/platform-sdk/core";
 import { z } from "zod";
 
 const errorDocumentSchema = z.object({ errors: z.array(z.unknown()) });

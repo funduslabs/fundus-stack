@@ -1,4 +1,4 @@
-import { FundusError } from "@fundusstack/core";
+import { FundusError } from "@fundusstack/platform-sdk/core";
 import { hashOfCredential } from "@fundusstack/server";
 import { z } from "zod";
 import { exchangeCredential } from "../exchange/exchangeCredential.ts";

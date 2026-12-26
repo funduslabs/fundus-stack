@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { err, ok } from "@fundusstack/core";
+import { err, ok } from "@fundusstack/platform-sdk/core";
 import {
   checkDocumentId,
   computeEtag,

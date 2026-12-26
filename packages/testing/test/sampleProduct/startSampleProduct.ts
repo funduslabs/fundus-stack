@@ -1,7 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
-import { attempt, createUuidV7, type IEventEnvelope, type IResult } from "@fundusstack/core";
+import { attempt, createUuidV7, type IEventEnvelope, type IResult } from "@fundusstack/platform-sdk/core";
 import {
   type IApiError,
   createPlatformClient,

@@ -1,4 +1,4 @@
-import { type IMemoized, memoize } from "@fundusstack/core";
+import { type IMemoized, memoize } from "@fundusstack/platform-sdk/core";
 import type { z } from "zod";
 
 /** zod schemas already built, by the JSON Schema they come from. */

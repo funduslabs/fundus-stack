@@ -1,4 +1,4 @@
-import type { IError } from "@fundusstack/core";
+import type { IError } from "@fundusstack/platform-sdk/core";
 import type { ITlsFiles } from "./ITlsFiles.ts";
 
 /** The arguments of `loadTlsIdentity`. */

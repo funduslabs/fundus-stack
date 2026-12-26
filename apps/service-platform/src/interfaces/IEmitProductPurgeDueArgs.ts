@@ -1,4 +1,4 @@
-import type { IActor } from "@fundusstack/core";
+import type { IActor } from "@fundusstack/platform-sdk/core";
 
 /** The product whose data is to be deleted, of the transaction's tenant. */
 export interface IEmitProductPurgeDueArgs {

@@ -1,4 +1,4 @@
-import { type IError, type IResult, ok } from "@fundusstack/core";
+import { type IError, type IResult, ok } from "@fundusstack/platform-sdk/core";
 import type { IOutboxTableSqlArgs } from "../interfaces/IOutboxTableSqlArgs.ts";
 import { checkedTableName } from "./checkedTableName.ts";
 

@@ -1,4 +1,4 @@
-import { err, type IActor, type IResult, ok } from "@fundusstack/core";
+import { err, type IActor, type IResult, ok } from "@fundusstack/platform-sdk/core";
 import { checkDocumentId, checkIfMatch, type IRequestError } from "@fundusstack/server";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";

@@ -1,4 +1,4 @@
-import { FundusError } from "@fundusstack/core";
+import { FundusError } from "@fundusstack/platform-sdk/core";
 import { useContext } from "react";
 import type { IStepUp } from "../interfaces/IStepUp.ts";
 import { StepUpContext } from "../providers/StepUpContext.ts";

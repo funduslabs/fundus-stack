@@ -11,7 +11,7 @@ the tables, the scheme and every operation on them, so products do not
 build it.
 
 Every function and every method that can fail returns an `IResult` of
-`@fundusstack/core` (a `Promise` of one when it is asynchronous) and never
+`@fundusstack/platform-sdk/core` (a `Promise` of one when it is asynchronous) and never
 throws. A `IPseudonymKeys` or `IErasureJournal` of the product's own returns
 results too, except `versionsOf`.
 

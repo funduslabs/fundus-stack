@@ -1,4 +1,4 @@
-import { attempt } from "@fundusstack/core";
+import { attempt } from "@fundusstack/platform-sdk/core";
 import { MAIL_KINDS } from "@fundusstack/mail";
 import type { IMailQueueKindStats } from "../interfaces/IMailQueueKindStats.ts";
 import { readMailQueueStats } from "../repositories/readMailQueueStats.ts";

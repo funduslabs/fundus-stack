@@ -1,4 +1,4 @@
-import { attempt, err, type IResult, ok } from "@fundusstack/core";
+import { attempt, err, type IResult, ok } from "@fundusstack/platform-sdk/core";
 import { formatTraceparent, type IRequestError } from "@fundusstack/server";
 import type { IServeHostPageArgs } from "../interfaces/IServeHostPageArgs.ts";
 import { useGatewayConfig } from "../../../clients/useGatewayConfig.ts";

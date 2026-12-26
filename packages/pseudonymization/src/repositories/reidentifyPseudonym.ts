@@ -1,4 +1,4 @@
-import { createUuidV7, err, type IError, type IResult, ok } from "@fundusstack/core";
+import { createUuidV7, err, type IError, type IResult, ok } from "@fundusstack/platform-sdk/core";
 import { checkReidentificationApproval } from "../services/checkReidentificationApproval.ts";
 import { checkTenantTransaction } from "./checkTenantTransaction.ts";
 import { activeKeyVersions } from "./activeKeyVersions.ts";

@@ -1,4 +1,4 @@
-import { type IMemoized, memoize } from "@fundusstack/core";
+import { type IMemoized, memoize } from "@fundusstack/platform-sdk/core";
 import type { IConnectionWaits } from "../interfaces/IConnectionWaits.ts";
 
 /** How often this replica waited too long for a connection of the pool, which `observeConnectionWaits` reports. */

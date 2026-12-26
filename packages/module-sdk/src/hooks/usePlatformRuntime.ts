@@ -1,4 +1,4 @@
-import { FundusError } from "@fundusstack/core";
+import { FundusError } from "@fundusstack/platform-sdk/core";
 import { useContext } from "react";
 import type { IPlatformRuntime } from "../interfaces/IPlatformRuntime.ts";
 import { PlatformRuntimeContext } from "../providers/PlatformRuntimeContext.ts";

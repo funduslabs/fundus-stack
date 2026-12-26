@@ -1,5 +1,5 @@
-import { FundusError } from "@fundusstack/core";
-import { isNormalizedPath } from "@fundusstack/manifest";
+import { FundusError } from "@fundusstack/platform-sdk/core";
+import { isNormalizedPath } from "@fundusstack/platform-sdk/manifest";
 import { readRequestFields, toHttpError } from "@fundusstack/server";
 import type { Middleware } from "nitro/h3";
 import { DOCUMENT_PATH } from "./DOCUMENT_PATH.ts";

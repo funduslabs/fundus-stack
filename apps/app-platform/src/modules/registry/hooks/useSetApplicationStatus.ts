@@ -1,4 +1,4 @@
-import { attempt } from "@fundusstack/core";
+import { attempt } from "@fundusstack/platform-sdk/core";
 import { toast } from "@fundusstack/ui";
 import { useMutation } from "@tanstack/react-query";
 import { useHost } from "../../../hooks/useHost.ts";

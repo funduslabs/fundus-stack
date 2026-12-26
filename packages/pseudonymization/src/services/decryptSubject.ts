@@ -1,5 +1,5 @@
 import { createDecipheriv } from "node:crypto";
-import { attemptSync, err, type IError, type IResult } from "@fundusstack/core";
+import { attemptSync, err, type IError, type IResult } from "@fundusstack/platform-sdk/core";
 import { CIPHERTEXT_VERSION } from "../constants/CIPHERTEXT_VERSION.ts";
 import { NONCE_BYTES } from "../constants/NONCE_BYTES.ts";
 import { TAG_BYTES } from "../constants/TAG_BYTES.ts";

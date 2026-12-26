@@ -1,4 +1,4 @@
-import { attempt } from "@fundusstack/core";
+import { attempt } from "@fundusstack/platform-sdk/core";
 import { startPollingWorker } from "@fundusstack/events-server";
 import { MAIL_CONCURRENCY } from "../constants/MAIL_CONCURRENCY.ts";
 import type { IBackgroundWorker } from "../interfaces/IBackgroundWorker.ts";

@@ -1,4 +1,4 @@
-import { attempt } from "@fundusstack/core";
+import { attempt } from "@fundusstack/platform-sdk/core";
 import { decodeProtectedHeader, jwtVerify } from "jose";
 import { createJwksCache } from "./createJwksCache.ts";
 import { fetchJsonDocument } from "./fetchJsonDocument.ts";

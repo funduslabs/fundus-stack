@@ -1,4 +1,4 @@
-import { attemptSync } from "@fundusstack/core";
+import { attemptSync } from "@fundusstack/platform-sdk/core";
 import type { IFakeSecretResolution } from "../interfaces/IFakeSecretResolution.ts";
 import type { IFakeStoredSecret } from "../interfaces/IFakeStoredSecret.ts";
 import type { ISecretSourceAnswer } from "../interfaces/ISecretSourceAnswer.ts";

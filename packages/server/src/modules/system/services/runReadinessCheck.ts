@@ -1,4 +1,4 @@
-import { attempt, type ILogger } from "@fundusstack/core";
+import { attempt, type ILogger } from "@fundusstack/platform-sdk/core";
 import type { IReadinessCheck } from "../../../interfaces/IReadinessCheck.ts";
 import type { ICheckOutcome } from "../interfaces/ICheckOutcome.ts";
 

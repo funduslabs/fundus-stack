@@ -1,4 +1,4 @@
-import { type IError, type IResult, ok } from "@fundusstack/core";
+import { type IError, type IResult, ok } from "@fundusstack/platform-sdk/core";
 import { encryptSecret } from "../../../services/encryptSecret.ts";
 import { grantAssociatedDataOf } from "./grantAssociatedDataOf.ts";
 import type { IGrantOfArgs } from "../interfaces/IGrantOfArgs.ts";

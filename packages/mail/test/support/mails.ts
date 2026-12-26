@@ -1,4 +1,4 @@
-import { createUuidV7 } from "@fundusstack/core";
+import { createUuidV7 } from "@fundusstack/platform-sdk/core";
 import { signWebhook } from "@fundusstack/events-server";
 import type { IMail } from "@fundusstack/mail";
 

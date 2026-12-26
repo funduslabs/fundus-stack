@@ -1,4 +1,4 @@
-import type { IFundusManifestSource } from "@fundusstack/manifest";
+import type { IFundusManifestSource } from "@fundusstack/platform-sdk/manifest";
 
 /** The features of the sample product that are off in demos. */
 export const sampleDemoFeatures = [

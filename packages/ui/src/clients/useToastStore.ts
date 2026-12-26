@@ -1,4 +1,4 @@
-import { type IMemoized, memoize } from "@fundusstack/core";
+import { type IMemoized, memoize } from "@fundusstack/platform-sdk/core";
 import type { IToastStore } from "../interfaces/IToastStore.ts";
 import { createToastStore } from "../services/createToastStore.ts";
 

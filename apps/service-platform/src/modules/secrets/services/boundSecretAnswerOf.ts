@@ -1,4 +1,4 @@
-import { formatSecretUri } from "@fundusstack/secrets";
+import { formatSecretUri } from "@fundusstack/platform-sdk/secrets";
 import type { IBoundSecretAnswerOfArgs } from "../interfaces/IBoundSecretAnswerOfArgs.ts";
 import type { ISecretAnswer } from "../interfaces/ISecretAnswer.ts";
 import type { ISecretQuestion } from "../interfaces/ISecretQuestion.ts";

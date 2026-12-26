@@ -1,4 +1,4 @@
-import type { IEventEnvelope } from "@fundusstack/core";
+import type { IEventEnvelope } from "@fundusstack/platform-sdk/core";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { isInAudience } from "./isInAudience.ts";
 

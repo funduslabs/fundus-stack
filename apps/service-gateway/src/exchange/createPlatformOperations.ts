@@ -1,4 +1,4 @@
-import { FundusError } from "@fundusstack/core";
+import { FundusError } from "@fundusstack/platform-sdk/core";
 import type { ICreatePlatformOperationsArgs } from "./interfaces/ICreatePlatformOperationsArgs.ts";
 import type { IOperationTemplate } from "./interfaces/IOperationTemplate.ts";
 import type { IPlatformOperation } from "./interfaces/IPlatformOperation.ts";

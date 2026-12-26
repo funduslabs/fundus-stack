@@ -1,4 +1,4 @@
-import type { IError, IResult } from "@fundusstack/core";
+import type { IError, IResult } from "@fundusstack/platform-sdk/core";
 
 /** What `ErasureJournal.contains` checks. */
 export interface IContainsArgs {

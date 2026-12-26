@@ -1,4 +1,4 @@
-import { err, ok, type IError, type IResult } from "@fundusstack/core";
+import { err, ok, type IError, type IResult } from "@fundusstack/platform-sdk/core";
 import type { IClientCertificate } from "../interfaces/IClientCertificate.ts";
 import type { ICreateRenewingCertificateArgs } from "../interfaces/ICreateRenewingCertificateArgs.ts";
 import type { IRenewingCertificate } from "../interfaces/IRenewingCertificate.ts";

@@ -1,5 +1,5 @@
 import { checkBulkPermissions, type IPermissionCheck } from "@fundusstack/authz";
-import { createUuidV7, err, type IResult, ok } from "@fundusstack/core";
+import { createUuidV7, err, type IResult, ok } from "@fundusstack/platform-sdk/core";
 import type { IAnswerEvaluationsArgs } from "../interfaces/IAnswerEvaluationsArgs.ts";
 import type { IFakeError } from "../interfaces/IFakeError.ts";
 import { parseConsistency } from "./parseConsistency.ts";

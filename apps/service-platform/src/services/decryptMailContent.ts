@@ -1,4 +1,4 @@
-import { attempt, err, type IResult, ok } from "@fundusstack/core";
+import { attempt, err, type IResult, ok } from "@fundusstack/platform-sdk/core";
 import { mailAddressSchema } from "@fundusstack/mail";
 import type { IRequestError } from "@fundusstack/server";
 import { z } from "zod";

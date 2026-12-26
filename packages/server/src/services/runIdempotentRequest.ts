@@ -1,4 +1,4 @@
-import { err, type IResult, ok } from "@fundusstack/core";
+import { err, type IResult, ok } from "@fundusstack/platform-sdk/core";
 import { type H3Event, onError, toResponse } from "h3";
 import { fingerprintRequest } from "./fingerprintRequest.ts";
 import { readIdempotencyKeyHeader } from "./readIdempotencyKeyHeader.ts";

@@ -1,4 +1,4 @@
-import { err, type IResult, ok } from "@fundusstack/core";
+import { err, type IResult, ok } from "@fundusstack/platform-sdk/core";
 import { MODULE_TIMEOUT_MS } from "../constants/MODULE_TIMEOUT_MS.ts";
 import type { IFederationRuntime } from "../interfaces/IFederationRuntime.ts";
 import { remoteNameOf } from "./remoteNameOf.ts";

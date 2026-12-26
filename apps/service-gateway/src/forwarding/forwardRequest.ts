@@ -1,4 +1,4 @@
-import { FundusError } from "@fundusstack/core";
+import { FundusError } from "@fundusstack/platform-sdk/core";
 import type { IncomingMessage } from "node:http";
 import { formatTraceparent, limitIdleTime } from "@fundusstack/server";
 import type { IForwardedRequest } from "./interfaces/IForwardedRequest.ts";

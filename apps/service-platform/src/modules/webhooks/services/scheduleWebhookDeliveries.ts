@@ -1,4 +1,4 @@
-import { createUuidV7, ok } from "@fundusstack/core";
+import { createUuidV7, ok } from "@fundusstack/platform-sdk/core";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
 import type { IEventConsumer } from "../../../interfaces/IEventConsumer.ts";
 import { insertWebhookDelivery } from "../repositories/insertWebhookDelivery.ts";

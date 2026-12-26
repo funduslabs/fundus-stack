@@ -1,4 +1,4 @@
-import { attempt, type IResult } from "@fundusstack/core";
+import { attempt, type IResult } from "@fundusstack/platform-sdk/core";
 import { runInSpan } from "@fundusstack/server";
 import type { IOutboxDispatcherContext } from "../interfaces/IOutboxDispatcherContext.ts";
 import type { IOutboxHandling } from "../interfaces/IOutboxHandling.ts";

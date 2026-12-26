@@ -1,4 +1,4 @@
-import { FundusError } from "@fundusstack/core";
+import { FundusError } from "@fundusstack/platform-sdk/core";
 
 /**
  * Whether a read failed because there is nothing at the address, or nothing the user may see.

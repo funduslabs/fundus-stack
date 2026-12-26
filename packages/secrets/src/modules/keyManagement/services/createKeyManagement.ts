@@ -1,4 +1,4 @@
-import type { IError, IResult } from "@fundusstack/core";
+import type { IError, IResult } from "@fundusstack/platform-sdk/core";
 import { createFileKeyManagement } from "./createFileKeyManagement.ts";
 import { createTransitKeyManagement } from "./createTransitKeyManagement.ts";
 import type { IKeyManagement } from "../interfaces/IKeyManagement.ts";

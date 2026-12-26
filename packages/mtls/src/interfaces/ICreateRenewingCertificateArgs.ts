@@ -1,4 +1,4 @@
-import type { IError, IResult } from "@fundusstack/core";
+import type { IError, IResult } from "@fundusstack/platform-sdk/core";
 
 /** The arguments of `createRenewingCertificate`. */
 export interface ICreateRenewingCertificateArgs {

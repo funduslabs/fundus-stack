@@ -66,9 +66,7 @@
     "build-storybook": "storybook build"
   },
   "dependencies": {
-    "@fundusstack/core": "workspace:^",
     "@fundusstack/platform-sdk": "workspace:^",
-    "@fundusstack/secrets": "workspace:^",
     "@fundusstack/ui": "workspace:^",
     "@module-federation/enhanced": "catalog:",
     "@module-federation/rsbuild-plugin": "catalog:",
@@ -78,7 +76,6 @@
     "zod": "catalog:"
   },
   "devDependencies": {
-    "@fundusstack/tsconfig": "workspace:*",
     "@rsbuild/core": "catalog:",
     "@storybook/addon-a11y": "catalog:",
     "@storybook/react-vite": "catalog:",

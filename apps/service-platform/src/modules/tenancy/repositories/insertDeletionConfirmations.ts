@@ -1,4 +1,4 @@
-import { createUuidV7 } from "@fundusstack/core";
+import { createUuidV7 } from "@fundusstack/platform-sdk/core";
 import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
 import { tenancyDeletionConfirmation } from "../tables/tenancyDeletionConfirmation.ts";
 

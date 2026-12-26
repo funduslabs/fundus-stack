@@ -1,4 +1,4 @@
-import { attempt } from "@fundusstack/core";
+import { attempt } from "@fundusstack/platform-sdk/core";
 import { useHeldConnection } from "../clients/useHeldConnection.ts";
 import { connectionWaitError } from "../errors/connectionWaitError.ts";
 import { nestedConnectionError } from "../errors/nestedConnectionError.ts";

@@ -1,4 +1,4 @@
-import { FundusError } from "@fundusstack/core";
+import { FundusError } from "@fundusstack/platform-sdk/core";
 import type { ISignInFlowContext } from "../interfaces/ISignInFlowContext.ts";
 import { loadSignInMethods } from "./loadSignInMethods.ts";
 

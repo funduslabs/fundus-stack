@@ -1,4 +1,4 @@
-import { ok, type IError, type IResult } from "@fundusstack/core";
+import { ok, type IError, type IResult } from "@fundusstack/platform-sdk/core";
 import type { ILoadTlsIdentityArgs } from "../interfaces/ILoadTlsIdentityArgs.ts";
 import type { ITlsFiles } from "../interfaces/ITlsFiles.ts";
 import type { ITlsIdentity } from "../interfaces/ITlsIdentity.ts";

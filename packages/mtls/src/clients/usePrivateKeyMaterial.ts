@@ -1,4 +1,4 @@
-import { type IMemoized, memoize } from "@fundusstack/core";
+import { type IMemoized, memoize } from "@fundusstack/platform-sdk/core";
 import type { KeyObject } from "node:crypto";
 import type { IPrivateKey } from "../interfaces/IPrivateKey.ts";
 

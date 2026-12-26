@@ -194,7 +194,7 @@ file stays within the limits of policy 07. Only `LoginScreen` and its types are 
 `info`, `loading`) picks the icon, and a toast with the `id` of an earlier one replaces it.
 `toastPromise(promise, { loading, success, error })` follows a promise, and `dismissToast(id)` closes a
 toast, or every toast without an id. The toasts of the page are one store, shared by the host and every
-module (`useToastStore`, created once with `memoize` of `@fundusstack/core`).
+module (`useToastStore`, created once with `memoize` of `@fundusstack/platform-sdk/core`).
 
 ## Materials
 

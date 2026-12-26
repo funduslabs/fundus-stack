@@ -1,4 +1,4 @@
-import { attemptSync } from "@fundusstack/core";
+import { attemptSync } from "@fundusstack/platform-sdk/core";
 import type { IPublicJwk } from "../interfaces/IPublicJwk.ts";
 import { isJsonObject } from "./isJsonObject.ts";
 import { PRIVATE_JWK_MEMBERS } from "../constants/PRIVATE_JWK_MEMBERS.ts";

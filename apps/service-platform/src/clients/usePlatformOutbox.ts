@@ -1,4 +1,4 @@
-import { type IMemoized, memoize } from "@fundusstack/core";
+import { type IMemoized, memoize } from "@fundusstack/platform-sdk/core";
 import { definePlatformOutbox } from "../services/definePlatformOutbox.ts";
 import type { IPlatformOutbox } from "../interfaces/IPlatformOutbox.ts";
 import { valueOrExit } from "../services/valueOrExit.ts";

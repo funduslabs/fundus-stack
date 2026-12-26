@@ -1,4 +1,4 @@
-import { attempt, err, type IResult } from "@fundusstack/core";
+import { attempt, err, type IResult } from "@fundusstack/platform-sdk/core";
 
 /** How long reading the JWKS may take, in milliseconds. */
 const FETCH_TIMEOUT_MS = 5_000;

@@ -1,4 +1,4 @@
-import { attemptSync, err, type IResult, isUuid, ok } from "@fundusstack/core";
+import { attemptSync, err, type IResult, isUuid, ok } from "@fundusstack/platform-sdk/core";
 import type { IPlatformJwtClaims, IRequestError } from "@fundusstack/server";
 import { decodeJwt } from "jose";
 import type { IRegisteredProduct } from "../../../interfaces/IRegisteredProduct.ts";

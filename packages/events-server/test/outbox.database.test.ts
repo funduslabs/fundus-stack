@@ -1,6 +1,12 @@
 import { syncBuiltinESMExports } from "node:module";
 import { setTimeout as sleep } from "node:timers/promises";
-import { createLogger, type IEventEnvelope, type IResult, type ILogEntry, ok } from "@fundusstack/core";
+import {
+  createLogger,
+  type IEventEnvelope,
+  type IResult,
+  type ILogEntry,
+  ok,
+} from "@fundusstack/platform-sdk/core";
 import {
   createServiceCredentials,
   type IRelationshipDeletion,

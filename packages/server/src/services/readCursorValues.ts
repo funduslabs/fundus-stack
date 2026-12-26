@@ -1,4 +1,4 @@
-import { err, type IResult, ok } from "@fundusstack/core";
+import { err, type IResult, ok } from "@fundusstack/platform-sdk/core";
 import type { IReadCursorValuesArgs } from "../interfaces/IReadCursorValuesArgs.ts";
 import type { IRequestError } from "../interfaces/IRequestError.ts";
 import type { ISortField } from "../interfaces/ISortField.ts";

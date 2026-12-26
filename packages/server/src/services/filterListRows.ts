@@ -1,4 +1,4 @@
-import { type IResult, ok } from "@fundusstack/core";
+import { type IResult, ok } from "@fundusstack/platform-sdk/core";
 import type { IFilterListRowsArgs } from "../interfaces/IFilterListRowsArgs.ts";
 
 /** Most rows one chunk reads when the caller sets no `maxChunkSize`. */

@@ -1,5 +1,5 @@
 import { setTimeout as sleep } from "node:timers/promises";
-import { attempt } from "@fundusstack/core";
+import { attempt } from "@fundusstack/platform-sdk/core";
 import { runInSpan } from "@fundusstack/server";
 import type { IPollingWorker } from "../interfaces/IPollingWorker.ts";
 import type { IStartPollingWorkerArgs } from "../interfaces/IStartPollingWorkerArgs.ts";

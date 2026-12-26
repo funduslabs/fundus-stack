@@ -19,13 +19,12 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@fundusstack/core": "workspace:*",
     "@fundusstack/module-sdk": "workspace:*",
+    "@fundusstack/platform-sdk": "workspace:*",
     "@module-federation/rsbuild-plugin": "catalog:",
     "@rsbuild/plugin-react": "catalog:"
   },
   "devDependencies": {
-    "@fundusstack/tsconfig": "workspace:*",
     "@module-federation/enhanced": "catalog:",
     "@rsbuild/core": "catalog:",
     "@tanstack/react-query": "catalog:",

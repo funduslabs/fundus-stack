@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { createLogger, err, type ILogEntry, ok } from "@fundusstack/core";
+import { createLogger, err, type ILogEntry, ok } from "@fundusstack/platform-sdk/core";
 import {
   applySparseFieldsets,
   checkIfMatch,

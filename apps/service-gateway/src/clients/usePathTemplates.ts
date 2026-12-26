@@ -1,4 +1,4 @@
-import { type IMemoized, memoize } from "@fundusstack/core";
+import { type IMemoized, memoize } from "@fundusstack/platform-sdk/core";
 import { createPathTemplates } from "../accessLog/createPathTemplates.ts";
 import type { IPathTemplates } from "../accessLog/interfaces/IPathTemplates.ts";
 import { useGatewayConfig } from "./useGatewayConfig.ts";

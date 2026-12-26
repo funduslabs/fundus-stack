@@ -1,5 +1,5 @@
 import type { IRelationship } from "@fundusstack/authz";
-import { type IResult, ok } from "@fundusstack/core";
+import { type IResult, ok } from "@fundusstack/platform-sdk/core";
 import type { IListPage, IRequestError } from "@fundusstack/server";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
 import { hasTenantPermission } from "../../../services/hasTenantPermission.ts";

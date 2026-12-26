@@ -1,7 +1,7 @@
 import { randomInt } from "node:crypto";
 import { rmSync } from "node:fs";
 import { join } from "node:path";
-import { type IMemoized, memoize } from "@fundusstack/core";
+import { type IMemoized, memoize } from "@fundusstack/platform-sdk/core";
 import { FIRST_PORT } from "../constants/FIRST_PORT.ts";
 import { LAST_PORT } from "../constants/LAST_PORT.ts";
 import type { IClaimedPorts } from "../interfaces/IClaimedPorts.ts";

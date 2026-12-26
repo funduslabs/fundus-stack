@@ -1,4 +1,4 @@
-import type { IResult } from "@fundusstack/core";
+import type { IResult } from "@fundusstack/platform-sdk/core";
 import type { Language } from "../languages.ts";
 import type { IEvent } from "./IEvent.ts";
 import type { IModule } from "./IModule.ts";

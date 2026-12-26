@@ -1,4 +1,4 @@
-import type { IErrorCode } from "@fundusstack/core";
+import type { IErrorCode } from "@fundusstack/platform-sdk/core";
 import { z } from "zod";
 import type { ISecretLocation } from "../interfaces/ISecretLocation.ts";
 import type { ISecretSourceResult } from "../interfaces/ISecretSourceResult.ts";

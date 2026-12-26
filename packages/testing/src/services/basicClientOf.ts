@@ -1,4 +1,4 @@
-import { attemptSync } from "@fundusstack/core";
+import { attemptSync } from "@fundusstack/platform-sdk/core";
 
 /** Matches `Authorization: Basic <credentials>`. */
 const BASIC_PATTERN = /^Basic\s+(\S+)$/iu;

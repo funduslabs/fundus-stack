@@ -1,5 +1,5 @@
 import { setTimeout as sleep } from "node:timers/promises";
-import { attempt } from "@fundusstack/core";
+import { attempt } from "@fundusstack/platform-sdk/core";
 import type { IWorkContext } from "../interfaces/IWorkContext.ts";
 import type { IRetryStartStepArgs } from "../interfaces/IRetryStartStepArgs.ts";
 import { usePlatformConfig } from "../clients/usePlatformConfig.ts";

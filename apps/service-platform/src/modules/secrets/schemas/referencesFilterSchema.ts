@@ -1,4 +1,4 @@
-import { parseSecretUri } from "@fundusstack/secrets";
+import { parseSecretUri } from "@fundusstack/platform-sdk/secrets";
 import { z } from "zod";
 
 /** `filter[reference]`: references, comma-separated; none holds a comma itself. */

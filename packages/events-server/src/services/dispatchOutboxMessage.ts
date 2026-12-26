@@ -1,4 +1,4 @@
-import { attempt, err, type IResult, ok } from "@fundusstack/core";
+import { attempt, err, type IResult, ok } from "@fundusstack/platform-sdk/core";
 import type { IClaimedMessage } from "../interfaces/IClaimedMessage.ts";
 import type { IOutboxHandling } from "../interfaces/IOutboxHandling.ts";
 

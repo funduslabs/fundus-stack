@@ -1,5 +1,5 @@
 import { readRelationships, type IRelationshipUpdate } from "@fundusstack/authz";
-import { err, type IResult, ok } from "@fundusstack/core";
+import { err, type IResult, ok } from "@fundusstack/platform-sdk/core";
 import type { IRequestError } from "@fundusstack/server";
 import { INSTALLATION_OBJECT } from "../../../constants/INSTALLATION_OBJECT.ts";
 import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";

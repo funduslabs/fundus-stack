@@ -1,5 +1,5 @@
 import { type IApprovalRequest, approvalStatusAt } from "@fundusstack/approvals";
-import { type IActor, err, type IError, type IResult, ok } from "@fundusstack/core";
+import { type IActor, err, type IError, type IResult, ok } from "@fundusstack/platform-sdk/core";
 import { isPseudonym } from "./isPseudonym.ts";
 import type { IApprovalCheck } from "../interfaces/IApprovalCheck.ts";
 import { REIDENTIFICATION_SUBJECT_TYPE } from "../constants/REIDENTIFICATION_SUBJECT_TYPE.ts";

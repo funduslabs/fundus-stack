@@ -6,7 +6,7 @@ import {
   parseInclude,
   type IRequestError,
 } from "@fundusstack/server";
-import { type IResult, ok } from "@fundusstack/core";
+import { type IResult, ok } from "@fundusstack/platform-sdk/core";
 import { toPermissionResource } from "../../../services/toPermissionResource.ts";
 import { listPermissions } from "./listPermissions.ts";
 import { PERMISSION_INCLUDES } from "./PERMISSION_INCLUDES.ts";

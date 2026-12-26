@@ -1,4 +1,4 @@
-import { err, type IEventEnvelope, ok } from "@fundusstack/core";
+import { err, type IEventEnvelope, ok } from "@fundusstack/platform-sdk/core";
 import { formatTraceparent } from "@fundusstack/server";
 import type { IDeliverableEvent } from "@fundusstack/platform-sdk";
 import type { IEventTarget } from "../../../interfaces/IEventTarget.ts";

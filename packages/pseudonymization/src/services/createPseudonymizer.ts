@@ -1,4 +1,4 @@
-import { err, type IError, type IResult, ok } from "@fundusstack/core";
+import { err, type IError, type IResult, ok } from "@fundusstack/platform-sdk/core";
 import { activeKeyVersions } from "../repositories/activeKeyVersions.ts";
 import { assignPseudonym } from "../repositories/assignPseudonym.ts";
 import { checkTenantTransaction } from "../repositories/checkTenantTransaction.ts";

@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import type { IError, IResult } from "@fundusstack/core";
+import type { IError, IResult } from "@fundusstack/platform-sdk/core";
 import type { IHttpExchange } from "../interfaces/IHttpExchange.ts";
 import { requireOption } from "./requireOption.ts";
 import { sendContractRequest } from "./sendContractRequest.ts";

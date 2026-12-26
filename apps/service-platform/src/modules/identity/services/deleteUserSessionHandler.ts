@@ -1,4 +1,4 @@
-import { type IResult, ok } from "@fundusstack/core";
+import { type IResult, ok } from "@fundusstack/platform-sdk/core";
 import type { IOperationResult, IRequestError } from "@fundusstack/server";
 import { toKnownBrowserCookie } from "./toKnownBrowserCookie.ts";
 import { toSessionCookie } from "./toSessionCookie.ts";

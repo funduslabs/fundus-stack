@@ -1,6 +1,6 @@
 import type { IncomingMessage } from "node:http";
 import type { Agent } from "node:https";
-import { attempt, err, type IResult, ok } from "@fundusstack/core";
+import { attempt, err, type IResult, ok } from "@fundusstack/platform-sdk/core";
 import { formatTraceparent, type IRequestError } from "@fundusstack/server";
 import { sendRequest } from "../../../forwarding/sendRequest.ts";
 import type { IFetchModuleFileArgs } from "../interfaces/IFetchModuleFileArgs.ts";

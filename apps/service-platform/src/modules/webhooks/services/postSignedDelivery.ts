@@ -1,4 +1,4 @@
-import { attempt, err, type IResult } from "@fundusstack/core";
+import { attempt, err, type IResult } from "@fundusstack/platform-sdk/core";
 import { postWebhook, signWebhook } from "@fundusstack/events-server";
 import { formatTraceparent } from "@fundusstack/server";
 import { withoutTraceContext } from "../../../services/withoutTraceContext.ts";

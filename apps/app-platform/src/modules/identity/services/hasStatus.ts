@@ -1,4 +1,4 @@
-import { FundusError } from "@fundusstack/core";
+import { FundusError } from "@fundusstack/platform-sdk/core";
 
 /**
  * Whether a failure is a `FundusError` with one of the HTTP statuses.

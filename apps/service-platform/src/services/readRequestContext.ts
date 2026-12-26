@@ -1,4 +1,4 @@
-import { type IResult, ok } from "@fundusstack/core";
+import { type IResult, ok } from "@fundusstack/platform-sdk/core";
 import { readRequestFields, type IRequestError } from "@fundusstack/server";
 import type { H3Event } from "nitro";
 import type { IRequestContext } from "../interfaces/IRequestContext.ts";

@@ -1,4 +1,4 @@
-import { attempt, createUuidV7 } from "@fundusstack/core";
+import { attempt, createUuidV7 } from "@fundusstack/platform-sdk/core";
 import type { IWorkContext } from "../../../interfaces/IWorkContext.ts";
 import type { INotification } from "../interfaces/INotification.ts";
 import { useRealtimeHub } from "../../../clients/useRealtimeHub.ts";

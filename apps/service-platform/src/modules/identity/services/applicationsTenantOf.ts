@@ -1,4 +1,4 @@
-import { err, type IResult } from "@fundusstack/core";
+import { err, type IResult } from "@fundusstack/platform-sdk/core";
 import type { IRequestError } from "@fundusstack/server";
 import { permissionMissingError } from "../../../errors/permissionMissingError.ts";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";

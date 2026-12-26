@@ -1,6 +1,6 @@
 import type { INewMail } from "./INewMail.ts";
 import type { ITenantTransaction } from "./ITenantTransaction.ts";
-import type { IResult } from "@fundusstack/core";
+import type { IResult } from "@fundusstack/platform-sdk/core";
 import type { IRequestError } from "@fundusstack/server";
 
 /**

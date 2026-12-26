@@ -1,4 +1,4 @@
-import { type IMemoized, memoize } from "@fundusstack/core";
+import { type IMemoized, memoize } from "@fundusstack/platform-sdk/core";
 import type { ITelemetry } from "@fundusstack/server";
 import { SIGN_IN_LIMITS } from "../constants/SIGN_IN_LIMITS.ts";
 import { useTelemetry } from "../../../clients/useTelemetry.ts";

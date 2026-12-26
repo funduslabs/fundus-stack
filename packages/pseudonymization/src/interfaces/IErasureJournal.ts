@@ -1,4 +1,4 @@
-import type { IError, IResult } from "@fundusstack/core";
+import type { IError, IResult } from "@fundusstack/platform-sdk/core";
 import type { IErasureJournalEntry } from "./IErasureJournalEntry.ts";
 import type { IContainsArgs } from "./IContainsArgs.ts";
 import type { IPruneArgs } from "./IPruneArgs.ts";

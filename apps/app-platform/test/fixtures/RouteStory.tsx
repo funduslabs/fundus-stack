@@ -1,4 +1,4 @@
-import { FundusError } from "@fundusstack/core";
+import { FundusError } from "@fundusstack/platform-sdk/core";
 import type { Language } from "@fundusstack/module-sdk";
 import { createPlatformFetch } from "@fundusstack/module-sdk/host";
 import { uncoveredRoutes } from "@fundusstack/module-sdk/testing";

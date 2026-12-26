@@ -1,4 +1,4 @@
-import { type IResult, ok } from "@fundusstack/core";
+import { type IResult, ok } from "@fundusstack/platform-sdk/core";
 import type { IRequestError } from "@fundusstack/server";
 import { verifyCode } from "../../../services/verifyCode.ts";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";

@@ -1,4 +1,4 @@
-import type { IResult } from "@fundusstack/core";
+import type { IResult } from "@fundusstack/platform-sdk/core";
 import type { IRequestError } from "@fundusstack/server";
 
 /** One delivery of a mail to the mail server: nothing on success, or the answer of the contract when it failed. */

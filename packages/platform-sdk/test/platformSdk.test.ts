@@ -1,4 +1,4 @@
-import { FundusError, ok } from "@fundusstack/core";
+import { FundusError, ok } from "@fundusstack/platform-sdk/core";
 import { http, HttpResponse } from "msw";
 import { setupServer } from "msw/node";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
@@ -2966,7 +2966,7 @@ describe("module fetch", () => {
     });
   });
 
-  it("keeps the code and status of a FundusError of another copy of @fundusstack/core, as a federated host throws it", async () => {
+  it("keeps the code and status of a FundusError of another copy of @fundusstack/platform-sdk/core, as a federated host throws it", async () => {
     class HostFundusError extends Error {
       override readonly name = "FundusError";
       constructor(

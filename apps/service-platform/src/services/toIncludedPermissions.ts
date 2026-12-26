@@ -1,4 +1,4 @@
-import { type IResult, ok } from "@fundusstack/core";
+import { type IResult, ok } from "@fundusstack/platform-sdk/core";
 import type { IJsonApiResource, IRequestError } from "@fundusstack/server";
 import { findCatalogPermission } from "./findCatalogPermission.ts";
 import { isCustomerServiceSlug } from "./isCustomerServiceSlug.ts";

@@ -1,4 +1,4 @@
-import { createUuidV7, type IResult } from "@fundusstack/core";
+import { createUuidV7, type IResult } from "@fundusstack/platform-sdk/core";
 import type { IRequestError } from "@fundusstack/server";
 import { assertFeatureBeforeCall } from "../../../services/assertFeatureBeforeCall.ts";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";

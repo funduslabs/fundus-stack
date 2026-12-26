@@ -1,5 +1,5 @@
-import { err, type IResult, ok } from "@fundusstack/core";
-import { isNormalizedPath } from "@fundusstack/manifest";
+import { err, type IResult, ok } from "@fundusstack/platform-sdk/core";
+import { isNormalizedPath } from "@fundusstack/platform-sdk/manifest";
 import type { IRequestError } from "@fundusstack/server";
 
 /** `/_modules/<slug>/<path>`, or `/_modules/_check/<slug>/<path>` for the checks; `_check` is never a slug. */

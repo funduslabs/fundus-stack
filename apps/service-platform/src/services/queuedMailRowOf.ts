@@ -1,4 +1,4 @@
-import { createUuidV7, type IResult, ok } from "@fundusstack/core";
+import { createUuidV7, type IResult, ok } from "@fundusstack/platform-sdk/core";
 import type { IKeyRing } from "@fundusstack/secrets";
 import type { IRequestError } from "@fundusstack/server";
 import type { IMailPartition } from "../interfaces/IMailPartition.ts";

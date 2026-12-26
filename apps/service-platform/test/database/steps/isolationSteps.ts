@@ -4,7 +4,7 @@
  * table, the migration records are out of the application role's reach, and
  * a transaction sees and writes only the outbox messages of its tenant.
  */
-import { createUuidV7 } from "@fundusstack/core";
+import { createUuidV7 } from "@fundusstack/platform-sdk/core";
 import { queryAsTenant, useDatabase } from "@fundusstack/testing";
 import { deepStrictEqual, equal, rejects } from "node:assert/strict";
 import { Then } from "@cucumber/cucumber";

@@ -1,4 +1,4 @@
-import { type IError, type IResult, ok } from "@fundusstack/core";
+import { type IError, type IResult, ok } from "@fundusstack/platform-sdk/core";
 import type { ISubject } from "../interfaces/ISubject.ts";
 import { lookupOf } from "./lookupOf.ts";
 import type { IPseudonymizerContext } from "../interfaces/IPseudonymizerContext.ts";

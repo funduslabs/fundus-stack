@@ -1,4 +1,4 @@
-import type { ILogger } from "@fundusstack/core";
+import type { ILogger } from "@fundusstack/platform-sdk/core";
 import { EXCHANGE_CACHE_MS, exchangeKeysOf } from "@fundusstack/server";
 import { Valkey } from "iovalkey";
 import type { IExchangeCache } from "./interfaces/IExchangeCache.ts";

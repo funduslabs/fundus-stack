@@ -1,4 +1,4 @@
-import type { IError, IResult } from "@fundusstack/core";
+import type { IError, IResult } from "@fundusstack/platform-sdk/core";
 import { grantAssociatedDataOf } from "./grantAssociatedDataOf.ts";
 import type { IAccessTokenOfArgs } from "../interfaces/IAccessTokenOfArgs.ts";
 import type { IOAuthContext } from "../interfaces/IOAuthContext.ts";

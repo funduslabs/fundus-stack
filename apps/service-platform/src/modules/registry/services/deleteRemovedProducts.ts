@@ -4,8 +4,8 @@ import {
   readRelationships,
   readSchema,
 } from "@fundusstack/authz";
-import { err, type IResult, ok } from "@fundusstack/core";
-import { namespaceOf } from "@fundusstack/manifest";
+import { err, type IResult, ok } from "@fundusstack/platform-sdk/core";
+import { namespaceOf } from "@fundusstack/platform-sdk/manifest";
 import type { IRequestError } from "@fundusstack/server";
 import type { IWorkContext } from "../../../interfaces/IWorkContext.ts";
 import { spiceDbFailure } from "../../../services/spiceDbFailure.ts";

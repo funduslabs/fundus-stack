@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { parseSecretUri } from "../services/parseSecretUri.ts";
-import type { ISecretUri } from "../interfaces/ISecretUri.ts";
+import { parseSecretUri } from "@fundusstack/platform-sdk/secrets";
+import type { ISecretUri } from "@fundusstack/platform-sdk/secrets";
 
 /**
  * zod schema for a secret reference in configuration or API input, such as

@@ -1,4 +1,4 @@
-import { parseSecretUri } from "@fundusstack/secrets/reference";
+import { parseSecretUri } from "@fundusstack/platform-sdk/secrets";
 import type { JSX } from "react";
 import type { ISecretPageProps } from "../interfaces/ISecretPageProps.ts";
 import { MissingSecret } from "./MissingSecret.tsx";

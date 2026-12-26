@@ -1,4 +1,4 @@
-import type { IActor, IEventAudience } from "@fundusstack/core";
+import type { IActor, IEventAudience } from "@fundusstack/platform-sdk/core";
 
 /**
  * What a service delivered as an event, besides key and tenant.

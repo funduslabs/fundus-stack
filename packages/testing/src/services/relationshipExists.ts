@@ -1,6 +1,6 @@
 import { isDeepStrictEqual } from "node:util";
 import { readRelationships, type IRelationship, type ISpiceDbError } from "@fundusstack/authz";
-import { ok as okResult, type IResult } from "@fundusstack/core";
+import { ok as okResult, type IResult } from "@fundusstack/platform-sdk/core";
 import type { IFakePlatformWorld } from "../interfaces/IFakePlatformWorld.ts";
 
 /**

@@ -1,5 +1,5 @@
-import type { IApiError } from "@fundusstack/api-client";
-import { FundusError, type IResult } from "@fundusstack/core";
+import type { IApiError } from "@fundusstack/platform-sdk/api";
+import { FundusError, type IResult } from "@fundusstack/platform-sdk/core";
 
 /** The value type of a result. */
 type ValueOf<TResult> = TResult extends { readonly isOk: true; readonly value: infer TValue }

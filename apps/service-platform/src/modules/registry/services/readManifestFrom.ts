@@ -1,5 +1,5 @@
-import { attempt, attemptSync, err, type IResult, ok } from "@fundusstack/core";
-import { MANIFEST_MAX_BYTES, validateManifest } from "@fundusstack/manifest";
+import { attempt, attemptSync, err, type IResult, ok } from "@fundusstack/platform-sdk/core";
+import { MANIFEST_MAX_BYTES, validateManifest } from "@fundusstack/platform-sdk/manifest";
 import type { IManifestReading } from "../interfaces/IManifestReading.ts";
 import { readLimitedText } from "./readLimitedText.ts";
 

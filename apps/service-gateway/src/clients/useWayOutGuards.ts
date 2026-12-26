@@ -1,4 +1,4 @@
-import { type IError, type IMemoized, type IResult, memoize, ok } from "@fundusstack/core";
+import { type IError, type IMemoized, type IResult, memoize, ok } from "@fundusstack/platform-sdk/core";
 import { createWayOutGuard } from "../transport/createWayOutGuard.ts";
 import type { IWayOutGuards } from "../transport/interfaces/IWayOutGuards.ts";
 import { useGatewayConfig } from "./useGatewayConfig.ts";

@@ -1,4 +1,4 @@
-import { type IResult, err, ok } from "@fundusstack/core";
+import { type IResult, err, ok } from "@fundusstack/platform-sdk/core";
 import type { IRequestError } from "@fundusstack/server";
 import { permissionNotHeldError } from "../../../errors/permissionNotHeldError.ts";
 import type { IAssertOwnNamespaceArgs } from "../interfaces/IAssertOwnNamespaceArgs.ts";

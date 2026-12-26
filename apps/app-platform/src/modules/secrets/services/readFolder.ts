@@ -1,4 +1,4 @@
-import { FundusError } from "@fundusstack/core";
+import { FundusError } from "@fundusstack/platform-sdk/core";
 import type { IFolderDetail } from "../interfaces/IFolderDetail.ts";
 import type { ISecretsClient } from "../interfaces/ISecretsClient.ts";
 

@@ -1,4 +1,4 @@
-import { type IResult, ok } from "@fundusstack/core";
+import { type IResult, ok } from "@fundusstack/platform-sdk/core";
 import type { IListParameter } from "../interfaces/IListParameter.ts";
 import type { IRequestError } from "../interfaces/IRequestError.ts";
 import { rejectUndeclared } from "./rejectUndeclared.ts";

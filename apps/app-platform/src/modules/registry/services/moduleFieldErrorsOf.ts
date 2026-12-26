@@ -1,4 +1,4 @@
-import { FundusError } from "@fundusstack/core";
+import { FundusError } from "@fundusstack/platform-sdk/core";
 import type { ICustomerModuleFieldErrors } from "../interfaces/ICustomerModuleFieldErrors.ts";
 import type { IRegistryTranslate } from "../interfaces/IRegistryTranslate.ts";
 import { hasModuleFieldErrors } from "./hasModuleFieldErrors.ts";

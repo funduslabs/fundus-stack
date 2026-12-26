@@ -1,4 +1,4 @@
-import { parseSecretUri } from "@fundusstack/secrets";
+import { parseSecretUri } from "@fundusstack/platform-sdk/secrets";
 import type { ICreateSecretResolutionRequest } from "../interfaces/ICreateSecretResolutionRequest.ts";
 import type { ISecretQuestion } from "../interfaces/ISecretQuestion.ts";
 

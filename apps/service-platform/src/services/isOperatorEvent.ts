@@ -1,4 +1,4 @@
-import type { IEventEnvelope } from "@fundusstack/core";
+import type { IEventEnvelope } from "@fundusstack/platform-sdk/core";
 import { OPERATOR_PARTITION } from "../constants/OPERATOR_PARTITION.ts";
 import { PLATFORM_SLUG } from "../constants/PLATFORM_SLUG.ts";
 import { serviceOfEventType } from "./serviceOfEventType.ts";

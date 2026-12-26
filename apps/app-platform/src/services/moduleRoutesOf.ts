@@ -1,4 +1,4 @@
-import { err, type IResult, ok } from "@fundusstack/core";
+import { err, type IResult, ok } from "@fundusstack/platform-sdk/core";
 import { type AnyRoute, createMemoryHistory, createRouter } from "@tanstack/react-router";
 import type { IHostModuleRoutes } from "../interfaces/IHostModuleRoutes.ts";
 import type { IHostRouterContext } from "../interfaces/IHostRouterContext.ts";

@@ -1,4 +1,4 @@
-import { attempt, err, type IResult, ok } from "@fundusstack/core";
+import { attempt, err, type IResult, ok } from "@fundusstack/platform-sdk/core";
 import { readBearerToken, type IRequestError, toHttpError } from "@fundusstack/server";
 import type { Middleware } from "nitro/h3";
 import { resourceMetadataChallengeOf } from "./resourceMetadataChallengeOf.ts";

@@ -1,4 +1,4 @@
-import { FundusError } from "@fundusstack/core";
+import { FundusError } from "@fundusstack/platform-sdk/core";
 import { endedDemoPolicy } from "./endedDemoPolicy.ts";
 import { endedDemoPageOf } from "./endedDemoPageOf.ts";
 import type { IEndedDemo } from "./interfaces/IEndedDemo.ts";

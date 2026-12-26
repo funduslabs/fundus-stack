@@ -1,4 +1,4 @@
-import type { IResult } from "@fundusstack/core";
+import type { IResult } from "@fundusstack/platform-sdk/core";
 import type { IKeyManagementError } from "./IKeyManagementError.ts";
 import type { IUnwrapDataKeyArgs } from "./IUnwrapDataKeyArgs.ts";
 import type { IWrapDataKeyArgs } from "./IWrapDataKeyArgs.ts";

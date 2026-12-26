@@ -5,7 +5,7 @@ import {
   type IOperationResult,
   type IRequestError,
 } from "@fundusstack/server";
-import { type IResult, ok } from "@fundusstack/core";
+import { type IResult, ok } from "@fundusstack/platform-sdk/core";
 import { toRelationshipResource } from "./toRelationshipResource.ts";
 import { listTenantRelationships } from "./listTenantRelationships.ts";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";

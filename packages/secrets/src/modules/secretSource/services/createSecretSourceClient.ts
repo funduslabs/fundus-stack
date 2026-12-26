@@ -1,8 +1,7 @@
-import { attempt, err, type IError, type IResult, ok } from "@fundusstack/core";
+import { attempt, err, type IError, type IResult, ok } from "@fundusstack/platform-sdk/core";
 import { z } from "zod";
 import type { ISecretResolveContext } from "../../../interfaces/ISecretResolveContext.ts";
-import { isSecretName } from "../../../services/isSecretName.ts";
-import { isSecretPath } from "../../../services/isSecretPath.ts";
+import { isSecretName, isSecretPath } from "@fundusstack/platform-sdk/secrets";
 import { SECRET_RESOLUTION_BATCH_SIZE } from "../constants/SECRET_RESOLUTION_BATCH_SIZE.ts";
 import { secretSourceErrorOf } from "../errors/secretSourceErrorOf.ts";
 import type { IListSecretEntriesArgs } from "../interfaces/IListSecretEntriesArgs.ts";

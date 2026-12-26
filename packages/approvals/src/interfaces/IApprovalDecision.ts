@@ -1,4 +1,4 @@
-import type { IIdentifiedActor } from "@fundusstack/core";
+import type { IIdentifiedActor } from "@fundusstack/platform-sdk/core";
 import type { IApprovalOutcome } from "./IApprovalOutcome.ts";
 
 /** One principal's decision about an approval request. */

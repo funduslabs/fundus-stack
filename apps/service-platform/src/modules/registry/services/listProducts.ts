@@ -1,4 +1,4 @@
-import { type IResult, ok } from "@fundusstack/core";
+import { type IResult, ok } from "@fundusstack/platform-sdk/core";
 import { type IListPage, pageRowsInMemory, readListPage, type IRequestError } from "@fundusstack/server";
 import type { IListProductsQuery } from "../interfaces/IListProductsQuery.ts";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";

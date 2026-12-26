@@ -1,4 +1,4 @@
-import { attempt } from "@fundusstack/core";
+import { attempt } from "@fundusstack/platform-sdk/core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
   findFreePort,

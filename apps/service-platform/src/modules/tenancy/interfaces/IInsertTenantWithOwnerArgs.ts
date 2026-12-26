@@ -2,7 +2,7 @@ import type { IDirectoryOperations } from "../../../interfaces/IDirectoryOperati
 import type { IMailBatch } from "../../../interfaces/IMailBatch.ts";
 import type { IAccessOperations } from "../../../interfaces/IAccessOperations.ts";
 import type { IRegistryOperations } from "../../../interfaces/IRegistryOperations.ts";
-import type { IActor } from "@fundusstack/core";
+import type { IActor } from "@fundusstack/platform-sdk/core";
 import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
 import type { INewTenant } from "./INewTenant.ts";
 

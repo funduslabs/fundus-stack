@@ -1,4 +1,4 @@
-import { isUuid } from "@fundusstack/core";
+import { isUuid } from "@fundusstack/platform-sdk/core";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { verifyServiceJwt } from "../../../services/verifyServiceJwt.ts";

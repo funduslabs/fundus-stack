@@ -1,4 +1,4 @@
-import { attempt, err, type IError, type IResult, ok } from "@fundusstack/core";
+import { attempt, err, type IError, type IResult, ok } from "@fundusstack/platform-sdk/core";
 import type { IGatewayConfig } from "../config/interfaces/IGatewayConfig.ts";
 import { addressAuthorityAnswerSchema } from "../schemas/addressAuthorityAnswerSchema.ts";
 import type { IAddressAuthorities } from "./interfaces/IAddressAuthorities.ts";

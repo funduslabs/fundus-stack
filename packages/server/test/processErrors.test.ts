@@ -1,4 +1,4 @@
-import { createLogger, type ILogEntry } from "@fundusstack/core";
+import { createLogger, type ILogEntry } from "@fundusstack/platform-sdk/core";
 import { H3 } from "h3";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { logProcessErrors } from "@fundusstack/server";

@@ -1,4 +1,4 @@
-import type { IError, IResult } from "@fundusstack/core";
+import type { IError, IResult } from "@fundusstack/platform-sdk/core";
 import type { IPseudonymKey } from "./IPseudonymKey.ts";
 import type { ITenantWork } from "./ITenantWork.ts";
 

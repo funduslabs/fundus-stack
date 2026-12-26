@@ -1,4 +1,4 @@
-import type { IFundusManifest } from "@fundusstack/manifest";
+import type { IFundusManifest } from "@fundusstack/platform-sdk/manifest";
 
 /**
  * The manifest of a customer service of a tenant.

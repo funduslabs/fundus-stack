@@ -1,4 +1,4 @@
-import { attempt, type IResult, ok } from "@fundusstack/core";
+import { attempt, type IResult, ok } from "@fundusstack/platform-sdk/core";
 import { type IRequestError, splitList } from "@fundusstack/server";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import type { IRealtimeListener } from "../../../interfaces/IRealtimeListener.ts";

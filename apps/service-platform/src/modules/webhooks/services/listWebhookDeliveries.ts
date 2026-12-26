@@ -1,4 +1,4 @@
-import { type IResult, ok } from "@fundusstack/core";
+import { type IResult, ok } from "@fundusstack/platform-sdk/core";
 import { parseFilters, parseInclude, readListPage, type IRequestError } from "@fundusstack/server";
 import type { IListWebhookDeliveriesQuery } from "../interfaces/IListWebhookDeliveriesQuery.ts";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";

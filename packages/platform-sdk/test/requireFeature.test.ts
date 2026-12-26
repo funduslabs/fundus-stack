@@ -1,5 +1,5 @@
-import type { IApiError } from "@fundusstack/api-client";
-import type { IResult } from "@fundusstack/core";
+import type { IApiError } from "@fundusstack/platform-sdk/api";
+import type { IResult } from "@fundusstack/platform-sdk/core";
 import { delay, http, HttpResponse } from "msw";
 import { setupServer } from "msw/node";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";

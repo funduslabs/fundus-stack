@@ -1,4 +1,4 @@
-import type { IError } from "@fundusstack/core";
+import type { IError } from "@fundusstack/platform-sdk/core";
 import type { ISecretLocation, ISecretSourceResult } from "@fundusstack/secrets";
 import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 import type { ITenant } from "../../../interfaces/ITenant.ts";

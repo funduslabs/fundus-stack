@@ -1,5 +1,5 @@
 import { deleteRelationships, readSchema, spiceDbPermissionNameOf } from "@fundusstack/authz";
-import { err, type IResult, ok } from "@fundusstack/core";
+import { err, type IResult, ok } from "@fundusstack/platform-sdk/core";
 import type { IRequestError } from "@fundusstack/server";
 import { peopleOnlyPermissionIds } from "../../../services/peopleOnlyPermissionIds.ts";
 import type { IRegisteredProduct } from "../../../interfaces/IRegisteredProduct.ts";

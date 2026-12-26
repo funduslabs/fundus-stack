@@ -34,7 +34,7 @@
   },
   "dependencies": {
     "@fundusstack/config": "workspace:^",
-    "@fundusstack/core": "workspace:^",
+    "@fundusstack/platform-sdk": "workspace:^",
     "@opentelemetry/api": "catalog:",
     "@opentelemetry/exporter-metrics-otlp-http": "catalog:",
     "@opentelemetry/exporter-prometheus": "catalog:",
@@ -47,7 +47,6 @@
     "zod": "catalog:"
   },
   "devDependencies": {
-    "@fundusstack/tsconfig": "workspace:*",
     "@types/node": "catalog:",
     "msw": "catalog:",
     "publint": "catalog:",

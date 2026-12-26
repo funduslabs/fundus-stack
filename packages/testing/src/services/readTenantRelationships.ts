@@ -1,5 +1,5 @@
 import { readRelationships, type IReadRelationshipsFilter, type IRelationship } from "@fundusstack/authz";
-import { err, type IResult, ok } from "@fundusstack/core";
+import { err, type IResult, ok } from "@fundusstack/platform-sdk/core";
 import type { IFakeError } from "../interfaces/IFakeError.ts";
 import type { IReadTenantRelationshipsArgs } from "../interfaces/IReadTenantRelationshipsArgs.ts";
 import { fragmentDefinitionsOf } from "./fragmentDefinitionsOf.ts";

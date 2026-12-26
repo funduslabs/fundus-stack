@@ -1,4 +1,4 @@
-import { attempt, type IMemoized, memoize } from "@fundusstack/core";
+import { attempt, type IMemoized, memoize } from "@fundusstack/platform-sdk/core";
 import { LOGO_LIMITS } from "../constants/LOGO_LIMITS.ts";
 import type { ILogoConversions } from "../interfaces/ILogoConversions.ts";
 

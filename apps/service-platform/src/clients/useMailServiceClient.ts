@@ -1,4 +1,4 @@
-import { type IMemoized, memoize } from "@fundusstack/core";
+import { type IMemoized, memoize } from "@fundusstack/platform-sdk/core";
 import { createMailServiceClient, type IMailServiceClient } from "@fundusstack/mail";
 import { valueOrExit } from "../services/valueOrExit.ts";
 import { usePlatformConfig } from "./usePlatformConfig.ts";

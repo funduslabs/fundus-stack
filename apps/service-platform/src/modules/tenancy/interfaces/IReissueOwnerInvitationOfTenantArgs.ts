@@ -1,7 +1,7 @@
 import type { IDirectoryOperations } from "../../../interfaces/IDirectoryOperations.ts";
 import type { IMailBatch } from "../../../interfaces/IMailBatch.ts";
 import type { ITenant } from "../../../interfaces/ITenant.ts";
-import type { IActor } from "@fundusstack/core";
+import type { IActor } from "@fundusstack/platform-sdk/core";
 
 /**
  * The tenant whose open owner invitation gets a new link, and who asks.

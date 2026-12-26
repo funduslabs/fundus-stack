@@ -1,7 +1,6 @@
 export { createKeyRing } from "./services/createKeyRing.ts";
 export { decryptSecret } from "./services/decryptSecret.ts";
 export { encryptSecret } from "./services/encryptSecret.ts";
-export { formatSecretUri } from "./services/formatSecretUri.ts";
 export { generateDataKey } from "./services/generateDataKey.ts";
 export { createDataKeys } from "./modules/keyManagement/services/createDataKeys.ts";
 export { createFileKeyManagement } from "./modules/keyManagement/services/createFileKeyManagement.ts";
@@ -30,7 +29,6 @@ export type { IRedactSecretsArgs } from "./interfaces/IRedactSecretsArgs.ts";
 export type { IResolvedSecret } from "./interfaces/IResolvedSecret.ts";
 export type { ISecretResolveContext } from "./interfaces/ISecretResolveContext.ts";
 export type { ISecretResolver } from "./interfaces/ISecretResolver.ts";
-export type { ISecretUri } from "./interfaces/ISecretUri.ts";
 export { keyRingSchema } from "./schemas/keyRingSchema.ts";
 export { createOAuthConnectionClient } from "./modules/oauth/services/createOAuthConnectionClient.ts";
 export type { IAccessTokenOfArgs } from "./modules/oauth/interfaces/IAccessTokenOfArgs.ts";
@@ -56,9 +54,6 @@ export type { IRegisterClientArgs } from "./modules/oauth/interfaces/IRegisterCl
 export type { IRevokeGrantResult } from "./modules/oauth/interfaces/IRevokeGrantResult.ts";
 export type { IStartAuthorizationArgs } from "./modules/oauth/interfaces/IStartAuthorizationArgs.ts";
 export { needsReEncryption } from "./services/needsReEncryption.ts";
-export { isSecretName } from "./services/isSecretName.ts";
-export { isSecretPath } from "./services/isSecretPath.ts";
-export { parseSecretUri } from "./services/parseSecretUri.ts";
 export { reEncryptSecret } from "./services/reEncryptSecret.ts";
 export { redactSecrets } from "./services/redactSecrets.ts";
 export { createSecretSourceClient } from "./modules/secretSource/services/createSecretSourceClient.ts";

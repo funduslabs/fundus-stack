@@ -1,4 +1,4 @@
-import { type IMemoized, memoize } from "@fundusstack/core";
+import { type IMemoized, memoize } from "@fundusstack/platform-sdk/core";
 import { createPlatformOperations } from "../exchange/createPlatformOperations.ts";
 import type { IPlatformOperations } from "../exchange/interfaces/IPlatformOperations.ts";
 import { useGatewayConfig } from "./useGatewayConfig.ts";

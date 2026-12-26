@@ -1,4 +1,4 @@
-import { type IResult, ok } from "@fundusstack/core";
+import { type IResult, ok } from "@fundusstack/platform-sdk/core";
 import type { IOperationResult, IRequestError } from "@fundusstack/server";
 import { toClientRegistrationResponse } from "./toClientRegistrationResponse.ts";
 import { registerApplication } from "./registerApplication.ts";

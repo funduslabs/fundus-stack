@@ -1,4 +1,4 @@
-import { err, type IEventEnvelope, type IResult, ok } from "@fundusstack/core";
+import { err, type IEventEnvelope, type IResult, ok } from "@fundusstack/platform-sdk/core";
 import { http, HttpResponse } from "msw";
 import { setupServer } from "msw/node";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";

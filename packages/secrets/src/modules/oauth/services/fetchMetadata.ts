@@ -1,4 +1,4 @@
-import { err, type IError, type IResult, ok } from "@fundusstack/core";
+import { err, type IError, type IResult, ok } from "@fundusstack/platform-sdk/core";
 import { checkOAuthUrl } from "./checkOAuthUrl.ts";
 import type { IOAuthContext } from "../interfaces/IOAuthContext.ts";
 import { safeUrlOf } from "./safeUrlOf.ts";

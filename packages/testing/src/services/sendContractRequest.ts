@@ -1,4 +1,4 @@
-import { type IError, type IResult, ok } from "@fundusstack/core";
+import { type IError, type IResult, ok } from "@fundusstack/platform-sdk/core";
 import { sendHttpRequest } from "./sendHttpRequest.ts";
 import type { IHttpExchange } from "../interfaces/IHttpExchange.ts";
 import type { IContractRequest } from "../interfaces/IContractRequest.ts";

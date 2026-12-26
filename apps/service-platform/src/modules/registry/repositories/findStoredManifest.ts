@@ -1,5 +1,5 @@
 import { eq } from "drizzle-orm";
-import type { IFundusManifest } from "@fundusstack/manifest";
+import type { IFundusManifest } from "@fundusstack/platform-sdk/manifest";
 import { registryProduct } from "../tables/registryProduct.ts";
 import { useDatabase } from "../../../clients/useDatabase.ts";
 
