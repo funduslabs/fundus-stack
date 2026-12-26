@@ -1,4 +1,4 @@
-import { createMtlsFetch, loadTlsIdentity, tlsFilesSchema } from "@fundusstack/mtls";
+import { createMtlsFetch, loadTlsIdentity, tlsFilesSchema } from "@fundusstack/server-sdk/mtls";
 import { findFreePort, followOtelCollector, saveOpenApiDocument } from "@fundusstack/testing";
 import { ok } from "node:assert/strict";
 import { mkdtempSync } from "node:fs";

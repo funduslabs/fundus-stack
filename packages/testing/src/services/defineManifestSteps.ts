@@ -1,6 +1,6 @@
 import { ok } from "node:assert/strict";
 import { Then } from "@cucumber/cucumber";
-import { schemaFragmentProblemOf } from "@fundusstack/authz";
+import { schemaFragmentProblemOf } from "@fundusstack/server-sdk/spicedb";
 import { namespaceOf, validateManifest } from "@fundusstack/platform-sdk/manifest";
 import type { IExchangeWorld } from "../interfaces/IExchangeWorld.ts";
 import type { IContractSteps } from "../interfaces/IContractSteps.ts";
@@ -10,7 +10,7 @@ import { readServedManifest } from "./readServedManifest.ts";
  * Registers the steps of the manifest and schema fragment features: the
  * served manifest validates, names the platform versions it needs, and its
  * SpiceDB fragment keeps every resource in its tenant (checked with
- * `schemaFragmentProblemOf` of `@fundusstack/authz`, the check the platform
+ * `schemaFragmentProblemOf` of `@fundusstack/server-sdk/spicedb`, the check the platform
  * runs before it composes the schema).
  *
  * @param options - The running service and, optionally, how to read its manifest.

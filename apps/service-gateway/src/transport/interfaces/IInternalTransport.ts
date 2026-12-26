@@ -1,5 +1,5 @@
 import type { Agent } from "node:https";
-import type { IMtlsFetch } from "@fundusstack/mtls";
+import type { IMtlsFetch } from "@fundusstack/server-sdk/mtls";
 
 /**
  * How the gateway reaches the services of the installation: over mutual

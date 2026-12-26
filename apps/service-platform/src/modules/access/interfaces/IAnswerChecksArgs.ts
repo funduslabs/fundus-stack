@@ -1,4 +1,4 @@
-import type { ISubjectReference } from "@fundusstack/authz";
+import type { ISubjectReference } from "@fundusstack/server-sdk/spicedb";
 
 /**
  * Permission checks whose subjects are decided.

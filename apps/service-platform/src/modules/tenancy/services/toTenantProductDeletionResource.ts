@@ -1,4 +1,4 @@
-import type { IJsonApiResource } from "@fundusstack/server";
+import type { IJsonApiResource } from "@fundusstack/server-sdk/http";
 import { useProductRegistry } from "../../../clients/useProductRegistry.ts";
 import { productDataAttributesOf } from "../../../services/productDataAttributesOf.ts";
 import type { IPendingProductDeletion } from "../interfaces/IPendingProductDeletion.ts";

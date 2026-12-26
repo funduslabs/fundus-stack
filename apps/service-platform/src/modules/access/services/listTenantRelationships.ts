@@ -1,6 +1,6 @@
-import type { IRelationship } from "@fundusstack/authz";
+import type { IRelationship } from "@fundusstack/server-sdk/spicedb";
 import { type IResult, ok } from "@fundusstack/platform-sdk/core";
-import type { IListPage, IRequestError } from "@fundusstack/server";
+import type { IListPage, IRequestError } from "@fundusstack/server-sdk/http";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
 import { hasTenantPermission } from "../../../services/hasTenantPermission.ts";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";

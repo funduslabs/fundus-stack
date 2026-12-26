@@ -1,4 +1,4 @@
-import type { IRelationship } from "@fundusstack/authz";
+import type { IRelationship } from "@fundusstack/server-sdk/spicedb";
 import type { IToEventPublisherRelationshipArgs } from "../interfaces/IToEventPublisherRelationshipArgs.ts";
 
 /**

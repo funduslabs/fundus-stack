@@ -1,5 +1,5 @@
 import { attemptSync, err, type IResult, ok } from "@fundusstack/platform-sdk/core";
-import type { IRequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server-sdk/http";
 import type { JSONWebKeySet } from "jose";
 import { fetchThroughWayOut } from "../../../services/fetchThroughWayOut.ts";
 import type { IFetchProviderJwksArgs } from "../interfaces/IFetchProviderJwksArgs.ts";

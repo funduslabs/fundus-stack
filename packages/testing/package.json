@@ -37,9 +37,8 @@
     "test:features": "vitest run containers.test"
   },
   "dependencies": {
-    "@fundusstack/authz": "workspace:^",
-    "@fundusstack/mtls": "workspace:^",
     "@fundusstack/platform-sdk": "workspace:^",
+    "@fundusstack/server-sdk": "workspace:^",
     "jose": "catalog:",
     "postgres": "catalog:",
     "testcontainers": "catalog:",
@@ -47,7 +46,6 @@
   },
   "devDependencies": {
     "@cucumber/cucumber": "catalog:",
-    "@fundusstack/server": "workspace:*",
     "@types/node": "catalog:",
     "msw": "catalog:",
     "publint": "catalog:",

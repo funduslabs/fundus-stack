@@ -1,4 +1,4 @@
-import type { IProtectedAddressGuard } from "@fundusstack/server";
+import type { IProtectedAddressGuard } from "@fundusstack/server-sdk/http";
 import type { IWayOutCaller } from "./IWayOutCaller.ts";
 
 /** The arguments of `callTarget`. */

@@ -1,5 +1,5 @@
 import { FundusError } from "@fundusstack/platform-sdk/core";
-import type { IRequestFields } from "@fundusstack/server";
+import type { IRequestFields } from "@fundusstack/server-sdk/http";
 import { addressSchema } from "./schemas/addressSchema.ts";
 import type { IGatewayConfig } from "../config/interfaces/IGatewayConfig.ts";
 import { forwardRequest } from "../forwarding/forwardRequest.ts";

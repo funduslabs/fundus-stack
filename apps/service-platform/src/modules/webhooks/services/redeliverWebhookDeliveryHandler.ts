@@ -1,5 +1,9 @@
 import { type IResult, ok } from "@fundusstack/platform-sdk/core";
-import { createResourceResult, type IOperationResult, type IRequestError } from "@fundusstack/server";
+import {
+  createResourceResult,
+  type IOperationResult,
+  type IRequestError,
+} from "@fundusstack/server-sdk/http";
 import { toWebhookDeliveryResource } from "./toWebhookDeliveryResource.ts";
 import { redeliverWebhookDelivery } from "./redeliverWebhookDelivery.ts";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";

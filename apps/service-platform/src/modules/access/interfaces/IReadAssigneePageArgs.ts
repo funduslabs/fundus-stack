@@ -1,4 +1,4 @@
-import type { IPageQuery } from "@fundusstack/server";
+import type { IPageQuery } from "@fundusstack/server-sdk/http";
 import type { IDeleteTargetAssignmentRowsArgs } from "../../../interfaces/IDeleteTargetAssignmentRowsArgs.ts";
 import type { ITransaction } from "../../../interfaces/ITransaction.ts";
 

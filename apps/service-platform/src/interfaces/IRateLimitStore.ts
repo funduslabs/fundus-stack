@@ -1,5 +1,5 @@
 import type { IResult } from "@fundusstack/platform-sdk/core";
-import type { IRequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server-sdk/http";
 import type { IRateLimitCount } from "./IRateLimitCount.ts";
 import type { IRateLimitIncrement } from "./IRateLimitIncrement.ts";
 

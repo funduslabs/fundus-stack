@@ -1,6 +1,10 @@
 import { createLogger, err, type IResult, ok } from "@fundusstack/platform-sdk/core";
-import type { IRequestError } from "@fundusstack/server";
-import { createMtlsServerOptions, loadTlsIdentity, type IMtlsServerSettings } from "@fundusstack/mtls";
+import type { IRequestError } from "@fundusstack/server-sdk/http";
+import {
+  createMtlsServerOptions,
+  loadTlsIdentity,
+  type IMtlsServerSettings,
+} from "@fundusstack/server-sdk/mtls";
 import packageJson from "../../package.json" with { type: "json" };
 import type { IPlatformConfig } from "../interfaces/IPlatformConfig.ts";
 

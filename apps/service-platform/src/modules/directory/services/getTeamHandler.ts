@@ -5,7 +5,7 @@ import {
   parseFieldsets,
   parseInclude,
   type IRequestError,
-} from "@fundusstack/server";
+} from "@fundusstack/server-sdk/http";
 import { toTeamResource } from "./toTeamResource.ts";
 import { readTeam } from "./readTeam.ts";
 import { TEAM_INCLUDES } from "./TEAM_INCLUDES.ts";

@@ -1,4 +1,4 @@
-import type { IRequestFields } from "@fundusstack/server";
+import type { IRequestFields } from "@fundusstack/server-sdk/http";
 import type { H3Event } from "nitro/h3";
 
 /** What `forwardProductCall` needs. */

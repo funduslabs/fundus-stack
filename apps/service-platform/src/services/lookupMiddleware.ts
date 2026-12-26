@@ -1,5 +1,10 @@
 import { err, type IResult, ok } from "@fundusstack/platform-sdk/core";
-import { readBearerToken, type IRequestError, toHttpError, WAY_OUT_HEADERS } from "@fundusstack/server";
+import {
+  readBearerToken,
+  type IRequestError,
+  toHttpError,
+  WAY_OUT_HEADERS,
+} from "@fundusstack/server-sdk/http";
 import type { H3Event, Middleware } from "nitro/h3";
 import { lookupCustomerServices } from "./lookupCustomerServices.ts";
 import { lookupWayOutCustomerService } from "./lookupWayOutCustomerService.ts";
@@ -139,16 +144,12 @@ async function lookupWayOutCaller(
  *   (`platform.serviceAddresses`). Only with `X-Fundus-Admission: 1`; the host
  *   of the request does not matter.
  *
- * The tenant of the other lookups comes from the platform JWT the gateway got
- * for the caller of the call it routes, never from the host, and that JWT
- * must be valid and name a tenant (`401`; no cookie and no
- * opaque token is read here, policy § 9.5 (3)): the headers are no secret, and whoever
- * reaches this service must learn nothing they have no sign-in for. The
- * gateway removes both from every request of a client. It answers only `GET`
- * (`405`) and only a lookup of the list above (`400`). It runs as a Nitro
- * middleware
- * (`src/middleware/06.lookup.ts`); every request without the header goes on
- * to the routes.
+ * The tenant of the other lookups comes from the platform JWT the gateway got for the caller of the call it
+ * routes, never from the host, and that JWT must be valid and name a tenant (`401`; no cookie and no opaque
+ * token is read here, policy § 9.5 (3)): the headers are no secret, and whoever reaches this service must
+ * learn nothing they have no sign-in for. The gateway removes both from every request of a client. It
+ * answers only `GET` (`405`) and only a lookup of the list above (`400`). It runs as a Nitro middleware
+ * (`src/middleware/06.lookup.ts`); every request without the header goes on to the routes.
  *
  * @param event - The request event, with the lookup header and the gateway's JWT.
  * @param next - Hands every request without the header on to the routes.

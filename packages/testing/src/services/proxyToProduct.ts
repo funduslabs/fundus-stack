@@ -1,6 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { type OutgoingHttpHeaders, request as httpRequest } from "node:http";
-import { checkPermission, spiceDbPermissionNameOf } from "@fundusstack/authz";
+import { checkPermission, spiceDbPermissionNameOf } from "@fundusstack/server-sdk/spicedb";
 import { err, type IResult, ok } from "@fundusstack/platform-sdk/core";
 import { isNormalizedPath } from "@fundusstack/platform-sdk/manifest";
 import type { IFakeError } from "../interfaces/IFakeError.ts";

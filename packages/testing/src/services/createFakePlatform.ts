@@ -1,4 +1,4 @@
-import { type IRelationship, spiceDbPermissionNameOf } from "@fundusstack/authz";
+import { type IRelationship, spiceDbPermissionNameOf } from "@fundusstack/server-sdk/spicedb";
 import { createUuidV7, type IEventEnvelope } from "@fundusstack/platform-sdk/core";
 import type { IAddPrincipalArgs } from "../interfaces/IAddPrincipalArgs.ts";
 import type { IDeletionEventOfArgs } from "../interfaces/IDeletionEventOfArgs.ts";

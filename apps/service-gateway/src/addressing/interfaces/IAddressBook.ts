@@ -1,4 +1,4 @@
-import type { IRequestFields } from "@fundusstack/server";
+import type { IRequestFields } from "@fundusstack/server-sdk/http";
 import type { IAddress } from "./IAddress.ts";
 
 /** The addresses of the installation, looked up at `service-platform`. */

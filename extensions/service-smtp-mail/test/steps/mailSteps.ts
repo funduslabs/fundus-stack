@@ -1,7 +1,7 @@
 import { strict as assert } from "node:assert";
 import { randomUUID } from "node:crypto";
 import { Given, Then, When } from "@cucumber/cucumber";
-import { createMailServiceClient } from "@fundusstack/mail";
+import { createMailServiceClient } from "@fundusstack/server-sdk/mail";
 import { SIGNING_SECRET } from "../support/constants.ts";
 import { documentOf } from "../support/documentOf.ts";
 import { serviceOf } from "../support/environment.ts";

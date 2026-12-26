@@ -1,11 +1,11 @@
-import { createMailServiceClient } from "@fundusstack/mail";
+import { createMailServiceClient } from "@fundusstack/server-sdk/mail";
 import { z } from "zod";
 
 /**
  * The one mail service of the installation (`System mails`), which the
  * platform hands every system mail to through its queue: its URL, HTTPS or
  * HTTP to an address inside the installation, and the secret the platform
- * signs with. Checked as `createMailServiceClient` of `@fundusstack/mail`
+ * signs with. Checked as `createMailServiceClient` of `@fundusstack/server-sdk/mail`
  * checks it.
  */
 export const mailServiceConfigSchema = z

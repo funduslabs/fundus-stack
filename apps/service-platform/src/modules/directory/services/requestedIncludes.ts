@@ -1,4 +1,4 @@
-import { splitList } from "@fundusstack/server";
+import { splitList } from "@fundusstack/server-sdk/http";
 
 /**
  * The relationships an `include` value names that are among the allowed

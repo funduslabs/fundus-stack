@@ -1,5 +1,9 @@
 import { type IResult, ok } from "@fundusstack/platform-sdk/core";
-import { createResourceResult, type IOperationResult, type IRequestError } from "@fundusstack/server";
+import {
+  createResourceResult,
+  type IOperationResult,
+  type IRequestError,
+} from "@fundusstack/server-sdk/http";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import type { ICreateDelegationRequest } from "../interfaces/ICreateDelegationRequest.ts";
 import { toDelegationResource } from "./toDelegationResource.ts";

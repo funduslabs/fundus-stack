@@ -1,4 +1,4 @@
-import type { IJsonApiResource } from "@fundusstack/server";
+import type { IJsonApiResource } from "@fundusstack/server-sdk/http";
 import type { IGatewayRoute } from "../../../interfaces/IGatewayRoute.ts";
 
 /**

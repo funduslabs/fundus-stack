@@ -1,4 +1,4 @@
-import { readCookie } from "@fundusstack/server";
+import { readCookie } from "@fundusstack/server-sdk/http";
 import { BROWSER_COOKIE_NAME } from "./BROWSER_COOKIE_NAME.ts";
 import { hashToken } from "./hashToken.ts";
 import type { IRequestContext } from "../interfaces/IRequestContext.ts";

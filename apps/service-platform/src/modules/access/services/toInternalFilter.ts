@@ -1,4 +1,4 @@
-import type { IReadRelationshipsFilter } from "@fundusstack/authz";
+import type { IReadRelationshipsFilter } from "@fundusstack/server-sdk/spicedb";
 import type { IToInternalFilterArgs } from "../interfaces/IToInternalFilterArgs.ts";
 import { customerResourcePrefixOf } from "./customerResourcePrefixOf.ts";
 import { customerResourceTypeOf } from "./customerResourceTypeOf.ts";

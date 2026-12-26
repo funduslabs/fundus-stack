@@ -1,6 +1,6 @@
-import { loadFundusConfig } from "@fundusstack/config";
+import { loadFundusConfig } from "@fundusstack/server-sdk/config";
 import type { IResult } from "@fundusstack/platform-sdk/core";
-import type { IRequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server-sdk/http";
 import type { IPlatformConfig } from "../interfaces/IPlatformConfig.ts";
 import { platformConfigSchema } from "../schemas/platformConfigSchema.ts";
 

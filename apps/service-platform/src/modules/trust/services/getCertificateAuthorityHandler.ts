@@ -4,7 +4,7 @@ import {
   type IOperationResult,
   parseFieldsets,
   type IRequestError,
-} from "@fundusstack/server";
+} from "@fundusstack/server-sdk/http";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import type { IGetCertificateAuthorityRequest } from "../interfaces/IGetCertificateAuthorityRequest.ts";

@@ -1,4 +1,4 @@
-import { computeEtag } from "@fundusstack/server";
+import { computeEtag } from "@fundusstack/server-sdk/http";
 import type { ICustomerService } from "../../../interfaces/ICustomerService.ts";
 import { toCustomerServiceResource } from "./toCustomerServiceResource.ts";
 

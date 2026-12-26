@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/platform-sdk/core";
-import type { IRequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server-sdk/http";
 import { internalError } from "./internalError.ts";
 import type { ISigningKeyRow } from "../interfaces/ISigningKeyRow.ts";
 import type { ISigningKeySet } from "../interfaces/ISigningKeySet.ts";

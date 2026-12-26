@@ -1,4 +1,4 @@
-import type { IMail } from "@fundusstack/mail";
+import type { IMail } from "@fundusstack/server-sdk/mail";
 import { SIGNING_SECRET } from "./constants.ts";
 import { documentOf } from "./documentOf.ts";
 import { exchange } from "./exchange.ts";

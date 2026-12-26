@@ -1,5 +1,9 @@
 import { type IResult, ok } from "@fundusstack/platform-sdk/core";
-import { createCollectionDocument, type IOperationResult, type IRequestError } from "@fundusstack/server";
+import {
+  createCollectionDocument,
+  type IOperationResult,
+  type IRequestError,
+} from "@fundusstack/server-sdk/http";
 import { toAssignedIdentifier } from "../../../services/toAssignedIdentifier.ts";
 import { readHolderAssignments } from "./readHolderAssignments.ts";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";

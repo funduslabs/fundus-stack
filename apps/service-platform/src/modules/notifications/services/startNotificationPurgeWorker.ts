@@ -1,4 +1,4 @@
-import { startPollingWorker } from "@fundusstack/events-server";
+import { startPollingWorker } from "@fundusstack/server-sdk/events";
 import { withNotificationPurgeTransaction } from "../../../repositories/withNotificationPurgeTransaction.ts";
 import type { IWorkContext } from "../../../interfaces/IWorkContext.ts";
 import type { IBackgroundWorker } from "../../../interfaces/IBackgroundWorker.ts";

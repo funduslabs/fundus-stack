@@ -1,5 +1,5 @@
 import { attempt, err } from "@fundusstack/platform-sdk/core";
-import { startPollingWorker } from "@fundusstack/events-server";
+import { startPollingWorker } from "@fundusstack/server-sdk/events";
 import type { IWorkContext } from "../../../interfaces/IWorkContext.ts";
 import { tracedContextOf } from "../../../services/tracedContextOf.ts";
 import type { IBackgroundWorker } from "../../../interfaces/IBackgroundWorker.ts";

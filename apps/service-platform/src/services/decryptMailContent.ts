@@ -1,6 +1,6 @@
 import { attempt, err, type IResult, ok } from "@fundusstack/platform-sdk/core";
-import { mailAddressSchema } from "@fundusstack/mail";
-import type { IRequestError } from "@fundusstack/server";
+import { mailAddressSchema } from "@fundusstack/server-sdk/mail";
+import type { IRequestError } from "@fundusstack/server-sdk/http";
 import { z } from "zod";
 import type { IMailContent } from "../interfaces/IMailContent.ts";
 import type { IMailEncryptionArgs } from "../interfaces/IMailEncryptionArgs.ts";

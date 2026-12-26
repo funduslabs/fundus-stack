@@ -1,4 +1,4 @@
-import { clientNetworkOf } from "@fundusstack/server";
+import { clientNetworkOf } from "@fundusstack/server-sdk/http";
 
 /** How many hextets of an IPv6 network name its /48. */
 const SITE_HEXTETS = 3;

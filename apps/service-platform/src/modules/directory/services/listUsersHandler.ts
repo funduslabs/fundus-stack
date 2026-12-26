@@ -6,7 +6,7 @@ import {
   parseFieldsets,
   type IOperationResult,
   type IRequestError,
-} from "@fundusstack/server";
+} from "@fundusstack/server-sdk/http";
 import { toUserResource } from "../../../services/toUserResource.ts";
 import { listUsers } from "./listUsers.ts";
 import { USER_INCLUDES } from "./USER_INCLUDES.ts";

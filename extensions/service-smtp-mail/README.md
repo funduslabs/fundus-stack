@@ -2,8 +2,8 @@
 
 The SMTP mail service of Fundus, the first open-source extension (policy § 2.4). The platform hands every system mail,
 such as a sign-in code or an invitation, to one mail service per installation ([Writing a mail
-service](../../packages/mail/README.md), contract `packages/mail/openapi/mailService.v1.json`). This service delivers
-it to an SMTP server. It uses only the public contract through `@fundusstack/mail`, as any mail service of a customer
+service](../../packages/server-sdk/README.md#mail), contract `packages/server-sdk/openapi/mailService.v1.json`). This service delivers
+it to an SMTP server. It uses only the public contract through `@fundusstack/server-sdk/mail`, as any mail service of a customer
 would.
 
 The image is `ghcr.io/funduslabs/service-smtp-mail`, published for every version of this package. Its chart is
@@ -26,7 +26,7 @@ All paths are below `/api/smtp-mail/v1`. The OpenAPI document is [`openapi/v1.js
 | `POST /mails` (signed)                                  | `202` once the SMTP server has taken the mail, otherwise one of the answers [below](#answers-of-post-mails) |
 
 The platform signs every request as a Standard Webhook with the signing secret both share. `receiveMail` and
-`verifyMailServiceRequest` of `@fundusstack/mail` check the signature, its age, the media type and the document.
+`verifyMailServiceRequest` of `@fundusstack/server-sdk/mail` check the signature, its age, the media type and the document.
 
 Every mail goes out as one message with two parts, HTML and plain text, from the sender the platform names, to the one
 recipient, with `Content-Language` the language of the mail. The service renders, translates and decides nothing.

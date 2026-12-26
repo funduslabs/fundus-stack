@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/platform-sdk/core";
-import { checkDocumentId, type IRequestError } from "@fundusstack/server";
+import { checkDocumentId, type IRequestError } from "@fundusstack/server-sdk/http";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { updateUserPreferences } from "./updateUserPreferences.ts";
 import type { IUser } from "../../../interfaces/IUser.ts";

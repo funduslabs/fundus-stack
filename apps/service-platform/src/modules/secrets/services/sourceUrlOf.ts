@@ -1,6 +1,6 @@
 import { err, type IResult, ok } from "@fundusstack/platform-sdk/core";
-import { isInternalAddress } from "@fundusstack/secrets";
-import type { IRequestError } from "@fundusstack/server";
+import { isInternalAddress } from "@fundusstack/server-sdk/secrets";
+import type { IRequestError } from "@fundusstack/server-sdk/http";
 import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 import { isAllowedHost } from "../../../services/isAllowedHost.ts";
 import { tenantUrlHostProblemOf } from "../../../services/tenantUrlHostProblemOf.ts";

@@ -1,4 +1,4 @@
-import type { IRequestFields } from "@fundusstack/server";
+import type { IRequestFields } from "@fundusstack/server-sdk/http";
 
 /** A request to an operation of the platform. */
 export interface IReplaceCredentialsArgs {

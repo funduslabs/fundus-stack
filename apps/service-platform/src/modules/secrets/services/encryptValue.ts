@@ -1,6 +1,6 @@
 import { type IResult, ok } from "@fundusstack/platform-sdk/core";
-import { generateDataKey } from "@fundusstack/secrets";
-import type { IRequestError } from "@fundusstack/server";
+import { generateDataKey } from "@fundusstack/server-sdk/secrets";
+import type { IRequestError } from "@fundusstack/server-sdk/http";
 import { encryptSecret } from "../../../services/encryptSecret.ts";
 import type { IEncryptedValue } from "../interfaces/IEncryptedValue.ts";
 import type { IEncryptValueArgs } from "../interfaces/IEncryptValueArgs.ts";

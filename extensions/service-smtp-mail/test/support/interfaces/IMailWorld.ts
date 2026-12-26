@@ -1,4 +1,4 @@
-import type { IMail } from "@fundusstack/mail";
+import type { IMail } from "@fundusstack/server-sdk/mail";
 import type { IExchange } from "./IExchange.ts";
 import type { IRunningService } from "./IRunningService.ts";
 

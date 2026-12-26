@@ -4,7 +4,7 @@ import {
   parseFieldsets,
   type IOperationResult,
   type IRequestError,
-} from "@fundusstack/server";
+} from "@fundusstack/server-sdk/http";
 import { toPermissionResource } from "../../../services/toPermissionResource.ts";
 import { readPermission } from "./readPermission.ts";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";

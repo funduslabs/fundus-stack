@@ -3,10 +3,10 @@ import {
   isSpiceDbInvalidArgument,
   readRelationships,
   readSchema,
-} from "@fundusstack/authz";
+} from "@fundusstack/server-sdk/spicedb";
 import { err, type IResult, ok } from "@fundusstack/platform-sdk/core";
 import { namespaceOf } from "@fundusstack/platform-sdk/manifest";
-import type { IRequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server-sdk/http";
 import type { IWorkContext } from "../../../interfaces/IWorkContext.ts";
 import { spiceDbFailure } from "../../../services/spiceDbFailure.ts";
 import { useSpiceDb } from "../../../clients/useSpiceDb.ts";

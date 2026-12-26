@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/platform-sdk/core";
-import { receiveMail } from "@fundusstack/mail";
+import { receiveMail } from "@fundusstack/server-sdk/mail";
 import type { IAcceptedMail } from "../interfaces/IAcceptedMail.ts";
 import type { IAcceptMailArgs } from "../interfaces/IAcceptMailArgs.ts";
 import type { IRefusedMail } from "../interfaces/IRefusedMail.ts";
@@ -10,7 +10,7 @@ import { readMailBody } from "./readMailBody.ts";
 /**
  * Takes one `POST /mails` as the contract asks: reads the raw body, checks
  * the signature, the document and the expiry with `receiveMail` of
- * `@fundusstack/mail`, and hands the mail to the mail server once per ID
+ * `@fundusstack/server-sdk/mail`, and hands the mail to the mail server once per ID
  * (`ISentMails`).
  *
  * @param input - The request, the signing secret, the transport and the memory of sent mails.

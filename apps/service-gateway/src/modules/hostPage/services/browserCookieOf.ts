@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import { readCookie, serializeCookie } from "@fundusstack/server";
+import { readCookie, serializeCookie } from "@fundusstack/server-sdk/http";
 import { BROWSER_COOKIE } from "../constants/BROWSER_COOKIE.ts";
 
 /**

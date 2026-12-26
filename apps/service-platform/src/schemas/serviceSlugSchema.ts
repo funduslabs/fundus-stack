@@ -1,4 +1,4 @@
-import { WAY_OUT_AUDIENCE } from "@fundusstack/server";
+import { WAY_OUT_AUDIENCE } from "@fundusstack/server-sdk/http";
 import { isUuid } from "@fundusstack/platform-sdk/core";
 import { z } from "zod";
 import { isCustomerServiceSlug } from "../services/isCustomerServiceSlug.ts";

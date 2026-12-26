@@ -4,7 +4,7 @@ import {
   parseFieldsets,
   type IOperationResult,
   type IRequestError,
-} from "@fundusstack/server";
+} from "@fundusstack/server-sdk/http";
 import { type IResult, ok } from "@fundusstack/platform-sdk/core";
 import { toRelationshipResource } from "./toRelationshipResource.ts";
 import { listTenantRelationships } from "./listTenantRelationships.ts";

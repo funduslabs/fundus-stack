@@ -1,4 +1,4 @@
-import { spiceDbPermissionNameOf, writeRelationships } from "@fundusstack/authz";
+import { spiceDbPermissionNameOf, writeRelationships } from "@fundusstack/server-sdk/spicedb";
 import { err, type IResult, ok } from "@fundusstack/platform-sdk/core";
 import type { IFakeError } from "../interfaces/IFakeError.ts";
 import type { IFakeRequest } from "../interfaces/IFakeRequest.ts";

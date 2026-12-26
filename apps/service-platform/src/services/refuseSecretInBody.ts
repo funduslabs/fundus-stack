@@ -1,4 +1,4 @@
-import { readRequestText, toHttpError } from "@fundusstack/server";
+import { readRequestText, toHttpError } from "@fundusstack/server-sdk/http";
 import type { Middleware } from "nitro/h3";
 import { oauthError } from "../errors/oauthError.ts";
 

@@ -1,4 +1,4 @@
-import type { ISubjectReference } from "@fundusstack/authz";
+import type { ISubjectReference } from "@fundusstack/server-sdk/spicedb";
 
 /**
  * Writes a subject or object reference as `<type>:<id>` or `<type>:<id>#<relation>`.

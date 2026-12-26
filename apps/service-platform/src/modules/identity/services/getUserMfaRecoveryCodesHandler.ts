@@ -4,7 +4,7 @@ import {
   parseFieldsets,
   type IOperationResult,
   type IRequestError,
-} from "@fundusstack/server";
+} from "@fundusstack/server-sdk/http";
 import { toRecoveryCodeSetResource } from "./toRecoveryCodeSetResource.ts";
 import { readUserRecoveryCodes } from "./readUserRecoveryCodes.ts";
 import { ownUserIdOf } from "./ownUserIdOf.ts";

@@ -4,7 +4,7 @@ import {
   type IOperationResult,
   parseFieldsets,
   type IRequestError,
-} from "@fundusstack/server";
+} from "@fundusstack/server-sdk/http";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import type { IGetOrganizationRequest } from "../interfaces/IGetOrganizationRequest.ts";
 import { toOrganizationResource } from "./toOrganizationResource.ts";

@@ -4,7 +4,7 @@ import {
   type IOperationResult,
   type IRequestError,
   parseFieldsets,
-} from "@fundusstack/server";
+} from "@fundusstack/server-sdk/http";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import type { IGetSecretFolderGrantRequest } from "../interfaces/IGetSecretFolderGrantRequest.ts";

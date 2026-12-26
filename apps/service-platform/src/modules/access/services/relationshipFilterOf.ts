@@ -1,4 +1,4 @@
-import type { IReadRelationshipsFilter } from "@fundusstack/authz";
+import type { IReadRelationshipsFilter } from "@fundusstack/server-sdk/spicedb";
 import type { IListRelationshipsQuery } from "../interfaces/IListRelationshipsQuery.ts";
 import { toSubjectReference } from "./toSubjectReference.ts";
 

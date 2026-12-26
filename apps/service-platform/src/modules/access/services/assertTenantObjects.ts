@@ -1,6 +1,6 @@
-import type { ISubjectReference } from "@fundusstack/authz";
+import type { ISubjectReference } from "@fundusstack/server-sdk/spicedb";
 import { type IResult, err, ok } from "@fundusstack/platform-sdk/core";
-import type { IRequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server-sdk/http";
 import { permissionNotHeldError } from "../../../errors/permissionNotHeldError.ts";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { subjectsInTenant } from "./subjectsInTenant.ts";

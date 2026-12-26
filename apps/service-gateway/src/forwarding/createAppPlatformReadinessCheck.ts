@@ -1,4 +1,4 @@
-import type { IReadinessCheck } from "@fundusstack/server";
+import type { IReadinessCheck } from "@fundusstack/server-sdk/http";
 import type { IGatewayConfig } from "../config/interfaces/IGatewayConfig.ts";
 import type { IInternalTransport } from "../transport/interfaces/IInternalTransport.ts";
 

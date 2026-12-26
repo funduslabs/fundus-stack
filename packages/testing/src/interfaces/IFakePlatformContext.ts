@@ -1,5 +1,5 @@
 import type { Server } from "node:http";
-import type { IRelationship } from "@fundusstack/authz";
+import type { IRelationship } from "@fundusstack/server-sdk/spicedb";
 import type { IFakePlatformState } from "./IFakePlatformState.ts";
 import type { ISpiceDbEndpoint } from "./ISpiceDbEndpoint.ts";
 import type { IStartedContainer } from "./IStartedContainer.ts";

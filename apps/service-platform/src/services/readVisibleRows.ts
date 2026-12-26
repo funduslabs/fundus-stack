@@ -1,6 +1,6 @@
-import { checkBulkPermissions } from "@fundusstack/authz";
+import { checkBulkPermissions } from "@fundusstack/server-sdk/spicedb";
 import { err, type IResult, ok } from "@fundusstack/platform-sdk/core";
-import { filterListRows, type IRequestError } from "@fundusstack/server";
+import { filterListRows, type IRequestError } from "@fundusstack/server-sdk/http";
 import type { IRequestContext } from "../interfaces/IRequestContext.ts";
 import type { IReadVisibleRowsArgs } from "../interfaces/IReadVisibleRowsArgs.ts";
 import { AUTHORIZATION_CONSISTENCY } from "../constants/AUTHORIZATION_CONSISTENCY.ts";

@@ -1,5 +1,5 @@
 import { isSecretName, isSecretPath } from "@fundusstack/platform-sdk/secrets";
-import { type ISecretEntry } from "@fundusstack/secrets";
+import { type ISecretEntry } from "@fundusstack/server-sdk/secrets";
 
 /**
  * Whether the platform can use an entry of a source: a secret by a valid

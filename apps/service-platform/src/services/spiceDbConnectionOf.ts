@@ -1,8 +1,8 @@
-import type { ISpiceDbConnection } from "@fundusstack/authz";
+import type { ISpiceDbConnection } from "@fundusstack/server-sdk/spicedb";
 import type { IPlatformConfig } from "../interfaces/IPlatformConfig.ts";
 
 /**
- * Where SpiceDB is, of `platform.spiceDb`; used through `@fundusstack/authz`.
+ * Where SpiceDB is, of `platform.spiceDb`; used through `@fundusstack/server-sdk/spicedb`.
  *
  * @param config - The platform configuration.
  * @returns The address and the preshared key of SpiceDB.

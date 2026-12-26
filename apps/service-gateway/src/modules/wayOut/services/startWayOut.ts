@@ -1,5 +1,9 @@
 import { err, type IError, type IResult, type ILogger, ok } from "@fundusstack/platform-sdk/core";
-import { createMtlsServerOptions, loadTlsIdentity, type IMtlsServerSettings } from "@fundusstack/mtls";
+import {
+  createMtlsServerOptions,
+  loadTlsIdentity,
+  type IMtlsServerSettings,
+} from "@fundusstack/server-sdk/mtls";
 import http from "node:http";
 import https from "node:https";
 import { toNodeHandler } from "nitro/h3";

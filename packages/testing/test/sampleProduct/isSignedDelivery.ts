@@ -7,7 +7,7 @@ const TOLERANCE_SECONDS = 300;
 /**
  * Whether a delivery carries a Standard Webhooks signature of the secret
  * with a timestamp within the tolerance, as a product's receiver checks it
- * (with `verifyWebhookSignature` of `@fundusstack/events-server`, which
+ * (with `verifyWebhookSignature` of `@fundusstack/server-sdk/webhooks`, which
  * this package cannot depend on: its tests use this package).
  */
 export function isSignedDelivery(input: SignedDeliveryInput): boolean {

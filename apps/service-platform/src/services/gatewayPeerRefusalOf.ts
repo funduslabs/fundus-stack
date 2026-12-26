@@ -1,5 +1,5 @@
-import { peerCommonNameOf } from "@fundusstack/mtls";
-import type { IRequestError } from "@fundusstack/server";
+import { peerCommonNameOf } from "@fundusstack/server-sdk/mtls";
+import type { IRequestError } from "@fundusstack/server-sdk/http";
 import type { H3Event } from "nitro/h3";
 import { usePlatformConfig } from "../clients/usePlatformConfig.ts";
 import { GATEWAY_NAME } from "../constants/GATEWAY_NAME.ts";

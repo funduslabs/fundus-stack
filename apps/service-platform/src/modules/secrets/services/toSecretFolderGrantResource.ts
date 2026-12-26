@@ -1,4 +1,4 @@
-import type { IJsonApiResource } from "@fundusstack/server";
+import type { IJsonApiResource } from "@fundusstack/server-sdk/http";
 import { PRINCIPAL_RESOURCE_TYPES } from "../constants/PRINCIPAL_RESOURCE_TYPES.ts";
 import type { IListedGrant } from "../interfaces/IListedGrant.ts";
 

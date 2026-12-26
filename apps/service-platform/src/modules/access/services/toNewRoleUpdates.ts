@@ -1,4 +1,4 @@
-import type { IRelationshipUpdate } from "@fundusstack/authz";
+import type { IRelationshipUpdate } from "@fundusstack/server-sdk/spicedb";
 import type { IRole } from "../../../interfaces/IRole.ts";
 import { toRolePermissionUpdates } from "./toRolePermissionUpdates.ts";
 

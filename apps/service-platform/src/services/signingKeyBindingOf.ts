@@ -1,4 +1,4 @@
-import type { IAssociatedData } from "@fundusstack/secrets";
+import type { IAssociatedData } from "@fundusstack/server-sdk/secrets";
 
 /**
  * What the encrypted private part of a signing key is bound to: its row.

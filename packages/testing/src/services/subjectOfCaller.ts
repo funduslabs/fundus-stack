@@ -1,4 +1,4 @@
-import type { ISubjectReference } from "@fundusstack/authz";
+import type { ISubjectReference } from "@fundusstack/server-sdk/spicedb";
 import type { IFakeCaller } from "../interfaces/IFakeCaller.ts";
 import type { IFakePlatformState } from "../interfaces/IFakePlatformState.ts";
 

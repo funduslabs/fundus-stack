@@ -1,7 +1,7 @@
 import { type IResult, ok } from "@fundusstack/platform-sdk/core";
 import { keyRingOf } from "./keyRingOf.ts";
-import { INSTALLATION_KEY_OWNER } from "@fundusstack/secrets";
-import type { IRequestError } from "@fundusstack/server";
+import { INSTALLATION_KEY_OWNER } from "@fundusstack/server-sdk/secrets";
+import type { IRequestError } from "@fundusstack/server-sdk/http";
 import { runTransaction } from "../repositories/runTransaction.ts";
 import { sql } from "drizzle-orm";
 import { createSigningKey } from "./createSigningKey.ts";

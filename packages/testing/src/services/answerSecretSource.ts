@@ -13,7 +13,7 @@ const CONTRACT_VERSION = "1.0.0";
 
 /**
  * The answer of the fake secret source to one request, as the contract of
- * secret sources (`secretSource.v1.json` of `@fundusstack/secrets`)
+ * secret sources (`secretSource.v1.json` of `@fundusstack/server-sdk/secrets`)
  * describes it. The bearer token must be a JWT with `aud` the URL of the
  * source, a `tenantId`, and an `exp` in the future at most 60 seconds after
  * `iat`; the signature is not verified, which a real source must do with the

@@ -1,5 +1,5 @@
 import { isIP } from "node:net";
-import { isForbiddenAddress } from "@fundusstack/events-server";
+import { isForbiddenAddress } from "@fundusstack/server-sdk/webhooks";
 import { tenantUrlHostProblemOf } from "../../../services/tenantUrlHostProblemOf.ts";
 import type { IClientKeysProblemOfArgs } from "../interfaces/IClientKeysProblemOfArgs.ts";
 

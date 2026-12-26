@@ -1,4 +1,4 @@
-import type { IListRowsRequest } from "@fundusstack/server";
+import type { IListRowsRequest } from "@fundusstack/server-sdk/http";
 
 /**
  * One page of the sessions, authenticator apps or tokens of a user or service account to read.

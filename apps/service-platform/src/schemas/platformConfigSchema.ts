@@ -1,5 +1,5 @@
-import { keyManagementSchema } from "@fundusstack/secrets";
-import { telemetryConfigSchema } from "@fundusstack/server";
+import { keyManagementSchema } from "@fundusstack/server-sdk/secrets";
+import { telemetryConfigSchema } from "@fundusstack/server-sdk/http";
 import { z } from "zod";
 import { hostAddressSchema } from "./hostAddressSchema.ts";
 import { reservedHostsSchema } from "./reservedHostsSchema.ts";

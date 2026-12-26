@@ -1,5 +1,9 @@
 import { type IResult, ok } from "@fundusstack/platform-sdk/core";
-import { createResourceResult, type IOperationResult, type IRequestError } from "@fundusstack/server";
+import {
+  createResourceResult,
+  type IOperationResult,
+  type IRequestError,
+} from "@fundusstack/server-sdk/http";
 import { toMfaFactorResource } from "./toMfaFactorResource.ts";
 import { createUserMfaFactor } from "./createUserMfaFactor.ts";
 import { ownUserIdOf } from "./ownUserIdOf.ts";

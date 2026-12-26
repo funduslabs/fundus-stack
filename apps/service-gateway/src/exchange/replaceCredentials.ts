@@ -1,4 +1,4 @@
-import { hashOfCredential } from "@fundusstack/server";
+import { hashOfCredential } from "@fundusstack/server-sdk/http";
 import { callerOfToken } from "../forwarding/callerOfToken.ts";
 import { exchangeCredential } from "./exchangeCredential.ts";
 import type { IReplaceCredentialsArgs } from "./interfaces/IReplaceCredentialsArgs.ts";

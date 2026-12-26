@@ -1,5 +1,5 @@
-import { applySparseFieldsets, createCollectionDocument, parseFieldsets } from "@fundusstack/server";
-import type { IOperationResult } from "@fundusstack/server";
+import { applySparseFieldsets, createCollectionDocument, parseFieldsets } from "@fundusstack/server-sdk/http";
+import type { IOperationResult } from "@fundusstack/server-sdk/http";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import type { ICredentialListResultArgs } from "../interfaces/ICredentialListResultArgs.ts";
 import { toCredentialResource } from "./toCredentialResource.ts";

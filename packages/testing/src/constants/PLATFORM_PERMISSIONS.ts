@@ -1,6 +1,6 @@
 /**
  * The platform permissions the base schema refers to (`composeSchema` of
- * `@fundusstack/authz`), plus `platform.view_access`
+ * `@fundusstack/server-sdk/spicedb`), plus `platform.view_access`
  * and those only owners hold until assigned.
  */
 export const PLATFORM_PERMISSIONS = [

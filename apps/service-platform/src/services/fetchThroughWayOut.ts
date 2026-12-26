@@ -1,5 +1,5 @@
 import { attempt, err, type IResult, ok } from "@fundusstack/platform-sdk/core";
-import { createWayOutFetch, type IRequestError } from "@fundusstack/server";
+import { createWayOutFetch, type IRequestError } from "@fundusstack/server-sdk/http";
 import type { IFetchThroughWayOutArgs } from "../interfaces/IFetchThroughWayOutArgs.ts";
 import type { IWayOutAnswer } from "../interfaces/IWayOutAnswer.ts";
 import { signWayOutJwt } from "./signWayOutJwt.ts";

@@ -1,4 +1,4 @@
-import { createAddressGuard } from "@fundusstack/server";
+import { createAddressGuard } from "@fundusstack/server-sdk/http";
 
 /**
  * What is wrong with the host of a URL that a tenant entered (a webhook

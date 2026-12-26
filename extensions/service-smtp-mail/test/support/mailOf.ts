@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import type { IMail } from "@fundusstack/mail";
+import type { IMail } from "@fundusstack/server-sdk/mail";
 import { SENDER, SIGN_IN_CODE } from "./constants.ts";
 
 /** The subject of every mail of the tests, by kind. */

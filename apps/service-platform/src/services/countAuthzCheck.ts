@@ -1,4 +1,4 @@
-import type { IConsistency } from "@fundusstack/authz";
+import type { IConsistency } from "@fundusstack/server-sdk/spicedb";
 import { useAuthzChecks } from "../clients/useAuthzChecks.ts";
 
 /** The `consistency` label of each kind of consistency. */

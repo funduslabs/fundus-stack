@@ -1,5 +1,5 @@
 import type { IResult } from "@fundusstack/platform-sdk/core";
-import type { IRequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server-sdk/http";
 import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
 import type { IQueueWelcomeMailArgs } from "../interfaces/IQueueWelcomeMailArgs.ts";
 import { WELCOME_MAIL_TEXTS } from "../constants/WELCOME_MAIL_TEXTS.ts";

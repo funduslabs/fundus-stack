@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/platform-sdk/core";
-import type { IRequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server-sdk/http";
 import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 import { hostnameOf } from "../../../services/hostnameOf.ts";
 import { isLabelOfDomain } from "../../../services/isLabelOfDomain.ts";

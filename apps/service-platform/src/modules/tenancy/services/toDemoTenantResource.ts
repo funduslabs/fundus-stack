@@ -1,4 +1,4 @@
-import type { IJsonApiResource } from "@fundusstack/server";
+import type { IJsonApiResource } from "@fundusstack/server-sdk/http";
 import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 import type { ITenant } from "../../../interfaces/ITenant.ts";
 import { HAND_OVER_DELAY_SECONDS } from "../../../constants/HAND_OVER_DELAY_SECONDS.ts";

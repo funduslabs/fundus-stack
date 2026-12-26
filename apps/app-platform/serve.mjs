@@ -1,5 +1,5 @@
 // Runs the image of app-platform (see Dockerfile): the build of the host in
-// /srv, served by @fundusstack/static-server, which ./static-server.js bundles.
+// /srv, served by @fundusstack/server-sdk/static, which ./static-server.js bundles.
 // The section `appPlatform` of fundus.config.yaml adds the TLS files of
 // mutual TLS with the internal authority; the image's own file has none.
 // `node serve.mjs health` is the health check of the image.

@@ -1,5 +1,5 @@
 import type { IFundusManifest } from "@fundusstack/platform-sdk/manifest";
-import type { ISpiceDbContext } from "@fundusstack/authz";
+import type { ISpiceDbContext } from "@fundusstack/server-sdk/spicedb";
 import type { IFakePrincipal } from "./IFakePrincipal.ts";
 import type { IFakeSigner } from "./IFakeSigner.ts";
 import type { IWriteQueue } from "./IWriteQueue.ts";
@@ -8,7 +8,7 @@ import type { IFakeTenant } from "./IFakeTenant.ts";
 import type { IIssuedToken } from "./IIssuedToken.ts";
 import type { IReceivedPlatformEvent } from "./IReceivedPlatformEvent.ts";
 import type { IFakeServiceAccount } from "./IFakeServiceAccount.ts";
-import type { ICertificateAuthority } from "@fundusstack/mtls";
+import type { ICertificateAuthority } from "@fundusstack/server-sdk/mtls";
 
 /**
  * Everything the fake platform's handlers share.

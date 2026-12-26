@@ -12,7 +12,7 @@ export interface IApiError {
   readonly detail: string;
   /** HTTP status of the answer, or `503` when the service could not be reached and `502` for an unreadable answer. */
   readonly status: number;
-  /** Every error object of the answer, in the shape `@fundusstack/server` writes. */
+  /** Every error object of the answer, in the shape `@fundusstack/server-sdk/http` writes. */
   readonly errors: readonly IApiErrorObject[];
   /** Seconds of `Retry-After`, when the answer has it. */
   readonly retryAfter?: number | undefined;

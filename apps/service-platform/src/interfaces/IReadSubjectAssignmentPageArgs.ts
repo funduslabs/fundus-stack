@@ -1,4 +1,4 @@
-import type { IPageQuery } from "@fundusstack/server";
+import type { IPageQuery } from "@fundusstack/server-sdk/http";
 import type { IListSubjectAssignmentsArgs } from "./IListSubjectAssignmentsArgs.ts";
 
 /**

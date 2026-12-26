@@ -4,7 +4,7 @@ import {
   parseFieldsets,
   type IOperationResult,
   type IRequestError,
-} from "@fundusstack/server";
+} from "@fundusstack/server-sdk/http";
 import { toUserSessionResource } from "./toUserSessionResource.ts";
 import { readUserSession } from "./readUserSession.ts";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";

@@ -8,7 +8,7 @@ import {
   toHttpError,
   type IServerApplication,
   WAY_OUT_HEADERS,
-} from "@fundusstack/server";
+} from "@fundusstack/server-sdk/http";
 import { H3, type H3Event } from "nitro/h3";
 import type { IWayOutGuards } from "../../../transport/interfaces/IWayOutGuards.ts";
 import { wayOutError } from "../errors/wayOutError.ts";

@@ -1,5 +1,5 @@
 import { type IResult, ok } from "@fundusstack/platform-sdk/core";
-import type { IRequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server-sdk/http";
 import type { IDatabaseContext } from "../../../interfaces/IDatabaseContext.ts";
 import { keyRingOf } from "../../../services/keyRingOf.ts";
 import type { ISealingKeys } from "../interfaces/ISealingKeys.ts";

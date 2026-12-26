@@ -1,5 +1,5 @@
 import { attempt, err, type IResult, ok } from "@fundusstack/platform-sdk/core";
-import { type IRequestError, toHttpError } from "@fundusstack/server";
+import { type IRequestError, toHttpError } from "@fundusstack/server-sdk/http";
 import type { H3Event, Middleware } from "nitro/h3";
 import { addressAuthorityLookupRequestSchema } from "../schemas/addressAuthorityLookupRequestSchema.ts";
 import { gatewayPeerRefusalOf } from "./gatewayPeerRefusalOf.ts";

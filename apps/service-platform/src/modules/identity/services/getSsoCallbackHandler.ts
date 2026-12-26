@@ -1,5 +1,5 @@
 import { type IResult, ok } from "@fundusstack/platform-sdk/core";
-import { readCookie, type IOperationResult, type IRequestError } from "@fundusstack/server";
+import { readCookie, type IOperationResult, type IRequestError } from "@fundusstack/server-sdk/http";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import type { IGetSsoCallbackRequest } from "../interfaces/IGetSsoCallbackRequest.ts";
 import { clearedInteractionCookie } from "./clearedInteractionCookie.ts";

@@ -1,5 +1,5 @@
 import type { IResult } from "@fundusstack/platform-sdk/core";
-import { readListPage, type IListPage, type IRequestError } from "@fundusstack/server";
+import { readListPage, type IListPage, type IRequestError } from "@fundusstack/server-sdk/http";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";

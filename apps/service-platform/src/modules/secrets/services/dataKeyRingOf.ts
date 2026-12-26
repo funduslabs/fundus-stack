@@ -1,6 +1,6 @@
 import { type IResult, ok } from "@fundusstack/platform-sdk/core";
-import { createKeyRing, type IKeyRing } from "@fundusstack/secrets";
-import type { IRequestError } from "@fundusstack/server";
+import { createKeyRing, type IKeyRing } from "@fundusstack/server-sdk/secrets";
+import type { IRequestError } from "@fundusstack/server-sdk/http";
 
 /** The id of the one key in the ring of a secret. */
 const KEY_ID = "k1";

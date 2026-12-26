@@ -1,4 +1,4 @@
-import { exponentialBackoff } from "@fundusstack/events-server";
+import { exponentialBackoff } from "@fundusstack/server-sdk/events";
 import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 
 /**

@@ -1,5 +1,5 @@
 import { type IResult, ok } from "@fundusstack/platform-sdk/core";
-import type { IOperationResult, IRequestError } from "@fundusstack/server";
+import type { IOperationResult, IRequestError } from "@fundusstack/server-sdk/http";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import type { IDeleteAddressCertificateAuthorityRequest } from "../interfaces/IDeleteAddressCertificateAuthorityRequest.ts";
 import { deleteAddressCertificateAuthority } from "./deleteAddressCertificateAuthority.ts";

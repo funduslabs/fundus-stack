@@ -6,7 +6,7 @@
  */
 export type IServiceClientAuthentication =
   | {
-      /** The client secret, resolved by `@fundusstack/config` (`${env:…}`, `${file:…}`). */
+      /** The client secret, resolved by `@fundusstack/server-sdk/config` (`${env:…}`, `${file:…}`). */
       readonly clientSecret: string;
     }
   | {

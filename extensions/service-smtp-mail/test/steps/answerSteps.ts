@@ -1,6 +1,6 @@
 import { strict as assert } from "node:assert";
 import { Then, When } from "@cucumber/cucumber";
-import { createMailServiceClient } from "@fundusstack/mail";
+import { createMailServiceClient } from "@fundusstack/server-sdk/mail";
 import { readJsonPointer } from "@fundusstack/testing";
 import { SIGNING_SECRET } from "../support/constants.ts";
 import type { IMailWorld } from "../support/interfaces/IMailWorld.ts";

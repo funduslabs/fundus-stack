@@ -4,7 +4,7 @@
  * private networks.
  */
 import { Given } from "@cucumber/cucumber";
-import { createCertificateAuthority, issueCertificate, revealPrivateKey } from "@fundusstack/mtls";
+import { createCertificateAuthority, issueCertificate, revealPrivateKey } from "@fundusstack/server-sdk/mtls";
 import { findFreePort } from "@fundusstack/testing";
 import { ok } from "node:assert/strict";
 import { writeFileSync } from "node:fs";

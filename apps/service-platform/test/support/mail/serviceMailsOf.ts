@@ -1,4 +1,4 @@
-import { receiveMail } from "@fundusstack/mail";
+import { receiveMail } from "@fundusstack/server-sdk/mail";
 import { ok } from "node:assert/strict";
 import type { PlatformWorld } from "../interfaces/PlatformWorld.ts";
 import type { ServiceMail } from "../interfaces/ServiceMail.ts";

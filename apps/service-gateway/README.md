@@ -217,7 +217,7 @@ Every answer it forwards carries `Via: 1.1 fundus-gateway`.
 ## Mutual TLS
 
 With `tls` (`certificateFile`, `privateKeyFile`, `authorityFile`, `reloadInterval`; `tlsFilesSchema` of
-[`@fundusstack/mtls`](../../packages/mtls/README.md)) every connection to `service-platform` and to a product is mutual
+[`@fundusstack/server-sdk/mtls`](../../packages/server-sdk/README.md#mtls)) every connection to `service-platform` and to a product is mutual
 TLS: the gateway presents its certificate of the internal authority and accepts a server only with a certificate of that
 authority for the host name of its address, not for the `Host` of the client, which it keeps for the platform. It
 refuses every `http:` address with `502` before it sends anything, and `platformUrl` must then be `https:`: there is no
@@ -243,7 +243,7 @@ tenant's own authority (`src/transport/createTenantTransport.ts`):
   another tenant, and requests on an older certificate finish before its agent closes.
 - **The server.** Trusted only with the authority the registration names; the JWT's `aud` is the slug.
 - **Its address.** A tenant entered it, so it passes the address guard of the [way out](#way-out) (policy § 9.5 (6)):
-  every agent of a tenant is guarded (`guardAgent` of `@fundusstack/server`), and what the way out refuses is `502`
+  every agent of a tenant is guarded (`guardAgent` of `@fundusstack/server-sdk/http`), and what the way out refuses is `502`
   `bad_gateway` here, checked on the address dialled after the name is resolved (DNS rebinding), before any connection
   is opened. The answer does not tell a refused address from an unreachable one; the gateway's log names the cause
   (`outbound_address_forbidden`). A new guard, after the addresses of `service-platform` or Valkey changed, retires the
@@ -318,7 +318,7 @@ The gateway serves the host `app-platform` from the address `appPlatformUrl` (no
 `/_modules`, `/_openapi`, `/_internal`, `/.well-known`, `/health` and `/version`, goes with `GET` to `app-platform`,
 without the query, a cookie or a credential, over the transport of the installation: with `tls` mutual TLS with the
 internal authority, like every service, and `appPlatformUrl` must be `https:`. The page's integrity matters: whoever
-could rewrite it could run script past the Content Security Policy. Its image (`@fundusstack/static-server`) answers a
+could rewrite it could run script past the Content Security Policy. Its image (`@fundusstack/server-sdk/static`) answers a
 file of the build or, for every other path, the page, so the host's router handles the path; a missing file below `/static/` is `404`.
 
 - **Files** keep the media type and caching of `app-platform`.
@@ -340,7 +340,7 @@ file of the build or, for every other path, the page, so the host's router handl
 The services of the installation call URLs that tenants entered through the gateway (policy § 9.5 (6)), on a port of
 its own (`wayOut`, required: no service connects to such a URL itself, so the gateway does not start without it). A port it cannot listen on ends the gateway, as a taken public port does: whatever held it would
 get the calls and the JWTs of the services. Nothing outside reaches it: no Ingress or published port points to that port, and the public port
-has no way to it. A service uses `createWayOutFetch` of [`@fundusstack/server`](../../packages/server/README.md).
+has no way to it. A service uses `createWayOutFetch` of [`@fundusstack/server-sdk/http`](../../packages/server-sdk/README.md#http).
 
 - **The request.** Any method, headers and body; `X-Fundus-Url` names the `http:` or `https:` URL to call, and
   `Proxy-Authorization: Bearer <JWT>` authenticates the service for one tenant (`aud` `gateway`, from
@@ -407,7 +407,7 @@ a suspended tenant); what it refuses at the [address of a service](#refused-requ
 | every other request: no credential, one that authenticates nobody, the sign-in, the token endpoint and the other operations of the authorisation server, a call the platform's admission refuses | `rateLimits.perClient` per client address                                                              |
 
 A client address is the whole IPv4 address, but of IPv6 the /64 network (`clientNetworkOf` of
-[`@fundusstack/server`](../../packages/server/README.md)): one connection usually has a whole one and could take a new address
+[`@fundusstack/server-sdk/http`](../../packages/server-sdk/README.md#http)): one connection usually has a whole one and could take a new address
 for every request. An IPv4 address in IPv6 form counts as IPv4. Who holds more networks, such as a /48, has a limit for each.
 
 So users behind one company address do not share a limit once they are signed in. The limit of sign-ins per email

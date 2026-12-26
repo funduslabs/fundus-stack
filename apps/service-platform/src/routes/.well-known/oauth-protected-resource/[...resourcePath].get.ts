@@ -1,4 +1,4 @@
-import { readValidatedPath, toHttpError } from "@fundusstack/server";
+import { readValidatedPath, toHttpError } from "@fundusstack/server-sdk/http";
 import { defineHandler, defineRouteMeta } from "nitro";
 import { operationMiddleware } from "../../../services/operationMiddleware.ts";
 import { operationResponses } from "../../../services/operationResponses.ts";

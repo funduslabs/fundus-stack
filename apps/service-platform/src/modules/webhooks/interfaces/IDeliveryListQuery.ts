@@ -1,4 +1,4 @@
-import type { IListRowsRequest } from "@fundusstack/server";
+import type { IListRowsRequest } from "@fundusstack/server-sdk/http";
 import type { IDeliveryFilters } from "./IDeliveryFilters.ts";
 
 /**

@@ -1,4 +1,4 @@
-import type { IConsistency, ISubjectReference } from "@fundusstack/authz";
+import type { IConsistency, ISubjectReference } from "@fundusstack/server-sdk/spicedb";
 
 /**
  * Subjects an authorisation request asks about.

@@ -61,7 +61,7 @@ const credentials = createServiceCredentials({
 const platform = createPlatformClient({
   platformUrl,
   transport: credentials.exchange(receivedJwt),
-  traceparent: () => formatTraceparent(fields.trace), // of @fundusstack/server
+  traceparent: () => formatTraceparent(fields.trace), // of @fundusstack/server-sdk/http
 });
 
 // For the service itself, outside a request, in one tenant.
@@ -122,7 +122,7 @@ const userPlatform = createPlatformClient({ platformUrl, transport: keyed.forUse
   certificate of the internal authority:
 
   ```ts
-  import { createMtlsFetch } from "@fundusstack/mtls";
+  import { createMtlsFetch } from "@fundusstack/server-sdk/mtls";
 
   // identity: the service's certificate, key and the internal authority (loadTlsIdentity).
   const mtls = createMtlsFetch(identity.value);
@@ -187,7 +187,7 @@ What a service has to do:
    are reached at. Without it nothing changes.
 2. **Pass `demoPlatformUrl` everywhere it passes `platformUrl` to one of these:** `createPlatformClient`,
    `createSecretClient`, `createSecretBinder`, `handleDeletionEvent`, and `platformEventTarget` and
-   `platformRelationshipTarget` of `@fundusstack/events-server`. A service that no demo uses needs it for
+   `platformRelationshipTarget` of `@fundusstack/server-sdk/events`. A service that no demo uses needs it for
    `handleDeletionEvent` too: the platform waits for its confirmation before it deletes a demo.
 3. **Change nothing else:** `createServiceCredentials` and `createPlatformJwtVerifier` ask the platform at one address,
    which takes every tenant. The issuer to expect in a JWT is still that of its tenant (`https://<tenant-host>/`); a check
@@ -515,10 +515,10 @@ const smtp = await secrets.resolveDeclared("SMTP_PASSWORD", { tenantId }); // de
 - **Secrecy:** `value` is not enumerable. `JSON.stringify`, a log entry, a
   spread copy and `util.inspect` leave it out, and no error quotes an answer.
   Once you copy the value into a header or a string, that is over: pass it to
-  `redactSecrets(entry, { secrets: [value] })` of `@fundusstack/secrets`
+  `redactSecrets(entry, { secrets: [value] })` of `@fundusstack/server-sdk/secrets`
   before you log anything that may hold it.
 
-The client fits `ISecretResolver` of `@fundusstack/secrets`.
+The client fits `ISecretResolver` of `@fundusstack/server-sdk/secrets`.
 
 ### Events and replicas
 
@@ -635,7 +635,7 @@ const operator = event.actor.type === "operator" ? byId.get(event.actor.id) : un
 
 A JSON:API error document becomes an `IApiError` with the `code` and `detail`
 of its first error and the HTTP status; `errors` holds every error object in
-the shape `@fundusstack/server` writes, `retryAfter` the seconds of
+the shape `@fundusstack/server-sdk/http` writes, `retryAfter` the seconds of
 `Retry-After`. An invalid id or filter is `bad_request` before anything is
 sent. A transport's `credential()` returns an `IResult` too; a credential that
 cannot be had or belongs to another tenant fails the request with its error,
@@ -833,7 +833,7 @@ differ per service and per transport.
 
 An `IApiError` has the `code` and `detail` of the first error object of a
 JSON:API error document and the HTTP `status`; `errors` holds every error
-object in the shape `@fundusstack/server` writes, `retryAfter` the seconds of
+object in the shape `@fundusstack/server-sdk/http` writes, `retryAfter` the seconds of
 `Retry-After`, `cause` what caused it (never shown to people). Every reader
 (`answerOf`, `readDocument`, `readResource`, `readResourcePage`, `toResource`,
 `nextCursor`, `filterQuery`, `listQuery`) returns an `IResult`, and `list`

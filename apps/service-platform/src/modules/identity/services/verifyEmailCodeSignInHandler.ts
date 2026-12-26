@@ -1,5 +1,5 @@
 import { type IResult, ok } from "@fundusstack/platform-sdk/core";
-import { readCookie, type IOperationResult, type IRequestError } from "@fundusstack/server";
+import { readCookie, type IOperationResult, type IRequestError } from "@fundusstack/server-sdk/http";
 import { INTERACTION_COOKIE_NAME } from "./INTERACTION_COOKIE_NAME.ts";
 import { toSignInResult } from "./toSignInResult.ts";
 import { verifyEmailCodeSignIn } from "./verifyEmailCodeSignIn.ts";

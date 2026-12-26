@@ -1,4 +1,4 @@
-import type { IRequestFields } from "@fundusstack/server";
+import type { IRequestFields } from "@fundusstack/server-sdk/http";
 
 /** What `admitProductCall` needs. */
 export interface IAdmitProductCallArgs {

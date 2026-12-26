@@ -1,4 +1,4 @@
-import { type IConsistency, lookupResources, type ISubjectReference } from "@fundusstack/authz";
+import { type IConsistency, lookupResources, type ISubjectReference } from "@fundusstack/server-sdk/spicedb";
 import { err, type IResult, ok } from "@fundusstack/platform-sdk/core";
 import type { IFakeError } from "../interfaces/IFakeError.ts";
 import type { IAnswerAuthorizedResourcesArgs } from "../interfaces/IAnswerAuthorizedResourcesArgs.ts";

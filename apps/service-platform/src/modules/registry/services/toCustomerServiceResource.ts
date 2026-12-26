@@ -1,4 +1,4 @@
-import type { IJsonApiResource } from "@fundusstack/server";
+import type { IJsonApiResource } from "@fundusstack/server-sdk/http";
 import { declaredSecretsAttributeOf } from "./declaredSecretsAttributeOf.ts";
 import type { ICustomerService } from "../../../interfaces/ICustomerService.ts";
 

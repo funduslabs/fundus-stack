@@ -1,4 +1,4 @@
-import type { IRequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server-sdk/http";
 import { fallbackPathOf } from "../../../accessLog/fallbackPathOf.ts";
 import { recordAccessTarget } from "../../../accessLog/recordAccessTarget.ts";
 import { enforceRateLimits } from "../../../rateLimits/enforceRateLimits.ts";

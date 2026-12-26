@@ -1,4 +1,4 @@
-import type { IReadinessCheck } from "@fundusstack/server";
+import type { IReadinessCheck } from "@fundusstack/server-sdk/http";
 import type { IServiceHosts } from "./interfaces/IServiceHosts.ts";
 
 /**

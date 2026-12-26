@@ -1,4 +1,4 @@
-import type { IConsistency, IObjectReference, ISpiceDbContext } from "@fundusstack/authz";
+import type { IConsistency, IObjectReference, ISpiceDbContext } from "@fundusstack/server-sdk/spicedb";
 
 /**
  * Input of `objectsInTenant`.

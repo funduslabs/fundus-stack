@@ -1,4 +1,4 @@
-import { SESSION_COOKIE_NAMES } from "@fundusstack/server";
+import { SESSION_COOKIE_NAMES } from "@fundusstack/server-sdk/http";
 
 /** The name of one `name=value` part of a `Cookie` header, as `readCookie` reads it. */
 function nameOf(part: string): string {

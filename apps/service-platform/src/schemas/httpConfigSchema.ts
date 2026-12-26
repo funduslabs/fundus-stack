@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { tlsFilesSchema } from "@fundusstack/mtls";
+import { tlsFilesSchema } from "@fundusstack/server-sdk/mtls";
 
 /** HTTP behaviour of the routes and the error handler. */
 export const httpConfigSchema = z

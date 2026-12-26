@@ -1,5 +1,5 @@
 import { attemptSync, err, type ILogger, type IResult, ok } from "@fundusstack/platform-sdk/core";
-import type { IRequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server-sdk/http";
 import { internalError } from "../../../services/internalError.ts";
 import { LOGO_BOX } from "../constants/LOGO_BOX.ts";
 import { LOGO_CONVERTER } from "../constants/LOGO_CONVERTER.ts";

@@ -1,5 +1,5 @@
 import { type IResult, ok } from "@fundusstack/platform-sdk/core";
-import type { IOperationResult, IRequestError } from "@fundusstack/server";
+import type { IOperationResult, IRequestError } from "@fundusstack/server-sdk/http";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import type { IDeleteSecretBindingRequest } from "../interfaces/IDeleteSecretBindingRequest.ts";
 import { deleteSecretBinding } from "./deleteSecretBinding.ts";

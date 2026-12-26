@@ -1,4 +1,4 @@
-import { type IPermissionCheck, spiceDbPermissionNameOf } from "@fundusstack/authz";
+import { type IPermissionCheck, spiceDbPermissionNameOf } from "@fundusstack/server-sdk/spicedb";
 import { customerPermissionObjectOf } from "../../../services/customerPermissionObjectOf.ts";
 import type { IBulkChecksOfArgs } from "../interfaces/IBulkChecksOfArgs.ts";
 

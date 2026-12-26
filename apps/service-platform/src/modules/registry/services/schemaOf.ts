@@ -1,4 +1,4 @@
-import { composeSchema } from "@fundusstack/authz";
+import { composeSchema } from "@fundusstack/server-sdk/spicedb";
 import { catalogPermissions } from "../../../services/catalogPermissions.ts";
 import type { IKnownProduct } from "../../../interfaces/IKnownProduct.ts";
 

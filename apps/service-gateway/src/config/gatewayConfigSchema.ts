@@ -1,6 +1,6 @@
-import { durationSchema } from "@fundusstack/config";
-import { tlsFilesSchema } from "@fundusstack/mtls";
-import { telemetryConfigSchema } from "@fundusstack/server";
+import { durationSchema } from "@fundusstack/server-sdk/config";
+import { tlsFilesSchema } from "@fundusstack/server-sdk/mtls";
+import { telemetryConfigSchema } from "@fundusstack/server-sdk/http";
 import { z } from "zod";
 
 /**

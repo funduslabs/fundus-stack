@@ -1,4 +1,7 @@
-import type { IQueuedRelationshipsOutcome, IApplyQueuedRelationshipsArgs } from "@fundusstack/events-server";
+import type {
+  IQueuedRelationshipsOutcome,
+  IApplyQueuedRelationshipsArgs,
+} from "@fundusstack/server-sdk/events";
 import type { IWorkContext } from "../interfaces/IWorkContext.ts";
 import { outboxDispatcherOf } from "../services/outboxDispatcherOf.ts";
 

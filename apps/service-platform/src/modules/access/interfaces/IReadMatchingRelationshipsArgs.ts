@@ -1,4 +1,4 @@
-import type { IReadRelationshipsArgs } from "@fundusstack/authz";
+import type { IReadRelationshipsArgs } from "@fundusstack/server-sdk/spicedb";
 
 /**
  * A relationship read of the authorisation API, optionally limited to the

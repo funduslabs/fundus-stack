@@ -1,6 +1,6 @@
 import { type IResult, ok } from "@fundusstack/platform-sdk/core";
-import type { IKeyRing } from "@fundusstack/secrets";
-import type { IRequestError } from "@fundusstack/server";
+import type { IKeyRing } from "@fundusstack/server-sdk/secrets";
+import type { IRequestError } from "@fundusstack/server-sdk/http";
 import type { IMailBatch } from "../interfaces/IMailBatch.ts";
 import type { IMailPartition } from "../interfaces/IMailPartition.ts";
 import type { INewMail } from "../interfaces/INewMail.ts";

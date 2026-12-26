@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/platform-sdk/core";
-import type { IRequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server-sdk/http";
 import { INSTALLATION_RESOURCE } from "../../../constants/INSTALLATION_RESOURCE.ts";
 import { PLATFORM_SLUG } from "../../../constants/PLATFORM_SLUG.ts";
 import { SERVICE_JWT_SECONDS } from "../../../constants/SERVICE_JWT_SECONDS.ts";

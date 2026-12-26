@@ -1,4 +1,4 @@
-import type { IPageQuery } from "@fundusstack/server";
+import type { IPageQuery } from "@fundusstack/server-sdk/http";
 import type { IAssignmentKind } from "../../../interfaces/IAssignmentKind.ts";
 import type { IAssignmentHolder } from "./IAssignmentHolder.ts";
 

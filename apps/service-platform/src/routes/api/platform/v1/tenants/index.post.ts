@@ -4,7 +4,7 @@ import {
   readValidatedQuery,
   readValidatedRequestBody,
   toHttpError,
-} from "@fundusstack/server";
+} from "@fundusstack/server-sdk/http";
 import { defineHandler, defineRouteMeta } from "nitro";
 import { idempotency } from "../../../../../services/idempotency.ts";
 import { operationMiddleware } from "../../../../../services/operationMiddleware.ts";

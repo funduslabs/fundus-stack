@@ -1,4 +1,4 @@
-import { readBearerToken, readCookie, SESSION_COOKIE_NAMES } from "@fundusstack/server";
+import { readBearerToken, readCookie, SESSION_COOKIE_NAMES } from "@fundusstack/server-sdk/http";
 import type { IPresentedCredential } from "./interfaces/IPresentedCredential.ts";
 
 /** Prefix of the access tokens of service accounts. */

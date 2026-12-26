@@ -4,7 +4,7 @@
  * relationship writes queued in the outbox and the permission SpiceDB
  * derives from the relationships.
  */
-import { spiceDbPermissionNameOf } from "@fundusstack/authz";
+import { spiceDbPermissionNameOf } from "@fundusstack/server-sdk/spicedb";
 import { useDatabase, waitUntil } from "@fundusstack/testing";
 import { deepStrictEqual, equal } from "node:assert/strict";
 import { Then } from "@cucumber/cucumber";

@@ -1,4 +1,4 @@
-import type { IConsistency } from "@fundusstack/authz";
+import type { IConsistency } from "@fundusstack/server-sdk/spicedb";
 
 /**
  * Freshness of the checks that no stored ZedToken covers: tenant-wide

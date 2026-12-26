@@ -1,4 +1,4 @@
-import type { IBuildInfo } from "@fundusstack/server";
+import type { IBuildInfo } from "@fundusstack/server-sdk/http";
 import packageJson from "../../package.json" with { type: "json" };
 
 /**

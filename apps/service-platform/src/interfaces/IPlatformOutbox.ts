@@ -1,5 +1,5 @@
-import type { IRelationshipFilter, IRelationshipUpdate } from "@fundusstack/authz";
-import type { IOutbox } from "@fundusstack/events-server";
+import type { IRelationshipFilter, IRelationshipUpdate } from "@fundusstack/server-sdk/spicedb";
+import type { IOutbox } from "@fundusstack/server-sdk/events";
 
 /**
  * The outbox of the platform (`platform.outbox_message`): events for the

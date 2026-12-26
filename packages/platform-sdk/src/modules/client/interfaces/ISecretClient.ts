@@ -8,7 +8,7 @@ import type { ISecretLocation } from "./ISecretLocation.ts";
 /**
  * Resolves the secrets bound to the service and keeps them in the memory of
  * this process. Create it once per process and share it. It is an
- * `ISecretResolver` of `@fundusstack/secrets`.
+ * `ISecretResolver` of `@fundusstack/server-sdk/secrets`.
  */
 export interface ISecretClient {
   /** The secret a reference `secret://<folder>/<NAME>` names; `secret_not_bound` when it is not bound to the service. */

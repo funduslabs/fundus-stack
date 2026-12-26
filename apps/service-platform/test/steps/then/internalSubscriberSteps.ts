@@ -5,7 +5,7 @@
  * the same `webhook-id`, and deliveries that must not come.
  */
 import { interpolate, readJsonPointer, waitUntil } from "@fundusstack/testing";
-import { verifyWebhookSignature } from "@fundusstack/events-server";
+import { verifyWebhookSignature } from "@fundusstack/server-sdk/webhooks";
 import { ok, strictEqual } from "node:assert/strict";
 import { setTimeout as sleep } from "node:timers/promises";
 import { Then } from "@cucumber/cucumber";

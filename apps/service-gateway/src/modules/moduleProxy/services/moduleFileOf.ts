@@ -1,6 +1,6 @@
 import { err, type IResult, ok } from "@fundusstack/platform-sdk/core";
 import { isNormalizedPath } from "@fundusstack/platform-sdk/manifest";
-import type { IRequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server-sdk/http";
 
 /** `/_modules/<slug>/<path>`, or `/_modules/_check/<slug>/<path>` for the checks; `_check` is never a slug. */
 const MODULE_FILE = /^\/_modules\/(_check\/)?([a-z][a-z0-9-]*)\/(.+)$/u;

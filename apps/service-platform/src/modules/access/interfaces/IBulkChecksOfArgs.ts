@@ -1,4 +1,4 @@
-import type { IObjectReference, ISubjectReference } from "@fundusstack/authz";
+import type { IObjectReference, ISubjectReference } from "@fundusstack/server-sdk/spicedb";
 
 /**
  * The permission checks of the authorisation API, resolved to SpiceDB objects.

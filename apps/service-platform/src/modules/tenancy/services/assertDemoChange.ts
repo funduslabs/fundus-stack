@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/platform-sdk/core";
-import type { IRequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server-sdk/http";
 import type { ITenant } from "../../../interfaces/ITenant.ts";
 import type { ITenantsUpdateDocument } from "../interfaces/ITenantsUpdateDocument.ts";
 import { assertFutureExpiry } from "./assertFutureExpiry.ts";

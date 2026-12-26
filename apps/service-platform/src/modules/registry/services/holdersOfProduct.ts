@@ -1,6 +1,6 @@
-import { lookupSubjects, spiceDbPermissionNameOf } from "@fundusstack/authz";
+import { lookupSubjects, spiceDbPermissionNameOf } from "@fundusstack/server-sdk/spicedb";
 import { err, type IResult, ok } from "@fundusstack/platform-sdk/core";
-import type { IRequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server-sdk/http";
 import type { ITenantProduct } from "../../../interfaces/ITenantProduct.ts";
 import { spiceDbFailure } from "../../../services/spiceDbFailure.ts";
 import { useSpiceDb } from "../../../clients/useSpiceDb.ts";

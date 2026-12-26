@@ -1,5 +1,5 @@
 import type { IResult } from "@fundusstack/platform-sdk/core";
-import type { IRequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server-sdk/http";
 import type { IWorkContext } from "./IWorkContext.ts";
 import type { IRequestContext } from "./IRequestContext.ts";
 import type { IAuthenticateOAuthAccessTokenArgs } from "./IAuthenticateOAuthAccessTokenArgs.ts";

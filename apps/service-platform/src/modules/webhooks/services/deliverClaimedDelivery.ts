@@ -1,5 +1,5 @@
 import { type IResult, ok } from "@fundusstack/platform-sdk/core";
-import { runInSpan, type IRequestError } from "@fundusstack/server";
+import { runInSpan, type IRequestError } from "@fundusstack/server-sdk/http";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
 import { tracedContextOf } from "../../../services/tracedContextOf.ts";
 import type { IWorkContext } from "../../../interfaces/IWorkContext.ts";

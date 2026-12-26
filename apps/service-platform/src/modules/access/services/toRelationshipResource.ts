@@ -1,5 +1,5 @@
-import type { IRelationship } from "@fundusstack/authz";
-import type { IJsonApiResource } from "@fundusstack/server";
+import type { IRelationship } from "@fundusstack/server-sdk/spicedb";
+import type { IJsonApiResource } from "@fundusstack/server-sdk/http";
 import { formatSubjectReference } from "./formatSubjectReference.ts";
 
 /**

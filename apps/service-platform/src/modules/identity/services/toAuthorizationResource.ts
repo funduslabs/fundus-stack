@@ -1,4 +1,4 @@
-import type { IJsonApiResource } from "@fundusstack/server";
+import type { IJsonApiResource } from "@fundusstack/server-sdk/http";
 import { findRegisteredProduct } from "../../../services/findRegisteredProduct.ts";
 import type { IAuthorizationView } from "../interfaces/IAuthorizationView.ts";
 

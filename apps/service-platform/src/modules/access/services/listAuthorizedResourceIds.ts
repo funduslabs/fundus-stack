@@ -1,5 +1,5 @@
 import type { IResult } from "@fundusstack/platform-sdk/core";
-import type { IListPage, IRequestError } from "@fundusstack/server";
+import type { IListPage, IRequestError } from "@fundusstack/server-sdk/http";
 import { subjectOf } from "../../../services/subjectOf.ts";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import type { IListAuthorizedResourceIdsArgs } from "../interfaces/IListAuthorizedResourceIdsArgs.ts";

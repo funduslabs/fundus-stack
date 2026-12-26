@@ -1,4 +1,4 @@
-import { checkPermission } from "@fundusstack/authz";
+import { checkPermission } from "@fundusstack/server-sdk/spicedb";
 import { err, type IResult, ok } from "@fundusstack/platform-sdk/core";
 import type { ICheckCallerPermissionArgs } from "../interfaces/ICheckCallerPermissionArgs.ts";
 import type { IFakeError } from "../interfaces/IFakeError.ts";

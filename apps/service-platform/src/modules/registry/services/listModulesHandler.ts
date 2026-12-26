@@ -5,7 +5,7 @@ import {
   parseFieldsets,
   type IOperationResult,
   type IRequestError,
-} from "@fundusstack/server";
+} from "@fundusstack/server-sdk/http";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import type { IListModulesRequest } from "../interfaces/IListModulesRequest.ts";
 import { toModuleResource } from "./toModuleResource.ts";

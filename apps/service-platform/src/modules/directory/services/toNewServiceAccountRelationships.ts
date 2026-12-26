@@ -1,4 +1,4 @@
-import type { IRelationshipUpdate } from "@fundusstack/authz";
+import type { IRelationshipUpdate } from "@fundusstack/server-sdk/spicedb";
 import type { IServiceAccount } from "../../../interfaces/IServiceAccount.ts";
 import { toServiceAccountMembershipUpdate } from "./toServiceAccountMembershipUpdate.ts";
 

@@ -1,5 +1,5 @@
 import { attempt, type ILogger } from "@fundusstack/platform-sdk/core";
-import { EXCHANGE_REVOCATION_MS, exchangeKeysOf } from "@fundusstack/server";
+import { EXCHANGE_REVOCATION_MS, exchangeKeysOf } from "@fundusstack/server-sdk/http";
 import type { Valkey } from "iovalkey";
 
 /**

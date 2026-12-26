@@ -1,7 +1,7 @@
-import { schemaFragmentProblemOf } from "@fundusstack/authz";
+import { schemaFragmentProblemOf } from "@fundusstack/server-sdk/spicedb";
 import { manifestSchema, namespaceOf } from "@fundusstack/platform-sdk/manifest";
 import { attempt, err, type IResult, ok } from "@fundusstack/platform-sdk/core";
-import type { IRequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server-sdk/http";
 import { runTransaction } from "../../../repositories/runTransaction.ts";
 import { withJobLock } from "../../../repositories/withJobLock.ts";
 import type { IPlatformDatabase } from "../../../interfaces/IPlatformDatabase.ts";

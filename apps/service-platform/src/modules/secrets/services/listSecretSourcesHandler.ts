@@ -1,5 +1,10 @@
 import { type IResult, ok } from "@fundusstack/platform-sdk/core";
-import { type IOperationResult, type IRequestError, parseFilters, readListPage } from "@fundusstack/server";
+import {
+  type IOperationResult,
+  type IRequestError,
+  parseFilters,
+  readListPage,
+} from "@fundusstack/server-sdk/http";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import type { IListSecretSourcesRequest } from "../interfaces/IListSecretSourcesRequest.ts";

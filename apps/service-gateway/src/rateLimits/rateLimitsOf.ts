@@ -1,4 +1,4 @@
-import { clientNetworkOf } from "@fundusstack/server";
+import { clientNetworkOf } from "@fundusstack/server-sdk/http";
 import type { IGatewayConfig } from "../config/interfaces/IGatewayConfig.ts";
 import type { IRateLimit } from "./interfaces/IRateLimit.ts";
 import type { IRateLimitedCaller } from "./interfaces/IRateLimitedCaller.ts";

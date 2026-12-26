@@ -1,4 +1,4 @@
-import type { ISecretLocation } from "@fundusstack/secrets";
+import type { ISecretLocation } from "@fundusstack/server-sdk/secrets";
 import type { ISecretSource } from "../interfaces/ISecretSource.ts";
 
 /**

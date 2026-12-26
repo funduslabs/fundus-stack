@@ -1,6 +1,6 @@
-import { checkPermission } from "@fundusstack/authz";
+import { checkPermission } from "@fundusstack/server-sdk/spicedb";
 import { err, type IResult, ok } from "@fundusstack/platform-sdk/core";
-import type { IRequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server-sdk/http";
 import type { IIsActiveTenantOwnerArgs } from "../interfaces/IIsActiveTenantOwnerArgs.ts";
 import { spiceDbFailure } from "../../../services/spiceDbFailure.ts";
 import { useSpiceDb } from "../../../clients/useSpiceDb.ts";

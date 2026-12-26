@@ -4,7 +4,7 @@
  * for calls straight to that platform.
  */
 import { Given, Then, When } from "@cucumber/cucumber";
-import { createMtlsFetch, loadTlsIdentity, tlsFilesSchema } from "@fundusstack/mtls";
+import { createMtlsFetch, loadTlsIdentity, tlsFilesSchema } from "@fundusstack/server-sdk/mtls";
 import { findFreePort, waitUntil } from "@fundusstack/testing";
 import { ok } from "node:assert/strict";
 import { join } from "node:path";

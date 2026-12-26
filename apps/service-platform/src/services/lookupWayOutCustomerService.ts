@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/platform-sdk/core";
-import type { IRequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server-sdk/http";
 import { withTenantTransaction } from "../repositories/withTenantTransaction.ts";
 import { listAllCustomerServiceRows } from "../repositories/listAllCustomerServiceRows.ts";
 import type { IRequestContext } from "../interfaces/IRequestContext.ts";

@@ -1,4 +1,4 @@
-import { describeOperation } from "@fundusstack/server";
+import { describeOperation } from "@fundusstack/server-sdk/http";
 import { defineHandler, defineRouteMeta } from "nitro";
 import { z } from "zod";
 import document from "../../../../openapi/v1.json" with { type: "json" };

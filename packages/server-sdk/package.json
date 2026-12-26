@@ -1,0 +1,119 @@
+{
+  "name": "@fundusstack/server-sdk",
+  "version": "0.84.0",
+  "description": "What a Fundus service runs on: the HTTP layer, configuration, events and webhooks, SpiceDB, secrets, mail, mutual TLS, static files, approvals and pseudonyms. For Node.js, never for a browser.",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/funduslabs/fundus-stack.git",
+    "directory": "packages/server-sdk"
+  },
+  "files": [
+    "dist",
+    "openapi"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    "./http": "./src/http.ts",
+    "./config": "./src/config.ts",
+    "./events": "./src/events.ts",
+    "./webhooks": "./src/webhooks.ts",
+    "./spicedb": "./src/spicedb.ts",
+    "./secrets": "./src/secrets.ts",
+    "./mail": "./src/mail.ts",
+    "./mtls": "./src/mtls.ts",
+    "./static": "./src/static.ts",
+    "./approvals": "./src/approvals.ts",
+    "./pseudonymization": "./src/pseudonymization.ts",
+    "./secrets/secretSource.v1.json": "./openapi/secretSource.v1.json",
+    "./mail/mailService.v1.json": "./openapi/mailService.v1.json"
+  },
+  "publishConfig": {
+    "exports": {
+      "./http": {
+        "types": "./dist/http.d.ts",
+        "default": "./dist/http.js"
+      },
+      "./config": {
+        "types": "./dist/config.d.ts",
+        "default": "./dist/config.js"
+      },
+      "./events": {
+        "types": "./dist/events.d.ts",
+        "default": "./dist/events.js"
+      },
+      "./webhooks": {
+        "types": "./dist/webhooks.d.ts",
+        "default": "./dist/webhooks.js"
+      },
+      "./spicedb": {
+        "types": "./dist/spicedb.d.ts",
+        "default": "./dist/spicedb.js"
+      },
+      "./secrets": {
+        "types": "./dist/secrets.d.ts",
+        "default": "./dist/secrets.js"
+      },
+      "./mail": {
+        "types": "./dist/mail.d.ts",
+        "default": "./dist/mail.js"
+      },
+      "./mtls": {
+        "types": "./dist/mtls.d.ts",
+        "default": "./dist/mtls.js"
+      },
+      "./static": {
+        "types": "./dist/static.d.ts",
+        "default": "./dist/static.js"
+      },
+      "./approvals": {
+        "types": "./dist/approvals.d.ts",
+        "default": "./dist/approvals.js"
+      },
+      "./pseudonymization": {
+        "types": "./dist/pseudonymization.d.ts",
+        "default": "./dist/pseudonymization.js"
+      },
+      "./secrets/secretSource.v1.json": "./openapi/secretSource.v1.json",
+      "./mail/mailService.v1.json": "./openapi/mailService.v1.json"
+    },
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "scripts": {
+    "build": "tsdown",
+    "build:bundle": "tsdown -c tsdown.bundle.config.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "publint": "publint --pack pnpm --strict"
+  },
+  "dependencies": {
+    "@fundusstack/platform-sdk": "workspace:^",
+    "@opentelemetry/api": "catalog:",
+    "@opentelemetry/exporter-metrics-otlp-http": "catalog:",
+    "@opentelemetry/exporter-prometheus": "catalog:",
+    "@opentelemetry/exporter-trace-otlp-http": "catalog:",
+    "@opentelemetry/resources": "catalog:",
+    "@opentelemetry/sdk-metrics": "catalog:",
+    "@opentelemetry/sdk-trace": "catalog:",
+    "@peculiar/x509": "catalog:",
+    "h3": "catalog:",
+    "jose": "catalog:",
+    "reflect-metadata": "catalog:",
+    "undici": "catalog:",
+    "yaml": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@fundusstack/testing": "workspace:*",
+    "@types/node": "catalog:",
+    "msw": "catalog:",
+    "postgres": "catalog:",
+    "publint": "catalog:",
+    "testcontainers": "catalog:",
+    "tsdown": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

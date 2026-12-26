@@ -1,6 +1,6 @@
 import { uuidColumn } from "./uuidColumn.ts";
-import type { IRelationshipFilter, IRelationshipUpdate } from "@fundusstack/authz";
-import type { IOutboxPayload } from "@fundusstack/events-server";
+import type { IRelationshipFilter, IRelationshipUpdate } from "@fundusstack/server-sdk/spicedb";
+import type { IOutboxPayload } from "@fundusstack/server-sdk/events";
 import { sql } from "drizzle-orm";
 import { bigint, index, integer, jsonb, pgPolicy, primaryKey, text, timestamp } from "drizzle-orm/pg-core";
 import { platformSchema } from "./platformSchema.ts";
@@ -8,7 +8,7 @@ import { tenantIsolationPolicy } from "../repositories/tenantIsolationPolicy.ts"
 
 /**
  * The outbox in the shape of `outboxTableSql` of
- * `@fundusstack/events-server`: every state change writes its `EventEnvelope`
+ * `@fundusstack/server-sdk/events`: every state change writes its `EventEnvelope`
  * and its SpiceDB relationship writes here, in the same transaction as the
  * change. The outbox dispatcher of any replica claims pending messages and
  * works them off. A tenant table: written under `tenant_isolation`, read by

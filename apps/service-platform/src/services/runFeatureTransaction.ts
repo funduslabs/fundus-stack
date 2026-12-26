@@ -1,5 +1,5 @@
 import type { IResult } from "@fundusstack/platform-sdk/core";
-import type { IRequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server-sdk/http";
 import { DEMO_FEATURES } from "../constants/DEMO_FEATURES.ts";
 import type { IDatabaseContext } from "../interfaces/IDatabaseContext.ts";
 import type { IFeatureTransactionWork } from "../interfaces/IFeatureTransactionWork.ts";

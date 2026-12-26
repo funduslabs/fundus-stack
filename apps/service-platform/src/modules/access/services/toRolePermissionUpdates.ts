@@ -1,4 +1,4 @@
-import { type IRelationshipUpdate, spiceDbPermissionNameOf } from "@fundusstack/authz";
+import { type IRelationshipUpdate, spiceDbPermissionNameOf } from "@fundusstack/server-sdk/spicedb";
 import { customerPermissionObjectOf } from "../../../services/customerPermissionObjectOf.ts";
 import type { IToRolePermissionUpdatesArgs } from "../interfaces/IToRolePermissionUpdatesArgs.ts";
 

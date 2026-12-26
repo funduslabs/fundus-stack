@@ -6,7 +6,7 @@ import {
   parseFieldsets,
   parseInclude,
   type IRequestError,
-} from "@fundusstack/server";
+} from "@fundusstack/server-sdk/http";
 import { toIncludedPermissions } from "../../../services/toIncludedPermissions.ts";
 import { toRoleResource } from "../../../services/toRoleResource.ts";
 import { readRole } from "./readRole.ts";

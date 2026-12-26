@@ -1,6 +1,6 @@
-import { INSTALLATION_KEY_OWNER, type IKeyRing } from "@fundusstack/secrets";
+import { INSTALLATION_KEY_OWNER, type IKeyRing } from "@fundusstack/server-sdk/secrets";
 import type { IResult } from "@fundusstack/platform-sdk/core";
-import type { IRequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server-sdk/http";
 import { keyRingOf } from "../../../services/keyRingOf.ts";
 import type { ISignInRealm } from "../../../interfaces/ISignInRealm.ts";
 

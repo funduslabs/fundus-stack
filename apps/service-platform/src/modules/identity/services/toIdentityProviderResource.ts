@@ -1,4 +1,4 @@
-import type { IJsonApiResource } from "@fundusstack/server";
+import type { IJsonApiResource } from "@fundusstack/server-sdk/http";
 import type { ITenant } from "../../../interfaces/ITenant.ts";
 import type { IIdentityProvider } from "../interfaces/IIdentityProvider.ts";
 import { ssoCallbackUriOf } from "./ssoCallbackUriOf.ts";
