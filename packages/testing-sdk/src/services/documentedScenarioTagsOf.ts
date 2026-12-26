@@ -42,7 +42,7 @@ function namesOf(value: unknown): string[] {
 }
 
 /**
- * The tags a service's scenarios must carry (policy 06 § 6.3 (5)), by the
+ * The tags a service's scenarios can carry (policy 06 § 6.3 (5)), by the
  * OpenAPI documents of the service: `@operation:<operationId>:<status>` for
  * every documented status of every operation, `@event:<name>` for every
  * event type of `x-fundus-events` and `x-fundus-consumes`,
@@ -51,13 +51,13 @@ function namesOf(value: unknown): string[] {
  * tool of `x-fundus-mcp-tools`.
  *
  * @param documents - The parsed OpenAPI documents of the service; a value that is no object adds no tag.
- * @returns The tags at least one scenario must carry.
+ * @returns The tags of everything the documents describe.
  */
-export function requiredScenarioTagsOf(documents: readonly unknown[]): Set<string> {
+export function documentedScenarioTagsOf(documents: readonly unknown[]): Set<string> {
   return new Set(documents.flatMap((document) => documentTagsOf(recordOf(document) ?? {})));
 }
 
-/** The tags one OpenAPI document requires, in the order of its events, tools and operations. */
+/** The tags of one OpenAPI document, in the order of its events, tools and operations. */
 function documentTagsOf(root: Readonly<Record<string, unknown>>): string[] {
   return [
     ...[...namesOf(root["x-fundus-events"]), ...namesOf(root["x-fundus-consumes"])].map(
@@ -70,7 +70,7 @@ function documentTagsOf(root: Readonly<Record<string, unknown>>): string[] {
   ];
 }
 
-/** The tags one operation requires: its documented statuses, its tools and, for a third party's webhook, its id. */
+/** The tags of one operation: its documented statuses, its tools and, for a third party's webhook, its id. */
 function operationTagsOf(operation: Readonly<Record<string, unknown>> | undefined): string[] {
   const operationId = operation?.["operationId"];
   if (operation === undefined || typeof operationId !== "string") return [];

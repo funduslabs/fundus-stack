@@ -6,7 +6,7 @@ import type { IOperationCoverage } from "./IOperationCoverage.ts";
 export interface IApiCoverage {
   /** Every operation of the document, in document order. */
   readonly operations: readonly IOperationCoverage[];
-  /** Number of documented operation × status pairs. */
+  /** Number of documented operation × status pairs the gate counts. */
   readonly documentedStatuses: number;
   /** Number of those pairs some scenario hit. */
   readonly hitStatuses: number;

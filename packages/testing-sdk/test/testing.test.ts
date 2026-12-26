@@ -157,6 +157,42 @@ describe("the API coverage gate", () => {
     expect(checkApiCoverage({ coverageDirectory }).hasPassed).toBe(false);
   });
 
+  it("passes without a documented 429, fails without another status and reports an undocumented 429", async () => {
+    const coverageDirectory = mkdtempSync(join(tmpdir(), "fundus-coverage-"));
+    const ok = { description: "OK" };
+    const limited = { description: "Too Many Requests" };
+    const service = await serveDocument({
+      openapi: "3.1.0",
+      paths: {
+        "/api/demo/v1/things": {
+          get: { operationId: "listThings", responses: { "200": ok, "404": ok, "429": limited } },
+          post: { operationId: "createThing", responses: { "201": ok } },
+        },
+      },
+    });
+    try {
+      await saveOpenApiDocument({ port: service.port, coverageDirectory });
+    } finally {
+      service.stop();
+    }
+    const record = createApiCallRecorder({ coverageDirectory });
+    record({ method: "GET", path: "/api/demo/v1/things", status: 200 });
+    record({ method: "POST", path: "/api/demo/v1/things", status: 201 });
+    const failed = checkApiCoverage({ coverageDirectory });
+    expect(failed.hasPassed).toBe(false);
+    expect(failed.report).toContain("listThings GET /api/demo/v1/things  hit 200  missing 404\n");
+    record({ method: "GET", path: "/api/demo/v1/things", status: 404 });
+    const passed = checkApiCoverage({ coverageDirectory });
+    expect(passed.hasPassed).toBe(true);
+    expect(passed.report).toContain("3 of 3 documented statuses (100.0 %), 2 of 2 operations complete.");
+    record({ method: "GET", path: "/api/demo/v1/things", status: 429 });
+    record({ method: "POST", path: "/api/demo/v1/things", status: 429 });
+    const { hasPassed, report } = checkApiCoverage({ coverageDirectory });
+    expect(hasPassed).toBe(true);
+    expect(report).toContain("  createThing: 429");
+    expect(report).not.toContain("  listThings: 429");
+  });
+
   it("refuses a document with a response $ref it cannot resolve", async () => {
     const coverageDirectory = mkdtempSync(join(tmpdir(), "fundus-coverage-"));
     const service = await serveDocument({ ...nitroDocument, components: {} });

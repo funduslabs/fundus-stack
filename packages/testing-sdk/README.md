@@ -66,13 +66,13 @@ The package has no root import; each part has its own path:
 
 ## `/coverage`
 
-| Export                              | Purpose                                                                                                                                                                                  |
-| ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `findScenarioTagProblems`           | The tags of policy 06 § 6.3 (5) against the OpenAPI documents, without running a scenario: every documented status, event, third-party webhook and MCP tool, and no tag of anything else |
-| `saveOpenApiDocument`               | Saves the running service's `/_openapi.json` (or `path` at `host`) to `coverage/openapi.json` for the gate                                                                               |
-| `createApiCallRecorder`             | Records every response as operation and status for the gate                                                                                                                              |
-| `checkApiCoverage`, `resetCoverage` | The API coverage gate: every documented status of every operation, or the run fails                                                                                                      |
-| Types                               | `ICoverageGate`, `IApiOperation`, `IApiCallRecorder`, inputs and results                                                                                                                 |
+| Export                              | Purpose                                                                                                                                                                                            |
+| ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `findScenarioTagProblems`           | The tags of policy 06 § 6.3 (5) against the OpenAPI documents, without running a scenario: every documented status but `429`, event, third-party webhook and MCP tool, and no tag of anything else |
+| `saveOpenApiDocument`               | Saves the running service's `/_openapi.json` (or `path` at `host`) to `coverage/openapi.json` for the gate                                                                                         |
+| `createApiCallRecorder`             | Records every response as operation and status for the gate                                                                                                                                        |
+| `checkApiCoverage`, `resetCoverage` | The API coverage gate: every documented status but `429` of every operation, or the run fails                                                                                                      |
+| Types                               | `ICoverageGate`, `IApiOperation`, `IApiCallRecorder`, inputs and results                                                                                                                           |
 
 `@cucumber/cucumber` is a peer dependency, so the steps register with the
 service's Cucumber.
@@ -120,7 +120,9 @@ Paths starting with `/_` (Nitro's own and component carriers) are not
 operations; every other path is, and one without `operationId` fails.
 `$ref` responses are
 resolved, and a reference the document cannot resolve fails. `default` and
-ranges such as `4XX` are not counted. `resetCoverage` removes the calls,
+ranges such as `4XX` are not counted, nor is `429`: `service-gateway` answers
+it in front of every operation, so the scenarios of its rate limits prove it
+once (policy 06 § 6.3 (5)). `resetCoverage` removes the calls,
 the saved document and the V8 coverage of earlier runs.
 
 The exchange of a matched request carries its `IApiOperation`, whose
