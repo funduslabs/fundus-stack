@@ -1,4 +1,4 @@
-import { Field, Textarea } from "@fundusstack/ui";
+import { Field, Textarea } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import { useWebhooksText } from "../hooks/useWebhooksText.ts";
 import type { ICreateWebhookFieldsProps } from "../interfaces/ICreateWebhookFieldsProps.ts";

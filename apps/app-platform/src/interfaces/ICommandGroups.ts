@@ -1,4 +1,4 @@
-import type { ICommandMenuGroup } from "@fundusstack/ui";
+import type { ICommandMenuGroup } from "@fundusstack/module-sdk/components";
 
 /** The groups of the command menu and whether the platform is still being searched. */
 export interface ICommandGroups {

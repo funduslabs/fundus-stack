@@ -1,4 +1,4 @@
-import type { ICommandMenuGroup } from "@fundusstack/ui";
+import type { ICommandMenuGroup } from "@fundusstack/module-sdk/components";
 import type { IEntityResults } from "../interfaces/IEntityResults.ts";
 import type { IHostI18n } from "../interfaces/IHostI18n.ts";
 import type { IOpenPath } from "../interfaces/IOpenPath.ts";

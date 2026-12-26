@@ -1,4 +1,4 @@
-import { Combobox, Field } from "@fundusstack/ui";
+import { Combobox, Field } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import { useSecretsText } from "../hooks/useSecretsText.ts";
 import type { ISecretFolderFieldProps } from "../interfaces/ISecretFolderFieldProps.ts";

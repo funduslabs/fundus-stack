@@ -1,4 +1,4 @@
-import { AlertDialogAction, AlertDialogCancel, AlertDialogFooter } from "@fundusstack/ui";
+import { AlertDialogAction, AlertDialogCancel, AlertDialogFooter } from "@fundusstack/module-sdk/components";
 import type { JSX, MouseEvent } from "react";
 import { useHost } from "../hooks/useHost.ts";
 import type { IConfirmDialogFooterProps } from "../interfaces/IConfirmDialogFooterProps.ts";

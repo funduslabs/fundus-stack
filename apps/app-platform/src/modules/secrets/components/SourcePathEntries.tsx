@@ -1,4 +1,4 @@
-import { Spinner, Text } from "@fundusstack/ui";
+import { Spinner, Text } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import { useSecretsText } from "../hooks/useSecretsText.ts";
 import { useSourceEntries } from "../hooks/useSourceEntries.ts";

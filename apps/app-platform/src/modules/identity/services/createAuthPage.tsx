@@ -1,4 +1,4 @@
-import { UiTranslationProvider } from "@fundusstack/ui";
+import { UiTranslationProvider } from "@fundusstack/module-sdk/components";
 import type { ReactElement } from "react";
 import { AcceptInvitationPage } from "../components/AcceptInvitationPage.tsx";
 import { ConsentPage } from "../components/ConsentPage.tsx";

@@ -1,5 +1,5 @@
 import { formatSecretUri, parseSecretUri } from "@fundusstack/platform-sdk/secrets";
-import type { ISecretPickerEntry } from "@fundusstack/ui";
+import type { ISecretPickerEntry } from "../../secretControls/interfaces/ISecretPickerEntry.ts";
 import { skipToken, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { usePlatform } from "../../../PlatformContext.tsx";

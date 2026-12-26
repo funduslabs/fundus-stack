@@ -1,4 +1,4 @@
-import { Card, CardContent, CardHeader, DescriptionList } from "@fundusstack/ui";
+import { Card, CardContent, CardHeader, DescriptionList } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import { useWebhooksText } from "../hooks/useWebhooksText.ts";
 import { EventTypeList } from "./EventTypeList.tsx";

@@ -1,4 +1,4 @@
-import { DialogBody } from "@fundusstack/ui";
+import { DialogBody } from "@fundusstack/module-sdk/components";
 import { type FormEvent, type JSX, useState } from "react";
 import { useCodeErrorText } from "../hooks/useCodeErrorText.ts";
 import { useIdentityText } from "../hooks/useIdentityText.ts";

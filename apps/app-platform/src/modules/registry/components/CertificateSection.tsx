@@ -1,4 +1,10 @@
-import { Button, CodeBlock, CopyButton, DescriptionList, PageSection } from "@fundusstack/ui";
+import {
+  Button,
+  CodeBlock,
+  CopyButton,
+  DescriptionList,
+  PageSection,
+} from "@fundusstack/module-sdk/components";
 import { Download } from "lucide-react";
 import type { JSX } from "react";
 import { useHost } from "../../../hooks/useHost.ts";

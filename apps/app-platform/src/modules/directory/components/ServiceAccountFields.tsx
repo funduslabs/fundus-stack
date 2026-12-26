@@ -1,4 +1,4 @@
-import { Alert, DialogBody, Field, Input, Textarea } from "@fundusstack/ui";
+import { Alert, DialogBody, Field, Input, Textarea } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import type { IServiceAccountFieldsProps } from "../interfaces/IServiceAccountFieldsProps.ts";
 import { ServiceAccountOwnerFields } from "./ServiceAccountOwnerFields.tsx";

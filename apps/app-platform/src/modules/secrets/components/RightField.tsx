@@ -1,4 +1,11 @@
-import { Field, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@fundusstack/ui";
+import {
+  Field,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import { SECRET_RIGHTS } from "../constants/SECRET_RIGHTS.ts";
 import { useSecretsText } from "../hooks/useSecretsText.ts";

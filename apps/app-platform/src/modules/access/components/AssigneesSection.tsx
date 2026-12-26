@@ -1,4 +1,4 @@
-import { Button, PageSection } from "@fundusstack/ui";
+import { Button, PageSection } from "@fundusstack/module-sdk/components";
 import { Plus } from "lucide-react";
 import { type JSX, useState } from "react";
 import { PLATFORM_PERMISSIONS } from "../../../constants/PLATFORM_PERMISSIONS.ts";

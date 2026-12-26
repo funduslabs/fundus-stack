@@ -1,4 +1,4 @@
-import type { IUrlControlProblem } from "@fundusstack/ui";
+import type { IUrlControlProblem } from "../../urlControls/interfaces/IUrlControlProblem.ts";
 import type { IUrlMatch } from "./IUrlMatch.ts";
 import type { IUrlSource } from "./IUrlSource.ts";
 

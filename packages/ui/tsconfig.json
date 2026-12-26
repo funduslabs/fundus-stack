@@ -1,8 +1,0 @@
-{
-  "extends": "@fundusstack/platform-sdk/tsconfig/react.json",
-  "compilerOptions": {
-    "declaration": true,
-    "isolatedDeclarations": true
-  },
-  "include": ["src", "test", ".storybook", "*.config.ts", "*.setup.ts"]
-}

@@ -1,4 +1,4 @@
-import type { IPrincipalReference } from "@fundusstack/ui";
+import type { IPrincipalReference } from "@fundusstack/module-sdk/components";
 import { PRINCIPAL_TYPES } from "../constants/PRINCIPAL_TYPES.ts";
 
 /**

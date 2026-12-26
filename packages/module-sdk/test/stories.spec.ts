@@ -15,13 +15,18 @@ const index = JSON.parse(
 };
 const stories = Object.values(index.entries).filter((entry) => entry.type === "story");
 
+/** Whether a story shows a whole page. */
+function isPage({ title }: IIndexEntry): boolean {
+  return title === "Testing/DevHost" || title.startsWith("Screens/");
+}
+
 // One test per story, independent of each other: spread them over the workers.
 test.describe.configure({ mode: "parallel" });
 
 // Every story opens in a real browser without an error, and axe finds no violation, colour contrast included.
-// The development host is a whole page; every other story shows a component.
+// The development host and the screens are whole pages; every other story shows a component.
 for (const story of stories)
   test(`${story.id} renders accessibly`, async ({ page }) => {
     await openStory(page, story.id);
-    await expectAccessible(page, { scope: story.title === "Testing/DevHost" ? "page" : "component" });
+    await expectAccessible(page, { scope: isPage(story) ? "page" : "component" });
   });

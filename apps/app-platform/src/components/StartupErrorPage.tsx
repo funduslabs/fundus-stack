@@ -1,4 +1,4 @@
-import { AuthLayout, Button } from "@fundusstack/ui";
+import { AuthLayout, Button } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import type { IStartupErrorPageProps } from "../interfaces/IStartupErrorPageProps.ts";
 

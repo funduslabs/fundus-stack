@@ -106,7 +106,7 @@
       }
     },
     {
-      "files": ["packages/ui/src/index.ts"],
+      "files": ["packages/module-sdk/src/components.ts"],
       "rules": {
         "max-lines": "off"
       }
@@ -244,7 +244,7 @@
       }
     },
     {
-      "files": ["packages/platform-sdk/src/**", "packages/module-sdk/src/**", "packages/ui/src/**"],
+      "files": ["packages/platform-sdk/src/**", "packages/module-sdk/src/**"],
       "rules": {
         "no-restricted-imports": [
           "error",

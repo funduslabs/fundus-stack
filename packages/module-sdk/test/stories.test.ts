@@ -1,8 +1,9 @@
 // @vitest-environment node
 import { existsSync, readFileSync } from "node:fs";
 import * as sdk from "@fundusstack/module-sdk";
+import * as components from "@fundusstack/module-sdk/components";
 import * as host from "@fundusstack/module-sdk/host";
-import * as testing from "@fundusstack/module-sdk/testing";
+import * as fakes from "@fundusstack/module-sdk/fakes";
 import { describe, expect, it } from "vitest";
 
 /**
@@ -12,8 +13,9 @@ import { describe, expect, it } from "vitest";
  */
 const entryPoints = [
   { file: "index.ts", values: sdk },
+  { file: "components.ts", values: components },
   { file: "host.ts", values: host },
-  { file: "testing.ts", values: testing },
+  { file: "fakes.ts", values: fakes },
 ] as const;
 
 /** A function component, or a component of React's `forwardRef` or `memo`. */
@@ -23,7 +25,7 @@ function isComponent(name: string, value: unknown): boolean {
 }
 
 /** The exported components of every entry point, with the file each comes from. */
-const components = entryPoints.flatMap(({ file, values }) => {
+const exported = entryPoints.flatMap(({ file, values }) => {
   const source = readFileSync(new URL(`../src/${file}`, import.meta.url), "utf8");
   return [...source.matchAll(/^export \{([^}]+)\} from "\.\/(.+)\.tsx?";$/gmu)].flatMap(([, names, from]) =>
     (names ?? "")
@@ -37,12 +39,19 @@ const components = entryPoints.flatMap(({ file, values }) => {
 
 describe("the stories", () => {
   it("find the exported components", () => {
-    expect(components.map(({ name }) => name)).toEqual(
-      expect.arrayContaining(["PluginRegistryProvider", "PlatformProvider", "DevHost", "PluginStory"]),
+    expect(exported.map(({ name }) => name)).toEqual(
+      expect.arrayContaining([
+        "PluginRegistryProvider",
+        "PlatformProvider",
+        "DevHost",
+        "PluginStory",
+        "LoginScreen",
+        "PopoverAnchor",
+      ]),
     );
   });
 
-  it.each(components)("show $name next to its file", ({ name, file }) => {
+  it.each(exported)("show $name next to its file", ({ name, file }) => {
     const stories = new URL(`../src/${file}.stories.tsx`, import.meta.url);
     expect(existsSync(stories), `${file}.stories.tsx`).toBe(true);
     expect(readFileSync(stories, "utf8")).toMatch(new RegExp(`\\b${name}\\b`, "u"));

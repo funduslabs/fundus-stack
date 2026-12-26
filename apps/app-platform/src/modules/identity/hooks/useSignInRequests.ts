@@ -1,4 +1,4 @@
-import type { IMfaSubmission } from "@fundusstack/ui";
+import type { IMfaSubmission } from "@fundusstack/module-sdk/components";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useMemo } from "react";
 import type { ISignInApi } from "../interfaces/ISignInApi.ts";

@@ -1,5 +1,5 @@
 import type { INotification } from "@fundusstack/platform-sdk";
-import { Button, ScrollArea, toast } from "@fundusstack/ui";
+import { Button, ScrollArea, toast } from "@fundusstack/module-sdk/components";
 import { useNavigate } from "@tanstack/react-router";
 import type { JSX } from "react";
 import { useMarkNotificationsRead } from "../hooks/useMarkNotificationsRead.ts";

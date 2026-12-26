@@ -9,13 +9,13 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
   Button,
-} from "@fundusstack/ui";
+} from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import { useHost } from "../hooks/useHost.ts";
 import type { IConfirmButtonProps } from "../interfaces/IConfirmButtonProps.ts";
 
 /**
- * A button that asks before it acts (`AlertDialog` of `@fundusstack/ui`).
+ * A button that asks before it acts (`AlertDialog` of `@fundusstack/module-sdk/components`).
  *
  * @param props See {@link IConfirmButtonProps}.
  * @returns The button and its confirmation.

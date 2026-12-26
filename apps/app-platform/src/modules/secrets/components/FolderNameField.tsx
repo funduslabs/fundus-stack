@@ -1,4 +1,4 @@
-import { Field, Input } from "@fundusstack/ui";
+import { Field, Input } from "@fundusstack/module-sdk/components";
 import type { ChangeEvent, JSX } from "react";
 import { useSecretsText } from "../hooks/useSecretsText.ts";
 import type { ICreateFolderFormPartProps } from "../interfaces/ICreateFolderFormPartProps.ts";

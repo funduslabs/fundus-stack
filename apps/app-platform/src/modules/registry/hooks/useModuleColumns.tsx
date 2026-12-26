@@ -1,4 +1,4 @@
-import { Code, type IDataTableColumn, Link, TableCellText } from "@fundusstack/ui";
+import { Code, type IDataTableColumn, Link, TableCellText } from "@fundusstack/module-sdk/components";
 import { Link as RouterLink } from "@tanstack/react-router";
 import { ModuleStateBadge } from "../components/ModuleStateBadge.tsx";
 import type { IModuleRow } from "../interfaces/IModuleRow.ts";

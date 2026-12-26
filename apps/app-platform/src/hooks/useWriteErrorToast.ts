@@ -1,4 +1,4 @@
-import { toast } from "@fundusstack/ui";
+import { toast } from "@fundusstack/module-sdk/components";
 import { describeWriteError } from "../services/describeWriteError.ts";
 import { useHost } from "./useHost.ts";
 

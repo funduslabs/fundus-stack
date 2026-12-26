@@ -1,4 +1,4 @@
-import { type IPrincipalReference, PrincipalPicker } from "@fundusstack/ui";
+import { type IPrincipalReference, PrincipalPicker } from "@fundusstack/module-sdk/components";
 import { type JSX, useDeferredValue, useState } from "react";
 import { useHost } from "../hooks/useHost.ts";
 import { usePrincipalCandidates } from "../hooks/usePrincipalCandidates.ts";

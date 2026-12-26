@@ -1,4 +1,4 @@
-import type { IPrincipalReference } from "@fundusstack/ui";
+import type { IPrincipalReference } from "@fundusstack/module-sdk/components";
 
 /** Arguments of `readPrincipalCandidates`. */
 export interface IReadPrincipalCandidatesArgs {

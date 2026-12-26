@@ -1,5 +1,5 @@
 import type { IIdentityProvider } from "@fundusstack/platform-sdk";
-import type { IDescriptionListItem } from "@fundusstack/ui";
+import type { IDescriptionListItem } from "@fundusstack/module-sdk/components";
 import { useHost } from "../../../hooks/useHost.ts";
 import { formatDateTime } from "../../../services/formatDateTime.ts";
 import { IdentityProviderRedirectUri } from "../components/IdentityProviderRedirectUri.tsx";

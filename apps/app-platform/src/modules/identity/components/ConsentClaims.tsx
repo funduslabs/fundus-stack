@@ -1,4 +1,4 @@
-import { Heading } from "@fundusstack/ui";
+import { Heading } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import { CONSENT_CLAIM_TEXTS } from "../constants/CONSENT_CLAIM_TEXTS.ts";
 import { useAuthText } from "../hooks/useAuthText.ts";

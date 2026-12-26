@@ -1,4 +1,4 @@
-import { Alert, AuthLayout, Spinner } from "@fundusstack/ui";
+import { Alert, AuthLayout, Spinner } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import type { IAuthLoadingProps } from "../interfaces/IAuthLoadingProps.ts";
 

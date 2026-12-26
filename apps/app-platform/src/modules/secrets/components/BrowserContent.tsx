@@ -1,4 +1,4 @@
-import { EmptyState, Skeleton } from "@fundusstack/ui";
+import { EmptyState, Skeleton } from "@fundusstack/module-sdk/components";
 import { FolderX } from "lucide-react";
 import type { JSX } from "react";
 import { useSecretsText } from "../hooks/useSecretsText.ts";

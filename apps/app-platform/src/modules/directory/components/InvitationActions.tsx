@@ -1,4 +1,4 @@
-import { Button } from "@fundusstack/ui";
+import { Button } from "@fundusstack/module-sdk/components";
 import { Ban, Send } from "lucide-react";
 import type { JSX } from "react";
 import { ConfirmButton } from "../../../components/ConfirmButton.tsx";

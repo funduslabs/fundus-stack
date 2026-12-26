@@ -1,5 +1,5 @@
 import { isLanguage } from "@fundusstack/module-sdk";
-import { PageSection } from "@fundusstack/ui";
+import { PageSection } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import { useHost } from "../../../hooks/useHost.ts";
 import { isThemeChoice } from "../../../services/isThemeChoice.ts";

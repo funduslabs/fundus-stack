@@ -1,4 +1,4 @@
-import { toast } from "@fundusstack/ui";
+import { toast } from "@fundusstack/module-sdk/components";
 import { ACCESS_EVENTS } from "../constants/ACCESS_EVENTS.ts";
 import { RESTART_EVENTS } from "../constants/RESTART_EVENTS.ts";
 import type { IBootedHost } from "../interfaces/IBootedHost.ts";

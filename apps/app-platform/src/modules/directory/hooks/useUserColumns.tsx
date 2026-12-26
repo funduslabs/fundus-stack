@@ -1,5 +1,5 @@
 import type { IUser } from "@fundusstack/platform-sdk";
-import { type IDataTableColumn, TableCellText } from "@fundusstack/ui";
+import { type IDataTableColumn, TableCellText } from "@fundusstack/module-sdk/components";
 import { Link } from "@tanstack/react-router";
 import { useHost } from "../../../hooks/useHost.ts";
 import { formatDateTime } from "../../../services/formatDateTime.ts";

@@ -1,4 +1,4 @@
-import { Page, PageHeader } from "@fundusstack/ui";
+import { Page, PageHeader } from "@fundusstack/module-sdk/components";
 import { Link } from "@tanstack/react-router";
 import type { JSX } from "react";
 import { MODULES_PATH } from "../constants/MODULES_PATH.ts";

@@ -4,7 +4,7 @@ import {
   PluginRegistryProvider,
 } from "@fundusstack/module-sdk/host";
 import { PlatformClientProvider } from "@fundusstack/platform-sdk/react";
-import { Toaster, TooltipProvider, UiTranslationProvider } from "@fundusstack/ui";
+import { Toaster, TooltipProvider, UiTranslationProvider } from "@fundusstack/module-sdk/components";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { RouterProvider } from "@tanstack/react-router";
 import type { JSX } from "react";

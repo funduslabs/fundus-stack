@@ -1,4 +1,4 @@
-import { Alert, Button, DescriptionList, DialogBody, DialogFooter } from "@fundusstack/ui";
+import { Alert, Button, DescriptionList, DialogBody, DialogFooter } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import { useSecretsText } from "../hooks/useSecretsText.ts";
 import type { IImportResultProps } from "../interfaces/IImportResultProps.ts";

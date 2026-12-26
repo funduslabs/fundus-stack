@@ -1,5 +1,5 @@
 import { usePermission } from "@fundusstack/platform-sdk/react";
-import { Spinner } from "@fundusstack/ui";
+import { Spinner } from "@fundusstack/module-sdk/components";
 import { useParams } from "@tanstack/react-router";
 import type { JSX } from "react";
 import { ReadFailure } from "../../../components/ReadFailure.tsx";

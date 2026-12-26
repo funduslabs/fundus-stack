@@ -1,4 +1,4 @@
-import type { IPrincipalReference } from "@fundusstack/ui";
+import type { IPrincipalReference } from "@fundusstack/module-sdk/components";
 import type { ISecretRight } from "./ISecretRight.ts";
 
 /** A right to give on a folder, and to whom. */

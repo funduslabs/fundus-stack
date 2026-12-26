@@ -1,6 +1,6 @@
 import type { IServiceAccount } from "@fundusstack/platform-sdk";
 import { useUser } from "@fundusstack/platform-sdk/react";
-import { Code, CopyButton, type IDescriptionListItem } from "@fundusstack/ui";
+import { Code, CopyButton, type IDescriptionListItem } from "@fundusstack/module-sdk/components";
 import { useHost } from "../../../hooks/useHost.ts";
 import { formatDate } from "../../../services/formatDate.ts";
 import { ServiceAccountStatusBadge } from "../components/ServiceAccountStatusBadge.tsx";

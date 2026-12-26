@@ -1,4 +1,4 @@
-import type { IPrincipalReference } from "@fundusstack/ui";
+import type { IPrincipalReference } from "@fundusstack/module-sdk/components";
 import type { IAccessKind } from "./IAccessKind.ts";
 
 /** The roles or the permissions of a user, team or service account, as a relationship of the API. */

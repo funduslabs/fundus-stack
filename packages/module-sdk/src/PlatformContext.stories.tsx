@@ -11,6 +11,7 @@ function Principal(): JSX.Element {
 
 const meta: Meta<typeof PlatformProvider> = {
   title: "Host/PlatformProvider",
+  parameters: { layout: "padded" },
   component: PlatformProvider,
   render: () => (
     <PlatformProvider

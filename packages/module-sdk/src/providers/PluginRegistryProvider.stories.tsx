@@ -48,6 +48,7 @@ interface ILoaded {
 
 const meta: Meta<{ permissions: readonly string[] }> = {
   title: "Host/PluginRegistryProvider",
+  parameters: { layout: "padded" },
   args: { permissions: [] },
 };
 

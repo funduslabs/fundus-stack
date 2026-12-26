@@ -1,4 +1,4 @@
-import { toast } from "@fundusstack/ui";
+import { toast } from "@fundusstack/module-sdk/components";
 import { type UseMutationResult, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useHost } from "../../../hooks/useHost.ts";
 import { useScopedQueryKey } from "../../../hooks/useScopedQueryKey.ts";

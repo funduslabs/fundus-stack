@@ -1,5 +1,5 @@
 import { useFeature } from "@fundusstack/module-sdk";
-import { FeatureOffInDemo } from "@fundusstack/ui";
+import { FeatureOffInDemo } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import { useHost } from "../hooks/useHost.ts";
 import type { IPlatformFeature } from "../interfaces/IPlatformFeature.ts";

@@ -8,7 +8,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
   Button,
-} from "@fundusstack/ui";
+} from "@fundusstack/module-sdk/components";
 import { Trash2 } from "lucide-react";
 import { type JSX, type MouseEvent, useState } from "react";
 import { useActionFailed } from "../hooks/useActionFailed.ts";

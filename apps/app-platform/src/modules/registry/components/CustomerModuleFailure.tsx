@@ -1,4 +1,4 @@
-import { Alert, Button, EmptyState } from "@fundusstack/ui";
+import { Alert, Button, EmptyState } from "@fundusstack/module-sdk/components";
 import { Puzzle } from "lucide-react";
 import type { JSX } from "react";
 import { errorText } from "../../../services/errorText.ts";

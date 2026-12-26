@@ -1,4 +1,4 @@
-import { SecretControl } from "@fundusstack/ui";
+import { SecretControl } from "../../secretControls/components/SecretControl.tsx";
 import type { JSX } from "react";
 import { useSecretField } from "../hooks/useSecretField.ts";
 import type { ISecretFieldControlProps } from "../interfaces/ISecretFieldControlProps.ts";

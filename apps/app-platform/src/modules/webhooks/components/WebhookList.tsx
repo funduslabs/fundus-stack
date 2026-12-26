@@ -1,6 +1,6 @@
 import { useRequestedAction } from "@fundusstack/module-sdk";
 import type { IWebhookSecret } from "@fundusstack/platform-sdk";
-import { Button, Page, PageHeader } from "@fundusstack/ui";
+import { Button, Page, PageHeader } from "@fundusstack/module-sdk/components";
 import { useNavigate } from "@tanstack/react-router";
 import { Plus } from "lucide-react";
 import { type JSX, useRef, useState } from "react";

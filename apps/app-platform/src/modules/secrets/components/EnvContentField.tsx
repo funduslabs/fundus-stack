@@ -1,4 +1,4 @@
-import { Button, Field, Textarea } from "@fundusstack/ui";
+import { Button, Field, Textarea } from "@fundusstack/module-sdk/components";
 import { FileUp } from "lucide-react";
 import { type ChangeEvent, type JSX, useRef } from "react";
 import { useSecretsText } from "../hooks/useSecretsText.ts";

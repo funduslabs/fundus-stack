@@ -5,7 +5,7 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from "@fundusstack/ui";
+} from "@fundusstack/module-sdk/components";
 import { useNavigate } from "@tanstack/react-router";
 import type { JSX } from "react";
 import { useRegisterModuleForm } from "../hooks/useRegisterModuleForm.ts";

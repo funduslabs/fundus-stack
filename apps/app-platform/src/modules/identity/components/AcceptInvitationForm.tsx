@@ -1,4 +1,4 @@
-import { Alert, AuthLayout } from "@fundusstack/ui";
+import { Alert, AuthLayout } from "@fundusstack/module-sdk/components";
 import { type FormEvent, type JSX, useState } from "react";
 import { useAcceptInvitation } from "../hooks/useAcceptInvitation.ts";
 import { useAuthText } from "../hooks/useAuthText.ts";

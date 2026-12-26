@@ -1,4 +1,4 @@
-import { Checkbox, Code, Field } from "@fundusstack/ui";
+import { Checkbox, Code, Field } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import type { IPermissionChecklistItemProps } from "../interfaces/IPermissionChecklistItemProps.ts";
 import { toggledSelection } from "../services/toggledSelection.ts";

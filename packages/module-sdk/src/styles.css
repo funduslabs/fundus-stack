@@ -1,0 +1,6 @@
+/*
+ * Precompiled stylesheet for products that do not use Tailwind themselves:
+ *   import "@fundusstack/module-sdk/styles/styles.css";
+ */
+@import "tailwindcss";
+@import "./theme.css";

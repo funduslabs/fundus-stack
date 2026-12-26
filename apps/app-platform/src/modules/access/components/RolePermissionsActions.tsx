@@ -1,4 +1,4 @@
-import { Button } from "@fundusstack/ui";
+import { Button } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import type { IRolePermissionsActionsProps } from "../interfaces/IRolePermissionsActionsProps.ts";
 import { useAccessText } from "../hooks/useAccessText.ts";

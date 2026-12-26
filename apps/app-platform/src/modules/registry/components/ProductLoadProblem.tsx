@@ -1,4 +1,4 @@
-import { CardFooter } from "@fundusstack/ui";
+import { CardFooter } from "@fundusstack/module-sdk/components";
 import { TriangleAlert } from "lucide-react";
 import type { JSX } from "react";
 import { PRODUCT_LOAD_PROBLEM_TEXTS } from "../constants/PRODUCT_LOAD_PROBLEM_TEXTS.ts";

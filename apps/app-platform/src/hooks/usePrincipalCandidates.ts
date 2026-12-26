@@ -1,6 +1,6 @@
 import type { IPlatformPage } from "@fundusstack/platform-sdk";
 import { platformQueryKey, usePlatformClient } from "@fundusstack/platform-sdk/react";
-import type { IPrincipalCandidate, IPrincipalReference } from "@fundusstack/ui";
+import type { IPrincipalCandidate, IPrincipalReference } from "@fundusstack/module-sdk/components";
 import { type InfiniteData, useInfiniteQuery, type UseInfiniteQueryResult } from "@tanstack/react-query";
 import { MIN_SEARCH_LENGTH } from "../constants/MIN_SEARCH_LENGTH.ts";
 import { readPrincipalCandidates } from "../services/readPrincipalCandidates.ts";

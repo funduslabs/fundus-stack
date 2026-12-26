@@ -1,4 +1,4 @@
-import { AssignmentEditor, Button, Skeleton } from "@fundusstack/ui";
+import { AssignmentEditor, Button, Skeleton } from "@fundusstack/module-sdk/components";
 import { Plus } from "lucide-react";
 import { type JSX, useState } from "react";
 import { useFolderGrantColumns } from "../hooks/useFolderGrantColumns.tsx";

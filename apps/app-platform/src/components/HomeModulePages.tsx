@@ -1,4 +1,4 @@
-import { NavigationIcon } from "@fundusstack/ui";
+import { NavigationIcon } from "@fundusstack/module-sdk/components";
 import { Link } from "@tanstack/react-router";
 import type { JSX } from "react";
 import { useHost } from "../hooks/useHost.ts";

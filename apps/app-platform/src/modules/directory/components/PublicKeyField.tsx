@@ -1,4 +1,4 @@
-import { Field, Textarea } from "@fundusstack/ui";
+import { Field, Textarea } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import type { IPublicKeyFieldProps } from "../interfaces/IPublicKeyFieldProps.ts";
 import { useDirectoryText } from "../hooks/useDirectoryText.ts";

@@ -1,4 +1,4 @@
-import { Button, DialogClose, DialogFooter } from "@fundusstack/ui";
+import { Button, DialogClose, DialogFooter } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import { useIdentityText } from "../hooks/useIdentityText.ts";
 import type { ISubmitFooterProps } from "../interfaces/ISubmitFooterProps.ts";

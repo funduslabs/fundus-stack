@@ -1,4 +1,4 @@
-import { Dialog, DialogContent, toast } from "@fundusstack/ui";
+import { Dialog, DialogContent, toast } from "@fundusstack/module-sdk/components";
 import { type JSX, useState } from "react";
 import { useHost } from "../../../hooks/useHost.ts";
 import { useIdentityText } from "../hooks/useIdentityText.ts";

@@ -1,5 +1,5 @@
 import type { IWebhookDelivery } from "@fundusstack/platform-sdk";
-import type { IDataTableColumn } from "@fundusstack/ui";
+import type { IDataTableColumn } from "@fundusstack/module-sdk/components";
 import { useWebhooksText } from "./useWebhooksText.ts";
 import { DeliveryEvent } from "../components/DeliveryEvent.tsx";
 import { DeliveryResponse } from "../components/DeliveryResponse.tsx";

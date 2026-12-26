@@ -1,4 +1,4 @@
-import { Alert, Button, Card, CardContent, CardHeader, Text } from "@fundusstack/ui";
+import { Alert, Button, Card, CardContent, CardHeader, Text } from "@fundusstack/module-sdk/components";
 import { Eye, EyeOff } from "lucide-react";
 import type { JSX } from "react";
 import { useRevealedValue } from "../hooks/useRevealedValue.ts";

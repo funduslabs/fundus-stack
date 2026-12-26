@@ -1,4 +1,4 @@
-import type { IDataTableSort } from "@fundusstack/ui";
+import type { IDataTableSort } from "@fundusstack/module-sdk/components";
 import type { IApplicationStatus } from "./IApplicationStatus.ts";
 
 /** The arguments of `applicationListInputOf`. */

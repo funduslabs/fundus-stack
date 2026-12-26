@@ -1,4 +1,4 @@
-import { Field, Input, Textarea } from "@fundusstack/ui";
+import { Field, Input, Textarea } from "@fundusstack/module-sdk/components";
 import type { ChangeEvent, JSX } from "react";
 import { useHost } from "../../../hooks/useHost.ts";
 import type { IRoleFormFieldsProps } from "../interfaces/IRoleFormFieldsProps.ts";

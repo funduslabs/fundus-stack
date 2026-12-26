@@ -1,4 +1,4 @@
-import { type IDataTableColumn, Link, TableCellText } from "@fundusstack/ui";
+import { type IDataTableColumn, Link, TableCellText } from "@fundusstack/module-sdk/components";
 import { Link as RouterLink } from "@tanstack/react-router";
 import { SourceStatus } from "../components/SourceStatus.tsx";
 import type { ISecretSourceResource } from "../interfaces/ISecretSourceResource.ts";

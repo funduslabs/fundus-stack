@@ -9,7 +9,7 @@ import {
   DialogHeader,
   DialogTitle,
   Text,
-} from "@fundusstack/ui";
+} from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import { useHost } from "../../../hooks/useHost.ts";
 import { useSaveOrganizationLogo } from "../hooks/useSaveOrganizationLogo.ts";

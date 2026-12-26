@@ -1,4 +1,4 @@
-import { PageSection, Text } from "@fundusstack/ui";
+import { PageSection, Text } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import { OrganizationLogo } from "../../../components/OrganizationLogo.tsx";
 import { useOrganizationLogo } from "../../../hooks/useOrganizationLogo.ts";

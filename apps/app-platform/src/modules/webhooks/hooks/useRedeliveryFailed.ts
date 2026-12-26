@@ -1,5 +1,5 @@
 import { FundusError } from "@fundusstack/platform-sdk/core";
-import { toast } from "@fundusstack/ui";
+import { toast } from "@fundusstack/module-sdk/components";
 import { useRefreshWebhooks } from "./useRefreshWebhooks.ts";
 import { useWebhooksText } from "./useWebhooksText.ts";
 

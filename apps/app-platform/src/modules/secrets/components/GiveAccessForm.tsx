@@ -1,4 +1,4 @@
-import { Alert, DialogBody, Field, Switch } from "@fundusstack/ui";
+import { Alert, DialogBody, Field, Switch } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import { OrganizationPrincipalPicker } from "../../../components/OrganizationPrincipalPicker.tsx";
 import { useGiveAccessForm } from "../hooks/useGiveAccessForm.ts";

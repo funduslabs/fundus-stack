@@ -1,4 +1,4 @@
-import type { IAuthMethod } from "@fundusstack/ui";
+import type { IAuthMethod } from "@fundusstack/module-sdk/components";
 
 /**
  * The sign-in methods when the platform cannot say which it offers: the

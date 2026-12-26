@@ -1,5 +1,5 @@
 import type { IAssignee, IPlatformPage } from "@fundusstack/platform-sdk";
-import type { IDataTableColumn } from "@fundusstack/ui";
+import type { IDataTableColumn } from "@fundusstack/module-sdk/components";
 import type { InfiniteData, UseInfiniteQueryResult } from "@tanstack/react-query";
 
 /** Props of `AssigneesList`. */

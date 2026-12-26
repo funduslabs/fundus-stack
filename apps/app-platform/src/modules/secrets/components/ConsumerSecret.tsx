@@ -1,5 +1,5 @@
 import { parseSecretUri } from "@fundusstack/platform-sdk/secrets";
-import { SecretReference } from "@fundusstack/ui";
+import { SecretReference } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import type { IConsumerSecretProps } from "../interfaces/IConsumerSecretProps.ts";
 

@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { handlersOf, mockApiLoader } from "@fundusstack/module-sdk/testing";
+import { handlersOf, mockApiLoader } from "@fundusstack/module-sdk/fakes";
 import { setupMockApi } from "@fundusstack/module-sdk/vitest";
 import { http, HttpResponse } from "msw";
 import { describe, expect, it } from "vitest";

@@ -1,4 +1,4 @@
-import { Badge } from "@fundusstack/ui";
+import { Badge } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import type { IServiceAccountProps } from "../interfaces/IServiceAccountProps.ts";
 import { SERVICE_ACCOUNT_STATUS_TONES } from "../constants/SERVICE_ACCOUNT_STATUS_TONES.ts";

@@ -1,4 +1,4 @@
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@fundusstack/ui";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@fundusstack/module-sdk/components";
 import { useNavigate } from "@tanstack/react-router";
 import type { JSX } from "react";
 import { SECRETS_PATH } from "../../../constants/SECRETS_PATH.ts";

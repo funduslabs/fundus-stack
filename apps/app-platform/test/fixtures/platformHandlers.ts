@@ -1,4 +1,4 @@
-import type { IDemoModeState } from "@fundusstack/module-sdk/testing";
+import type { IDemoModeState } from "@fundusstack/module-sdk/fakes";
 import { http, HttpResponse, type RequestHandler } from "msw";
 import { localModuleRefusalOf, moduleRefusalOf } from "./customerModuleHandlers.ts";
 import { certificateAuthorityHandler, refusalOf } from "./customerServiceHandlers.ts";

@@ -1,4 +1,4 @@
-import { Link } from "@fundusstack/ui";
+import { Link } from "@fundusstack/module-sdk/components";
 import { Link as RouterLink } from "@tanstack/react-router";
 import type { JSX } from "react";
 import type { IAccessNameProps } from "../interfaces/IAccessNameProps.ts";

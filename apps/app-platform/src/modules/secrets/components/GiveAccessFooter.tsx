@@ -1,4 +1,4 @@
-import { Button, DialogFooter } from "@fundusstack/ui";
+import { Button, DialogFooter } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import { useSecretsText } from "../hooks/useSecretsText.ts";
 import type { IGiveAccessFooterProps } from "../interfaces/IGiveAccessFooterProps.ts";

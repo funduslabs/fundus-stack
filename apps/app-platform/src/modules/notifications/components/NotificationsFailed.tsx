@@ -1,4 +1,4 @@
-import { Alert, Button } from "@fundusstack/ui";
+import { Alert, Button } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import { errorText } from "../../../services/errorText.ts";
 import { useHost } from "../../../hooks/useHost.ts";

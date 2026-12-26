@@ -1,4 +1,4 @@
-import { Skeleton } from "@fundusstack/ui";
+import { Skeleton } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import { useSecretDetail } from "../hooks/useSecretDetail.ts";
 import type { ISecretUriProps } from "../interfaces/ISecretUriProps.ts";

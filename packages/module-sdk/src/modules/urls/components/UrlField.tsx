@@ -1,4 +1,4 @@
-import { UrlControl } from "@fundusstack/ui";
+import { UrlControl } from "../../urlControls/components/UrlControl.tsx";
 import type { JSX } from "react";
 import { useUrlField } from "../hooks/useUrlField.ts";
 import type { IUrlFieldProps } from "../interfaces/IUrlFieldProps.ts";

@@ -12,6 +12,7 @@ function fromSource(): Omit<typeof mcpGateway, "platform"> {
 
 const meta: Meta<typeof DevHost> = {
   title: "Testing/DevHost",
+  parameters: { layout: "padded" },
   component: DevHost,
   args: { slug: "mcp-gateway", load: () => Promise.resolve({ default: defineModule(fromSource()) }) },
   // The page is there only once the module is loaded, its pages are mounted and the router rendered the layout;

@@ -1,4 +1,4 @@
-import { IconButton } from "@fundusstack/ui";
+import { IconButton } from "@fundusstack/module-sdk/components";
 import { X } from "lucide-react";
 import type { JSX } from "react";
 import type { IRemoveAccessButtonProps } from "../interfaces/IRemoveAccessButtonProps.ts";

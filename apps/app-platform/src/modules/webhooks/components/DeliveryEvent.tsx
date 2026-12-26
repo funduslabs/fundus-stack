@@ -1,4 +1,4 @@
-import { Badge, Code } from "@fundusstack/ui";
+import { Badge, Code } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import { useWebhooksText } from "../hooks/useWebhooksText.ts";
 import type { IDeliveryProps } from "../interfaces/IDeliveryProps.ts";

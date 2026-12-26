@@ -1,4 +1,4 @@
-import { Alert, Code } from "@fundusstack/ui";
+import { Alert, Code } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import { useRegistryText } from "../hooks/useRegistryText.ts";
 

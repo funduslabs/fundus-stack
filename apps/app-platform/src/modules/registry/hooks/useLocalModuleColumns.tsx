@@ -1,5 +1,5 @@
 import type { ILocalModule } from "@fundusstack/platform-sdk";
-import { Badge, Code, type IDataTableColumn } from "@fundusstack/ui";
+import { Badge, Code, type IDataTableColumn } from "@fundusstack/module-sdk/components";
 import { LocalModuleActions } from "../components/LocalModuleActions.tsx";
 import { useRegistryText } from "./useRegistryText.ts";
 

@@ -1,4 +1,4 @@
-import { DataTable, EmptyState } from "@fundusstack/ui";
+import { DataTable, EmptyState } from "@fundusstack/module-sdk/components";
 import { useNavigate } from "@tanstack/react-router";
 import { Webhook } from "lucide-react";
 import type { JSX } from "react";

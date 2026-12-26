@@ -1,5 +1,5 @@
 import { UrlField } from "@fundusstack/module-sdk";
-import { Field, Input } from "@fundusstack/ui";
+import { Field, Input } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import { useRegistryText } from "../hooks/useRegistryText.ts";
 import type { ICustomerServiceFieldsProps } from "../interfaces/ICustomerServiceFieldsProps.ts";

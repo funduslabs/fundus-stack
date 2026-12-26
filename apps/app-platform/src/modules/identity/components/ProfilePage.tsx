@@ -1,4 +1,4 @@
-import { Page, PageHeader } from "@fundusstack/ui";
+import { Page, PageHeader } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import type { IProfilePageProps } from "../interfaces/IProfilePageProps.ts";
 import { useIdentityText } from "../hooks/useIdentityText.ts";

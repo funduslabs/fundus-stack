@@ -1,4 +1,4 @@
-import { Alert, DataTable, PageSection } from "@fundusstack/ui";
+import { Alert, DataTable, PageSection } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import { errorText } from "../../../services/errorText.ts";
 import { useHost } from "../../../hooks/useHost.ts";

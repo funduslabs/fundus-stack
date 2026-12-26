@@ -1,4 +1,4 @@
-import type { IDataTableColumn } from "@fundusstack/ui";
+import type { IDataTableColumn } from "@fundusstack/module-sdk/components";
 import { ConsumerName } from "../components/ConsumerName.tsx";
 import type { ISecretBindingResource } from "../interfaces/ISecretBindingResource.ts";
 import { useFormatTime } from "./useFormatTime.ts";

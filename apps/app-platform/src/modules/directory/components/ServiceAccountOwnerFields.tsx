@@ -1,4 +1,4 @@
-import { Combobox, Field, Input } from "@fundusstack/ui";
+import { Combobox, Field, Input } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import { useHost } from "../../../hooks/useHost.ts";
 import type { IServiceAccountOwnerFieldsProps } from "../interfaces/IServiceAccountOwnerFieldsProps.ts";

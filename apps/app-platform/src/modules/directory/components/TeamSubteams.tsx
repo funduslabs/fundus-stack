@@ -1,5 +1,5 @@
 import { useTeams } from "@fundusstack/platform-sdk/react";
-import { Spinner } from "@fundusstack/ui";
+import { Spinner } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import { useHost } from "../../../hooks/useHost.ts";
 import type { ITeamSubteamsProps } from "../interfaces/ITeamSubteamsProps.ts";

@@ -1,4 +1,4 @@
-import { Button } from "@fundusstack/ui";
+import { Button } from "@fundusstack/module-sdk/components";
 import { ImageUp } from "lucide-react";
 import { type ChangeEvent, type JSX, useRef, useState } from "react";
 import { LOGO_FILE } from "../constants/LOGO_FILE.ts";

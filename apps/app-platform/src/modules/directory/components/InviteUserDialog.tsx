@@ -1,4 +1,4 @@
-import { Button, Dialog, DialogContent, DialogTrigger } from "@fundusstack/ui";
+import { Button, Dialog, DialogContent, DialogTrigger } from "@fundusstack/module-sdk/components";
 import { UserPlus } from "lucide-react";
 import type { JSX } from "react";
 import { useHost } from "../../../hooks/useHost.ts";

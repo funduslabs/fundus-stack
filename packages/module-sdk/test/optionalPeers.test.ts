@@ -13,11 +13,11 @@ const MISSING = Object.fromEntries(
   ["axe-core", "msw", "playwright", "vite", "vitest"].map((name) => [name, join(SCRATCH, "missing", name)]),
 );
 
-/** A page that uses the browser entries, `/testing` with its MSW loader among them, as the development host of `pnpm dev` does. */
+/** A page that uses the browser entries, `/fakes` with its MSW loader among them, as the development host of `pnpm dev` does. */
 const PAGE = [
   'import { defineModule } from "@fundusstack/module-sdk";',
   'import { createPluginRegistry } from "@fundusstack/module-sdk/host";',
-  'import { mockApiLoader, mountDevHost } from "@fundusstack/module-sdk/testing";',
+  'import { mockApiLoader, mountDevHost } from "@fundusstack/module-sdk/fakes";',
   "console.log([defineModule, createPluginRegistry, mockApiLoader, mountDevHost].length);",
   "",
 ].join("\n");

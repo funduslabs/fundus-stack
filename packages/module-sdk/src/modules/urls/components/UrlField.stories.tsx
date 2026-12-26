@@ -1,6 +1,6 @@
-// oxlint-disable-next-line import/no-unassigned-import -- the stylesheet of the UI kit, as the host loads it
-import "@fundusstack/ui/styles.css";
-import { Button, Field, UiTranslationProvider } from "@fundusstack/ui";
+import { Button } from "../../components/components/Button.tsx";
+import { Field } from "../../components/components/Field.tsx";
+import { UiTranslationProvider } from "../../components/providers/UiTranslationProvider.tsx";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { type FormEvent, type JSX, useRef, useState } from "react";
@@ -84,7 +84,7 @@ function Page(args: IArgs): JSX.Element {
 const meta: Meta<IArgs> = {
   title: "URLs/UrlField",
   args: { value: "", onChange: fn(), modules: [partners], language: "en" },
-  parameters: { mockApi: { handlers: { platform: [partnersHandler()] } } },
+  parameters: { layout: "padded", mockApi: { handlers: { platform: [partnersHandler()] } } },
   render: (args) => <Page {...args} />,
 };
 

@@ -1,5 +1,5 @@
 import type { Language } from "@fundusstack/module-sdk";
-import type { IAuthMethod } from "@fundusstack/ui";
+import type { IAuthMethod } from "@fundusstack/module-sdk/components";
 
 /** What the address offers for signing in (`GET /auth/sign-in-methods`). */
 export interface ISignInOffer {

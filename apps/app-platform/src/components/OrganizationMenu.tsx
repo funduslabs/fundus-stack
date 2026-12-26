@@ -4,7 +4,7 @@ import {
   DropdownMenuContent,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@fundusstack/ui";
+} from "@fundusstack/module-sdk/components";
 import { Fragment, type JSX } from "react";
 import { useHost } from "../hooks/useHost.ts";
 import { hostNavigationOf } from "../services/hostNavigationOf.ts";

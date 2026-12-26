@@ -1,4 +1,4 @@
-import { Alert, Button, EmptyState, Page } from "@fundusstack/ui";
+import { Alert, Button, EmptyState, Page } from "@fundusstack/module-sdk/components";
 import { Link } from "@tanstack/react-router";
 import { UserX } from "lucide-react";
 import type { JSX } from "react";

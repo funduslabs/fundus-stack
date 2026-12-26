@@ -1,4 +1,4 @@
-import { EmptyState, Page, PageHeader } from "@fundusstack/ui";
+import { EmptyState, Page, PageHeader } from "@fundusstack/module-sdk/components";
 import { Users } from "lucide-react";
 import type { JSX } from "react";
 import { useDirectoryText } from "../hooks/useDirectoryText.ts";

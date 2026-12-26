@@ -1,4 +1,4 @@
-import { Alert, AuthLayout, DescriptionList, Text } from "@fundusstack/ui";
+import { Alert, AuthLayout, DescriptionList, Text } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import { useAuthText } from "../hooks/useAuthText.ts";
 import type { IConsentFormProps } from "../interfaces/IConsentFormProps.ts";

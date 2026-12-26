@@ -1,4 +1,4 @@
-import { EmptyState, Spinner } from "@fundusstack/ui";
+import { EmptyState, Spinner } from "@fundusstack/module-sdk/components";
 import { BellOff } from "lucide-react";
 import type { JSX } from "react";
 import { useNotificationPages } from "../hooks/useNotificationPages.ts";

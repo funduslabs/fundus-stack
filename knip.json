@@ -26,10 +26,6 @@
     "packages/platform-sdk": {
       "ignore": ["src/generated/v1.ts"]
     },
-    "packages/ui": {
-      "entry": ["playwright.config.ts", "test/**/*.spec.ts"],
-      "ignore": ["serve.mjs"]
-    },
     "tooling/build": {
       "entry": ["test/fixtures/host/src/index.tsx", "test/fixtures/module/src/module.ts"]
     },

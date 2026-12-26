@@ -1,4 +1,4 @@
-import type { IPrincipalReference } from "@fundusstack/ui";
+import type { IPrincipalReference } from "@fundusstack/module-sdk/components";
 import type { IAccessKind } from "./IAccessKind.ts";
 import type { IAccessRow } from "./IAccessRow.ts";
 

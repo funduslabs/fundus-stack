@@ -1,4 +1,4 @@
-import { Badge, Link, TableCellText } from "@fundusstack/ui";
+import { Badge, Link, TableCellText } from "@fundusstack/module-sdk/components";
 import { Link as RouterLink } from "@tanstack/react-router";
 import { Folder, LockKeyhole } from "lucide-react";
 import type { JSX } from "react";

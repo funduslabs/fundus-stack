@@ -20,7 +20,6 @@
     "@fontsource/space-mono": "catalog:",
     "@fundusstack/module-sdk": "workspace:^",
     "@fundusstack/platform-sdk": "workspace:^",
-    "@fundusstack/ui": "workspace:^",
     "@module-federation/enhanced": "catalog:",
     "@tanstack/react-query": "catalog:",
     "@tanstack/react-router": "catalog:",

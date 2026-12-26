@@ -1,4 +1,4 @@
-import { DataTableFilter, DataTableToolbar, Input } from "@fundusstack/ui";
+import { DataTableFilter, DataTableToolbar, Input } from "@fundusstack/module-sdk/components";
 import { Search } from "lucide-react";
 import type { JSX } from "react";
 import { APPLICATION_STATUS_TEXTS } from "../constants/APPLICATION_STATUS_TEXTS.ts";

@@ -16,7 +16,7 @@ export function scratchOf(name: string): string {
 
 /**
  * The same below the node_modules of the repository, for modules that must
- * not find the packages this package installs, `@fundusstack/ui` among them.
+ * not find the packages this package installs, `@tanstack/react-query` among them.
  * @param name The name of the test file.
  * @returns The folder.
  */

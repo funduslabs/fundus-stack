@@ -1,5 +1,5 @@
 import { FundusError } from "@fundusstack/platform-sdk/core";
-import { Alert, Button, Page } from "@fundusstack/ui";
+import { Alert, Button, Page } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import { useHost } from "../../../hooks/useHost.ts";
 import { errorText } from "../../../services/errorText.ts";

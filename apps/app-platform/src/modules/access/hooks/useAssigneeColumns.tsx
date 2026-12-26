@@ -1,5 +1,5 @@
 import type { IAssignee } from "@fundusstack/platform-sdk";
-import { Badge, type IDataTableColumn } from "@fundusstack/ui";
+import { Badge, type IDataTableColumn } from "@fundusstack/module-sdk/components";
 import { PrincipalLink } from "../../../components/PrincipalLink.tsx";
 import { useHost } from "../../../hooks/useHost.ts";
 import { usePrincipalNames } from "../../../hooks/usePrincipalNames.ts";
