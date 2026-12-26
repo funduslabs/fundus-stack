@@ -1,0 +1,49 @@
+# Moves next to a merge of main whose conflicts an owner resolved on a branch. release.yml brings main back into next
+# by itself, and opens an issue that names this workflow when files conflict.
+name: Merge back
+
+on:
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: The branch with the resolved merge, on which CI has passed
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  push:
+    if: github.ref == 'refs/heads/next'
+    runs-on: ubuntu-24.04
+    environment: release
+    permissions:
+      contents: read
+      checks: read
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      # The push passes no review, so only an owner of the organisation may start it.
+      - name: Only an owner starts this
+        run: grep -qE "^[^#]*@$GITHUB_TRIGGERING_ACTOR( |$)" .github/CODEOWNERS
+      # The GitHub App that makes the releases. A push with GITHUB_TOKEN would start no workflow.
+      - uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        id: app
+        with:
+          client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          permission-contents: write
+          # GitHub asks for this to move a branch to a commit that changes a workflow.
+          permission-workflows: write
+      - name: Move next to the merge
+        env:
+          TOKEN: ${{ steps.app.outputs.token }}
+          BRANCH: ${{ inputs.branch }}
+        run: scripts/pushMergeBack.sh "$BRANCH"
+      - run: scripts/reportIssue.sh close "main conflicts with next"

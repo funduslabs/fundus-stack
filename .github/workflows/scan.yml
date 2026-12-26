@@ -1,0 +1,77 @@
+# Scans what customers have once a day, because a vulnerability can become known without any change of ours
+# (04 Continuous integration § 4.10): the newest published images and the dependencies of main.
+name: Daily scan
+
+on:
+  schedule:
+    - cron: "23 6 * * *"
+      timezone: Europe/Berlin
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      issues: write
+      packages: read
+    env:
+      TITLE: The daily scan found a vulnerability
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+        with:
+          version: 2026.12.6
+          install_args: trivy
+      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      # Every scan runs, also after one that found something. A scan that cannot run counts as a finding.
+      - name: Scan the images and the dependencies
+        run: |
+          report="$RUNNER_TEMP/issue.md"
+          echo "Update what is named here. If customers are affected, ship it as a hotfix (branch \`hotfix/<summary>\` from main)." > "$report"
+          failed=0
+          scan() {
+            local name=$1 output
+            shift
+            if output=$("$@" 2> "$RUNNER_TEMP/scan.log"); then return; fi
+            failed=1
+            cat "$RUNNER_TEMP/scan.log" >&2
+            if [ -z "$output" ]; then output=$(tail -n 20 "$RUNNER_TEMP/scan.log"); fi
+            echo "$output"
+            {
+              printf '\n**%s**\n\n' "$name"
+              # A Markdown code block: every line indented.
+              head -c 12000 <<< "$output" | sed 's/^/    /'
+            } >> "$report"
+          }
+          for image in service-platform service-gateway app-platform service-smtp-mail; do
+            scan "$image" trivy image --quiet --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 \
+              "ghcr.io/funduslabs/$image:latest"
+          done
+          scan "Dependencies of main" pnpm --silent scan:dependencies
+          exit "$failed"
+      - if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ ! -s "$RUNNER_TEMP/issue.md" ]; then echo "The scan could not start." > "$RUNNER_TEMP/issue.md"; fi
+          scripts/reportIssue.sh open "$TITLE" "$RUNNER_TEMP/issue.md"
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: scripts/reportIssue.sh close "$TITLE"
