@@ -20,6 +20,11 @@
 
 - Everything in the repository now has one version: every package, image and chart.
 
+### Patch Changes
+
+- `buildServiceImage` runs `docker build`, so it needs the Docker CLI with BuildKit. It uses the registry login of the
+  machine for the base images, and a failed build ends with the output of the build instead of `Failed to build image`.
+
 ## 0.37.3
 
 ### Patch Changes
