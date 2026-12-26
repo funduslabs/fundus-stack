@@ -1,4 +1,4 @@
-import { Alert, Button } from "@fundusstack/ui";
+import { Button } from "@fundusstack/ui";
 import { ImageUp } from "lucide-react";
 import { type ChangeEvent, type JSX, useRef, useState } from "react";
 import { LOGO_FILE } from "../constants/LOGO_FILE.ts";
@@ -7,6 +7,7 @@ import type { IChosenLogo } from "../interfaces/IChosenLogo.ts";
 import type { ILogoChooserProps } from "../interfaces/ILogoChooserProps.ts";
 import { readLogoFile } from "../services/readLogoFile.ts";
 import { LogoDialog } from "./LogoDialog.tsx";
+import { LogoProblem } from "./LogoProblem.tsx";
 import { RemoveLogoButton } from "./RemoveLogoButton.tsx";
 
 /**
@@ -47,7 +48,7 @@ export function LogoChooser({ hasLogo }: ILogoChooserProps): JSX.Element {
         </Button>
         {hasLogo && <RemoveLogoButton />}
       </div>
-      {chosen?.problem !== undefined && <Alert tone="danger">{t(chosen.problem)}</Alert>}
+      <LogoProblem text={chosen?.problem === undefined ? undefined : t(chosen.problem)} />
       <LogoDialog chosen={chosen} onClose={handleClose} />
     </>
   );

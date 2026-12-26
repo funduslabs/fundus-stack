@@ -1,5 +1,4 @@
 import {
-  Alert,
   Button,
   Dialog,
   DialogBody,
@@ -18,6 +17,7 @@ import { useSaveOrganizationLogo } from "../hooks/useSaveOrganizationLogo.ts";
 import { useTenancyText } from "../hooks/useTenancyText.ts";
 import type { ILogoDialogProps } from "../interfaces/ILogoDialogProps.ts";
 import { LogoPreview } from "./LogoPreview.tsx";
+import { LogoProblem } from "./LogoProblem.tsx";
 
 /**
  * Shows a chosen file as the logo it would be, on both backgrounds, and saves
@@ -48,7 +48,7 @@ export function LogoDialog({ chosen, onClose }: ILogoDialogProps): JSX.Element {
         <DialogBody className="flex flex-col gap-4">
           <LogoPreview file={chosen?.url} />
           {chosen?.isFromSvg === true && <Text tone="muted">{t("logoFromSvg")}</Text>}
-          {save.isError && <Alert tone="danger">{errorText(i18n, save.error)}</Alert>}
+          <LogoProblem text={save.isError ? errorText(i18n, save.error) : undefined} />
         </DialogBody>
         <DialogFooter>
           <DialogClose asChild>
