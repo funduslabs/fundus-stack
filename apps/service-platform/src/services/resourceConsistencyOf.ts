@@ -1,4 +1,4 @@
-import type { IConsistency, IObjectReference } from "@fundusstack/authz";
+import type { IConsistency, IObjectReference } from "@fundusstack/server-sdk/spicedb";
 import type { IRequestContext } from "../interfaces/IRequestContext.ts";
 import { readStoredZedTokens } from "../repositories/readStoredZedTokens.ts";
 import { zedTokenTableOf } from "./zedTokenTableOf.ts";

@@ -1,5 +1,5 @@
 import { type IResult, ok } from "@fundusstack/platform-sdk/core";
-import type { IRequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server-sdk/http";
 import type { IIssueExchangeTokensArgs } from "../interfaces/IIssueExchangeTokensArgs.ts";
 import type { ITokenExchange } from "../interfaces/ITokenExchange.ts";
 import { insertTokens } from "../repositories/insertTokens.ts";

@@ -1,4 +1,4 @@
-import { logProcessErrors } from "@fundusstack/server";
+import { logProcessErrors } from "@fundusstack/server-sdk/http";
 import { definePlugin } from "nitro";
 import { useLogger } from "../clients/useLogger.ts";
 import { useMailTransport } from "../clients/useMailTransport.ts";

@@ -5,7 +5,7 @@ import { checkChangesets, checkChangesetTypes } from "./changesets.ts";
 import { checkScope } from "./commitScope.ts";
 import { fileAt, git, gitList } from "./git.ts";
 import { checkMigrations } from "./migrationJournals.ts";
-import { breakingChange, openApiDocument } from "./openApi.ts";
+import { breakingChange, findDocument, openApiDocument } from "./openApi.ts";
 
 const [baseName, headName, ...rest] = process.argv.slice(2);
 if (baseName === undefined || headName === undefined || rest.length > 0) {
@@ -37,7 +37,8 @@ for (const commit of ownCommits) {
   const found = checkScope(commit, parent);
   for (const path of gitList("diff", "--name-only", "--no-renames", "-z", parent, commit)) {
     if (!openApiDocument.test(path)) continue;
-    const breaking = breakingChange(parent, path, fileAt(commit, path));
+    const current = findDocument(gitList("ls-tree", "-r", "-z", "--name-only", commit), path);
+    const breaking = breakingChange(parent, path, current && fileAt(commit, current));
     if (breaking !== undefined) found.push(breaking);
   }
   const subject = git("log", "-1", "--format=%h %s", commit).trim();

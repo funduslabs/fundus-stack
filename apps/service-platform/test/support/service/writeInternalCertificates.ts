@@ -6,7 +6,7 @@ import {
   revealPrivateKey,
   type ICertificateAuthority,
   type ICertificateUsage,
-} from "@fundusstack/mtls";
+} from "@fundusstack/server-sdk/mtls";
 import { privateAddressOfHost } from "../wayOut/privateAddressOfHost.ts";
 import { networkDomain } from "./networkDomain.ts";
 import type { InternalCertificates } from "../interfaces/InternalCertificates.ts";
@@ -15,7 +15,7 @@ import type { InternalCertificates } from "../interfaces/InternalCertificates.ts
 const VALID_FOR_MS = 86_400_000;
 
 /**
- * Creates an internal authority for a scenario with `@fundusstack/mtls`
+ * Creates an internal authority for a scenario with `@fundusstack/server-sdk/mtls`
  * and writes it to the folder with the certificates of the platform, the
  * gateway, the stub product and app-platform, and a client certificate of another
  * authority.

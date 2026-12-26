@@ -3,7 +3,7 @@
  * it gets for it.
  */
 import { Given, Then } from "@cucumber/cucumber";
-import { SESSION_COOKIE_NAMES } from "@fundusstack/server";
+import { SESSION_COOKIE_NAMES } from "@fundusstack/server-sdk/http";
 import { ok, strictEqual } from "node:assert/strict";
 import { decodeJwt } from "jose";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";

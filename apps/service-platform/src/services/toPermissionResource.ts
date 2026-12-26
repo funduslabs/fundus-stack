@@ -1,4 +1,4 @@
-import type { IJsonApiResource } from "@fundusstack/server";
+import type { IJsonApiResource } from "@fundusstack/server-sdk/http";
 import type { IPermissionDefinition } from "../interfaces/IPermissionDefinition.ts";
 import type { IRequestContext } from "../interfaces/IRequestContext.ts";
 

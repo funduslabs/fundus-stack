@@ -13,10 +13,8 @@
     "test:features": "node scripts/runFeatures.ts"
   },
   "dependencies": {
-    "@fundusstack/config": "workspace:^",
-    "@fundusstack/mtls": "workspace:^",
     "@fundusstack/platform-sdk": "workspace:^",
-    "@fundusstack/server": "workspace:^",
+    "@fundusstack/server-sdk": "workspace:^",
     "iovalkey": "catalog:",
     "nitro": "catalog:",
     "zod": "catalog:"

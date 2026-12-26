@@ -1,4 +1,4 @@
-import type { IObjectReference } from "@fundusstack/authz";
+import type { IObjectReference } from "@fundusstack/server-sdk/spicedb";
 import type { IEventAudience } from "@fundusstack/platform-sdk/core";
 import { hasResourcePermission } from "../../../services/hasResourcePermission.ts";
 import { subjectOf } from "../../../services/subjectOf.ts";

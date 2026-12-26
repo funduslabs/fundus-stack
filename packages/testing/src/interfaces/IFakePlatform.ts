@@ -1,4 +1,4 @@
-import type { IRelationship } from "@fundusstack/authz";
+import type { IRelationship } from "@fundusstack/server-sdk/spicedb";
 import type { IEventEnvelope } from "@fundusstack/platform-sdk/core";
 import type { IDeletionEventOfArgs } from "./IDeletionEventOfArgs.ts";
 import type { ISpiceDbEndpoint } from "./ISpiceDbEndpoint.ts";
@@ -11,7 +11,7 @@ import type { IMintProductJwtArgs } from "./IMintProductJwtArgs.ts";
 import type { IReceivedPlatformEvent } from "./IReceivedPlatformEvent.ts";
 import type { IIssueAccessTokenArgs } from "./IIssueAccessTokenArgs.ts";
 import type { IFakeServiceAccount } from "./IFakeServiceAccount.ts";
-import type { ICertificateAuthority } from "@fundusstack/mtls";
+import type { ICertificateAuthority } from "@fundusstack/server-sdk/mtls";
 
 /**
  * A running fake platform: the platform as a product sees it, on 127.0.0.1, with one

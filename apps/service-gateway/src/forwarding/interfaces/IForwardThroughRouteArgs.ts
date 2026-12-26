@@ -1,4 +1,4 @@
-import type { IRequestFields } from "@fundusstack/server";
+import type { IRequestFields } from "@fundusstack/server-sdk/http";
 
 /** What `forwardThroughRoute` needs. */
 export interface IForwardThroughRouteArgs {

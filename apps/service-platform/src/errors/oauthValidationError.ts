@@ -1,4 +1,4 @@
-import type { IBodyValidationErrorArgs, IRequestError } from "@fundusstack/server";
+import type { IBodyValidationErrorArgs, IRequestError } from "@fundusstack/server-sdk/http";
 
 /**
  * The error code the RFCs prescribe for a body that does not match the

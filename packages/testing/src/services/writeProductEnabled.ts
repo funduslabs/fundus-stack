@@ -1,4 +1,8 @@
-import { writeRelationships, type ISpiceDbContext, type ISpiceDbError } from "@fundusstack/authz";
+import {
+  writeRelationships,
+  type ISpiceDbContext,
+  type ISpiceDbError,
+} from "@fundusstack/server-sdk/spicedb";
 import type { IResult } from "@fundusstack/platform-sdk/core";
 import type { IWriteProductEnabledArgs } from "../interfaces/IWriteProductEnabledArgs.ts";
 

@@ -1,5 +1,5 @@
 import type { IResult } from "@fundusstack/platform-sdk/core";
-import type { IRequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server-sdk/http";
 import type { ILookupModulesArgs } from "../interfaces/ILookupModulesArgs.ts";
 import type { IModuleCheckLookup } from "../interfaces/IModuleCheckLookup.ts";
 import { moduleCheckLookupAnswerSchema } from "../schemas/moduleCheckLookupAnswerSchema.ts";

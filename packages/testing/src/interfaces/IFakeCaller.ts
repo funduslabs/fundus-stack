@@ -1,4 +1,4 @@
-import type { ISubjectReference } from "@fundusstack/authz";
+import type { ISubjectReference } from "@fundusstack/server-sdk/spicedb";
 
 /**
  * Who calls the fake platform's API, from a verified bearer JWT (policy

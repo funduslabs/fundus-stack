@@ -1,4 +1,4 @@
-import type { IRequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server-sdk/http";
 
 /**
  * The `400` `invalid_request` of a question SpiceDB cannot answer: an

@@ -1,4 +1,4 @@
-import type { IListQuery } from "@fundusstack/server";
+import type { IListQuery } from "@fundusstack/server-sdk/http";
 
 /**
  * A page of the credentials of a service account to list.

@@ -1,4 +1,4 @@
-import type { IPageQuery } from "@fundusstack/server";
+import type { IPageQuery } from "@fundusstack/server-sdk/http";
 
 /**
  * A page of the direct assignees of one role or permission.

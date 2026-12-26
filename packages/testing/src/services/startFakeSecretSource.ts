@@ -13,7 +13,7 @@ import { valueOrThrow } from "./valueOrThrow.ts";
  * Starts a secret source on 127.0.0.1 that holds fixed secrets in memory,
  * for tests of the platform and as a reference for people who build a
  * source: it implements every operation of the contract
- * (`secretSource.v1.json` of `@fundusstack/secrets`) but verifies no
+ * (`secretSource.v1.json` of `@fundusstack/server-sdk/secrets`) but verifies no
  * signature. A full path that is no path and name of the contract throws.
  *
  * ```ts

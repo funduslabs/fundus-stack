@@ -1,5 +1,5 @@
-import { createResourceDocument } from "@fundusstack/server";
-import type { IOperationResult } from "@fundusstack/server";
+import { createResourceDocument } from "@fundusstack/server-sdk/http";
+import type { IOperationResult } from "@fundusstack/server-sdk/http";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import type { IToSignInResultArgs } from "../interfaces/IToSignInResultArgs.ts";
 import { knownBrowserLifetimeOf } from "./knownBrowserLifetimeOf.ts";

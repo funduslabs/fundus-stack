@@ -1,4 +1,4 @@
-import type { IRequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server-sdk/http";
 
 /**
  * The `404` of `/auth/me` for a principal that is no user of the tenant.

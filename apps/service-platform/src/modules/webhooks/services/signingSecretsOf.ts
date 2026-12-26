@@ -1,6 +1,6 @@
 import { type IResult, ok } from "@fundusstack/platform-sdk/core";
 import { keyRingOf } from "../../../services/keyRingOf.ts";
-import type { IRequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server-sdk/http";
 import { decryptSecret } from "../../../services/decryptSecret.ts";
 import type { IWebhookSubscription } from "../interfaces/IWebhookSubscription.ts";
 import { webhookSecretBindingOf } from "./webhookSecretBindingOf.ts";

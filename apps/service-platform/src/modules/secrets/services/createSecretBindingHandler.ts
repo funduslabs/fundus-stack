@@ -1,5 +1,9 @@
 import { type IResult, ok } from "@fundusstack/platform-sdk/core";
-import { createResourceResult, type IOperationResult, type IRequestError } from "@fundusstack/server";
+import {
+  createResourceResult,
+  type IOperationResult,
+  type IRequestError,
+} from "@fundusstack/server-sdk/http";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import type { ICreateSecretBindingRequest } from "../interfaces/ICreateSecretBindingRequest.ts";
 import { createSecretBinding } from "./createSecretBinding.ts";

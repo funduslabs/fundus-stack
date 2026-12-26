@@ -1,5 +1,5 @@
 import { createUuidV7, err, type IResult, ok } from "@fundusstack/platform-sdk/core";
-import { formatTraceparent, type IRequestError } from "@fundusstack/server";
+import { formatTraceparent, type IRequestError } from "@fundusstack/server-sdk/http";
 import { actingServiceOf } from "../../../services/actingServiceOf.ts";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
 import { permissionMissingError } from "../../../errors/permissionMissingError.ts";

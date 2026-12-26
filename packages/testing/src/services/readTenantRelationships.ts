@@ -1,4 +1,8 @@
-import { readRelationships, type IReadRelationshipsFilter, type IRelationship } from "@fundusstack/authz";
+import {
+  readRelationships,
+  type IReadRelationshipsFilter,
+  type IRelationship,
+} from "@fundusstack/server-sdk/spicedb";
 import { err, type IResult, ok } from "@fundusstack/platform-sdk/core";
 import type { IFakeError } from "../interfaces/IFakeError.ts";
 import type { IReadTenantRelationshipsArgs } from "../interfaces/IReadTenantRelationshipsArgs.ts";

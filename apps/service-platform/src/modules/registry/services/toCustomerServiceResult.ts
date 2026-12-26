@@ -1,4 +1,8 @@
-import { applySparseFieldsets, createResourceDocument, type IOperationResult } from "@fundusstack/server";
+import {
+  applySparseFieldsets,
+  createResourceDocument,
+  type IOperationResult,
+} from "@fundusstack/server-sdk/http";
 import type { ICustomerService } from "../../../interfaces/ICustomerService.ts";
 import { customerServiceEtagOf } from "./customerServiceEtagOf.ts";
 import { toCustomerServiceResource } from "./toCustomerServiceResource.ts";

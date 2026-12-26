@@ -5,7 +5,7 @@ import {
   parseInclude,
   readListPage,
   type IRequestError,
-} from "@fundusstack/server";
+} from "@fundusstack/server-sdk/http";
 import type { IListInvitationsQuery } from "../interfaces/IListInvitationsQuery.ts";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";

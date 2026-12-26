@@ -1,4 +1,4 @@
-import type { IReadinessCheck } from "@fundusstack/server";
+import type { IReadinessCheck } from "@fundusstack/server-sdk/http";
 import { sql } from "drizzle-orm";
 import { ok } from "@fundusstack/platform-sdk/core";
 import { stepDoneOf } from "./stepDoneOf.ts";

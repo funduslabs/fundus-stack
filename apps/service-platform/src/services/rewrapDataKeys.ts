@@ -1,6 +1,6 @@
 import { err, type IResult, ok } from "@fundusstack/platform-sdk/core";
-import { INSTALLATION_KEY_OWNER } from "@fundusstack/secrets";
-import type { IRequestError } from "@fundusstack/server";
+import { INSTALLATION_KEY_OWNER } from "@fundusstack/server-sdk/secrets";
+import type { IRequestError } from "@fundusstack/server-sdk/http";
 import { useDataKeys } from "../clients/useDataKeys.ts";
 import type { IWorkContext } from "../interfaces/IWorkContext.ts";
 import { listTenantIds } from "../repositories/listTenantIds.ts";

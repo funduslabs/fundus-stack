@@ -1,4 +1,4 @@
-import type { IRequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server-sdk/http";
 
 /**
  * The `409` of an identity provider whose issuer and client id another

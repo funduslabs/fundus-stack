@@ -1,4 +1,4 @@
-import { spiceDbPermissionNameOf } from "@fundusstack/authz";
+import { spiceDbPermissionNameOf } from "@fundusstack/server-sdk/spicedb";
 import { err, type IResult, ok } from "@fundusstack/platform-sdk/core";
 import { z } from "zod";
 import type { IFakeError } from "../interfaces/IFakeError.ts";

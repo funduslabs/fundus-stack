@@ -1,4 +1,4 @@
-import type { IKeyRing } from "@fundusstack/secrets";
+import type { IKeyRing } from "@fundusstack/server-sdk/secrets";
 import type { IMfaCode } from "./IMfaCode.ts";
 import type { ISignInStep } from "./ISignInStep.ts";
 

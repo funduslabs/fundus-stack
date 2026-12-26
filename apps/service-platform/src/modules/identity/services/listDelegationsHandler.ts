@@ -5,7 +5,7 @@ import {
   parseFieldsets,
   type IOperationResult,
   type IRequestError,
-} from "@fundusstack/server";
+} from "@fundusstack/server-sdk/http";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import type { IListDelegationsRequest } from "../interfaces/IListDelegationsRequest.ts";
 import { toDelegationResource } from "./toDelegationResource.ts";

@@ -3,9 +3,9 @@ import {
   type IRelationshipFilter,
   type IRelationshipUpdate,
   writeRelationships,
-} from "@fundusstack/authz";
+} from "@fundusstack/server-sdk/spicedb";
 import { err, ok } from "@fundusstack/platform-sdk/core";
-import type { IRelationshipTarget } from "@fundusstack/events-server";
+import type { IRelationshipTarget } from "@fundusstack/server-sdk/events";
 import { readAuthzGeneration } from "../repositories/readAuthzGeneration.ts";
 import { storeZedToken } from "../repositories/storeZedToken.ts";
 import { isMembershipChange } from "./isMembershipChange.ts";

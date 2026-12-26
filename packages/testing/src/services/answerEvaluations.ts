@@ -1,4 +1,4 @@
-import { checkBulkPermissions, type IPermissionCheck } from "@fundusstack/authz";
+import { checkBulkPermissions, type IPermissionCheck } from "@fundusstack/server-sdk/spicedb";
 import { createUuidV7, err, type IResult, ok } from "@fundusstack/platform-sdk/core";
 import type { IAnswerEvaluationsArgs } from "../interfaces/IAnswerEvaluationsArgs.ts";
 import type { IFakeError } from "../interfaces/IFakeError.ts";

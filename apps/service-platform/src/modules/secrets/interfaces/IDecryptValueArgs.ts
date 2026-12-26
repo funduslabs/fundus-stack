@@ -1,4 +1,4 @@
-import type { IKeyRing } from "@fundusstack/secrets";
+import type { IKeyRing } from "@fundusstack/server-sdk/secrets";
 import type { IEncryptedValue } from "./IEncryptedValue.ts";
 import type { ISecretPlace } from "./ISecretPlace.ts";
 

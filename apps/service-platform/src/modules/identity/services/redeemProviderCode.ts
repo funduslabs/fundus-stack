@@ -1,5 +1,5 @@
 import { attemptSync, err, type IResult, ok } from "@fundusstack/platform-sdk/core";
-import type { IRequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server-sdk/http";
 import { fetchThroughWayOut } from "../../../services/fetchThroughWayOut.ts";
 import type { IProviderTokens } from "../interfaces/IProviderTokens.ts";
 import type { IRedeemProviderCodeArgs } from "../interfaces/IRedeemProviderCodeArgs.ts";

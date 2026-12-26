@@ -1,4 +1,4 @@
-import type { IObjectReference } from "@fundusstack/authz";
+import type { IObjectReference } from "@fundusstack/server-sdk/spicedb";
 
 /**
  * The object a queued resource names, `<type>:<id>` as

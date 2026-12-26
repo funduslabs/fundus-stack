@@ -1,5 +1,5 @@
 import { type IResult, ok } from "@fundusstack/platform-sdk/core";
-import type { IRequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server-sdk/http";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
 import type { IRecordReauthenticationFailureArgs } from "../interfaces/IRecordReauthenticationFailureArgs.ts";
 import type { IReauthenticationOutcome } from "../interfaces/IReauthenticationOutcome.ts";

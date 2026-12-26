@@ -1,4 +1,8 @@
-import { type IRunIdempotentRequestArgs, runIdempotentRequest, toHttpError } from "@fundusstack/server";
+import {
+  type IRunIdempotentRequestArgs,
+  runIdempotentRequest,
+  toHttpError,
+} from "@fundusstack/server-sdk/http";
 import type { Middleware } from "nitro/h3";
 import { useIdempotencyStore } from "../clients/useIdempotencyStore.ts";
 import { usePlatformConfig } from "../clients/usePlatformConfig.ts";

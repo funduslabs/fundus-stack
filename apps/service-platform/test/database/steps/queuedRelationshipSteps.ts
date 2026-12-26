@@ -3,7 +3,7 @@
  * that an earlier version left: its database, its SpiceDB schema, a schema
  * SpiceDB refuses, and messages in backoff or given up (`dead`).
  */
-import { composeSchema, spiceDbPermissionNameOf } from "@fundusstack/authz";
+import { composeSchema, spiceDbPermissionNameOf } from "@fundusstack/server-sdk/spicedb";
 import { createUuidV7 } from "@fundusstack/platform-sdk/core";
 import { findFreePort, postgresUrl, useDatabase, waitUntil } from "@fundusstack/testing";
 import { equal, ok } from "node:assert/strict";

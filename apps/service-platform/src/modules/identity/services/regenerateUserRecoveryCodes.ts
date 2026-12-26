@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/platform-sdk/core";
-import type { IRequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server-sdk/http";
 import { notFoundError } from "../../../errors/notFoundError.ts";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { internalError } from "../../../services/internalError.ts";

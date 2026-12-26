@@ -5,7 +5,7 @@ import {
   parseFieldsets,
   type IOperationResult,
   type IRequestError,
-} from "@fundusstack/server";
+} from "@fundusstack/server-sdk/http";
 import { toMfaFactorResource } from "./toMfaFactorResource.ts";
 import { listUserMfaFactors } from "./listUserMfaFactors.ts";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";

@@ -1,4 +1,4 @@
-import type { IMail } from "@fundusstack/mail";
+import type { IMail } from "@fundusstack/server-sdk/mail";
 
 /**
  * The JSON:API document of `POST /mails` for a mail, as the platform posts it.

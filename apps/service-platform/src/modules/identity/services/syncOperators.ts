@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/platform-sdk/core";
-import type { IRequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server-sdk/http";
 import { sql } from "drizzle-orm";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";

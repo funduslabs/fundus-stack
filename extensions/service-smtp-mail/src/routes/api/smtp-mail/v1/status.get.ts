@@ -1,5 +1,5 @@
-import { MAIL_SERVICE_STATUS, verifyMailServiceRequest } from "@fundusstack/mail";
-import { describeOperation, toHttpError } from "@fundusstack/server";
+import { MAIL_SERVICE_STATUS, verifyMailServiceRequest } from "@fundusstack/server-sdk/mail";
+import { describeOperation, toHttpError } from "@fundusstack/server-sdk/http";
 import { defineHandler, defineRouteMeta } from "nitro";
 import { useMailTransport } from "../../../../clients/useMailTransport.ts";
 import { useSmtpMailConfig } from "../../../../clients/useSmtpMailConfig.ts";
@@ -12,7 +12,7 @@ defineRouteMeta({
     tags: ["mails"],
     summary: "Whether mails can go out",
     description:
-      "`GET /status` of the contract of the mail service (`mailService.v1.json` of `@fundusstack/mail`), with the URL `http://<service>/api/smtp-mail/v1` in `mail` of the platform. Signed as Standard Webhooks with an empty body and `signingSecret`; the signature is the only credential. The service connects to the mail server, with TLS as `smtp.tls` and `smtp.isTlsRequired` ask, and signs in with `smtp.user`, without sending anything: `200` with the version of the contract when that works, `503` `unavailable` when it does not, with the reason in `detail`.",
+      "`GET /status` of the contract of the mail service (`mailService.v1.json` of `@fundusstack/server-sdk/mail`), with the URL `http://<service>/api/smtp-mail/v1` in `mail` of the platform. Signed as Standard Webhooks with an empty body and `signingSecret`; the signature is the only credential. The service connects to the mail server, with TLS as `smtp.tls` and `smtp.isTlsRequired` ask, and signs in with `smtp.user`, without sending anything: `200` with the version of the contract when that works, `503` `unavailable` when it does not, with the reason in `detail`.",
 
     parameters: [
       { $ref: "#/components/parameters/WebhookId" },

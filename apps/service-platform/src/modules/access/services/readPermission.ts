@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/platform-sdk/core";
-import type { IRequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server-sdk/http";
 import { notFoundError } from "../../../errors/notFoundError.ts";
 import type { IPermissionDefinition } from "../../../interfaces/IPermissionDefinition.ts";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";

@@ -1,4 +1,4 @@
-import type { IObjectReference, IRelationshipWrite } from "@fundusstack/authz";
+import type { IObjectReference, IRelationshipWrite } from "@fundusstack/server-sdk/spicedb";
 
 /**
  * Input of `enqueueRelationshipWrite`: the updates, and the platform's

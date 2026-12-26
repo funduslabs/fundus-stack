@@ -1,5 +1,5 @@
 # app-platform: the build of the host, served as static files by
-# @fundusstack/static-server on port 8080, with mutual TLS only to clients of
+# @fundusstack/server-sdk/static on port 8080, with mutual TLS only to clients of
 # the internal authority but its health checks. Its page carries the nonce
 # placeholder that service-gateway replaces when it sets the Content Security
 # Policy.

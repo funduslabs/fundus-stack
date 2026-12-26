@@ -1,4 +1,4 @@
-import { describeOperation, toHttpError } from "@fundusstack/server";
+import { describeOperation, toHttpError } from "@fundusstack/server-sdk/http";
 import { defineHandler, defineRouteMeta } from "nitro";
 import { useMailTransport } from "../../../../clients/useMailTransport.ts";
 import { useSentMails } from "../../../../clients/useSentMails.ts";
@@ -12,7 +12,7 @@ defineRouteMeta({
     tags: ["mails"],
     summary: "Hand over a mail",
     description:
-      "`POST /mails` of the contract of the mail service (`mailService.v1.json` of `@fundusstack/mail`): one finished mail of the platform, signed as Standard Webhooks with `signingSecret`, its ID as `webhook-id`. The service checks the signature on the raw body, then the document and the expiry, and hands the mail to the mail server of `smtp`: from its sender to its recipient, HTML and plain text together as `multipart/alternative`, with `Content-Language` and a `Message-ID` made of the ID. `202` once the mail server accepted it. A known ID is answered `202` without sending the mail again, as long as the same replica sent it and has not restarted; a request for an ID being sent waits for that delivery. The service keeps no mail: nothing but the IDs of sent mails, in memory, until they expire. It answers within 9 seconds; a delivery that takes longer is answered `503` and may still reach the mail server.",
+      "`POST /mails` of the contract of the mail service (`mailService.v1.json` of `@fundusstack/server-sdk/mail`): one finished mail of the platform, signed as Standard Webhooks with `signingSecret`, its ID as `webhook-id`. The service checks the signature on the raw body, then the document and the expiry, and hands the mail to the mail server of `smtp`: from its sender to its recipient, HTML and plain text together as `multipart/alternative`, with `Content-Language` and a `Message-ID` made of the ID. `202` once the mail server accepted it. A known ID is answered `202` without sending the mail again, as long as the same replica sent it and has not restarted; a request for an ID being sent waits for that delivery. The service keeps no mail: nothing but the IDs of sent mails, in memory, until they expire. It answers within 9 seconds; a delivery that takes longer is answered `503` and may still reach the mail server.",
 
     parameters: [
       { $ref: "#/components/parameters/WebhookId" },

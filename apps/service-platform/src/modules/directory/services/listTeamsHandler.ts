@@ -5,7 +5,7 @@ import {
   parseFieldsets,
   type IOperationResult,
   type IRequestError,
-} from "@fundusstack/server";
+} from "@fundusstack/server-sdk/http";
 import { toTeamResource } from "./toTeamResource.ts";
 import { listTeams } from "./listTeams.ts";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";

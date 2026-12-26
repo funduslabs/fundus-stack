@@ -1,4 +1,4 @@
-import type { IRelationship } from "@fundusstack/authz";
+import type { IRelationship } from "@fundusstack/server-sdk/spicedb";
 import { namespaceOf } from "@fundusstack/platform-sdk/manifest";
 import type { ITenantProduct } from "../interfaces/ITenantProduct.ts";
 

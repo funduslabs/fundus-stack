@@ -1,4 +1,4 @@
-import { toHttpError } from "@fundusstack/server";
+import { toHttpError } from "@fundusstack/server-sdk/http";
 import type { Middleware } from "nitro/h3";
 import { readPlatformRequestState } from "./readPlatformRequestState.ts";
 import { writePlatformRequestState } from "./writePlatformRequestState.ts";

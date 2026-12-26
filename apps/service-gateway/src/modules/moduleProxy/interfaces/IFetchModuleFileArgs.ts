@@ -1,4 +1,4 @@
-import type { IRequestFields } from "@fundusstack/server";
+import type { IRequestFields } from "@fundusstack/server-sdk/http";
 import type { IModuleLookup } from "../../../interfaces/IModuleLookup.ts";
 
 /** The arguments of `fetchModuleFile`. */

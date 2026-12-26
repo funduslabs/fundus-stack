@@ -1,4 +1,4 @@
-import type { IKeyRing } from "@fundusstack/secrets";
+import type { IKeyRing } from "@fundusstack/server-sdk/secrets";
 import type { IMfaFactor } from "./IMfaFactor.ts";
 import type { IRealmTransactionStep } from "./IRealmTransactionStep.ts";
 

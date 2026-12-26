@@ -6,7 +6,7 @@ import {
   readCookie,
   type IOperationResult,
   type IRequestError,
-} from "@fundusstack/server";
+} from "@fundusstack/server-sdk/http";
 import { INTERACTION_COOKIE_NAME } from "./INTERACTION_COOKIE_NAME.ts";
 import { toSignInResource } from "./toSignInResource.ts";
 import { readSignIn } from "./readSignIn.ts";

@@ -1,5 +1,5 @@
 import { type IResult, ok } from "@fundusstack/platform-sdk/core";
-import type { IOperationResult, IRequestError } from "@fundusstack/server";
+import type { IOperationResult, IRequestError } from "@fundusstack/server-sdk/http";
 import { publishedJwks } from "../../../services/publishedJwks.ts";
 import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 

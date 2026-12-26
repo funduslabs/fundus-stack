@@ -3,7 +3,7 @@ import {
   type IRelationship,
   type ISpiceDbContext,
   type ISpiceDbError,
-} from "@fundusstack/authz";
+} from "@fundusstack/server-sdk/spicedb";
 import { type IResult, ok } from "@fundusstack/platform-sdk/core";
 import { WRITE_BATCH_SIZE } from "../constants/WRITE_BATCH_SIZE.ts";
 

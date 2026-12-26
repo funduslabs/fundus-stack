@@ -1,4 +1,4 @@
-import { receiveMail } from "@fundusstack/mail";
+import { receiveMail } from "@fundusstack/server-sdk/mail";
 import type { IMailMessage } from "@fundusstack/testing";
 import type { WebhookDelivery } from "../interfaces/WebhookDelivery.ts";
 import type { WebhookReceiver } from "../interfaces/WebhookReceiver.ts";

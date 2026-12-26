@@ -1,4 +1,4 @@
-import type { IAssociatedData } from "@fundusstack/secrets";
+import type { IAssociatedData } from "@fundusstack/server-sdk/secrets";
 
 /**
  * What the encrypted secret of an authenticator app is bound to: its

@@ -1,6 +1,6 @@
-import { readRelationships } from "@fundusstack/authz";
+import { readRelationships } from "@fundusstack/server-sdk/spicedb";
 import { err, type IResult } from "@fundusstack/platform-sdk/core";
-import type { IRequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server-sdk/http";
 import { spiceDbFailure } from "../../../services/spiceDbFailure.ts";
 import type { IDeleteMatchingRelationshipsArgs } from "../interfaces/IDeleteMatchingRelationshipsArgs.ts";
 import { deleteRelationshipBatches } from "./deleteRelationshipBatches.ts";

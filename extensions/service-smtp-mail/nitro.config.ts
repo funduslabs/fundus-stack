@@ -41,7 +41,7 @@ export const builtinWorkerExports = {};`,
       title: "Fundus SMTP mail service API",
       version: "1.0.0",
       description:
-        "The SMTP mail service, an open-source extension of Fundus: it implements the contract of the mail service (`mailService.v1.json` of `@fundusstack/mail`) below `/api/smtp-mail/v1` and hands every mail of the platform to the mail server of its configuration over SMTP. `GET /status` and `POST /mails` are the operations of that contract, signed as Standard Webhooks; health and version are for probes. Called only inside the installation, at the service address. Statuses every operation can answer are not repeated per operation: `404` for an unknown path and `405` for another method of a known path.",
+        "The SMTP mail service, an open-source extension of Fundus: it implements the contract of the mail service (`mailService.v1.json` of `@fundusstack/server-sdk/mail`) below `/api/smtp-mail/v1` and hands every mail of the platform to the mail server of its configuration over SMTP. `GET /status` and `POST /mails` are the operations of that contract, signed as Standard Webhooks; health and version are for probes. Called only inside the installation, at the service address. Statuses every operation can answer are not repeated per operation: `404` for an unknown path and `405` for another method of a known path.",
     },
     ui: { scalar: false, swagger: false },
   },

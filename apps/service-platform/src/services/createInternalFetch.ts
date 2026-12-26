@@ -1,6 +1,11 @@
 import { err, type IResult, type ILogger, ok } from "@fundusstack/platform-sdk/core";
-import type { IRequestError } from "@fundusstack/server";
-import { createMtlsFetch, loadTlsIdentity, type IMtlsFetch, type ITlsFiles } from "@fundusstack/mtls";
+import type { IRequestError } from "@fundusstack/server-sdk/http";
+import {
+  createMtlsFetch,
+  loadTlsIdentity,
+  type IMtlsFetch,
+  type ITlsFiles,
+} from "@fundusstack/server-sdk/mtls";
 
 /**
  * The `fetch` of calls to the products of the installation (manifests,

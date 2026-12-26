@@ -1,5 +1,5 @@
 import type { IResult } from "@fundusstack/platform-sdk/core";
-import type { IRequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server-sdk/http";
 import { encryptSecret } from "../../../services/encryptSecret.ts";
 import { keyRingOf } from "../../../services/keyRingOf.ts";
 import type { IEncryptClientSecretArgs } from "../interfaces/IEncryptClientSecretArgs.ts";

@@ -4,7 +4,7 @@ import {
   parseFieldsets,
   type IOperationResult,
   type IRequestError,
-} from "@fundusstack/server";
+} from "@fundusstack/server-sdk/http";
 import { toDelegationResource } from "./toDelegationResource.ts";
 import { readDelegation } from "./readDelegation.ts";
 import { ownUserIdOf } from "./ownUserIdOf.ts";

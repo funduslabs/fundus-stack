@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/platform-sdk/core";
-import { readBearerToken, type IRequestError } from "@fundusstack/server";
+import { readBearerToken, type IRequestError } from "@fundusstack/server-sdk/http";
 import type { IPrincipal } from "../interfaces/IPrincipal.ts";
 import type { ITenant } from "../interfaces/ITenant.ts";
 import type { IOperationsContext } from "../interfaces/IOperationsContext.ts";

@@ -5,7 +5,7 @@ import {
   type IOperationResult,
   parseInclude,
   type IRequestError,
-} from "@fundusstack/server";
+} from "@fundusstack/server-sdk/http";
 import { type IResult, ok } from "@fundusstack/platform-sdk/core";
 import { toPermissionResource } from "../../../services/toPermissionResource.ts";
 import { listPermissions } from "./listPermissions.ts";

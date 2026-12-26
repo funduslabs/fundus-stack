@@ -1,4 +1,4 @@
-import { respondToOperation, type IResponseDefinition, toHttpError } from "@fundusstack/server";
+import { respondToOperation, type IResponseDefinition, toHttpError } from "@fundusstack/server-sdk/http";
 import type { Middleware } from "nitro/h3";
 import { useServerApplication } from "../clients/useServerApplication.ts";
 

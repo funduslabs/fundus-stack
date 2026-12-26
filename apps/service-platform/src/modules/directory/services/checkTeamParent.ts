@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/platform-sdk/core";
-import type { IRequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server-sdk/http";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import type { ICheckTeamParentArgs } from "../interfaces/ICheckTeamParentArgs.ts";
 import { findTeamById } from "../repositories/findTeamById.ts";

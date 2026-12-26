@@ -1,4 +1,4 @@
-import { describeOperation, handleLiveness } from "@fundusstack/server";
+import { describeOperation, handleLiveness } from "@fundusstack/server-sdk/http";
 import { defineHandler, defineRouteMeta } from "nitro";
 
 defineRouteMeta({

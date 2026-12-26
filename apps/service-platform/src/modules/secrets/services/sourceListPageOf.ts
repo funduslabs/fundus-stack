@@ -1,5 +1,5 @@
-import type { ISecretEntry, ISecretEntryPage } from "@fundusstack/secrets";
-import type { IListPage } from "@fundusstack/server";
+import type { ISecretEntry, ISecretEntryPage } from "@fundusstack/server-sdk/secrets";
+import type { IListPage } from "@fundusstack/server-sdk/http";
 
 /**
  * A page of a source as a page of a list. It has no page before it, because

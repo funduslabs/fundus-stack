@@ -1,4 +1,4 @@
-import type { IMailAddress } from "@fundusstack/mail";
+import type { IMailAddress } from "@fundusstack/server-sdk/mail";
 
 /** `Name <address>`, with the name optionally quoted. */
 const NAMED_ADDRESS = /^\s*"?([^"<]*?)"?\s*<([^<>\s]+)>\s*$/u;

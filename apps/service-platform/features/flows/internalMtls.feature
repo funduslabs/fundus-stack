@@ -6,7 +6,7 @@ Feature: The gateway and the platform connect over mutual TLS
   `gateway.tls` the gateway reaches the platform with its certificate of
   that authority, accepts only a server certificate of it and refuses every
   plain `http:` address: there is no fallback to plain HTTP. The
-  certificates of the scenario come from `@fundusstack/mtls`.
+  certificates of the scenario come from `@fundusstack/server-sdk/mtls`.
 
   Background:
     Given an organization "acme" with the owner "alice"

@@ -1,4 +1,4 @@
-import type { IObjectReference } from "@fundusstack/authz";
+import type { IObjectReference } from "@fundusstack/server-sdk/spicedb";
 
 /**
  * The tenant whose relationships `deleteTenantRelationships` deletes.

@@ -5,7 +5,7 @@ import {
   parseFieldsets,
   type IOperationResult,
   type IRequestError,
-} from "@fundusstack/server";
+} from "@fundusstack/server-sdk/http";
 import { toWebhookDeliveryResource } from "./toWebhookDeliveryResource.ts";
 import { listWebhookDeliveries } from "./listWebhookDeliveries.ts";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";

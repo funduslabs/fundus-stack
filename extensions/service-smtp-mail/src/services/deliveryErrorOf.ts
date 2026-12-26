@@ -1,4 +1,4 @@
-import type { IRequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server-sdk/http";
 import { UNAVAILABLE_REASONS } from "../constants/UNAVAILABLE_REASONS.ts";
 import { smtpFailureSchema } from "../schemas/smtpFailureSchema.ts";
 

@@ -1,4 +1,4 @@
-import { readValidatedRequestBody, toHttpError } from "@fundusstack/server";
+import { readValidatedRequestBody, toHttpError } from "@fundusstack/server-sdk/http";
 import { defineHandler, defineRouteMeta } from "nitro";
 import { oauthValidationError } from "../../../../../../errors/oauthValidationError.ts";
 import { operationMiddleware } from "../../../../../../services/operationMiddleware.ts";

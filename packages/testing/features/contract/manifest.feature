@@ -6,7 +6,7 @@ Feature: Contract: the product's manifest
   fragment keeps every resource in its tenant: each definition has
   `relation tenant: tenant` and each permission ends with
   `& tenant->member`, as `schemaFragmentProblemOf` of
-  `@fundusstack/authz` checks before the platform composes the schema.
+  `@fundusstack/server-sdk/spicedb` checks before the platform composes the schema.
 
   Background:
     Given the service is ready for the contract tests

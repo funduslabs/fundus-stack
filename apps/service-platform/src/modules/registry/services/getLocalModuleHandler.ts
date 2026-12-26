@@ -4,7 +4,7 @@ import {
   parseFieldsets,
   type IOperationResult,
   type IRequestError,
-} from "@fundusstack/server";
+} from "@fundusstack/server-sdk/http";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import type { IGetLocalModuleRequest } from "../interfaces/IGetLocalModuleRequest.ts";
 import { readLocalModule } from "./readLocalModule.ts";

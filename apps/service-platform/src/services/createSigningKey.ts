@@ -1,7 +1,7 @@
 import { createUuidV7, type IResult, ok } from "@fundusstack/platform-sdk/core";
-import type { IRequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server-sdk/http";
 import { exportJWK, generateKeyPair } from "jose";
-import { type IKeyRing } from "@fundusstack/secrets";
+import { type IKeyRing } from "@fundusstack/server-sdk/secrets";
 import { encryptSecret } from "./encryptSecret.ts";
 import type { INewSigningKey } from "../interfaces/INewSigningKey.ts";
 import { signingKeyBindingOf } from "./signingKeyBindingOf.ts";

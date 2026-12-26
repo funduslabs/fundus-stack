@@ -1,6 +1,6 @@
 import { attempt, err, type IResult, ok } from "@fundusstack/platform-sdk/core";
-import type { IMail } from "@fundusstack/mail";
-import type { IRequestError } from "@fundusstack/server";
+import type { IMail } from "@fundusstack/server-sdk/mail";
+import type { IRequestError } from "@fundusstack/server-sdk/http";
 import type { Transporter } from "nodemailer";
 import { SEND_TIMEOUT_MS } from "../constants/SEND_TIMEOUT_MS.ts";
 import { deliveryErrorOf } from "./deliveryErrorOf.ts";

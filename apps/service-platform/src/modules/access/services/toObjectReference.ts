@@ -1,4 +1,4 @@
-import type { IObjectReference } from "@fundusstack/authz";
+import type { IObjectReference } from "@fundusstack/server-sdk/spicedb";
 
 /**
  * Reads an `ObjectRef` of the authorisation API, `<type>:<id>`; the

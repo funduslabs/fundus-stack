@@ -1,4 +1,4 @@
-import type { ISubjectReference } from "@fundusstack/authz";
+import type { ISubjectReference } from "@fundusstack/server-sdk/spicedb";
 import { type IResult, ok } from "@fundusstack/platform-sdk/core";
 import type { IErrorSource } from "../interfaces/IErrorSource.ts";
 import { parseObjectReference } from "./parseObjectReference.ts";

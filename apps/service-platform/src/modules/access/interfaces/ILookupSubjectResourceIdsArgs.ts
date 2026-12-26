@@ -1,4 +1,4 @@
-import type { IConsistency, ISubjectReference } from "@fundusstack/authz";
+import type { IConsistency, ISubjectReference } from "@fundusstack/server-sdk/spicedb";
 import type { IListAuthorizedResourcesQuery } from "./IListAuthorizedResourcesQuery.ts";
 
 /**

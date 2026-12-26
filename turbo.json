@@ -7,6 +7,11 @@
       "dependsOn": ["^build"],
       "outputs": ["dist/**", ".output/**"]
     },
+    // Its tests use the testing package, which depends on it, so its build does not wait for it.
+    "@fundusstack/server-sdk#build": {
+      "dependsOn": ["@fundusstack/platform-sdk#build"],
+      "outputs": ["dist/**"]
+    },
     // The UI package uses the module SDK, which depends on it, only in its module tests, so its build does not wait for it.
     "@fundusstack/ui#build": {
       "dependsOn": ["@fundusstack/platform-sdk#build"],

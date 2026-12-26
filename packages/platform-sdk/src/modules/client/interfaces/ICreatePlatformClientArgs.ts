@@ -23,7 +23,7 @@ export interface ICreatePlatformClientArgs {
    * tenant's public address; the platform takes the tenant from the JWT.
    * It must be `https`, and `fetch` must present the service's client
    * certificate of the internal authority (`createMtlsFetch` of
-   * `@fundusstack/mtls`).
+   * `@fundusstack/server-sdk/mtls`).
    */
   readonly internalUrl?: string;
   /** Where the credential comes from: `serviceCredentials.exchange(…)` or `serviceCredentials.forTenant(…)`. */
@@ -32,7 +32,7 @@ export interface ICreatePlatformClientArgs {
   readonly fetch?: IFetchFunction;
   /**
    * The W3C `traceparent` of the caller's active span (`formatTraceparent`
-   * of `@fundusstack/server`), read for every request of a server transport
+   * of `@fundusstack/server-sdk/http`), read for every request of a server transport
    * and sent with it, so the platform continues the caller's trace (policy
    * § 10.7 (2)). In the browser the module host sends its own.
    */

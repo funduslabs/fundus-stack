@@ -1,4 +1,4 @@
-import type { IRelationship } from "@fundusstack/authz";
+import type { IRelationship } from "@fundusstack/server-sdk/spicedb";
 
 /**
  * Every user and service account is a principal of the product, reached while

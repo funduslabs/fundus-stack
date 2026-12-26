@@ -1,4 +1,4 @@
-import type { IRelationship } from "@fundusstack/authz";
+import type { IRelationship } from "@fundusstack/server-sdk/spicedb";
 import type { ITransaction } from "../../../interfaces/ITransaction.ts";
 import { catalogPermissions } from "../../../services/catalogPermissions.ts";
 import { peopleOnlyPermissionIds } from "../../../services/peopleOnlyPermissionIds.ts";

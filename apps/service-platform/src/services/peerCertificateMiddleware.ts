@@ -1,5 +1,5 @@
-import { toHttpError } from "@fundusstack/server";
-import { isAuthorizedPeer } from "@fundusstack/mtls";
+import { toHttpError } from "@fundusstack/server-sdk/http";
+import { isAuthorizedPeer } from "@fundusstack/server-sdk/mtls";
 import type { Middleware } from "nitro/h3";
 import { usePlatformConfig } from "../clients/usePlatformConfig.ts";
 

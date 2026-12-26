@@ -1,4 +1,4 @@
-import type { IDataKeyStore, IReplaceArgs } from "@fundusstack/secrets";
+import type { IDataKeyStore, IReplaceArgs } from "@fundusstack/server-sdk/secrets";
 import { and, eq } from "drizzle-orm";
 import { withTenantTransaction } from "./withTenantTransaction.ts";
 import type { IDatabaseContext } from "../interfaces/IDatabaseContext.ts";

@@ -1,4 +1,4 @@
-import type { IRequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server-sdk/http";
 import type { ISignInRequestAttributes } from "../interfaces/ISignInRequestAttributes.ts";
 
 /** The attributes only `sso` takes. */

@@ -1,5 +1,5 @@
 import { type IResult, ok } from "@fundusstack/platform-sdk/core";
-import type { IListPage, IRequestError } from "@fundusstack/server";
+import type { IListPage, IRequestError } from "@fundusstack/server-sdk/http";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import type { IPageAuthorizedResourceIdsArgs } from "../interfaces/IPageAuthorizedResourceIdsArgs.ts";
 import { assertNoSchemaInternal } from "./assertNoSchemaInternal.ts";

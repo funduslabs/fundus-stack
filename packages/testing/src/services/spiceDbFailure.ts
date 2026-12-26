@@ -1,4 +1,4 @@
-import type { ISpiceDbError } from "@fundusstack/authz";
+import type { ISpiceDbError } from "@fundusstack/server-sdk/spicedb";
 import type { IFakeError } from "../interfaces/IFakeError.ts";
 
 /**

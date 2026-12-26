@@ -1,5 +1,5 @@
 import { attempt } from "@fundusstack/platform-sdk/core";
-import { startPollingWorker } from "@fundusstack/events-server";
+import { startPollingWorker } from "@fundusstack/server-sdk/events";
 import { MAIL_CONCURRENCY } from "../constants/MAIL_CONCURRENCY.ts";
 import type { IBackgroundWorker } from "../interfaces/IBackgroundWorker.ts";
 import type { IClaimedMail } from "../interfaces/IClaimedMail.ts";

@@ -1,4 +1,4 @@
-import type { IKeyRing, ISecretSourceResult } from "@fundusstack/secrets";
+import type { IKeyRing, ISecretSourceResult } from "@fundusstack/server-sdk/secrets";
 import type { IBoundSecret } from "./IBoundSecret.ts";
 
 /** Input of `boundSecretAnswerOf`. */

@@ -1,5 +1,5 @@
 import { X509Certificate } from "node:crypto";
-import type { IJsonApiResource } from "@fundusstack/server";
+import type { IJsonApiResource } from "@fundusstack/server-sdk/http";
 
 /**
  * Turns the certificate of a tenant's authority into its

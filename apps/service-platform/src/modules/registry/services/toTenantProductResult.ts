@@ -1,4 +1,8 @@
-import { applySparseFieldsets, createResourceDocument, type IOperationResult } from "@fundusstack/server";
+import {
+  applySparseFieldsets,
+  createResourceDocument,
+  type IOperationResult,
+} from "@fundusstack/server-sdk/http";
 import type { ITenantProductView } from "../interfaces/ITenantProductView.ts";
 import { tenantProductEtagOf } from "./tenantProductEtagOf.ts";
 import { toTenantProductResource } from "./toTenantProductResource.ts";

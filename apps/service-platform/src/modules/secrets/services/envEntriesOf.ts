@@ -1,7 +1,7 @@
 import { parseEnv } from "node:util";
 import { err, type IResult, ok } from "@fundusstack/platform-sdk/core";
 import { isSecretName } from "@fundusstack/platform-sdk/secrets";
-import type { IRequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server-sdk/http";
 import { IMPORT_LIMIT } from "../constants/IMPORT_LIMIT.ts";
 import { invalidEnvFileError } from "../errors/invalidEnvFileError.ts";
 import type { IEnvEntry } from "../interfaces/IEnvEntry.ts";

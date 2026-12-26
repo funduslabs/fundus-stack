@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/platform-sdk/core";
-import type { IRequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server-sdk/http";
 import { createEmailCode } from "../../../services/createEmailCode.ts";
 import { hashCode } from "../../../services/hashCode.ts";
 import { internalError } from "../../../services/internalError.ts";

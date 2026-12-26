@@ -1,4 +1,4 @@
-import { telemetryConfigSchema } from "@fundusstack/server";
+import { telemetryConfigSchema } from "@fundusstack/server-sdk/http";
 import { z } from "zod";
 import { smtpConfigSchema } from "./smtpConfigSchema.ts";
 

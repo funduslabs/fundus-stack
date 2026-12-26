@@ -1,4 +1,4 @@
-import type { IPlatformJwtVerification } from "@fundusstack/server";
+import type { IPlatformJwtVerification } from "@fundusstack/server-sdk/http";
 
 /**
  * A request the stub product received.

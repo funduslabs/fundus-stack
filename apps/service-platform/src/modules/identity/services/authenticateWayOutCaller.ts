@@ -1,5 +1,5 @@
 import { attemptSync, isUuid } from "@fundusstack/platform-sdk/core";
-import { WAY_OUT_AUDIENCE } from "@fundusstack/server";
+import { WAY_OUT_AUDIENCE } from "@fundusstack/server-sdk/http";
 import { decodeJwt } from "jose";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { PLATFORM_SLUG } from "../../../constants/PLATFORM_SLUG.ts";

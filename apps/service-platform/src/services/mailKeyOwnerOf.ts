@@ -1,4 +1,4 @@
-import { INSTALLATION_KEY_OWNER } from "@fundusstack/secrets";
+import { INSTALLATION_KEY_OWNER } from "@fundusstack/server-sdk/secrets";
 import { OPERATOR_PARTITION } from "../constants/OPERATOR_PARTITION.ts";
 
 /**

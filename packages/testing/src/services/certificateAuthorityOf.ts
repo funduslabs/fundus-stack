@@ -1,4 +1,4 @@
-import { createCertificateAuthority, type ICertificateAuthority } from "@fundusstack/mtls";
+import { createCertificateAuthority, type ICertificateAuthority } from "@fundusstack/server-sdk/mtls";
 import type { IFakePlatformState } from "../interfaces/IFakePlatformState.ts";
 
 /** How long the authority of an organisation is valid: ten years. */

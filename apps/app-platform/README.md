@@ -22,7 +22,7 @@ scripts/smokeTestAppImage.sh app-platform
 ```
 
 The image serves the build on port 8080 with
-[`@fundusstack/static-server`](../../packages/static-server/README.md), bundled
+[`@fundusstack/server-sdk/static`](../../packages/server-sdk/README.md#static), bundled
 into one file and started by [`serve.mjs`](./serve.mjs): files below
 `/static/` cached for good (a missing one is `404`), other files with
 `no-cache` and an `ETag`, and every other path `index.html` with `no-store`.

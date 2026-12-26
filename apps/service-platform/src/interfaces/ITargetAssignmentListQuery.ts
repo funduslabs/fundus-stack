@@ -1,4 +1,4 @@
-import type { ISortField } from "@fundusstack/server";
+import type { ISortField } from "@fundusstack/server-sdk/http";
 import type { IDeleteTargetAssignmentRowsArgs } from "./IDeleteTargetAssignmentRowsArgs.ts";
 
 /**

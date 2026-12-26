@@ -1,4 +1,4 @@
-import type { IOutboxTransaction } from "@fundusstack/events-server";
+import type { IOutboxTransaction } from "@fundusstack/server-sdk/events";
 import type { ITenantTransaction } from "../interfaces/ITenantTransaction.ts";
 import { executeStatement } from "../repositories/executeStatement.ts";
 

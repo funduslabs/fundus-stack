@@ -1,4 +1,4 @@
-import type { IRelationship } from "@fundusstack/authz";
+import type { IRelationship } from "@fundusstack/server-sdk/spicedb";
 import type { ITenantProduct } from "../../../interfaces/ITenantProduct.ts";
 import { toEnabledRelationship } from "../../../services/toEnabledRelationship.ts";
 import { toServiceMemberRelationship } from "./toServiceMemberRelationship.ts";

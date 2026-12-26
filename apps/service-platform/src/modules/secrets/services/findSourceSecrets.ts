@@ -1,6 +1,6 @@
 import { err, type IResult, ok } from "@fundusstack/platform-sdk/core";
-import type { ISecretEntry } from "@fundusstack/secrets";
-import type { IRequestError } from "@fundusstack/server";
+import type { ISecretEntry } from "@fundusstack/server-sdk/secrets";
+import type { IRequestError } from "@fundusstack/server-sdk/http";
 import { SOURCE_SCAN_PAGES } from "../constants/SOURCE_SCAN_PAGES.ts";
 import type { IReadSourcePageArgs } from "../interfaces/IReadSourcePageArgs.ts";
 import { readSourcePage } from "./readSourcePage.ts";

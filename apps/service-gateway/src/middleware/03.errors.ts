@@ -1,4 +1,4 @@
-import { createErrorMiddleware } from "@fundusstack/server";
+import { createErrorMiddleware } from "@fundusstack/server-sdk/http";
 import { defineMiddleware } from "nitro";
 import { useServerApplication } from "../clients/useServerApplication.ts";
 

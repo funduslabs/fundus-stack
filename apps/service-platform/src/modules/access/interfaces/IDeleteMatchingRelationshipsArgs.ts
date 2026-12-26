@@ -1,4 +1,4 @@
-import type { IReadRelationshipsFilter, IRelationship } from "@fundusstack/authz";
+import type { IReadRelationshipsFilter, IRelationship } from "@fundusstack/server-sdk/spicedb";
 
 /**
  * Relationships to read and delete for good: those of a filter that a predicate keeps.

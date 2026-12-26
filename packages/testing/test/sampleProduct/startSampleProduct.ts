@@ -10,7 +10,7 @@ import {
   handleDeletionEvent,
   type IPlatformClient,
 } from "@fundusstack/platform-sdk";
-import { createPlatformJwtVerifier, type IPlatformJwtClaims } from "@fundusstack/server";
+import { createPlatformJwtVerifier, type IPlatformJwtClaims } from "@fundusstack/server-sdk/http";
 import postgres, { type TransactionSql } from "postgres";
 import { enqueueSampleEvent } from "./enqueueSampleEvent.ts";
 import { isSignedDelivery } from "./isSignedDelivery.ts";

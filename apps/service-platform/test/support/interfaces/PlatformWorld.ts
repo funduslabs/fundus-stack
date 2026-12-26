@@ -23,7 +23,7 @@ import type { ServiceTls } from "./ServiceTls.ts";
 import type { CustomerServer } from "./CustomerServer.ts";
 import type { TargetServer } from "./TargetServer.ts";
 import type { IdentityProviderServer } from "./IdentityProviderServer.ts";
-import type { ICreateWayOutFetchArgs } from "@fundusstack/server";
+import type { ICreateWayOutFetchArgs } from "@fundusstack/server-sdk/http";
 
 /**
  * The Cucumber world of one scenario (`this` in every step). Created fresh

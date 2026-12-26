@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/platform-sdk/core";
-import type { IRequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server-sdk/http";
 import type { IEnforceRateLimitArgs } from "../interfaces/IEnforceRateLimitArgs.ts";
 import { useRateLimitStore } from "../clients/useRateLimitStore.ts";
 

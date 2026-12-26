@@ -1,4 +1,4 @@
-import { type IRequestError, toHttpError } from "@fundusstack/server";
+import { type IRequestError, toHttpError } from "@fundusstack/server-sdk/http";
 import { enforceRateLimits } from "./enforceRateLimits.ts";
 import type { IRateLimitedCaller } from "./interfaces/IRateLimitedCaller.ts";
 

@@ -1,4 +1,4 @@
-import type { IRelationship } from "@fundusstack/authz";
+import type { IRelationship } from "@fundusstack/server-sdk/spicedb";
 import { RIGHT_RELATIONS } from "../constants/RIGHT_RELATIONS.ts";
 import type { INewSecretFolderGrant } from "../interfaces/INewSecretFolderGrant.ts";
 

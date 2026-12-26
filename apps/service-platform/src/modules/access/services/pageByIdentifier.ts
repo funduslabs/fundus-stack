@@ -5,7 +5,7 @@ import {
   type IListPage,
   type IPageQuery,
   type IRequestError,
-} from "@fundusstack/server";
+} from "@fundusstack/server-sdk/http";
 
 /**
  * One page, by the cursor pagination profile, of a list that SpiceDB

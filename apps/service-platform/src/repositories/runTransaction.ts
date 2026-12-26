@@ -1,5 +1,5 @@
 import { attempt, err, type IResult, ok } from "@fundusstack/platform-sdk/core";
-import type { IRequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server-sdk/http";
 import type { IPlatformDatabase } from "../interfaces/IPlatformDatabase.ts";
 import type { IPlatformTransaction } from "../interfaces/IPlatformTransaction.ts";
 import { requestErrorOf } from "../services/requestErrorOf.ts";

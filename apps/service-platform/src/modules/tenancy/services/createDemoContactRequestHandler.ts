@@ -1,5 +1,9 @@
 import { type IResult, ok } from "@fundusstack/platform-sdk/core";
-import { createResourceDocument, type IOperationResult, type IRequestError } from "@fundusstack/server";
+import {
+  createResourceDocument,
+  type IOperationResult,
+  type IRequestError,
+} from "@fundusstack/server-sdk/http";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";

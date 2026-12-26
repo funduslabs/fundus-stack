@@ -12,7 +12,7 @@
  * prints what it did and never a secret.
  */
 import { attempt, err, type IResult } from "@fundusstack/platform-sdk/core";
-import { type IRequestError } from "@fundusstack/server";
+import { type IRequestError } from "@fundusstack/server-sdk/http";
 import { useLogger } from "./clients/useLogger.ts";
 import { closeClients } from "./services/closeClients.ts";
 import resetOperatorAccess from "./commands/reset-operator-access.ts";

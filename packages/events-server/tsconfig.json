@@ -1,8 +1,0 @@
-{
-  "extends": "@fundusstack/platform-sdk/tsconfig/library.json",
-  "compilerOptions": {
-    "declaration": true,
-    "isolatedDeclarations": true
-  },
-  "include": ["src", "test", "*.config.ts"]
-}

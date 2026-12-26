@@ -1,4 +1,4 @@
-import { createResourceResult, type IOperationResult } from "@fundusstack/server";
+import { createResourceResult, type IOperationResult } from "@fundusstack/server-sdk/http";
 import type { ICheckedSecretSource } from "../interfaces/ICheckedSecretSource.ts";
 import { toSecretSourceResource } from "./toSecretSourceResource.ts";
 

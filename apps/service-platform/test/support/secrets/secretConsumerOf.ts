@@ -7,7 +7,7 @@ import {
   type ISecretClient,
   type IServiceCredentials,
 } from "@fundusstack/platform-sdk";
-import type { ISecretResolver } from "@fundusstack/secrets";
+import type { ISecretResolver } from "@fundusstack/server-sdk/secrets";
 import { createTestClient } from "../createTestClient.ts";
 import { sendClientRequest } from "../http/sendClientRequest.ts";
 import type { PlatformWorld } from "../interfaces/PlatformWorld.ts";
@@ -18,7 +18,7 @@ import { testBaseHost } from "../testBaseHost.ts";
 interface SecretConsumer {
   /** Its credentials, with the token endpoint of the platform. */
   readonly credentials: IServiceCredentials;
-  /** Resolves its secrets; an `ISecretResolver` of `@fundusstack/secrets`. */
+  /** Resolves its secrets; an `ISecretResolver` of `@fundusstack/server-sdk/secrets`. */
   secrets: ISecretClient & ISecretResolver;
   /** Binds the secrets of its objects. */
   readonly binder: ISecretBinder;

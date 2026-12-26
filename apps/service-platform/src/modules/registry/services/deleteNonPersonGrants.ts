@@ -1,6 +1,6 @@
-import { deleteRelationships, readSchema, spiceDbPermissionNameOf } from "@fundusstack/authz";
+import { deleteRelationships, readSchema, spiceDbPermissionNameOf } from "@fundusstack/server-sdk/spicedb";
 import { err, type IResult, ok } from "@fundusstack/platform-sdk/core";
-import type { IRequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server-sdk/http";
 import { peopleOnlyPermissionIds } from "../../../services/peopleOnlyPermissionIds.ts";
 import type { IRegisteredProduct } from "../../../interfaces/IRegisteredProduct.ts";
 import { spiceDbFailure } from "../../../services/spiceDbFailure.ts";

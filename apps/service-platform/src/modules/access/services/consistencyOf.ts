@@ -1,4 +1,4 @@
-import type { IConsistency } from "@fundusstack/authz";
+import type { IConsistency } from "@fundusstack/server-sdk/spicedb";
 
 /**
  * The freshness a request of the authorisation API asks for with

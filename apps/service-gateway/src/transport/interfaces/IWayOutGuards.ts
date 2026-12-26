@@ -1,4 +1,4 @@
-import type { IProtectedAddressGuard } from "@fundusstack/server";
+import type { IProtectedAddressGuard } from "@fundusstack/server-sdk/http";
 
 /** The address guards of the way out (`useWayOutGuards`). */
 export interface IWayOutGuards {

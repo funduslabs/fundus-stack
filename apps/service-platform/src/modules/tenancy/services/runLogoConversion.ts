@@ -1,5 +1,5 @@
 import { err, type IResult } from "@fundusstack/platform-sdk/core";
-import type { IRequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server-sdk/http";
 import { execFile } from "node:child_process";
 import { join, resolve } from "node:path";
 import type { IWorkContext } from "../../../interfaces/IWorkContext.ts";

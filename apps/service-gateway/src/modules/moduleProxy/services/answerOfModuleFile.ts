@@ -1,5 +1,5 @@
 import { err, type IResult, ok } from "@fundusstack/platform-sdk/core";
-import { limitIdleTime, type IRequestError } from "@fundusstack/server";
+import { limitIdleTime, type IRequestError } from "@fundusstack/server-sdk/http";
 import type { IAnswerOfModuleFileArgs } from "../interfaces/IAnswerOfModuleFileArgs.ts";
 import { MODULE_FILE_CACHE } from "../constants/MODULE_FILE_CACHE.ts";
 import { MODULE_FILE_HEADERS } from "../constants/MODULE_FILE_HEADERS.ts";

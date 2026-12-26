@@ -4,7 +4,7 @@
  * transaction of the application role.
  */
 import { createUuidV7, type IResult } from "@fundusstack/platform-sdk/core";
-import type { IRequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server-sdk/http";
 import { postgresUrl, useDatabase } from "@fundusstack/testing";
 import { drizzle } from "drizzle-orm/postgres-js";
 import { deepEqual, equal } from "node:assert/strict";

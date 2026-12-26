@@ -1,4 +1,4 @@
-import { composeSchema } from "@fundusstack/authz";
+import { composeSchema } from "@fundusstack/server-sdk/spicedb";
 import type { IFundusManifest } from "@fundusstack/platform-sdk/manifest";
 import { PLATFORM_PERMISSIONS } from "../constants/PLATFORM_PERMISSIONS.ts";
 

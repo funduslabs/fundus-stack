@@ -1,5 +1,5 @@
 import { type IResult, ok } from "@fundusstack/platform-sdk/core";
-import type { IOperationResult, IRequestError } from "@fundusstack/server";
+import type { IOperationResult, IRequestError } from "@fundusstack/server-sdk/http";
 import { changeHolderAssignments } from "./changeHolderAssignments.ts";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import type { IAddTeamRolesRequest } from "../interfaces/IAddTeamRolesRequest.ts";

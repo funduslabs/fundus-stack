@@ -4,7 +4,7 @@
  */
 import { equal } from "node:assert/strict";
 import { Then } from "@cucumber/cucumber";
-import { createFileKeyManagement } from "@fundusstack/secrets";
+import { createFileKeyManagement } from "@fundusstack/server-sdk/secrets";
 import { orThrow } from "../../support/orThrow.ts";
 import { queryAsTenant } from "@fundusstack/testing";
 import { applicationUrl } from "../../support/database/applicationUrl.ts";

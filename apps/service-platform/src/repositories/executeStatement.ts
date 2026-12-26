@@ -1,4 +1,4 @@
-import type { IOutboxStatement } from "@fundusstack/events-server";
+import type { IOutboxStatement } from "@fundusstack/server-sdk/events";
 import { type SQL, sql } from "drizzle-orm";
 import type { IPlatformTransaction } from "../interfaces/IPlatformTransaction.ts";
 

@@ -5,7 +5,7 @@ import {
   parseInclude,
   type IOperationResult,
   type IRequestError,
-} from "@fundusstack/server";
+} from "@fundusstack/server-sdk/http";
 import { toAuthorizedApplicationResource } from "./toAuthorizedApplicationResource.ts";
 import { readUserApplication } from "./readUserApplication.ts";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";

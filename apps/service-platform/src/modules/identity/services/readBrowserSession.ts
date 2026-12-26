@@ -1,5 +1,5 @@
 import { type IResult, ok } from "@fundusstack/platform-sdk/core";
-import { readCookie, type IRequestError, SESSION_COOKIE_NAMES } from "@fundusstack/server";
+import { readCookie, type IRequestError, SESSION_COOKIE_NAMES } from "@fundusstack/server-sdk/http";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { authenticateSession } from "../services/authenticateSession.ts";
 import type { IBrowserSession } from "../interfaces/IBrowserSession.ts";

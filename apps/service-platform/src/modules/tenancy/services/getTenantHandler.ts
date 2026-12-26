@@ -4,7 +4,7 @@ import {
   type IOperationResult,
   parseFieldsets,
   type IRequestError,
-} from "@fundusstack/server";
+} from "@fundusstack/server-sdk/http";
 import { toTenantResource } from "./toTenantResource.ts";
 import { readTenant } from "./readTenant.ts";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";

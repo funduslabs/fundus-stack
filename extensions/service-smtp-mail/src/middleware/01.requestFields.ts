@@ -1,4 +1,4 @@
-import { createRequestFieldsMiddleware } from "@fundusstack/server";
+import { createRequestFieldsMiddleware } from "@fundusstack/server-sdk/http";
 import { defineMiddleware } from "nitro";
 import { useServerApplication } from "../clients/useServerApplication.ts";
 

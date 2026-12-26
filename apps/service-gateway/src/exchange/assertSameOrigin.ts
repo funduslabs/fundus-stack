@@ -1,5 +1,5 @@
 import { FundusError } from "@fundusstack/platform-sdk/core";
-import { isOriginOfHost, type IRequestFields } from "@fundusstack/server";
+import { isOriginOfHost, type IRequestFields } from "@fundusstack/server-sdk/http";
 import { hasSessionCookie } from "./sessionCookies.ts";
 
 /** Methods that change nothing and need no `Origin`. */

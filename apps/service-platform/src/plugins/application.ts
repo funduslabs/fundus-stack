@@ -1,4 +1,4 @@
-import { logProcessErrors } from "@fundusstack/server";
+import { logProcessErrors } from "@fundusstack/server-sdk/http";
 import { definePlugin } from "nitro";
 import { getEventContext, type H3EventContext } from "nitro/h3";
 import { startApplication } from "../services/startApplication.ts";

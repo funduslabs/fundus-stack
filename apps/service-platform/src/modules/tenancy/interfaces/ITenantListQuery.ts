@@ -1,4 +1,4 @@
-import type { ISortField } from "@fundusstack/server";
+import type { ISortField } from "@fundusstack/server-sdk/http";
 
 /**
  * One page of tenants to read.

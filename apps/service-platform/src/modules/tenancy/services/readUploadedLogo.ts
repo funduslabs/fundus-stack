@@ -1,5 +1,5 @@
 import { err, ERROR_CODES, type IResult } from "@fundusstack/platform-sdk/core";
-import type { IRequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server-sdk/http";
 import type { IWorkContext } from "../../../interfaces/IWorkContext.ts";
 import { LOGO_LIMITS } from "../constants/LOGO_LIMITS.ts";
 import type { ILogo } from "../interfaces/ILogo.ts";

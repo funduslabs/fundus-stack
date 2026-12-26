@@ -1,4 +1,4 @@
-import { schemaFragmentProblemOf } from "@fundusstack/authz";
+import { schemaFragmentProblemOf } from "@fundusstack/server-sdk/spicedb";
 import { namespaceOf, satisfiesVersionRange } from "@fundusstack/platform-sdk/manifest";
 import type { IProductConfig } from "../../../interfaces/IProductConfig.ts";
 import type { IFundusManifest } from "@fundusstack/platform-sdk/manifest";

@@ -1,4 +1,4 @@
-import { readRequestFields, toHttpError } from "@fundusstack/server";
+import { readRequestFields, toHttpError } from "@fundusstack/server-sdk/http";
 import { defineMiddleware } from "nitro";
 import { rawPathOf } from "../forwarding/rawPathOf.ts";
 import { MODULE_FILE_PATH } from "../modules/moduleProxy/constants/MODULE_FILE_PATH.ts";

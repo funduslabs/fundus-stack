@@ -1,5 +1,5 @@
 import { attempt } from "@fundusstack/platform-sdk/core";
-import { readRequestFields, toHttpError } from "@fundusstack/server";
+import { readRequestFields, toHttpError } from "@fundusstack/server-sdk/http";
 import { defineMiddleware } from "nitro";
 import { useAddressBook } from "../clients/useAddressBook.ts";
 import { OWN_PATHS } from "../forwarding/OWN_PATHS.ts";

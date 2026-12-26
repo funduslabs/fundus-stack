@@ -1,8 +1,8 @@
 import { attemptSync, createUuidV7, err, type IResult, ok } from "@fundusstack/platform-sdk/core";
 import { keyRingOf } from "./keyRingOf.ts";
-import type { IRequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server-sdk/http";
 import { type CryptoKey, importJWK, type JWK, SignJWT } from "jose";
-import { INSTALLATION_KEY_OWNER } from "@fundusstack/secrets";
+import { INSTALLATION_KEY_OWNER } from "@fundusstack/server-sdk/secrets";
 import { decryptSecret } from "./decryptSecret.ts";
 import type { ISignedJwt } from "../interfaces/ISignedJwt.ts";
 import type { ISigningKeyRow } from "../interfaces/ISigningKeyRow.ts";

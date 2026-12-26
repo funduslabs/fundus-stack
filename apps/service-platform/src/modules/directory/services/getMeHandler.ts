@@ -5,7 +5,7 @@ import {
   parseFieldsets,
   type IOperationResult,
   type IRequestError,
-} from "@fundusstack/server";
+} from "@fundusstack/server-sdk/http";
 import { requestedIncludes } from "./requestedIncludes.ts";
 import { SINGLE_USER_INCLUDES } from "./SINGLE_USER_INCLUDES.ts";
 import { userIncludesOf } from "./userIncludesOf.ts";

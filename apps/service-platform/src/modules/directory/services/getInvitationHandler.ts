@@ -5,7 +5,7 @@ import {
   parseFieldsets,
   parseInclude,
   type IRequestError,
-} from "@fundusstack/server";
+} from "@fundusstack/server-sdk/http";
 import { toInvitationResource } from "./toInvitationResource.ts";
 import { readInvitation } from "./readInvitation.ts";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
