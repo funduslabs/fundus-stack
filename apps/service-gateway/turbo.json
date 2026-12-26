@@ -1,0 +1,17 @@
+{
+  "$schema": "https://turborepo.com/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    // Not cached: the run also builds app-platform, whose files are not inputs of this task.
+    "test:smoke": {
+      "cache": false,
+      "passThroughEnv": [
+        "FEATURES",
+        "CUCUMBER_PARALLEL",
+        "SERVICE_GATEWAY_IMAGE",
+        "APP_PLATFORM_IMAGE",
+        "DOCKER_*"
+      ]
+    }
+  }
+}

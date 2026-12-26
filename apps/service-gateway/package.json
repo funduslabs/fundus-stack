@@ -10,7 +10,8 @@
     "config:check": "node scripts/checkConfig.ts",
     "start": "node .output/server/index.mjs",
     "typecheck": "tsc --noEmit",
-    "test:features": "node scripts/runFeatures.ts"
+    "test:features": "node scripts/runFeatures.ts",
+    "test:smoke": "node scripts/runFeatures.ts cucumber.smoke.mjs"
   },
   "dependencies": {
     "@fundusstack/platform-sdk": "workspace:^",

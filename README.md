@@ -98,7 +98,7 @@ pnpm check:push   # every check that needs no service tests (pre-push hook)
 | Command                             | What it does                                                                     |
 | ----------------------------------- | -------------------------------------------------------------------------------- |
 | `pnpm build` / `typecheck` / `test` | Runs the task in every package (Turborepo)                                       |
-| `pnpm test:smoke`                   | The smoke tests of `service-platform`: its features tagged `@smoke`              |
+| `pnpm test:smoke`                   | The smoke tests of the services: their features tagged `@smoke`                  |
 | `pnpm test:features`                | The Cucumber features of the services                                            |
 | `pnpm test:modules`                 | Playwright module tests against the built Storybook                              |
 | `pnpm lint` / `pnpm format`         | oxlint / oxfmt                                                                   |
