@@ -2,7 +2,9 @@ Feature: Report a click on "Talk to us" in a demo
   In place of a feature that is off in demos the user interface offers a link
   to the installation's contact. `POST /organization/demo-contact-requests`
   reports that somebody opened it, and at which feature. It becomes an event
-  for the internal subscribers that names no user, and nothing else is stored.
+  for the internal subscribers that names no user, and is counted by its feature
+  (`fundus_platform_demo_contact_requests_total`), without the demo. Nothing else
+  is stored.
   An installation has to switch it on (`platform.demos.shouldReportContact`).
 
   @replica @operation:createDemoContactRequest:201 @event:platform.demo.contact_requested
@@ -32,6 +34,8 @@ Feature: Report a click on "Talk to us" in a demo
     Given the installation reports clicks on "Talk to us"
     And a demo "tryout" that ends at "2099-01-01T00:00:00.000Z" with the owner "alice"
     And the organization "tryout" has the member "bob"
+    And I remember the installation's Prometheus metric "fundus_platform_demo_contact_requests_total" with the labels "feature=platform.add_webhooks" as "webhookClicks"
+    And I remember the installation's Prometheus metric "fundus_platform_demo_contact_requests_total" with the labels "feature=platform.store_secrets" as "secretClicks"
     When "alice" reports 10 clicks on "Talk to us" at "platform.add_webhooks" in "tryout"
     Then each of these requests is answered 201
     Given the request header "Content-Type" is "application/vnd.api+json"
@@ -44,6 +48,17 @@ Feature: Report a click on "Talk to us" in a demo
     And the response is the error "rate_limited"
     And the response has the header "Retry-After"
     And the response matches the documented schema
+    # Counted are the reports that were taken, each at its feature.
+    And the installation's Prometheus metric "fundus_platform_demo_contact_requests_total" with the labels "feature=platform.add_webhooks" soon grows by 10 since "webhookClicks"
+    And the installation's Prometheus metric "fundus_platform_demo_contact_requests_total" with the labels "feature=platform.store_secrets" soon grows by 0 since "secretClicks"
+    And the metric "fundus_platform_demo_contact_requests_total" of the installation has no other label than "feature", one series for each of these features:
+      | platform.add_webhooks               |
+      | platform.connect_secret_sources     |
+      | platform.connect_identity_providers |
+      | platform.connect_customer_services  |
+      | platform.add_customer_modules       |
+      | platform.store_secrets              |
+      | notes.import_files                  |
 
   @replica @operation:createDemoContactRequest:409
   Scenario: A customer reports nothing

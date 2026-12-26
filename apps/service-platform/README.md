@@ -673,8 +673,12 @@ transaction asks `assertFeatureBeforeCall` first as well, so nothing leaves the 
 for people) reports that somebody opened the contact link in place of a feature that is off. It takes only the name of one of the
 `offFeatures`, only while the demo mode is active, only when the installation switched it on with
 `demos.shouldReportContact` (off by default; `isContactReported` of `getDemoMode` tells the user interface), and at most 10 an hour per tenant (`DEMO_CONTACT_LIMIT`). It becomes
-`platform.demo.contact_requested` with `feature` and the `system` as its actor; neither the event nor the counter names the user, and
-nothing else is stored.
+`platform.demo.contact_requested` with `feature` and the `system` as its actor; neither the event nor the count of the limit names the user. The event is
+kept for `durations.outboxRetention` (7 days), longer only by an internal subscriber that asks for it (`webhookRetention`).
+
+**Metric:** `fundus_platform_demo_contact_requests_total{feature}` counts the reports that were taken, only where the switch is on.
+`feature` is one of the `offFeatures`; there is no label for the demo, and nothing else is stored. Every feature starts at `0`, and
+a restart starts again: add up `increase()` over the replicas.
 
 **Tour or exploration.** The owner a demo was made for is asked once whether they want a guided tour: whoever the demo is handed
 over to, or accepts the invitation an operator sent for a demo. `directory_user.tour_choice` is `open` for them until they answer,

@@ -8,12 +8,14 @@ import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import { DEMO_CONTACT_LIMIT } from "../constants/DEMO_CONTACT_LIMIT.ts";
 import type { ICreateDemoContactRequestRequest } from "../interfaces/ICreateDemoContactRequestRequest.ts";
 import { assertDemoContact } from "./assertDemoContact.ts";
+import { countDemoContact } from "./countDemoContact.ts";
 
 /**
  * `POST /organization/demo-contact-requests`: reports a click on "Talk to us"
- * as `platform.demo.contact_requested`, which is all that is kept of it. The
- * event has the feature and the tenant; neither it nor the counter of the
- * limit names the user.
+ * as `platform.demo.contact_requested` and counts it by its feature
+ * (`observeDemoContacts`), which is all that is kept of it. The event has the
+ * feature and the tenant, the metric only the feature; neither they nor the
+ * counter of the limit name the user.
  *
  * @param context - The request context.
  * @param input - The validated request with the feature.
@@ -46,6 +48,7 @@ export async function createDemoContactRequestHandler(
       ),
   });
   if (!event.isOk) return event;
+  countDemoContact(feature);
   return ok({
     status: 201,
     document: createResourceDocument({
