@@ -1,5 +1,5 @@
 import { readRelationships } from "@fundusstack/authz";
-import { err, type IResult } from "@fundusstack/core";
+import { err, type IResult } from "@fundusstack/platform-sdk/core";
 import type { IRequestError } from "@fundusstack/server";
 import { spiceDbFailure } from "../../../services/spiceDbFailure.ts";
 import type { IDeleteMatchingRelationshipsArgs } from "../interfaces/IDeleteMatchingRelationshipsArgs.ts";

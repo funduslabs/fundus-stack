@@ -4,7 +4,7 @@ import {
   type IRelationshipUpdate,
   writeRelationships,
 } from "@fundusstack/authz";
-import { err, ok } from "@fundusstack/core";
+import { err, ok } from "@fundusstack/platform-sdk/core";
 import type { IRelationshipTarget } from "@fundusstack/events-server";
 import { readAuthzGeneration } from "../repositories/readAuthzGeneration.ts";
 import { storeZedToken } from "../repositories/storeZedToken.ts";

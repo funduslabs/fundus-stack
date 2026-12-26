@@ -1,4 +1,4 @@
-import type { ILogger } from "@fundusstack/core";
+import type { ILogger } from "@fundusstack/platform-sdk/core";
 import type { IBuildInfo } from "./IBuildInfo.ts";
 import type { ITelemetryConfig } from "./ITelemetryConfig.ts";
 

@@ -1,4 +1,4 @@
-import { ok } from "@fundusstack/core";
+import { ok } from "@fundusstack/platform-sdk/core";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
 import { isTenantSuspendedEvent } from "../../../services/isTenantSuspendedEvent.ts";
 import type { IEventConsumer } from "../../../interfaces/IEventConsumer.ts";

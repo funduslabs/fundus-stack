@@ -1,4 +1,4 @@
-import { type IMemoized, memoize } from "@fundusstack/core";
+import { type IMemoized, memoize } from "@fundusstack/platform-sdk/core";
 import { createMemoryIdempotencyStore, type IServerApplication } from "@fundusstack/server";
 import { createPlatformReadinessCheck } from "../forwarding/createPlatformReadinessCheck.ts";
 import { createAppPlatformReadinessCheck } from "../forwarding/createAppPlatformReadinessCheck.ts";

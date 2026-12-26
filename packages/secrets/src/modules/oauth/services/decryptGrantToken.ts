@@ -1,4 +1,4 @@
-import { err, type IError, type IResult } from "@fundusstack/core";
+import { err, type IError, type IResult } from "@fundusstack/platform-sdk/core";
 import { decryptWithKeyRings } from "./decryptWithKeyRings.ts";
 import { grantAssociatedDataOf } from "./grantAssociatedDataOf.ts";
 import type { IGrantAssociatedDataOfArgs } from "../interfaces/IGrantAssociatedDataOfArgs.ts";

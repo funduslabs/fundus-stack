@@ -38,9 +38,8 @@
   },
   "dependencies": {
     "@fundusstack/authz": "workspace:^",
-    "@fundusstack/core": "workspace:^",
-    "@fundusstack/manifest": "workspace:^",
     "@fundusstack/mtls": "workspace:^",
+    "@fundusstack/platform-sdk": "workspace:^",
     "jose": "catalog:",
     "postgres": "catalog:",
     "testcontainers": "catalog:",
@@ -48,9 +47,7 @@
   },
   "devDependencies": {
     "@cucumber/cucumber": "catalog:",
-    "@fundusstack/platform-sdk": "workspace:*",
     "@fundusstack/server": "workspace:*",
-    "@fundusstack/tsconfig": "workspace:*",
     "@types/node": "catalog:",
     "msw": "catalog:",
     "publint": "catalog:",

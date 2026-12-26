@@ -1,4 +1,4 @@
-import { attempt, type IResult } from "@fundusstack/core";
+import { attempt, type IResult } from "@fundusstack/platform-sdk/core";
 import type { IRequestError } from "@fundusstack/server";
 import { assertApplicationRole } from "../repositories/assertApplicationRole.ts";
 import { migrateDatabase } from "../repositories/migrateDatabase.ts";

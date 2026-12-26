@@ -1,5 +1,5 @@
 import { timingSafeEqual } from "node:crypto";
-import { err, type IError, type IResult, ok } from "@fundusstack/core";
+import { err, type IError, type IResult, ok } from "@fundusstack/platform-sdk/core";
 import { checkNotPurged } from "../services/checkNotPurged.ts";
 import { checkKeyVersion } from "../services/checkKeyVersion.ts";
 import { checkTenantTransaction } from "./checkTenantTransaction.ts";

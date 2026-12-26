@@ -1,4 +1,4 @@
-import { type IResult, ok } from "@fundusstack/core";
+import { type IResult, ok } from "@fundusstack/platform-sdk/core";
 import { SPICEDB_LONG_TIMEOUT_MS } from "../constants/SPICEDB_LONG_TIMEOUT_MS.ts";
 import type { ISpiceDbContext } from "../interfaces/ISpiceDbContext.ts";
 import type { ISpiceDbError } from "../interfaces/ISpiceDbError.ts";

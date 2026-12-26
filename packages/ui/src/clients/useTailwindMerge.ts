@@ -1,4 +1,4 @@
-import { type IMemoized, memoize } from "@fundusstack/core";
+import { type IMemoized, memoize } from "@fundusstack/platform-sdk/core";
 import { extendTailwindMerge } from "tailwind-merge";
 
 /** Tailwind's class merge, taught the shadow utilities of the kit's theme. */

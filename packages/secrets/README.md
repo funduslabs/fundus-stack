@@ -5,11 +5,11 @@ secrets are envelope encrypted with a data key per tenant, products keep only `s
 reads secrets of a customer's system through the contract of secret sources, logs never show a secret, and people
 connect to target systems with OAuth.
 
-Every function and every method of a returned object that can fail returns an `IResult` of `@fundusstack/core`
+Every function and every method of a returned object that can fail returns an `IResult` of `@fundusstack/platform-sdk/core`
 (a `Promise` of one when it is asynchronous) and never throws: check `isOk` before using the value. The `cause`
 of an error holds what used to be its `details`, e.g. the OAuth error code; it is logged, never sent to a client.
 
-The package runs in Node.js. Only `@fundusstack/secrets/reference` also runs in a browser: it holds the helpers of
+The package runs in Node.js. Only `@fundusstack/platform-sdk/secrets` also runs in a browser: it holds the helpers of
 `secret://` references alone (`parseSecretUri`, `formatSecretUri`, `isSecretName`, `isSecretPath`, `ISecretUri`).
 
 | Export                                                           | Purpose                                                                                                                                                                                                                                                          |

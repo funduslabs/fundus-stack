@@ -1,4 +1,4 @@
-import { attempt } from "@fundusstack/core";
+import { attempt } from "@fundusstack/platform-sdk/core";
 import type { IRealtimeHubContext } from "../interfaces/IRealtimeHubContext.ts";
 import { REALTIME_CHANNEL_PREFIX } from "../constants/REALTIME_CHANNEL_PREFIX.ts";
 

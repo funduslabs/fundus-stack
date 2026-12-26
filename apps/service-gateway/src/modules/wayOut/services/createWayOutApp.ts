@@ -1,4 +1,4 @@
-import { attempt, ERROR_CODES, err, type IResult } from "@fundusstack/core";
+import { attempt, ERROR_CODES, err, type IResult } from "@fundusstack/platform-sdk/core";
 import {
   createErrorHandler,
   createErrorMiddleware,

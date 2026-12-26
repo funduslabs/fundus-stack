@@ -1,4 +1,4 @@
-import { type IResult, ok } from "@fundusstack/core";
+import { type IResult, ok } from "@fundusstack/platform-sdk/core";
 import { hasPermission } from "../services/hasPermission.ts";
 import type { ICheckPermissionArgs } from "../interfaces/ICheckPermissionArgs.ts";
 import type { ICheckPermissionResult } from "../interfaces/ICheckPermissionResult.ts";

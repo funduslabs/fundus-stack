@@ -1,6 +1,6 @@
 import { check, jsonb, pgPolicy, primaryKey, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
-import type { IFundusManifest } from "@fundusstack/manifest";
+import type { IFundusManifest } from "@fundusstack/platform-sdk/manifest";
 import { platformSchema } from "./platformSchema.ts";
 import { tenantIsolationPolicy } from "../repositories/tenantIsolationPolicy.ts";
 import { uuidColumn } from "./uuidColumn.ts";

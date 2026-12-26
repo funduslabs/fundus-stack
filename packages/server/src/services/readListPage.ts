@@ -1,4 +1,4 @@
-import { type IResult, ok } from "@fundusstack/core";
+import { type IResult, ok } from "@fundusstack/platform-sdk/core";
 import { encodeCursor } from "./encodeCursor.ts";
 import type { ICursorPage } from "../interfaces/ICursorPage.ts";
 import type { IListPage } from "../interfaces/IListPage.ts";

@@ -1,4 +1,4 @@
-import { err, ok, type IResult } from "@fundusstack/core";
+import { err, ok, type IResult } from "@fundusstack/platform-sdk/core";
 import type { ICheckedModule } from "../interfaces/ICheckedModule.ts";
 import type { ICheckModuleArgs } from "../interfaces/ICheckModuleArgs.ts";
 import type { IModule } from "../interfaces/IModule.ts";

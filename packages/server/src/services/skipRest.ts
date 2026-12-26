@@ -1,4 +1,4 @@
-import { attempt } from "@fundusstack/core";
+import { attempt } from "@fundusstack/platform-sdk/core";
 
 /** The most bytes of the rest that are read. */
 const SKIPPED_BYTES = 1_048_576;

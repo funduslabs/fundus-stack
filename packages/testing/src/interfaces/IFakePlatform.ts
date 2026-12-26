@@ -1,5 +1,5 @@
 import type { IRelationship } from "@fundusstack/authz";
-import type { IEventEnvelope } from "@fundusstack/core";
+import type { IEventEnvelope } from "@fundusstack/platform-sdk/core";
 import type { IDeletionEventOfArgs } from "./IDeletionEventOfArgs.ts";
 import type { ISpiceDbEndpoint } from "./ISpiceDbEndpoint.ts";
 import type { IFakeOrganization } from "./IFakeOrganization.ts";

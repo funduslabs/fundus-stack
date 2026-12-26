@@ -1,4 +1,4 @@
-import { type IResult, ok } from "@fundusstack/core";
+import { type IResult, ok } from "@fundusstack/platform-sdk/core";
 import type { IRequestError } from "@fundusstack/server";
 import type { IAssignment } from "../../../interfaces/IAssignment.ts";
 import type { IEndAdministrationArgs } from "../../../interfaces/IEndAdministrationArgs.ts";

@@ -1,5 +1,5 @@
 import type { PlatformFetch } from "@fundusstack/module-sdk";
-import { FundusError } from "@fundusstack/core";
+import { FundusError } from "@fundusstack/platform-sdk/core";
 import { TOUR_CHOICE_PATH } from "../constants/TOUR_CHOICE_PATH.ts";
 import type { ITourChoice } from "../interfaces/ITourChoice.ts";
 import type { ITourChoiceState } from "../interfaces/ITourChoiceState.ts";

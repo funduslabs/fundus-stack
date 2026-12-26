@@ -1,5 +1,5 @@
 import type { Agent } from "node:https";
-import type { ILogger } from "@fundusstack/core";
+import type { ILogger } from "@fundusstack/platform-sdk/core";
 import type { IRenewingCertificate } from "@fundusstack/mtls";
 import type { IAddressGuard, IProtectedAddressGuard } from "@fundusstack/server";
 import type { IGatewayConfig } from "../../config/interfaces/IGatewayConfig.ts";

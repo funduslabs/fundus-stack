@@ -1,5 +1,5 @@
 import { AsyncLocalStorage } from "node:async_hooks";
-import { type IMemoized, memoize } from "@fundusstack/core";
+import { type IMemoized, memoize } from "@fundusstack/platform-sdk/core";
 
 /**
  * The tenant whose transaction the running code is part of, `undefined`

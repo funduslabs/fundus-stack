@@ -3,7 +3,7 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { type IApprovalRequest, approveApprovalRequest, createApprovalRequest } from "@fundusstack/approvals";
-import { type IIdentifiedActor, ok } from "@fundusstack/core";
+import { type IIdentifiedActor, ok } from "@fundusstack/platform-sdk/core";
 import {
   createDataKeys,
   createFileKeyManagement,

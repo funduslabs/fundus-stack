@@ -2,7 +2,7 @@ import { once } from "node:events";
 import { createServer } from "node:http";
 import { syncBuiltinESMExports } from "node:module";
 import type { AddressInfo } from "node:net";
-import { createLogger, type ILogEntry, ok } from "@fundusstack/core";
+import { createLogger, type ILogEntry, ok } from "@fundusstack/platform-sdk/core";
 import { http, HttpResponse } from "msw";
 import { type SetupServer, setupServer } from "msw/node";
 import { InMemorySpanExporter, SimpleSpanProcessor, TracerProvider } from "@opentelemetry/sdk-trace";

@@ -1,4 +1,4 @@
-import type { IEventEnvelope } from "@fundusstack/core";
+import type { IEventEnvelope } from "@fundusstack/platform-sdk/core";
 
 /**
  * Whether an event says that its tenant got another address:

@@ -1,6 +1,6 @@
 import type { IReadinessCheck } from "@fundusstack/server";
 import { sql } from "drizzle-orm";
-import { ok } from "@fundusstack/core";
+import { ok } from "@fundusstack/platform-sdk/core";
 import { stepDoneOf } from "./stepDoneOf.ts";
 import { withTimeout } from "./withTimeout.ts";
 import { useDatabase } from "../clients/useDatabase.ts";

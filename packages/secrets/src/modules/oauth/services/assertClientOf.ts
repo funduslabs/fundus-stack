@@ -1,4 +1,4 @@
-import { err, type IError, type IResult, ok } from "@fundusstack/core";
+import { err, type IError, type IResult, ok } from "@fundusstack/platform-sdk/core";
 import type { IOAuthClientCredentials } from "../interfaces/IOAuthClientCredentials.ts";
 import type { IOAuthTarget } from "../interfaces/IOAuthTarget.ts";
 

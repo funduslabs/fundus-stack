@@ -4,7 +4,7 @@ const PATH = /^\/(?:(?!\.\.?(?:\/|$))[A-Za-z0-9_.-]+(?:\/(?!\.\.?(?:\/|$))[A-Za-
 /**
  * Whether a value is a path of the secret source contract: `/` or
  * `/`-separated segments of `[A-Za-z0-9_.-]`, never `.` or `..`, at most 512
- * characters (`isSecretPath` of `@fundusstack/secrets`).
+ * characters (`isSecretPath` of `@fundusstack/platform-sdk/secrets`).
  *
  * @param value - The value of unknown shape.
  * @returns Whether it is such a path.

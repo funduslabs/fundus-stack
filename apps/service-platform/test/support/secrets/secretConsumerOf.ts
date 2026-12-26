@@ -1,4 +1,4 @@
-import { ok } from "@fundusstack/core";
+import { ok } from "@fundusstack/platform-sdk/core";
 import {
   createSecretBinder,
   createSecretClient,

@@ -1,4 +1,4 @@
-import { attempt, type IResult } from "@fundusstack/core";
+import { attempt, type IResult } from "@fundusstack/platform-sdk/core";
 import { platformQueryKey, usePlatformClient } from "@fundusstack/platform-sdk/react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useHost } from "../../../hooks/useHost.ts";

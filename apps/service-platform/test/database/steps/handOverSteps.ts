@@ -2,7 +2,7 @@
  * @file Steps of a hand-over that SpiceDB did not get: the relationship of
  * the owner is missing, or the outbox of the demo cannot be worked off.
  */
-import { createUuidV7 } from "@fundusstack/core";
+import { createUuidV7 } from "@fundusstack/platform-sdk/core";
 import { interpolate, useDatabase } from "@fundusstack/testing";
 import { Given } from "@cucumber/cucumber";
 import { superuserUrl } from "../../support/database/superuserUrl.ts";

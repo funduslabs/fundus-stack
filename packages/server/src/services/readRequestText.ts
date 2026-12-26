@@ -1,4 +1,4 @@
-import { attempt, err, type IResult, ok } from "@fundusstack/core";
+import { attempt, err, type IResult, ok } from "@fundusstack/platform-sdk/core";
 import type { H3Event } from "h3";
 import { DEFAULT_MAX_BODY_BYTES } from "../constants/DEFAULT_MAX_BODY_BYTES.ts";
 import type { IReadRequestTextArgs } from "../interfaces/IReadRequestTextArgs.ts";

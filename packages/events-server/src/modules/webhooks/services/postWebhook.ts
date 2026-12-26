@@ -1,6 +1,6 @@
 import { request as httpRequest, type IncomingMessage, type RequestOptions } from "node:http";
 import { request as httpsRequest } from "node:https";
-import { attempt, err, type IResult, ok } from "@fundusstack/core";
+import { attempt, err, type IResult, ok } from "@fundusstack/platform-sdk/core";
 import type { IWebhookRequest } from "../interfaces/IWebhookRequest.ts";
 
 /**

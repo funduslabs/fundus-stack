@@ -1,4 +1,4 @@
-import type { ILogger } from "@fundusstack/core";
+import type { ILogger } from "@fundusstack/platform-sdk/core";
 import type { ITelemetry, ITraceContext } from "@fundusstack/server";
 
 /**

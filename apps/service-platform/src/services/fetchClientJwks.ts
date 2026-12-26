@@ -1,4 +1,4 @@
-import { attemptSync, err, type IResult, ok } from "@fundusstack/core";
+import { attemptSync, err, type IResult, ok } from "@fundusstack/platform-sdk/core";
 import type { IRequestError } from "@fundusstack/server";
 import { clientJwksSchema } from "../schemas/clientJwksSchema.ts";
 import type { IClientJwks } from "../interfaces/IClientJwks.ts";

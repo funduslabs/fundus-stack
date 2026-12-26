@@ -18,10 +18,8 @@
     "@fontsource-variable/inter": "catalog:",
     "@fontsource/dm-mono": "catalog:",
     "@fontsource/space-mono": "catalog:",
-    "@fundusstack/core": "workspace:^",
     "@fundusstack/module-sdk": "workspace:^",
     "@fundusstack/platform-sdk": "workspace:^",
-    "@fundusstack/secrets": "workspace:^",
     "@fundusstack/ui": "workspace:^",
     "@module-federation/enhanced": "catalog:",
     "@tanstack/react-query": "catalog:",
@@ -34,7 +32,6 @@
   },
   "devDependencies": {
     "@fundusstack/build": "workspace:*",
-    "@fundusstack/tsconfig": "workspace:*",
     "@rsbuild/core": "catalog:",
     "@storybook/addon-a11y": "catalog:",
     "@storybook/react-vite": "catalog:",

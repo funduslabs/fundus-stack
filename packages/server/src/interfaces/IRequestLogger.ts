@@ -1,4 +1,4 @@
-import type { ILogger } from "@fundusstack/core";
+import type { ILogger } from "@fundusstack/platform-sdk/core";
 import type { ILogCaller } from "./ILogCaller.ts";
 
 /** The logger of one request and how it learns who sends the request. */

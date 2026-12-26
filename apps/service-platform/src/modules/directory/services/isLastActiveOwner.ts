@@ -1,5 +1,5 @@
 import { lookupSubjects } from "@fundusstack/authz";
-import { err, type IResult, ok } from "@fundusstack/core";
+import { err, type IResult, ok } from "@fundusstack/platform-sdk/core";
 import type { IRequestError } from "@fundusstack/server";
 import type { IIsLastActiveOwnerArgs } from "../interfaces/IIsLastActiveOwnerArgs.ts";
 import { listActiveUserIds } from "../../../repositories/listActiveUserIds.ts";

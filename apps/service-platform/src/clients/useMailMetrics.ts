@@ -1,4 +1,4 @@
-import { type IMemoized, memoize } from "@fundusstack/core";
+import { type IMemoized, memoize } from "@fundusstack/platform-sdk/core";
 import { MAIL_KINDS } from "@fundusstack/mail";
 import { MAIL_HANDOVER_BUCKETS } from "../constants/MAIL_HANDOVER_BUCKETS.ts";
 import { MAIL_OUTCOMES } from "../constants/MAIL_OUTCOMES.ts";

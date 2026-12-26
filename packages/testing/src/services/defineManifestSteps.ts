@@ -1,7 +1,7 @@
 import { ok } from "node:assert/strict";
 import { Then } from "@cucumber/cucumber";
 import { schemaFragmentProblemOf } from "@fundusstack/authz";
-import { namespaceOf, validateManifest } from "@fundusstack/manifest";
+import { namespaceOf, validateManifest } from "@fundusstack/platform-sdk/manifest";
 import type { IExchangeWorld } from "../interfaces/IExchangeWorld.ts";
 import type { IContractSteps } from "../interfaces/IContractSteps.ts";
 import { readServedManifest } from "./readServedManifest.ts";

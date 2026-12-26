@@ -1,4 +1,4 @@
-import type { IActor } from "@fundusstack/core";
+import type { IActor } from "@fundusstack/platform-sdk/core";
 
 /**
  * An event the sample product writes to its outbox with a change.

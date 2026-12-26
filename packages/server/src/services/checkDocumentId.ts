@@ -1,4 +1,4 @@
-import { err, type IResult, ok } from "@fundusstack/core";
+import { err, type IResult, ok } from "@fundusstack/platform-sdk/core";
 import type { ICheckDocumentIdArgs } from "../interfaces/ICheckDocumentIdArgs.ts";
 import type { IRequestError } from "../interfaces/IRequestError.ts";
 

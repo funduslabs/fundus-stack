@@ -1,4 +1,4 @@
-import type { IError, IResult } from "@fundusstack/core";
+import type { IError, IResult } from "@fundusstack/platform-sdk/core";
 import type { ISecretResolveContext } from "../../../interfaces/ISecretResolveContext.ts";
 import type { IListSecretEntriesArgs } from "./IListSecretEntriesArgs.ts";
 import type { ISecretEntryPage } from "./ISecretEntryPage.ts";

@@ -1,4 +1,4 @@
-import { attempt, err, FundusError, type IResult } from "@fundusstack/core";
+import { attempt, err, FundusError, type IResult } from "@fundusstack/platform-sdk/core";
 import type { PlatformFetch } from "@fundusstack/module-sdk";
 import { patchVersioned } from "../../../services/patchVersioned.ts";
 import { readVersioned } from "../../../services/readVersioned.ts";

@@ -1,13 +1,25 @@
 # @fundusstack/platform-sdk
 
-The client of the Fundus platform API for products:
-hand-written and domain-shaped, on types that
+The basics of every Fundus package and product, and the access to the platform. Nothing here needs Node.js, so every
+path runs in a browser too.
+
+| Import path                              | Contents                                                                               |
+| ---------------------------------------- | -------------------------------------------------------------------------------------- |
+| `@fundusstack/platform-sdk`              | The client of the platform API, described first below                                  |
+| `@fundusstack/platform-sdk/react`        | Its [React hooks](#react-hooks)                                                        |
+| `@fundusstack/platform-sdk/core`         | Results, errors, IDs, configuration, logging and the event envelope ([`/core`](#core)) |
+| `@fundusstack/platform-sdk/api`          | What every client of a JSON:API builds on ([`/api`](#api))                             |
+| `@fundusstack/platform-sdk/manifest`     | The manifest every product serves ([`/manifest`](#manifest))                           |
+| `@fundusstack/platform-sdk/secrets`      | Reading and writing `secret://` references ([`/secrets`](#secrets-1))                  |
+| `@fundusstack/platform-sdk/tsconfig/...` | The shared TypeScript configurations ([`/tsconfig`](#tsconfig))                        |
+
+Each path has its own module in `src/modules/`. The client of the platform API is hand-written and domain-shaped, on types that
 `scripts/generateOpenApiTypes.ts` generates from the platform's OpenAPI snapshot (`apps/service-platform/openapi/v1.json`),
 requests made with `openapi-fetch`. Every method returns an `IResult` whose
-error is an `IApiError` of `@fundusstack/api-client` (re-exported here); `list`
+error is an `IApiError` of `@fundusstack/platform-sdk/api` (re-exported here); `list`
 yields one result per item. Nothing throws. The
 JSON:API client core (error mapping, resources, pages, filters, `moduleFetch`)
-is [`@fundusstack/api-client`](../api-client/README.md); the types and
+is [`@fundusstack/platform-sdk/api`](#api); the types and
 `moduleFetch` it shares are re-exported here.
 
 | Export                                  | Purpose                                                                                                                         |
@@ -701,5 +713,243 @@ The entry is `src/react.ts`; the hooks are in `src/hooks/`, the provider and its
 
 ## Tests
 
-`pnpm test` runs the tests in `test/`. They import the package only by its name
-`@fundusstack/platform-sdk`, as its consumers do. MSW plays the platform.
+`pnpm test` runs the tests in `test/`. They import the package only by its public
+paths, as its consumers do. MSW plays the platform.
+
+## `/core`
+
+The foundation every Fundus package and product builds on. Framework-agnostic,
+runs in Node and the browser.
+
+- `IResult<TValue, TError>`, `ok(value)`, `err(error)`: how a function reports
+  a failure; `{ isOk: true, value }` or `{ isOk: false, error }`
+- `attempt(work)`, `attemptSync(work)`: run work that may throw or reject (a library call,
+  `JSON.parse`) and return its value or what it threw as an `IResult`
+- `ERROR_CODES`, `IErrorCode`, `isErrorCode(value)`: the error code registry,
+  every `code` of an API error with its HTTP status and title
+- `IError`, `IErrorSource`: an error value (`code`, `detail`, `source`,
+  `cause`). The HTTP layer answers it with `ERROR_CODES[code].status` and
+  `title`; `cause` is only logged
+- `memoize(create)`, `IMemoized`: runs a function without parameters once;
+  `reset()` forgets the value in tests
+- `FundusError`, `isFundusError`, `IErrorCode`, `IFundusErrorArgs`:
+  **deprecated**, the thrown error of code that does not return an `IResult`
+  yet
+- `createUuidV7(now?)`, `isUuid(text)`: the UUIDv7 id of a resource, and whether a text is written like a UUID
+- `loadConfig(schema)`: validates environment config with zod, fails fast
+- `createLogger({ service, level?, fields?, sink? })`: structured JSON logging with child loggers (`ILogger`,
+  `ICreateLoggerArgs`, `ILogLevel`, `ILogFields`, `ILogEntry`). Every entry is one JSON line on stdout with `time`, `level`,
+  `msg`, `service.name` and `service.version` (`service` is the `name` and `version` of the service). A caught error
+  goes into the field `error` (`logger.warn("mail failed", { error })`): only its `name`, `code`, stack trace without
+  the message and the same of its causes are written, and of every other field that holds an `Error` too. `msg` is a
+  string literal; every variable value is a field of its own
+- `IEventEnvelope`, `IEventAudience`, `IActor` (`IIdentifiedActor`, `ISystemActor`,
+  `IActorDelegate`), `eventEnvelopeSchema`, `actorSchema`: the event every
+  service sends and every webhook receives. `data` and `actor` carry ids,
+  never names; a pseudonymised person is a `user` whose `id` is a pseudonym
+  (`psn_…`). `traceparent` names the span that published the event; it
+  travels only between the services of the installation
+
+## `/api`
+
+The JSON:API client core every Fundus SDK builds its resources on:
+`@fundusstack/platform-sdk` and the product SDKs (`@fundusstack/mcp-gateway-sdk`, …).
+Each SDK sends its requests with `openapi-fetch` on the types generated from
+its service's OpenAPI document; this package reads the answers. Every
+failure is an `IApiError` value in an `IResult` of `@fundusstack/platform-sdk/core`; nothing throws.
+
+| Export                | Purpose                                                                                                                                                                                          |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `createJsonApiClient` | `createJsonApiClient({ service: "gateway" })` → the parts below, every error naming the service                                                                                                  |
+| `filterQuery`         | `filter[…]` parameters: lists joined as "any of", `null` as `null`; ambiguous values refused                                                                                                     |
+| `listQuery`           | Query of one page: `filter[…]`, `sort`, `page[size]`, `page[after]`                                                                                                                              |
+| `jsonApiAccept`       | `accept: application/vnd.api+json` for a JSON:API read                                                                                                                                           |
+| `signalOption`        | The `signal` option of an `openapi-fetch` request, none without a signal                                                                                                                         |
+| `readRetryAfter`      | `Retry-After` of an answer in seconds as `{ retryAfter }`                                                                                                                                        |
+| `moduleFetch`         | Transport of a product module in the browser: `moduleFetch(usePlatform().fetch)`                                                                                                                 |
+| `IFetchFunction`, …   | `IJsonApiAnswer`, `IListSelection`, `ISortedListSelection`, `IListOperations`, `IPageCursor`, `IRequestSettings`, `IResourcePage`, `IResourceReading`, `IModuleFetchTransport`, `IJsonApiClient` |
+
+### The client core
+
+```ts
+import { z } from "zod";
+import {
+  createJsonApiClient,
+  jsonApiAccept,
+  listQuery,
+  signalOption,
+  type SortedListInput,
+} from "@fundusstack/platform-sdk/api";
+
+const { listOperations, readResourcePage, toResource } = createJsonApiClient({
+  service: "gateway",
+});
+
+const serverSchema: z.ZodType<Server> = z.object({ id: z.string(), name: z.string() });
+
+const operation = "GET /v1/servers";
+const servers = {
+  ...listOperations<SortedListInput<ServerFilter>, Server>((input, after, signal) =>
+    readResourcePage(
+      () =>
+        api.GET("/v1/servers", {
+          params: { query: listQuery(input, after) },
+          headers: jsonApiAccept,
+          ...signalOption(signal),
+        }),
+      operation,
+      (value) => toResource(value, { operation, type: "servers", schema: serverSchema }),
+    ),
+  ),
+};
+```
+
+| Member             | What it does                                                                                                                                                                                                                                   |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `reach`            | Wraps `fetch`: redirects refused; a request it cannot send is answered with an error document (`toErrorResponse`): `unavailable` (`503`), `client_closed_request` (`499`) once aborted, or the code and status of a coded error of the `fetch` |
+| `answerOf`         | Awaits an `openapi-fetch` request; a body that is not JSON → `internal` (`502`)                                                                                                                                                                |
+| `toError`          | Error answer → `IApiError` (see [Errors](#errors))                                                                                                                                                                                             |
+| `readResource`     | One resource, read with `toResource` by its `IResourceReading` (`operation`, `type`, `schema`)                                                                                                                                                 |
+| `readDocument`     | `data` of a JSON:API document, read with the SDK's own `toItem`                                                                                                                                                                                |
+| `readResourcePage` | One page of a list: each item of `data` read with `toItem`, the `page[after]` cursor of `links.next`                                                                                                                                           |
+| `readPages`        | Async iterator over every item, page by page; a repeated cursor → `internal` (`502`)                                                                                                                                                           |
+| `listOperations`   | `{ list, page }` of a list on the read of one page                                                                                                                                                                                             |
+| `toResource`       | A resource object of the expected `type` as its attributes and `id`, flat, parsed with the zod `schema` of the reading                                                                                                                         |
+| `nextCursor`       | The `page[after]` cursor of a `links.next` URL                                                                                                                                                                                                 |
+| `malformedAnswer`  | The `internal` (`502`) error of a success answer with an undocumented body                                                                                                                                                                     |
+
+`IResourceReading<TResource>` names the `operation` (for errors), the JSON:API
+`type` and the zod `schema` of the resource: its attributes with `id`. The
+schema gives the type of the resource, so no type argument is passed.
+`toResource` checks the type and the `id`, then parses `{ ...attributes, id }`
+with the schema: attributes the schema does not name are dropped (zod's
+`z.object` strips them), and a resource that does not match it is `internal`
+(`502`) like any malformed answer.
+
+Origins, tenant routing, credentials and id checks stay in each SDK: they
+differ per service and per transport.
+
+### Errors
+
+An `IApiError` has the `code` and `detail` of the first error object of a
+JSON:API error document and the HTTP `status`; `errors` holds every error
+object in the shape `@fundusstack/server` writes, `retryAfter` the seconds of
+`Retry-After`, `cause` what caused it (never shown to people). Every reader
+(`answerOf`, `readDocument`, `readResource`, `readResourcePage`, `toResource`,
+`nextCursor`, `filterQuery`, `listQuery`) returns an `IResult`, and `list`
+yields one result per item, a failure as its last. `toErrorResponse(error)`
+is the answer a transport gives in place of a request it could not send. An answer without an error document gets its code by status
+(`400` `bad_request`, `401` `unauthenticated`, `403` `forbidden`, `404`
+`not_found`, `409` `conflict`, `429` `rate_limited`, else `internal`). A
+service that cannot be reached or answers with a redirect is `unavailable`
+(`503`); a success answer that is not the documented body is `internal`
+(`502`).
+
+## `/manifest`
+
+Schema and validation of `<origin>/.well-known/fundus-manifest`, the manifest
+every Fundus product serves. The platform's registry validates it with this
+package; a product uses the same package to declare its manifest and to check
+it in its own build and tests.
+
+| Export                  | Purpose                                                                                                       |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `manifestSchema`        | zod schema of the manifest; unknown members are rejected, optional members get their defaults                 |
+| `validateManifest`      | `IResult` with the manifest and its defaults, or a `FundusError` `invalid_manifest` (422) listing `problems`  |
+| `defineManifest`        | Declares a manifest with type checking (unknown members are type errors); returns it unchanged                |
+| `satisfiesVersionRange` | Whether a version satisfies `requiredPlatformVersion` (`1.x`, `^1.4`, `^0.3`)                                 |
+| `isNormalizedPath`      | Whether a path is absolute and in normalized form; the platform's proxy uses it as well                       |
+| `namespaceOf`           | `mcp-gateway` → `mcp_gateway`, the namespace of SpiceDB definitions                                           |
+| `remoteNameOf`          | `mcp-gateway` → `fundus_mcp_gateway`, the Module Federation name of the product's remote                      |
+| `manifestMaxBytes`      | 256 KiB, the largest manifest the platform reads                                                              |
+| `IFundusManifest`       | Type of a validated manifest, every default applied                                                           |
+| `IFundusManifestSource` | Type of a manifest as a product writes it                                                                     |
+| `ILocalizedText`, …     | Types of the parts: `IManifestPermission`, `IManifestNotification`, `IManifestSecret`, `IManifestDemoFeature` |
+
+### Members
+
+| Member                    | Required | Content                                                                                                                                                                                                                                                                                                            |
+| ------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `slug`                    | yes      | The product slug (kebab-case, not `platform`)                                                                                                                                                                                                                                                                      |
+| `name`, `description`     | yes, no  | Localized texts: `en` and `de` at least, plain text, up to 200 (`description`: 1000) characters                                                                                                                                                                                                                    |
+| `requiredPlatformVersion` | yes      | `<major>.x` (from 1) or `^<major>.<minor>`; `^0.<minor>` is that minor alone                                                                                                                                                                                                                                       |
+| `permissions`             | no       | `{ name, title, description, isPeopleOnly? }` besides `<slug>.use`; `name` snake_case, not `use`; `isPeopleOnly` (default `false`): no service account may hold it                                                                                                                                                 |
+| `schema`                  | no       | SpiceDB schema fragment, definitions named `<namespace>/…` (the platform checks it)                                                                                                                                                                                                                                |
+| `notifications`           | no       | `{ event, title, body, link? }`: the event type `<slug>.<resource>.<event>`, templates with `{field}` of `data`, and the page it is about below `/<slug>` in the console                                                                                                                                           |
+| `oauthResources`          | no       | Paths served as OAuth protected resources; a whole `{parameter}` segment makes one resource per value                                                                                                                                                                                                              |
+| `secrets`                 | no       | `{ name, description }`: the secrets the service needs from the secret store of the tenant, up to 100; `name` is a valid name of an environment variable, by which the service asks for the value once an admin bound a secret to it                                                                               |
+| `demoFeatures`            | no       | `{ name, title }`: the features that are off in demos, up to 100; `name` snake_case. The service refuses them with `createRequireFeature` of `@fundusstack/platform-sdk` and the module asks `useFeature`: [Features that are off in demos](../../.docs/demo-features.md). Needs a platform that knows this member |
+
+No other member is accepted. The members of the earlier format
+(`manifestVersion`, `id`, `version`, `eventPrefix`, `module`, `navigation`,
+`commands`, `events`, `apiRoutes`, `slots`, a permission's `label`, a
+notification's `fields`) are refused like any unknown member.
+Navigation, commands and plugins belong to the module configuration of
+`@fundusstack/module-sdk`; the events a service publishes and consumes, the
+webhooks it receives and its MCP tools are declared in its OpenAPI documents
+(`x-fundus-events`, `x-fundus-consumes`, `x-fundus-mcp-tools`), not here.
+
+`validateManifest` also checks the rules across members: names of
+permissions, of secrets and of features that are off in demos are unique, a notification's event starts with `<slug>.`, and templates use `{`
+and `}` only for `{field}` placeholders.
+
+What needs the installation is checked by the platform: that `slug` is the
+configured one, that the platform version satisfies
+`requiredPlatformVersion` and that the SpiceDB fragment follows the isolation rules.
+
+```ts
+// packages/notes-contracts/src/manifest.ts
+import { defineManifest } from "@fundusstack/platform-sdk/manifest";
+
+export const manifest = defineManifest({
+  slug: "notes",
+  name: { en: "Notes", de: "Notizen" },
+  requiredPlatformVersion: "^3.2",
+  permissions: [
+    {
+      name: "manage_notes",
+      title: { en: "Manage notes", de: "Notizen verwalten" },
+      description: { en: "Create and delete notebooks.", de: "Notizbücher anlegen und löschen." },
+    },
+  ],
+  notifications: [
+    {
+      event: "notes.notebook.shared",
+      title: { en: "A notebook was shared with you", de: "Ein Notizbuch wurde mit dir geteilt" },
+      body: { en: "Open it to read along.", de: "Öffne es, um mitzulesen." },
+      link: "/notebooks/{notebookId}",
+    },
+  ],
+});
+
+// a test of the product
+import { validateManifest } from "@fundusstack/platform-sdk/manifest";
+
+expect(validateManifest(manifest).ok).toBe(true);
+```
+
+## `/secrets`
+
+Products and their records hold references to secrets, never values: `secret://<folder>/<NAME>`, such as
+`secret://payments/db/DB_PASSWORD`, or `secret://DB_PASSWORD` at the top level. This path holds only the helpers for the
+text of a reference, for forms in a browser as well as for services. Encrypting secrets, reading secret sources and
+OAuth connections need Node.js and are in `@fundusstack/server-sdk/secrets`; the values behind references come from
+`createSecretClient` of the platform client.
+
+- `parseSecretUri(text)`: the `ISecretUri` (`folder`, `name`) of a reference, or `undefined`
+- `formatSecretUri(uri)`: the text of a reference
+- `isSecretName(name)`, `isSecretPath(path)`: whether a name or folder is allowed
+
+## `/tsconfig`
+
+Shared TypeScript configurations. Extend one of them from a package's `tsconfig.json`:
+
+| Config         | For                                           |
+| -------------- | --------------------------------------------- |
+| `base.json`    | Strict defaults everything inherits           |
+| `library.json` | Framework-agnostic libraries (Node/DOM)       |
+| `react.json`   | Web apps and component libraries (React, DOM) |
+
+```json
+{ "extends": "@fundusstack/platform-sdk/tsconfig/library.json", "include": ["src"] }
+```

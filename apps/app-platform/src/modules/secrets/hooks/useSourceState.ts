@@ -1,4 +1,4 @@
-import { FundusError } from "@fundusstack/core";
+import { FundusError } from "@fundusstack/platform-sdk/core";
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 import { PLATFORM_FEATURES } from "../../../constants/PLATFORM_FEATURES.ts";
 import { useIsFeatureOff } from "../../../hooks/useIsFeatureOff.ts";

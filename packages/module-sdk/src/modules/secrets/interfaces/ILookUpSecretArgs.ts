@@ -1,4 +1,4 @@
-import type { ISecretUri } from "@fundusstack/secrets/reference";
+import type { ISecretUri } from "@fundusstack/platform-sdk/secrets";
 import type { ISecretsClient } from "./ISecretsClient.ts";
 
 /** The arguments of `lookUpSecret`. */

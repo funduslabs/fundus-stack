@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import { type IResult, ok } from "@fundusstack/core";
+import { type IResult, ok } from "@fundusstack/platform-sdk/core";
 import type { ICreateDataKeysArgs } from "../interfaces/ICreateDataKeysArgs.ts";
 import type { IKeyManagementError } from "../interfaces/IKeyManagementError.ts";
 import type { IStoredDataKey } from "../interfaces/IStoredDataKey.ts";

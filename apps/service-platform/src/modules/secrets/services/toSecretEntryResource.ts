@@ -1,4 +1,5 @@
-import { formatSecretUri, type ISecretEntry } from "@fundusstack/secrets";
+import { formatSecretUri } from "@fundusstack/platform-sdk/secrets";
+import { type ISecretEntry } from "@fundusstack/secrets";
 import type { IJsonApiResource } from "@fundusstack/server";
 import type { ISourcePlace } from "../interfaces/ISourcePlace.ts";
 import { entryAttributesOf } from "./entryAttributesOf.ts";

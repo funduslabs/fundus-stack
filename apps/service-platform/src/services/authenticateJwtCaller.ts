@@ -1,4 +1,4 @@
-import { err, type IResult, ok } from "@fundusstack/core";
+import { err, type IResult, ok } from "@fundusstack/platform-sdk/core";
 import { readBearerToken, type IRequestError } from "@fundusstack/server";
 import type { IPrincipal } from "../interfaces/IPrincipal.ts";
 import type { ITenant } from "../interfaces/ITenant.ts";

@@ -1,4 +1,4 @@
-import { err, type IResult, ok } from "@fundusstack/core";
+import { err, type IResult, ok } from "@fundusstack/platform-sdk/core";
 import type { IRequestError } from "@fundusstack/server";
 import { INSTALLATION_RESOURCE } from "../../../constants/INSTALLATION_RESOURCE.ts";
 import { PLATFORM_SLUG } from "../../../constants/PLATFORM_SLUG.ts";

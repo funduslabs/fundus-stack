@@ -1,4 +1,4 @@
-import { err, type IResult, ok } from "@fundusstack/core";
+import { err, type IResult, ok } from "@fundusstack/platform-sdk/core";
 import type { H3Event, H3EventContext } from "h3";
 import type { IPlatformCaller } from "../interfaces/IPlatformCaller.ts";
 import type { IRequestError } from "../interfaces/IRequestError.ts";

@@ -1,4 +1,4 @@
-import { type IResult, ok } from "@fundusstack/core";
+import { type IResult, ok } from "@fundusstack/platform-sdk/core";
 import { createResourceResult, type IOperationResult, type IRequestError } from "@fundusstack/server";
 import { assertFeatureBeforeCall } from "../../../services/assertFeatureBeforeCall.ts";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";

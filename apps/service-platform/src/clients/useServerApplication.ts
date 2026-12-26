@@ -1,4 +1,4 @@
-import { type IMemoized, memoize } from "@fundusstack/core";
+import { type IMemoized, memoize } from "@fundusstack/platform-sdk/core";
 import type { IServerApplication } from "@fundusstack/server";
 import { serviceBuild } from "../services/serviceBuild.ts";
 import { oAuthErrorSchema } from "../schemas/oAuthErrorSchema.ts";

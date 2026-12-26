@@ -1,4 +1,4 @@
-import type { IError } from "@fundusstack/core";
+import type { IError } from "@fundusstack/platform-sdk/core";
 import type { IOAuthResponse } from "../interfaces/IOAuthResponse.ts";
 import { oauthErrorCodeOf } from "../services/oauthErrorCodeOf.ts";
 

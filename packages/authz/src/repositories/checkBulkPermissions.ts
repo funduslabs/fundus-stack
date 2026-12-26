@@ -1,4 +1,4 @@
-import { err, type IResult, ok } from "@fundusstack/core";
+import { err, type IResult, ok } from "@fundusstack/platform-sdk/core";
 import type { IBulkCheckPair } from "../interfaces/IBulkCheckPair.ts";
 import { hasPermission } from "../services/hasPermission.ts";
 import type { ICheckBulkPermissionsArgs } from "../interfaces/ICheckBulkPermissionsArgs.ts";

@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { createLogger, ok } from "@fundusstack/core";
+import { createLogger, ok } from "@fundusstack/platform-sdk/core";
 import { defineHandler, H3 } from "h3";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";

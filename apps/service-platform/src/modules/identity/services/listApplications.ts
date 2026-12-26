@@ -1,4 +1,4 @@
-import type { IResult } from "@fundusstack/core";
+import type { IResult } from "@fundusstack/platform-sdk/core";
 import { parseFilters, readListPage, type IListPage, type IRequestError } from "@fundusstack/server";
 import type { IListApplicationsQuery } from "../interfaces/IListApplicationsQuery.ts";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";

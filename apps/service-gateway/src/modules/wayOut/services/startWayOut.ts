@@ -1,4 +1,4 @@
-import { err, type IError, type IResult, type ILogger, ok } from "@fundusstack/core";
+import { err, type IError, type IResult, type ILogger, ok } from "@fundusstack/platform-sdk/core";
 import { createMtlsServerOptions, loadTlsIdentity, type IMtlsServerSettings } from "@fundusstack/mtls";
 import http from "node:http";
 import https from "node:https";

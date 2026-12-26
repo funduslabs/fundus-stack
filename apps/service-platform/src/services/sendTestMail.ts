@@ -1,4 +1,4 @@
-import { err, type IResult, ok } from "@fundusstack/core";
+import { err, type IResult, ok } from "@fundusstack/platform-sdk/core";
 import { createMailServiceClient, type IMailServiceClient } from "@fundusstack/mail";
 import type { IRequestError } from "@fundusstack/server";
 import { testMailOf } from "./testMailOf.ts";

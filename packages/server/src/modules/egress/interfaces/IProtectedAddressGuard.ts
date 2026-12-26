@@ -1,4 +1,4 @@
-import type { IResult } from "@fundusstack/core";
+import type { IResult } from "@fundusstack/platform-sdk/core";
 import type { IRequestError } from "../../../interfaces/IRequestError.ts";
 import type { IAddressGuard } from "./IAddressGuard.ts";
 

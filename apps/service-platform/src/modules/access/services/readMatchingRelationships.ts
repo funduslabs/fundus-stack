@@ -1,6 +1,6 @@
 import { readRelationships, readSchema } from "@fundusstack/authz";
 import type { IRelationship } from "@fundusstack/authz";
-import { err, type IResult, ok } from "@fundusstack/core";
+import { err, type IResult, ok } from "@fundusstack/platform-sdk/core";
 import type { IRequestError } from "@fundusstack/server";
 import type { IReadMatchingRelationshipsArgs } from "../interfaces/IReadMatchingRelationshipsArgs.ts";
 import { definitionNamesOf } from "./definitionNamesOf.ts";

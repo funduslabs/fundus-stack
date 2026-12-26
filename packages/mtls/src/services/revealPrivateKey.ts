@@ -1,4 +1,4 @@
-import { err, ok, type IError, type IResult } from "@fundusstack/core";
+import { err, ok, type IError, type IResult } from "@fundusstack/platform-sdk/core";
 import type { IPrivateKey } from "../interfaces/IPrivateKey.ts";
 import { usePrivateKeyMaterial } from "../clients/usePrivateKeyMaterial.ts";
 

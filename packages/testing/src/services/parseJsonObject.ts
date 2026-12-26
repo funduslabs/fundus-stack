@@ -1,4 +1,4 @@
-import { attemptSync, err, type IResult, ok } from "@fundusstack/core";
+import { attemptSync, err, type IResult, ok } from "@fundusstack/platform-sdk/core";
 import type { IFakeError } from "../interfaces/IFakeError.ts";
 import { isJsonObject } from "./isJsonObject.ts";
 

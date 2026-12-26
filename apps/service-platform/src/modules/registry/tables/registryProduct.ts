@@ -1,6 +1,6 @@
 import { jsonb, text, timestamp } from "drizzle-orm/pg-core";
 import { platformSchema } from "../../../tables/platformSchema.ts";
-import type { IFundusManifest } from "@fundusstack/manifest";
+import type { IFundusManifest } from "@fundusstack/platform-sdk/manifest";
 import type { IProductStatus } from "../../../interfaces/IProductStatus.ts";
 
 /**

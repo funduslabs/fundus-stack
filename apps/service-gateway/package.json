@@ -14,9 +14,8 @@
   },
   "dependencies": {
     "@fundusstack/config": "workspace:^",
-    "@fundusstack/core": "workspace:^",
-    "@fundusstack/manifest": "workspace:^",
     "@fundusstack/mtls": "workspace:^",
+    "@fundusstack/platform-sdk": "workspace:^",
     "@fundusstack/server": "workspace:^",
     "iovalkey": "catalog:",
     "nitro": "catalog:",
@@ -25,7 +24,6 @@
   "devDependencies": {
     "@cucumber/cucumber": "catalog:",
     "@fundusstack/testing": "workspace:*",
-    "@fundusstack/tsconfig": "workspace:*",
     "@types/node": "catalog:",
     "testcontainers": "catalog:",
     "typescript": "catalog:",

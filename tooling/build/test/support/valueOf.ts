@@ -1,4 +1,4 @@
-import type { IError, IResult } from "@fundusstack/core";
+import type { IError, IResult } from "@fundusstack/platform-sdk/core";
 
 /** The value of a result; a failed result fails the test. */
 export function valueOf<TValue>(result: IResult<TValue, IError>): TValue {

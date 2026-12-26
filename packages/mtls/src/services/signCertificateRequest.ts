@@ -1,4 +1,4 @@
-import { err, type IError, type IResult } from "@fundusstack/core";
+import { err, type IError, type IResult } from "@fundusstack/platform-sdk/core";
 import type { ISignCertificateRequestArgs } from "../interfaces/ISignCertificateRequestArgs.ts";
 import type { ISignedCertificate } from "../interfaces/ISignedCertificate.ts";
 import { signPublicKey } from "./signPublicKey.ts";

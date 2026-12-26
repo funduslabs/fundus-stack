@@ -1,4 +1,4 @@
-import { FundusError } from "@fundusstack/core";
+import { FundusError } from "@fundusstack/platform-sdk/core";
 import type { ILoginAction } from "@fundusstack/ui";
 import { DEFAULT_RETRY_AFTER_SECONDS } from "../constants/DEFAULT_RETRY_AFTER_SECONDS.ts";
 import type { ISignInFlowContext } from "../interfaces/ISignInFlowContext.ts";

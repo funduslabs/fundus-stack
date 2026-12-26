@@ -1,4 +1,4 @@
-import type { IResult } from "@fundusstack/core";
+import type { IResult } from "@fundusstack/platform-sdk/core";
 import type { Agent } from "node:http";
 import type { LookupFunction } from "node:net";
 import type { IRequestError } from "../../../interfaces/IRequestError.ts";

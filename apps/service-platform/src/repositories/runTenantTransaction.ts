@@ -1,4 +1,4 @@
-import { err, type IResult } from "@fundusstack/core";
+import { err, type IResult } from "@fundusstack/platform-sdk/core";
 import { formatTraceparent, type IRequestError } from "@fundusstack/server";
 import { sql } from "drizzle-orm";
 import type { ITenantTransaction } from "../interfaces/ITenantTransaction.ts";

@@ -1,4 +1,4 @@
-import type { IActor } from "@fundusstack/core";
+import type { IActor } from "@fundusstack/platform-sdk/core";
 import type { IApprovalDecision } from "./IApprovalDecision.ts";
 import type { IApprovalPolicy } from "./IApprovalPolicy.ts";
 import type { IApprovalStatus } from "./IApprovalStatus.ts";

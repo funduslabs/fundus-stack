@@ -1,4 +1,4 @@
-import { attempt, createUuidV7, err, ok, type IResult } from "@fundusstack/core";
+import { attempt, createUuidV7, err, ok, type IResult } from "@fundusstack/platform-sdk/core";
 import type { IFakeError } from "../interfaces/IFakeError.ts";
 import type { IFakeRequest } from "../interfaces/IFakeRequest.ts";
 import type { IIdempotentRelationshipWrite } from "../interfaces/IIdempotentRelationshipWrite.ts";

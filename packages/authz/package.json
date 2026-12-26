@@ -33,10 +33,9 @@
     "publint": "publint --pack pnpm --strict"
   },
   "dependencies": {
-    "@fundusstack/core": "workspace:^"
+    "@fundusstack/platform-sdk": "workspace:^"
   },
   "devDependencies": {
-    "@fundusstack/tsconfig": "workspace:*",
     "@types/node": "catalog:",
     "msw": "catalog:",
     "publint": "catalog:",

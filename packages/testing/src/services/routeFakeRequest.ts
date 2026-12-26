@@ -1,4 +1,4 @@
-import { attempt, err, type IResult } from "@fundusstack/core";
+import { attempt, err, type IResult } from "@fundusstack/platform-sdk/core";
 import { deleteRelationships } from "./deleteRelationships.ts";
 import { deleteServiceAccount } from "./deleteServiceAccount.ts";
 import { deleteServiceAccountCredential } from "./deleteServiceAccountCredential.ts";

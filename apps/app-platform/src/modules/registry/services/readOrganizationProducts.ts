@@ -1,4 +1,4 @@
-import { type IResult, ok } from "@fundusstack/core";
+import { type IResult, ok } from "@fundusstack/platform-sdk/core";
 import type { PlatformFetch } from "@fundusstack/module-sdk";
 import type { IOrganizationProduct } from "../interfaces/IOrganizationProduct.ts";
 import { productOf } from "./productOf.ts";

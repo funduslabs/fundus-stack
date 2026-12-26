@@ -1,4 +1,4 @@
-import { err, type IResult, ok } from "@fundusstack/core";
+import { err, type IResult, ok } from "@fundusstack/platform-sdk/core";
 import { readBearerToken, type IRequestError, toHttpError, WAY_OUT_HEADERS } from "@fundusstack/server";
 import type { H3Event, Middleware } from "nitro/h3";
 import { lookupCustomerServices } from "./lookupCustomerServices.ts";

@@ -1,4 +1,4 @@
-import { attemptSync } from "@fundusstack/core";
+import { attemptSync } from "@fundusstack/platform-sdk/core";
 import { LOGO_FILE } from "../constants/LOGO_FILE.ts";
 
 /**

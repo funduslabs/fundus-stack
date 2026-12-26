@@ -1,4 +1,4 @@
-import { err, type IError, type IResult, ok } from "@fundusstack/core";
+import { err, type IError, type IResult, ok } from "@fundusstack/platform-sdk/core";
 import { isSourceName } from "./isSourceName.ts";
 import { isSourcePath } from "./isSourcePath.ts";
 

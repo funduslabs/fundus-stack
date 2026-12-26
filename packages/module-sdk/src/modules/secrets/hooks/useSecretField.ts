@@ -1,4 +1,4 @@
-import { formatSecretUri, isSecretPath, parseSecretUri } from "@fundusstack/secrets/reference";
+import { formatSecretUri, isSecretPath, parseSecretUri } from "@fundusstack/platform-sdk/secrets";
 import type { ISecretAddress } from "@fundusstack/ui";
 import { useState } from "react";
 import { usePlatform } from "../../../PlatformContext.tsx";

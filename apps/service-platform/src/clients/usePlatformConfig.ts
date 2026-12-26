@@ -1,4 +1,4 @@
-import { type IMemoized, memoize } from "@fundusstack/core";
+import { type IMemoized, memoize } from "@fundusstack/platform-sdk/core";
 import { loadPlatformConfig } from "../config/loadPlatformConfig.ts";
 import type { IPlatformConfig } from "../interfaces/IPlatformConfig.ts";
 import { valueOrExit } from "../services/valueOrExit.ts";

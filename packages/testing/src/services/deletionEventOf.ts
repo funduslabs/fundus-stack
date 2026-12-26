@@ -1,4 +1,4 @@
-import { createUuidV7, type IEventEnvelope } from "@fundusstack/core";
+import { createUuidV7, type IEventEnvelope } from "@fundusstack/platform-sdk/core";
 import type { IDeletionEventOfArgs } from "../interfaces/IDeletionEventOfArgs.ts";
 
 /**

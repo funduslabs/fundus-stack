@@ -1,4 +1,4 @@
-import { FundusError } from "@fundusstack/core";
+import { FundusError } from "@fundusstack/platform-sdk/core";
 import { SECRET_SOURCE_PROBLEMS } from "../constants/SECRET_SOURCE_PROBLEMS.ts";
 import type { ISourceAnswer } from "../interfaces/ISourceAnswer.ts";
 

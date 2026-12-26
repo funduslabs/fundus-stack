@@ -1,4 +1,4 @@
-import { err, type IResult, ok } from "@fundusstack/core";
+import { err, type IResult, ok } from "@fundusstack/platform-sdk/core";
 import { signCertificateRequest } from "@fundusstack/mtls";
 import type { IRequestError } from "@fundusstack/server";
 import type { IWorkContext } from "../../../interfaces/IWorkContext.ts";

@@ -1,5 +1,5 @@
 import { ok } from "node:assert/strict";
-import type { IEventEnvelope } from "@fundusstack/core";
+import type { IEventEnvelope } from "@fundusstack/platform-sdk/core";
 import type { IContractSteps } from "../interfaces/IContractSteps.ts";
 import type { IExchangeWorld } from "../interfaces/IExchangeWorld.ts";
 import { postWebhookDelivery } from "./postWebhookDelivery.ts";

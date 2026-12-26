@@ -1,5 +1,5 @@
-import { type IResult, ok } from "@fundusstack/core";
-import { formatSecretUri } from "@fundusstack/secrets";
+import { type IResult, ok } from "@fundusstack/platform-sdk/core";
+import { formatSecretUri } from "@fundusstack/platform-sdk/secrets";
 import type { IRequestError } from "@fundusstack/server";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";

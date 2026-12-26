@@ -1,4 +1,4 @@
-import { err } from "@fundusstack/core";
+import { err } from "@fundusstack/platform-sdk/core";
 import { createPlatformClient, type IPlatformClient } from "@fundusstack/platform-sdk";
 import type { IPlatformTarget } from "../interfaces/IPlatformTarget.ts";
 

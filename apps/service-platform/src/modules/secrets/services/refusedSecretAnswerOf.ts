@@ -1,5 +1,5 @@
 import { STATUS_CODES } from "node:http";
-import { ERROR_CODES, type IErrorCode } from "@fundusstack/core";
+import { ERROR_CODES, type IErrorCode } from "@fundusstack/platform-sdk/core";
 import type { ISecretAnswer } from "../interfaces/ISecretAnswer.ts";
 import type { ISecretQuestion } from "../interfaces/ISecretQuestion.ts";
 

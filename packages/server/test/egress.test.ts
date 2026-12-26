@@ -1,7 +1,7 @@
 import { Agent, createServer, get, type Server } from "node:http";
 import type { LookupFunction } from "node:net";
 import type { AddressInfo } from "node:net";
-import type { IResult } from "@fundusstack/core";
+import type { IResult } from "@fundusstack/platform-sdk/core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
   ALWAYS_FORBIDDEN_NETWORKS,

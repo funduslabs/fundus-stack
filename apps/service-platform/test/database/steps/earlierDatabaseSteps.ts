@@ -5,7 +5,7 @@
  * relationships, so that a replica started on it applies the rest.
  */
 import { spiceDbPermissionNameOf } from "@fundusstack/authz";
-import { createUuidV7 } from "@fundusstack/core";
+import { createUuidV7 } from "@fundusstack/platform-sdk/core";
 import { postgresUrl, useDatabase } from "@fundusstack/testing";
 import { ok } from "node:assert/strict";
 import { Given } from "@cucumber/cucumber";

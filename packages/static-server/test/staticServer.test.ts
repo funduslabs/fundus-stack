@@ -3,7 +3,7 @@ import { request as httpRequest } from "node:http";
 import { request as httpsRequest } from "node:https";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { createLogger } from "@fundusstack/core";
+import { createLogger } from "@fundusstack/platform-sdk/core";
 import {
   createCertificateAuthority,
   issueCertificate,

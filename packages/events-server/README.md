@@ -240,7 +240,7 @@ other.
 
 ```ts
 import { verifyWebhookSignature } from "@fundusstack/events-server";
-import type { IEventEnvelope } from "@fundusstack/core";
+import type { IEventEnvelope } from "@fundusstack/platform-sdk/core";
 
 // `body` is the raw request body, exactly as received: verify before parsing.
 if (!verifyWebhookSignature({ secret: config.platformWebhookSecret, headers, body })) {

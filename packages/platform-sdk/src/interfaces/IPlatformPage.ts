@@ -1,4 +1,0 @@
-import type { IResourcePage } from "@fundusstack/api-client";
-
-/** One page of a list: its items and the cursor of the next page. */
-export interface IPlatformPage<TItem> extends IResourcePage<TItem> {}

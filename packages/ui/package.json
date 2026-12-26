@@ -42,7 +42,7 @@
     "build-storybook": "storybook build"
   },
   "dependencies": {
-    "@fundusstack/core": "workspace:^",
+    "@fundusstack/platform-sdk": "workspace:^",
     "class-variance-authority": "catalog:",
     "clsx": "catalog:",
     "cmdk": "catalog:",
@@ -61,7 +61,6 @@
     "@fontsource/dm-mono": "catalog:",
     "@fontsource/space-mono": "catalog:",
     "@fundusstack/module-sdk": "workspace:*",
-    "@fundusstack/tsconfig": "workspace:*",
     "@storybook/addon-a11y": "catalog:",
     "@storybook/addon-docs": "catalog:",
     "@storybook/addon-themes": "catalog:",

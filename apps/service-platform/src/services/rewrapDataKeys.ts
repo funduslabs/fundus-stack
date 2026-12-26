@@ -1,4 +1,4 @@
-import { err, type IResult, ok } from "@fundusstack/core";
+import { err, type IResult, ok } from "@fundusstack/platform-sdk/core";
 import { INSTALLATION_KEY_OWNER } from "@fundusstack/secrets";
 import type { IRequestError } from "@fundusstack/server";
 import { useDataKeys } from "../clients/useDataKeys.ts";

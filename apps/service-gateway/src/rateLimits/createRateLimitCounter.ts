@@ -1,4 +1,4 @@
-import type { ILogger } from "@fundusstack/core";
+import type { ILogger } from "@fundusstack/platform-sdk/core";
 import { Valkey } from "iovalkey";
 import type { IRateLimitCount } from "./interfaces/IRateLimitCount.ts";
 import type { IRateLimitCounter } from "./interfaces/IRateLimitCounter.ts";

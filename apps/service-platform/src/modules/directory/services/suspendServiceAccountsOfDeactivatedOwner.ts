@@ -1,4 +1,4 @@
-import { ok } from "@fundusstack/core";
+import { ok } from "@fundusstack/platform-sdk/core";
 import type { IEventConsumer } from "../../../interfaces/IEventConsumer.ts";
 import { suspendServiceAccountsOfOwner } from "./suspendServiceAccountsOfOwner.ts";
 import { findTenantById } from "../../../repositories/findTenantById.ts";

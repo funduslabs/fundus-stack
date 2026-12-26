@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { memoize } from "@fundusstack/core";
+import { memoize } from "@fundusstack/platform-sdk/core";
 import { ENDED_DEMO_STYLE } from "./ENDED_DEMO_STYLE.ts";
 import { SHUT_PAGE_POLICY } from "./SHUT_PAGE_POLICY.ts";
 

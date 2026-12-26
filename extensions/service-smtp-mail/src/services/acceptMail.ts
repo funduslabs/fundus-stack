@@ -1,4 +1,4 @@
-import { err, type IResult, ok } from "@fundusstack/core";
+import { err, type IResult, ok } from "@fundusstack/platform-sdk/core";
 import { receiveMail } from "@fundusstack/mail";
 import type { IAcceptedMail } from "../interfaces/IAcceptedMail.ts";
 import type { IAcceptMailArgs } from "../interfaces/IAcceptMailArgs.ts";

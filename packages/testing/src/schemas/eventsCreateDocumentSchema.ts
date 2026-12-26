@@ -1,4 +1,4 @@
-import { actorSchema } from "@fundusstack/core";
+import { actorSchema } from "@fundusstack/platform-sdk/core";
 import { z } from "zod";
 
 /** The id of a resource, a UUID. */

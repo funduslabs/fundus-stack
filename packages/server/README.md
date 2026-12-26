@@ -42,7 +42,7 @@ store, `server`).
 
 ## Errors
 
-Every function of this package that can fail returns an `IResult` of `@fundusstack/core` (07 Code style § 7.10);
+Every function of this package that can fail returns an `IResult` of `@fundusstack/platform-sdk/core` (07 Code style § 7.10);
 none throws. Its error is a `IRequestError`: an `IError` (`code` of the registry, `detail`, `source`, `cause`) with
 what a response needs beyond one error object (`errors`, one error object each; `headers`; `log`, fields of the log
 entry of a server error). The response has the status of `ERROR_CODES[code]`.

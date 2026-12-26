@@ -1,4 +1,4 @@
-import { createUuidV7, type IResult, ok } from "@fundusstack/core";
+import { createUuidV7, type IResult, ok } from "@fundusstack/platform-sdk/core";
 import type { IRequestError } from "@fundusstack/server";
 import { exportJWK, generateKeyPair } from "jose";
 import { type IKeyRing } from "@fundusstack/secrets";

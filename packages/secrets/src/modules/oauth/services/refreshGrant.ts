@@ -1,4 +1,4 @@
-import type { IError, IResult } from "@fundusstack/core";
+import type { IError, IResult } from "@fundusstack/platform-sdk/core";
 import { assertGrantOf } from "./assertGrantOf.ts";
 import { decryptGrantToken } from "./decryptGrantToken.ts";
 import { grantOf } from "./grantOf.ts";

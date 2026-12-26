@@ -1,4 +1,4 @@
-import type { IActor, IIdentifiedActor, IResult } from "@fundusstack/core";
+import type { IActor, IIdentifiedActor, IResult } from "@fundusstack/platform-sdk/core";
 import { describe, expect, it } from "vitest";
 import {
   type IApprovalChange,

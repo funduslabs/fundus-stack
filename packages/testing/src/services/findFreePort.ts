@@ -1,7 +1,7 @@
 import { linkSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:net";
 import { join } from "node:path";
-import { attemptSync } from "@fundusstack/core";
+import { attemptSync } from "@fundusstack/platform-sdk/core";
 import { useClaimedPorts } from "../clients/useClaimedPorts.ts";
 import { fieldOf } from "./fieldOf.ts";
 import { FIRST_PORT } from "../constants/FIRST_PORT.ts";

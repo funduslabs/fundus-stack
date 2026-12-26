@@ -1,7 +1,7 @@
 import { createPrivateKey, X509Certificate } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { createSecureContext } from "node:tls";
-import { err, ok, type IError, type IResult } from "@fundusstack/core";
+import { err, ok, type IError, type IResult } from "@fundusstack/platform-sdk/core";
 import type { ITlsFiles } from "../interfaces/ITlsFiles.ts";
 import type { ITlsMaterial } from "../interfaces/ITlsMaterial.ts";
 import { pemCertificatesOf } from "./pemCertificatesOf.ts";

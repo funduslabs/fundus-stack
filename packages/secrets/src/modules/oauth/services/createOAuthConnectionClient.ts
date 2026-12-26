@@ -1,4 +1,4 @@
-import { err, type IError, type IResult, ok } from "@fundusstack/core";
+import { err, type IError, type IResult, ok } from "@fundusstack/platform-sdk/core";
 import { accessTokenOf } from "./accessTokenOf.ts";
 import { completeAuthorization } from "./completeAuthorization.ts";
 import { discoverOAuthTarget } from "./discoverOAuthTarget.ts";

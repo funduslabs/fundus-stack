@@ -1,5 +1,5 @@
 import { deleteRelationships, type ISpiceDbError } from "@fundusstack/authz";
-import { type IResult, ok } from "@fundusstack/core";
+import { type IResult, ok } from "@fundusstack/platform-sdk/core";
 import { BASE_DEFINITIONS } from "../constants/BASE_DEFINITIONS.ts";
 import type { IFakePlatformState } from "../interfaces/IFakePlatformState.ts";
 import { fragmentDefinitionsOf } from "./fragmentDefinitionsOf.ts";

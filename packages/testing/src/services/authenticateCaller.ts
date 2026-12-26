@@ -1,4 +1,4 @@
-import { err, type IResult, ok } from "@fundusstack/core";
+import { err, type IResult, ok } from "@fundusstack/platform-sdk/core";
 import type { IFakeError } from "../interfaces/IFakeError.ts";
 import type { JWTPayload } from "jose";
 import type { IFakeCaller } from "../interfaces/IFakeCaller.ts";

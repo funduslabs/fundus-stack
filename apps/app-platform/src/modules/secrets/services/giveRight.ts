@@ -1,4 +1,4 @@
-import { FundusError } from "@fundusstack/core";
+import { FundusError } from "@fundusstack/platform-sdk/core";
 import { JSON_API_WRITE } from "../constants/JSON_API_WRITE.ts";
 import type { IGiveRightArgs } from "../interfaces/IGiveRightArgs.ts";
 import type { ISecretsClient } from "../interfaces/ISecretsClient.ts";

@@ -1,4 +1,4 @@
-import { createUuidV7, type IEventEnvelope } from "@fundusstack/core";
+import { createUuidV7, type IEventEnvelope } from "@fundusstack/platform-sdk/core";
 import type { TransactionSql } from "postgres";
 import type { SampleOutboxEvent } from "./interfaces/SampleOutboxEvent.ts";
 

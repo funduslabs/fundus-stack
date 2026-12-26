@@ -1,4 +1,4 @@
-import type { IEventEnvelope, IResult } from "@fundusstack/core";
+import type { IEventEnvelope, IResult } from "@fundusstack/platform-sdk/core";
 import type { IRequestError } from "@fundusstack/server";
 import type { IWorkContext } from "./IWorkContext.ts";
 

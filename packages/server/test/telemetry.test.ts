@@ -3,7 +3,7 @@ import { createServer } from "node:http";
 import { syncBuiltinESMExports } from "node:module";
 import { type AddressInfo, connect } from "node:net";
 import { fileURLToPath } from "node:url";
-import { createLogger, FundusError, type ILogEntry } from "@fundusstack/core";
+import { createLogger, FundusError, type ILogEntry } from "@fundusstack/platform-sdk/core";
 import { defineHandler, H3, HTTPResponse, toNodeHandler } from "h3";
 import { http, HttpResponse } from "msw";
 import { setupServer } from "msw/node";

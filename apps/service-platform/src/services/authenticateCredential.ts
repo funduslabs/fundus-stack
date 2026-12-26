@@ -1,4 +1,4 @@
-import { type IResult, ok } from "@fundusstack/core";
+import { type IResult, ok } from "@fundusstack/platform-sdk/core";
 import { readBearerToken, readCookie, type IRequestError, SESSION_COOKIE_NAMES } from "@fundusstack/server";
 import type { IPrincipal } from "../interfaces/IPrincipal.ts";
 import type { IOperationsContext } from "../interfaces/IOperationsContext.ts";

@@ -1,6 +1,6 @@
 import type { IDirectoryOperations } from "../../../interfaces/IDirectoryOperations.ts";
 import type { IMailBatch } from "../../../interfaces/IMailBatch.ts";
-import type { IActor, IResult } from "@fundusstack/core";
+import type { IActor, IResult } from "@fundusstack/platform-sdk/core";
 import type { IRequestError } from "@fundusstack/server";
 import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
 import type { IWorkContext } from "../../../interfaces/IWorkContext.ts";

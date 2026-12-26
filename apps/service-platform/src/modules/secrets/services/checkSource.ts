@@ -1,4 +1,4 @@
-import type { IErrorCode } from "@fundusstack/core";
+import type { IErrorCode } from "@fundusstack/platform-sdk/core";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import type { ITenant } from "../../../interfaces/ITenant.ts";
 import type { ISecretSource } from "../interfaces/ISecretSource.ts";

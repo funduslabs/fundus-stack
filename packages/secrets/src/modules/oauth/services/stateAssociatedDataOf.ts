@@ -1,4 +1,4 @@
-import { err, type IError, type IResult, ok } from "@fundusstack/core";
+import { err, type IError, type IResult, ok } from "@fundusstack/platform-sdk/core";
 import type { IAssociatedData } from "../../../interfaces/IAssociatedData.ts";
 import type { IReadAuthorizationState } from "../interfaces/IReadAuthorizationState.ts";
 

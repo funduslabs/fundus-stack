@@ -1,6 +1,6 @@
 import type { Stats } from "node:fs";
 import { stat } from "node:fs/promises";
-import { attempt, attemptSync } from "@fundusstack/core";
+import { attempt, attemptSync } from "@fundusstack/platform-sdk/core";
 import { extname, join, resolve, sep } from "node:path";
 import { CONTENT_TYPES } from "../constants/CONTENT_TYPES.ts";
 import type { IStaticAnswer } from "../interfaces/IStaticAnswer.ts";

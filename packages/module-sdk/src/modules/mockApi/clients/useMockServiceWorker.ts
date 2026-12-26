@@ -1,4 +1,4 @@
-import { type IMemoized, memoize } from "@fundusstack/core";
+import { type IMemoized, memoize } from "@fundusstack/platform-sdk/core";
 import type { IMockApi } from "../interfaces/IMockApi.ts";
 import { startWorker } from "../services/startWorker.ts";
 

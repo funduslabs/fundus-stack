@@ -1,4 +1,4 @@
-import { type IMemoized, memoize } from "@fundusstack/core";
+import { type IMemoized, memoize } from "@fundusstack/platform-sdk/core";
 import { createDataKeys, createKeyManagement, type IDataKeys } from "@fundusstack/secrets";
 import { createDataKeyStore } from "../repositories/createDataKeyStore.ts";
 import { valueOrExit } from "../services/valueOrExit.ts";

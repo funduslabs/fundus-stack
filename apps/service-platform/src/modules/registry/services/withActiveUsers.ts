@@ -1,4 +1,4 @@
-import { type IResult, ok } from "@fundusstack/core";
+import { type IResult, ok } from "@fundusstack/platform-sdk/core";
 import type { IRequestError } from "@fundusstack/server";
 import type { IActiveUsersCounter } from "../interfaces/IActiveUsersCounter.ts";
 import type { ITenantProductView } from "../interfaces/ITenantProductView.ts";

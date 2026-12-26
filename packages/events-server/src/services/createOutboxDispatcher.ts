@@ -1,4 +1,4 @@
-import { attempt, err, type IError, type IResult, ok } from "@fundusstack/core";
+import { attempt, err, type IError, type IResult, ok } from "@fundusstack/platform-sdk/core";
 import { formatTraceparent } from "@fundusstack/server";
 import { startPollingWorker } from "./startPollingWorker.ts";
 import { applyQueuedTenantRelationships } from "./applyQueuedTenantRelationships.ts";

@@ -1,4 +1,4 @@
-import { err, type IError, type IResult, ok } from "@fundusstack/core";
+import { err, type IError, type IResult, ok } from "@fundusstack/platform-sdk/core";
 import { CIPHERTEXT_VERSION } from "../constants/CIPHERTEXT_VERSION.ts";
 import type { ICiphertextParts } from "../interfaces/ICiphertextParts.ts";
 import { IV_BYTES } from "../constants/IV_BYTES.ts";

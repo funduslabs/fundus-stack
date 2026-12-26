@@ -131,17 +131,18 @@
     },
     {
       "files": [
-        "packages/api-client/src/**/*.ts",
         "packages/approvals/src/**/*.ts",
         "packages/authz/src/**/*.ts",
         "packages/config/src/**/*.ts",
-        "packages/core/src/**/*.ts",
         "packages/events-server/src/**/*.ts",
         "packages/platform-sdk/src/*.ts",
-        "packages/platform-sdk/src/constants/**/*.ts",
-        "packages/platform-sdk/src/errors/**/*.ts",
-        "packages/platform-sdk/src/interfaces/**/*.ts",
-        "packages/platform-sdk/src/services/**/*.ts",
+        "packages/platform-sdk/src/modules/api/**/*.ts",
+        "packages/platform-sdk/src/modules/core/**/*.ts",
+        "packages/platform-sdk/src/modules/secrets/**/*.ts",
+        "packages/platform-sdk/src/modules/client/constants/**/*.ts",
+        "packages/platform-sdk/src/modules/client/errors/**/*.ts",
+        "packages/platform-sdk/src/modules/client/interfaces/**/*.ts",
+        "packages/platform-sdk/src/modules/client/services/**/*.ts",
         "packages/pseudonymization/src/**/*.ts",
         "packages/secrets/src/**/*.ts",
         "packages/server/src/**/*.ts",
@@ -155,8 +156,8 @@
     },
     {
       "files": [
-        "packages/platform-sdk/src/services/handleDeletionEvent.ts",
-        "packages/platform-sdk/src/services/valueOrThrow.ts",
+        "packages/platform-sdk/src/modules/client/services/handleDeletionEvent.ts",
+        "packages/platform-sdk/src/modules/client/services/valueOrThrow.ts",
         "packages/testing/src/services/checkApiCoverage.ts",
         "packages/testing/src/services/checkContractCoverage.ts",
         "packages/testing/src/services/createApiCallRecorder.ts",
@@ -235,13 +236,10 @@
     },
     {
       "files": [
-        "packages/api-client/src/**",
         "packages/approvals/src/**",
         "packages/authz/src/**",
         "packages/config/src/**",
-        "packages/core/src/**",
         "packages/events-server/src/**",
-        "packages/manifest/src/**",
         "packages/mtls/src/**",
         "packages/platform-sdk/src/**",
         "packages/pseudonymization/src/**",
@@ -299,7 +297,7 @@
           {
             "paths": [
               {
-                "name": "@fundusstack/core",
+                "name": "@fundusstack/platform-sdk/core",
                 "importNames": ["FundusError", "IFundusErrorArgs", "isFundusError"],
                 "message": "Return an IResult with a RequestError instead (07 Code style § 7.10)."
               }
@@ -313,13 +311,10 @@
         "apps/service-gateway/src/**",
         "apps/service-platform/src/**",
         "extensions/*/src/**",
-        "packages/api-client/src/**",
         "packages/approvals/src/**",
         "packages/authz/src/**",
         "packages/config/src/**",
-        "packages/core/src/**",
         "packages/events-server/src/**",
-        "packages/manifest/src/**",
         "packages/mtls/src/**",
         "packages/platform-sdk/src/**",
         "packages/pseudonymization/src/**",
@@ -345,8 +340,8 @@
     {
       "files": [
         "packages/platform-sdk/src/react.ts",
-        "packages/platform-sdk/src/hooks/**",
-        "packages/platform-sdk/src/providers/**",
+        "packages/platform-sdk/src/modules/client/hooks/**",
+        "packages/platform-sdk/src/modules/client/providers/**",
         "packages/*/src/generated/**"
       ],
       "rules": {

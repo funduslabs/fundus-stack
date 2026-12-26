@@ -1,5 +1,5 @@
 import { type IRelationship, spiceDbPermissionNameOf } from "@fundusstack/authz";
-import { createUuidV7, type IEventEnvelope } from "@fundusstack/core";
+import { createUuidV7, type IEventEnvelope } from "@fundusstack/platform-sdk/core";
 import type { IAddPrincipalArgs } from "../interfaces/IAddPrincipalArgs.ts";
 import type { IDeletionEventOfArgs } from "../interfaces/IDeletionEventOfArgs.ts";
 import type { IFakeOrganization } from "../interfaces/IFakeOrganization.ts";

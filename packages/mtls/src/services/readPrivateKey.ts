@@ -1,5 +1,5 @@
 import { createPrivateKey } from "node:crypto";
-import { err, ok, type IError, type IResult } from "@fundusstack/core";
+import { err, ok, type IError, type IResult } from "@fundusstack/platform-sdk/core";
 import type { IPrivateKey } from "../interfaces/IPrivateKey.ts";
 import { wrapPrivateKey } from "./wrapPrivateKey.ts";
 

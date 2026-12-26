@@ -1,4 +1,4 @@
-import { type IError, type IResult, ok } from "@fundusstack/core";
+import { type IError, type IResult, ok } from "@fundusstack/platform-sdk/core";
 import { reEncryptSecret } from "@fundusstack/secrets";
 import { checkTenantTransaction } from "./checkTenantTransaction.ts";
 import type { IPseudonymKeyStore } from "../interfaces/IPseudonymKeyStore.ts";

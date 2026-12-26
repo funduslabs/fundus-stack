@@ -1,5 +1,5 @@
-import { FundusError } from "@fundusstack/core";
-import { formatSecretUri, type ISecretUri } from "@fundusstack/secrets/reference";
+import { FundusError } from "@fundusstack/platform-sdk/core";
+import { formatSecretUri, type ISecretUri } from "@fundusstack/platform-sdk/secrets";
 import type { ISecretDetail } from "../interfaces/ISecretDetail.ts";
 import type { ISecretsClient } from "../interfaces/ISecretsClient.ts";
 import { entryPathOf } from "./entryPathOf.ts";

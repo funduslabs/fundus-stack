@@ -1,5 +1,5 @@
 import { createHash, randomBytes } from "node:crypto";
-import { err, type IError, type IResult, ok } from "@fundusstack/core";
+import { err, type IError, type IResult, ok } from "@fundusstack/platform-sdk/core";
 import { encryptSecret } from "../../../services/encryptSecret.ts";
 import { assertClientOf } from "./assertClientOf.ts";
 import { checkOAuthUrl } from "./checkOAuthUrl.ts";

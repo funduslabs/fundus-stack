@@ -3,7 +3,7 @@
  * they are visible to, and that the final deletion of a tenant takes them
  * and the keys of the tenant.
  */
-import { createUuidV7 } from "@fundusstack/core";
+import { createUuidV7 } from "@fundusstack/platform-sdk/core";
 import { queryAsTenant, useDatabase, waitUntil } from "@fundusstack/testing";
 import { equal } from "node:assert/strict";
 import { Given, Then, When } from "@cucumber/cucumber";

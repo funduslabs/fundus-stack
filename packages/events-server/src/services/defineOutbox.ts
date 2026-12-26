@@ -1,4 +1,11 @@
-import { createUuidV7, err, type IEventEnvelope, type IError, type IResult, ok } from "@fundusstack/core";
+import {
+  createUuidV7,
+  err,
+  type IEventEnvelope,
+  type IError,
+  type IResult,
+  ok,
+} from "@fundusstack/platform-sdk/core";
 import type { IRelationshipDeletion, IRelationshipUpdate } from "@fundusstack/platform-sdk";
 import type { IEmitEventArgs } from "../interfaces/IEmitEventArgs.ts";
 import type { IOutbox } from "../interfaces/IOutbox.ts";

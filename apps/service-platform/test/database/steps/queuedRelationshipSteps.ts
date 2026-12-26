@@ -4,7 +4,7 @@
  * SpiceDB refuses, and messages in backoff or given up (`dead`).
  */
 import { composeSchema, spiceDbPermissionNameOf } from "@fundusstack/authz";
-import { createUuidV7 } from "@fundusstack/core";
+import { createUuidV7 } from "@fundusstack/platform-sdk/core";
 import { findFreePort, postgresUrl, useDatabase, waitUntil } from "@fundusstack/testing";
 import { equal, ok } from "node:assert/strict";
 import { readFileSync } from "node:fs";

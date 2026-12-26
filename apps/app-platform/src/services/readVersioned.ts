@@ -1,4 +1,4 @@
-import { err, FundusError, type IResult, ok } from "@fundusstack/core";
+import { err, FundusError, type IResult, ok } from "@fundusstack/platform-sdk/core";
 import type { PlatformFetch } from "@fundusstack/module-sdk";
 import { JSON_API } from "../constants/JSON_API.ts";
 import type { IVersioned } from "../interfaces/IVersioned.ts";

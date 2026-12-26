@@ -1,4 +1,4 @@
-import { type IMemoized, memoize } from "@fundusstack/core";
+import { type IMemoized, memoize } from "@fundusstack/platform-sdk/core";
 import { loadGatewayConfig } from "../config/loadGatewayConfig.ts";
 import type { IGatewayConfig } from "../config/interfaces/IGatewayConfig.ts";
 

@@ -1,4 +1,4 @@
-import { type IError, type IResult, ok } from "@fundusstack/core";
+import { type IError, type IResult, ok } from "@fundusstack/platform-sdk/core";
 import type { IAuthorizationState } from "../interfaces/IAuthorizationState.ts";
 import type { IOAuthContext } from "../interfaces/IOAuthContext.ts";
 import type { IReadAuthorizationState } from "../interfaces/IReadAuthorizationState.ts";

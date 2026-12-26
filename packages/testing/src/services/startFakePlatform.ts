@@ -1,6 +1,6 @@
 import { createServer, type Server } from "node:http";
 import { schemaFragmentProblemOf, writeSchema } from "@fundusstack/authz";
-import { type IFundusManifest, namespaceOf, validateManifest } from "@fundusstack/manifest";
+import { type IFundusManifest, namespaceOf, validateManifest } from "@fundusstack/platform-sdk/manifest";
 import type { IFakePlatform } from "../interfaces/IFakePlatform.ts";
 import type { IStartFakePlatformArgs } from "../interfaces/IStartFakePlatformArgs.ts";
 import type { IFakePlatformState } from "../interfaces/IFakePlatformState.ts";

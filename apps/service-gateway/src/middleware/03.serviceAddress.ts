@@ -1,4 +1,4 @@
-import { attempt } from "@fundusstack/core";
+import { attempt } from "@fundusstack/platform-sdk/core";
 import { readRequestFields, toHttpError } from "@fundusstack/server";
 import { defineMiddleware } from "nitro";
 import { useAddressBook } from "../clients/useAddressBook.ts";

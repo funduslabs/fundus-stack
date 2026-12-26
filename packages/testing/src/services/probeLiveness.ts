@@ -1,5 +1,5 @@
 import { get } from "node:https";
-import { attempt, err, type IError, type IResult, ok } from "@fundusstack/core";
+import { attempt, err, type IError, type IResult, ok } from "@fundusstack/platform-sdk/core";
 import type { IProbeLivenessArgs } from "../interfaces/IProbeLivenessArgs.ts";
 
 /**

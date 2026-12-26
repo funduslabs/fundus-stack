@@ -1,4 +1,4 @@
-import type { ILogger } from "@fundusstack/core";
+import type { ILogger } from "@fundusstack/platform-sdk/core";
 import type { IErrorFormat } from "./IErrorFormat.ts";
 import type { IResponseError } from "./IResponseError.ts";
 

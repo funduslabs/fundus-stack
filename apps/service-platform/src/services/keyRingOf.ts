@@ -1,4 +1,4 @@
-import { err, type IResult } from "@fundusstack/core";
+import { err, type IResult } from "@fundusstack/platform-sdk/core";
 import type { IKeyRing } from "@fundusstack/secrets";
 import type { IRequestError } from "@fundusstack/server";
 import { useDataKeys } from "../clients/useDataKeys.ts";

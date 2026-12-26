@@ -1,8 +1,8 @@
 import { randomBytes } from "node:crypto";
 import { type OutgoingHttpHeaders, request as httpRequest } from "node:http";
 import { checkPermission, spiceDbPermissionNameOf } from "@fundusstack/authz";
-import { err, type IResult, ok } from "@fundusstack/core";
-import { isNormalizedPath } from "@fundusstack/manifest";
+import { err, type IResult, ok } from "@fundusstack/platform-sdk/core";
+import { isNormalizedPath } from "@fundusstack/platform-sdk/manifest";
 import type { IFakeError } from "../interfaces/IFakeError.ts";
 import type { IFakePrincipal } from "../interfaces/IFakePrincipal.ts";
 import type { IIssuedToken } from "../interfaces/IIssuedToken.ts";

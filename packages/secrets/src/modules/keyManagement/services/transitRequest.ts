@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { attempt, err, type IError, type IResult, ok } from "@fundusstack/core";
+import { attempt, err, type IError, type IResult, ok } from "@fundusstack/platform-sdk/core";
 import type { ITransitKeyManagementConfig } from "../interfaces/ITransitKeyManagementConfig.ts";
 
 const TIMEOUT_MS = 10_000;

@@ -1,4 +1,4 @@
-import { type IError, type IResult, ok } from "@fundusstack/core";
+import { type IError, type IResult, ok } from "@fundusstack/platform-sdk/core";
 import { checkTenantTransaction } from "./checkTenantTransaction.ts";
 import type { IContainsArgs } from "../interfaces/IContainsArgs.ts";
 import type { IErasureJournal } from "../interfaces/IErasureJournal.ts";

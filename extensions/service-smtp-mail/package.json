@@ -17,8 +17,8 @@
   },
   "dependencies": {
     "@fundusstack/config": "workspace:^",
-    "@fundusstack/core": "workspace:^",
     "@fundusstack/mail": "workspace:^",
+    "@fundusstack/platform-sdk": "workspace:^",
     "@fundusstack/server": "workspace:^",
     "nitro": "catalog:",
     "nodemailer": "catalog:",
@@ -27,7 +27,6 @@
   "devDependencies": {
     "@cucumber/cucumber": "catalog:",
     "@fundusstack/testing": "workspace:*",
-    "@fundusstack/tsconfig": "workspace:*",
     "@types/node": "catalog:",
     "@types/nodemailer": "catalog:",
     "testcontainers": "catalog:",

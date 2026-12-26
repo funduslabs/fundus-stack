@@ -1,4 +1,4 @@
-import { attemptSync } from "@fundusstack/core";
+import { attemptSync } from "@fundusstack/platform-sdk/core";
 import { decodeJwt, type JWTPayload } from "jose";
 import type { IAnswerSecretSourceArgs } from "../interfaces/IAnswerSecretSourceArgs.ts";
 import type { ISecretSourceAnswer } from "../interfaces/ISecretSourceAnswer.ts";

@@ -1,4 +1,4 @@
-import { FundusError } from "@fundusstack/core";
+import { FundusError } from "@fundusstack/platform-sdk/core";
 import { SOURCE_ERROR_CODES } from "../constants/SOURCE_ERROR_CODES.ts";
 
 /**

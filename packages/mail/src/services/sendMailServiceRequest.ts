@@ -1,4 +1,4 @@
-import { attempt, err, type IError, type IResult } from "@fundusstack/core";
+import { attempt, err, type IError, type IResult } from "@fundusstack/platform-sdk/core";
 import { signWebhook } from "@fundusstack/events-server";
 import type { ISendMailServiceRequestArgs } from "../interfaces/ISendMailServiceRequestArgs.ts";
 

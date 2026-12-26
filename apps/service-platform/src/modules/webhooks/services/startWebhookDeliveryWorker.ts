@@ -1,4 +1,4 @@
-import { attempt, err } from "@fundusstack/core";
+import { attempt, err } from "@fundusstack/platform-sdk/core";
 import { startPollingWorker } from "@fundusstack/events-server";
 import type { IWorkContext } from "../../../interfaces/IWorkContext.ts";
 import { tracedContextOf } from "../../../services/tracedContextOf.ts";

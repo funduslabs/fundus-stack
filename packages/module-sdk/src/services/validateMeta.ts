@@ -1,4 +1,4 @@
-import { err, ok, type IResult } from "@fundusstack/core";
+import { err, ok, type IResult } from "@fundusstack/platform-sdk/core";
 import type { IPlugin } from "../interfaces/IPlugin.ts";
 
 /**

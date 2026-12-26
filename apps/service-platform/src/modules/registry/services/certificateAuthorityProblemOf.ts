@@ -1,4 +1,4 @@
-import { attemptSync } from "@fundusstack/core";
+import { attemptSync } from "@fundusstack/platform-sdk/core";
 import { X509Certificate } from "node:crypto";
 
 /** One PEM block of a certificate. */

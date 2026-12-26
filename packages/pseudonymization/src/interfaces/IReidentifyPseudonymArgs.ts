@@ -1,5 +1,5 @@
 import type { IApprovalRequest } from "@fundusstack/approvals";
-import type { IIdentifiedActor } from "@fundusstack/core";
+import type { IIdentifiedActor } from "@fundusstack/platform-sdk/core";
 import type { ITenantWork } from "./ITenantWork.ts";
 
 /** What `Pseudonymizer.reidentify` needs. */

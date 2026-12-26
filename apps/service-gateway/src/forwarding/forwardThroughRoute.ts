@@ -1,4 +1,4 @@
-import { FundusError } from "@fundusstack/core";
+import { FundusError } from "@fundusstack/platform-sdk/core";
 import { forwardRequest } from "./forwardRequest.ts";
 import type { IForwardThroughRouteArgs } from "./interfaces/IForwardThroughRouteArgs.ts";
 import { useGatewayConfig } from "../clients/useGatewayConfig.ts";

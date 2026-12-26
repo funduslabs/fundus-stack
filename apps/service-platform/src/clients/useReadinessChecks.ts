@@ -1,4 +1,4 @@
-import { type IMemoized, memoize } from "@fundusstack/core";
+import { type IMemoized, memoize } from "@fundusstack/platform-sdk/core";
 import type { IReadinessCheck } from "@fundusstack/server";
 import { createDatabaseReadinessCheck } from "../services/createDatabaseReadinessCheck.ts";
 import { createSpiceDbReadinessCheck } from "../services/createSpiceDbReadinessCheck.ts";

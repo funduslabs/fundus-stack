@@ -1,7 +1,7 @@
 import { type ModuleFederationOptions, pluginModuleFederation } from "@module-federation/rsbuild-plugin";
 import type { RsbuildConfig } from "@rsbuild/core";
 import { pluginReact } from "@rsbuild/plugin-react";
-import { type IError, type IResult, ok } from "@fundusstack/core";
+import { type IError, type IResult, ok } from "@fundusstack/platform-sdk/core";
 
 import { HOST_NAME } from "../constants/HOST_NAME.ts";
 import type { IDefineHostConfigArgs } from "../interfaces/IDefineHostConfigArgs.ts";

@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { err, type IResult, ok } from "@fundusstack/core";
+import { err, type IResult, ok } from "@fundusstack/platform-sdk/core";
 
 /**
  * Reads a UTF-8 text file.

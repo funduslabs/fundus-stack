@@ -17,7 +17,7 @@ made before it calls this package.
 | Types                     | `IApprovalRequest`, `IApprovalPolicy`, `IApprovalDecision`, `IApprovalChange`, `IApprovalFailure`, inputs and unions    |
 
 Every state-changing function takes one input object, never changes the
-request it is given and returns an `IResult` from `@fundusstack/core`: an `IApprovalChange`
+request it is given and returns an `IResult` from `@fundusstack/platform-sdk/core`: an `IApprovalChange`
 (the new record to save, the change `kind`, `actor`, `occurredAt` and the
 `decision`), or an `IApprovalFailure` with a stable `code`. Actors are copied
 into the record, so later changes to the caller's objects do not change it.
@@ -72,7 +72,7 @@ concurrent decisions on the same snapshot can lose a vote or emit both an
 approval and a rejection.
 
 ```ts
-import { createEvent } from "@fundusstack/core";
+import { createEvent } from "@fundusstack/platform-sdk/core";
 import { approveApprovalRequest } from "@fundusstack/approvals";
 
 await db.transaction(async (tx) => {

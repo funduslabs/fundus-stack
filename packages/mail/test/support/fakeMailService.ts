@@ -1,4 +1,4 @@
-import { ERROR_CODES, type IError } from "@fundusstack/core";
+import { ERROR_CODES, type IError } from "@fundusstack/platform-sdk/core";
 import {
   type IMail,
   type IMailServiceFetch,

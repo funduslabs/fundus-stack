@@ -1,4 +1,4 @@
-import type { IResult } from "@fundusstack/core";
+import type { IResult } from "@fundusstack/platform-sdk/core";
 import type { ISecretEntryPage } from "@fundusstack/secrets";
 import type { IRequestError } from "@fundusstack/server";
 import type { IReadSourcePageArgs } from "../interfaces/IReadSourcePageArgs.ts";

@@ -1,5 +1,5 @@
 import { spiceDbPermissionNameOf } from "@fundusstack/authz";
-import { type IResult, err, ok } from "@fundusstack/core";
+import { type IResult, err, ok } from "@fundusstack/platform-sdk/core";
 import type { IRequestError } from "@fundusstack/server";
 import type { IPermissionQuestion } from "../interfaces/IPermissionQuestion.ts";
 import { invalidRequestError } from "./invalidRequestError.ts";

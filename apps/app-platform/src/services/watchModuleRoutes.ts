@@ -1,4 +1,4 @@
-import { err, type IResult, ok } from "@fundusstack/core";
+import { err, type IResult, ok } from "@fundusstack/platform-sdk/core";
 import { platformRoutes } from "@fundusstack/module-sdk";
 import type { IHostModuleRoutes } from "../interfaces/IHostModuleRoutes.ts";
 import type { IHostModuleState } from "../interfaces/IHostModuleState.ts";

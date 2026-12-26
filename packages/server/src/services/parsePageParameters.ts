@@ -1,4 +1,4 @@
-import { err, type IResult, ok } from "@fundusstack/core";
+import { err, type IResult, ok } from "@fundusstack/platform-sdk/core";
 import { decodeCursor } from "./decodeCursor.ts";
 import type { ICursorPage } from "../interfaces/ICursorPage.ts";
 import type { IPageQuery } from "../interfaces/IPageQuery.ts";

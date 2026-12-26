@@ -1,4 +1,4 @@
-import { err, ERROR_CODES, type IResult } from "@fundusstack/core";
+import { err, ERROR_CODES, type IResult } from "@fundusstack/platform-sdk/core";
 import type { IRequestError } from "@fundusstack/server";
 import type { IWorkContext } from "../../../interfaces/IWorkContext.ts";
 import { LOGO_LIMITS } from "../constants/LOGO_LIMITS.ts";

@@ -1,4 +1,4 @@
-import { attempt, err, type IResult, ok } from "@fundusstack/core";
+import { attempt, err, type IResult, ok } from "@fundusstack/platform-sdk/core";
 import type { IRequestError } from "@fundusstack/server";
 import type { Transporter } from "nodemailer";
 import { SEND_TIMEOUT_MS } from "../constants/SEND_TIMEOUT_MS.ts";

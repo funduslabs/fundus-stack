@@ -1,4 +1,4 @@
-import { err, FundusError, type IResult, ok } from "@fundusstack/core";
+import { err, FundusError, type IResult, ok } from "@fundusstack/platform-sdk/core";
 import type { PlatformFetch } from "@fundusstack/module-sdk";
 import type { IReadDocument } from "../../../interfaces/IReadDocument.ts";
 import { readDocument } from "../../../services/readDocument.ts";

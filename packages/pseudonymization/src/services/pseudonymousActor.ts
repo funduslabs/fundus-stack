@@ -1,4 +1,4 @@
-import { err, type IIdentifiedActor, type IError, type IResult, ok } from "@fundusstack/core";
+import { err, type IIdentifiedActor, type IError, type IResult, ok } from "@fundusstack/platform-sdk/core";
 import { isPseudonym } from "./isPseudonym.ts";
 
 /**

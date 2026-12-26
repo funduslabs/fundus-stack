@@ -1,4 +1,4 @@
-import { err, FundusError, type IResult, ok } from "@fundusstack/core";
+import { err, FundusError, type IResult, ok } from "@fundusstack/platform-sdk/core";
 import { SESSION_ENDED_CODES } from "../constants/SESSION_ENDED_CODES.ts";
 import type { IHostModule } from "../interfaces/IHostModule.ts";
 import type { IHostSession } from "../interfaces/IHostSession.ts";

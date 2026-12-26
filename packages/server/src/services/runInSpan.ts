@@ -57,7 +57,7 @@ export function runInSpan<TResult>(
   );
 }
 
-/** Whether a value is a failed `IResult` of `@fundusstack/core`. */
+/** Whether a value is a failed `IResult` of `@fundusstack/platform-sdk/core`. */
 function isFailedResult(value: unknown): boolean {
   return typeof value === "object" && value !== null && "isOk" in value && value.isOk === false;
 }

@@ -1,4 +1,4 @@
-import type { IResult } from "@fundusstack/core";
+import type { IResult } from "@fundusstack/platform-sdk/core";
 import { type IEncryptSecretArgs, encryptSecret as encryptSecretResult } from "@fundusstack/secrets";
 import type { IRequestError } from "@fundusstack/server";
 

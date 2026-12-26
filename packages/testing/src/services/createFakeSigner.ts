@@ -1,4 +1,4 @@
-import { attempt, createUuidV7 } from "@fundusstack/core";
+import { attempt, createUuidV7 } from "@fundusstack/platform-sdk/core";
 import { createLocalJWKSet, exportJWK, generateKeyPair, jwtVerify, SignJWT } from "jose";
 import type { IFakeSigner } from "../interfaces/IFakeSigner.ts";
 

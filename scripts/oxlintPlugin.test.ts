@@ -317,7 +317,7 @@ void describe("fundus/module-state", () => {
   void it("allows literals, as const arrays and objects, functions and the listed definitions", () => {
     const source = [
       'import { z } from "zod";',
-      'import { memoize } from "@fundusstack/core";',
+      'import { memoize } from "@fundusstack/platform-sdk/core";',
       'import { pgSchema } from "drizzle-orm/pg-core";',
       'import { handler } from "./handler.ts";',
       "const LIMIT = 5_000;",

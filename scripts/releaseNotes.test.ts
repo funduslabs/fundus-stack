@@ -3,7 +3,7 @@ import { strictEqual } from "node:assert/strict";
 import { describe, it } from "node:test";
 import { releaseNotes } from "./releaseNotes.ts";
 
-const core = `# @fundusstack/core
+const core = `# @fundusstack/platform-sdk
 
 ## 0.85.0
 
@@ -36,9 +36,10 @@ const ui = `# @fundusstack/ui
 ### Patch Changes
 
 - Updated dependencies [abc1234]
-  - @fundusstack/core@0.85.0
+  - @fundusstack/platform-sdk@0.85.0
 `;
-const build = "# @fundusstack/build\n\n## 0.85.0\n\n### Patch Changes\n\n- @fundusstack/core@0.85.0\n";
+const build =
+  "# @fundusstack/build\n\n## 0.85.0\n\n### Patch Changes\n\n- @fundusstack/platform-sdk@0.85.0\n";
 
 void describe("releaseNotes", () => {
   void it("lists every change of the version once, with its packages", () => {

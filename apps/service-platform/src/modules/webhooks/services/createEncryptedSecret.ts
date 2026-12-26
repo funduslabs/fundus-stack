@@ -1,6 +1,6 @@
 import { createWebhookSecret } from "@fundusstack/events-server";
 import { keyRingOf } from "../../../services/keyRingOf.ts";
-import { type IResult, ok } from "@fundusstack/core";
+import { type IResult, ok } from "@fundusstack/platform-sdk/core";
 import type { IRequestError } from "@fundusstack/server";
 import { encryptSecret } from "../../../services/encryptSecret.ts";
 import type { ICreateEncryptedSecretArgs } from "../interfaces/ICreateEncryptedSecretArgs.ts";

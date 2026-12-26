@@ -1,4 +1,4 @@
-import { type IError, type IResult, ok } from "@fundusstack/core";
+import { type IError, type IResult, ok } from "@fundusstack/platform-sdk/core";
 import type { IPseudonymMigration } from "../interfaces/IPseudonymMigration.ts";
 import { checkName } from "./checkName.ts";
 import { tableNamesOf } from "./tableNamesOf.ts";

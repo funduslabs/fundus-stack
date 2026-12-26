@@ -1,4 +1,4 @@
-import type { FundusError } from "@fundusstack/core";
+import type { FundusError } from "@fundusstack/platform-sdk/core";
 import { isRecord } from "./isRecord.ts";
 
 /**

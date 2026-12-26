@@ -3,7 +3,7 @@ import { type ClientRequestArgs, Agent as HttpAgent } from "node:http";
 import { Agent as HttpsAgent } from "node:https";
 import { BlockList, isIP, isIPv4, type LookupFunction } from "node:net";
 import type { Duplex } from "node:stream";
-import { err, type IError, type IResult, ok } from "@fundusstack/core";
+import { err, type IError, type IResult, ok } from "@fundusstack/platform-sdk/core";
 import { ALWAYS_FORBIDDEN_NETWORKS } from "../constants/ALWAYS_FORBIDDEN_NETWORKS.ts";
 import { embeddedIpv4Of } from "../../../services/embeddedIpv4Of.ts";
 import { hextetsOf } from "../../../services/hextetsOf.ts";

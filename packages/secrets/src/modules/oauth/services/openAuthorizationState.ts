@@ -1,4 +1,4 @@
-import { attemptSync, err, type IError, type IResult, ok } from "@fundusstack/core";
+import { attemptSync, err, type IError, type IResult, ok } from "@fundusstack/platform-sdk/core";
 import { authorizationStateSchema } from "../schemas/authorizationStateSchema.ts";
 import type { IAuthorizationStatePayload } from "../interfaces/IAuthorizationStatePayload.ts";
 import type { IOAuthContext } from "../interfaces/IOAuthContext.ts";

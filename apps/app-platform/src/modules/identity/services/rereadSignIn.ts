@@ -1,4 +1,4 @@
-import { attempt } from "@fundusstack/core";
+import { attempt } from "@fundusstack/platform-sdk/core";
 import { DEFAULT_RETRY_AFTER_SECONDS } from "../constants/DEFAULT_RETRY_AFTER_SECONDS.ts";
 import type { ISignInFlowContext } from "../interfaces/ISignInFlowContext.ts";
 import { applySignIn } from "./applySignIn.ts";

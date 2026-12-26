@@ -1,4 +1,4 @@
-import { createUuidV7, err, type IResult, ok } from "@fundusstack/core";
+import { createUuidV7, err, type IResult, ok } from "@fundusstack/platform-sdk/core";
 import type { IRequestError } from "@fundusstack/server";
 import { sql } from "drizzle-orm";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";

@@ -1,5 +1,5 @@
 import { partialDeepStrictEqual } from "node:assert/strict";
-import { attemptSync } from "@fundusstack/core";
+import { attemptSync } from "@fundusstack/platform-sdk/core";
 
 /**
  * Whether a value contains a shape (`partialDeepStrictEqual`).

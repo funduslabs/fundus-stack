@@ -1,4 +1,4 @@
-import { err, type IResult, ok } from "@fundusstack/core";
+import { err, type IResult, ok } from "@fundusstack/platform-sdk/core";
 import type { IRequestError } from "@fundusstack/server";
 import { internalError } from "./internalError.ts";
 import type { ISigningKeyRow } from "../interfaces/ISigningKeyRow.ts";

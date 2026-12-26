@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { http, HttpResponse } from "msw";
 import { setupServer } from "msw/node";
-import { err, ok } from "@fundusstack/core";
+import { err, ok } from "@fundusstack/platform-sdk/core";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import {
   createKeyRing as createKeyRingResult,
@@ -12,8 +12,8 @@ import {
   type IOAuthTarget,
   type IOAuthWayOut,
   type ISecretResolver,
-  parseSecretUri,
 } from "@fundusstack/secrets";
+import { parseSecretUri } from "@fundusstack/platform-sdk/secrets";
 import type { StubOAuthCode } from "./interfaces/StubOAuthCode.ts";
 import type { StubOAuthOptions } from "./interfaces/StubOAuthOptions.ts";
 import type { StubOAuthRequest } from "./interfaces/StubOAuthRequest.ts";

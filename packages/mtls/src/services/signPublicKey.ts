@@ -1,4 +1,4 @@
-import { err, ok, type IError, type IResult } from "@fundusstack/core";
+import { err, ok, type IError, type IResult } from "@fundusstack/platform-sdk/core";
 import { CLOCK_SKEW_MS } from "../constants/CLOCK_SKEW_MS.ts";
 import { endEntityExtensionsOf } from "./endEntityExtensionsOf.ts";
 import type { IIssueCertificateArgs } from "../interfaces/IIssueCertificateArgs.ts";

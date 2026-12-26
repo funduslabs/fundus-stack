@@ -1,4 +1,4 @@
-import { attempt, FundusError } from "@fundusstack/core";
+import { attempt, FundusError } from "@fundusstack/platform-sdk/core";
 import type { PlatformFetch } from "@fundusstack/module-sdk";
 import { createPlatformFetch } from "@fundusstack/module-sdk/host";
 import { loadRemote, registerRemotes } from "@module-federation/enhanced/runtime";

@@ -1,4 +1,4 @@
-import { type IMemoized, memoize } from "@fundusstack/core";
+import { type IMemoized, memoize } from "@fundusstack/platform-sdk/core";
 import { createProductRegistry } from "../services/createProductRegistry.ts";
 import { createProductRegistryStore } from "../services/createProductRegistryStore.ts";
 import type { IProductRegistryStore } from "../interfaces/IProductRegistryStore.ts";

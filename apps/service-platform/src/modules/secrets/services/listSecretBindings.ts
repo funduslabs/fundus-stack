@@ -1,5 +1,5 @@
-import type { IResult } from "@fundusstack/core";
-import { parseSecretUri } from "@fundusstack/secrets";
+import type { IResult } from "@fundusstack/platform-sdk/core";
+import { parseSecretUri } from "@fundusstack/platform-sdk/secrets";
 import { type IListPage, type IRequestError, parseFilters, readListPage } from "@fundusstack/server";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";

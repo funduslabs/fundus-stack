@@ -1,4 +1,4 @@
-import { createLogger, type ILogEntry } from "@fundusstack/core";
+import { createLogger, type ILogEntry } from "@fundusstack/platform-sdk/core";
 import { type CryptoKey, exportJWK, generateKeyPair, type JWK, SignJWT } from "jose";
 import { defineHandler, H3 } from "h3";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";

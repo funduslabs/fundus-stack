@@ -1,4 +1,4 @@
-import { err, type IResult, ok } from "@fundusstack/core";
+import { err, type IResult, ok } from "@fundusstack/platform-sdk/core";
 import type { ISecretEntry } from "@fundusstack/secrets";
 import type { IRequestError } from "@fundusstack/server";
 import { SOURCE_SCAN_PAGES } from "../constants/SOURCE_SCAN_PAGES.ts";

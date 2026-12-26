@@ -1,5 +1,5 @@
-import type { IError, IResult } from "@fundusstack/core";
-import { ok } from "@fundusstack/core";
+import type { IError, IResult } from "@fundusstack/platform-sdk/core";
+import { ok } from "@fundusstack/platform-sdk/core";
 import type { IApiResponse } from "../interfaces/IApiResponse.ts";
 import type { IOpenApiContext } from "../interfaces/IOpenApiContext.ts";
 import { toValidationSchema } from "../schemas/toValidationSchema.ts";

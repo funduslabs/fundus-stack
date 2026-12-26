@@ -1,4 +1,4 @@
-import type { IActor, IIdentifiedActor } from "@fundusstack/core";
+import type { IActor, IIdentifiedActor } from "@fundusstack/platform-sdk/core";
 
 /**
  * Copies an actor into a new frozen object, so a caller changing its own

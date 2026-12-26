@@ -1,4 +1,4 @@
-import { err } from "@fundusstack/core";
+import { err } from "@fundusstack/platform-sdk/core";
 
 /**
  * Runs changes of the router one after the other: a swap of the tree must

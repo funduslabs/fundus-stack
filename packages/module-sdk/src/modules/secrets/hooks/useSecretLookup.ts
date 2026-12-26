@@ -1,4 +1,4 @@
-import { parseSecretUri } from "@fundusstack/secrets/reference";
+import { parseSecretUri } from "@fundusstack/platform-sdk/secrets";
 import { useQuery } from "@tanstack/react-query";
 import type { ISecretLookup } from "../interfaces/ISecretLookup.ts";
 import { lookUpSecret } from "../services/lookUpSecret.ts";

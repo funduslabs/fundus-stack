@@ -1,4 +1,4 @@
-import type { IResult } from "@fundusstack/core";
+import type { IResult } from "@fundusstack/platform-sdk/core";
 
 /**
  * The value of a result; its error is thrown, as a fixture fails its test.

@@ -1,5 +1,5 @@
 import { isDeepStrictEqual } from "node:util";
-import { createUuidV7, err, type IResult, ok } from "@fundusstack/core";
+import { createUuidV7, err, type IResult, ok } from "@fundusstack/platform-sdk/core";
 import type { IFakeError } from "../interfaces/IFakeError.ts";
 import type { IFakeRequest } from "../interfaces/IFakeRequest.ts";
 import type { IReceivedPlatformEvent } from "../interfaces/IReceivedPlatformEvent.ts";

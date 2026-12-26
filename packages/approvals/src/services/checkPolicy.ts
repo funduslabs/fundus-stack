@@ -1,4 +1,4 @@
-import type { IResult } from "@fundusstack/core";
+import type { IResult } from "@fundusstack/platform-sdk/core";
 import { failure } from "../errors/failure.ts";
 import type { IApprovalFailure } from "../interfaces/IApprovalFailure.ts";
 import type { IApprovalPolicy } from "../interfaces/IApprovalPolicy.ts";

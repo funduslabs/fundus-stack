@@ -1,4 +1,4 @@
-import { err, type IResult, ok } from "@fundusstack/core";
+import { err, type IResult, ok } from "@fundusstack/platform-sdk/core";
 import type { IOperationResult, IRequestError } from "@fundusstack/server";
 import { toSignInResult } from "./toSignInResult.ts";
 import { signInRequestProblemOf } from "./signInRequestProblemOf.ts";

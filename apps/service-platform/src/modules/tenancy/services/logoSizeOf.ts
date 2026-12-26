@@ -1,4 +1,4 @@
-import { attemptSync } from "@fundusstack/core";
+import { attemptSync } from "@fundusstack/platform-sdk/core";
 import type { ILogoFormat } from "../interfaces/ILogoFormat.ts";
 import type { ILogoSize } from "../interfaces/ILogoSize.ts";
 import { jpegSizeOf } from "./jpegSizeOf.ts";

@@ -1,4 +1,4 @@
-import { FundusError } from "@fundusstack/core";
+import { FundusError } from "@fundusstack/platform-sdk/core";
 
 /** The part of an `EventSource` the stream uses; tests pass a fake. */
 type EventSourceLike = Pick<EventSource, "close"> & {

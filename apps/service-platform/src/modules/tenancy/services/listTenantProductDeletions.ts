@@ -1,4 +1,4 @@
-import type { IResult } from "@fundusstack/core";
+import type { IResult } from "@fundusstack/platform-sdk/core";
 import { type IListPage, pageRowsInMemory, readListPage, type IRequestError } from "@fundusstack/server";
 import { useDatabase } from "../../../clients/useDatabase.ts";
 import { findTenantsByIds } from "../../../repositories/findTenantsByIds.ts";

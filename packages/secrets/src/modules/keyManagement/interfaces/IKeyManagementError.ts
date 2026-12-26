@@ -1,4 +1,4 @@
-import type { IError } from "@fundusstack/core";
+import type { IError } from "@fundusstack/platform-sdk/core";
 
 /** Why a data key could not be wrapped, unwrapped or checked. */
 export interface IKeyManagementError extends IError<

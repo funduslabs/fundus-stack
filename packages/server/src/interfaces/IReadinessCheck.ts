@@ -1,4 +1,4 @@
-import type { IResult } from "@fundusstack/core";
+import type { IResult } from "@fundusstack/platform-sdk/core";
 
 /**
  * One dependency `GET /api/<slug>/v<N>/health/ready` checks, such as the database.

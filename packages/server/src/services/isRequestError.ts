@@ -1,4 +1,4 @@
-import { isErrorCode } from "@fundusstack/core";
+import { isErrorCode } from "@fundusstack/platform-sdk/core";
 import type { IRequestError } from "../interfaces/IRequestError.ts";
 
 /**

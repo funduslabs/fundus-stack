@@ -1,4 +1,4 @@
-import type { IFundusManifestSource } from "@fundusstack/manifest";
+import type { IFundusManifestSource } from "@fundusstack/platform-sdk/manifest";
 import type { ISpiceDbEndpoint } from "./ISpiceDbEndpoint.ts";
 
 /**

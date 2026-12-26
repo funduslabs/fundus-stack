@@ -1,5 +1,5 @@
 import { setTimeout as sleep } from "node:timers/promises";
-import { attempt } from "@fundusstack/core";
+import { attempt } from "@fundusstack/platform-sdk/core";
 import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 import { MANIFEST_RETRY_MAX_MS } from "../constants/MANIFEST_RETRY_MAX_MS.ts";
 import { MANIFEST_RETRY_MS } from "../constants/MANIFEST_RETRY_MS.ts";

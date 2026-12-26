@@ -1,4 +1,4 @@
-import type { IResult } from "@fundusstack/core";
+import type { IResult } from "@fundusstack/platform-sdk/core";
 import type { IRequestError } from "@fundusstack/server";
 import { DEMO_FEATURES } from "../constants/DEMO_FEATURES.ts";
 import type { IDatabaseContext } from "../interfaces/IDatabaseContext.ts";

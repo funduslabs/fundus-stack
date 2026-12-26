@@ -1,4 +1,4 @@
-import type { IError, IResult } from "@fundusstack/core";
+import type { IError, IResult } from "@fundusstack/platform-sdk/core";
 import type { IErasure } from "./IErasure.ts";
 import type { IJournalReplay } from "./IJournalReplay.ts";
 import type { IKeyRotationProgress } from "./IKeyRotationProgress.ts";

@@ -1,5 +1,5 @@
 import { checkBulkPermissions } from "@fundusstack/authz";
-import { err, type IResult, ok } from "@fundusstack/core";
+import { err, type IResult, ok } from "@fundusstack/platform-sdk/core";
 import { filterListRows, type IRequestError } from "@fundusstack/server";
 import type { IRequestContext } from "../interfaces/IRequestContext.ts";
 import type { IReadVisibleRowsArgs } from "../interfaces/IReadVisibleRowsArgs.ts";

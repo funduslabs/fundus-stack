@@ -2,7 +2,7 @@
  * @file Database test (policy 06 § 6.6) of the pool of the application role:
  * how long a transaction waits for a connection.
  */
-import { attempt } from "@fundusstack/core";
+import { attempt } from "@fundusstack/platform-sdk/core";
 import { setTimeout as sleep } from "node:timers/promises";
 import { deepEqual, equal, ok } from "node:assert/strict";
 import { After, Given, Then, When } from "@cucumber/cucumber";

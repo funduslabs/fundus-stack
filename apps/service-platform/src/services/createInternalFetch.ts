@@ -1,4 +1,4 @@
-import { err, type IResult, type ILogger, ok } from "@fundusstack/core";
+import { err, type IResult, type ILogger, ok } from "@fundusstack/platform-sdk/core";
 import type { IRequestError } from "@fundusstack/server";
 import { createMtlsFetch, loadTlsIdentity, type IMtlsFetch, type ITlsFiles } from "@fundusstack/mtls";
 

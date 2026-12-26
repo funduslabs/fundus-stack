@@ -1,8 +1,8 @@
 import { isSpiceDbInvalidArgument, writeRelationships, writeSchema } from "@fundusstack/authz";
-import { err, type IResult, ok } from "@fundusstack/core";
+import { err, type IResult, ok } from "@fundusstack/platform-sdk/core";
 import type { IRequestError } from "@fundusstack/server";
 import type { IWorkContext } from "../../../interfaces/IWorkContext.ts";
-import type { IFundusManifest } from "@fundusstack/manifest";
+import type { IFundusManifest } from "@fundusstack/platform-sdk/manifest";
 import type { IRegisteredProduct } from "../../../interfaces/IRegisteredProduct.ts";
 import type { IWriteProductSchemaArgs } from "../interfaces/IWriteProductSchemaArgs.ts";
 import { toNamespaceWriterUpdates } from "./toNamespaceWriterUpdates.ts";

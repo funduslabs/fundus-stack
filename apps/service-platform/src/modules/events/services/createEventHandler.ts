@@ -1,4 +1,4 @@
-import { type IResult, ok } from "@fundusstack/core";
+import { type IResult, ok } from "@fundusstack/platform-sdk/core";
 import { createResourceDocument, type IOperationResult, type IRequestError } from "@fundusstack/server";
 import { toEventResource } from "./toEventResource.ts";
 import { publishEvent } from "./publishEvent.ts";

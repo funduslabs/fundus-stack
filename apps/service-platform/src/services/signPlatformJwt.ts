@@ -1,4 +1,4 @@
-import { attemptSync, createUuidV7, err, type IResult, ok } from "@fundusstack/core";
+import { attemptSync, createUuidV7, err, type IResult, ok } from "@fundusstack/platform-sdk/core";
 import { keyRingOf } from "./keyRingOf.ts";
 import type { IRequestError } from "@fundusstack/server";
 import { type CryptoKey, importJWK, type JWK, SignJWT } from "jose";

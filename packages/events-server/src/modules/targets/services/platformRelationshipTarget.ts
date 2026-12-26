@@ -1,4 +1,4 @@
-import { ok } from "@fundusstack/core";
+import { ok } from "@fundusstack/platform-sdk/core";
 import type { IRelationshipDeletion, IRelationshipUpdate } from "@fundusstack/platform-sdk";
 import type { IRelationshipTarget } from "../../../interfaces/IRelationshipTarget.ts";
 import type { IPlatformRelationshipTargetArgs } from "../interfaces/IPlatformRelationshipTargetArgs.ts";

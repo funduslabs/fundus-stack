@@ -1,4 +1,4 @@
-import { type IResult, isUuid, ok } from "@fundusstack/core";
+import { type IResult, isUuid, ok } from "@fundusstack/platform-sdk/core";
 import type { IRequestError } from "@fundusstack/server";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";

@@ -1,4 +1,4 @@
-import { err, ok } from "@fundusstack/core";
+import { err, ok } from "@fundusstack/platform-sdk/core";
 import { createPluginRegistry, SDK_VERSION } from "@fundusstack/module-sdk/host";
 import type { ICreateModuleHostArgs } from "../interfaces/ICreateModuleHostArgs.ts";
 import type { IModuleHost } from "../interfaces/IModuleHost.ts";

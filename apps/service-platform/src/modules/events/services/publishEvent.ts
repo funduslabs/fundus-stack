@@ -1,4 +1,4 @@
-import { createUuidV7, err, type IResult, ok } from "@fundusstack/core";
+import { createUuidV7, err, type IResult, ok } from "@fundusstack/platform-sdk/core";
 import { formatTraceparent, type IRequestError } from "@fundusstack/server";
 import { actingServiceOf } from "../../../services/actingServiceOf.ts";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";

@@ -1,4 +1,4 @@
-import type { IActor } from "@fundusstack/core";
+import type { IActor } from "@fundusstack/platform-sdk/core";
 import type { ITenant } from "../../../interfaces/ITenant.ts";
 import type { ITenantChanges } from "./ITenantChanges.ts";
 

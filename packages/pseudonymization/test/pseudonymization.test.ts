@@ -1,5 +1,5 @@
 import { type IApprovalRequest, approveApprovalRequest, createApprovalRequest } from "@fundusstack/approvals";
-import type { IActor, IIdentifiedActor } from "@fundusstack/core";
+import type { IActor, IIdentifiedActor } from "@fundusstack/platform-sdk/core";
 import { describe, expect, it } from "vitest";
 import {
   createPseudonym,

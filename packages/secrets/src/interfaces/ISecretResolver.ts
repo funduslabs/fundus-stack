@@ -1,7 +1,7 @@
-import type { IError, IResult } from "@fundusstack/core";
+import type { IError, IResult } from "@fundusstack/platform-sdk/core";
 import type { IResolvedSecret } from "./IResolvedSecret.ts";
 import type { ISecretResolveContext } from "./ISecretResolveContext.ts";
-import type { ISecretUri } from "./ISecretUri.ts";
+import type { ISecretUri } from "@fundusstack/platform-sdk/secrets";
 
 /**
  * Resolves `secret://` references to the values the platform has bound to

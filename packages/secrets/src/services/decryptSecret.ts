@@ -1,5 +1,5 @@
 import { createDecipheriv } from "node:crypto";
-import { attemptSync, err, type IResult } from "@fundusstack/core";
+import { attemptSync, err, type IResult } from "@fundusstack/platform-sdk/core";
 import { authenticatedDataOf } from "./authenticatedDataOf.ts";
 import type { IDecryptSecret } from "../interfaces/IDecryptSecret.ts";
 import type { ISecretError } from "../interfaces/ISecretError.ts";

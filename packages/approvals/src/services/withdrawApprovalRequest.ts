@@ -1,4 +1,4 @@
-import { ok, type IResult } from "@fundusstack/core";
+import { ok, type IResult } from "@fundusstack/platform-sdk/core";
 import { checkActionable } from "./checkActionable.ts";
 import { normalizeReason } from "./normalizeReason.ts";
 import { snapshotActor } from "./snapshotActor.ts";

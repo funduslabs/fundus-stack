@@ -1,4 +1,4 @@
-import { err, type IError, type IResult, ok } from "@fundusstack/core";
+import { err, type IError, type IResult, ok } from "@fundusstack/platform-sdk/core";
 import type { z } from "zod";
 import type { ILoadFundusConfigArgs } from "../interfaces/ILoadFundusConfigArgs.ts";
 import { parseYaml } from "../services/parseYaml.ts";

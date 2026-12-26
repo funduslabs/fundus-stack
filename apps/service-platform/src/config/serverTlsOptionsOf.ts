@@ -1,4 +1,4 @@
-import { createLogger, err, type IResult, ok } from "@fundusstack/core";
+import { createLogger, err, type IResult, ok } from "@fundusstack/platform-sdk/core";
 import type { IRequestError } from "@fundusstack/server";
 import { createMtlsServerOptions, loadTlsIdentity, type IMtlsServerSettings } from "@fundusstack/mtls";
 import packageJson from "../../package.json" with { type: "json" };

@@ -34,14 +34,13 @@
   },
   "dependencies": {
     "@fundusstack/config": "workspace:^",
-    "@fundusstack/core": "workspace:^",
+    "@fundusstack/platform-sdk": "workspace:^",
     "@peculiar/x509": "catalog:",
     "reflect-metadata": "catalog:",
     "undici": "catalog:",
     "zod": "catalog:"
   },
   "devDependencies": {
-    "@fundusstack/tsconfig": "workspace:*",
     "@types/node": "catalog:",
     "publint": "catalog:",
     "tsdown": "catalog:",

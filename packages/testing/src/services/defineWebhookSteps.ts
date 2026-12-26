@@ -1,6 +1,6 @@
 import { ok, strictEqual } from "node:assert/strict";
 import { Then, When } from "@cucumber/cucumber";
-import { type IError, type IResult, ok as okResult } from "@fundusstack/core";
+import { type IError, type IResult, ok as okResult } from "@fundusstack/platform-sdk/core";
 import type { IExchangeWorld } from "../interfaces/IExchangeWorld.ts";
 import { contractStateOf } from "./contractStateOf.ts";
 import { writeContractState } from "./writeContractState.ts";

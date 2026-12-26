@@ -1,4 +1,4 @@
-import { attempt, type IResult } from "@fundusstack/core";
+import { attempt, type IResult } from "@fundusstack/platform-sdk/core";
 import type { PlatformFetch } from "@fundusstack/module-sdk";
 import { JSON_API } from "../../../constants/JSON_API.ts";
 import type { IAuthorizedApplicationsPage } from "../interfaces/IAuthorizedApplicationsPage.ts";

@@ -1,4 +1,4 @@
-import type { IFundusManifest } from "@fundusstack/manifest";
+import type { IFundusManifest } from "@fundusstack/platform-sdk/manifest";
 import type { ISpiceDbContext } from "@fundusstack/authz";
 import type { IFakePrincipal } from "./IFakePrincipal.ts";
 import type { IFakeSigner } from "./IFakeSigner.ts";

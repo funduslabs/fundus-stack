@@ -1,4 +1,4 @@
-import type { IResult } from "@fundusstack/core";
+import type { IResult } from "@fundusstack/platform-sdk/core";
 import type { H3Event } from "h3";
 import type { IIdempotencyStore } from "./IIdempotencyStore.ts";
 import type { IRequestError } from "./IRequestError.ts";

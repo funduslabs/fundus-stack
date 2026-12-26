@@ -1,5 +1,5 @@
 import { existsSync, readFileSync } from "node:fs";
-import { err, type IError, type IResult } from "@fundusstack/core";
+import { err, type IError, type IResult } from "@fundusstack/platform-sdk/core";
 import { apiOperationsOf } from "./apiOperationsOf.ts";
 import type { IApiOperation } from "../interfaces/IApiOperation.ts";
 import { openApiDocumentOf } from "./openApiDocumentOf.ts";

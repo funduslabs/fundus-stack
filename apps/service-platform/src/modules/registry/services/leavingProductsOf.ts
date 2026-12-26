@@ -1,4 +1,4 @@
-import { type IFundusManifest, namespaceOf } from "@fundusstack/manifest";
+import { type IFundusManifest, namespaceOf } from "@fundusstack/platform-sdk/manifest";
 import type { IKnownProduct } from "../../../interfaces/IKnownProduct.ts";
 import type { IStoredProduct } from "../interfaces/IStoredProduct.ts";
 import { LEAVING_REFRESHES } from "../constants/LEAVING_REFRESHES.ts";

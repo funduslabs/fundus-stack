@@ -1,4 +1,4 @@
-import { type IResult, ok } from "@fundusstack/core";
+import { type IResult, ok } from "@fundusstack/platform-sdk/core";
 import type { ILookupResourcesLine } from "../interfaces/ILookupResourcesLine.ts";
 import type { ILookupResourcesArgs } from "../interfaces/ILookupResourcesArgs.ts";
 import type { ISpiceDbContext } from "../interfaces/ISpiceDbContext.ts";

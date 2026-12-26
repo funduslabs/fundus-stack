@@ -1,5 +1,5 @@
 import { loadFundusConfig } from "@fundusstack/config";
-import { type IError, type IResult, ok } from "@fundusstack/core";
+import { type IError, type IResult, ok } from "@fundusstack/platform-sdk/core";
 import { z } from "zod";
 import { SLUG } from "../constants/SLUG.ts";
 import type { ISmtpMailConfig } from "../interfaces/ISmtpMailConfig.ts";

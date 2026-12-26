@@ -1,5 +1,5 @@
 import { spiceDbPermissionNameOf } from "@fundusstack/authz";
-import { err, type IResult } from "@fundusstack/core";
+import { err, type IResult } from "@fundusstack/platform-sdk/core";
 import { PLATFORM_PERMISSIONS } from "../constants/PLATFORM_PERMISSIONS.ts";
 import type { IFakeCaller } from "../interfaces/IFakeCaller.ts";
 import type { IFakeError } from "../interfaces/IFakeError.ts";

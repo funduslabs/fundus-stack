@@ -40,7 +40,7 @@
           "status": { "type": "string", "examples": ["503"] },
           "code": {
             "type": "string",
-            "description": "Error code from @fundusstack/core.",
+            "description": "Error code from @fundusstack/platform-sdk/core.",
             "examples": ["unavailable"]
           },
           "title": { "type": "string" },

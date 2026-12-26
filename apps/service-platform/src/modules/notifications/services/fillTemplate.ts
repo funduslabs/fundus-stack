@@ -1,4 +1,4 @@
-import type { ILocalizedText } from "@fundusstack/manifest";
+import type { ILocalizedText } from "@fundusstack/platform-sdk/manifest";
 
 /** A `{field}` placeholder of a template. */
 const PLACEHOLDER = /\{([A-Za-z][A-Za-z0-9_]*)\}/gu;

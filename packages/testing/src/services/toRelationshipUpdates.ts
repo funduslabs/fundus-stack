@@ -1,5 +1,5 @@
 import type { IRelationshipUpdate } from "@fundusstack/authz";
-import { err, ok, type IResult } from "@fundusstack/core";
+import { err, ok, type IResult } from "@fundusstack/platform-sdk/core";
 import type { IFakeError } from "../interfaces/IFakeError.ts";
 import { isJsonObject } from "./isJsonObject.ts";
 import { parseObjectReference } from "./parseObjectReference.ts";

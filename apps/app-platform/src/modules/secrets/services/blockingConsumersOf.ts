@@ -1,4 +1,4 @@
-import { FundusError } from "@fundusstack/core";
+import { FundusError } from "@fundusstack/platform-sdk/core";
 import type { IBlockingConsumers } from "../interfaces/IBlockingConsumers.ts";
 import type { ISecretConsumer } from "../interfaces/ISecretConsumer.ts";
 

@@ -1,7 +1,7 @@
 import { createReadStream } from "node:fs";
 import { createServer as createHttpServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { createServer as createHttpsServer } from "node:https";
-import { err, type IError, type IResult, ok } from "@fundusstack/core";
+import { err, type IError, type IResult, ok } from "@fundusstack/platform-sdk/core";
 import { createMtlsServerOptions, isAuthorizedPeer, loadTlsIdentity } from "@fundusstack/mtls";
 import { answerOf } from "./answerOf.ts";
 import type { IStartStaticServerArgs } from "../interfaces/IStartStaticServerArgs.ts";

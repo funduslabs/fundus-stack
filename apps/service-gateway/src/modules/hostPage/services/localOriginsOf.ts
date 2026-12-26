@@ -1,4 +1,4 @@
-import { attempt } from "@fundusstack/core";
+import { attempt } from "@fundusstack/platform-sdk/core";
 import { hasSessionCookie } from "../../../exchange/sessionCookies.ts";
 import type { ILookupModulesArgs } from "../../../interfaces/ILookupModulesArgs.ts";
 import { lookupModules } from "../../../services/lookupModules.ts";

@@ -1,4 +1,4 @@
-import { attempt, ok } from "@fundusstack/core";
+import { attempt, ok } from "@fundusstack/platform-sdk/core";
 import type { IEventConsumer } from "../../../interfaces/IEventConsumer.ts";
 import { isOperatorEvent } from "../../../services/isOperatorEvent.ts";
 import { withoutTraceContext } from "../../../services/withoutTraceContext.ts";

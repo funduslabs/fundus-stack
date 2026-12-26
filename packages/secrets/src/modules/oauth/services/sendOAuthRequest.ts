@@ -1,4 +1,4 @@
-import { attempt, attemptSync, err, type IError, type IResult, ok } from "@fundusstack/core";
+import { attempt, attemptSync, err, type IError, type IResult, ok } from "@fundusstack/platform-sdk/core";
 import { fetchFromTarget } from "./fetchFromTarget.ts";
 import type { IOAuthContext } from "../interfaces/IOAuthContext.ts";
 import type { ISendOAuthRequestArgs } from "../interfaces/ISendOAuthRequestArgs.ts";

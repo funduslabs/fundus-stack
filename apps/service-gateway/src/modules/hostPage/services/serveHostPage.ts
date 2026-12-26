@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import { err, type IResult, ok } from "@fundusstack/core";
+import { err, type IResult, ok } from "@fundusstack/platform-sdk/core";
 import type { IRequestError } from "@fundusstack/server";
 import { HOST_HEADERS } from "../constants/HOST_HEADERS.ts";
 import { NONCE_PLACEHOLDER } from "../constants/NONCE_PLACEHOLDER.ts";

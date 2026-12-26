@@ -1,6 +1,6 @@
 import { deepStrictEqual, ok, strictEqual } from "node:assert/strict";
 import { Given, Then, When } from "@cucumber/cucumber";
-import { createUuidV7 } from "@fundusstack/core";
+import { createUuidV7 } from "@fundusstack/platform-sdk/core";
 import type { IFakeDeletionEventType } from "../interfaces/IFakeDeletionEventType.ts";
 import type { IExchangeWorld } from "../interfaces/IExchangeWorld.ts";
 import { countTenantData } from "./countTenantData.ts";

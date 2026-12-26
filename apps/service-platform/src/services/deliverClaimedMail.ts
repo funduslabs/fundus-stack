@@ -1,4 +1,4 @@
-import type { IResult } from "@fundusstack/core";
+import type { IResult } from "@fundusstack/platform-sdk/core";
 import { type IMailHandoverError, isMailExpired } from "@fundusstack/mail";
 import type { IClaimedMail } from "../interfaces/IClaimedMail.ts";
 import type { IWorkContext } from "../interfaces/IWorkContext.ts";

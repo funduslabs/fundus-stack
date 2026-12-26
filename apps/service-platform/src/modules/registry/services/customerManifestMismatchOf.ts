@@ -1,4 +1,4 @@
-import { type IFundusManifest, satisfiesVersionRange } from "@fundusstack/manifest";
+import { type IFundusManifest, satisfiesVersionRange } from "@fundusstack/platform-sdk/manifest";
 
 /**
  * Why a valid manifest does not fit a customer service and this platform,

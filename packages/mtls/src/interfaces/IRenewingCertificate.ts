@@ -1,4 +1,4 @@
-import type { IError, IResult } from "@fundusstack/core";
+import type { IError, IResult } from "@fundusstack/platform-sdk/core";
 import type { IClientCertificate } from "./IClientCertificate.ts";
 
 /** A client certificate that renews itself before it ends. */

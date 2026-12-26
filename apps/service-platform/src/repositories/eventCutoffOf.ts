@@ -1,4 +1,4 @@
-import type { IEventEnvelope } from "@fundusstack/core";
+import type { IEventEnvelope } from "@fundusstack/platform-sdk/core";
 import { and, eq, type SQL, sql } from "drizzle-orm";
 import { outboxMessage } from "../tables/outboxMessage.ts";
 

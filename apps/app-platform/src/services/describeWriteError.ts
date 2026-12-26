@@ -1,4 +1,4 @@
-import { FundusError } from "@fundusstack/core";
+import { FundusError } from "@fundusstack/platform-sdk/core";
 import { KNOWN_WRITE_ERROR_CODES } from "../constants/KNOWN_WRITE_ERROR_CODES.ts";
 import type { IHostI18n } from "../interfaces/IHostI18n.ts";
 

@@ -1,4 +1,4 @@
-import type { IResult } from "@fundusstack/core";
+import type { IResult } from "@fundusstack/platform-sdk/core";
 import type { IKeyRing } from "../../../interfaces/IKeyRing.ts";
 import type { IKeyManagementError } from "../interfaces/IKeyManagementError.ts";
 import type { IDataKeys } from "../interfaces/IDataKeys.ts";

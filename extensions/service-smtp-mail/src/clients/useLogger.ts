@@ -1,4 +1,4 @@
-import { createLogger, type ILogger, type IMemoized, memoize } from "@fundusstack/core";
+import { createLogger, type ILogger, type IMemoized, memoize } from "@fundusstack/platform-sdk/core";
 import { serviceBuild } from "../services/serviceBuild.ts";
 import { useSmtpMailConfig } from "./useSmtpMailConfig.ts";
 

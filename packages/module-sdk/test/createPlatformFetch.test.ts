@@ -1,4 +1,4 @@
-import { FundusError } from "@fundusstack/core";
+import { FundusError } from "@fundusstack/platform-sdk/core";
 import { describe, expect, it, vi } from "vitest";
 import { createPlatformFetch } from "@fundusstack/module-sdk/host";
 

@@ -1,4 +1,4 @@
-import { err, type IResult, isUuid, ok } from "@fundusstack/core";
+import { err, type IResult, isUuid, ok } from "@fundusstack/platform-sdk/core";
 import type { IRequestError } from "@fundusstack/server";
 import type { IProductCredentialResponse } from "../interfaces/IProductCredentialResponse.ts";
 import type { ITokenRequestBody } from "../interfaces/ITokenRequestBody.ts";

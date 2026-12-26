@@ -1,4 +1,4 @@
-import type { ILogger } from "@fundusstack/core";
+import type { ILogger } from "@fundusstack/platform-sdk/core";
 import { createMtlsAgent, createMtlsFetch, loadTlsIdentity, type ITlsFiles } from "@fundusstack/mtls";
 import type { IInternalTransport } from "./interfaces/IInternalTransport.ts";
 

@@ -1,4 +1,4 @@
-import type { IEventEnvelope, IError, IResult } from "@fundusstack/core";
+import type { IEventEnvelope, IError, IResult } from "@fundusstack/platform-sdk/core";
 import type { IEmitEventArgs } from "./IEmitEventArgs.ts";
 import type { IOutboxTransaction } from "./IOutboxTransaction.ts";
 import type { IEnqueueRelationshipDeleteArgs } from "./IEnqueueRelationshipDeleteArgs.ts";
