@@ -1,5 +1,5 @@
 import { ok } from "node:assert/strict";
-import type { IServiceContainer } from "@fundusstack/testing";
+import type { IServiceContainer } from "@fundusstack/testing-sdk/environment";
 import type { PlatformProcessInput } from "../interfaces/PlatformProcessInput.ts";
 import type { PlatformWorld } from "../interfaces/PlatformWorld.ts";
 import { REPLICA_TAG } from "../replicaTag.ts";

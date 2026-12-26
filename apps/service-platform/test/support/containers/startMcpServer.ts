@@ -1,4 +1,4 @@
-import { CONTAINER_IMAGES } from "@fundusstack/testing";
+import { CONTAINER_IMAGES } from "@fundusstack/testing-sdk/environment";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";

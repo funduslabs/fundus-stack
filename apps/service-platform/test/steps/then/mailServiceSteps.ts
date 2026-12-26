@@ -5,7 +5,7 @@
  * steps of `mailSteps.ts` read its text.
  */
 import { Then } from "@cucumber/cucumber";
-import { waitUntil } from "@fundusstack/testing";
+import { waitUntil } from "@fundusstack/testing-sdk/steps";
 import { ok, strictEqual } from "node:assert/strict";
 import { setTimeout as sleep } from "node:timers/promises";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";

@@ -5,7 +5,8 @@
  */
 import { Given, Then, When } from "@cucumber/cucumber";
 import { createMtlsFetch, loadTlsIdentity, tlsFilesSchema } from "@fundusstack/server-sdk/mtls";
-import { findFreePort, waitUntil } from "@fundusstack/testing";
+import { findFreePort } from "@fundusstack/testing-sdk/environment";
+import { waitUntil } from "@fundusstack/testing-sdk/steps";
 import { ok } from "node:assert/strict";
 import { join } from "node:path";
 import type { InternalCertificates } from "../../support/interfaces/InternalCertificates.ts";

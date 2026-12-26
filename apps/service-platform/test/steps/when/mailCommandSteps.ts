@@ -3,7 +3,7 @@
  * mail service, or against one that cannot be reached, and that make the
  * stand-in refuse the signature of the platform.
  */
-import { interpolate } from "@fundusstack/testing";
+import { interpolate } from "@fundusstack/testing-sdk/steps";
 import { Given, When } from "@cucumber/cucumber";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";
 import { standInMailServicePathOf } from "../../support/mail/standInMailServicePathOf.ts";

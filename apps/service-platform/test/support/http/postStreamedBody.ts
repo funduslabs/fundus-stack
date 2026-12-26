@@ -1,4 +1,4 @@
-import { interpolate, toReceivedResponse, type IReceivedResponse } from "@fundusstack/testing";
+import { interpolate, toReceivedResponse, type IReceivedResponse } from "@fundusstack/testing-sdk/steps";
 import { request as httpRequest } from "node:http";
 import { Readable } from "node:stream";
 import type { PlatformWorld } from "../interfaces/PlatformWorld.ts";

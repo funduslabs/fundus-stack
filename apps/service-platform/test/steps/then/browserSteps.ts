@@ -3,7 +3,7 @@
  * headings, text, links and script errors. Steps that look for something
  * wait for it, since products and their pages load lazily.
  */
-import { interpolate, waitUntil } from "@fundusstack/testing";
+import { interpolate, waitUntil } from "@fundusstack/testing-sdk/steps";
 import { deepStrictEqual, ok } from "node:assert/strict";
 import { setTimeout as sleep } from "node:timers/promises";
 import { Then } from "@cucumber/cucumber";

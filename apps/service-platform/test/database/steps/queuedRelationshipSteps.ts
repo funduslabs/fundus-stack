@@ -5,7 +5,8 @@
  */
 import { composeSchema, spiceDbPermissionNameOf } from "@fundusstack/server-sdk/spicedb";
 import { createUuidV7 } from "@fundusstack/platform-sdk/core";
-import { findFreePort, postgresUrl, useDatabase, waitUntil } from "@fundusstack/testing";
+import { findFreePort, postgresUrl, useDatabase } from "@fundusstack/testing-sdk/environment";
+import { waitUntil } from "@fundusstack/testing-sdk/steps";
 import { equal, ok } from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { setTimeout as sleep } from "node:timers/promises";

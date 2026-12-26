@@ -3,7 +3,8 @@
  * the owner is missing, or the outbox of the demo cannot be worked off.
  */
 import { createUuidV7 } from "@fundusstack/platform-sdk/core";
-import { interpolate, useDatabase } from "@fundusstack/testing";
+import { interpolate } from "@fundusstack/testing-sdk/steps";
+import { useDatabase } from "@fundusstack/testing-sdk/environment";
 import { Given } from "@cucumber/cucumber";
 import { superuserUrl } from "../../support/database/superuserUrl.ts";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";

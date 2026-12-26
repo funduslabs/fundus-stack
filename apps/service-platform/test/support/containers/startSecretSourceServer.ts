@@ -1,4 +1,4 @@
-import { CONTAINER_IMAGES } from "@fundusstack/testing";
+import { CONTAINER_IMAGES } from "@fundusstack/testing-sdk/environment";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -8,7 +8,7 @@ import { GenericContainer, type StartedNetwork, Wait } from "testcontainers";
 import type { SecretSourceServer, SourceSecretPlace } from "../interfaces/SecretSourceServer.ts";
 import { hostOf } from "../service/hostOf.ts";
 
-/** The source's server, which imports the fake source of `@fundusstack/testing`. */
+/** The source's server, which imports the fake source of `@fundusstack/testing-sdk`. */
 const SERVER = fileURLToPath(new URL("../../containers/secretSource/server.ts", import.meta.url));
 
 /** Port of the source in its container. */
@@ -34,7 +34,7 @@ export async function startSecretSourceServer(input: {
       input: SERVER,
       platform: "node",
       logLevel: "warn",
-      // The index of `@fundusstack/testing` also starts containers, which the source does not need.
+      // The fakes of `@fundusstack/testing-sdk` also import it, but the source starts no container.
       external: ["testcontainers"],
       treeshake: { moduleSideEffects: false },
       output: { dir: directory, entryFileNames: "server.mjs", format: "esm" },

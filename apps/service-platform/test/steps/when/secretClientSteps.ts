@@ -7,7 +7,7 @@
 import { deepStrictEqual, ok as assert, strictEqual } from "node:assert/strict";
 import { Given, Then, When } from "@cucumber/cucumber";
 import { err, type IEventEnvelope, ok } from "@fundusstack/platform-sdk/core";
-import { interpolate } from "@fundusstack/testing";
+import { interpolate } from "@fundusstack/testing-sdk/steps";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";
 import { requireTenant } from "../../support/requireTenant.ts";
 import { secretConsumerOf } from "../../support/secrets/secretConsumerOf.ts";

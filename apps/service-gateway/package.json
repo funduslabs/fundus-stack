@@ -21,7 +21,7 @@
   },
   "devDependencies": {
     "@cucumber/cucumber": "catalog:",
-    "@fundusstack/testing": "workspace:*",
+    "@fundusstack/testing-sdk": "workspace:*",
     "@types/node": "catalog:",
     "testcontainers": "catalog:",
     "typescript": "catalog:",

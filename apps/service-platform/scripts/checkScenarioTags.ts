@@ -9,7 +9,7 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
-import { findScenarioTagProblems } from "@fundusstack/testing";
+import { findScenarioTagProblems } from "@fundusstack/testing-sdk/coverage";
 
 const app = fileURLToPath(new URL("../", import.meta.url));
 const document: unknown = JSON.parse(readFileSync(join(app, "openapi", "v1.json"), "utf8"));

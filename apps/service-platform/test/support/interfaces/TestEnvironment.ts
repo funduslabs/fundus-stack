@@ -1,5 +1,5 @@
 import type { IMtlsFetch } from "@fundusstack/server-sdk/mtls";
-import type { IOtelRecords, IServiceContainer } from "@fundusstack/testing";
+import type { IOtelRecords, IServiceContainer } from "@fundusstack/testing-sdk/environment";
 import type { StartedNetwork } from "testcontainers";
 import type { StubProduct } from "../../stubs/interfaces/StubProduct.ts";
 import type { WebhookReceiver } from "./WebhookReceiver.ts";

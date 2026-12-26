@@ -1,7 +1,7 @@
 /**
  * @file `Then` steps on OAuth redirects, ID tokens and consents.
  */
-import { interpolate, readJsonPointer, requireLastExchange, waitUntil } from "@fundusstack/testing";
+import { interpolate, readJsonPointer, requireLastExchange, waitUntil } from "@fundusstack/testing-sdk/steps";
 import { ok, strictEqual } from "node:assert/strict";
 import { Then } from "@cucumber/cucumber";
 import { createLocalJWKSet, decodeJwt, jwtVerify } from "jose";

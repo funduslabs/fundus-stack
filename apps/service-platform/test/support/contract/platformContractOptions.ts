@@ -1,10 +1,6 @@
-import {
-  type IApiOperation,
-  type IContractService,
-  type IContractSteps,
-  type IExchangeWorld,
-  readJsonPointer,
-} from "@fundusstack/testing";
+import { type IApiOperation } from "@fundusstack/testing-sdk/coverage";
+import { type IContractService, type IContractSteps } from "@fundusstack/testing-sdk/contract";
+import { type IExchangeWorld, readJsonPointer } from "@fundusstack/testing-sdk/steps";
 import { recordApiCall } from "../recordApiCall.ts";
 import { coverageDirectory } from "../coverageDirectory.ts";
 import { requestDemoToken } from "../demos/requestDemoToken.ts";
@@ -53,7 +49,7 @@ function internalServiceOf(world: PlatformWorld): Pick<IContractService, "send" 
 }
 
 /**
- * The options of the contract test suite of `@fundusstack/testing` for the
+ * The options of the contract test suite of `@fundusstack/testing-sdk` for the
  * platform: operations served on a tenant host are called on the host of
  * a tenant the contract features create, all others on the operator
  * address. The operations for demos are called only by a scenario whose

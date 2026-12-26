@@ -1,9 +1,10 @@
 /**
- * @file The steps of the contract features of `@fundusstack/testing` that read the database directly
+ * @file The steps of the contract features of `@fundusstack/testing-sdk` that read the database directly
  * (`dataIsolation`), which the platform runs as database tests: the options of the service tests and the schema
  * `platform` with its global tables.
  */
-import { defineDatabaseContractSteps, type IExchangeWorld } from "@fundusstack/testing";
+import { defineDatabaseContractSteps } from "@fundusstack/testing-sdk/contract";
+import { type IExchangeWorld } from "@fundusstack/testing-sdk/steps";
 import { platformContractOptions } from "../../support/contract/platformContractOptions.ts";
 import { applicationUrl } from "../../support/database/applicationUrl.ts";
 import { superuserUrl } from "../../support/database/superuserUrl.ts";

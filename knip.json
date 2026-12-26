@@ -33,7 +33,7 @@
     "tooling/build": {
       "entry": ["test/fixtures/host/src/index.tsx", "test/fixtures/module/src/module.ts"]
     },
-    "packages/testing": {
+    "packages/testing-sdk": {
       "entry": ["test/steps/**/*.ts", "test/support/hooks.ts"]
     },
     "apps/service-gateway": {

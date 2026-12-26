@@ -1,4 +1,4 @@
-import type { IExchangeWorld, IHttpExchange } from "@fundusstack/testing";
+import type { IExchangeWorld, IHttpExchange } from "@fundusstack/testing-sdk/steps";
 import type { PendingRequest } from "./PendingRequest.ts";
 import type { TestEnvironment } from "./TestEnvironment.ts";
 
@@ -14,7 +14,7 @@ export interface GatewayWorld extends IExchangeWorld {
   backgroundRequests: Promise<IHttpExchange>[];
   /** Every exchange of the scenario, oldest first. */
   exchanges: IHttpExchange[];
-  /** Adds an exchange to `exchanges`, also for the steps of `@fundusstack/testing`. */
+  /** Adds an exchange to `exchanges`, also for the steps of `@fundusstack/testing-sdk`. */
   recordExchange: (exchange: IHttpExchange) => void;
   /** What the next request carries. */
   pendingRequest: PendingRequest;

@@ -1,4 +1,4 @@
-import { findFreePort } from "@fundusstack/testing";
+import { findFreePort } from "@fundusstack/testing-sdk/environment";
 import { ok } from "node:assert/strict";
 import type { InstallationInput } from "../interfaces/InstallationInput.ts";
 import type { PlatformWorld } from "../interfaces/PlatformWorld.ts";

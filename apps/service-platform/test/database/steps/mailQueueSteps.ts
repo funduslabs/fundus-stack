@@ -4,7 +4,8 @@
  * as a code or an address, in a form a copy of the database shows.
  */
 import { Then } from "@cucumber/cucumber";
-import { interpolate, useDatabase, waitUntil } from "@fundusstack/testing";
+import { interpolate, waitUntil } from "@fundusstack/testing-sdk/steps";
+import { useDatabase } from "@fundusstack/testing-sdk/environment";
 import { deepStrictEqual } from "node:assert/strict";
 import { superuserUrl } from "../../support/database/superuserUrl.ts";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";

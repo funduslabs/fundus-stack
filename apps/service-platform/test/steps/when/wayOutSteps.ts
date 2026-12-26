@@ -3,7 +3,7 @@
  * that try to use it from outside.
  */
 import { When } from "@cucumber/cucumber";
-import { interpolate } from "@fundusstack/testing";
+import { interpolate } from "@fundusstack/testing-sdk/steps";
 import { ok } from "node:assert/strict";
 import { request } from "node:http";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";

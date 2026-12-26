@@ -128,7 +128,7 @@ same name.
 
 ### 4. Test all three cases
 
-A service, against the fake platform of `@fundusstack/testing`:
+A service, against the fake platform of `@fundusstack/testing-sdk`:
 
 ```gherkin
 Scenario: A demo cannot import files

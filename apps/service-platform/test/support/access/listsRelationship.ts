@@ -1,4 +1,4 @@
-import { formatExchange, readJsonPointer } from "@fundusstack/testing";
+import { formatExchange, readJsonPointer } from "@fundusstack/testing-sdk/steps";
 import { setTimeout as sleep } from "node:timers/promises";
 import type { PlatformWorld } from "../interfaces/PlatformWorld.ts";
 import { requirePrincipal } from "../requirePrincipal.ts";

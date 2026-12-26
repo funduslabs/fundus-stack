@@ -4,7 +4,7 @@
  */
 import { Then } from "@cucumber/cucumber";
 import type { DataTable } from "@cucumber/cucumber";
-import { interpolate, waitUntil } from "@fundusstack/testing";
+import { interpolate, waitUntil } from "@fundusstack/testing-sdk/steps";
 import { deepEqual, equal, ok } from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";

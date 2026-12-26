@@ -2,7 +2,8 @@
  * @file Steps of two changes of single sign-on that meet: the row of the
  * identity provider is held until both wait, so they always overlap.
  */
-import { useDatabase, waitUntil } from "@fundusstack/testing";
+import { useDatabase } from "@fundusstack/testing-sdk/environment";
+import { waitUntil } from "@fundusstack/testing-sdk/steps";
 import { ok } from "node:assert/strict";
 import { Then, When } from "@cucumber/cucumber";
 import type { Sql } from "postgres";

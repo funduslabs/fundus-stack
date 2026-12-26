@@ -6,7 +6,7 @@
  */
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync } from "node:fs";
 import { basename, join } from "node:path";
-import { resetCoverage } from "@fundusstack/testing";
+import { resetCoverage } from "@fundusstack/testing-sdk/coverage";
 import { coverageDirectory } from "../test/support/coverageDirectory.ts";
 
 /** The folders of records: the API calls and the two-tenant probes. */

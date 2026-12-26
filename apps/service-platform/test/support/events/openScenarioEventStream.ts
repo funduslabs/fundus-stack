@@ -1,4 +1,4 @@
-import { interpolate } from "@fundusstack/testing";
+import { interpolate } from "@fundusstack/testing-sdk/steps";
 import { recordApiCall } from "../recordApiCall.ts";
 import { cookieHeaderOf } from "../http/cookieHeaderOf.ts";
 import type { EventStream } from "../interfaces/EventStream.ts";

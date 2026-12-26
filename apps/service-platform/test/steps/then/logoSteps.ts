@@ -1,5 +1,5 @@
 /** @file `Then` steps on the logo in the last response of `/organization/logo`. */
-import { readJsonPointer } from "@fundusstack/testing";
+import { readJsonPointer } from "@fundusstack/testing-sdk/steps";
 import { deepEqual, equal, ok } from "node:assert/strict";
 import { Then } from "@cucumber/cucumber";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";

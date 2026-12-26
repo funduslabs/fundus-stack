@@ -1,4 +1,4 @@
-import { networkAliasOf } from "@fundusstack/testing";
+import { networkAliasOf } from "@fundusstack/testing-sdk/environment";
 import { networkDomain } from "./networkDomain.ts";
 
 /**

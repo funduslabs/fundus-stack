@@ -2,7 +2,7 @@
  * @file Database test (policy 06 § 6.6) of the migrations: the records of
  * the applied ones.
  */
-import { useDatabase } from "@fundusstack/testing";
+import { useDatabase } from "@fundusstack/testing-sdk/environment";
 import { equal } from "node:assert/strict";
 import { Then } from "@cucumber/cucumber";
 import { countMigrations } from "../../support/database/countMigrations.ts";

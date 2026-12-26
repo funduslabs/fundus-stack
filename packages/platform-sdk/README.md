@@ -455,7 +455,7 @@ relationships in the platform are the platform's to remove. It must be safe to
 run twice and for a tenant the service holds nothing of, and answers `ok` only
 once all of it is gone. Every other event is `ignored`.
 
-The contract feature `deletion` of `@fundusstack/testing` checks all this.
+The contract feature `deletion` of `@fundusstack/testing-sdk` checks all this.
 
 A product's data is deleted only when the event names the service and the
 platform says that the deletion still runs: a delivery that arrives late or a

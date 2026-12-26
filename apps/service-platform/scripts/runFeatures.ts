@@ -16,7 +16,7 @@ import { spawn } from "node:child_process";
 import { once } from "node:events";
 import { randomBytes } from "node:crypto";
 import { fileURLToPath } from "node:url";
-import { buildServiceImage, removeServiceImage } from "@fundusstack/testing";
+import { buildServiceImage, removeServiceImage } from "@fundusstack/testing-sdk/environment";
 import { startSharedInfrastructure } from "../test/support/containers/startSharedInfrastructure.ts";
 import { workerCount } from "../test/support/workerCount.ts";
 

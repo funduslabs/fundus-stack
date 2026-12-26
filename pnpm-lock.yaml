@@ -418,9 +418,9 @@ importers:
       '@cucumber/cucumber':
         specifier: 'catalog:'
         version: 13.3.0
-      '@fundusstack/testing':
+      '@fundusstack/testing-sdk':
         specifier: workspace:*
-        version: link:../../packages/testing
+        version: link:../../packages/testing-sdk
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.11
@@ -470,9 +470,9 @@ importers:
       '@fundusstack/module-sdk':
         specifier: workspace:*
         version: link:../../packages/module-sdk
-      '@fundusstack/testing':
+      '@fundusstack/testing-sdk':
         specifier: workspace:*
-        version: link:../../packages/testing
+        version: link:../../packages/testing-sdk
       '@modelcontextprotocol/node':
         specifier: 'catalog:'
         version: 2.1.2(@modelcontextprotocol/server@2.5.0)
@@ -552,9 +552,9 @@ importers:
       '@cucumber/cucumber':
         specifier: 'catalog:'
         version: 13.3.0
-      '@fundusstack/testing':
+      '@fundusstack/testing-sdk':
         specifier: workspace:*
-        version: link:../../packages/testing
+        version: link:../../packages/testing-sdk
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.11
@@ -756,9 +756,9 @@ importers:
         specifier: 'catalog:'
         version: 4.6.7
     devDependencies:
-      '@fundusstack/testing':
+      '@fundusstack/testing-sdk':
         specifier: workspace:*
-        version: link:../testing
+        version: link:../testing-sdk
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.11
@@ -784,7 +784,7 @@ importers:
         specifier: 'catalog:'
         version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(jsdom@31.0.1)(msw@3.0.9(@types/node@26.6.11)(typescript@7.0.2)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
 
-  packages/testing:
+  packages/testing-sdk:
     dependencies:
       '@fundusstack/platform-sdk':
         specifier: workspace:^

@@ -5,7 +5,7 @@
  */
 import { Given } from "@cucumber/cucumber";
 import { createCertificateAuthority, issueCertificate, revealPrivateKey } from "@fundusstack/server-sdk/mtls";
-import { findFreePort } from "@fundusstack/testing";
+import { findFreePort } from "@fundusstack/testing-sdk/environment";
 import { ok } from "node:assert/strict";
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";

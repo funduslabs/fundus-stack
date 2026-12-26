@@ -3,7 +3,7 @@
  * it: never with a private key.
  */
 import { Then } from "@cucumber/cucumber";
-import { requireLastExchange } from "@fundusstack/testing";
+import { requireLastExchange } from "@fundusstack/testing-sdk/steps";
 import { ok } from "node:assert/strict";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";
 

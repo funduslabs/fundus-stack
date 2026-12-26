@@ -3,7 +3,7 @@
  * principal: folders (`folderKeyOf` names their ids, `{folder.payments.db}`),
  * secrets (`{<NAME>}`) and rights on folders (`{grant}`).
  */
-import { interpolate } from "@fundusstack/testing";
+import { interpolate } from "@fundusstack/testing-sdk/steps";
 import { Given } from "@cucumber/cucumber";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";
 import { createSecretFolderThroughApi } from "../../support/secrets/createSecretFolderThroughApi.ts";

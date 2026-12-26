@@ -4,7 +4,8 @@
  * and the keys of the tenant.
  */
 import { createUuidV7 } from "@fundusstack/platform-sdk/core";
-import { queryAsTenant, useDatabase, waitUntil } from "@fundusstack/testing";
+import { queryAsTenant, useDatabase } from "@fundusstack/testing-sdk/environment";
+import { waitUntil } from "@fundusstack/testing-sdk/steps";
 import { equal } from "node:assert/strict";
 import { Given, Then, When } from "@cucumber/cucumber";
 import { applicationUrl } from "../../support/database/applicationUrl.ts";

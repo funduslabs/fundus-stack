@@ -3,7 +3,8 @@
  * API gives nobody, which the hand-over ends, and what the table refuses.
  */
 import { createUuidV7 } from "@fundusstack/platform-sdk/core";
-import { interpolate, useDatabase } from "@fundusstack/testing";
+import { interpolate } from "@fundusstack/testing-sdk/steps";
+import { useDatabase } from "@fundusstack/testing-sdk/environment";
 import { deepEqual, rejects } from "node:assert/strict";
 import { setTimeout as delay } from "node:timers/promises";
 import { Given, Then, When } from "@cucumber/cucumber";

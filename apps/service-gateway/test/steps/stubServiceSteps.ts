@@ -8,7 +8,12 @@ import { readFileSync } from "node:fs";
 import { request as httpRequest } from "node:http";
 import { setTimeout as sleep } from "node:timers/promises";
 import { type DataTable, Given, Then, When } from "@cucumber/cucumber";
-import { formatExchange, requireLastExchange, sendHttpRequest, waitUntil } from "@fundusstack/testing";
+import {
+  formatExchange,
+  requireLastExchange,
+  sendHttpRequest,
+  waitUntil,
+} from "@fundusstack/testing-sdk/steps";
 import type { GatewayWorld } from "../support/interfaces/GatewayWorld.ts";
 
 /** How long an access log entry may take, in milliseconds; it is written after the answer. */

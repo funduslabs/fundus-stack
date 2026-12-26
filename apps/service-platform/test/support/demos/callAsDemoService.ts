@@ -1,4 +1,4 @@
-import { type IHttpExchange, readJsonPointer } from "@fundusstack/testing";
+import { type IHttpExchange, readJsonPointer } from "@fundusstack/testing-sdk/steps";
 import { equal } from "node:assert/strict";
 import type { InternalCall } from "../interfaces/InternalCall.ts";
 import type { PlatformWorld } from "../interfaces/PlatformWorld.ts";

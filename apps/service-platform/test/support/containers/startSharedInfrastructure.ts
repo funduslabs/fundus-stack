@@ -1,4 +1,4 @@
-import { startOtelCollector, startPostgres, startValkey } from "@fundusstack/testing";
+import { startOtelCollector, startPostgres, startValkey } from "@fundusstack/testing-sdk/environment";
 import { Network } from "testcontainers";
 import type { SharedInfrastructure } from "../interfaces/SharedInfrastructure.ts";
 import { startMcpServer } from "./startMcpServer.ts";

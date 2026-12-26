@@ -1168,7 +1168,7 @@ The client asks on every call and never caches, logs or stores a value; caching 
 is never followed. `resolve` sends batches of 100 and answers a malformed location with `invalid_secret_path`
 without sending it; an answer that does not hold one result per entry, in order, is `secret_source_rejected` as a
 whole. For tests, and as a reference for people who build a source, `startFakeSecretSource` of
-`@fundusstack/testing` is a source with fixed secrets in memory.
+`@fundusstack/testing-sdk/fakes` is a source with fixed secrets in memory.
 
 | Error code                  | Meaning                                                                                 |
 | --------------------------- | --------------------------------------------------------------------------------------- |
@@ -1334,7 +1334,7 @@ customer's vault are not part of this module.
 ### Tests
 
 MSW plays the OAuth servers and the
-failing secret sources; the contract tests of the client run against `startFakeSecretSource` of `@fundusstack/testing`
+failing secret sources; the contract tests of the client run against `startFakeSecretSource` of `@fundusstack/testing-sdk/fakes`
 and check its answers against `openapi/secretSource.v1.json`.
 
 ## `/mail`

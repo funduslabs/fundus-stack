@@ -4,7 +4,7 @@
  * Standard Webhooks signature with the subscriber's secret, retries with
  * the same `webhook-id`, and deliveries that must not come.
  */
-import { interpolate, readJsonPointer, waitUntil } from "@fundusstack/testing";
+import { interpolate, readJsonPointer, waitUntil } from "@fundusstack/testing-sdk/steps";
 import { verifyWebhookSignature } from "@fundusstack/server-sdk/webhooks";
 import { ok, strictEqual } from "node:assert/strict";
 import { setTimeout as sleep } from "node:timers/promises";

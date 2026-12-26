@@ -3,7 +3,7 @@
  * database steps and the replicas of the scenario use instead of the run's,
  * dropped after the scenario.
  */
-import { useDatabase } from "@fundusstack/testing";
+import { useDatabase } from "@fundusstack/testing-sdk/environment";
 import { After, Given } from "@cucumber/cucumber";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";
 

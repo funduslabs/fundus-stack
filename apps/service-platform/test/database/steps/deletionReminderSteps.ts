@@ -2,7 +2,7 @@
  * @file Steps of the reminders of deletions with several replicas: the lock
  * that another replica holds, and what the platform recorded.
  */
-import { postgresUrl, useDatabase } from "@fundusstack/testing";
+import { postgresUrl, useDatabase } from "@fundusstack/testing-sdk/environment";
 import { deepEqual, ok } from "node:assert/strict";
 import { After, Given, Then, When } from "@cucumber/cucumber";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";

@@ -1,9 +1,9 @@
 /**
  * @file `Then` steps on the gateway's answer: the generic ones of
- * `@fundusstack/testing` and its JSON:API error documents.
+ * `@fundusstack/testing-sdk` and its JSON:API error documents.
  */
 import { Then } from "@cucumber/cucumber";
-import { defineResponseSteps, readJsonPointer, requireLastExchange } from "@fundusstack/testing";
+import { defineResponseSteps, readJsonPointer, requireLastExchange } from "@fundusstack/testing-sdk/steps";
 import { ok, strictEqual } from "node:assert/strict";
 import type { GatewayWorld } from "../support/interfaces/GatewayWorld.ts";
 

@@ -5,7 +5,7 @@
  * must have been hit, or the run fails. The report is printed and written
  * to `coverage/api-coverage.json`.
  */
-import { checkApiCoverage } from "@fundusstack/testing";
+import { checkApiCoverage } from "@fundusstack/testing-sdk/coverage";
 import { coverageDirectory } from "../test/support/coverageDirectory.ts";
 
 const gate = checkApiCoverage({ coverageDirectory });

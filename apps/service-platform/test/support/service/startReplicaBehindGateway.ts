@@ -1,4 +1,4 @@
-import { findFreePort, type IServiceContainer } from "@fundusstack/testing";
+import { findFreePort, type IServiceContainer } from "@fundusstack/testing-sdk/environment";
 import type { PlatformWorld } from "../interfaces/PlatformWorld.ts";
 import type { WriteTestConfigInput } from "../interfaces/WriteTestConfigInput.ts";
 import { internalTlsOf } from "./internalTlsOf.ts";

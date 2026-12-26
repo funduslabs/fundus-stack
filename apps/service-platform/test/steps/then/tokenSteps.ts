@@ -1,7 +1,7 @@
 /**
  * @file `Then` steps on the JWKS and the access token of the last response.
  */
-import { interpolate, requireLastExchange } from "@fundusstack/testing";
+import { interpolate, requireLastExchange } from "@fundusstack/testing-sdk/steps";
 import { ok, strictEqual } from "node:assert/strict";
 import { Then } from "@cucumber/cucumber";
 import { decodeJwt, decodeProtectedHeader } from "jose";

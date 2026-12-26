@@ -772,7 +772,7 @@ then runs both gates with `pnpm test:features:gates`.
 
 Containers (SpiceDB, Valkey, pinned images), the service's container,
 HTTP exchanges with an explicit `Host`, the generic response steps
-and the coverage gate come from `@fundusstack/testing`.
+and the coverage gate come from `@fundusstack/testing-sdk`.
 
 A run shares one Docker network and its infrastructure between its
 workers (`scripts/runFeatures.ts`, `startSharedInfrastructure`): PostgreSQL
@@ -870,7 +870,7 @@ given to `cucumber-js` itself would be added to the whole suite instead. The
 coverage gates need the whole suite (`pnpm test:features`).
 
 **API coverage gate** (`scripts/checkApiCoverage.ts`, with
-`checkApiCoverage` of `@fundusstack/testing`): once the service runs,
+`checkApiCoverage` of `@fundusstack/testing-sdk/coverage`): once the service runs,
 `startEnvironment` saves its `/_openapi.json` to `coverage/openapi.json`
 (`saveOpenApiDocument`). Every response of a scenario is recorded as
 method, path and status and mapped to an operation with the path
@@ -886,7 +886,7 @@ received that the document does not list. `coverage/api-coverage.json` has
 the details, `coverage/lines/` the line coverage report.
 
 **Contract tests**: `cucumber.mjs` adds the contract
-features of `@fundusstack/testing` that apply to the platform
+features of `@fundusstack/testing-sdk` that apply to the platform
 (`authentication`, `events`,
 `system`; `dataIsolation` is a database test in `cucumber.database.mjs`; the manifest, webhook-receiving and localization features are
 for products), and `test/steps/contractSteps.ts` registers their steps

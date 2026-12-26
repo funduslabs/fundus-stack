@@ -3,7 +3,7 @@
  * container, registered through the API by a principal, folders it backs,
  * and what changes in it.
  */
-import { interpolate } from "@fundusstack/testing";
+import { interpolate } from "@fundusstack/testing-sdk/steps";
 import { equal } from "node:assert/strict";
 import { Given, Then, When } from "@cucumber/cucumber";
 import { startSecretSourceServer } from "../../support/containers/startSecretSourceServer.ts";

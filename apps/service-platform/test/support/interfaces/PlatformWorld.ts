@@ -1,4 +1,5 @@
-import type { IHttpExchange, IServiceContainer, IMailMessage } from "@fundusstack/testing";
+import type { IHttpExchange } from "@fundusstack/testing-sdk/steps";
+import type { IServiceContainer, IMailMessage } from "@fundusstack/testing-sdk/environment";
 import type { IWorld } from "@cucumber/cucumber";
 import type { BrowserContext, Page } from "playwright";
 import type { StartedTestContainer } from "testcontainers";
@@ -60,7 +61,7 @@ export interface PlatformWorld extends IWorld {
   pendingRequest: PendingRequest;
   /** Every exchange of the scenario, oldest first. */
   exchanges: IHttpExchange[];
-  /** Adds an exchange to `exchanges`, for the steps of `@fundusstack/testing`. */
+  /** Adds an exchange to `exchanges`, for the steps of `@fundusstack/testing-sdk`. */
   recordExchange: (exchange: IHttpExchange) => void;
   /** The mail the last mail step found. */
   lastMail?: IMailMessage;

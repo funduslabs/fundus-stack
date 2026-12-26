@@ -1,4 +1,4 @@
-import { runServiceCommand } from "@fundusstack/testing";
+import { runServiceCommand } from "@fundusstack/testing-sdk/environment";
 import type { StartedNetwork } from "testcontainers";
 import type { CommandResult } from "../interfaces/CommandResult.ts";
 import { filesOfConfig } from "./filesOfConfig.ts";

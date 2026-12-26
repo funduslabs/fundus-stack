@@ -1,4 +1,4 @@
-import type { IPostgresEndpoint, IValkeyEndpoint } from "@fundusstack/testing";
+import type { IPostgresEndpoint, IValkeyEndpoint } from "@fundusstack/testing-sdk/environment";
 
 /**
  * The containers one feature run shares between its workers, as

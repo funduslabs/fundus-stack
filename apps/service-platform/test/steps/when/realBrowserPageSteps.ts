@@ -3,7 +3,7 @@
  * Playwright) shows last, as a user does: on buttons, links and labelled
  * fields. Each waits for what it needs, since pages load asynchronously.
  */
-import { interpolate } from "@fundusstack/testing";
+import { interpolate } from "@fundusstack/testing-sdk/steps";
 import { equal } from "node:assert/strict";
 import { Then, When } from "@cucumber/cucumber";
 import { currentRealBrowserPage } from "../../support/browser/realBrowser.ts";

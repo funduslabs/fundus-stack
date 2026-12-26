@@ -1,4 +1,4 @@
-import type { IMailMessage } from "@fundusstack/testing";
+import type { IMailMessage } from "@fundusstack/testing-sdk/environment";
 import type { WebhookReceiver } from "../interfaces/WebhookReceiver.ts";
 import { waitForMailboxMail } from "./waitForMailboxMail.ts";
 

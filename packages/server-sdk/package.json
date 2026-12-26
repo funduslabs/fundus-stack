@@ -106,7 +106,7 @@
     "zod": "catalog:"
   },
   "devDependencies": {
-    "@fundusstack/testing": "workspace:*",
+    "@fundusstack/testing-sdk": "workspace:*",
     "@types/node": "catalog:",
     "msw": "catalog:",
     "postgres": "catalog:",

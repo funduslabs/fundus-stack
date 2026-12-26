@@ -1,6 +1,6 @@
 import { connect } from "node:http2";
 import { readFileSync } from "node:fs";
-import { interpolate } from "@fundusstack/testing";
+import { interpolate } from "@fundusstack/testing-sdk/steps";
 import { ok } from "node:assert/strict";
 import type { Http2Request } from "../interfaces/Http2Request.ts";
 import type { InternalCall } from "../interfaces/InternalCall.ts";

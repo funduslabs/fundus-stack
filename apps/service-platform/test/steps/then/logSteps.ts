@@ -2,7 +2,7 @@
  * @file `Then` steps that read the log entries of the gateway and of the
  * replica the scenario started.
  */
-import { interpolate, requireLastExchange, waitUntil } from "@fundusstack/testing";
+import { interpolate, requireLastExchange, waitUntil } from "@fundusstack/testing-sdk/steps";
 import { deepStrictEqual, match, ok, strictEqual } from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { Then } from "@cucumber/cucumber";

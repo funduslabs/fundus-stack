@@ -29,7 +29,7 @@ instances without high availability; production installations use the
 | `smtp-mail`    | The image `service-smtp-mail` (`extensions/service-smtp-mail`): the mail service, hands mails to Mailpit  | by the platform only             |
 | `mailpit`      | Mailpit: sign-in codes and invitations                                                                    | `http://localhost:8025`          |
 
-Image versions are pinned like the test containers of `@fundusstack/testing`.
+Image versions are pinned like the test containers of `@fundusstack/testing-sdk`.
 
 ## Start
 

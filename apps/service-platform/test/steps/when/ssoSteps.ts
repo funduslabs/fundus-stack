@@ -7,7 +7,7 @@
  * scenario gives, which the provider puts into its ID token.
  */
 import { type DataTable, When } from "@cucumber/cucumber";
-import { interpolate } from "@fundusstack/testing";
+import { interpolate } from "@fundusstack/testing-sdk/steps";
 import { equal, ok } from "node:assert/strict";
 import { createTestClient } from "../../support/createTestClient.ts";
 import { sendClientRequest } from "../../support/http/sendClientRequest.ts";

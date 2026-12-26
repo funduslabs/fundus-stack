@@ -1,4 +1,4 @@
-import { type IServiceContainer, startServiceContainer } from "@fundusstack/testing";
+import { type IServiceContainer, startServiceContainer } from "@fundusstack/testing-sdk/environment";
 import { join } from "node:path";
 import { filesOfConfig } from "./filesOfConfig.ts";
 import { imageOf } from "./imageOf.ts";

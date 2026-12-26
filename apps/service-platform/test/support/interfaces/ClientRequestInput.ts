@@ -1,4 +1,4 @@
-import type { ISentRequest } from "@fundusstack/testing";
+import type { ISentRequest } from "@fundusstack/testing-sdk/steps";
 import type { ServiceTls } from "./ServiceTls.ts";
 import type { TestClient } from "./TestClient.ts";
 

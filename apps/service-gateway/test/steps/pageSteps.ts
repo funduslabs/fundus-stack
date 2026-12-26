@@ -2,7 +2,7 @@
  * @file `Then` steps on a page of the gateway: its text as people read it,
  * its links, and that it is shut off from everything else.
  */
-import { requireLastExchange } from "@fundusstack/testing";
+import { requireLastExchange } from "@fundusstack/testing-sdk/steps";
 import { doesNotMatch, ok, strictEqual } from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { Then } from "@cucumber/cucumber";
