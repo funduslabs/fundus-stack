@@ -35,6 +35,23 @@ afterAll(async () => {
   await removeServiceImage(tag);
 }, CONTAINER_TIMEOUT);
 
+describe("buildServiceImage", () => {
+  it(
+    "fails with the output of the build",
+    async () => {
+      const dockerfile = join(runDirectory, "Dockerfile");
+      writeFileSync(
+        dockerfile,
+        `${readFileSync(join(context, "Dockerfile"), "utf8")}\nRUN echo "reason of the failure" && exit 7\n`,
+      );
+      await expect(buildServiceImage({ dockerfile, context, tag: `${tag}-failing` })).rejects.toThrow(
+        /reason of the failure[\s\S]*exit code: 7/u,
+      );
+    },
+    CONTAINER_TIMEOUT,
+  );
+});
+
 describe("startServiceContainer", () => {
   it(
     "starts the image on the network, with the files copied in and the port published",
