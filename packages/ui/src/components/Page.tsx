@@ -50,7 +50,9 @@ export function PageHeader({
           <h1 className="text-2xl font-display font-medium tracking-display text-balance text-fg">{title}</h1>
           {description && <p className="max-w-2xl text-md text-fg-muted">{description}</p>}
         </div>
-        {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}
+        {actions && (
+          <div className="flex flex-wrap items-center gap-2 sm:shrink-0 sm:flex-nowrap">{actions}</div>
+        )}
       </div>
       {children}
     </div>
@@ -82,12 +84,19 @@ export function PageSection({
       )}
       {...props}
     >
-      <div className={cn("flex items-start justify-between gap-4", layout === "stacked" && "mb-5")}>
+      <div
+        className={cn(
+          "flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4",
+          layout === "stacked" && "mb-5",
+        )}
+      >
         <div className="flex min-w-0 flex-col gap-1">
           <h2 className="text-md font-display font-medium tracking-display text-fg">{title}</h2>
           {description && <p className="text-base text-fg-muted">{description}</p>}
         </div>
-        {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}
+        {actions && (
+          <div className="flex flex-wrap items-center gap-2 sm:shrink-0 sm:flex-nowrap">{actions}</div>
+        )}
       </div>
       <div className="min-w-0">{children}</div>
     </section>
