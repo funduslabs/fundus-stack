@@ -63,11 +63,12 @@ you install a version, with cosign 3 logged in to ghcr.io (`cosign login ghcr.io
 
 ```bash
 verify() { # verify <artifact> <version>
-  local identity='https://github.com/funduslabs/fundusstack/.github/workflows/release.yml@refs/heads/main'
+  # The repository was called fundusstack before it became fundus-stack: older versions carry the old name.
+  local identity='^https://github\.com/funduslabs/(fundusstack|fundus-stack)/\.github/workflows/release\.yml@refs/heads/main$'
   local issuer='https://token.actions.githubusercontent.com'
-  cosign verify --certificate-identity "$identity" --certificate-oidc-issuer "$issuer" "ghcr.io/funduslabs/$1:$2"
+  cosign verify --certificate-identity-regexp "$identity" --certificate-oidc-issuer "$issuer" "ghcr.io/funduslabs/$1:$2"
   cosign verify-attestation --type slsaprovenance1 \
-    --certificate-identity "$identity" --certificate-oidc-issuer "$issuer" "ghcr.io/funduslabs/$1:$2" > /dev/null
+    --certificate-identity-regexp "$identity" --certificate-oidc-issuer "$issuer" "ghcr.io/funduslabs/$1:$2" > /dev/null
 }
 verify charts/fundus-platform <version>   # the version of service-platform
 verify service-platform <version>

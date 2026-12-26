@@ -14,11 +14,11 @@ type: application
 version: 0.82.1
 appVersion: "0.82.1"
 kubeVersion: ">=1.29.0-0"
-home: https://github.com/funduslabs/fundusstack/tree/main/deploy/charts/fundus-platform
+home: https://github.com/funduslabs/fundus-stack/tree/main/deploy/charts/fundus-platform
 # The first source becomes the package's link to this repository in the
 # GitHub Container Registry.
 sources:
-  - https://github.com/funduslabs/fundusstack
+  - https://github.com/funduslabs/fundus-stack
 keywords:
   - fundus
   - platform

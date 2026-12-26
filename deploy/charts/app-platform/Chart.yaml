@@ -9,9 +9,9 @@ type: application
 version: 0.30.2
 appVersion: "0.30.2"
 kubeVersion: ">=1.29.0-0"
-home: https://github.com/funduslabs/fundusstack/tree/main/deploy/charts/app-platform
+home: https://github.com/funduslabs/fundus-stack/tree/main/deploy/charts/app-platform
 sources:
-  - https://github.com/funduslabs/fundusstack
+  - https://github.com/funduslabs/fundus-stack
 keywords:
   - fundus
   - host

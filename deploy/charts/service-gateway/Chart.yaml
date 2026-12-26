@@ -10,9 +10,9 @@ type: application
 version: 0.82.1
 appVersion: "0.82.1"
 kubeVersion: ">=1.29.0-0"
-home: https://github.com/funduslabs/fundusstack/tree/main/deploy/charts/service-gateway
+home: https://github.com/funduslabs/fundus-stack/tree/main/deploy/charts/service-gateway
 sources:
-  - https://github.com/funduslabs/fundusstack
+  - https://github.com/funduslabs/fundus-stack
 keywords:
   - fundus
   - gateway
