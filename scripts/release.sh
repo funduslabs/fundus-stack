@@ -4,8 +4,8 @@
 # npm already has, so a failed run can be run again. In CI npm trusts the
 # workflow itself (04 Continuous integration § 4.8 (4)): there is no token.
 # `--tag latest` is explicit, because npm refuses to choose it for a version
-# lower than an earlier one, as every version of the former @fundusstack/module-sdk/components is until it
-# passes 3.10.2.
+# lower than an earlier one, as the first 0.x version of a package with an
+# older, higher version is.
 set -euo pipefail
 
 pnpm build
