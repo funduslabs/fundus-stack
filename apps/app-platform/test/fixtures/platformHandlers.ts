@@ -893,7 +893,7 @@ export function platformHandlers(options: PlatformHandlersOptions = {}): Request
 
 /**
  * The logo of the organization. As the platform does, a change needs `If-Match`; it answers every upload with
- * the wide logo, and refuses the word "refused" in base64 as it refuses a damaged file.
+ * the wide logo, and refuses the word "refused" in base64 as it refuses a damaged file, "limited" as at its limit.
  */
 function logoHandlers(initial?: LogoFixture | "unavailable"): RequestHandler[] {
   let logo: LogoFixture | undefined = initial === "unavailable" ? undefined : initial;
@@ -915,6 +915,7 @@ function logoHandlers(initial?: LogoFixture | "unavailable"): RequestHandler[] {
       if (image === btoa("refused")) {
         return refuse(422, "image_unreadable", "The file is damaged or too complex to be read.");
       }
+      if (image === btoa("limited")) return refuse(429, "rate_limited", "Too many requests.");
       logo = image === null ? undefined : LOGOS.wide;
       version += 1;
       return answer();

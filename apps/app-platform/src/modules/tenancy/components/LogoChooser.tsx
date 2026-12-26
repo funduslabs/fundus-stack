@@ -46,7 +46,7 @@ export function LogoChooser({ hasLogo }: ILogoChooserProps): JSX.Element {
         <Button onClick={() => input.current?.click()}>
           <ImageUp aria-hidden /> {t(hasLogo ? "logoChange" : "logoUpload")}
         </Button>
-        {hasLogo && <RemoveLogoButton />}
+        {hasLogo && <RemoveLogoButton onConfirm={handleClose} />}
       </div>
       <LogoProblem text={chosen?.problem === undefined ? undefined : t(chosen.problem)} />
       <LogoDialog chosen={chosen} onClose={handleClose} />

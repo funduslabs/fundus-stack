@@ -513,6 +513,33 @@ test.describe("the logo", () => {
     await expect(banner(page).locator("[data-slot=logo] img")).toHaveAttribute("data-background", "dark");
   });
 
+  test("names the wait of up to 10 minutes at the limit of the platform", async ({ page }) => {
+    await openStory(page, "routes-organization-settings--organization-settings");
+    await page.getByLabel("Logo file").setInputFiles(file("limited"));
+    const dialog = page.getByRole("dialog", { name: "Use this logo?" });
+    await dialog.getByRole("button", { name: "Save logo" }).click();
+    await expect(dialog.getByRole("alert")).toHaveText(/in 10 minutes at the latest\.$/u);
+  });
+
+  test("forgets what was wrong with a file when it is removed", async ({ page }) => {
+    await openStory(page, "routes-organization-settings--organization-settings-with-wide-logo");
+    await page.getByLabel("Logo file").setInputFiles(file("x".repeat(1_048_577)));
+    await expect(page.getByRole("alert")).toHaveText(/^This file is larger than 1 MB\./u);
+    await page.getByRole("button", { name: "Remove logo" }).click();
+    const confirm = page.getByRole("alertdialog", { name: "Remove the logo?" });
+    await confirm.getByRole("button", { name: "Remove logo" }).click();
+    await expect(page.getByText("No logo yet. The navigation shows the initials.")).toBeVisible();
+    await expect(page.getByRole("alert")).toHaveCount(0);
+  });
+
+  test("leaves the menu beside it its whole name on a phone", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await openStory(page, "routes-organization-settings--organization-settings-with-wide-logo");
+    const label = banner(page).getByText("Organization", { exact: true });
+    await expect(banner(page).locator("[data-slot=logo] img")).toBeVisible();
+    expect(await label.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
+  });
+
   test("becomes a PNG in the browser when it is an SVG, and nothing of the SVG is uploaded", async ({
     page,
   }) => {

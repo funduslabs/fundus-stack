@@ -21,6 +21,7 @@
   "logoRemoveDescription": "The navigation shows the initials of your organization again, for every member.",
   "logoTooLarge": "This file is larger than 1 MB. Choose a smaller one.",
   "logoUndrawable": "Your browser cannot turn this file into an image. Upload a PNG instead.",
+  "logoLimit": "Too many logos in a short time. You can try again in 10 minutes at the latest.",
   "logoPreviewTitle": "Use this logo?",
   "logoPreviewDescription": "Every member sees it. The light or the dark background is chosen automatically, whichever shows the logo better.",
   "logoFromSvg": "Your browser turned the SVG into this PNG. Only the PNG is uploaded.",
