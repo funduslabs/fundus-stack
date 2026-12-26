@@ -1,6 +1,0 @@
-# The labels of our runners (04 Continuous integration § 4.6).
-self-hosted-runner:
-  labels:
-    - blacksmith-2vcpu-ubuntu-2404
-    - blacksmith-4vcpu-ubuntu-2404
-    - blacksmith-8vcpu-ubuntu-2404

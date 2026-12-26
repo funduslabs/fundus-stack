@@ -1,0 +1,41 @@
+# The rehearsal of the weekly release: every test on next, on Monday at 18:00 German time.
+name: Rehearsal
+
+on:
+  schedule:
+    - cron: "0 18 * * 1"
+      timezone: Europe/Berlin
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    uses: ./.github/workflows/ci.yml
+    with:
+      full: true
+
+  report:
+    needs: test
+    if: always()
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TITLE: The rehearsal of the release failed
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - if: (contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled'))
+        run: |
+          {
+            echo "Not every test passes on the commit $GITHUB_SHA of next."
+            echo "Merge a fix into next before the release on Tuesday at 09:00."
+          } > "$RUNNER_TEMP/issue.md"
+          scripts/reportIssue.sh open "$TITLE" "$RUNNER_TEMP/issue.md"
+      - if: needs.test.result == 'success'
+        run: scripts/reportIssue.sh close "$TITLE"
