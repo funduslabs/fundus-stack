@@ -2,14 +2,14 @@
   "$schema": "https://unpkg.com/@changesets/config/schema.json",
   "changelog": "@changesets/cli/changelog",
   "commit": false,
-  "fixed": [["@fundusstack/module-sdk", "@fundusstack/service-platform", "@fundusstack/service-gateway"]],
+  "fixed": [["@fundusstack/*"]],
   "linked": [],
-  "access": "restricted",
+  "access": "public",
   "privatePackages": {
     "version": true,
     "tag": false
   },
-  "baseBranch": "main",
+  "baseBranch": "next",
   "updateInternalDependencies": "patch",
   "ignore": [],
   "___experimentalUnsafeOptions_WILL_CHANGE_IN_PATCH": {
