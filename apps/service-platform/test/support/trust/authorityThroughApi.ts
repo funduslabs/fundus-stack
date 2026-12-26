@@ -1,4 +1,4 @@
-import { readJsonPointer } from "@fundusstack/testing";
+import { readJsonPointer } from "@fundusstack/testing-sdk/steps";
 import type { PlatformWorld } from "../interfaces/PlatformWorld.ts";
 import { readAsOwner } from "../http/readAsOwner.ts";
 

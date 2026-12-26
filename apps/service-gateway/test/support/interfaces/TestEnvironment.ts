@@ -1,4 +1,4 @@
-import type { IServiceContainer } from "@fundusstack/testing";
+import type { IServiceContainer } from "@fundusstack/testing-sdk/environment";
 import type { StubPlatform } from "./StubPlatform.ts";
 
 /** What one run of the gateway's features starts once (`startEnvironment`). */

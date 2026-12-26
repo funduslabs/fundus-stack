@@ -3,7 +3,7 @@
  * addresses: registering one, replacing it and removing it.
  */
 import { Given, When } from "@cucumber/cucumber";
-import { interpolate } from "@fundusstack/testing";
+import { interpolate } from "@fundusstack/testing-sdk/steps";
 import { equal, ok } from "node:assert/strict";
 import { sendScenarioRequest } from "../../support/http/sendScenarioRequest.ts";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";

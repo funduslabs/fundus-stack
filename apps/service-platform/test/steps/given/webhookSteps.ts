@@ -5,7 +5,7 @@
  * answers it holds at such a path, and failing deliveries to an internal
  * subscriber.
  */
-import { interpolate } from "@fundusstack/testing";
+import { interpolate } from "@fundusstack/testing-sdk/steps";
 import { Given } from "@cucumber/cucumber";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";
 import { requirePrincipal } from "../../support/requirePrincipal.ts";

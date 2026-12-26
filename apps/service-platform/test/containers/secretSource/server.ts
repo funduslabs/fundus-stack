@@ -1,6 +1,6 @@
 /**
  * @file The secret source of the service tests (policy 06 § 6.3 (10)): the
- * fake source of `@fundusstack/testing`, which implements the contract
+ * fake source of `@fundusstack/testing-sdk`, which implements the contract
  * `secretSource.v1.json`, behind a server that a container of the run's
  * network serves on `PORT`. `startSecretSourceServer` bundles it and runs
  * it in a Node.js container. Requests are passed on, except those below:
@@ -16,7 +16,7 @@
  * `GET /requests` how many requests reached it.
  */
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
-import { startFakeSecretSource } from "@fundusstack/testing";
+import { startFakeSecretSource } from "@fundusstack/testing-sdk/fakes";
 
 const MEDIA_TYPE = "application/vnd.api+json";
 const url = process.env.SOURCE_URL ?? "";

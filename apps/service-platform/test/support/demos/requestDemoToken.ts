@@ -1,4 +1,4 @@
-import { type IHttpExchange, interpolate } from "@fundusstack/testing";
+import { type IHttpExchange, interpolate } from "@fundusstack/testing-sdk/steps";
 import type { DemoTokenInput } from "../interfaces/DemoTokenInput.ts";
 import type { PlatformWorld } from "../interfaces/PlatformWorld.ts";
 import { sendToInternalAddress } from "../http/sendToInternalAddress.ts";

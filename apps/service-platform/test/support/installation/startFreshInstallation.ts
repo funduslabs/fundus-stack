@@ -1,4 +1,4 @@
-import { startPostgres, startSpiceDb } from "@fundusstack/testing";
+import { startPostgres, startSpiceDb } from "@fundusstack/testing-sdk/environment";
 import type { FreshInstallation } from "../interfaces/FreshInstallation.ts";
 import type { PlatformWorld } from "../interfaces/PlatformWorld.ts";
 

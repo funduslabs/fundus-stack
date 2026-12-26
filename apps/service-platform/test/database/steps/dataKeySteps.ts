@@ -6,7 +6,7 @@ import { equal } from "node:assert/strict";
 import { Then } from "@cucumber/cucumber";
 import { createFileKeyManagement } from "@fundusstack/server-sdk/secrets";
 import { orThrow } from "../../support/orThrow.ts";
-import { queryAsTenant } from "@fundusstack/testing";
+import { queryAsTenant } from "@fundusstack/testing-sdk/environment";
 import { applicationUrl } from "../../support/database/applicationUrl.ts";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";
 import { requireTenant } from "../../support/requireTenant.ts";

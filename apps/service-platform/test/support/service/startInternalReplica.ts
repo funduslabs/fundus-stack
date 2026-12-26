@@ -1,4 +1,5 @@
-import { findFreePort, waitUntil } from "@fundusstack/testing";
+import { findFreePort } from "@fundusstack/testing-sdk/environment";
+import { waitUntil } from "@fundusstack/testing-sdk/steps";
 import { sendTlsRequest } from "../http/sendTlsRequest.ts";
 import type { PlatformWorld } from "../interfaces/PlatformWorld.ts";
 import type { WriteTestConfigInput } from "../interfaces/WriteTestConfigInput.ts";

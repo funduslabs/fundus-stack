@@ -35,7 +35,7 @@
   "devDependencies": {
     "@cucumber/cucumber": "catalog:",
     "@fundusstack/module-sdk": "workspace:*",
-    "@fundusstack/testing": "workspace:*",
+    "@fundusstack/testing-sdk": "workspace:*",
     "@modelcontextprotocol/node": "catalog:",
     "@modelcontextprotocol/server": "catalog:",
     "@module-federation/rsbuild-plugin": "catalog:",

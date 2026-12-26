@@ -1,4 +1,4 @@
-import { postgresUrl } from "@fundusstack/testing";
+import { postgresUrl } from "@fundusstack/testing-sdk/environment";
 import { ok } from "node:assert/strict";
 import type { PlatformWorld } from "../interfaces/PlatformWorld.ts";
 

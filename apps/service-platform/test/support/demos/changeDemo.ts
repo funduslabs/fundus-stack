@@ -1,4 +1,4 @@
-import type { IHttpExchange } from "@fundusstack/testing";
+import type { IHttpExchange } from "@fundusstack/testing-sdk/steps";
 import type { PlatformWorld } from "../interfaces/PlatformWorld.ts";
 import { requireTenant } from "../requireTenant.ts";
 import { callAsDemoService } from "./callAsDemoService.ts";

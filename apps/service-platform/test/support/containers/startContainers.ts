@@ -1,4 +1,4 @@
-import { createServiceDatabase, postgresUrl, startSpiceDb } from "@fundusstack/testing";
+import { createServiceDatabase, postgresUrl, startSpiceDb } from "@fundusstack/testing-sdk/environment";
 import type { StartedNetwork } from "testcontainers";
 import type { SharedInfrastructure } from "../interfaces/SharedInfrastructure.ts";
 import type { StartedContainers } from "../interfaces/StartedContainers.ts";

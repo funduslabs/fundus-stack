@@ -12,7 +12,11 @@ import {
   type IRelationshipDeletion,
   type IRelationshipUpdate,
 } from "@fundusstack/platform-sdk";
-import { type IPostgresEndpoint, type IStartedContainer, startPostgres } from "@fundusstack/testing";
+import {
+  type IPostgresEndpoint,
+  type IStartedContainer,
+  startPostgres,
+} from "@fundusstack/testing-sdk/environment";
 import { http, HttpResponse } from "msw";
 import { setupServer } from "msw/node";
 import postgres, { type Sql } from "postgres";

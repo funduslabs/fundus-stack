@@ -2,7 +2,7 @@
  * @file `Then` steps that read relationships through the authorisation API
  * (`GET /authz/relationships`), which answers from SpiceDB.
  */
-import { interpolate, waitUntil } from "@fundusstack/testing";
+import { interpolate, waitUntil } from "@fundusstack/testing-sdk/steps";
 import { Then } from "@cucumber/cucumber";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";
 import { listsRelationship } from "../../support/access/listsRelationship.ts";

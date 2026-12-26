@@ -4,7 +4,7 @@
  * reach.
  */
 import { After, type DataTable, Given, Then, When } from "@cucumber/cucumber";
-import { interpolate, requireLastExchange } from "@fundusstack/testing";
+import { interpolate, requireLastExchange } from "@fundusstack/testing-sdk/steps";
 import { decodeJwt } from "jose";
 import { equal, ok } from "node:assert/strict";
 import { sendScenarioRequest } from "../../support/http/sendScenarioRequest.ts";

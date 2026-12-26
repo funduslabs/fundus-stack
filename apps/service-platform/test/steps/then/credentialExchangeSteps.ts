@@ -4,7 +4,7 @@
  */
 import { ok } from "node:assert";
 import { Then } from "@cucumber/cucumber";
-import { requireLastExchange } from "@fundusstack/testing";
+import { requireLastExchange } from "@fundusstack/testing-sdk/steps";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";
 
 /** A compact JWT anywhere in a text. */

@@ -3,7 +3,7 @@
  * ("I") to a state through the API, so a feature can test the next step.
  * The sign-in id is remembered as `{signIn}`.
  */
-import { readJsonPointer } from "@fundusstack/testing";
+import { readJsonPointer } from "@fundusstack/testing-sdk/steps";
 import { waitForCodeMail } from "../../support/mail/waitForCodeMail.ts";
 import { Given } from "@cucumber/cucumber";
 import { sendScenarioRequest } from "../../support/http/sendScenarioRequest.ts";

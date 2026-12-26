@@ -1,4 +1,4 @@
-import { followContainerLines } from "@fundusstack/testing";
+import { followContainerLines } from "@fundusstack/testing-sdk/environment";
 import type { SharedInfrastructure } from "../interfaces/SharedInfrastructure.ts";
 import type { WebhookDelivery } from "../interfaces/WebhookDelivery.ts";
 import type { WebhookReceiver } from "../interfaces/WebhookReceiver.ts";

@@ -6,7 +6,7 @@
  */
 import { spiceDbPermissionNameOf } from "@fundusstack/server-sdk/spicedb";
 import { createUuidV7 } from "@fundusstack/platform-sdk/core";
-import { postgresUrl, useDatabase } from "@fundusstack/testing";
+import { postgresUrl, useDatabase } from "@fundusstack/testing-sdk/environment";
 import { ok } from "node:assert/strict";
 import { Given } from "@cucumber/cucumber";
 import { superuserUrl } from "../../support/database/superuserUrl.ts";

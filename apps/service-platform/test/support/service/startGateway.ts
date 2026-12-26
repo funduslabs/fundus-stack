@@ -1,4 +1,8 @@
-import { findFreePort, type IServiceContainer, startServiceContainer } from "@fundusstack/testing";
+import {
+  findFreePort,
+  type IServiceContainer,
+  startServiceContainer,
+} from "@fundusstack/testing-sdk/environment";
 import { stringify } from "yaml";
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";

@@ -1,4 +1,4 @@
-import type { IServiceContainer } from "@fundusstack/testing";
+import type { IServiceContainer } from "@fundusstack/testing-sdk/environment";
 
 /** One configuration of the SMTP mail service, running from the image of the run. */
 export interface IRunningService {

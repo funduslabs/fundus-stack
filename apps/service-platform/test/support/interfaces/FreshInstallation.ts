@@ -1,4 +1,4 @@
-import type { IPostgresEndpoint, ISpiceDbEndpoint } from "@fundusstack/testing";
+import type { IPostgresEndpoint, ISpiceDbEndpoint } from "@fundusstack/testing-sdk/environment";
 import type { StartedTestContainer } from "testcontainers";
 
 /**

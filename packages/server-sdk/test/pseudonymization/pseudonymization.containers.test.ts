@@ -24,7 +24,7 @@ import {
   type IStartedContainer,
   startPostgres,
   useDatabase,
-} from "@fundusstack/testing";
+} from "@fundusstack/testing-sdk/environment";
 import postgres, { type Sql } from "postgres";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {

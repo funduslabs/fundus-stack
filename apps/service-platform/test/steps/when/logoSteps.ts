@@ -7,7 +7,7 @@ import { deepEqual, equal, ok } from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { deflateSync } from "node:zlib";
 import { Given, Then, When } from "@cucumber/cucumber";
-import type { IHttpExchange } from "@fundusstack/testing";
+import type { IHttpExchange } from "@fundusstack/testing-sdk/steps";
 import { sendScenarioRequest } from "../../support/http/sendScenarioRequest.ts";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";
 import {

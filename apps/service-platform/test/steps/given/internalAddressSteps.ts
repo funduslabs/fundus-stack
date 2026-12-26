@@ -4,7 +4,7 @@
  * the calls of a service straight to that address.
  */
 import { Given, Then, When } from "@cucumber/cucumber";
-import { readJsonPointer } from "@fundusstack/testing";
+import { readJsonPointer } from "@fundusstack/testing-sdk/steps";
 import { ok, strictEqual } from "node:assert/strict";
 import { setTimeout as delay } from "node:timers/promises";
 import { sendToInternalAddress } from "../../support/http/sendToInternalAddress.ts";

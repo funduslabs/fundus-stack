@@ -3,7 +3,7 @@
  * Playwright) on a tenant origin: opening addresses and signing in with the
  * code from the stand-in mail service. They act like a user, on labels and buttons.
  */
-import { interpolate } from "@fundusstack/testing";
+import { interpolate } from "@fundusstack/testing-sdk/steps";
 import { forgetMail } from "../../support/mail/mailboxOf.ts";
 import { waitForCodeMail } from "../../support/mail/waitForCodeMail.ts";
 import { ok } from "node:assert/strict";

@@ -2,7 +2,7 @@
  * @file `When` steps that open the host `app-platform` in a principal's
  * browser (jsdom) on a tenant origin, as the service serves it.
  */
-import { interpolate } from "@fundusstack/testing";
+import { interpolate } from "@fundusstack/testing-sdk/steps";
 import { When } from "@cucumber/cucumber";
 import { openHostPage } from "../../support/browser/openHostPage.ts";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";

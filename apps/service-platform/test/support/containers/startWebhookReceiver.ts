@@ -1,4 +1,4 @@
-import { CONTAINER_IMAGES, findFreePort } from "@fundusstack/testing";
+import { CONTAINER_IMAGES, findFreePort } from "@fundusstack/testing-sdk/environment";
 import { fileURLToPath } from "node:url";
 import { GenericContainer, type StartedNetwork, type StartedTestContainer, Wait } from "testcontainers";
 import type { SharedInfrastructure } from "../interfaces/SharedInfrastructure.ts";

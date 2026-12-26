@@ -1,4 +1,5 @@
-import { CONTAINER_IMAGES, findFreePort, type ISentRequest, waitUntil } from "@fundusstack/testing";
+import { CONTAINER_IMAGES, findFreePort } from "@fundusstack/testing-sdk/environment";
+import { type ISentRequest, waitUntil } from "@fundusstack/testing-sdk/steps";
 import { fileURLToPath } from "node:url";
 import { GenericContainer, type StartedNetwork, Wait } from "testcontainers";
 import type { StubPlatform } from "./interfaces/StubPlatform.ts";

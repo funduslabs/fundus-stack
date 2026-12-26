@@ -3,7 +3,8 @@
  * their connections hold in PostgreSQL while they run.
  */
 import { attempt } from "@fundusstack/platform-sdk/core";
-import { useDatabase, waitUntil } from "@fundusstack/testing";
+import { useDatabase } from "@fundusstack/testing-sdk/environment";
+import { waitUntil } from "@fundusstack/testing-sdk/steps";
 import { deepEqual, equal, ok } from "node:assert/strict";
 import { randomInt } from "node:crypto";
 import { setTimeout as sleep } from "node:timers/promises";

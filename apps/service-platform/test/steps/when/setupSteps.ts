@@ -4,10 +4,10 @@
  * that fails `ownerEmail` and optionally `demoDomain`), its owner's
  * invitation and the server commands.
  */
-import { interpolate } from "@fundusstack/testing";
+import { interpolate } from "@fundusstack/testing-sdk/steps";
 import { equal, ok } from "node:assert/strict";
 import { type DataTable, When } from "@cucumber/cucumber";
-import { findFreePort } from "@fundusstack/testing";
+import { findFreePort } from "@fundusstack/testing-sdk/environment";
 import { createTestClient } from "../../support/createTestClient.ts";
 import { callAsClient } from "../../support/http/callAsClient.ts";
 import { acceptInvitationThroughApi } from "../../support/identity/acceptInvitationThroughApi.ts";

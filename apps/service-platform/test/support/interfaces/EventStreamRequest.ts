@@ -1,4 +1,4 @@
-import type { ISentRequest } from "@fundusstack/testing";
+import type { ISentRequest } from "@fundusstack/testing-sdk/steps";
 
 /**
  * A request that opens an event stream.

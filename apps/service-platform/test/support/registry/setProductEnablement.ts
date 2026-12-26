@@ -1,4 +1,4 @@
-import { formatExchange } from "@fundusstack/testing";
+import { formatExchange } from "@fundusstack/testing-sdk/steps";
 import { sendClientRequest } from "../http/sendClientRequest.ts";
 import { harnessOperatorClient } from "../identity/harnessOperatorClient.ts";
 import type { PlatformWorld } from "../interfaces/PlatformWorld.ts";

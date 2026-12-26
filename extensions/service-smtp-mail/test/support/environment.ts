@@ -1,7 +1,7 @@
 import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { CONTAINER_IMAGES, findFreePort, startServiceContainer } from "@fundusstack/testing";
+import { CONTAINER_IMAGES, findFreePort, startServiceContainer } from "@fundusstack/testing-sdk/environment";
 import { GenericContainer, Network, type StartedNetwork, Wait } from "testcontainers";
 import { API_PATH, SIGNING_SECRET } from "./constants.ts";
 import type { IMailServer } from "./interfaces/IMailServer.ts";

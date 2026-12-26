@@ -11,7 +11,7 @@
  */
 import { setTimeout as sleep } from "node:timers/promises";
 import { Given } from "@cucumber/cucumber";
-import type { ISentRequest } from "@fundusstack/testing";
+import type { ISentRequest } from "@fundusstack/testing-sdk/steps";
 import { sendClientRequest } from "../../support/http/sendClientRequest.ts";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";
 import type { Principal } from "../../support/interfaces/Principal.ts";

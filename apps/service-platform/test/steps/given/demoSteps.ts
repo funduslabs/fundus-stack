@@ -5,13 +5,13 @@
  * invented person of a demo it fills.
  */
 import { type DataTable, Given, Then, When } from "@cucumber/cucumber";
+import { findFreePort } from "@fundusstack/testing-sdk/environment";
 import {
-  findFreePort,
   formatExchange,
   type IHttpExchange,
   interpolate,
   readJsonPointer,
-} from "@fundusstack/testing";
+} from "@fundusstack/testing-sdk/steps";
 import { deepEqual, equal } from "node:assert/strict";
 import { setTimeout as delay } from "node:timers/promises";
 import { sendAtOnce } from "../../support/http/sendAtOnce.ts";

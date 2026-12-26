@@ -4,7 +4,7 @@
  * the platform has read it since.
  */
 import { ok } from "node:assert/strict";
-import { waitUntil } from "@fundusstack/testing";
+import { waitUntil } from "@fundusstack/testing-sdk/steps";
 import { When } from "@cucumber/cucumber";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";
 

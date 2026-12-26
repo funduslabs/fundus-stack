@@ -1,4 +1,4 @@
-import { formatExchange } from "@fundusstack/testing";
+import { formatExchange } from "@fundusstack/testing-sdk/steps";
 import { sendScenarioRequest } from "../http/sendScenarioRequest.ts";
 import type { PlatformWorld } from "../interfaces/PlatformWorld.ts";
 import type { UserDeletionFixtureInput } from "../interfaces/UserDeletionFixtureInput.ts";

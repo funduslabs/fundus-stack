@@ -5,7 +5,8 @@
  */
 import { ok } from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { findFreePort, waitUntil } from "@fundusstack/testing";
+import { findFreePort } from "@fundusstack/testing-sdk/environment";
+import { waitUntil } from "@fundusstack/testing-sdk/steps";
 import { Given, When } from "@cucumber/cucumber";
 import { EXCLUSIVE_TAG } from "../../support/exclusiveTag.ts";
 import { containerOf } from "../../support/containerOf.ts";

@@ -1,4 +1,4 @@
-import { sendHttpRequest } from "@fundusstack/testing";
+import { sendHttpRequest } from "@fundusstack/testing-sdk/steps";
 import { randomInt } from "node:crypto";
 import type { ServiceJsonInput } from "./interfaces/ServiceJsonInput.ts";
 

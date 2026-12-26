@@ -4,7 +4,7 @@
  */
 import { ok, strictEqual } from "node:assert/strict";
 import { Then } from "@cucumber/cucumber";
-import { interpolate, requireLastExchange, type ISentRequest } from "@fundusstack/testing";
+import { interpolate, requireLastExchange, type ISentRequest } from "@fundusstack/testing-sdk/steps";
 import type { GatewayWorld } from "../support/interfaces/GatewayWorld.ts";
 
 /** A compact JWT anywhere in a text. */

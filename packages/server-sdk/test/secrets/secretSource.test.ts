@@ -1,5 +1,5 @@
 import { inspect } from "node:util";
-import { type IFakeSecretSource, startFakeSecretSource } from "@fundusstack/testing";
+import { type IFakeSecretSource, startFakeSecretSource } from "@fundusstack/testing-sdk/fakes";
 import { http, HttpResponse, type HttpResponseResolver } from "msw";
 import { setupServer } from "msw/node";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";

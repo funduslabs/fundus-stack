@@ -5,7 +5,7 @@
 import { After, Then, When } from "@cucumber/cucumber";
 import { ok, strictEqual } from "node:assert/strict";
 import { setTimeout as delay } from "node:timers/promises";
-import { readJsonPointer } from "@fundusstack/testing";
+import { readJsonPointer } from "@fundusstack/testing-sdk/steps";
 import { openHttp2Request } from "../../support/http/openHttp2Request.ts";
 import type { Http2Request } from "../../support/interfaces/Http2Request.ts";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";

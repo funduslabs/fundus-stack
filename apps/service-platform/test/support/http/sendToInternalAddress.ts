@@ -1,4 +1,4 @@
-import { type IHttpExchange, interpolate } from "@fundusstack/testing";
+import { type IHttpExchange, interpolate } from "@fundusstack/testing-sdk/steps";
 import { ok } from "node:assert/strict";
 import type { InternalCall } from "../interfaces/InternalCall.ts";
 import type { PlatformWorld } from "../interfaces/PlatformWorld.ts";

@@ -1,4 +1,5 @@
-import { findFreePort, startServiceContainer, startValkey, waitUntil } from "@fundusstack/testing";
+import { findFreePort, startServiceContainer, startValkey } from "@fundusstack/testing-sdk/environment";
+import { waitUntil } from "@fundusstack/testing-sdk/steps";
 import { writeFileSync, mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";

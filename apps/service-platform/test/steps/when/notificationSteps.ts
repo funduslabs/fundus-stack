@@ -1,7 +1,7 @@
 import { strictEqual } from "node:assert";
 import { randomUUID } from "node:crypto";
 import { When } from "@cucumber/cucumber";
-import { formatExchange, interpolate, requireLastExchange } from "@fundusstack/testing";
+import { formatExchange, interpolate, requireLastExchange } from "@fundusstack/testing-sdk/steps";
 import { sendScenarioRequest } from "../../support/http/sendScenarioRequest.ts";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";
 

@@ -1,4 +1,4 @@
-import type { IReceivedResponse } from "@fundusstack/testing";
+import type { IReceivedResponse } from "@fundusstack/testing-sdk/steps";
 
 /**
  * A streamed answer a scenario read through the proxy.

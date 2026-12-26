@@ -4,7 +4,7 @@
  * uses the browser in use; strangers each come with a new one.
  */
 import { type DataTable, Given, Then, When } from "@cucumber/cucumber";
-import { readJsonPointer } from "@fundusstack/testing";
+import { readJsonPointer } from "@fundusstack/testing-sdk/steps";
 import { deepStrictEqual, ok, strictEqual } from "node:assert/strict";
 import { setTimeout as sleep } from "node:timers/promises";
 import { createTestClient } from "../../support/createTestClient.ts";
