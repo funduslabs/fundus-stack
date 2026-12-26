@@ -26,7 +26,7 @@
       },
       "./mailService.v1.json": "./openapi/mailService.v1.json"
     },
-    "access": "restricted",
+    "access": "public",
     "registry": "https://registry.npmjs.org/"
   },
   "scripts": {
