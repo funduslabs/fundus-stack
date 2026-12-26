@@ -38,6 +38,13 @@ void describe("renameImports", () => {
     );
   });
 
+  void it("replaces the path of a feature in the folder of the installed package", () => {
+    strictEqual(
+      renameImports('"node_modules/@fundusstack/testing/features/contract/system.feature"'),
+      '"node_modules/@fundusstack/testing-sdk/features/contract/system.feature"',
+    );
+  });
+
   void it("leaves the names of other packages and is stable", () => {
     const text =
       'import a from "@fundusstack/server-sdk/http";\n// @fundusstack/service-platform, @fundusstack/build';
@@ -81,7 +88,7 @@ void describe("renameDependencies", () => {
 });
 
 void describe("renameCatalog", () => {
-  void it("names each new package once and keeps the entry of a package that stays", () => {
+  void it("names each new package once and raises the entry of a package that stays, exact as it was", () => {
     const catalog = [
       "catalog:",
       '  "@fundusstack/core": ^0.21.0',
@@ -96,7 +103,7 @@ void describe("renameCatalog", () => {
         "catalog:",
         '  "@fundusstack/platform-sdk": ^0.84.0',
         '  "@fundusstack/server-sdk": ^0.84.0',
-        '  "@fundusstack/module-sdk": 0.82.1',
+        '  "@fundusstack/module-sdk": 0.84.0',
       ].join("\n"),
     );
   });

@@ -25,6 +25,7 @@ export const PATHS: Readonly<Record<string, string>> = {
   pseudonymization: "server-sdk/pseudonymization",
   testing: "testing-sdk",
   "testing/contract": "testing-sdk/contract",
+  "testing/features": "testing-sdk/features",
   ui: "module-sdk/components",
   "ui/styles.css": "module-sdk/styles/styles.css",
   "ui/theme.css": "module-sdk/styles/theme.css",

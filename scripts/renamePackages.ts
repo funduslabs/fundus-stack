@@ -4,7 +4,8 @@
 //   node scripts/renamePackages.ts [--packages platform-sdk,server-sdk] [--version ^0.84.0] [<directory>]
 //
 // --packages: only what moved into these packages; all by default.
-// --version: the version of the catalog entries it writes; without it, the version of the replaced entry stays.
+// --version: the version of the four packages in the catalog, without its `^` where an entry had an exact version;
+// without it, every entry keeps the version it had.
 //
 // It changes the files that git tracks below the directory, except lockfiles and changelogs, and leaves formatting
 // to the formatter. Read the diff: a mention in a command, such as `pnpm --filter`, needs a package without a subpath.
@@ -23,7 +24,11 @@ const SKIPPED_FILES = new Set([
   "renamePackages.ts",
   "renamePackages.test.ts",
 ]);
+/** The paths that go on with the name of a file; any other is complete. */
+const FOLDERS = new Set(["testing/contract", "testing/features", "tsconfig"]);
 const BINARY_FILE = /\.(?:png|jpe?g|gif|webp|avif|ico|woff2?|ttf|otf|wasm|pdf|tgz|gz|zip|bin)$/i;
+
+const NEW_PACKAGES = new Set(Object.values(PATHS).map((path) => path.split("/")[0]));
 
 /** Which moves apply, and the version of new catalog entries. */
 export interface RenameOptions {
@@ -94,11 +99,10 @@ function nameBefore(text: string, offset: number): string {
 function renameMentions(text: string, options: RenameOptions): string {
   const paths = Object.keys(PATHS).toSorted((left, right) => right.length - left.length);
   const escaped = paths.map((path) => path.replaceAll(".", "\\."));
-  // A bare package name ends there; `testing/contract` and `tsconfig` may go on with a path.
   const mention = new RegExp(`${SCOPE}(${escaped.join("|")})(?![\\w@-])(?!\\.\\w)`, "g");
   return text.replace(mention, (whole, path: string, offset: number) => {
     const rest = text.slice(offset + whole.length);
-    if (rest.startsWith("/") && path !== "testing/contract" && path !== "tsconfig") return whole;
+    if (rest.startsWith("/") && !FOLDERS.has(path)) return whole;
     const target = splitTarget(path, nameBefore(text, offset)) ?? PATHS[path];
     return applies(target, options) ? `${SCOPE}${target}` : whole;
   });
@@ -131,6 +135,12 @@ export function renameDependencies(text: string, options: RenameOptions = {}): s
   return `${JSON.stringify(manifest, null, 2)}\n`;
 }
 
+/** The version of a catalog entry: the new one, exact where the entry was exact. */
+function catalogVersion(previous: string | undefined, version: string | undefined): string | undefined {
+  if (version === undefined || previous === undefined) return previous;
+  return /^\d/.test(previous) ? version.replace(/^\D+/, "") : version;
+}
+
 /** Replaces the old packages in the catalog of a `pnpm-workspace.yaml`, each new one named once. */
 export function renameCatalog(text: string, options: RenameOptions = {}): string {
   const entry = /^\s+"(@fundusstack\/[^"]+)": (.+)$/;
@@ -147,10 +157,13 @@ export function renameCatalog(text: string, options: RenameOptions = {}): string
     .flatMap((line) => {
       const [, name, version] = entry.exec(line) ?? [];
       const next = name === undefined ? undefined : newPackageOf(name, options);
-      if (next === undefined) return [line];
+      if (next === undefined) {
+        const isNew = name !== undefined && NEW_PACKAGES.has(packageOf(name.slice(SCOPE.length)));
+        return isNew ? [`  "${name}": ${catalogVersion(version, options.version)}`] : [line];
+      }
       if (seen.has(next) || kept.has(next)) return [];
       seen.add(next);
-      return [`  "${next}": ${options.version ?? version}`];
+      return [`  "${next}": ${catalogVersion(version, options.version)}`];
     })
     .join("\n");
 }
