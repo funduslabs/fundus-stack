@@ -21,6 +21,7 @@
   "logoRemoveDescription": "Die Navigation zeigt für alle Mitglieder wieder die Initialen Ihrer Organisation.",
   "logoTooLarge": "Diese Datei ist größer als 1 MB. Wählen Sie eine kleinere.",
   "logoUndrawable": "Ihr Browser kann aus dieser Datei kein Bild machen. Laden Sie stattdessen ein PNG hoch.",
+  "logoLimit": "Zu viele Logos in kurzer Zeit. Sie können es spätestens in 10 Minuten erneut versuchen.",
   "logoPreviewTitle": "Dieses Logo verwenden?",
   "logoPreviewDescription": "Alle Mitglieder sehen es. Der helle oder der dunkle Hintergrund wird automatisch gewählt, je nachdem, worauf das Logo besser zu sehen ist.",
   "logoFromSvg": "Ihr Browser hat aus dem SVG dieses PNG gemacht. Nur das PNG wird hochgeladen.",

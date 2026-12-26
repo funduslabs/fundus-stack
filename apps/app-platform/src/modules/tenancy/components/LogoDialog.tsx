@@ -12,10 +12,10 @@ import {
 } from "@fundusstack/ui";
 import type { JSX } from "react";
 import { useHost } from "../../../hooks/useHost.ts";
-import { errorText } from "../../../services/errorText.ts";
 import { useSaveOrganizationLogo } from "../hooks/useSaveOrganizationLogo.ts";
 import { useTenancyText } from "../hooks/useTenancyText.ts";
 import type { ILogoDialogProps } from "../interfaces/ILogoDialogProps.ts";
+import { logoRefusalText } from "../services/logoRefusalText.ts";
 import { LogoPreview } from "./LogoPreview.tsx";
 import { LogoProblem } from "./LogoProblem.tsx";
 
@@ -48,7 +48,7 @@ export function LogoDialog({ chosen, onClose }: ILogoDialogProps): JSX.Element {
         <DialogBody className="flex flex-col gap-4">
           <LogoPreview file={chosen?.url} />
           {chosen?.isFromSvg === true && <Text tone="muted">{t("logoFromSvg")}</Text>}
-          <LogoProblem text={save.isError ? errorText(i18n, save.error) : undefined} />
+          <LogoProblem text={save.isError ? logoRefusalText(i18n, t, save.error) : undefined} />
         </DialogBody>
         <DialogFooter>
           <DialogClose asChild>
