@@ -16,7 +16,7 @@ versions of these packages. Overview: [README.md](./README.md).
 | ------------------------------------ | ----------------------------------------------------------------------------------- |
 | `apps/app-platform`                  | The Module Federation host that loads the module of every product                   |
 | `apps/service-platform`              | The platform service: its features, migrations and OpenAPI document                 |
-| `packages/`                          | Shared packages, each with a README that lists its exports                          |
+| `packages/`                          | The four shared packages, each with a README that lists its paths and exports       |
 | `tooling/`                           | Development packages used only here: `build`                                        |
 | `deploy/`                            | `compose/`: the platform for local development; `charts/`: its Helm chart           |
 | `scripts/`                           | Scripts of the root `package.json` and the CI workflows                             |
@@ -43,7 +43,7 @@ pnpm format                        # oxfmt
 pnpm lint                          # oxlint
 pnpm test:lint-rules               # tests of the rules of scripts/oxlintPlugin.ts and the check of the migrations
 pnpm knip                          # unused files, exports, dependencies
-pnpm storybook                     # Storybook of the UI package on port 6006
+pnpm storybook                     # Storybook of the module SDK on port 6006
 pnpm changeset                     # record a change to a published package: patch or minor, never major below 1.0.0
 pnpm changeset:version             # raise the version of everything and write the changelogs (the weekly release does it; you only for a hotfix)
 ```
@@ -93,10 +93,10 @@ towards the code.
   blocks, …) is a shared package here, even if only one product needs it today. Only the domain logic of one
   product lives in that product's repository. Look for an existing package first and extend it.
 - Shared packages contain no product-specific logic; the product passes in configuration, callbacks or
-  adapters. Products use a package only through its public API (`src/index.ts`).
+  adapters. Products use a package only through its public import paths (`exports`, one file directly in `src/` each).
 - Only open-source code lives here. Open-source code never contains, names or checks for a Cloud-only
   extension or a licence.
-- Build product UIs from the UI package. A missing component is added there, presentational and with a story.
+- Build product UIs from `@fundusstack/module-sdk/components`. A missing component is added there, presentational and with a story.
 - Code, comments, documentation and commit messages are in English.
 - **The code here is open source** and the repository is public. No customer names, interview
   notes, pricing, competitor analysis or other confidential information, and no text copied from the internal
