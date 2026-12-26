@@ -36,6 +36,23 @@ test("the header of a table below a toolbar does not cover its rows on narrow sc
   expect(header === null ? 0 : header.y + header.height).toBeLessThanOrEqual((row?.y ?? 0) + 1);
 });
 
+test("a table's cells keep space above and below their lines, and a row with one line stays low", async ({
+  page,
+}) => {
+  await openStory(page, "data-display-table--with-several-lines");
+  const rows = await page.locator("[data-slot=table-body] tr").evaluateAll((all) =>
+    all.map((row) => {
+      const text = document.createRange();
+      text.selectNodeContents(row.querySelector("td")!);
+      return { height: row.getBoundingClientRect().height, text: text.getBoundingClientRect().height };
+    }),
+  );
+
+  expect(rows).toHaveLength(3);
+  expect(rows[0]!.height).toBeLessThanOrEqual(49);
+  for (const row of rows) expect(row.height - row.text).toBeGreaterThanOrEqual(14);
+});
+
 test.describe("Field", () => {
   test("labels the control and describes it by its description", async ({ page }) => {
     await openStory(page, "forms-field--with-description");

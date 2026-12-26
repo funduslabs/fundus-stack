@@ -130,7 +130,8 @@ export function TableHead({ className, ...props }: ComponentProps<"th">): JSX.El
 }
 
 /**
- * A cell of a `Table`.
+ * A cell of a `Table`. A row with one line of text is 48 px high; a cell with
+ * more keeps space above and below.
  *
  * @param props The props of a `<td>`, passed on.
  * @returns The cell.
@@ -139,7 +140,7 @@ export function TableCell({ className, ...props }: ComponentProps<"td">): JSX.El
   return (
     <td
       data-slot="table-cell"
-      className={cn("h-12 px-3 align-middle first:pl-5 last:pr-5", className)}
+      className={cn("h-12 px-3 py-2 align-middle first:pl-5 last:pr-5", className)}
       {...props}
     />
   );
