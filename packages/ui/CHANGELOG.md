@@ -1,5 +1,12 @@
 # @fundusstack/ui
 
+## 3.10.2
+
+### Patch Changes
+
+- b790e34: A `Logo` of the size `md` is at most 56 pixels wide on a phone, so the menu beside it in the top bar keeps its whole name.
+- dac838a: On a narrow screen the choices of a `SegmentedControl`, the tabs of a `TabsList` and the buttons of `PageHeader` and `PageSection` go onto a further row instead of beyond the edge of the screen. Nothing changes on a wide screen.
+
 ## 3.10.1
 
 ### Patch Changes
