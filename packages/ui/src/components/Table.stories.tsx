@@ -94,3 +94,25 @@ export const WithCellText: IStory = {
     </Table>
   ),
 };
+
+/** Cells with one, two and three lines: each keeps space to the lines of its row. */
+export const WithSeveralLines: IStory = {
+  render: () => (
+    <Table>
+      <TableHeader>
+        <TableRow>
+          <TableHead>Virtual server</TableHead>
+          <TableHead>Tools</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {["One line", "First line\nSecond line", "First line\nSecond line\nThird line"].map((text) => (
+          <TableRow key={text}>
+            <TableCell className="whitespace-pre-line">{text}</TableCell>
+            <TableCell>search_code</TableCell>
+          </TableRow>
+        ))}
+      </TableBody>
+    </Table>
+  ),
+};
