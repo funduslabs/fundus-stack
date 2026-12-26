@@ -7,7 +7,7 @@ for everyone who wants to write their own, in any language. Nothing here require
 
 The binding definition is the OpenAPI document
 [`mailService.v1.json`](../packages/server-sdk/openapi/mailService.v1.json), published in the npm package
-`@fundusstack/server-sdk/mail`. This guide explains it.
+`@fundusstack/server-sdk` as `@fundusstack/server-sdk/mail/mailService.v1.json`. This guide explains it.
 
 ## Trust first
 

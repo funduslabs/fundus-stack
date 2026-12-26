@@ -65,30 +65,24 @@ restricted access: to install them, be a member of the npm organisation
 How a product switches some of its features off in demos, with an example from the declaration to the interface:
 [Features that are off in demos](./.docs/demo-features.md).
 
-| Package                                           | What it gives every product                                                                 |
-| ------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| [`core`](./packages/core)                         | Errors, results, IDs, logging and the event envelope                                        |
-| [`config`](./packages/config)                     | Loads and validates a deployable's section of `fundus.config.yaml`                          |
-| [`server`](./packages/server)                     | The HTTP layer of a service on Nitro: request fields, errors, telemetry                     |
-| [`authz`](./packages/authz)                       | A client for SpiceDB's HTTP API                                                             |
-| [`events-server`](./packages/events-server)       | The transactional outbox and the delivery of events and webhooks                            |
-| [`manifest`](./packages/manifest)                 | Schema and validation of the manifest every product serves                                  |
-| [`platform-sdk`](./packages/platform-sdk)         | The client of the platform API                                                              |
-| [`api-client`](./packages/api-client)             | The JSON:API client core of every SDK                                                       |
-| [`module-sdk`](./packages/module-sdk)             | The contract between the host and the module of a product                                   |
-| [`ui`](./packages/ui)                             | The design system: components, layouts, the sign-in screen (Storybook: `pnpm storybook`)    |
-| [`secrets`](./packages/secrets)                   | Envelope encryption, `secret://` references, the contract of secret sources, log redaction  |
-| [`mail`](./packages/mail)                         | The contract of the mail service of an installation, its signed client, receiving a mail    |
-| [`approvals`](./packages/approvals)               | Approval requests with four-eyes decisions                                                  |
-| [`mtls`](./packages/mtls)                         | Mutual TLS: certificate authorities and certificates, servers and clients with rotation     |
-| [`static-server`](./packages/static-server)       | Static files of a build over mutual TLS with renewed files: the images of hosts and modules |
-| [`pseudonymization`](./packages/pseudonymization) | Pseudonyms for people in records and events                                                 |
-| [`testing`](./packages/testing)                   | The black-box test setup of a service, the fake platform and the contract tests             |
-| [`tsconfig`](./packages/tsconfig)                 | The shared TypeScript configurations                                                        |
+| Package                                             | What it gives every product                                                                                                                                                                                     | Runs in                       |
+| --------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- |
+| [`platform-sdk`](./packages/platform-sdk/README.md) | The client of the platform API with its React hooks, and the basics of every package: results, errors, IDs, logging, the event envelope, JSON:API, the product manifest, secret references, TypeScript settings | Browser and Node.js           |
+| [`module-sdk`](./packages/module-sdk/README.md)     | What a module is built with: the contract between host and module, the components and styles of the design system (Storybook: `pnpm storybook`), the build preset, fakes and test setup                         | Browser; its tools in Node.js |
+| [`server-sdk`](./packages/server-sdk/README.md)     | What a service runs on: the HTTP layer on Nitro, configuration, events and webhooks, SpiceDB, secrets, mail, mutual TLS, static files, approvals, pseudonyms                                                    | Node.js                       |
+| [`testing-sdk`](./packages/testing-sdk/README.md)   | How a service is tested: containers, Cucumber steps, the fake platform, the contract tests, the coverage gates                                                                                                  | Node.js                       |
+
+Each package is divided into import paths, such as `@fundusstack/server-sdk/http`; only `platform-sdk` and `module-sdk`
+have a root import. They replace 18 earlier packages. `scripts/renamePackages.ts` changes the imports,
+the dependencies and the catalog of a repository that still uses those:
+
+```bash
+node <path to fundus-stack>/scripts/renamePackages.ts --version <version> <path to the repository>
+```
 
 Development packages in [`tooling/`](./tooling), private and used only here: [`build`](./tooling/build)
 (the Rsbuild and Module Federation preset of the host). Modules take their test and Storybook setup from
-the `/testing`, `/storybook`, `/vitest` and `/playwright` entries of `@fundusstack/module-sdk`.
+the `/fakes`, `/storybook`, `/vitest` and `/playwright` entries of `@fundusstack/module-sdk`.
 
 ## Development
 
@@ -114,7 +108,7 @@ pnpm check:push   # every check that needs no service tests (pre-push hook)
 | `pnpm openapi:export`               | Rewrites the OpenAPI document of `service-platform`                              |
 | `pnpm check:commits <base> <head>`  | Checks every commit after the base                                               |
 | `pnpm scan:dependencies`            | Trivy: vulnerabilities and licences of the direct dependencies, as CI scans them |
-| `pnpm storybook`                    | Storybook of the UI package on port 6006                                         |
+| `pnpm storybook`                    | Storybook of the module SDK on port 6006                                         |
 | `pnpm changeset`                    | Records a change for the next release                                            |
 
 How to contribute: [CONTRIBUTING.md](./CONTRIBUTING.md).
