@@ -1,5 +1,5 @@
-# Evaluation install, used by CI on kind (deploy/charts/fundus-platform/ci/
-# smoke-test.sh): everything in the cluster, generated secrets, mutual TLS
+# Evaluation install, for example on kind; CI lints it and checks what it
+# renders: everything in the cluster, generated secrets, mutual TLS
 # with the chart's own authority (cert-manager), a self-hosted installation
 # with its one tenant on http://localhost:3000 (a port-forward to the
 # gateway), the SMTP mail service handing the owner's invitation and the
