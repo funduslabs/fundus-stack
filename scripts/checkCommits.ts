@@ -1,7 +1,7 @@
 // The commit checks of 04 Continuous integration § 4.4, over every commit after
 // the base up to the head: node scripts/checkCommits.ts <base> <head>
 import { spawnSync } from "node:child_process";
-import { checkChangesets } from "./changesets.ts";
+import { checkChangesets, checkChangesetTypes } from "./changesets.ts";
 import { checkScope } from "./commitScope.ts";
 import { fileAt, git, gitList } from "./git.ts";
 import { checkMigrations } from "./migrationJournals.ts";
@@ -30,7 +30,9 @@ function run(command: string, args: string[]): boolean {
 
 const failures: string[] = [];
 const commits = git("rev-list", "--reverse", range).split("\n").filter(Boolean);
-for (const commit of commits) {
+// A merge that brings main back into next holds every change of the hotfix, whose own commits are checked here.
+const ownCommits = git("rev-list", "--reverse", "--no-merges", range).split("\n").filter(Boolean);
+for (const commit of ownCommits) {
   const parent = resolve(`${commit}^`);
   const found = checkScope(commit, parent);
   for (const path of gitList("diff", "--name-only", "--no-renames", "-z", parent, commit)) {
@@ -43,7 +45,11 @@ for (const commit of commits) {
 }
 
 if (commits.length > 0) {
-  failures.push(...checkChangesets(base, head), ...checkMigrations(target, head));
+  failures.push(
+    ...checkChangesets(base, head),
+    ...checkChangesetTypes(ownCommits, head),
+    ...checkMigrations(target, head),
+  );
   if (!run("pnpm", ["exec", "commitlint", "--from", base, "--to", head])) {
     failures.push("commitlint rejects a commit message.");
   }
