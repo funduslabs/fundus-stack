@@ -508,7 +508,7 @@ test.describe("the logo", () => {
     await page.getByLabel("Logo file").setInputFiles(file("refused"));
     const dialog = page.getByRole("dialog", { name: "Use this logo?" });
     await dialog.getByRole("button", { name: "Save logo" }).click();
-    await expect(dialog.getByText(/^This file is damaged\./u)).toBeVisible();
+    await expect(dialog.getByRole("alert")).toHaveText(/^This file is damaged\./u);
     await dialog.getByRole("button", { name: "Cancel" }).last().click();
     await expect(banner(page).locator("[data-slot=logo] img")).toHaveAttribute("data-background", "dark");
   });
@@ -548,7 +548,7 @@ test.describe("the logo", () => {
   test("says so when the browser cannot draw an SVG", async ({ page }) => {
     await openStory(page, "routes-organization-settings--organization-settings");
     await page.getByLabel("Logo file").setInputFiles(file("<svg", "logo.svg"));
-    await expect(page.getByText(/^Your browser cannot turn this file into an image\./u)).toBeVisible();
+    await expect(page.getByRole("alert")).toHaveText(/^Your browser cannot turn this file into an image\./u);
     await expect(page.getByRole("dialog")).toHaveCount(0);
   });
 
