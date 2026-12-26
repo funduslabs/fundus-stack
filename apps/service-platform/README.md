@@ -263,6 +263,12 @@ An uploaded file is hostile input. **Nothing of it is stored or served**: the pl
 | Queue      | A replica converts one file at a time. Those of up to three tenants wait for each other in the order they came, one per tenant; without a place it is `503` `unavailable`. A tenant may have 10 files converted in 10 minutes on all replicas together (`429`), so nobody keeps the others out or a processor core busy. What gets no place does not count                                                                                                                                                                                                                                                                        |
 | Answer     | JSON:API like every operation, with `X-Content-Type-Options: nosniff` and a Content Security Policy that allows nothing; the console shows the image as a `data:` URL of the type PNG                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 
+**The background** (`logoBackgroundOf`) is the light one, unless clearly more of the visible area, by at least a quarter of it, is
+hard to see on white than on the dark `#18181b`: a contrast ratio below 2:1 on the background the console shows it on. So white
+lettering gets the dark one, and dark lettering beside a little white the light one. An image that is opaque nearly everywhere, as a
+JPEG or the icon of an app, brings its own background and gets the light one. The background is stored with the logo
+and not worked out again: a logo uploaded under an earlier rule keeps its background until somebody uploads a logo again.
+
 **The network of the child process is not closed.** `--permission` of Node.js 24 does not cover it. What stands in the way: the
 library is WebAssembly and can call only the few functions of JavaScript it was built with, none of which opens a connection. A
 file would have to break out of WebAssembly first. Closing it for good needs a rule of the network of the pod, which would hold

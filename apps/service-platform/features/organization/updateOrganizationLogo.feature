@@ -45,12 +45,16 @@ Feature: Set, change or remove the logo of your organization
     And the response value "/data/attributes/background" is "<background>"
 
     Examples:
-      | file       | width | height | background |
-      | square.png | 128   | 128    | light      |
-      | photo.jpg  | 192   | 128    | light      |
-      | mark.webp  | 64    | 64     | light      |
-      | white.png  | 512   | 85     | dark       |
-      | large.jpg  | 256   | 128    | dark       |
+      | file                | width | height | background |
+      | square.png          | 128   | 128    | light      |
+      | photo.jpg           | 192   | 128    | light      |
+      | mark.webp           | 64    | 64     | light      |
+      | white.png           | 512   | 85     | dark       |
+      # White lettering beside a green mark, and dark green lettering beside a mark with a little white.
+      | white-lettering.png | 240   | 64     | dark       |
+      | dark-lettering.png  | 240   | 64     | light      |
+      # A JPEG brings its own background, here with much white.
+      | large.jpg           | 256   | 128    | light      |
 
   @operation:updateOrganizationLogo:422
   Scenario Outline: What is no image of an accepted format is refused by its content (<case>)
