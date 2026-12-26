@@ -258,6 +258,32 @@
       }
     },
     {
+      "files": ["packages/platform-sdk/src/**", "packages/module-sdk/src/**", "packages/ui/src/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["node:*"],
+                "message": "A browser loads this code, which has no Node.js modules."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "packages/module-sdk/src/modules/buildPreset/**",
+        "packages/module-sdk/src/modules/moduleTests/**",
+        "packages/module-sdk/src/modules/mockApi/services/mockServiceWorker.ts"
+      ],
+      "rules": {
+        "no-restricted-imports": "off"
+      }
+    },
+    {
       "files": ["packages/*/src/generated/**", "tooling/*/src/generated/**"],
       "rules": {
         "max-lines": "off"

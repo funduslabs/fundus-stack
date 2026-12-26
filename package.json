@@ -29,6 +29,7 @@
     "features:check": "turbo run features:check",
     "check:commits": "node scripts/checkCommits.ts",
     "test:lint-rules": "node --test scripts/*.test.ts",
+    "rename:packages": "node scripts/renamePackages.ts",
     "scan:dependencies": "node scripts/scanDependencies.ts && node scripts/scanImageLibrary.ts",
     "changeset": "changeset",
     "changeset:version": "changeset version && node scripts/syncChartVersion.ts && pnpm format",
