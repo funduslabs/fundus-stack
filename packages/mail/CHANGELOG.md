@@ -1,5 +1,11 @@
 # @fundusstack/mail
 
+## 0.84.0
+
+### Minor Changes
+
+- Everything in the repository now has one version: every package, image and chart.
+
 ## 0.1.3
 
 ### Patch Changes

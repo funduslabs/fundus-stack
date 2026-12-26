@@ -1,5 +1,11 @@
 # @fundusstack/approvals
 
+## 0.84.0
+
+### Minor Changes
+
+- Everything in the repository now has one version: every package, image and chart.
+
 ## 0.6.10
 
 ### Patch Changes
