@@ -1,5 +1,14 @@
 # @fundusstack/module-platform
 
+## 0.30.1
+
+### Patch Changes
+
+- d3a5990: Screen readers announce why a logo was not accepted.
+- Updated dependencies [dcbf3da]
+  - @fundusstack/ui@3.10.1
+  - @fundusstack/module-sdk@0.82.1
+
 ## 0.30.0
 
 ### Minor Changes

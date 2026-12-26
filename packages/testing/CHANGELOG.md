@@ -1,5 +1,12 @@
 # @fundusstack/testing
 
+## 0.37.3
+
+### Patch Changes
+
+- 4f4585f: `startFakePlatform` listens only once the fake platform can answer. A request that came earlier, such as from a service of
+  another test run that still knew the port, ended the test process with `Cannot access 'state' before initialization`.
+
 ## 0.37.2
 
 ### Patch Changes
