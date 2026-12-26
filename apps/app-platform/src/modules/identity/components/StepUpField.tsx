@@ -1,4 +1,4 @@
-import { Button } from "@fundusstack/ui";
+import { Button } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import { useIdentityText } from "../hooks/useIdentityText.ts";
 import type { IStepUpFieldProps } from "../interfaces/IStepUpFieldProps.ts";

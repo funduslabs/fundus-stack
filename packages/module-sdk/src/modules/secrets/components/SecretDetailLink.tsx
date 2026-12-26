@@ -1,4 +1,4 @@
-import { Link } from "@fundusstack/ui";
+import { Link } from "../../components/components/Link.tsx";
 import { Link as RouterLink, useRouter } from "@tanstack/react-router";
 import type { JSX } from "react";
 import type { ISecretDetailLinkProps } from "../interfaces/ISecretDetailLinkProps.ts";

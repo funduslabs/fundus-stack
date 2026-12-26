@@ -1,4 +1,4 @@
-import { DataTable, PageSection } from "@fundusstack/ui";
+import { DataTable, PageSection } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import { useBindingColumns } from "../hooks/useBindingColumns.tsx";
 import { useSecretBindings } from "../hooks/useSecretBindings.ts";

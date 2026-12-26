@@ -1,4 +1,4 @@
-import { Button, Field, Input } from "@fundusstack/ui";
+import { Button, Field, Input } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import { useLocalModuleForm } from "../hooks/useLocalModuleForm.ts";
 import { useRegistryText } from "../hooks/useRegistryText.ts";

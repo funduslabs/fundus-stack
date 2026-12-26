@@ -1,4 +1,4 @@
-import { Page, PageHeader } from "@fundusstack/ui";
+import { Page, PageHeader } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import { useOrganizationProducts } from "../hooks/useOrganizationProducts.ts";
 import { useRegistryText } from "../hooks/useRegistryText.ts";

@@ -1,4 +1,4 @@
-import { CommandMenu, CommandMenuTrigger, useCommandMenuShortcut } from "@fundusstack/ui";
+import { CommandMenu, CommandMenuTrigger, useCommandMenuShortcut } from "@fundusstack/module-sdk/components";
 import { type JSX, useState } from "react";
 import { useCommandGroups } from "../hooks/useCommandGroups.ts";
 import { useHost } from "../hooks/useHost.ts";

@@ -1,4 +1,4 @@
-import { Spinner } from "@fundusstack/ui";
+import { Spinner } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import type { IStartupLoadingPageProps } from "../interfaces/IStartupLoadingPageProps.ts";
 

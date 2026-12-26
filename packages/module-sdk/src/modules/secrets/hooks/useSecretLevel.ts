@@ -1,4 +1,4 @@
-import type { ISecretPickerEntry } from "@fundusstack/ui";
+import type { ISecretPickerEntry } from "../../secretControls/interfaces/ISecretPickerEntry.ts";
 import { skipToken, useQuery, type UseQueryResult } from "@tanstack/react-query";
 import type { ISecretFolderResource } from "../interfaces/ISecretFolderResource.ts";
 import type { ISourceAnswer } from "../interfaces/ISourceAnswer.ts";

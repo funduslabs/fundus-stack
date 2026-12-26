@@ -1,4 +1,4 @@
-import { AuthLayout, Button } from "@fundusstack/ui";
+import { AuthLayout, Button } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import { useAuthText } from "../hooks/useAuthText.ts";
 import type { IRecoveryCodesLostProps } from "../interfaces/IRecoveryCodesLostProps.ts";

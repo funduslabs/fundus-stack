@@ -1,4 +1,4 @@
-import { AppShellBanner, Button, Code } from "@fundusstack/ui";
+import { AppShellBanner, Button, Code } from "@fundusstack/module-sdk/components";
 import { Fragment, type JSX } from "react";
 import { useHost } from "../hooks/useHost.ts";
 import { useSwitchOffLocalModules } from "../hooks/useSwitchOffLocalModules.ts";

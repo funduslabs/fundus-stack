@@ -1,4 +1,4 @@
-import type { IMfaSubmission, ISsoMethod } from "@fundusstack/ui";
+import type { IMfaSubmission, ISsoMethod } from "@fundusstack/module-sdk/components";
 import type { ISignInFlowState } from "./ISignInFlowState.ts";
 
 /** What the sign-in screen shows and what its `LoginScreen` calls. */

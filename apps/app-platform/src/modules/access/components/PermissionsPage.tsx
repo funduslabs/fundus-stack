@@ -1,4 +1,4 @@
-import { Page, PageHeader, Spinner } from "@fundusstack/ui";
+import { Page, PageHeader, Spinner } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import { ReadFailure } from "../../../components/ReadFailure.tsx";
 import { useHost } from "../../../hooks/useHost.ts";

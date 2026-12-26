@@ -91,8 +91,6 @@ async function serve(host: string, resolve: (path: string) => string | undefined
 }
 
 const sampleModule = { slug: "sample", module: "./src/module.ts" };
-/** The sample host installs every singleton but the design system. */
-const SAMPLE_HOST_LACKS = ["@fundusstack/ui"] as const;
 
 beforeAll(async () => {
   output = await mkdtemp(join(tmpdir(), "fundus-build-"));
@@ -104,9 +102,7 @@ beforeAll(async () => {
   await build("module-newer-react", await createModuleWithNewerReact(), (config) =>
     defineModuleConfig(sampleModule, config),
   );
-  await build("host", join(fixtures, "host"), (config) =>
-    valueOf(defineHostConfig({ optionalSingletons: SAMPLE_HOST_LACKS }, config)),
-  );
+  await build("host", join(fixtures, "host"), (config) => valueOf(defineHostConfig({}, config)));
 
   // The platform serves the host and, below /_modules/<name>/, the build <name> like the module proxy.
   hostOrigin = await serve("127.0.0.1", (path) =>

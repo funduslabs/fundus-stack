@@ -1,4 +1,4 @@
-import type { IPrincipalReference } from "@fundusstack/ui";
+import type { IPrincipalReference } from "@fundusstack/module-sdk/components";
 
 /** Props of `AccessSection`: the user, team or service account whose access it shows. */
 export interface IAccessSectionProps {

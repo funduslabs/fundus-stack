@@ -1,4 +1,10 @@
-import { DialogBody, DialogDescription, DialogHeader, DialogTitle, QrCode } from "@fundusstack/ui";
+import {
+  DialogBody,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  QrCode,
+} from "@fundusstack/module-sdk/components";
 import { type FormEvent, type JSX, useState } from "react";
 import { SIX_DIGITS } from "../constants/SIX_DIGITS.ts";
 import { useCodeErrorText } from "../hooks/useCodeErrorText.ts";

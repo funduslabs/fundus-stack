@@ -1,5 +1,12 @@
 import type { IIdentityProviderTest } from "@fundusstack/platform-sdk";
-import { Alert, Badge, Card, CardContent, CardHeader, DescriptionList } from "@fundusstack/ui";
+import {
+  Alert,
+  Badge,
+  Card,
+  CardContent,
+  CardHeader,
+  DescriptionList,
+} from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import { useIdentityProvidersText } from "../hooks/useIdentityProvidersText.ts";
 import type { IIdentityProviderTestResultProps } from "../interfaces/IIdentityProviderTestResultProps.ts";

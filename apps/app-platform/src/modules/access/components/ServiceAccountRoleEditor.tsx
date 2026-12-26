@@ -1,6 +1,6 @@
 import type { IRole } from "@fundusstack/platform-sdk";
 import type { JSX } from "react";
-import { AssignmentEditor, type IAssignedItem } from "@fundusstack/ui";
+import { AssignmentEditor, type IAssignedItem } from "@fundusstack/module-sdk/components";
 import type { IServiceAccountEditorProps } from "../interfaces/IServiceAccountEditorProps.ts";
 import { useAssignmentEditorTexts } from "../hooks/useAssignmentEditorTexts.ts";
 

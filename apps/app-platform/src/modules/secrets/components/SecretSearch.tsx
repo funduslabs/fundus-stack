@@ -1,4 +1,4 @@
-import { DataTableToolbar, Input } from "@fundusstack/ui";
+import { DataTableToolbar, Input } from "@fundusstack/module-sdk/components";
 import { Search } from "lucide-react";
 import type { ChangeEvent, JSX } from "react";
 import { useSecretsText } from "../hooks/useSecretsText.ts";

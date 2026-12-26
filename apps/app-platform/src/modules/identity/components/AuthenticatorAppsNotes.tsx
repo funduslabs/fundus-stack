@@ -1,4 +1,4 @@
-import { Alert } from "@fundusstack/ui";
+import { Alert } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import { useIdentityText } from "../hooks/useIdentityText.ts";
 import type { IAuthenticatorAppsNotesProps } from "../interfaces/IAuthenticatorAppsNotesProps.ts";

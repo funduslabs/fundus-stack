@@ -1,4 +1,4 @@
-import { Code, DescriptionList, Page, PageHeader, PageSection } from "@fundusstack/ui";
+import { Code, DescriptionList, Page, PageHeader, PageSection } from "@fundusstack/module-sdk/components";
 import { Link as RouterLink } from "@tanstack/react-router";
 import type { JSX } from "react";
 import { PLATFORM_PERMISSIONS } from "../../../constants/PLATFORM_PERMISSIONS.ts";

@@ -7,7 +7,7 @@ import {
   BreadcrumbSeparator,
   Page,
   PageHeader,
-} from "@fundusstack/ui";
+} from "@fundusstack/module-sdk/components";
 import { Link } from "@tanstack/react-router";
 import type { JSX } from "react";
 import { IDENTITY_PROVIDERS_PATH } from "../../../constants/IDENTITY_PROVIDERS_PATH.ts";

@@ -1,4 +1,4 @@
-import { Button } from "@fundusstack/ui";
+import { Button } from "@fundusstack/module-sdk/components";
 import { FileKey, Plus } from "lucide-react";
 import type { JSX, MouseEvent } from "react";
 import type { IClientCredentialButtonsProps } from "../interfaces/IClientCredentialButtonsProps.ts";

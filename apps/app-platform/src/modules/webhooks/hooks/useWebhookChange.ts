@@ -1,6 +1,6 @@
 import type { IVersionedWebhookSubscription } from "@fundusstack/platform-sdk";
 import { FundusError } from "@fundusstack/platform-sdk/core";
-import { toast } from "@fundusstack/ui";
+import { toast } from "@fundusstack/module-sdk/components";
 import { useState } from "react";
 import { useWebhooksText } from "./useWebhooksText.ts";
 import type { IWebhookChange } from "../interfaces/IWebhookChange.ts";

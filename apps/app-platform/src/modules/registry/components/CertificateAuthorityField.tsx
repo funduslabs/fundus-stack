@@ -1,4 +1,4 @@
-import { Field, Textarea } from "@fundusstack/ui";
+import { Field, Textarea } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import { useRegistryText } from "../hooks/useRegistryText.ts";
 import type { IDraftFieldProps } from "../interfaces/IDraftFieldProps.ts";

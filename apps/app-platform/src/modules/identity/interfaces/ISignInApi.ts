@@ -1,4 +1,4 @@
-import type { IMfaSubmission } from "@fundusstack/ui";
+import type { IMfaSubmission } from "@fundusstack/module-sdk/components";
 import type { ISignInDocument } from "./ISignInDocument.ts";
 import type { ISignInOffer } from "./ISignInOffer.ts";
 

@@ -5,7 +5,7 @@ import {
   DescriptionList,
   type IDescriptionListItem,
   Link,
-} from "@fundusstack/ui";
+} from "@fundusstack/module-sdk/components";
 import { ExternalLink } from "lucide-react";
 import type { JSX } from "react";
 import { useFormatTime } from "../hooks/useFormatTime.ts";

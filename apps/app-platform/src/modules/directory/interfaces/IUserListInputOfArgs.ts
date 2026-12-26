@@ -1,4 +1,4 @@
-import type { IDataTableSort } from "@fundusstack/ui";
+import type { IDataTableSort } from "@fundusstack/module-sdk/components";
 import type { IUserStatus } from "./IUserStatus.ts";
 
 /** What `userListInputOf` builds the read of the users from. */

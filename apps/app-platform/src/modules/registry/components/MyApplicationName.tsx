@@ -1,4 +1,4 @@
-import { Badge } from "@fundusstack/ui";
+import { Badge } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import type { IMyApplicationCellProps } from "../interfaces/IMyApplicationCellProps.ts";
 import { useRegistryText } from "../hooks/useRegistryText.ts";

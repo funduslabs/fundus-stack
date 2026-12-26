@@ -5,7 +5,7 @@ import {
   DialogFooter,
   type IPrincipalReference,
   principalKey,
-} from "@fundusstack/ui";
+} from "@fundusstack/module-sdk/components";
 import { type FormEvent, type JSX, useState } from "react";
 import { useHost } from "../../../hooks/useHost.ts";
 import { describeWriteError } from "../../../services/describeWriteError.ts";

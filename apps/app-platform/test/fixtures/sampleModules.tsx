@@ -26,7 +26,7 @@ import {
   DialogHeader,
   DialogTitle,
   FeatureOffInDemo,
-} from "@fundusstack/ui";
+} from "@fundusstack/module-sdk/components";
 import { useState } from "react";
 import type { IFederationRuntime } from "../../src/interfaces/IFederationRuntime.ts";
 import { connectorPages, mcpGatewayPages, MockListPage, mockRoutes, notesPages } from "./mockProducts.tsx";

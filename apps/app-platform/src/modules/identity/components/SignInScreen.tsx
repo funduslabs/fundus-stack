@@ -1,4 +1,4 @@
-import { LoginScreen } from "@fundusstack/ui";
+import { LoginScreen } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import { useAuthText } from "../hooks/useAuthText.ts";
 import { useSignInFlow } from "../hooks/useSignInFlow.ts";

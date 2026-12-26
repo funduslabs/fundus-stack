@@ -1,4 +1,4 @@
-import { Alert, DialogBody, Field, Input, Textarea } from "@fundusstack/ui";
+import { Alert, DialogBody, Field, Input, Textarea } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import { useHost } from "../../../hooks/useHost.ts";
 import { describeWriteError } from "../../../services/describeWriteError.ts";

@@ -1,6 +1,6 @@
 import type { IIdentityProviderTest } from "@fundusstack/platform-sdk";
 import { useTestIdentityProvider } from "@fundusstack/platform-sdk/react";
-import { toast } from "@fundusstack/ui";
+import { toast } from "@fundusstack/module-sdk/components";
 import type { UseMutationResult } from "@tanstack/react-query";
 import { useHost } from "../../../hooks/useHost.ts";
 import { errorText } from "../../../services/errorText.ts";

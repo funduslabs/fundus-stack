@@ -1,4 +1,10 @@
-import { Button, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@fundusstack/ui";
+import {
+  Button,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import { useHost } from "../../../hooks/useHost.ts";
 import { ClientCredentialFields } from "./ClientCredentialFields.tsx";

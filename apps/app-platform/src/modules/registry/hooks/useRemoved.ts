@@ -1,4 +1,4 @@
-import { toast } from "@fundusstack/ui";
+import { toast } from "@fundusstack/module-sdk/components";
 import { useNavigate } from "@tanstack/react-router";
 import { CUSTOMER_SERVICES_PATH } from "../constants/CUSTOMER_SERVICES_PATH.ts";
 import { useRegistryText } from "./useRegistryText.ts";

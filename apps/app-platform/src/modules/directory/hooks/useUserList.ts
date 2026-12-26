@@ -1,5 +1,5 @@
 import { useUsers } from "@fundusstack/platform-sdk/react";
-import type { IDataTableSort } from "@fundusstack/ui";
+import type { IDataTableSort } from "@fundusstack/module-sdk/components";
 import { useDeferredValue, useState } from "react";
 import { DEFAULT_USER_SORT } from "../constants/DEFAULT_USER_SORT.ts";
 import type { IUserList } from "../interfaces/IUserList.ts";

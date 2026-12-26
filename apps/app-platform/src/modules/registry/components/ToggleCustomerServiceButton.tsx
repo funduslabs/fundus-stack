@@ -1,4 +1,4 @@
-import { Button, toast } from "@fundusstack/ui";
+import { Button, toast } from "@fundusstack/module-sdk/components";
 import { Pause, Play } from "lucide-react";
 import type { JSX } from "react";
 import { useActionFailed } from "../hooks/useActionFailed.ts";

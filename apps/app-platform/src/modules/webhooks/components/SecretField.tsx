@@ -1,4 +1,4 @@
-import { CopyButton, Field, Input } from "@fundusstack/ui";
+import { CopyButton, Field, Input } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import { useWebhooksText } from "../hooks/useWebhooksText.ts";
 import type { ISecretFieldProps } from "../interfaces/ISecretFieldProps.ts";

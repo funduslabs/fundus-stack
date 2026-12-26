@@ -1,4 +1,4 @@
-import { Fieldset, Text } from "@fundusstack/ui";
+import { Fieldset, Text } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import { useSecretsText } from "../hooks/useSecretsText.ts";
 import type { ISourcePathBrowserProps } from "../interfaces/ISourcePathBrowserProps.ts";

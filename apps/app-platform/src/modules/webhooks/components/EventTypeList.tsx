@@ -1,4 +1,4 @@
-import { Code } from "@fundusstack/ui";
+import { Code } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import type { IEventTypeListProps } from "../interfaces/IEventTypeListProps.ts";
 

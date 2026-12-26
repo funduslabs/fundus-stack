@@ -5,7 +5,7 @@ import {
   BreadcrumbList,
   BreadcrumbPage,
   BreadcrumbSeparator,
-} from "@fundusstack/ui";
+} from "@fundusstack/module-sdk/components";
 import { Link } from "@tanstack/react-router";
 import { Fragment, type JSX } from "react";
 import { SECRETS_PATH } from "../../../constants/SECRETS_PATH.ts";

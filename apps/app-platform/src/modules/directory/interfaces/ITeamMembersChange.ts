@@ -1,4 +1,4 @@
-import type { IPrincipalReference } from "@fundusstack/ui";
+import type { IPrincipalReference } from "@fundusstack/module-sdk/components";
 
 /** Users and service accounts added to or removed from a team. */
 export interface ITeamMembersChange {

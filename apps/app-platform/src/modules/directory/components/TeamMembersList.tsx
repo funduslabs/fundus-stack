@@ -1,4 +1,9 @@
-import { Button, DataTable, type IPrincipalReference, principalKey } from "@fundusstack/ui";
+import {
+  Button,
+  DataTable,
+  type IPrincipalReference,
+  principalKey,
+} from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import { InlineReadError } from "../../../components/InlineReadError.tsx";
 import { useHost } from "../../../hooks/useHost.ts";

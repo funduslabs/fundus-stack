@@ -1,4 +1,4 @@
-import { Logo } from "@fundusstack/ui";
+import { Logo } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import { useHost } from "../../../hooks/useHost.ts";
 import type { ILogoPreviewProps } from "../interfaces/ILogoPreviewProps.ts";

@@ -1,5 +1,5 @@
 import { useCustomerModule } from "@fundusstack/platform-sdk/react";
-import { Skeleton } from "@fundusstack/ui";
+import { Skeleton } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import { FeatureOffNotice } from "../../../components/FeatureOffNotice.tsx";
 import { PLATFORM_FEATURES } from "../../../constants/PLATFORM_FEATURES.ts";

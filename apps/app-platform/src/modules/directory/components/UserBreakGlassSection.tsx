@@ -1,4 +1,4 @@
-import { Field, PageSection, Switch } from "@fundusstack/ui";
+import { Field, PageSection, Switch } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import type { IUserBreakGlassSectionProps } from "../interfaces/IUserBreakGlassSectionProps.ts";
 import { useSetBreakGlass } from "../hooks/useSetBreakGlass.ts";

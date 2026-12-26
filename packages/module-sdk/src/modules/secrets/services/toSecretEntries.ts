@@ -1,5 +1,5 @@
 import { isSecretName } from "@fundusstack/platform-sdk/secrets";
-import type { ISecretPickerEntry } from "@fundusstack/ui";
+import type { ISecretPickerEntry } from "../../secretControls/interfaces/ISecretPickerEntry.ts";
 import type { ISecretResource } from "../interfaces/ISecretResource.ts";
 import { sourceLabelOf } from "./sourceLabelOf.ts";
 

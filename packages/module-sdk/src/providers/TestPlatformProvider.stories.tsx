@@ -152,6 +152,7 @@ async function loadMcpGateway(): Promise<{ test: ITestPlatform }> {
 
 const meta: Meta<IArgs> = {
   title: "Testing/TestPlatformProvider",
+  parameters: { layout: "padded" },
   args: { language: "en", theme: "light", permissions: [] },
 };
 

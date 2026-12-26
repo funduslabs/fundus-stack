@@ -1,5 +1,5 @@
 import { attempt } from "@fundusstack/platform-sdk/core";
-import { toast } from "@fundusstack/ui";
+import { toast } from "@fundusstack/module-sdk/components";
 import { useMutation } from "@tanstack/react-query";
 import { useHost } from "../../../hooks/useHost.ts";
 import { errorTextOf } from "../../../services/errorTextOf.ts";

@@ -52,12 +52,7 @@ function hostConfig(): RsbuildConfig {
   return valueOf(
     defineHostConfig(
       {
-        optionalSingletons: [
-          "react-dom",
-          "@tanstack/react-query",
-          "@fundusstack/ui",
-          "@fundusstack/module-sdk",
-        ],
+        optionalSingletons: ["react-dom", "@tanstack/react-query", "@fundusstack/module-sdk"],
       },
       { root: project, logLevel: "silent" },
     ),
@@ -97,7 +92,7 @@ describe("the shared singletons of a host", () => {
       error: {
         code: "invalid_config",
         detail:
-          "The host must provide every shared singleton; not installed: react-dom, @tanstack/react-query, @fundusstack/ui.",
+          "The host must provide every shared singleton; not installed: react-dom, @tanstack/react-query.",
       },
     });
   });

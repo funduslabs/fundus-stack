@@ -1,6 +1,6 @@
 import { defineModule, type ICreateModuleRoutes, platformRoutes } from "@fundusstack/module-sdk";
 import { createModulePagesRoute } from "@fundusstack/module-sdk/host";
-import { createTestPlatform } from "@fundusstack/module-sdk/testing";
+import { createTestPlatform } from "@fundusstack/module-sdk/fakes";
 import { QueryClient } from "@tanstack/react-query";
 import {
   createMemoryHistory,

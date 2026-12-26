@@ -1,4 +1,4 @@
-import { Button, DialogFooter } from "@fundusstack/ui";
+import { Button, DialogFooter } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import { useHost } from "../../../hooks/useHost.ts";
 import type { ICreateServiceAccountFooterProps } from "../interfaces/ICreateServiceAccountFooterProps.ts";

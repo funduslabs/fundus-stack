@@ -1,4 +1,4 @@
-import type { IAuthMethod } from "@fundusstack/ui";
+import type { IAuthMethod } from "@fundusstack/module-sdk/components";
 import { SIGN_IN_METHODS } from "../constants/SIGN_IN_METHODS.ts";
 import type { ISignInMethodsDocument } from "../interfaces/ISignInMethodsDocument.ts";
 import { isRecord } from "./isRecord.ts";

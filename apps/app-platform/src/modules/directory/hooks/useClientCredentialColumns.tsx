@@ -1,5 +1,5 @@
 import type { IServiceAccountCredential } from "@fundusstack/platform-sdk";
-import type { IDataTableColumn } from "@fundusstack/ui";
+import type { IDataTableColumn } from "@fundusstack/module-sdk/components";
 import { useHost } from "../../../hooks/useHost.ts";
 import { formatDate } from "../../../services/formatDate.ts";
 import { ClientCredentialName } from "../components/ClientCredentialName.tsx";

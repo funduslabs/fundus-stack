@@ -1,4 +1,4 @@
-import { SidebarItem } from "@fundusstack/ui";
+import { SidebarItem } from "@fundusstack/module-sdk/components";
 import { Link } from "@tanstack/react-router";
 import { ArrowLeft } from "lucide-react";
 import type { JSX } from "react";

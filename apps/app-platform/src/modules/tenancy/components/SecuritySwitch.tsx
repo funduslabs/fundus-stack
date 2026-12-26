@@ -1,4 +1,4 @@
-import { Field, Switch } from "@fundusstack/ui";
+import { Field, Switch } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import type { ISecuritySwitchProps } from "../interfaces/ISecuritySwitchProps.ts";
 

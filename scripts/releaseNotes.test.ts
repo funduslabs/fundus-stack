@@ -23,7 +23,7 @@ const core = `# @fundusstack/platform-sdk
 
 - 0000000: An older change.
 `;
-const ui = `# @fundusstack/ui
+const ui = `# @fundusstack/module-sdk
 
 ## 0.85.0
 

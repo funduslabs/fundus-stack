@@ -1,4 +1,4 @@
-import { Alert, Button, EmptyState } from "@fundusstack/ui";
+import { Alert, Button, EmptyState } from "@fundusstack/module-sdk/components";
 import { Package } from "lucide-react";
 import type { JSX } from "react";
 import type { IProductListProps } from "../interfaces/IProductListProps.ts";

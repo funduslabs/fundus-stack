@@ -1,5 +1,5 @@
 import type { PlatformToast } from "@fundusstack/module-sdk";
-import { toast } from "@fundusstack/ui";
+import { toast } from "@fundusstack/module-sdk/components";
 
 /**
  * A module's toast in the host's toaster.

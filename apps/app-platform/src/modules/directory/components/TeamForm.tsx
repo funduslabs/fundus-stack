@@ -1,4 +1,4 @@
-import { Button, DialogFooter } from "@fundusstack/ui";
+import { Button, DialogFooter } from "@fundusstack/module-sdk/components";
 import { type FormEvent, type JSX, useState } from "react";
 import { useHost } from "../../../hooks/useHost.ts";
 import { useDirectoryText } from "../hooks/useDirectoryText.ts";

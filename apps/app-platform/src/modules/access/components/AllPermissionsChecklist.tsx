@@ -1,4 +1,4 @@
-import { Spinner } from "@fundusstack/ui";
+import { Spinner } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import { InlineReadError } from "../../../components/InlineReadError.tsx";
 import { useHost } from "../../../hooks/useHost.ts";

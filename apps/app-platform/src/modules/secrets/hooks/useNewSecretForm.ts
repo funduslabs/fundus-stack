@@ -1,4 +1,4 @@
-import { toast } from "@fundusstack/ui";
+import { toast } from "@fundusstack/module-sdk/components";
 import { useState } from "react";
 import type { INewSecretForm } from "../interfaces/INewSecretForm.ts";
 import type { IOpenFolder } from "../interfaces/IOpenFolder.ts";

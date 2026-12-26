@@ -1,4 +1,4 @@
-import { AuthLayout } from "@fundusstack/ui";
+import { AuthLayout } from "@fundusstack/module-sdk/components";
 import { type JSX, useState } from "react";
 import { useAuthText } from "../hooks/useAuthText.ts";
 import type { IAcceptInvitationPageProps } from "../interfaces/IAcceptInvitationPageProps.ts";

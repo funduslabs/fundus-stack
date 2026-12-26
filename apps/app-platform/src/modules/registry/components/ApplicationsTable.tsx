@@ -1,5 +1,5 @@
 import { useApplications } from "@fundusstack/platform-sdk/react";
-import { Card, DataTable } from "@fundusstack/ui";
+import { Card, DataTable } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import { ConfirmDialog } from "../../../components/ConfirmDialog.tsx";
 import { ApplicationsEmpty } from "./ApplicationsEmpty.tsx";

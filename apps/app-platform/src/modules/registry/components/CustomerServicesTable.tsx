@@ -1,5 +1,5 @@
 import { useCustomerServices } from "@fundusstack/platform-sdk/react";
-import { Alert, Button, DataTable, EmptyState } from "@fundusstack/ui";
+import { Alert, Button, DataTable, EmptyState } from "@fundusstack/module-sdk/components";
 import { useNavigate } from "@tanstack/react-router";
 import { Server } from "lucide-react";
 import type { JSX } from "react";

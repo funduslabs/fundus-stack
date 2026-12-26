@@ -31,7 +31,7 @@ export function writeDevHostEntry({
       'import { loadRemote, registerRemotes } from "@module-federation/enhanced/runtime";',
       "// The host provides a shared singleton to the module only when its page imports it.",
       ...Object.keys(devHostShared(root)).map((request) => `import ${JSON.stringify(request)};`),
-      `import { mountDevHost } from ${JSON.stringify(`${MODULE_SDK_PACKAGE}/testing`)};`,
+      `import { mountDevHost } from ${JSON.stringify(`${MODULE_SDK_PACKAGE}/fakes`)};`,
       `const name = ${JSON.stringify(remoteName)};`,
       `registerRemotes([{ name, entry: new URL(${JSON.stringify(manifest)}, location.href).href }]);`,
       `mountDevHost(document.getElementById("root"), {`,

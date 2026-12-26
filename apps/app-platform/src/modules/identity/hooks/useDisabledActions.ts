@@ -1,4 +1,4 @@
-import type { ILoginAction } from "@fundusstack/ui";
+import type { ILoginAction } from "@fundusstack/module-sdk/components";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { IDisabledActions } from "../interfaces/IDisabledActions.ts";
 

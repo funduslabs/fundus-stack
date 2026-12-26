@@ -4,7 +4,7 @@ import {
   useServiceAccountPermissions,
   useServiceAccountRoles,
 } from "@fundusstack/platform-sdk/react";
-import { Alert, PageSection, Skeleton } from "@fundusstack/ui";
+import { Alert, PageSection, Skeleton } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import { useAllItems } from "../../../hooks/useAllItems.ts";
 import { useHost } from "../../../hooks/useHost.ts";

@@ -4,6 +4,7 @@ import { ModuleRouteStory } from "./ModuleRouteStory.tsx";
 
 const meta: Meta<typeof ModuleRouteStory> = {
   title: "Testing/ModuleRouteStory",
+  parameters: { layout: "padded" },
   component: ModuleRouteStory,
   args: {
     module: mcpGateway,

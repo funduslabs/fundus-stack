@@ -1,4 +1,4 @@
-import { Page, Skeleton } from "@fundusstack/ui";
+import { Page, Skeleton } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import type { IUserNameProps } from "../interfaces/IUserNameProps.ts";
 import { UserBreadcrumb } from "./UserBreadcrumb.tsx";

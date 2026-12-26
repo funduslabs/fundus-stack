@@ -1,6 +1,6 @@
 import type { IServiceAccount } from "@fundusstack/platform-sdk";
 import { useServiceAccount } from "@fundusstack/platform-sdk/react";
-import { Page, Skeleton } from "@fundusstack/ui";
+import { Page, Skeleton } from "@fundusstack/module-sdk/components";
 import { useParams } from "@tanstack/react-router";
 import type { JSX } from "react";
 import type { IAccessSlotProps } from "../interfaces/IAccessSlotProps.ts";

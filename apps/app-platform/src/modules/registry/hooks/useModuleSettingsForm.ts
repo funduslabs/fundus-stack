@@ -1,4 +1,4 @@
-import { toast } from "@fundusstack/ui";
+import { toast } from "@fundusstack/module-sdk/components";
 import type { FormEvent } from "react";
 import type { ICustomerModuleForm } from "../interfaces/ICustomerModuleForm.ts";
 import type { ICustomerModuleProps } from "../interfaces/ICustomerModuleProps.ts";

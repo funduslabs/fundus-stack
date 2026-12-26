@@ -4,7 +4,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
   IconButton,
-} from "@fundusstack/ui";
+} from "@fundusstack/module-sdk/components";
 import { Ellipsis, FileUp, Trash2 } from "lucide-react";
 import type { JSX } from "react";
 import { PLATFORM_FEATURES } from "../../../constants/PLATFORM_FEATURES.ts";

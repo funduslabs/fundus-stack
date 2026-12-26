@@ -1,4 +1,4 @@
-import type { ILoginAction, ILoginStep } from "@fundusstack/ui";
+import type { ILoginAction, ILoginStep } from "@fundusstack/module-sdk/components";
 import type { ISignInOffer } from "./ISignInOffer.ts";
 
 /** The state of the sign-in flow that the sign-in screen shows. */

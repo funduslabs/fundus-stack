@@ -1,4 +1,4 @@
-import { BreadcrumbItem, BreadcrumbLink, BreadcrumbSeparator } from "@fundusstack/ui";
+import { BreadcrumbItem, BreadcrumbLink, BreadcrumbSeparator } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import type { ISourcePathLevelProps } from "../interfaces/ISourcePathLevelProps.ts";
 

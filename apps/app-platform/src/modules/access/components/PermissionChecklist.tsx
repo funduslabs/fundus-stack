@@ -1,4 +1,4 @@
-import { Fieldset } from "@fundusstack/ui";
+import { Fieldset } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import type { IPermissionChecklistProps } from "../interfaces/IPermissionChecklistProps.ts";
 import { PermissionChecklistItem } from "./PermissionChecklistItem.tsx";

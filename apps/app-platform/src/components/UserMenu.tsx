@@ -5,7 +5,7 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@fundusstack/ui";
+} from "@fundusstack/module-sdk/components";
 import { useNavigate } from "@tanstack/react-router";
 import { AppWindow, LogOut, Route, UserRound } from "lucide-react";
 import type { JSX } from "react";

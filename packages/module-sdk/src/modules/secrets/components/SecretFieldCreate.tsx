@@ -1,4 +1,6 @@
-import { FeatureOffInDemo, type ISecretDraft, SecretCreateForm } from "@fundusstack/ui";
+import { FeatureOffInDemo } from "../../components/components/FeatureOffInDemo.tsx";
+import type { ISecretDraft } from "../../secretControls/interfaces/ISecretDraft.ts";
+import { SecretCreateForm } from "../../secretControls/components/SecretCreateForm.tsx";
 import type { JSX } from "react";
 import { useDemoContact } from "../../../hooks/useDemoContact.ts";
 import { usePlatformRuntime } from "../../../hooks/usePlatformRuntime.ts";

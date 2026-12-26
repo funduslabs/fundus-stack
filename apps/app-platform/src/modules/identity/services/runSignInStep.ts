@@ -1,5 +1,5 @@
 import { attempt } from "@fundusstack/platform-sdk/core";
-import type { ILoginAction } from "@fundusstack/ui";
+import type { ILoginAction } from "@fundusstack/module-sdk/components";
 import type { ISignInDocument } from "../interfaces/ISignInDocument.ts";
 import type { ISignInFlowContext } from "../interfaces/ISignInFlowContext.ts";
 import { applySignIn } from "./applySignIn.ts";

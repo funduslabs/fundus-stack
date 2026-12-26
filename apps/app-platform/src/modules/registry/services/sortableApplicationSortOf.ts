@@ -1,4 +1,4 @@
-import type { IDataTableSort } from "@fundusstack/ui";
+import type { IDataTableSort } from "@fundusstack/module-sdk/components";
 import { SORTABLE_APPLICATION_COLUMNS } from "../constants/SORTABLE_APPLICATION_COLUMNS.ts";
 
 /**

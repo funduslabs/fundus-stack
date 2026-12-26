@@ -1,4 +1,4 @@
-import type { IDataTableColumn } from "@fundusstack/ui";
+import type { IDataTableColumn } from "@fundusstack/module-sdk/components";
 import { useHost } from "../../../hooks/useHost.ts";
 import type { IRemoval } from "../interfaces/IRemoval.ts";
 import { RemoveAccessButton } from "../components/RemoveAccessButton.tsx";

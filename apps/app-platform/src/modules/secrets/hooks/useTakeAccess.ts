@@ -1,4 +1,4 @@
-import { toast } from "@fundusstack/ui";
+import { toast } from "@fundusstack/module-sdk/components";
 import { useMutation } from "@tanstack/react-query";
 import type { IFolderGrantItem } from "../interfaces/IFolderGrantItem.ts";
 import type { IGrantRemoval } from "../interfaces/IGrantRemoval.ts";

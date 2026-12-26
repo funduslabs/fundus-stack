@@ -1,4 +1,4 @@
-import { Alert, Button } from "@fundusstack/ui";
+import { Alert, Button } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import { useHost } from "../hooks/useHost.ts";
 import type { IInlineReadErrorProps } from "../interfaces/IInlineReadErrorProps.ts";

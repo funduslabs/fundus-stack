@@ -1,4 +1,4 @@
-import { Field, Switch } from "@fundusstack/ui";
+import { Field, Switch } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import type { ISubteamsSwitchProps } from "../interfaces/ISubteamsSwitchProps.ts";
 import { useAccessText } from "../hooks/useAccessText.ts";

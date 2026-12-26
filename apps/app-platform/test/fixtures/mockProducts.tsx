@@ -9,7 +9,7 @@ import {
   Page,
   PageHeader,
   TableCellText,
-} from "@fundusstack/ui";
+} from "@fundusstack/module-sdk/components";
 import { createRoute, redirect } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 

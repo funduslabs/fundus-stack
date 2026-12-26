@@ -1,4 +1,4 @@
-import { Alert, DescriptionList, PageSection } from "@fundusstack/ui";
+import { Alert, DescriptionList, PageSection } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import type { IServiceAccountProps } from "../interfaces/IServiceAccountProps.ts";
 import { serviceAccountStatus } from "../services/serviceAccountStatus.ts";

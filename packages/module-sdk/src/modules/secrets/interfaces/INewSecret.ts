@@ -1,4 +1,4 @@
-import type { ISecretDraft } from "@fundusstack/ui";
+import type { ISecretDraft } from "../../secretControls/interfaces/ISecretDraft.ts";
 
 /** A secret to create. */
 export interface INewSecret extends ISecretDraft {

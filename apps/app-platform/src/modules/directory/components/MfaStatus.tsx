@@ -1,4 +1,4 @@
-import { StatusIndicator } from "@fundusstack/ui";
+import { StatusIndicator } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import type { IMfaStatusProps } from "../interfaces/IMfaStatusProps.ts";
 import { useDirectoryText } from "../hooks/useDirectoryText.ts";

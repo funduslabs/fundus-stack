@@ -1,4 +1,4 @@
-import { toast } from "@fundusstack/ui";
+import { toast } from "@fundusstack/module-sdk/components";
 import { type JSX, useState } from "react";
 import { errorText } from "../../../services/errorText.ts";
 import { ConfirmButton } from "../../../components/ConfirmButton.tsx";

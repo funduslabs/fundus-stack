@@ -1,4 +1,4 @@
-import type { ISecretAddress } from "@fundusstack/ui";
+import type { ISecretAddress } from "../../secretControls/interfaces/ISecretAddress.ts";
 
 /** What a `SecretField` holds while the user changes its secret, and its handlers. */
 export interface ISecretFieldState {

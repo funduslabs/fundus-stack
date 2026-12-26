@@ -1,4 +1,4 @@
-import { Button, EmptyState, Page, Spinner } from "@fundusstack/ui";
+import { Button, EmptyState, Page, Spinner } from "@fundusstack/module-sdk/components";
 import { Link } from "@tanstack/react-router";
 import { CircleOff, TriangleAlert } from "lucide-react";
 import type { JSX } from "react";

@@ -7,7 +7,7 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "@fundusstack/ui";
+} from "@fundusstack/module-sdk/components";
 import type { JSX, MouseEvent } from "react";
 import { useRegistryText } from "../hooks/useRegistryText.ts";
 import type { IModuleRiskDialogProps } from "../interfaces/IModuleRiskDialogProps.ts";

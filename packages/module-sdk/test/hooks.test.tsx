@@ -13,7 +13,7 @@ import {
   PlatformProvider,
   PlatformRuntimeProvider,
 } from "@fundusstack/module-sdk/host";
-import { createTestPlatform, type IDemoModeState, type ITestPlatform } from "@fundusstack/module-sdk/testing";
+import { createTestPlatform, type IDemoModeState, type ITestPlatform } from "@fundusstack/module-sdk/fakes";
 
 // How the hooks behave in a page is tested by the module tests of the providers.
 

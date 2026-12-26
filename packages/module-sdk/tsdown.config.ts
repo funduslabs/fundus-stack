@@ -4,7 +4,11 @@ import { defineConfig, type UserConfig } from "tsdown";
 const shared = { format: "esm", tsconfig: "tsconfig.build.json", dts: true, fixedExtension: false } as const;
 
 const config: UserConfig[] = defineConfig([
-  { ...shared, entry: ["src/index.ts", "src/host.ts", "src/testing.ts"], platform: "browser" },
+  {
+    ...shared,
+    entry: ["src/index.ts", "src/components.ts", "src/host.ts", "src/fakes.ts"],
+    platform: "browser",
+  },
   // The Rsbuild preset runs in the build of a module, the others in Storybook's, Vitest's and Playwright's Node.js.
   {
     ...shared,

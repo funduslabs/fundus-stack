@@ -1,6 +1,6 @@
 import type { IPlatformClient, IPlatformPage } from "@fundusstack/platform-sdk";
 import { valueOrThrow } from "@fundusstack/platform-sdk/react";
-import type { IPrincipalCandidate } from "@fundusstack/ui";
+import type { IPrincipalCandidate } from "@fundusstack/module-sdk/components";
 import type { IReadPrincipalCandidatesArgs } from "../interfaces/IReadPrincipalCandidatesArgs.ts";
 
 /**

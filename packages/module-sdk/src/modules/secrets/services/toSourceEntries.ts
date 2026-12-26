@@ -1,4 +1,4 @@
-import type { ISecretPickerEntry } from "@fundusstack/ui";
+import type { ISecretPickerEntry } from "../../secretControls/interfaces/ISecretPickerEntry.ts";
 import type { ISourceEntryResource } from "../interfaces/ISourceEntryResource.ts";
 
 /**

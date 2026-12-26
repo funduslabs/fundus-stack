@@ -1,5 +1,5 @@
 import { useRequestedAction } from "@fundusstack/module-sdk";
-import { Button, Page, PageHeader } from "@fundusstack/ui";
+import { Button, Page, PageHeader } from "@fundusstack/module-sdk/components";
 import { Plus } from "lucide-react";
 import { type JSX, type MouseEvent, useState } from "react";
 import { useHolds } from "../../../hooks/useHolds.ts";

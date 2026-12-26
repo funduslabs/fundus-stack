@@ -1,5 +1,5 @@
 import { isLanguage } from "@fundusstack/module-sdk";
-import { Fieldset, RadioGroup, RadioGroupItem } from "@fundusstack/ui";
+import { Fieldset, RadioGroup, RadioGroupItem } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import { useTenancyText } from "../hooks/useTenancyText.ts";
 import type { IOrganizationLocaleFieldProps } from "../interfaces/IOrganizationLocaleFieldProps.ts";

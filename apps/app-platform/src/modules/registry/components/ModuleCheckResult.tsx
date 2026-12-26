@@ -1,4 +1,4 @@
-import { Alert, PageSection } from "@fundusstack/ui";
+import { Alert, PageSection } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import { useHost } from "../../../hooks/useHost.ts";
 import { useModuleCheckState } from "../hooks/useModuleCheckState.ts";

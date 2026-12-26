@@ -1,4 +1,4 @@
-import type { ISecretDraft } from "@fundusstack/ui";
+import type { ISecretDraft } from "@fundusstack/module-sdk/components";
 
 /** The state of the form of a new secret. */
 export interface INewSecretForm {

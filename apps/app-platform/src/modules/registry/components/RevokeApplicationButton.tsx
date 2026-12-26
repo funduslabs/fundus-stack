@@ -9,7 +9,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
   Button,
-} from "@fundusstack/ui";
+} from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import type { IRevokeApplicationButtonProps } from "../interfaces/IRevokeApplicationButtonProps.ts";
 import { useRegistryText } from "../hooks/useRegistryText.ts";

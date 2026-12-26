@@ -1,4 +1,4 @@
-import type { ISecretDraft } from "@fundusstack/ui";
+import type { ISecretDraft } from "@fundusstack/module-sdk/components";
 
 /** A secret to create. */
 export interface INewSecret extends ISecretDraft {

@@ -1,5 +1,5 @@
 import { useTeams } from "@fundusstack/platform-sdk/react";
-import { EmptyState, Spinner } from "@fundusstack/ui";
+import { EmptyState, Spinner } from "@fundusstack/module-sdk/components";
 import { Users } from "lucide-react";
 import { type JSX, useDeferredValue } from "react";
 import { MIN_SEARCH_LENGTH } from "../../../constants/MIN_SEARCH_LENGTH.ts";

@@ -1,4 +1,4 @@
-import type { ILogoProps } from "@fundusstack/ui";
+import type { ILogoProps } from "@fundusstack/module-sdk/components";
 
 /** Props of `OrganizationLogo`. */
 export interface IOrganizationLogoProps {

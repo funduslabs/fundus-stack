@@ -1,7 +1,7 @@
 /**
  * The platform's actions in the command menu, each opening the dialog of
  * its page: the key of its label, the key of further words the search
- * matches (e.g. "add new"), a name of the `@fundusstack/ui` icon set, the
+ * matches (e.g. "add new"), a name of the `@fundusstack/module-sdk/components` icon set, the
  * page and the `action` that page answers with `useRequestedAction`, as a
  * product's `commands` do, and the tenant-wide permission the action needs
  * (hiding only, the API decides).

@@ -1,4 +1,4 @@
-import type { IDescriptionListItem } from "@fundusstack/ui";
+import type { IDescriptionListItem } from "@fundusstack/module-sdk/components";
 import type { IAuthorization } from "../interfaces/IAuthorization.ts";
 import type { IIdentityTranslate } from "../interfaces/IIdentityTranslate.ts";
 import { hostOf } from "./hostOf.ts";

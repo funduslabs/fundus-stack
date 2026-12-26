@@ -1,5 +1,5 @@
 import type { IVersionedIdentityProvider } from "@fundusstack/platform-sdk";
-import { toast } from "@fundusstack/ui";
+import { toast } from "@fundusstack/module-sdk/components";
 import { type JSX, useRef, useState } from "react";
 import { FeatureOffNotice } from "../../../components/FeatureOffNotice.tsx";
 import { PLATFORM_FEATURES } from "../../../constants/PLATFORM_FEATURES.ts";

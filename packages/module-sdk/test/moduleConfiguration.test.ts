@@ -9,7 +9,7 @@ import {
   platformRoutes,
 } from "@fundusstack/module-sdk";
 import { createPluginRegistry } from "@fundusstack/module-sdk/host";
-import { createTestPlatform } from "@fundusstack/module-sdk/testing";
+import { createTestPlatform } from "@fundusstack/module-sdk/fakes";
 import type { ComponentType } from "react";
 import { describe, expect, expectTypeOf, it } from "vitest";
 import costs from "./fixtures/costs/module.ts";

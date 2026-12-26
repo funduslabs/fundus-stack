@@ -1,5 +1,5 @@
 import { formatSecretUri, isSecretPath, parseSecretUri } from "@fundusstack/platform-sdk/secrets";
-import type { ISecretAddress } from "@fundusstack/ui";
+import type { ISecretAddress } from "../../secretControls/interfaces/ISecretAddress.ts";
 import { useState } from "react";
 import { usePlatform } from "../../../PlatformContext.tsx";
 import type { ISecretFieldControlProps } from "../interfaces/ISecretFieldControlProps.ts";

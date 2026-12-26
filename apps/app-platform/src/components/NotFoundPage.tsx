@@ -1,4 +1,4 @@
-import { Button, EmptyState, Page } from "@fundusstack/ui";
+import { Button, EmptyState, Page } from "@fundusstack/module-sdk/components";
 import { Link } from "@tanstack/react-router";
 import { MapPinOff } from "lucide-react";
 import type { JSX } from "react";

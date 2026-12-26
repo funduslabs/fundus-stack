@@ -1,4 +1,4 @@
-import { type IPrincipalReference, toast } from "@fundusstack/ui";
+import { type IPrincipalReference, toast } from "@fundusstack/module-sdk/components";
 import type { UseMutationResult } from "@tanstack/react-query";
 import { CHANGES } from "../../../constants/CHANGES.ts";
 import { useOrganizationWrite } from "../../../hooks/useOrganizationWrite.ts";

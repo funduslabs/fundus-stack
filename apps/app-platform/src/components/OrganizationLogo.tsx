@@ -1,4 +1,4 @@
-import { Logo, Skeleton } from "@fundusstack/ui";
+import { Logo, Skeleton } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import { useHost } from "../hooks/useHost.ts";
 import { useOrganizationLogo } from "../hooks/useOrganizationLogo.ts";

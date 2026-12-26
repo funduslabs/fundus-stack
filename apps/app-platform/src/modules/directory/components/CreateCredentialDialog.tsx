@@ -1,4 +1,4 @@
-import { Dialog, DialogContent } from "@fundusstack/ui";
+import { Dialog, DialogContent } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import { useHost } from "../../../hooks/useHost.ts";
 import { ClientCredentialForm } from "./ClientCredentialForm.tsx";

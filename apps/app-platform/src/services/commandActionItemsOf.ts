@@ -1,4 +1,4 @@
-import type { ICommandMenuItem } from "@fundusstack/ui";
+import type { ICommandMenuItem } from "@fundusstack/module-sdk/components";
 import { HOST_ACTIONS } from "../constants/HOST_ACTIONS.ts";
 import type { IHostContextValue } from "../interfaces/IHostContextValue.ts";
 import type { IModuleCommands } from "../interfaces/IModuleCommands.ts";

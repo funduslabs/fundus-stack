@@ -47,7 +47,10 @@ afterAll(async () => {
 
 describe("the build of a module", () => {
   it("emits the entry mf-manifest.json, exposing only ./module, with addresses relative to it", async () => {
-    const root = await sampleModule(SCRATCH, "sample");
+    const root = await sampleModule(SCRATCH, "sample", {
+      "src/routes.ts":
+        'import { Button } from "@fundusstack/module-sdk/components";\nexport const routes = () => [Button];\n',
+    });
     await buildModule(root);
     const manifest = await manifestOf(root);
     expect(manifest).toMatchObject({ name: "fundus_x_invoices", metaData: { publicPath: "auto" } });

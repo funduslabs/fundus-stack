@@ -1,4 +1,4 @@
-import type { IButtonProps } from "@fundusstack/ui";
+import type { IButtonProps } from "@fundusstack/module-sdk/components";
 import type { ReactNode } from "react";
 
 /** Props of `ConfirmButton`. */

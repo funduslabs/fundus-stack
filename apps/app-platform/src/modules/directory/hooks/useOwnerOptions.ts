@@ -1,4 +1,4 @@
-import type { IComboboxOption } from "@fundusstack/ui";
+import type { IComboboxOption } from "@fundusstack/module-sdk/components";
 import { useHost } from "../../../hooks/useHost.ts";
 import { useUserNames } from "./useUserNames.ts";
 

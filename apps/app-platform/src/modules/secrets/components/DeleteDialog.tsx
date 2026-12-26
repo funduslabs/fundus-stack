@@ -7,7 +7,7 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "@fundusstack/ui";
+} from "@fundusstack/module-sdk/components";
 import type { JSX, MouseEvent } from "react";
 import { useDialogReturnFocus } from "../../../hooks/useDialogReturnFocus.ts";
 import { useSecretsText } from "../hooks/useSecretsText.ts";

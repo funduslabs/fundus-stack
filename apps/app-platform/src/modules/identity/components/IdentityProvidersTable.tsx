@@ -1,5 +1,5 @@
 import { useIdentityProviders } from "@fundusstack/platform-sdk/react";
-import { Button, Card, DataTable, EmptyState } from "@fundusstack/ui";
+import { Button, Card, DataTable, EmptyState } from "@fundusstack/module-sdk/components";
 import { useNavigate } from "@tanstack/react-router";
 import { Lock } from "lucide-react";
 import type { JSX } from "react";

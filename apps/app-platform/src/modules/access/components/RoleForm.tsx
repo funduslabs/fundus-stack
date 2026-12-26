@@ -1,4 +1,4 @@
-import { DialogBody } from "@fundusstack/ui";
+import { DialogBody } from "@fundusstack/module-sdk/components";
 import { type FormEvent, type JSX, useState } from "react";
 import { useHost } from "../../../hooks/useHost.ts";
 import { AllPermissionsChecklist } from "./AllPermissionsChecklist.tsx";

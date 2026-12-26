@@ -6,7 +6,7 @@ import {
   DialogTitle,
   Field,
   Input,
-} from "@fundusstack/ui";
+} from "@fundusstack/module-sdk/components";
 import { type ChangeEvent, type FormEvent, type JSX, useState } from "react";
 import { errorText } from "../../../services/errorText.ts";
 import { useHost } from "../../../hooks/useHost.ts";

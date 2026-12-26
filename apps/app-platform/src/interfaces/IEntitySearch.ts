@@ -8,7 +8,7 @@ export interface IEntitySearch {
   readonly id: string;
   /** The heading of its group. */
   readonly heading: (i18n: IHostI18n) => string;
-  /** A name of the `@fundusstack/ui` icon set. */
+  /** A name of the `@fundusstack/module-sdk/components` icon set. */
   readonly icon: string;
   /** The tenant-wide permission that reads these objects; without it the menu does not ask. */
   readonly permission: string;

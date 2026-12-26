@@ -1,5 +1,5 @@
 import { useRequestedAction } from "@fundusstack/module-sdk";
-import { Button, Field, Input, Page, PageHeader } from "@fundusstack/ui";
+import { Button, Field, Input, Page, PageHeader } from "@fundusstack/module-sdk/components";
 import { Plus } from "lucide-react";
 import { type ChangeEvent, type JSX, useState } from "react";
 import { PLATFORM_PERMISSIONS } from "../../../constants/PLATFORM_PERMISSIONS.ts";

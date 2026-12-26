@@ -1,4 +1,9 @@
-import { AppShellTopBarItem, Popover, PopoverContent, PopoverTrigger } from "@fundusstack/ui";
+import {
+  AppShellTopBarItem,
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@fundusstack/module-sdk/components";
 import { Bell } from "lucide-react";
 import { type JSX, useState } from "react";
 import { UNREAD_LIMIT } from "../constants/UNREAD_LIMIT.ts";

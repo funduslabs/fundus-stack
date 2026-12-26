@@ -1,4 +1,4 @@
-import { Button, DialogFooter } from "@fundusstack/ui";
+import { Button, DialogFooter } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import { useRegistryText } from "../hooks/useRegistryText.ts";
 import type { IRegisterFooterProps } from "../interfaces/IRegisterFooterProps.ts";

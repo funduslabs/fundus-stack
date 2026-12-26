@@ -1,4 +1,4 @@
-import { Alert, Button, DialogBody, DialogFooter } from "@fundusstack/ui";
+import { Alert, Button, DialogBody, DialogFooter } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import { PLATFORM_PERMISSIONS } from "../../../constants/PLATFORM_PERMISSIONS.ts";
 import { useHolds } from "../../../hooks/useHolds.ts";

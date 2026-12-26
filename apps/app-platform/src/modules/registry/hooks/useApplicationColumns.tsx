@@ -1,5 +1,5 @@
 import type { IApplication } from "@fundusstack/platform-sdk";
-import type { IDataTableColumn } from "@fundusstack/ui";
+import type { IDataTableColumn } from "@fundusstack/module-sdk/components";
 import { useHost } from "../../../hooks/useHost.ts";
 import { formatTimestamp } from "../../../services/formatTimestamp.ts";
 import { ApplicationActionButton } from "../components/ApplicationActionButton.tsx";
