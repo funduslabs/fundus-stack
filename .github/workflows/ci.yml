@@ -144,16 +144,11 @@ jobs:
           retention-days: 1
           overwrite: true
 
-  # The service tests of service-platform, by far the largest suite, split over the machines of the matrix: Cucumber
-  # gives each part every n-th scenario. To change the number of machines, change the list.
+  # The service tests of service-platform, by far the largest suite, and their coverage gates.
   platform-features:
     needs: [plan, image]
     if: needs.plan.outputs.full == 'true'
     runs-on: ubuntu-24.04
-    strategy:
-      fail-fast: false
-      matrix:
-        part: [1, 2, 3, 4, 5, 6, 7, 8]
     env:
       SERVICE_PLATFORM_IMAGE: service-platform:ci
       SERVICE_GATEWAY_IMAGE: service-gateway:ci
@@ -178,41 +173,7 @@ jobs:
           merge-multiple: true
       - name: Load the images
         run: for image in "$RUNNER_TEMP"/images/*.tar.gz; do docker load --input "$image"; done
-      - name: Service tests of this part
-        env:
-          CUCUMBER_SHARD: ${{ matrix.part }}/${{ strategy.job-total }}
-        run: pnpm --filter @fundusstack/service-platform test:features:run
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: coverage-${{ matrix.part }}
-          path: apps/service-platform/coverage
-          if-no-files-found: error
-          retention-days: 1
-          overwrite: true
-
-  # The coverage gates of these tests need the records of every part.
-  platform-coverage:
-    needs: platform-features
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-        with:
-          ref: ${{ inputs.ref }}
-          persist-credentials: false
-      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
-        with:
-          node-version-file: .nvmrc
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          pattern: coverage-*
-          path: ${{ runner.temp }}/coverage
-      - name: Merge the records of the parts
-        run: pnpm --filter @fundusstack/service-platform coverage:merge "$RUNNER_TEMP/coverage"
-      - name: Coverage gates
-        run: pnpm --filter @fundusstack/service-platform test:features:gates
+      - run: pnpm test:features --filter=@fundusstack/service-platform
 
   # Every other service test, and the database tests.
   other-features:
@@ -396,7 +357,6 @@ jobs:
       - check
       - image
       - platform-features
-      - platform-coverage
       - other-features
       - smtp-mail
       - compose
@@ -411,7 +371,7 @@ jobs:
           jq -e --arg event "$GITHUB_EVENT_NAME" '
             .plan.outputs.full as $full
             | (if $event == "pull_request" then [] else ["merge-target"] end
-              + if $full == "false" then ["platform-features", "platform-coverage", "other-features"] else [] end) as $left_out
+              + if $full == "false" then ["platform-features", "other-features"] else [] end) as $left_out
             | to_entries
             | all(.key as $job | .value.result == "success" or (.value.result == "skipped" and ($left_out | index($job) != null)))
           ' <<< "$NEEDS"
