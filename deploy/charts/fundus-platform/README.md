@@ -100,7 +100,7 @@ curl -s http://localhost:3000/health/ready
 ```
 
 [`ci/evaluation-values.yaml`](./ci/evaluation-values.yaml) names kind's networks in `global.fundus.clusterNetworks`;
-set those of your cluster. [`ci/smoke-test.sh`](./ci/smoke-test.sh) checks such an install.
+set those of your cluster.
 
 The generated Secret `<release>-fundus-platform-secrets` and PostgreSQL's
 volume belong together and both outlive `helm uninstall`; to start over,
@@ -756,22 +756,15 @@ charts and the images with `GITHUB_TOKEN`: give the job `permissions: { packages
 ```bash
 helm dependency build deploy/charts/fundus-platform
 helm lint --strict deploy/charts/fundus-platform -f deploy/charts/fundus-platform/ci/evaluation-values.yaml
-kind create cluster --name fundus
-for app in service-platform service-gateway app-platform; do
-  docker build -f apps/$app/Dockerfile -t $app:ci . && kind load docker-image $app:ci --name fundus
-done
-helm install cert-manager oci://quay.io/jetstack/charts/cert-manager --version <version> \
-  --namespace cert-manager --create-namespace --set crds.enabled=true --wait
-helm install fundus deploy/charts/fundus-platform -f deploy/charts/fundus-platform/ci/evaluation-values.yaml \
-  -f deploy/charts/fundus-platform/ci/kind-images.yaml --wait
-deploy/charts/fundus-platform/ci/smoke-test.sh fundus
+helm template fundus deploy/charts/fundus-platform -f deploy/charts/fundus-platform/ci/evaluation-values.yaml
 ```
 
-CI runs the same (`.github/workflows/ci.yml`, job `chart`), with cert-manager pinned to digests. The `version` and
-`appVersion` of each chart of a deployable follow its `apps/<deployable>/package.json`, and this chart follows
-`service-platform`; `pnpm changeset:version` sets them and the versions of the dependencies
-(`scripts/syncChartVersion.ts`), and the release workflow pushes every chart to `oci://ghcr.io/funduslabs/charts` with
-the images of those versions. It signs every image and chart it pushes, with its provenance (`scripts/signArtifact.sh`,
-[Verify the signatures](#verify-the-signatures)). A change to a chart is released with the next version of its deployable: add a changeset
-for it (for this chart, `@fundusstack/service-platform`). The charts of the deployables are kept in `charts/` by
-`helm dependency build`, which is never committed.
+CI lints every chart, tests the alerts and checks the rendered configurations against the services' schemas
+(`.github/workflows/ci.yml`, job `chart`). It installs no chart: try a change to a template on a cluster of your own, as
+in [Evaluation](#evaluation). The `version` and `appVersion` of every chart are the one version of the repository; `pnpm
+changeset:version` sets them and the versions of the dependencies (`scripts/syncChartVersion.ts`), and the release
+workflow pushes every chart to `oci://ghcr.io/funduslabs/charts` with the images of that version. It signs every image
+and chart it pushes, with its provenance (`scripts/signArtifact.sh`, [Verify the signatures](#verify-the-signatures)). A
+change to a chart is released with the next version of the repository: add a changeset for its deployable (for this
+chart, `@fundusstack/service-platform`). The charts of the deployables are kept in `charts/` by `helm dependency build`,
+which is never committed.
