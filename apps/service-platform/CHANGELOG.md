@@ -1,5 +1,15 @@
 # @fundusstack/service-platform
 
+## 0.82.1
+
+### Patch Changes
+
+- 8ce7dfc: The metric `fundus_platform_demo_contact_requests_total` counts the reported clicks on "Talk to us" by `feature`, without the demo. It
+  exists only where `platform.demos.shouldReportContact` is on.
+- 463722c: The background of a logo goes by how much of its area is hard to see on each of the two backgrounds. A logo with dark lettering and a
+  little white, a JPEG and the icon of an app no longer get the dark one. A logo already stored keeps its background until the next
+  upload.
+
 ## 0.82.0
 
 ### Minor Changes

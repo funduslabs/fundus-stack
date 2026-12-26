@@ -1,5 +1,12 @@
 # @fundusstack/module-sdk
 
+## 0.82.1
+
+### Patch Changes
+
+- Updated dependencies [dcbf3da]
+  - @fundusstack/ui@3.10.1
+
 ## 0.82.0
 
 ### Patch Changes
