@@ -4,9 +4,9 @@
 // hook of the build tool's plugin API in tooling/build.
 // fundus/catch-returns-err: every `catch` block and `.catch` callback returns `err(…)`, or, in a place of
 // § 7.10 (2), throws (§ 7.10 (3)).
-// fundus/no-module-import: no file in `src/modules/<a>/` imports a file in `src/modules/<b>/`, and no file in a
-// folder at the top of `src/` other than `modules/`, `routes/`, `middleware/`, `plugins/` and `commands/` imports
-// a file in `src/modules/` (§ 7.8 (4) and (5)).
+// fundus/no-module-import: no file in `src/modules/<a>/` of a deployable or an extension imports a file in
+// `src/modules/<b>/`, and no file in a folder at the top of any `src/` other than `modules/`, `routes/`,
+// `middleware/`, `plugins/` and `commands/` imports a file in `src/modules/` (§ 7.8 (4) and (5)).
 // fundus/no-foreign-table: no string in `src/modules/<a>/` names a table of the module `<b>`, a table that the
 // service's `migrations/*.sql` create and whose name starts with `<b>_` (§ 7.8 (4)).
 // fundus/file-layout and fundus/one-export: the folders and files of § 7.2 to § 7.4, in oxlintLayout.ts.
@@ -199,8 +199,11 @@ function moduleOf(parts: string[]): string | undefined {
   return parts[0] === "modules" && parts.length > 1 ? parts[1] : undefined;
 }
 
+/** A file in the `src/` of a package or tooling package, whose modules may import each other (§ 7.8 (4)). */
+const PACKAGE_FILE = /(?:^|\/)(?:packages|tooling)\/[^/]+\/src\//;
+
 /** Why an import from one path inside `src/` of a file at another breaks § 7.8 (4) or (5). */
-function moduleImportProblem(from: string[], to: string[]): string | undefined {
+function moduleImportProblem(from: string[], to: string[], isPackage: boolean): string | undefined {
   const target = moduleOf(to);
   if (target === undefined) return undefined;
   const source = moduleOf(from);
@@ -208,7 +211,7 @@ function moduleImportProblem(from: string[], to: string[]): string | undefined {
     if (from.length < 2 || COMBINING_FOLDERS.has(from[0] ?? "")) return undefined;
     return `Only modules/, routes/, middleware/, plugins/ and commands/ may import from src/modules/ (07 Code style § 7.8 (5)).`;
   }
-  if (source === target) return undefined;
+  if (source === target || isPackage) return undefined;
   return `The module ${source} must not import from the module ${target} (07 Code style § 7.8 (4)).`;
 }
 
@@ -229,7 +232,8 @@ const noModuleImport = {
       const value = source?.type === "Literal" ? source["value"] : undefined;
       if (typeof value !== "string" || !value.startsWith(".")) return;
       const to = partsInSource(posix.join(posix.dirname(filename), value));
-      const message = to === undefined ? undefined : moduleImportProblem(from, to);
+      const message =
+        to === undefined ? undefined : moduleImportProblem(from, to, PACKAGE_FILE.test(filename));
       if (source !== undefined && message !== undefined) context.report({ node: source, message });
     };
     return Object.fromEntries(IMPORT_NODES.map((type) => [type, check]));
