@@ -1,5 +1,14 @@
 # @fundusstack/module-platform
 
+## 0.30.2
+
+### Patch Changes
+
+- 3cbd6dd: The settings of the logo say how long to wait at the limit of uploads, and a message about a file goes when the logo is removed.
+- Updated dependencies [b790e34]
+- Updated dependencies [dac838a]
+  - @fundusstack/ui@3.10.2
+
 ## 0.30.1
 
 ### Patch Changes
