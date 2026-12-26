@@ -18,6 +18,7 @@ export function Tabs(props: ComponentProps<typeof TabsPrimitive.Root>): JSX.Elem
 
 /**
  * The row of tabs; its `variant` sets the look of every `TabsTrigger` inside.
+ * Tabs that do not fit beside each other go onto a further row.
  *
  * @param props See {@link ITabsListProps}.
  * @returns The list.
@@ -29,9 +30,9 @@ export function TabsList({ variant = "underline", className, ...props }: ITabsLi
         data-slot="tabs-list"
         data-variant={variant}
         className={cn(
-          variant === "underline" && "rule-b flex items-center gap-6",
+          variant === "underline" && "rule-b flex flex-wrap items-center gap-x-6",
           variant === "segmented" &&
-            "inline-flex h-9 items-center gap-0.5 rounded-lg border border-border bg-surface-sunken p-0.5 shadow-sunken",
+            "inline-flex max-w-full flex-wrap items-center gap-0.5 rounded-lg border border-border bg-surface-sunken p-0.5 shadow-sunken",
           className,
         )}
         {...props}
@@ -60,7 +61,7 @@ export function TabsTrigger({
         variant === "underline" &&
           "relative h-11 rounded-xs px-0.5 text-base data-[state=active]:text-fg after:pointer-events-none after:absolute after:inset-x-0 after:-bottom-px after:h-0.5 after:bg-accent after:opacity-0 after:transition-opacity data-[state=active]:after:opacity-100",
         variant === "segmented" &&
-          "h-full rounded-md border border-transparent px-3 pb-px text-base data-[state=active]:border-border data-[state=active]:bg-control data-[state=active]:text-fg data-[state=active]:shadow-raised",
+          "h-7.5 rounded-md border border-transparent px-3 pb-px text-base data-[state=active]:border-border data-[state=active]:bg-control data-[state=active]:text-fg data-[state=active]:shadow-raised",
         className,
       )}
       {...props}

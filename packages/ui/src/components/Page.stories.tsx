@@ -12,6 +12,7 @@ import { Button } from "./Button.tsx";
 import { Field } from "./Field.tsx";
 import { Input } from "./Input.tsx";
 import { Page, PageHeader, PageSection } from "./Page.tsx";
+import { SegmentedControl, SegmentedControlItem } from "./SegmentedControl.tsx";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./Select.tsx";
 import { Switch } from "./Switch.tsx";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "./Tabs.tsx";
@@ -138,5 +139,49 @@ export const Detail: IStory = {
         />
       </Page>
     </div>
+  ),
+};
+
+/** More buttons, choices and tabs than fit beside each other on a phone: they go onto further rows. */
+export const WithLongRows: IStory = {
+  render: () => (
+    <Page>
+      <PageHeader
+        title="Audit"
+        description="Every call, who made it and why it was refused."
+        actions={["Export as JSON", "Export as OCSF", "Changes of the settings", "Requests"].map((name) => (
+          <Button key={name} variant="secondary">
+            {name}
+          </Button>
+        ))}
+      />
+      <PageSection
+        title="What is stopped?"
+        description="Kill switches and blocked servers."
+        actions={["Open the kill switches", "Open the servers", "Stop"].map((name) => (
+          <Button key={name} variant="secondary">
+            {name}
+          </Button>
+        ))}
+      >
+        <SegmentedControl aria-label="Time range" defaultValue="Last 7 days">
+          {["Last hour", "Last 24 hours", "Last 7 days", "Last 30 days", "Custom"].map((name) => (
+            <SegmentedControlItem key={name} value={name}>
+              {name}
+            </SegmentedControlItem>
+          ))}
+        </SegmentedControl>
+        <Tabs defaultValue="Overview" className="mt-6">
+          <TabsList aria-label="Server sections">
+            {["Overview", "Tools", "Credentials", "Virtual servers", "Activity"].map((name) => (
+              <TabsTrigger key={name} value={name}>
+                {name}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+          <TabsContent value="Overview">Health and usage of this server.</TabsContent>
+        </Tabs>
+      </PageSection>
+    </Page>
   ),
 };

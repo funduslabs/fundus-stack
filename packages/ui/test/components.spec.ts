@@ -53,6 +53,65 @@ test("a table's cells keep space above and below their lines, and a row with one
   for (const row of rows) expect(row.height - row.text).toBeGreaterThanOrEqual(14);
 });
 
+test.describe("rows with more than fits on a phone", () => {
+  /** The rows of the story and what each holds, in order. */
+  const rows = {
+    "page-header": ["Export as JSON", "Export as OCSF", "Changes of the settings", "Requests"],
+    "page-section": ["Open the kill switches", "Open the servers", "Stop"],
+    "segmented-control": ["Last hour", "Last 24 hours", "Last 7 days", "Last 30 days", "Custom"],
+    "tabs-list": ["Overview", "Tools", "Credentials", "Virtual servers", "Activity"],
+  };
+
+  /** The places of the row's buttons, choices or tabs. */
+  async function placesOf(page: Page, row: string, names: readonly string[]) {
+    return Promise.all(
+      names.map(async (name) => {
+        const item = page.locator(`[data-slot=${row}] button`).filter({ hasText: name }).first();
+        return (await item.boundingBox())!;
+      }),
+    );
+  }
+
+  test("go onto further rows, in the same order, with nothing beyond the window", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 900 });
+    await openStory(page, "layouts-page--with-long-rows");
+
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+    for (const [row, names] of Object.entries(rows)) {
+      const places = await placesOf(page, row, names);
+      for (const { x, width } of places) expect(x + width).toBeLessThanOrEqual(390);
+      const order = places.map(({ x, y }) => Math.round(y) * 1000 + x);
+      expect(order).toEqual(order.toSorted((left, right) => left - right));
+      expect(places.at(-1)!.y).toBeGreaterThan(places[0]!.y);
+    }
+  });
+
+  test("stay in one row on a wide screen", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await openStory(page, "layouts-page--with-long-rows");
+
+    for (const [row, names] of Object.entries(rows))
+      expect(new Set((await placesOf(page, row, names)).map(({ y }) => Math.round(y))).size).toBe(1);
+    expect((await page.locator("[data-slot=segmented-control]").boundingBox())?.height).toBe(36);
+  });
+
+  test("keep the keyboard: the arrow keys go through the choices and tabs across rows", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 900 });
+    await openStory(page, "layouts-page--with-long-rows");
+
+    await page.getByRole("radio", { name: "Last 7 days" }).focus();
+    for (const name of ["Last 30 days", "Custom", "Last hour"]) {
+      await page.keyboard.press("ArrowRight");
+      await expect(page.getByRole("radio", { name })).toBeFocused();
+    }
+    await page.getByRole("tab", { name: "Overview" }).focus();
+    for (const name of ["Tools", "Credentials", "Virtual servers", "Activity"]) {
+      await page.keyboard.press("ArrowRight");
+      await expect(page.getByRole("tab", { name })).toBeFocused();
+    }
+  });
+});
+
 test.describe("Field", () => {
   test("labels the control and describes it by its description", async ({ page }) => {
     await openStory(page, "forms-field--with-description");
