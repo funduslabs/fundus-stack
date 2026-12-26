@@ -34,7 +34,7 @@ pnpm check                         # check:push, then the Cucumber features, the
 pnpm check:smoke                   # check:push, the smoke tests and the module tests (CI, for a pull request to next)
 pnpm check:commits <base> <head>   # message, scope, secrets, changesets, migrations and breaking changes of every commit
 pnpm scan:dependencies             # Trivy over the installed dependencies and the packages inside the image library, as CI runs it (needs online databases)
-pnpm test:smoke                    # the features of service-platform tagged @smoke, a quick check while developing (needs Docker)
+pnpm test:smoke                    # the features of the services tagged @smoke, a quick check while developing (needs Docker)
 pnpm test:features                 # Cucumber features of the services (needs Docker)
 pnpm test:database                 # database tests of the services, policy 06 § 6.6 (needs Docker)
 pnpm test:modules                  # Playwright module tests against the built Storybook of each app

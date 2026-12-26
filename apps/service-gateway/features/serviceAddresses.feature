@@ -10,6 +10,7 @@ Feature: The address of a service leads to its public operations and to nothing 
     Given a gateway in front of a stub platform
     And the request header "Host" is "sample.service.test"
 
+  @smoke
   Scenario: A public operation is answered without a credential, and CORS is the service's own
     Given the request header "Content-Type" is "application/vnd.api+json"
     And the request header "Origin" is "https://website.test"
@@ -112,6 +113,7 @@ Feature: The address of a service leads to its public operations and to nothing 
     And the response header "access-control-allow-origin" is "https://website.test"
     And the response header "access-control-allow-methods" is "POST"
 
+  @smoke
   Scenario: No cookie and no Authorization passes in either direction
     There is no session at this address, so a session cookie of another origin
     is no forged request and a JWT is no wrong one: both are only left out.

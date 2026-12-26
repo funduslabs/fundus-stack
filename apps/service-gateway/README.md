@@ -499,6 +499,7 @@ The gateway's own features (`features/`, Cucumber) run against the image built f
 
 ```bash
 pnpm --filter @fundusstack/service-gateway test:features
+pnpm --filter @fundusstack/service-gateway test:smoke      # the @smoke scenarios only
 FEATURES=features/credentialForwarding.feature pnpm --filter @fundusstack/service-gateway test:features
 ```
 

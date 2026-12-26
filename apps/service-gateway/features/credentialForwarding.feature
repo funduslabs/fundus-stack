@@ -11,6 +11,7 @@ Feature: What the platform receives of a request's credential
   Background:
     Given a gateway in front of a stub platform
 
+  @smoke
   Scenario: A session cookie becomes the JWT and the other cookies stay
     Given the request header "Cookie" is "__Host-fundus_session=user-{scenario}; fundus_browser=abc; __Host-fundus_operator_session=operator-{scenario}"
     When I send GET "/api/platform/v1/organization" through that gateway
@@ -19,6 +20,7 @@ Feature: What the platform receives of a request's credential
     And the stub platform received the header "cookie" as "fundus_browser=abc"
     And the answer contains no JWT
 
+  @smoke
   Scenario: The access token of a service account becomes the JWT
     Given the request header "Authorization" is "Bearer fcat_{scenario}"
     When I send GET "/api/platform/v1/organization/users" through that gateway
