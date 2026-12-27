@@ -11,6 +11,7 @@ import { LocalModuleBanner } from "./LocalModuleBanner.tsx";
 import { OrganizationMenu } from "./OrganizationMenu.tsx";
 import { ProductSwitcher } from "./ProductSwitcher.tsx";
 import { ShellSidebar } from "./ShellSidebar.tsx";
+import { SupportDialog } from "./SupportDialog.tsx";
 import { UserMenu } from "./UserMenu.tsx";
 
 /**
@@ -19,7 +20,8 @@ import { UserMenu } from "./UserMenu.tsx";
  * the whole window with the organization menu and the product switcher
  * on the left, the command menu (⌘K) in its middle and the actions of the
  * layout route (the notifications) and the user menu on the right; the sidebar with the navigation of what the switcher selected,
- * none for a product that could not be loaded; and the page of the route.
+ * none for a product that could not be loaded; the page of the route; and the
+ * dialog with the help, which opens above it.
  *
  * @param props See {@link IShellProps}.
  * @returns The frame.
@@ -59,6 +61,7 @@ export function Shell({ actions }: IShellProps): JSX.Element {
           <Outlet />
         </AppShellBody>
       </AppShell>
+      <SupportDialog />
     </ProductFocusProvider>
   );
 }

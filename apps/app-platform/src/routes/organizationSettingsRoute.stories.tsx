@@ -1,7 +1,7 @@
 import type { Meta } from "@storybook/react-vite";
 import { userEvent, within } from "storybook/test";
 import { LOGOS } from "../../test/fixtures/logoFixtures.ts";
-import { ADMIN, MEMBER, modulesWithOrganizationPages } from "../../test/fixtures/platformFixtures.ts";
+import { ADMIN, MEMBER, modulesWithSupport } from "../../test/fixtures/platformFixtures.ts";
 import { at, routeMeta, type RouteStoryObj } from "../../test/fixtures/routeStories.tsx";
 
 const meta = { ...routeMeta, title: "Routes/Organization settings" } satisfies Meta;
@@ -97,8 +97,8 @@ export const ChosenSvgLogo: RouteStoryObj = {
   },
 };
 
-/** A module offers a page with help, where the address of the organization leads. */
-export const WithPageForHelp = at(
+/** The installation offers help: the "i" beside the address of the organization has a way to ask for another one. */
+export const WithSupport = at(
   { path: "/organization/settings", heading: "Organization Settings" },
-  { modules: modulesWithOrganizationPages },
+  { modules: modulesWithSupport },
 );

@@ -234,5 +234,9 @@
     "later": "Sie können die Tour jederzeit oben rechts in Ihrem Kontomenü starten.",
     "start": "Tour starten",
     "explore": "Ich sehe mich selbst um"
+  },
+  "support": {
+    "title": "Support",
+    "keywords": "hilfe kontakt frage problem"
   }
 }

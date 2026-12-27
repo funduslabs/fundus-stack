@@ -738,6 +738,12 @@ export const modulesWithOrganizationPages: Schema<"Modules">[] = [
   moduleOf("x-help", "Help", modules.length),
 ];
 
+/** The modules of a tenant with one that provides the help of the installation. */
+export const modulesWithSupport: Schema<"Modules">[] = [
+  ...modules,
+  moduleOf("x-support", "Support", modules.length),
+];
+
 export const applications: Schema<"Applications">[] = [
   {
     type: "applications",
