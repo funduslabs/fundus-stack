@@ -1,7 +1,7 @@
 /**
  * @file Steps for the server of a customer service that trusts only the
  * client certificates of one tenant's authority, what it received, and the
- * customer services the gateway must not reach.
+ * customer services the proxy must not reach.
  */
 import { After, type DataTable, Given, Then, When } from "@cucumber/cucumber";
 import { interpolate, waitUntil } from "@fundusstack/testing-sdk/steps";
@@ -36,7 +36,7 @@ Given(
   "a customer server that trusts only the client certificates of {string}",
   async function (this: PlatformWorld, tenant: string) {
     const trusted = await authorityThroughApi(this, tenant);
-    // On the run's network, as in a customer's network: the gateway never reaches loopback.
+    // On the run's network, as in a customer's network: the proxy never reaches loopback.
     const server = await startCustomerServer({
       trusted,
       name: `customer-${this.scenarioId}`,
@@ -111,14 +111,14 @@ Given(
   "a customer server on every address of this machine, loopback included, that trusts {string}",
   async function (this: PlatformWorld, tenant: string) {
     const trusted = await authorityThroughApi(this, tenant);
-    // On the loopback of the scenario's gateway, which it must never dial.
-    const gateway = this.replicas.find((replica) => replica.port === this.servicePort);
-    ok(gateway, "The scenario has no gateway of its own.");
+    // On the loopback of the scenario's proxy, which it must never dial.
+    const proxy = this.replicas.find((replica) => replica.port === this.servicePort);
+    ok(proxy, "The scenario has no proxy of its own.");
     const server = await startCustomerServer({
       trusted,
       name: `internal-customer-${this.scenarioId}`,
       network: this.environment.network,
-      inNetworkOf: gateway.container,
+      inNetworkOf: proxy.container,
     });
     this.internalCustomerServer = server;
     this.values.set("internalPort", String(server.port));
@@ -132,7 +132,7 @@ When(
   async function (this: PlatformWorld, principal: string, tenant: string, table: DataTable) {
     ok(this.customerServer, "The scenario has no customer server.");
     // Each service first gets a valid manifest from the customer server (`/<slug>/.well-known/…`); the last valid
-    // manifest stays in use when it moves, so the gateway admits the call to its new address and the guard decides.
+    // manifest stays in use when it moves, so the proxy admits the call to its new address and the guard decides.
     await this.customerServer.serveManifest(
       JSON.stringify({ slug: "{slug}", name: text("Service"), requiredPlatformVersion: PLATFORM_RANGE }),
     );
@@ -212,7 +212,7 @@ async function registerWithManifest(
 }
 
 Then(
-  "each answered 502 {string}, and the gateway refused its address before connecting",
+  "each answered 502 {string}, and the proxy refused its address before connecting",
   async function (this: PlatformWorld, code: string) {
     const answers = JSON.parse(this.values.get("refusedAnswers") ?? "[]") as string[];
     ok(answers.length > 0, "No customer service was called.");
@@ -220,21 +220,21 @@ Then(
       answers.map((answer) => answer.split(" ").slice(0, 3).join(" ")),
       answers.map((answer) => `${answer.split(" ")[0]} 502 ${code}`),
     );
-    const gateway = this.replicas.find((replica) =>
-      replica.logFile.endsWith(`mtls-${this.scenarioId}-gateway.log`),
+    const proxy = this.replicas.find((replica) =>
+      replica.logFile.endsWith(`mtls-${this.scenarioId}-proxy.log`),
     );
-    ok(gateway, "The scenario has no gateway of its own.");
-    // The guard, not an unreachable address, ended each call: its code is the cause in the gateway's log.
+    ok(proxy, "The scenario has no proxy of its own.");
+    // The guard, not an unreachable address, ended each call: its code is the cause in the proxy's log.
     for (const answer of answers) {
       const [slug, , , traceId = ""] = answer.split(" ");
       ok(traceId !== "", `${slug}: the answer has no traceresponse.`);
       await waitUntil(
         async () =>
-          readFileSync(gateway.logFile, "utf8")
+          readFileSync(proxy.logFile, "utf8")
             .split("\n")
             .some((line) => line.includes(traceId) && line.includes('"code":"outbound_address_forbidden"')) ||
           undefined,
-        { timeoutMs: 10_000, description: `the refusal of ${slug} in the gateway's log` },
+        { timeoutMs: 10_000, description: `the refusal of ${slug} in the proxy's log` },
       );
     }
   },

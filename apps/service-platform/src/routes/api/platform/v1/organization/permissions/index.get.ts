@@ -23,7 +23,7 @@ defineRouteMeta({
         name: "filter[namespace]",
         in: "query",
         schema: { type: "string" },
-        description: "Comma-separated values match any: `platform` or a product slug (`mcp-gateway`).",
+        description: "Comma-separated values match any: `platform` or a product slug (`gateway`).",
       },
       {
         name: "filter[product]",

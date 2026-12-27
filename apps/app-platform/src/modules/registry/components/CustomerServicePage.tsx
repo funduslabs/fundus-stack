@@ -7,7 +7,7 @@ import { CustomerServiceDetail } from "./CustomerServiceDetail.tsx";
 
 /**
  * One customer service (`/organization/customer-services/$customerServiceId`):
- * its slug, address in the gateway and status, changing its name, URL and
+ * its slug, address in the proxy and status, changing its name, URL and
  * certificate authority, disabling and removing it. Needs
  * `platform.manage_services`; without it the page is not found.
  *

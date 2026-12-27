@@ -394,7 +394,7 @@ importers:
         specifier: 'catalog:'
         version: 8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)
 
-  apps/service-gateway:
+  apps/service-proxy:
     dependencies:
       '@fundusstack/platform-sdk':
         specifier: workspace:^

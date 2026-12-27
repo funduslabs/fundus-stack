@@ -4,13 +4,13 @@ import type { IOAuthWayOut } from "../interfaces/IOAuthWayOut.ts";
 import { safeUrlOf } from "./safeUrlOf.ts";
 
 /**
- * Sends one request to a target through the way out of the gateway, which
+ * Sends one request to a target through the way out of the proxy, which
  * checks the address it connects to.
  *
  * @param context - The client's configuration.
  * @param url - The URL of the target.
  * @param init - The request; redirects are refused either way.
- * @returns The answer, `oauth_url_forbidden` when the gateway refuses the
+ * @returns The answer, `oauth_url_forbidden` when the proxy refuses the
  *   address, or why there is no answer.
  */
 export async function fetchFromTarget(

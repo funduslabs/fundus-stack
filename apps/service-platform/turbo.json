@@ -17,12 +17,12 @@
         "CUCUMBER_PARALLEL",
         "FEATURES",
         "SERVICE_PLATFORM_IMAGE",
-        "SERVICE_GATEWAY_IMAGE",
+        "SERVICE_PROXY_IMAGE",
         "APP_PLATFORM_IMAGE"
       ],
       "outputs": ["coverage/**"]
     },
-    // Not cached: the run also builds service-gateway and app-platform, whose files are not inputs of this task.
+    // Not cached: the run also builds service-proxy and app-platform, whose files are not inputs of this task.
     "test:smoke": {
       "passThroughEnv": [
         "DOCKER_*",
@@ -30,7 +30,7 @@
         "CUCUMBER_PARALLEL",
         "FEATURES",
         "SERVICE_PLATFORM_IMAGE",
-        "SERVICE_GATEWAY_IMAGE",
+        "SERVICE_PROXY_IMAGE",
         "APP_PLATFORM_IMAGE"
       ],
       "cache": false
@@ -42,7 +42,7 @@
         "CUCUMBER_PARALLEL",
         "FEATURES",
         "SERVICE_PLATFORM_IMAGE",
-        "SERVICE_GATEWAY_IMAGE",
+        "SERVICE_PROXY_IMAGE",
         "APP_PLATFORM_IMAGE"
       ],
       "cache": false

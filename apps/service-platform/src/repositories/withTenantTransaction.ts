@@ -9,7 +9,7 @@ import { runAsTenant } from "./runAsTenant.ts";
  * row-level security admits only that tenant's rows, and commits the data
  * change and its outbox messages (`emitEvent`, `enqueueRelationshipWrite`)
  * together, the events with the `traceparent` of the context's span. Services own this call; repositories get the transaction, and
- * record in it the credentials they revoke, which the gateway forgets.
+ * record in it the credentials they revoke, which the proxy forgets.
  * A request whose demo moved to another phase since it was authenticated is
  * refused before the work (`phaseChangeOf`), as a rejected `409`.
  *

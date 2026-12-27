@@ -14,7 +14,7 @@ export interface IWayOutRequestInit {
    */
   readonly redirect?: "manual" | "error";
   /**
-   * Whether the gateway refuses all private networks for this call, besides
+   * Whether the proxy refuses all private networks for this call, besides
    * what it always refuses, and presents no client certificate of the
    * tenant: for a URL that someone without an account entered, such as the
    * `jwks_uri` of an open client registration. Default `false`.
@@ -22,7 +22,7 @@ export interface IWayOutRequestInit {
   readonly shouldRefusePrivateNetworks?: boolean;
   /**
    * The slug of a customer service of the tenant whose server the URL
-   * names: the gateway then trusts the certificate authority of its
+   * names: the proxy then trusts the certificate authority of its
    * registration for the server certificate, besides the public ones, and
    * refuses a URL whose origin is not the registered one.
    */

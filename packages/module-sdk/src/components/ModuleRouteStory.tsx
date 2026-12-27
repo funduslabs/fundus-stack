@@ -16,7 +16,7 @@ import { createModulePagesRouter } from "../services/createModulePagesRouter.ts"
  *
  * ```tsx
  * export const BlockedServers: Story = {
- *   render: () => <ModuleRouteStory module={module} path="/servers?status=blocked" permissions={["mcp-gateway.use"]} />,
+ *   render: () => <ModuleRouteStory module={module} path="/servers?status=blocked" permissions={["gateway.use"]} />,
  * };
  * ```
  * @param props The module configuration, the path and the test platform or its arguments.

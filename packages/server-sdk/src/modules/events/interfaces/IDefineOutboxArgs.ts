@@ -5,7 +5,7 @@ import type { IEventAudience, IEventEnvelope } from "@fundusstack/platform-sdk/c
  * its events are made.
  */
 export interface IDefineOutboxArgs {
-  /** The product's outbox table, `<schema>.<table>` (e.g. `mcp_gateway.outbox_message`), shaped as `outboxTableSql` shows. */
+  /** The product's outbox table, `<schema>.<table>` (e.g. `gateway.outbox_message`), shaped as `outboxTableSql` shows. */
   readonly table: string;
   /** Names of the event targets; every event is queued once per target and delivered to each on its own. */
   readonly eventTargets: readonly string[];

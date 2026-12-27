@@ -32,7 +32,7 @@
     "packages/testing-sdk": {
       "entry": ["test/steps/**/*.ts", "test/support/hooks.ts"]
     },
-    "apps/service-gateway": {
+    "apps/service-proxy": {
       "entry": [
         "src/plugins/*.ts",
         "src/errorHandler.ts",

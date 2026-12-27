@@ -1,7 +1,7 @@
 Feature: Register the certificate authority of an address
   A service of the installation registers the certificate authority that
   issued the server certificate of an `https` origin outside the
-  installation, with its own credential. The gateway then trusts it for calls
+  installation, with its own credential. The proxy then trusts it for calls
   of this organization to exactly that origin
   (`features/flows/privateAuthorities.feature`). An origin has one entry per
   organization, whichever service registered it: no service replaces or
@@ -34,7 +34,7 @@ Feature: Register the certificate authority of an address
     And the delivery value "/data/origin" is "https://service.acme.example.com:8443"
 
   @operation:createAddressCertificateAuthority:201
-  Scenario: The origin is stored as the gateway compares it, and the service in the body does not count
+  Scenario: The origin is stored as the proxy compares it, and the service in the body does not count
     Given the request body is:
       """
       { "data": { "type": "address-certificate-authorities", "attributes": { "service": "wiki", "origin": "https://Service.ACME.example.com:443/", "certificateAuthority": "{customerAuthority}" } } }
@@ -79,7 +79,7 @@ Feature: Register the certificate authority of an address
     Then the response status is 201
 
   @operation:createAddressCertificateAuthority:422
-  Scenario Outline: An address that is no https origin, or that the gateway must not reach, is refused
+  Scenario Outline: An address that is no https origin, or that the proxy must not reach, is refused
     Given the request body is:
       """
       { "data": { "type": "address-certificate-authorities", "attributes": { "origin": "<origin>", "certificateAuthority": "{customerAuthority}" } } }

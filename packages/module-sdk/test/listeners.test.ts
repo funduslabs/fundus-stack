@@ -9,11 +9,11 @@ import {
   type IPlatformRuntime,
 } from "@fundusstack/module-sdk/host";
 import { handoffOpened, userDeleted } from "./fixtures/handoff/events.ts";
-import { shown } from "./fixtures/mcpGateway/listeners/showHandoff.ts";
-import mcpGateway from "./fixtures/mcpGateway/module.ts";
+import { shown } from "./fixtures/gateway/listeners/showHandoff.ts";
+import gateway from "./fixtures/gateway/module.ts";
 
 const server = setupServer(
-  http.get(`${location.origin}/api/mcp-gateway/v1/servers`, () => HttpResponse.json({ data: ["srv_1"] })),
+  http.get(`${location.origin}/api/gateway/v1/servers`, () => HttpResponse.json({ data: ["srv_1"] })),
 );
 beforeAll(() => server.listen({ onUnhandledFrame: "error" }));
 afterAll(() => server.close());
@@ -69,10 +69,10 @@ const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
 describe("on", () => {
   it("runs the listener of the example configuration with the payload and the module's platform object", async () => {
     const { runtime, errors } = page();
-    await registerOn(runtime, mcpGateway, ["mcp-gateway.use"]);
+    await registerOn(runtime, gateway, ["gateway.use"]);
     expect(runtime.bus.publish("handoff", handoffOpened, { handoffId: "hnd_1" }).isOk).toBe(true);
     await vi.waitFor(() => expect(shown).toHaveLength(1));
-    expect(shown).toEqual([{ handoffId: "hnd_1", module: "mcp-gateway", servers: { data: ["srv_1"] } }]);
+    expect(shown).toEqual([{ handoffId: "hnd_1", module: "gateway", servers: { data: ["srv_1"] } }]);
     expect(errors).toEqual([]);
   });
 

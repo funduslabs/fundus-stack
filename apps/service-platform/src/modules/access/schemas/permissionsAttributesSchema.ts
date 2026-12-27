@@ -19,7 +19,7 @@ export const permissionsAttributesSchema = z.object({
    *
    * Read-only: set by the server, ignored in requests.
    *
-   * @example "platform", "mcp_gateway"
+   * @example "platform", "gateway"
    */
   namespace: z.string().optional(),
   /**

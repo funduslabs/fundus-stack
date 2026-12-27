@@ -9,7 +9,7 @@ import { When } from "@cucumber/cucumber";
 import { waitUntil } from "@fundusstack/testing-sdk/steps";
 import { sendScenarioRequest } from "../../support/http/sendScenarioRequest.ts";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";
-import { startReplicaBehindGateway } from "../../support/service/startReplicaBehindGateway.ts";
+import { startReplicaBehindProxy } from "../../support/service/startReplicaBehindProxy.ts";
 
 /** A page of a list as the steps read it. */
 interface ListPage {
@@ -22,7 +22,7 @@ const MAX_PAGES = 100;
 
 /**
  * The ids of every page of a list, read as the principal from its first
- * page on; a `429` of the gateway is waited out.
+ * page on; a `429` of the proxy is waited out.
  */
 async function idsOfEveryPage(
   world: PlatformWorld,
@@ -80,8 +80,8 @@ When(
   "the service runs with the list lookup limit {int}",
   { timeout: 150_000 },
   async function (this: PlatformWorld, lookupLimit: number) {
-    // The scenario's requests go to the replica's gateway from now on (`servicePort`).
-    await startReplicaBehindGateway(this, {
+    // The scenario's requests go to the replica's proxy from now on (`servicePort`).
+    await startReplicaBehindProxy(this, {
       name: `lists-${this.scenarioId}`,
       config: { settings: [{ path: ["platform", "lists", "lookupLimit"], value: lookupLimit }] },
       readyTimeoutMs: 120_000,

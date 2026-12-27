@@ -4,11 +4,11 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { defineModule, platformNavigationItems } from "@fundusstack/module-sdk";
 import { createTestPlatform } from "@fundusstack/module-sdk/fakes";
 import { handoffOpened, userDeleted } from "./fixtures/handoff/events.ts";
-import { shown } from "./fixtures/mcpGateway/listeners/showHandoff.ts";
-import mcpGateway from "./fixtures/mcpGateway/module.ts";
+import { shown } from "./fixtures/gateway/listeners/showHandoff.ts";
+import gateway from "./fixtures/gateway/module.ts";
 
 const server = setupServer(
-  http.get(`${location.origin}/api/mcp-gateway/v1/servers`, () => HttpResponse.json({ data: ["srv_1"] })),
+  http.get(`${location.origin}/api/gateway/v1/servers`, () => HttpResponse.json({ data: ["srv_1"] })),
 );
 beforeAll(() => server.listen({ onUnhandledFrame: "error" }));
 afterAll(() => server.close());
@@ -17,17 +17,17 @@ afterAll(() => server.close());
 
 describe("the test platform", () => {
   it("has a test user in a test tenant, and the module under test", () => {
-    const test = createTestPlatform({ module: { slug: "mcp-gateway" }, permissions: ["a.b"] });
+    const test = createTestPlatform({ module: { slug: "gateway" }, permissions: ["a.b"] });
     expect(test.platform.principal).toEqual({ id: "usr_test", type: "user", displayName: "Test User" });
     expect(test.platform.tenant).toEqual({ id: "ten_test", name: "Test organization" });
-    expect(test.platform.module).toEqual({ slug: "mcp-gateway", name: "Sample", version: "1.0.0" });
+    expect(test.platform.module).toEqual({ slug: "gateway", name: "Sample", version: "1.0.0" });
     expect(test.permissions).toEqual(["a.b"]);
-    expect(test.platformOf("mcp-gateway")).toBe(test.platform);
+    expect(test.platformOf("gateway")).toBe(test.platform);
   });
 
   it("checks a module as the host does, and gives a module from its source the preset's range", async () => {
     const test = createTestPlatform({ platformVersion: "0.5.0" });
-    const { platform: _range, ...fromSource } = mcpGateway;
+    const { platform: _range, ...fromSource } = gateway;
     expect(await test.register(defineModule(fromSource))).toMatchObject({ isOk: true });
     expect(
       await test.register(defineModule({ ...fromSource, slug: "x-later", platform: "^0.6" })),
@@ -41,31 +41,31 @@ describe("the test platform", () => {
         reason: "x-copy is defective: the export is not a defineModule result of the shared module SDK",
       },
     });
-    expect(test.platformOf("mcp-gateway")?.module).toEqual({
-      slug: "mcp-gateway",
-      name: "mcp-gateway",
+    expect(test.platformOf("gateway")?.module).toEqual({
+      slug: "gateway",
+      name: "gateway",
       version: "1.4.0",
     });
   });
 
   it("runs isEnabled again when the permissions change", async () => {
-    const test = createTestPlatform({ module: { slug: "mcp-gateway" }, platformVersion: "0.5.0" });
-    await test.register(mcpGateway, { name: "MCP Gateway" });
+    const test = createTestPlatform({ module: { slug: "gateway" }, platformVersion: "0.5.0" });
+    await test.register(gateway, { name: "Gateway" });
     const navigation = () => test.registry.resolve(platformNavigationItems).map(({ meta }) => meta);
     expect(navigation()).toEqual([]);
 
-    test.setPermissions(["mcp-gateway.use", "mcp-gateway.approve_servers"]);
+    test.setPermissions(["gateway.use", "gateway.approve_servers"]);
     expect(navigation()).toMatchObject([{ label: { en: "Approvals" } }]);
-    expect(test.platformOf("mcp-gateway")?.permissions.has("mcp-gateway.approve_servers")).toBe(true);
+    expect(test.platformOf("gateway")?.permissions.has("gateway.approve_servers")).toBe(true);
 
-    test.setPermissions(["mcp-gateway.approve_servers"]);
+    test.setPermissions(["gateway.approve_servers"]);
     expect(navigation()).toEqual([]);
   });
 
   it("delivers the events the test publishes and emits, and records the requests", async () => {
-    const test = createTestPlatform({ module: { slug: "mcp-gateway" }, platformVersion: "0.5.0" });
-    test.setPermissions(["mcp-gateway.use"]);
-    await test.register(mcpGateway);
+    const test = createTestPlatform({ module: { slug: "gateway" }, platformVersion: "0.5.0" });
+    test.setPermissions(["gateway.use"]);
+    await test.register(gateway);
     const deleted: unknown[] = [];
     test.runtime.bus.subscribe(userDeleted, (envelope) => void deleted.push(envelope));
 
@@ -74,12 +74,12 @@ describe("the test platform", () => {
     test.publish(handoffOpened, { handoffId: "hnd_7" });
     await expect
       .poll(() => shown)
-      .toEqual([{ handoffId: "hnd_7", module: "mcp-gateway", servers: { data: ["srv_1"] } }]);
+      .toEqual([{ handoffId: "hnd_7", module: "gateway", servers: { data: ["srv_1"] } }]);
     expect(test.published).toEqual([
       { publisher: "handoff", event: "handoff.opened", payload: { handoffId: "hnd_7" } },
     ]);
     expect(test.requests.map((request) => new URL(request.url).pathname)).toEqual([
-      "/api/mcp-gateway/v1/servers",
+      "/api/gateway/v1/servers",
     ]);
 
     // A server event of the test tenant, as the realtime channel delivers it.

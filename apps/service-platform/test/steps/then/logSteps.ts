@@ -1,5 +1,5 @@
 /**
- * @file `Then` steps that read the log entries of the gateway and of the
+ * @file `Then` steps that read the log entries of the proxy and of the
  * replica the scenario started.
  */
 import { interpolate, requireLastExchange, waitUntil } from "@fundusstack/testing-sdk/steps";
@@ -33,9 +33,9 @@ function requireAccessLogEntry(world: PlatformWorld): Readonly<Record<string, un
   return JSON.parse(entry) as Readonly<Record<string, unknown>>;
 }
 
-/** The log file of the gateway or of the replica the scenario started. */
+/** The log file of the proxy or of the replica the scenario started. */
 function logFileOf(world: PlatformWorld, service: string): string {
-  if (service === "gateway") return world.environment.service.logFile;
+  if (service === "proxy") return world.environment.service.logFile;
   const replica = world.replicas.at(-1);
   ok(replica !== undefined, "The scenario started no replica.");
   return replica.logFile;
@@ -66,7 +66,7 @@ Then(
     ok(entry !== undefined);
     strictEqual(entry["level"], level);
     strictEqual(entry["tenantId"], requireTenant(this, organization).id);
-    strictEqual(entry["service.name"], service === "gateway" ? "service-gateway" : "service-platform");
+    strictEqual(entry["service.name"], service === "proxy" ? "service-proxy" : "service-platform");
     match(String(entry["service.version"]), /^\d+\.\d+\.\d+/u);
     match(String(entry["time"]), /^\d{4}-\d{2}-\d{2}T[\d:.]+Z$/u);
     match(String(entry["traceId"]), /^[0-9a-f]{32}$/u);
@@ -123,7 +123,7 @@ Then(
     );
     ok(entry !== undefined);
     strictEqual(entriesOfRequest().length, 1, "Another entry logs the request.");
-    strictEqual(entry["service.name"], "service-gateway");
+    strictEqual(entry["service.name"], "service-proxy");
     strictEqual(entry["method"], requireLastExchange(this).request.method);
     strictEqual(entry["path"], path);
     ok(typeof entry["durationMs"] === "number", "The entry has no duration.");

@@ -1,13 +1,13 @@
-Feature: The gateway looks up the customer services of a tenant
-  `service-gateway` asks for the customer services of the tenant of a request
+Feature: The proxy looks up the customer services of a tenant
+  `service-proxy` asks for the customer services of the tenant of a request
   with the header `X-Fundus-Lookup: customer-services`: where each is, the
   certificate authority of its server certificate and whether it is active.
   A service whose manifest the platform has not read (these services have no
   reachable server) is `disabled` until it has a valid one
   (`customerServiceManifest.feature`).
-  The answer needs the valid credential of the call the gateway routes and
+  The answer needs the valid credential of the call the proxy routes and
   holds only the services of the tenant of that credential, whatever the
-  host. Only the gateway asks:
+  host. Only the proxy asks:
   it removes the header from the requests of clients.
 
   Background:
@@ -29,11 +29,11 @@ Feature: The gateway looks up the customer services of a tenant
       { "data": { "type": "customer-services", "attributes": { "slug": "x-globex", "url": "https://globex.example.com", "certificateAuthority": "{customerAuthority}" } } }
       """
     And "gary" sends POST "/api/platform/v1/organization/customer-services" to tenant "globex"
-    And the requests of the scenario go to the platform behind the gateway
+    And the requests of the scenario go to the platform behind the proxy
 
-  Scenario: The gateway gets the services of the tenant by slug
+  Scenario: The proxy gets the services of the tenant by slug
     Given the request header "X-Fundus-Lookup" is "customer-services"
-    And "bobJwt" carries the gateway's JWT for the session of "bob" in "acme"
+    And "bobJwt" carries the proxy's JWT for the session of "bob" in "acme"
     When "bobJwt" sends GET "/api/platform/v1/organization/customer-services" to tenant "acme"
     Then the response status is 200
     And the response value "/services/0/slug" is "x-invoices"
@@ -46,7 +46,7 @@ Feature: The gateway looks up the customer services of a tenant
 
   Scenario: Another tenant sees only its own services
     Given the request header "X-Fundus-Lookup" is "customer-services"
-    And "garyJwt" carries the gateway's JWT for the session of "gary" in "globex"
+    And "garyJwt" carries the proxy's JWT for the session of "gary" in "globex"
     When "garyJwt" sends GET "/api/platform/v1/organization/customer-services" to tenant "globex"
     Then the response status is 200
     And the response value "/services/0/slug" is "x-globex"
@@ -54,7 +54,7 @@ Feature: The gateway looks up the customer services of a tenant
 
   Scenario: The tenant comes from the JWT, never from the host
     Given the request header "X-Fundus-Lookup" is "customer-services"
-    And "garyJwt" carries the gateway's JWT for the session of "gary" in "globex"
+    And "garyJwt" carries the proxy's JWT for the session of "gary" in "globex"
     When "garyJwt" sends GET "/api/platform/v1/organization/customer-services" to tenant "acme"
     Then the response status is 200
     And the response value "/services/0/slug" is "x-globex"
@@ -68,14 +68,14 @@ Feature: The gateway looks up the customer services of a tenant
 
   Scenario: An unknown lookup is a bad request
     Given the request header "X-Fundus-Lookup" is "tokens"
-    And "aliceJwt" carries the gateway's JWT for the session of "alice" in "acme"
+    And "aliceJwt" carries the proxy's JWT for the session of "alice" in "acme"
     When "aliceJwt" sends GET "/api/platform/v1/organization/customer-services" to tenant "acme"
     Then the response status is 400
     And the response is the error "invalid_request"
 
   Scenario: Only GET looks something up
     Given the request header "X-Fundus-Lookup" is "customer-services"
-    And "aliceJwt" carries the gateway's JWT for the session of "alice" in "acme"
+    And "aliceJwt" carries the proxy's JWT for the session of "alice" in "acme"
     When "aliceJwt" sends DELETE "/api/platform/v1/organization/customer-services" to tenant "acme"
     Then the response status is 405
     And the response is the error "method_not_allowed"

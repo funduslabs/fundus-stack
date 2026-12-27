@@ -4,7 +4,7 @@ import type { IResult } from "../../core/interfaces/IResult.ts";
 import { ok } from "../../core/services/ok.ts";
 import { platformError } from "../errors/platformError.ts";
 
-/** `<slug>.<name>` (`mcp-gateway.use`), the `PermissionId` of the platform API. */
+/** `<slug>.<name>` (`gateway.use`), the `PermissionId` of the platform API. */
 const PERMISSION_ID = /^[a-z][a-z0-9-]*\.[a-z][a-z0-9_]*$/u;
 
 /**

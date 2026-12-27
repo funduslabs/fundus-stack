@@ -7,9 +7,9 @@ import { useInternalFetch } from "../../../clients/useInternalFetch.ts";
 import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 
 /**
- * Posts a delivery to a tenant's endpoint through the way out of the gateway
+ * Posts a delivery to a tenant's endpoint through the way out of the proxy
  * (policy § 9.5 (6)), over mutual TLS with `platform.http.tls`. A redirect is
- * not followed. The JWT for the gateway is signed before the call.
+ * not followed. The JWT for the proxy is signed before the call.
  *
  * @param input - The way out, the tenant and the request.
  * @returns The status of the endpoint's answer, or why there is none.

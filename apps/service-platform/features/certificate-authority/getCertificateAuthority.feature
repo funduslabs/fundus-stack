@@ -1,6 +1,6 @@
 Feature: Get the certificate authority of your organization
   Every organization has a certificate authority of its own, which signs the
-  client certificates the gateway presents to the organization's customer
+  client certificates the proxy presents to the organization's customer
   services and customer modules. Their servers trust it, and only it, so the
   members who configure such a server read its certificate: the PEM, its
   fingerprint and how long it is valid. Its private key never leaves the

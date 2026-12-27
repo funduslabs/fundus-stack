@@ -4,7 +4,7 @@ Feature: Modules of the installation that belong to no product
   such as an extension module without a service. Every tenant has them,
   without an operator enabling them: in the module list after the modules of
   the products and before the customer modules, and in the answer to the
-  gateway, whose module proxy serves their files.
+  proxy, whose module proxy serves their files.
 
   @operation:listModules:200
   Scenario: Every organization has the module, after the modules of its products and before its own

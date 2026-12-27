@@ -7,7 +7,7 @@ import packageJson from "../../../package.json" with { type: "json" };
 import type { ProductRequest } from "../../stubs/interfaces/ProductRequest.ts";
 import type { StubProduct } from "../../stubs/interfaces/StubProduct.ts";
 import { verifyPlatformJwt } from "../../stubs/verifyPlatformJwt.ts";
-import { EVENT_STREAM_IDLE_TIMEOUT_MS, FORWARD_TIMEOUT_MS } from "../service/startGateway.ts";
+import { EVENT_STREAM_IDLE_TIMEOUT_MS, FORWARD_TIMEOUT_MS } from "../service/startProxy.ts";
 import { hostOf } from "../service/hostOf.ts";
 
 /** The stub product's server, which the container runs. */

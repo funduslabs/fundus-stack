@@ -10,7 +10,7 @@ defineRouteMeta({
     tags: ["system"],
     summary: "The OpenAPI document of version 1 of this API",
     description:
-      "The OpenAPI document of `/api/platform/v1`, as committed in `openapi/v1.json` and built into the service. The gateway reads from it which operations are public and their path templates. Served on the operator address, the address of every tenant and the internal service address, before authentication; through `service-gateway` it counts against the rate limit of the client address (`429`).",
+      "The OpenAPI document of `/api/platform/v1`, as committed in `openapi/v1.json` and built into the service. The proxy reads from it which operations are public and their path templates. Served on the operator address, the address of every tenant and the internal service address, before authentication; through `service-proxy` it counts against the rate limit of the client address (`429`).",
     servers: [
       { url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } },
       {

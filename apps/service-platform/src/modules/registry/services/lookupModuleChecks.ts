@@ -15,7 +15,7 @@ const FORBIDDEN: IRequestError = {
 
 /**
  * Every customer module of the request's tenant, active or switched off, for
- * `service-gateway`: where each module's server is, so that the module proxy
+ * `service-proxy`: where each module's server is, so that the module proxy
  * serves it to the administration for its checks before it is switched on
  * (`Module federation.md`, Registration). Only a user who holds
  * `platform.manage_modules` now gets it; anyone else is `403`, because the

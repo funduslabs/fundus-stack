@@ -63,7 +63,7 @@ const pseudonymTenantKeyMigrationSql = unwrapped(pseudonymTenantKeyMigrationSqlR
 /** Starting a container can take a while on a cold Docker. */
 const CONTAINER_TIMEOUT = 120_000;
 
-const SCHEMA = "gateway";
+const SCHEMA = "proxy";
 const TABLES = { schema: SCHEMA, prefix: "audit_pseudonym" } as const;
 const MAPPING = `"${SCHEMA}"."audit_pseudonym_mapping"`;
 const REQUESTER: IIdentifiedActor = { type: "user", id: "usr_requester" };
@@ -195,7 +195,7 @@ function finishPurge(tenantId: string) {
 }
 
 beforeAll(async () => {
-  postgresContainer = await startPostgres({ database: "gateway" });
+  postgresContainer = await startPostgres({ database: "proxy" });
   const { endpoint } = postgresContainer;
   const journalRoles = await createServiceDatabase({ url: endpoint.url, database: "journal" });
   const journalEndpoint = { ...endpoint, database: journalRoles.database };
@@ -235,7 +235,7 @@ ${erasureJournalMigrationSql({ schema: "erasure", applicationRole: journalRoles.
     tables: TABLES,
     keys: sqlKeys,
     journal: sqlJournal,
-    slug: "mcp-gateway",
+    slug: "gateway",
   });
 }, CONTAINER_TIMEOUT);
 
@@ -376,7 +376,7 @@ describe("createSqlPseudonymKeys", () => {
       tables: TABLES,
       keys: later,
       journal: sqlJournal,
-      slug: "mcp-gateway",
+      slug: "gateway",
     });
     expect(
       await inProduct("ten_d", (sql) =>
@@ -393,7 +393,7 @@ describe("reidentify", () => {
     const result = await reidentify("ten_a", pseudonym, approval);
     expect(result.userId).toBe("usr_frank");
     expect(result.event).toMatchObject({
-      type: "mcp-gateway.pseudonym.reidentified",
+      type: "gateway.pseudonym.reidentified",
       tenantId: "ten_a",
       actor: REQUESTER,
       data: { approvalId: approval.id },

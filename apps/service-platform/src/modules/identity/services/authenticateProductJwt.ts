@@ -19,7 +19,7 @@ const PLATFORM = "platform";
  * Authenticates a JWT the platform signed (security scheme `productJwt`)
  * on a tenant host: it must verify as every service verifies one (policy
  * § 9.6 (4)) for the host's tenant, with `aud: platform`. It is one of
- * three kinds: the JWT `service-gateway` got for a session cookie or an opaque
+ * three kinds: the JWT `service-proxy` got for a session cookie or an opaque
  * token (`sub` is the user or service account, no `act`), whose principal is
  * that caller while it may still act; the JWT of a service of the
  * installation for itself (client
@@ -73,7 +73,7 @@ export async function authenticateProductJwt(
 }
 
 /**
- * How a caller's JWT came about: without `act` from the gateway's exchange,
+ * How a caller's JWT came about: without `act` from the proxy's exchange,
  * else exchanged or got by jwt-bearer by the registered service in `act`, or
  * got by the service for demos for an invented person of a demo it fills;
  * `undefined` for another service.

@@ -36,7 +36,7 @@ Feature: Start against empty infrastructure
       | platform.oauth.jwksUri.allowedPrivateAddresses | platform.oauth.jwksUri.allowedPrivateAddresses is gone |
 
   @replica
-  Scenario: A configuration without the way out of the gateway stops the start with a message
+  Scenario: A configuration without the way out of the proxy stops the start with a message
     The platform connects to no URL a tenant entered, so it does not run
     without `platform.wayOut` (policy § 9.5 (6)).
 

@@ -43,7 +43,7 @@ function tenantAuthority(name: string): Promise<ICertificateAuthority> {
   return createCertificateAuthority({ commonName: `Tenant ${name}`, validForMs: 365 * DAY_MS });
 }
 
-/** What the platform does for the gateway: signs a request with the tenant's authority, under a name it chooses. */
+/** What the platform does for the proxy: signs a request with the tenant's authority, under a name it chooses. */
 function signerFor(authority: ICertificateAuthority, commonName: () => string, now: () => number) {
   return async (request: string): Promise<IResult<string, IError>> => {
     const signed = await signCertificateRequest({

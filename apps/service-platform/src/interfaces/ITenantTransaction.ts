@@ -16,7 +16,7 @@ export interface ITenantTransaction {
   readonly outbox: IPlatformOutbox;
   /**
    * Records hashes of the sessions and opaque tokens this transaction
-   * revokes; what the gateway cached for them is deleted before it commits.
+   * revokes; what the proxy cached for them is deleted before it commits.
    */
   readonly recordRevokedCredentials: (hashes: readonly string[]) => void;
   /** W3C `traceparent` of the span the work runs in; every event emitted in the transaction carries it. */

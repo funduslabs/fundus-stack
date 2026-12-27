@@ -13,7 +13,7 @@ import { PluginRegistryProvider } from "./PluginRegistryProvider.tsx";
  * access:
  *
  * ```tsx
- * render(<TestPlatformProvider permissions={["mcp-gateway.use"]} language="de"><ServerList /></TestPlatformProvider>);
+ * render(<TestPlatformProvider permissions={["gateway.use"]} language="de"><ServerList /></TestPlatformProvider>);
  * ```
  * @param props A test platform or the arguments to create one, and the children.
  * @returns The children with the test platform.

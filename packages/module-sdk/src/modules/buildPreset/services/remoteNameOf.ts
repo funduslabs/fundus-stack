@@ -3,14 +3,14 @@ const SLUG = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/u;
 
 /**
  * The Module Federation name of a module: `fundus_` and its slug with `-`
- * replaced by `_` (`fundus_mcp_gateway`, `fundus_x_invoices`).
+ * replaced by `_` (`fundus_data_catalog`, `fundus_x_invoices`).
  * @param slug The slug of the module.
  * @returns The remote name.
  */
 export function remoteNameOf(slug: string): string {
   if (!SLUG.test(slug)) {
     throw new Error(
-      `Invalid module slug "${slug}": expected kebab-case such as "mcp-gateway" or "x-invoices".`,
+      `Invalid module slug "${slug}": expected kebab-case such as "data-catalog" or "x-invoices".`,
     );
   }
   if (slug === "platform") throw new Error(`The slug "platform" is reserved for the host.`);

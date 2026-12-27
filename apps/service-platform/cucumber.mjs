@@ -1,6 +1,6 @@
 /**
  * @file Cucumber configuration. Every worker starts its own platform and
- * gateway next to the infrastructure the run shares, which keeps about one
+ * proxy next to the infrastructure the run shares, which keeps about one
  * CPU core busy, so the run uses one worker per core, at most four
  * (`workerCount`). `CUCUMBER_PARALLEL` overrides the number. `FEATURES` (comma-separated paths or globs) runs only
  * these features. `CUCUMBER_SHARD` (`<part>/<parts>`) runs only one part of the scenarios, as each machine does in

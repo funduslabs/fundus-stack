@@ -1,7 +1,7 @@
 @replica
 Feature: The manifest of a customer service
   A customer service offers its manifest at `/.well-known/fundus-manifest`
-  below its URL. The platform reads it through the way out of the gateway,
+  below its URL. The platform reads it through the way out of the proxy,
   with the client certificate of the organization and trusting the
   authority the service is registered with: right after the registration
   or a change of URL or authority, then regularly. The manifest must name
@@ -17,7 +17,7 @@ Feature: The manifest of a customer service
     Given an organization "acme" with the owner "alice"
     And an organization "globex" with the owner "gary"
     And a customer server that trusts only the client certificates of "acme"
-    And the platform and its gateway connect over mutual TLS
+    And the platform and its proxy connect over mutual TLS
 
   @operation:getCustomerService:200 @operation:listPermissions:200 @operation:createRole:201 @operation:createRole:422
   Scenario: A valid manifest is read, and its permissions are the organization's alone

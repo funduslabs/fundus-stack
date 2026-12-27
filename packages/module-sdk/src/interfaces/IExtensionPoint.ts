@@ -3,7 +3,7 @@ import type { IType } from "./IType.ts";
 
 /** The fields every extension point has. */
 interface IExtensionPointBase {
-  /** Starts with the slug of the owner, `platform` for the host: `mcp-gateway.server.tabs`. */
+  /** Starts with the slug of the owner, `platform` for the host: `gateway.server.tabs`. */
   readonly id: string;
   /** Whole number, raised by every breaking change of `meta`, `props`, `value`, `kind` or `isMultiple`. */
   readonly version: number;

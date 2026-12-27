@@ -49,10 +49,10 @@ gets every JWT it sends from the token endpoint, as its own service account
 import { createPlatformClient, createServiceCredentials } from "@fundusstack/platform-sdk";
 
 // Once per process: the secret referenced in fundus.config.yaml
-// (secret: "${env:MCP_GATEWAY_PLATFORM_SECRET}"), or a private key for private_key_jwt.
+// (secret: "${env:GATEWAY_PLATFORM_SECRET}"), or a private key for private_key_jwt.
 const credentials = createServiceCredentials({
   platformUrl,
-  serviceSlug: "mcp-gateway",
+  serviceSlug: "gateway",
   authentication: { clientSecret },
 });
 
@@ -73,7 +73,7 @@ const { token } = await credentials.exchange(receivedJwt, { audience: "wiki" }).
 // For a user outside a request, a scheduled job say: needs private_key_jwt and the user's delegation.
 const keyed = createServiceCredentials({
   platformUrl,
-  serviceSlug: "mcp-gateway",
+  serviceSlug: "gateway",
   authentication: { privateKey },
 });
 const userPlatform = createPlatformClient({ platformUrl, transport: keyed.forUser(tenantId, userId) });
@@ -212,7 +212,7 @@ domain of the demos itself, which is no tenant.
 
 Reads take `consistency`: `{ kind: "full" }` or
 `{ kind: "atLeastAsFresh", zedToken }`, sent as `Fundus-Consistency`.
-Resources and subjects are written as the API does: `mcp_gateway/server:srv_1`,
+Resources and subjects are written as the API does: `gateway/server:srv_1`,
 `team:tea_1#member`. Relationship writes of a state change belong in the
 product's outbox, together with the data change.
 
@@ -284,7 +284,7 @@ application names into product data to work around it.
 
 ### Customer services
 
-The organisation's customer services (services it runs itself, registered with the gateway). Every call needs
+The organisation's customer services (services it runs itself, registered with the proxy). Every call needs
 `platform.manage_services`.
 
 | Call                                                | Operation                                                                                  |
@@ -301,25 +301,25 @@ A slug starts with `x-`, never changes and is unique in the organisation. `url` 
 `manifestState` (`pending`, `valid`, `invalid`, `unreachable`), `manifestReason` (when invalid or unreachable) and
 `manifestFetchedAt` say what the platform last read from the service's manifest.
 
-### Gateway routes
+### Proxy routes
 
 The routes of the calling service to targets outside the installation, which signed-in users and service accounts of
-the organisation reach at `/api/<slug>/v1/proxy/<target>/…` through the gateway, with a JWT whose `aud` is
+the organisation reach at `/api/<slug>/v1/proxy/<target>/…` through the proxy, with a JWT whose `aud` is
 `<slug>/<target>`; the target verifies it. Server transports only, with the service's own credential (client
 credentials); every other credential is `403`. A route is off until it is switched on.
 
-| Call                                             | Operation                                                                       |
-| ------------------------------------------------ | ------------------------------------------------------------------------------- |
-| `gatewayRoutes.list`, `.page`                    | `GET /gateway-routes`, the service's own, by target                             |
-| `gatewayRoutes.get(id)`                          | `GET /gateway-routes/{id}`, with its `etag`                                     |
-| `gatewayRoutes.create(input)`                    | `POST /gateway-routes`; `409` `conflict` for a target it has a route to, `422`  |
-| `gatewayRoutes.update(id, { etag, ...changes })` | `PATCH /gateway-routes/{id}` with `If-Match`; `isEnabled` switches it on or off |
-| `gatewayRoutes.delete(id, { etag })`             | `DELETE /gateway-routes/{id}` with `If-Match`                                   |
+| Call                                           | Operation                                                                     |
+| ---------------------------------------------- | ----------------------------------------------------------------------------- |
+| `proxyRoutes.list`, `.page`                    | `GET /proxy-routes`, the service's own, by target                             |
+| `proxyRoutes.get(id)`                          | `GET /proxy-routes/{id}`, with its `etag`                                     |
+| `proxyRoutes.create(input)`                    | `POST /proxy-routes`; `409` `conflict` for a target it has a route to, `422`  |
+| `proxyRoutes.update(id, { etag, ...changes })` | `PATCH /proxy-routes/{id}` with `If-Match`; `isEnabled` switches it on or off |
+| `proxyRoutes.delete(id, { etag })`             | `DELETE /proxy-routes/{id}` with `If-Match`                                   |
 
 ### Certificate authorities of addresses
 
 The certificate authorities the calling service registered for `https` origins outside the installation. For calls of
-the organisation to exactly that origin, through the way out and the module proxy, the gateway checks the server
+the organisation to exactly that origin, through the way out and the module proxy, the proxy checks the server
 certificate against the registered authority instead of the public ones. Server transports only, with the service's own
 credential (client credentials); every other credential is `403`. An origin has one entry per organisation, whichever
 service registered it.
@@ -477,7 +477,7 @@ const secrets = createSecretClient({ ...connection, credentials });
 const binder = createSecretBinder({
   ...connection,
   credentials,
-  serviceAccountId: "mcp-gateway", // the slug, or the account id of a customer service
+  serviceAccountId: "gateway", // the slug, or the account id of a customer service
   // Every secret:// of the stored object, in all its fields; [] when there is no such object.
   readReferences: ({ tenantId, object }) => referencesOfServer(tenantId, object),
 });
@@ -551,7 +551,7 @@ causes no event. The platform keeps such a value in memory as well, so its times
 ```ts
 const saved = await binder.save({
   tenantId,
-  object: `mcp_gateway/server:${server.id}`,
+  object: `gateway/server:${server.id}`,
   references: [server.tokenReference, server.headerReference], // of all fields, as they will be stored
   user: credentials.exchange(receivedJwt),
   save: () => updateServer(server), // an IResult, in one transaction
@@ -560,7 +560,7 @@ if (!saved.isOk) return saved; // nothing was saved
 if (!saved.value.settled.isOk) logger.warn("…"); // saved, but a binding too many may remain
 
 await deleteServer(server.id); // deleting: first the object, then its bindings
-await binder.settle({ tenantId, object: `mcp_gateway/server:${server.id}` });
+await binder.settle({ tenantId, object: `gateway/server:${server.id}` });
 ```
 
 An object has one binding per secret, however many of its fields name it. A
@@ -753,7 +753,7 @@ runs in Node and the browser.
 ## `/api`
 
 The JSON:API client core every Fundus SDK builds its resources on:
-`@fundusstack/platform-sdk` and the product SDKs (`@fundusstack/mcp-gateway-sdk`, …).
+`@fundusstack/platform-sdk` and the product SDKs (`@fundusstack/gateway-sdk`, …).
 Each SDK sends its requests with `openapi-fetch` on the types generated from
 its service's OpenAPI document; this package reads the answers. Every
 failure is an `IApiError` value in an `IResult` of `@fundusstack/platform-sdk/core`; nothing throws.
@@ -859,8 +859,8 @@ it in its own build and tests.
 | `defineManifest`        | Declares a manifest with type checking (unknown members are type errors); returns it unchanged                |
 | `satisfiesVersionRange` | Whether a version satisfies `requiredPlatformVersion` (`1.x`, `^1.4`, `^0.3`)                                 |
 | `isNormalizedPath`      | Whether a path is absolute and in normalized form; the platform's proxy uses it as well                       |
-| `namespaceOf`           | `mcp-gateway` → `mcp_gateway`, the namespace of SpiceDB definitions                                           |
-| `remoteNameOf`          | `mcp-gateway` → `fundus_mcp_gateway`, the Module Federation name of the product's remote                      |
+| `namespaceOf`           | `gateway` → `gateway`, the namespace of SpiceDB definitions                                                   |
+| `remoteNameOf`          | `gateway` → `fundus_gateway`, the Module Federation name of the product's remote                              |
 | `manifestMaxBytes`      | 256 KiB, the largest manifest the platform reads                                                              |
 | `IFundusManifest`       | Type of a validated manifest, every default applied                                                           |
 | `IFundusManifestSource` | Type of a manifest as a product writes it                                                                     |

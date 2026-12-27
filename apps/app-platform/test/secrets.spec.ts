@@ -213,7 +213,7 @@ test.describe("deleting", () => {
     const dialog = page.getByRole("alertdialog", { name: "Delete the folder /payments/db?" });
     await dialog.getByRole("button", { name: "Delete Folder" }).click();
     await expect(dialog.getByText("Services still use it")).toBeVisible();
-    await expect(dialog.getByText("mcp_gateway/server:123", { exact: false })).toBeVisible();
+    await expect(dialog.getByText("gateway/server:123", { exact: false })).toBeVisible();
     await expect(dialog.getByRole("button", { name: "Delete Folder" })).toHaveCount(0);
     await expectSettledAccessible(page);
     await dialog.getByRole("button", { name: "Close" }).click();

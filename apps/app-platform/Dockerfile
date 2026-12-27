@@ -8,7 +8,7 @@
 # It serves port 8080 with @fundusstack/server-sdk/static: plain HTTP with the
 # image's own fundus.config.yaml, mutual TLS with the internal authority when
 # the installation mounts one whose section `appPlatform` names TLS files.
-# The Content Security Policy and its nonce are set by service-gateway, which
+# The Content Security Policy and its nonce are set by service-proxy, which
 # forwards the page.
 
 # Tag and digest; Renovate updates both.

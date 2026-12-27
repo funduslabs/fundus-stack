@@ -393,6 +393,13 @@
       "when": 1798225483362,
       "tag": "0055_tenancy_logo",
       "breakpoints": true
+    },
+    {
+      "idx": 56,
+      "version": "7",
+      "when": 1798377839196,
+      "tag": "0056_proxy_route",
+      "breakpoints": true
     }
   ]
 }

@@ -5,7 +5,7 @@ import { z } from "zod";
  */
 export const listAuthorizedResourcesQuerySchema = z.object({
   /**
-   * @example "mcp_gateway/server"
+   * @example "gateway/server"
    */
   "filter[type]": z.string().regex(new RegExp("^[a-z0-9_/-]+$", "u")),
   "filter[permission]": z.string().regex(new RegExp("^[a-z0-9_]+$", "u")),

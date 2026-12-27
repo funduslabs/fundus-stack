@@ -27,7 +27,7 @@ platform:
   spiceDb:
     url: http://localhost:8443
     presharedKey: ${env:SPICEDB_PRESHARED_KEY}
-  # The way out of service-gateway (its fundus.config.yaml), through which the
+  # The way out of service-proxy (its fundus.config.yaml), through which the
   # platform calls URLs that tenants entered; it does not start without it.
   wayOut:
     url: http://localhost:3002

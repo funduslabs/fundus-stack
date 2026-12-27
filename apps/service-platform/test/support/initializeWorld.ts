@@ -55,7 +55,7 @@ export function initializeWorld(
   world.replicaMetricsUrls = [];
   world.hostServers = [];
   delete world.servicePort;
-  world.gatewayPorts = [];
+  world.proxyPorts = [];
   delete world.startFailure;
   delete world.installationConfigFile;
   delete world.lastCommand;

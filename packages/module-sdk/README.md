@@ -186,7 +186,7 @@ point. The file imports only the module SDK and contracts packages and has
 no side effect: everything expensive is behind a `load` function.
 
 ```ts
-// apps/module-mcp-gateway/src/module.ts
+// apps/module-gateway/src/module.ts
 import {
   defineModule,
   definePlugin,
@@ -195,12 +195,12 @@ import {
   platformRoutes,
 } from "@fundusstack/module-sdk";
 import { handoffOpened } from "@fundusstack/handoff-contracts";
-import { serverTabs } from "@fundusstack/mcp-gateway-contracts";
+import { serverTabs } from "@fundusstack/gateway-contracts";
 
 export default defineModule({
-  slug: "mcp-gateway",
+  slug: "gateway",
   version: "1.4.0",
-  isEnabled: ({ permissions }) => permissions.has("mcp-gateway.use"),
+  isEnabled: ({ permissions }) => permissions.has("gateway.use"),
   extensionPoints: [serverTabs],
   plugins: [
     definePlugin(platformRoutes, {
@@ -208,7 +208,7 @@ export default defineModule({
     }),
     definePlugin(platformNavigationItems, {
       order: 10,
-      isEnabled: ({ permissions }) => permissions.has("mcp-gateway.approve_servers"),
+      isEnabled: ({ permissions }) => permissions.has("gateway.approve_servers"),
       meta: { label: { en: "Approvals", de: "Freigaben" }, icon: "check", path: "/approvals" },
     }),
   ],
@@ -230,12 +230,12 @@ export default defineModule({
 ### Extension points and plugins
 
 ```ts
-// packages/mcp-gateway-contracts/src/extensionPoints/serverTabs.ts
+// packages/gateway-contracts/src/extensionPoints/serverTabs.ts
 import { defineExtensionPoint, localizedText, type } from "@fundusstack/module-sdk";
 import { z } from "zod";
 
 export const serverTabs = defineExtensionPoint({
-  id: "mcp-gateway.server.tabs", // starts with the slug of the owner
+  id: "gateway.server.tabs", // starts with the slug of the owner
   version: 1, // raised by every breaking change
   kind: "component", // or "value" (load returns a value) or "meta" (only meta)
   isMultiple: true, // or exactly one plugin
@@ -285,7 +285,7 @@ The extension points of the host:
 The pages of `platformRoutes` are created below the route the host passes:
 
 ```ts
-// apps/module-mcp-gateway/src/routes/moduleRoutes.ts
+// apps/module-gateway/src/routes/moduleRoutes.ts
 export const moduleRoutes: ICreateModuleRoutes = (parentRoute) => [
   createRoute({
     getParentRoute: () => parentRoute,
@@ -305,10 +305,10 @@ navigate with relative paths or the route objects.
 ## The build of a module
 
 ```ts
-// apps/module-mcp-gateway/rsbuild.config.ts
+// apps/module-gateway/rsbuild.config.ts
 import { defineModuleConfig } from "@fundusstack/module-sdk/build";
 
-export default defineModuleConfig({ slug: "mcp-gateway", module: "./src/module.ts" });
+export default defineModuleConfig({ slug: "gateway", module: "./src/module.ts" });
 ```
 
 `@rsbuild/core` is an optional peer dependency: only the build of a module
@@ -316,7 +316,7 @@ needs it. The preset fixes what every module has in common:
 
 | Setting     | Value                                                                                                                                       |
 | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| Remote name | `fundus_<slug>` with `-` replaced by `_` (`fundus_mcp_gateway`, `fundus_x_invoices`); `platform` is reserved                                |
+| Remote name | `fundus_<slug>` with `-` replaced by `_` (`fundus_gateway`, `fundus_x_invoices`); `platform` is reserved                                    |
 | Exposes     | Only `./module`: the file of `module`, with the field `platform` set                                                                        |
 | Entry       | `mf-manifest.json` at the root of `dist/`, the only file without a content hash; no HTML page, entries of `config` are replaced             |
 | File names  | A content hash in every other file name, the remote entry included, in every mode; the statistics of Module Federation are dropped          |
@@ -443,7 +443,7 @@ function ServerList() {
   const language = useLanguage(); // renders again when the user changes it
   const theme = useTheme(); // "light" or "dark", likewise
   // …
-  return permissions.has("mcp-gateway.approve_servers") ? <ApproveButton /> : null;
+  return permissions.has("gateway.approve_servers") ? <ApproveButton /> : null;
 }
 
 // SDKs take the platform's fetch as their transport.
@@ -455,7 +455,7 @@ const client = createPlatformClient({ platformUrl: location.origin, transport: m
 | `principal`     | `{ id, type, displayName }` of the signed-in user; no email address or token                                                                                    |
 | `tenant`        | `{ id, name }`                                                                                                                                                  |
 | `module`        | `{ slug, name, version }` of the calling module                                                                                                                 |
-| `permissions`   | `has(permission)` for tenant-wide permissions (`mcp-gateway.approve_servers`); hiding only, the service enforces                                                |
+| `permissions`   | `has(permission)` for tenant-wide permissions (`gateway.approve_servers`); hiding only, the service enforces                                                    |
 | `fetch`         | Relative paths of the tenant origin only, session cookie and `traceparent`, no redirects, no `Authorization` or `Cookie` header; errors thrown as `FundusError` |
 | `notifications` | `toast({ title, description?, tone? })`, tones `neutral`, `info`, `success`, `warning`, `danger`                                                                |
 
@@ -722,18 +722,18 @@ const runtime = createPlatformRuntime({
   theme: "light",
 });
 const registry = createPluginRegistry({ platformVersion: SDK_VERSION, context, bus: runtime.bus });
-const exported = await loadRemote<{ default: unknown }>("fundus_mcp_gateway/module");
+const exported = await loadRemote<{ default: unknown }>("fundus_gateway/module");
 const platform = createPlatform({
   principal: session.principal, // only id, type and displayName are copied
   tenant: session.tenant,
-  module: { slug: "mcp-gateway", name: "MCP Gateway", version: "1.4.0" },
+  module: { slug: "gateway", name: "Gateway", version: "1.4.0" },
   permissions: { has: (permission) => current.has(permission) }, // asked on every check
   toast: ({ title, description, tone }) => showToast(title, description, tone),
 });
 await registry.register({
   module: exported?.default,
-  slug: "mcp-gateway",
-  name: "MCP Gateway",
+  slug: "gateway",
+  name: "Gateway",
   position: 0,
   platform,
 });
@@ -1154,8 +1154,8 @@ import { createTestPlatform, TestPlatformProvider } from "@fundusstack/module-sd
 import module from "../src/module.ts";
 
 const test = createTestPlatform({
-  module: { slug: "mcp-gateway" },
-  permissions: ["mcp-gateway.use"],
+  module: { slug: "gateway" },
+  permissions: ["gateway.use"],
   language: "de",
   fetch: (request) => Response.json({ data: [] }),
 });
@@ -1165,19 +1165,17 @@ render(
     <ServerList />
   </TestPlatformProvider>,
 );
-act(() => test.setPermissions(["mcp-gateway.use", "mcp-gateway.approve_servers"])); // isEnabled runs again
+act(() => test.setPermissions(["gateway.use", "gateway.approve_servers"])); // isEnabled runs again
 act(() => test.publish(handoffOpened, { handoffId: "hnd_1" })); // as its owner
-act(() => void test.emit({ type: "mcp-gateway.server.approved", data: { serverId: "srv_1" } }));
+act(() => void test.emit({ type: "gateway.server.approved", data: { serverId: "srv_1" } }));
 act(() => test.setTheme("dark")); // useTheme() renders again
 expect(test.published).toContainEqual({
-  publisher: "mcp-gateway",
+  publisher: "gateway",
   event: "handoff.open_requested",
   payload: { handoffId: "hnd_1" },
 });
 expect(test.toasts).toEqual([{ title: "Approved", tone: "success" }]);
-expect(test.requests.map((request) => request.url)).toContain(
-  `${location.origin}/api/mcp-gateway/v1/servers`,
-);
+expect(test.requests.map((request) => request.url)).toContain(`${location.origin}/api/gateway/v1/servers`);
 ```
 
 - The test platform has a test user (`usr_test`) in a test tenant
@@ -1208,11 +1206,11 @@ that renders a component (policy 06 § 6.4):
 ```tsx
 // src/module.stories.tsx
 import { ModuleRouteStory, PluginStory } from "@fundusstack/module-sdk/fakes";
-import { serverTabs } from "@fundusstack/mcp-gateway-contracts";
+import { serverTabs } from "@fundusstack/gateway-contracts";
 import module from "./module.ts";
 
 export const Approvals: Story = {
-  render: () => <ModuleRouteStory module={module} path="/approvals" permissions={["mcp-gateway.use"]} />,
+  render: () => <ModuleRouteStory module={module} path="/approvals" permissions={["gateway.use"]} />,
 };
 
 export const CostsTab: Story = {
@@ -1291,7 +1289,7 @@ export const mockApi = setupMockApi();
 export const Unavailable: Story = {
   parameters: {
     mockApi: {
-      handlers: { gateway: [http.all("*/api/mcp-gateway/*", () => new HttpResponse(null, { status: 503 }))] },
+      handlers: { gateway: [http.all("*/api/gateway/*", () => new HttpResponse(null, { status: 503 }))] },
     },
   },
 };

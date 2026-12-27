@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import costs from "../../test/fixtures/costs/module.ts";
-import mcpGateway from "../../test/fixtures/mcpGateway/module.ts";
+import gateway from "../../test/fixtures/gateway/module.ts";
 import { register, testRegistry, USER } from "../../test/registryHelpers.ts";
 import {
   broken,
@@ -107,15 +107,15 @@ export const HostFallbacks: IStory = {
   ),
 };
 
-/** The example configuration of the vault note "Module SDK": x-costs adds a tab to the page of mcp-gateway. */
+/** The example configuration of the vault note "Module SDK": x-costs adds a tab to the page of gateway. */
 export const PluginsOfOtherModules: IStory = {
   loaders: [
     async () => {
       const registry = createPluginRegistry({
         platformVersion: "0.5.0",
-        context: { ...USER, permissions: ["mcp-gateway.use", "x-costs.view"] },
+        context: { ...USER, permissions: ["gateway.use", "x-costs.view"] },
       });
-      for (const [position, module] of [mcpGateway, costs].entries()) {
+      for (const [position, module] of [gateway, costs].entries()) {
         await registry.register({
           module,
           slug: module.slug,

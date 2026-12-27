@@ -116,8 +116,8 @@ describe("startStaticServer over mutual TLS", () => {
     writeFileSync(tls.authorityFile, authority.certificate);
     const running = await start({ directory: writeBuild(), fallback: "index.html", tls });
     expect(running.url.startsWith("https://")).toBe(true);
-    const client = await issued(authority, "service-gateway", ["client"]);
-    const foreign = await issued(stranger, "service-gateway", ["client"]);
+    const client = await issued(authority, "service-proxy", ["client"]);
+    const foreign = await issued(stranger, "service-proxy", ["client"]);
     const base = { url: `${running.url}/notes`, ca: authority.certificate };
     expect(await statusOf({ ...base, client })).toBe(200);
     expect(await statusOf(base)).toBe(403);

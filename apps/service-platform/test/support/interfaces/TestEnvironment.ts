@@ -13,21 +13,21 @@ import type { TestIdentity } from "./TestIdentity.ts";
  * tenants and unique addresses.
  */
 export interface TestEnvironment extends StartedContainers {
-  /** The entry of the installation under test: `service-gateway` on the public port, which every request passes. */
+  /** The entry of the installation under test: `service-proxy` on the public port, which every request passes. */
   readonly service: IServiceContainer;
-  /** The way out of the gateway, on a port of its own that only services call. */
+  /** The way out of the proxy, on a port of its own that only services call. */
   readonly wayOutUrl: string;
   /** The same way out, as the test process reaches it on its published port. */
   readonly localWayOutUrl: string;
-  /** `service-platform` behind the gateway, on a port of its own, reached over mutual TLS only. */
+  /** `service-platform` behind the proxy, on a port of its own, reached over mutual TLS only. */
   readonly platform: IServiceContainer;
-  /** The run's internal authority, with the certificates of the platform, the gateway and the stub product. */
+  /** The run's internal authority, with the certificates of the platform, the proxy and the stub product. */
   readonly certificates: InternalCertificates;
   /** A `fetch` over mutual TLS with the platform's certificate, as a service calls the way out or the stub product. */
   readonly internalFetch: IMtlsFetch["fetch"];
   /** The stub product that records requests and verifies platform JWTs. */
   readonly stubProduct: StubProduct;
-  /** The image of `app-platform` over mutual TLS with the run's internal authority, which the gateways forward to. */
+  /** The image of `app-platform` over mutual TLS with the run's internal authority, which the proxies forward to. */
   readonly hostServer: { readonly url: string; readonly stop: () => Promise<void> };
   /** The webhook receiver that records deliveries. */
   readonly webhookReceiver: WebhookReceiver;
@@ -37,8 +37,8 @@ export interface TestEnvironment extends StartedContainers {
   readonly otlpEndpoint: string;
   /** URL of the service's Prometheus endpoint, on a port of its own. */
   readonly metricsUrl: string;
-  /** URL of the gateway's Prometheus endpoint, on a port of its own. */
-  readonly gatewayMetricsUrl: string;
+  /** URL of the proxy's Prometheus endpoint, on a port of its own. */
+  readonly proxyMetricsUrl: string;
   /** The `fundus.config.yaml` of `platform`, for the server commands of a scenario without an installation of its own. */
   readonly configFile: string;
   /** Folder of the run's files: config files and service logs. */
@@ -47,7 +47,7 @@ export interface TestEnvironment extends StartedContainers {
   readonly network: StartedNetwork;
   /**
    * The networks of the proxies the services trust: the subnet of `network`,
-   * where the gateways are, and Docker's bridges (`172.16.0.0/12`), from whose
+   * where the proxies are, and Docker's bridges (`172.16.0.0/12`), from whose
    * gateway addresses the published ports' proxy connects.
    */
   readonly trustedNetworks: readonly string[];

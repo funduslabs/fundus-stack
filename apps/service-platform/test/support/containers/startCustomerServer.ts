@@ -21,8 +21,8 @@ type Received = NonNullable<ReturnType<CustomerServer["lastRequest"]>>;
  * `404` for its manifest until the scenario gives it one (`serveManifest`).
  *
  * @param input - The authority of the tenant's client certificates, its
- *   name on the run's network, and, for a server the gateway must not
- *   reach, the gateway container, on whose loopback it then listens.
+ *   name on the run's network, and, for a server the proxy must not
+ *   reach, the proxy container, on whose loopback it then listens.
  */
 export async function startCustomerServer(input: {
   readonly trusted: string;

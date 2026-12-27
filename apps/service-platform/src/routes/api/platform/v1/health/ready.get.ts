@@ -25,7 +25,7 @@ defineRouteMeta({
     tags: ["system"],
     summary: "Readiness of the service",
     description:
-      "Readiness for probes: runs every readiness check (PostgreSQL, SpiceDB, Valkey and the start steps). When all pass, `200` with the resource `health-checks` `ready`, the status `pass` and each check under `checks`. Otherwise `503` with one error `unavailable` per failing check, its name in `meta.check` and its output in `detail`, and every check under the document's `meta.checks`. Served on every host, including the internal service address, before tenant resolution and authentication; through `service-gateway` it counts against the rate limit of the client address (`429`).",
+      "Readiness for probes: runs every readiness check (PostgreSQL, SpiceDB, Valkey and the start steps). When all pass, `200` with the resource `health-checks` `ready`, the status `pass` and each check under `checks`. Otherwise `503` with one error `unavailable` per failing check, its name in `meta.check` and its output in `detail`, and every check under the document's `meta.checks`. Served on every host, including the internal service address, before tenant resolution and authentication; through `service-proxy` it counts against the rate limit of the client address (`429`).",
     servers: [
       { url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } },
       {

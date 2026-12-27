@@ -1,6 +1,6 @@
 /** One permission check of `authz.evaluate`. */
 export interface IPermissionCheck {
-  /** `<type>:<id>`, e.g. `mcp_gateway/server:srv_1`. */
+  /** `<type>:<id>`, e.g. `gateway/server:srv_1`. */
   readonly resource: string;
   /** The permission, e.g. `call`. */
   readonly permission: string;

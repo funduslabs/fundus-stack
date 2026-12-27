@@ -9,13 +9,13 @@ import { tenantIssuerOf } from "../../../services/tenantIssuerOf.ts";
 import { findTenantById } from "../../../repositories/findTenantById.ts";
 
 /**
- * Who calls the way out of the gateway: a JWT that the platform signed for
- * `aud` `gateway`, issued for the tenant it names, to a service of the
+ * Who calls the way out of the proxy: a JWT that the platform signed for
+ * `aud` `proxy`, issued for the tenant it names, to a service of the
  * installation or to the platform itself. It is checked with the verifier
  * every service uses (policy § 9.6 (4)). The status of the tenant is not
  * asked for: who may get a JWT for it decides that.
  *
- * @param context - The request of the gateway.
+ * @param context - The request of the proxy.
  * @param token - The JWT of the service.
  * @returns The tenant of the call, or `undefined` when the JWT is refused.
  */

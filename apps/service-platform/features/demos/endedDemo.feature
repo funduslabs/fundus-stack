@@ -1,6 +1,6 @@
 @replica
 Feature: The address of an ended demo says that the demo has ended
-  A demo that is marked for deletion or being deleted has ended. The gateway's
+  A demo that is marked for deletion or being deleted has ended. The proxy's
   lookup of its address then has `endedDemo`: the language of the demo, the day
   until which its data is kept (`platform.demos.keptAfterEnd` after the mark)
   and where people ask (`platform.demos.contactUrl`), and nothing else. The
@@ -26,7 +26,7 @@ Feature: The address of an ended demo says that the demo has ended
     When I send GET "/api/platform/v1/organization" to tenant "tryout"
     Then the response status is 403
     And the response is the error "tenant_suspended"
-    Given the requests of the scenario go to that platform behind its gateway
+    Given the requests of the scenario go to that platform behind its proxy
     And the request header "X-Fundus-Lookup" is "address"
     And the request header "X-Fundus-Admission" is "1"
     When I send GET "/" to tenant "tryout"
@@ -34,7 +34,7 @@ Feature: The address of an ended demo says that the demo has ended
     And the response value "/endedDemo/locale" is "en"
     And the response value "/endedDemo/keptUntil" is "{keptUntil}"
     And the response value "/endedDemo/contactUrl" is "https://example.com/contact"
-    Given the requests of the scenario go through the gateway of that platform again
+    Given the requests of the scenario go through the proxy of that platform again
     And 1500 milliseconds pass
     And "olga" sets the status of tenant "tryout" to "being_deleted"
     When I send GET "/" to tenant "tryout"
@@ -80,7 +80,7 @@ Feature: The address of an ended demo says that the demo has ended
     And the response text contains no "example.com"
     Given 1500 milliseconds pass
     And "olga" sets the status of tenant "customer" to "being_deleted"
-    And the requests of the scenario go to that platform behind its gateway
+    And the requests of the scenario go to that platform behind its proxy
     And the request header "X-Fundus-Lookup" is "address"
     And the request header "X-Fundus-Admission" is "1"
     When I send GET "/" to tenant "customer"

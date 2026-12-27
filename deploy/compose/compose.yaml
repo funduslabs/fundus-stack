@@ -1,5 +1,5 @@
 # The platform for local product development: its three deployables
-# app-platform, service-platform (several replicas) and service-gateway, the
+# app-platform, service-platform (several replicas) and service-proxy, the
 # one entry point, with PostgreSQL, SpiceDB, Valkey, the SMTP mail service
 # and Mailpit. See README.md; secrets come from `.env` (`./generate-env.sh`).
 name: fundus
@@ -58,7 +58,7 @@ services:
     restart: unless-stopped
     networks: [platform]
 
-  # The realtime fan-out between the platform replicas, and the gateway's
+  # The realtime fan-out between the platform replicas, and the proxy's
   # cache of JWTs and its rate limit counters. Nothing in it must survive a
   # restart.
   valkey:
@@ -101,8 +101,8 @@ services:
     networks: [smtp]
 
   # The host page: the build of app-platform, served as static files over
-  # mutual TLS to the gateway alone, which sets its Content Security Policy.
-  # It starts before the gateway, which forwards every page to it.
+  # mutual TLS to the proxy alone, which sets its Content Security Policy.
+  # It starts before the proxy, which forwards every page to it.
   app-platform:
     image: ${FUNDUS_APP_PLATFORM_IMAGE:-app-platform:dev}
     build:
@@ -118,8 +118,8 @@ services:
   # Stateless: the replicas share PostgreSQL, SpiceDB and Valkey, and apply
   # the migrations once under an advisory lock when they start together.
   # `docker compose up --build` builds the image from this checkout. To run
-  # a published one, set FUNDUS_PLATFORM_IMAGE, FUNDUS_GATEWAY_IMAGE and
-  # FUNDUS_APP_PLATFORM_IMAGE, then `docker compose pull platform gateway
+  # a published one, set FUNDUS_PLATFORM_IMAGE, FUNDUS_PROXY_IMAGE and
+  # FUNDUS_APP_PLATFORM_IMAGE, then `docker compose pull platform proxy
   # app-platform` and `docker compose up -d --no-build` (README: Start).
   platform:
     image: ${FUNDUS_PLATFORM_IMAGE:-service-platform:dev}
@@ -164,16 +164,16 @@ services:
   # fundus.config.yaml). One replica publishes the port itself; several would
   # need a load balancer in front. `docker compose up --build` builds the
   # image from this checkout.
-  gateway:
-    image: ${FUNDUS_GATEWAY_IMAGE:-service-gateway:dev}
+  proxy:
+    image: ${FUNDUS_PROXY_IMAGE:-service-proxy:dev}
     build:
       context: ../..
-      dockerfile: apps/service-gateway/Dockerfile
+      dockerfile: apps/service-proxy/Dockerfile
     ports:
       - "127.0.0.1:${FUNDUS_PORT:-3000}:3000"
     volumes:
-      - ./gateway.config.yaml:/etc/fundus/fundus.config.yaml:ro
-      - ./certificates/gateway:/run/fundus/tls:ro
+      - ./proxy.config.yaml:/etc/fundus/fundus.config.yaml:ro
+      - ./certificates/proxy:/run/fundus/tls:ro
     depends_on:
       app-platform:
         condition: service_healthy
@@ -189,12 +189,12 @@ services:
       host:
 
 # Seven networks, so that a product container sees only what it needs:
-# `fundus` (the gateway and the platform; products join it), `database`
+# `fundus` (the proxy and the platform; products join it), `database`
 # (PostgreSQL; products with their own schema join it) and `platform`
 # (everything the platform uses, products never join it: Valkey has no
-# password) and `exchange` (the gateway and Valkey, for the cached JWTs;
-# products never join it either) and `host` (the gateway and app-platform,
-# whose pages only the gateway serves), `mail` (the platform and the mail
+# password) and `exchange` (the proxy and Valkey, for the cached JWTs;
+# products never join it either) and `host` (the proxy and app-platform,
+# whose pages only the proxy serves), `mail` (the platform and the mail
 # service, which only the platform may reach: the mails hold sign-in codes)
 # and `smtp` (the SMTP mail service and Mailpit, the way to the mail server).
 networks:
@@ -203,10 +203,10 @@ networks:
       config:
         - subnet: 10.89.250.0/24
           # Containers get addresses from the upper half only, so the
-          # gateway's fixed address stays free.
+          # proxy's fixed address stays free.
           ip_range: 10.89.250.128/25
-  # Fixed subnets: the way out of the gateway reaches none of the project's
-  # networks (wayOut.clusterNetworks in gateway.config.yaml).
+  # Fixed subnets: the way out of the proxy reaches none of the project's
+  # networks (wayOut.clusterNetworks in proxy.config.yaml).
   database:
     ipam:
       config:

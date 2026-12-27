@@ -18,7 +18,7 @@ export interface PlatformTenant {
 
 /** The module that calls the platform. */
 export interface PlatformModule {
-  /** `mcp-gateway`: the slug of its registration, `x-` for a customer module. */
+  /** `gateway`: the slug of its registration, `x-` for a customer module. */
   readonly slug: string;
   /** The name of its registration. */
   readonly name: string;
@@ -31,7 +31,7 @@ export interface PlatformModule {
  * things; the service enforces every permission.
  */
 export interface PlatformPermissions {
-  /** `has("mcp-gateway.approve_servers")`. */
+  /** `has("gateway.approve_servers")`. */
   has(permission: string): boolean;
 }
 

@@ -1,10 +1,10 @@
-Feature: The gateway looks up what the host of a request is
-  `service-gateway` asks with the headers `X-Fundus-Lookup: address` and
+Feature: The proxy looks up what the host of a request is
+  `service-proxy` asks with the headers `X-Fundus-Lookup: address` and
   `X-Fundus-Admission: 1` what the `Host` of a request is, before it reads
   any credential: the operator address, the stored address of a tenant with
   the tenant's id and whether it is suspended, with `endedDemo` for a demo that
   has ended, or no address of the installation (`404`). A tenant that is still being set up has no address
-  yet. Only the gateway asks: it removes both headers from the requests of
+  yet. Only the proxy asks: it removes both headers from the requests of
   clients.
 
   Background:
@@ -13,7 +13,7 @@ Feature: The gateway looks up what the host of a request is
 
   @smoke
   Scenario: The address of a tenant names the tenant
-    Given the requests of the scenario go to the platform behind the gateway
+    Given the requests of the scenario go to the platform behind the proxy
     And the request header "X-Fundus-Lookup" is "address"
     And the request header "X-Fundus-Admission" is "1"
     When I send GET "/" to tenant "acme"
@@ -23,7 +23,7 @@ Feature: The gateway looks up what the host of a request is
     And the response value "/isSuspended" is "false"
 
   Scenario: The operator address is no tenant's
-    Given the requests of the scenario go to the platform behind the gateway
+    Given the requests of the scenario go to the platform behind the proxy
     And the request header "X-Fundus-Lookup" is "address"
     And the request header "X-Fundus-Admission" is "1"
     And the request header "Host" is "platform.test:{servicePort}"
@@ -33,7 +33,7 @@ Feature: The gateway looks up what the host of a request is
     And the response has no value "/tenantId"
 
   Scenario: Any other host is no address
-    Given the requests of the scenario go to the platform behind the gateway
+    Given the requests of the scenario go to the platform behind the proxy
     And the request header "X-Fundus-Lookup" is "address"
     And the request header "X-Fundus-Admission" is "1"
     And the request header "Host" is "nobody-{scenario}.platform.test:{servicePort}"
@@ -43,7 +43,7 @@ Feature: The gateway looks up what the host of a request is
 
   Scenario: The address of a suspended tenant says so
     Given "olga" sets the status of tenant "acme" to "suspended"
-    And the requests of the scenario go to the platform behind the gateway
+    And the requests of the scenario go to the platform behind the proxy
     And the request header "X-Fundus-Lookup" is "address"
     And the request header "X-Fundus-Admission" is "1"
     When I send GET "/" to tenant "acme"
@@ -59,7 +59,7 @@ Feature: The gateway looks up what the host of a request is
     And "olga" sets the status of tenant "tryout" to "deletion_due"
     And "olga" sets the status of tenant "paused" to "suspended"
     And "olga" sets the status of tenant "acme" to "deletion_due"
-    And the requests of the scenario go to the platform behind the gateway
+    And the requests of the scenario go to the platform behind the proxy
     And the request header "X-Fundus-Lookup" is "address"
     And the request header "X-Fundus-Admission" is "1"
     When I send GET "/" to tenant "tryout"
@@ -76,16 +76,16 @@ Feature: The gateway looks up what the host of a request is
     Then the response value "/isSuspended" is "true"
     And the response has no value "/endedDemo"
 
-  Scenario: The address lookup is the gateway's own
-    Given the requests of the scenario go to the platform behind the gateway
+  Scenario: The address lookup is the proxy's own
+    Given the requests of the scenario go to the platform behind the proxy
     And the request header "X-Fundus-Lookup" is "address"
     When I send GET "/" to tenant "acme"
     Then the response status is 400
     And the response is the error "invalid_request"
 
-  Scenario: The gateway asks for the hosts of all service addresses, whatever the host of the request
+  Scenario: The proxy asks for the hosts of all service addresses, whatever the host of the request
     An installation without `platform.serviceAddresses` has none.
-    Given the requests of the scenario go to the platform behind the gateway
+    Given the requests of the scenario go to the platform behind the proxy
     And the request header "X-Fundus-Lookup" is "service-addresses"
     And the request header "X-Fundus-Admission" is "1"
     And the request header "Host" is "nobody-{scenario}.platform.test:{servicePort}"

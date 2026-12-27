@@ -24,11 +24,11 @@ test.describe("TestPlatformProvider", () => {
     await expect(navigation).toHaveCount(0);
     await expect(page.getByText("may not approve")).toBeVisible();
 
-    await updateStoryArgs(page, { permissions: ["mcp-gateway.use", "mcp-gateway.approve_servers"] });
+    await updateStoryArgs(page, { permissions: ["gateway.use", "gateway.approve_servers"] });
     await expect(navigation).toHaveText(["Approvals"]);
     await expect(page.getByText("may approve", { exact: true })).toBeVisible();
 
-    await updateStoryArgs(page, { permissions: ["mcp-gateway.approve_servers"] });
+    await updateStoryArgs(page, { permissions: ["gateway.approve_servers"] });
     await expect(navigation).toHaveCount(0);
   });
 
@@ -41,15 +41,15 @@ test.describe("TestPlatformProvider", () => {
 
     // To the module: a browser event to its listener, which fetches, and a server event to its component.
     await page.getByRole("button", { name: "Publish handoff.opened" }).click();
-    await expect(recorded("Shown handoffs")).toHaveText('hnd_7 by mcp-gateway: {"data":["srv_1"]}');
+    await expect(recorded("Shown handoffs")).toHaveText('hnd_7 by gateway: {"data":["srv_1"]}');
     await page.getByRole("button", { name: "Emit platform.user.deleted" }).click();
     await expect(page.getByRole("status", { name: "Deleted users" })).toHaveText("usr_9");
 
     // From the module: the test observes what it published and requested.
     await page.getByRole("button", { name: "open", exact: true }).click();
     await expect(recorded("Published")).toHaveText(
-      "handoff: handoff.opened; mcp-gateway: handoff.open_requested",
+      "handoff: handoff.opened; gateway: handoff.open_requested",
     );
-    await expect(recorded("Requests")).toHaveText("/api/mcp-gateway/v1/servers");
+    await expect(recorded("Requests")).toHaveText("/api/gateway/v1/servers");
   });
 });

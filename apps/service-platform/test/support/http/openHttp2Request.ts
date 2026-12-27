@@ -16,8 +16,8 @@ export function openHttp2Request(world: PlatformWorld, call: InternalCall): Http
   const { certificates, platformPort } = world.internalTls;
   const session = connect(`https://localhost:${platformPort}`, {
     ca: readFileSync(certificates.authorityFile, "utf8"),
-    cert: readFileSync(certificates.gateway.certificateFile, "utf8"),
-    key: readFileSync(certificates.gateway.privateKeyFile, "utf8"),
+    cert: readFileSync(certificates.proxy.certificateFile, "utf8"),
+    key: readFileSync(certificates.proxy.privateKeyFile, "utf8"),
   });
   const headers = Object.fromEntries(
     Object.entries(call.headers ?? {}).map(([name, value]) => [name, interpolate(value, world.values)]),

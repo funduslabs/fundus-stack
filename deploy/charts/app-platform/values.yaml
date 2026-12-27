@@ -26,13 +26,13 @@ logLevel: info
 extraVolumes: []
 extraVolumeMounts: []
 
-# service-gateway reaches it here, over mutual TLS with
+# service-proxy reaches it here, over mutual TLS with
 # `global.fundus.mtls.enabled`; no Ingress names it.
 service:
   type: ClusterIP
   port: 8080
 
-# Only service-gateway reaches it; enforced where the network plugin
+# Only service-proxy reaches it; enforced where the network plugin
 # supports NetworkPolicy.
 networkPolicy:
   enabled: true

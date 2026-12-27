@@ -4,12 +4,12 @@ export interface IUpdateCustomerServiceArgs {
   readonly etag: string;
   /** The new display name of the service. */
   readonly name?: string;
-  /** The new base URL the gateway sends requests to. */
+  /** The new base URL the proxy sends requests to. */
   readonly url?: string;
   /** The new certificate authority that signs the service's certificates. */
   readonly certificateAuthority?: string;
   /** The service account that delivers the events of the service from now on; `null` for none. */
   readonly serviceAccountId?: string | null;
-  /** `disabled` stops the gateway from reaching the service; `active` allows it again. */
+  /** `disabled` stops the proxy from reaching the service; `active` allows it again. */
   readonly status?: "active" | "disabled";
 }

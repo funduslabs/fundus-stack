@@ -36,7 +36,7 @@ Feature: Get a product
 
   @operation:getProduct:404
   Scenario: An unknown product is not found
-    When "bob" sends GET "/api/platform/v1/organization/products/mcp-gateway" to tenant "acme"
+    When "bob" sends GET "/api/platform/v1/organization/products/gateway" to tenant "acme"
     Then the response status is 404
     And the response is the error "not_found"
     And the response matches the documented schema

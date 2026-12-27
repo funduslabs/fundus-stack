@@ -15,7 +15,7 @@ export interface ICreateServiceCredentialsArgs {
    * `https`, with a `fetch` that presents the service's client certificate.
    */
   readonly internalUrl?: string;
-  /** The slug of the service, the `client_id` of its service account (`mcp-gateway`). */
+  /** The slug of the service, the `client_id` of its service account (`gateway`). */
   readonly serviceSlug: string;
   /** How the service authenticates at the token endpoint. */
   readonly authentication: IServiceClientAuthentication;

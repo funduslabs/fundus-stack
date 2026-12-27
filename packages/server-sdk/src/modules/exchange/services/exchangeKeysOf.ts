@@ -1,11 +1,11 @@
 import type { IExchangeKeys } from "../interfaces/IExchangeKeys.ts";
 
-/** Prefix of the Valkey keys of the gateway's credential exchange. */
+/** Prefix of the Valkey keys of the proxy's credential exchange. */
 const KEY_PREFIX = "fundus:exchange:";
 
 /**
- * The Valkey keys of one session or opaque token, which the gateway and the
- * authorisation server share: the gateway caches the JWT it got for the
+ * The Valkey keys of one session or opaque token, which the proxy and the
+ * authorisation server share: the proxy caches the JWT it got for the
  * credential, the authorisation server refuses that cache when it revokes the
  * credential. Neither key holds the credential, only its hash.
  *

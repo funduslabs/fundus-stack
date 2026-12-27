@@ -13,7 +13,7 @@ defineRouteMeta({
     tags: ["oauth"],
     summary: "Protected Resource Metadata (RFC 9728)",
     description:
-      'Served for every product path that a product manifest declares as an\nOAuth resource. A declared path may hold `{parameter}` segments, each\nstanding for one segment of unreserved characters without a leading\ndot: the MCP gateway declares `/mcp/{virtualServer}`, so\n`/.well-known/oauth-protected-resource/api/mcp-gateway/mcp/sales` is\nthe document of `https://<tenant-host>/api/mcp-gateway/mcp/sales`, and\n`resource` is exactly that URL (RFC 9728 §3.3). `{resourcePath}` is\nthe path of the resource without the leading slash and may contain\nslashes; a path that no manifest declares is a 404.\n\nAn access token issued for such a resource is bound to the product,\nnot to the one path; which paths, e.g. which virtual\nservers, its user may reach is the product\'s decision.\n\nA 401 from such a path carries\n`WWW-Authenticate: Bearer resource_metadata="https://<tenant-host>/.well-known/oauth-protected-resource/<path>"`,\nset by the proxy on the resource itself (not on paths below it), so\nclients find this document (MCP authorization).\nThe document is the same for every tenant except the host; it does\nnot reveal whether the product is enabled for the organization.\n',
+      'Served for every product path that a product manifest declares as an\nOAuth resource. A declared path may hold `{parameter}` segments, each\nstanding for one segment of unreserved characters without a leading\ndot: the gateway declares `/mcp/{virtualServer}`, so\n`/.well-known/oauth-protected-resource/api/gateway/mcp/sales` is\nthe document of `https://<tenant-host>/api/gateway/mcp/sales`, and\n`resource` is exactly that URL (RFC 9728 §3.3). `{resourcePath}` is\nthe path of the resource without the leading slash and may contain\nslashes; a path that no manifest declares is a 404.\n\nAn access token issued for such a resource is bound to the product,\nnot to the one path; which paths, e.g. which virtual\nservers, its user may reach is the product\'s decision.\n\nA 401 from such a path carries\n`WWW-Authenticate: Bearer resource_metadata="https://<tenant-host>/.well-known/oauth-protected-resource/<path>"`,\nset by the proxy on the resource itself (not on paths below it), so\nclients find this document (MCP authorization).\nThe document is the same for every tenant except the host; it does\nnot reveal whether the product is enabled for the organization.\n',
     servers: [
       {
         url: "https://{tenantHost}",
@@ -28,7 +28,7 @@ defineRouteMeta({
         in: "path",
         required: true,
         schema: { type: "string" },
-        examples: { mcp: { value: "api/mcp-gateway/mcp/sales" } },
+        examples: { mcp: { value: "api/gateway/mcp/sales" } },
       },
     ],
     responses: {

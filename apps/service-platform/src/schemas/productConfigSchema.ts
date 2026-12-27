@@ -21,7 +21,7 @@ export const productConfigSchema = z.object({
     .string()
     .regex(SLUG_PATTERN)
     .refine((slug) => slug !== "platform", "The slug platform is the platform's own.")
-    .refine((slug) => slug !== WAY_OUT_AUDIENCE, "The slug gateway is the way out of service-gateway.")
+    .refine((slug) => slug !== WAY_OUT_AUDIENCE, "The slug proxy is the way out of service-proxy.")
     .refine(
       (slug) => !isCustomerServiceSlug(slug),
       "Slugs that start with x- are those of customer services.",
@@ -38,7 +38,7 @@ export const productConfigSchema = z.object({
   origin: z.url(),
   /**
    * The product's module of the user interface (`Module federation.md`):
-   * where its server is. The module proxy of `service-gateway` fetches the
+   * where its server is. The module proxy of `service-proxy` fetches the
    * module from there, and the module list holds the module while the
    * product is enabled for the tenant. A product without `module` has no
    * module in the list.
@@ -63,11 +63,11 @@ export const productConfigSchema = z.object({
     .optional(),
   /** Removed together with the plans. */
   defaultPlan: z.never({ error: "defaultPlan is gone together with the plans." }).optional(),
-  /** Removed: `service-gateway` limits every request. */
+  /** Removed: `service-proxy` limits every request. */
   rateLimits: z
     .never({
       error:
-        "products[].rateLimits is gone: service-gateway limits every request, set gateway.rateLimits.services.<slug>.",
+        "products[].rateLimits is gone: service-proxy limits every request, set proxy.rateLimits.services.<slug>.",
     })
     .optional(),
   /** Removed: a service that receives events is an internal subscriber, whether or not it is a product. */

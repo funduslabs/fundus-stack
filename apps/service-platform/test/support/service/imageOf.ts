@@ -1,12 +1,12 @@
 /** The environment variables that name the images of a run (`scripts/runFeatures.ts` sets them). */
 const IMAGE_VARIABLES = {
   platform: "SERVICE_PLATFORM_IMAGE",
-  gateway: "SERVICE_GATEWAY_IMAGE",
+  proxy: "SERVICE_PROXY_IMAGE",
   appPlatform: "APP_PLATFORM_IMAGE",
 } as const;
 
 /**
- * The image of `service-platform`, `service-gateway` or `app-platform` that the run built
+ * The image of `service-platform`, `service-proxy` or `app-platform` that the run built
  * from its Dockerfile (policy 06 § 6.3 (1)).
  */
 export function imageOf(service: keyof typeof IMAGE_VARIABLES): string {

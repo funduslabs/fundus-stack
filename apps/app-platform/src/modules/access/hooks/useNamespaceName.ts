@@ -3,7 +3,7 @@ import { useAccessText } from "./useAccessText.ts";
 
 /**
  * The name of a permission namespace in the page's language: the platform,
- * a module of the tenant, else the namespace itself (`mcp-gateway`).
+ * a module of the tenant, else the namespace itself (`data-catalog`).
  *
  * @returns The function that names a namespace.
  */

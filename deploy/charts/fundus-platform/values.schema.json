@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft-07/schema#",
   "title": "Values of the fundus-platform chart",
-  "description": "README.md describes every key. The charts service-platform, service-gateway and app-platform validate their own sections.",
+  "description": "README.md describes every key. The charts service-platform, service-proxy and app-platform validate their own sections.",
   "type": "object",
   "additionalProperties": false,
   "definitions": {
@@ -276,9 +276,9 @@
       "type": "object",
       "description": "Values of the chart service-platform (its values.schema.json)."
     },
-    "service-gateway": {
+    "service-proxy": {
       "type": "object",
-      "description": "Values of the chart service-gateway (its values.schema.json)."
+      "description": "Values of the chart service-proxy (its values.schema.json)."
     },
     "app-platform": {
       "type": "object",

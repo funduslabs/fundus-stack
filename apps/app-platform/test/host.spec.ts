@@ -52,7 +52,7 @@ test("the host reads the session without the email address, and the tenant's mod
   expect(JSON.stringify(session)).not.toContain("@");
   expect(moduleList).toEqual([
     { slug: "notes", name: "Notes", position: 0 },
-    { slug: "mcp-gateway", name: "Gateway", position: 1 },
+    { slug: "gateway", name: "Gateway", position: 1 },
     { slug: "connector", name: "Connector", position: 2 },
     { slug: "legacy", name: "Legacy", position: 3 },
   ]);
@@ -66,13 +66,13 @@ test("the host loads every module of the list from the module proxy, checks it a
   const { states, remotes } = await hostState(page);
   expect(remotes).toEqual([
     { name: "fundus_notes", entry: "/_modules/notes/mf-manifest.json" },
-    { name: "fundus_mcp_gateway", entry: "/_modules/mcp-gateway/mf-manifest.json" },
+    { name: "fundus_gateway", entry: "/_modules/gateway/mf-manifest.json" },
     { name: "fundus_connector", entry: "/_modules/connector/mf-manifest.json" },
     { name: "fundus_legacy", entry: "/_modules/legacy/mf-manifest.json" },
   ]);
   expect(states.map(({ slug, status }) => [slug, status])).toEqual([
     ["notes", "ready"],
-    ["mcp-gateway", "ready"],
+    ["gateway", "ready"],
     ["connector", "ready"],
     ["legacy", "unavailable"],
   ]);

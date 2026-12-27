@@ -3,11 +3,11 @@ name: service-platform
 description: >-
   service-platform of the Fundus platform on Kubernetes: the authorisation
   server, tenants, users, the authorisation API, the registry and webhooks,
-  behind service-gateway. Installed through the platform chart fundus-platform.
+  behind service-proxy. Installed through the platform chart fundus-platform.
 type: application
 # Both follow apps/service-platform/package.json (scripts/syncChartVersion.ts).
-version: 0.86.0
-appVersion: "0.86.0"
+version: 0.87.0
+appVersion: "0.87.0"
 kubeVersion: ">=1.29.0-0"
 home: https://github.com/funduslabs/fundus-stack/tree/main/deploy/charts/service-platform
 sources:

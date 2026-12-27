@@ -2,6 +2,6 @@
  * Names the outbox table `outboxTableSql` creates.
  */
 export interface IOutboxTableSqlArgs {
-  /** `<schema>.<table>`, e.g. `mcp_gateway.outbox_message`. */
+  /** `<schema>.<table>`, e.g. `gateway.outbox_message`. */
   readonly table: string;
 }

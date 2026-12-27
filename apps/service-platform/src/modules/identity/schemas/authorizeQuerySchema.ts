@@ -20,7 +20,7 @@ export const authorizeQuerySchema = z.object({
    */
   state: z.string().max(512).optional(),
   /**
-   * The product resource (RFC 8707), as in its Protected Resource Metadata: `https://<tenant-host>/api/mcp-gateway/mcp/sales`. At most one.
+   * The product resource (RFC 8707), as in its Protected Resource Metadata: `https://<tenant-host>/api/gateway/mcp/sales`. At most one.
    */
   resource: z.url().optional(),
   /**

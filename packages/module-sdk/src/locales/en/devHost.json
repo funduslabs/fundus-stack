@@ -5,7 +5,7 @@
   "home": "Home",
   "plugins": "Plugins",
   "permissions": "Permissions",
-  "permissionsPlaceholder": "mcp-gateway.use mcp-gateway.approve_servers",
+  "permissionsPlaceholder": "gateway.use gateway.approve_servers",
   "applyPermissions": "Apply Permissions",
   "language": "Language",
   "theme": "Theme",

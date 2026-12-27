@@ -248,14 +248,14 @@
                   },
                   "url": {
                     "type": "string",
-                    "description": "Base URL of the module's server, from which the gateway fetches its files."
+                    "description": "Base URL of the module's server, from which the proxy fetches its files."
                   }
                 }
               }
             },
             "serviceAddresses": {
               "type": "array",
-              "description": "Services with a public address of their own, where the gateway serves their public operations and nothing else.",
+              "description": "Services with a public address of their own, where the proxy serves their public operations and nothing else.",
               "items": {
                 "type": "object",
                 "additionalProperties": false,
@@ -377,7 +377,7 @@
           },
           "rateLimits": {
             "not": {},
-            "description": "Removed: service-gateway limits every request; set gateway.rateLimits.services.<slug> in the gateway's chart."
+            "description": "Removed: service-proxy limits every request; set proxy.rateLimits.services.<slug> in the proxy's chart."
           }
         }
       }

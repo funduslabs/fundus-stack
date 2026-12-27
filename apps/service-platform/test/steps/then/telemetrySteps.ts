@@ -20,12 +20,12 @@ Then(
 );
 
 Then(
-  "the gateway's Prometheus metric {string} of its public port with the labels {string} grew by {int} since {string}",
+  "the proxy's Prometheus metric {string} of its public port with the labels {string} grew by {int} since {string}",
   async function (this: PlatformWorld, name: string, labelList: string, growth: number, valueName: string) {
     const before = Number(this.values.get(valueName));
     ok(!Number.isNaN(before), `No baseline "${valueName}" was remembered.`);
     const after = await readPrometheusMetric(
-      this.environment.gatewayMetricsUrl,
+      this.environment.proxyMetricsUrl,
       name,
       publicPortLabels(this, labelList),
     );

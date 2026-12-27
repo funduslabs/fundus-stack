@@ -1,5 +1,5 @@
 Feature: Tenant hosts
-  Every tenant stores its full address, and the gateway looks up the tenant
+  Every tenant stores its full address, and the proxy looks up the tenant
   of a request by the `Host` header. The operator address belongs to no
   tenant. There is no tenancy mode: one tenant or many is data. An operation
   is answered only on the hosts its `servers` list; an unknown host is a
@@ -69,7 +69,7 @@ Feature: Tenant hosts
     Then the response status is 200
 
   Scenario: A JWT reaches only the data of the tenant it names, and an unreadable one nothing
-    The services take the tenant from the JWT alone, so the gateway refuses
+    The services take the tenant from the JWT alone, so the proxy refuses
     a JWT of another tenant and one whose payload it cannot read, with the
     answer the platform gives to a request without a valid credential.
 

@@ -1,7 +1,7 @@
 @replica
 Feature: The module proxy reaches the customer modules of a tenant over mutual TLS
   The files of a customer module come from the server at the URL its
-  registration names, which the browser never reaches. The gateway presents
+  registration names, which the browser never reaches. The proxy presents
   the client certificate of the tenant's own authority, trusts only a public
   authority for the server, or the one a service registered for its address
   (`privateAuthorities.feature`), and, like for every URL a tenant entered (policy
@@ -19,7 +19,7 @@ Feature: The module proxy reaches the customer modules of a tenant over mutual T
       """
     And "alice" sends POST "/api/platform/v1/organization/customer-modules" to tenant "acme"
     And the response status is 201
-    And the platform and its gateway connect over mutual TLS
+    And the platform and its proxy connect over mutual TLS
 
   @smoke
   Scenario: A file of a customer module comes from its server with the tenant's client certificate
@@ -31,7 +31,7 @@ Feature: The module proxy reaches the customer modules of a tenant over mutual T
     And the customer's server received the client certificate of "acme"
     And the customer's server received no header "cookie"
 
-  Scenario: A customer module in a network of the installation answers 502, and the gateway opens no connection
+  Scenario: A customer module in a network of the installation answers 502, and the proxy opens no connection
     Given the request body is:
       """
       { "data": { "type": "customer-modules", "attributes": { "slug": "x-cluster", "name": "Cluster", "url": "https://10.213.0.5" } } }

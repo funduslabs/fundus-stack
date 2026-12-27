@@ -186,7 +186,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        deployable: [service-platform, service-gateway, app-platform]
+        deployable: [service-platform, service-proxy, app-platform]
     env:
       DEPLOYABLE: ${{ matrix.deployable }}
     steps:
@@ -229,7 +229,7 @@ jobs:
         part: [1, 2, 3, 4, 5, 6, 7, 8]
     env:
       SERVICE_PLATFORM_IMAGE: service-platform:ci
-      SERVICE_GATEWAY_IMAGE: service-gateway:ci
+      SERVICE_PROXY_IMAGE: service-proxy:ci
       APP_PLATFORM_IMAGE: app-platform:ci
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -294,7 +294,7 @@ jobs:
     timeout-minutes: 20
     env:
       SERVICE_PLATFORM_IMAGE: service-platform:ci
-      SERVICE_GATEWAY_IMAGE: service-gateway:ci
+      SERVICE_PROXY_IMAGE: service-proxy:ci
       APP_PLATFORM_IMAGE: app-platform:ci
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -360,7 +360,7 @@ jobs:
           docker logs smtp-mail
           exit 1
 
-  # The images of service-platform, service-gateway, app-platform and
+  # The images of service-platform, service-proxy, app-platform and
   # service-smtp-mail in deploy/compose, from an empty volume. The mail
   # service starts after the platform (smoke-test.sh starts it), so the
   # owner invitation has to wait in the queue for it.
@@ -413,7 +413,7 @@ jobs:
       - name: Lint the charts of the deployables
         run: |
           helm lint --strict deploy/charts/service-platform --set config.platform.spiceDb.url=http://spicedb:8443
-          helm lint --strict deploy/charts/service-gateway --set 'global.fundus.clusterNetworks={10.0.0.0/8}'
+          helm lint --strict deploy/charts/service-proxy --set 'global.fundus.clusterNetworks={10.0.0.0/8}'
           helm lint --strict deploy/charts/app-platform
       # The alerts of the mail queue as the chart renders them, against the
       # unit tests of promtool.
@@ -427,7 +427,7 @@ jobs:
             --show-only templates/prometheusrule.yaml | yq '.spec' > "$alerts/mail-alerts.rules.yaml"
           docker run --rm -v "$alerts:/w" -w /w --entrypoint promtool "$PROMETHEUS_IMAGE" test rules mail-alerts.test.yaml
       # Lints the platform chart and checks the fundus.config.yaml of the
-      # platform and of the gateway it renders against their schemas, for
+      # platform and of the proxy it renders against their schemas, for
       # every values file in ci/.
       - name: Lint
         run: |
@@ -436,10 +436,10 @@ jobs:
             name=$(basename "$values" -values.yaml)
             manifests="$RUNNER_TEMP/$name.yaml"
             helm template fundus "$CHART" --values "$values" > "$manifests"
-            for service in platform gateway; do
+            for service in platform proxy; do
               case $service in
                 platform) configmap=fundus-fundus-config ;;
-                gateway) configmap=fundus-service-gateway-config ;;
+                proxy) configmap=fundus-service-proxy-config ;;
               esac
               config="$RUNNER_TEMP/$name.$service.config.yaml"
               yq "select(.kind == \"ConfigMap\" and .metadata.name == \"$configmap\") | .data[\"fundus.config.yaml\"]" "$manifests" > "$config"
@@ -447,10 +447,10 @@ jobs:
               env=$(yq "select(.kind == \"Deployment\" and .metadata.name == \"fundus-service-$service\") | [.spec.template.spec.containers[0].env[].name] | join(\",\")" "$manifests")
               pnpm --filter "@fundusstack/service-$service" config:check "$config" "$env"
             done
-            # Every Ingress names only the Service of the gateway.
+            # Every Ingress names only the Service of the proxy.
             backends=$(yq 'select(.kind == "Ingress") | .spec.rules[].http.paths[].backend.service.name' "$manifests" | sort -u)
-            if [ -n "$backends" ] && [ "$backends" != fundus-service-gateway ]; then
-              echo "The Ingress of $values names $backends, not only fundus-service-gateway." >&2
+            if [ -n "$backends" ] && [ "$backends" != fundus-service-proxy ]; then
+              echo "The Ingress of $values names $backends, not only fundus-service-proxy." >&2
               exit 1
             fi
           done

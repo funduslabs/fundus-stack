@@ -5,7 +5,7 @@ const CLUSTER_NETWORK = "10.213.0.0/16";
 const BLOCKED_NETWORK = "192.0.2.0/24";
 
 /**
- * The `gateway.wayOut` section of a test gateway.
+ * The `proxy.wayOut` section of a test proxy.
  *
  * @param input - The port, the address it listens on (all when absent) and
  *   whether it blocks private networks.

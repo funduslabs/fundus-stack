@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 #
 # The image service-platform: the service alone, without the host page,
-# which service-gateway forwards to the image of app-platform. Built from the
+# which service-proxy forwards to the image of app-platform. Built from the
 # repository root:
 #
 #   docker build -f apps/service-platform/Dockerfile -t service-platform .

@@ -22,24 +22,24 @@ Given("the request body is:", function (this: PlatformWorld, body: string) {
   this.pendingRequest = { ...this.pendingRequest, body };
 });
 
-Given("the requests of the scenario go to the platform behind the gateway", function (this: PlatformWorld) {
+Given("the requests of the scenario go to the platform behind the proxy", function (this: PlatformWorld) {
   const { certificates, platform } = this.environment;
   this.servicePort = platform.port;
-  this.serviceTls = { authorityFile: certificates.authorityFile, client: certificates.gateway };
+  this.serviceTls = { authorityFile: certificates.authorityFile, client: certificates.proxy };
 });
 
-Given("the requests of the scenario go through the gateway again", function (this: PlatformWorld) {
+Given("the requests of the scenario go through the proxy again", function (this: PlatformWorld) {
   delete this.servicePort;
   delete this.serviceTls;
 });
 
 Given(
-  "the requests of the scenario go to the platform behind the gateway with {string}",
+  "the requests of the scenario go to the platform behind the proxy with {string}",
   function (this: PlatformWorld, credential: string) {
     const { certificates, platform } = this.environment;
     const clients: Readonly<Record<string, ServiceTls["client"]>> = {
       "no certificate": undefined,
-      "the certificate of the gateway": certificates.gateway,
+      "the certificate of the proxy": certificates.proxy,
       "the certificate of the platform": certificates.platform,
       "a certificate of another authority": certificates.stranger,
     };

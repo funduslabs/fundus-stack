@@ -1,6 +1,6 @@
 {
   "name": "@fundusstack/platform-sdk",
-  "version": "0.86.0",
+  "version": "0.87.0",
   "description": "The basics of every Fundus package and product, and access to the platform: results, errors, IDs, logging and events, the client of the platform API with its React hooks, the JSON:API basics of product SDKs, the product manifest, secret references and the TypeScript settings.",
   "license": "Apache-2.0",
   "repository": {

@@ -18,7 +18,7 @@ import { callingServiceOf } from "./callingServiceOf.ts";
 
 /**
  * Changes the certificate authority of an address of the calling service (the
- * origin never changes); the gateway takes it with the next call. Emits
+ * origin never changes); the proxy takes it with the next call. Emits
  * `platform.address_certificate_authority.updated` with what changed; nothing
  * when nothing changed. Only with the credential of a service (`403`); a
  * missing entry, or one of another service, is `404`, an authority that

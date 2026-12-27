@@ -13,7 +13,7 @@ export interface paths {
     };
     /**
      * The OpenAPI document of version 1 of this API
-     * @description The OpenAPI document of `/api/platform/v1`, as committed in `openapi/v1.json` and built into the service. The gateway reads from it which operations are public and their path templates. Served on the operator address, the address of every tenant and the internal service address, before authentication; through `service-gateway` it counts against the rate limit of the client address (`429`).
+     * @description The OpenAPI document of `/api/platform/v1`, as committed in `openapi/v1.json` and built into the service. The proxy reads from it which operations are public and their path templates. Served on the operator address, the address of every tenant and the internal service address, before authentication; through `service-proxy` it counts against the rate limit of the client address (`429`).
      */
     get: operations["getOpenApiDocument"];
     put?: never;
@@ -53,9 +53,9 @@ export interface paths {
      * @description Served for every product path that a product manifest declares as an
      *     OAuth resource. A declared path may hold `{parameter}` segments, each
      *     standing for one segment of unreserved characters without a leading
-     *     dot: the MCP gateway declares `/mcp/{virtualServer}`, so
-     *     `/.well-known/oauth-protected-resource/api/mcp-gateway/mcp/sales` is
-     *     the document of `https://<tenant-host>/api/mcp-gateway/mcp/sales`, and
+     *     dot: the gateway declares `/mcp/{virtualServer}`, so
+     *     `/.well-known/oauth-protected-resource/api/gateway/mcp/sales` is
+     *     the document of `https://<tenant-host>/api/gateway/mcp/sales`, and
      *     `resource` is exactly that URL (RFC 9728 §3.3). `{resourcePath}` is
      *     the path of the resource without the leading slash and may contain
      *     slashes; a path that no manifest declares is a 404.
@@ -115,7 +115,7 @@ export interface paths {
     put?: never;
     /**
      * Register the certificate authority of an address
-     * @description Registers the certificate authority that issued the server certificate of an `https` origin (scheme, host and port) outside the installation. For calls of this organization to exactly this origin, whichever service makes them, the gateway then checks the certificate and the host name against this authority instead of the public ones; another port, another host, a redirect and another organization get nothing from it. The address guard of the gateway applies unchanged. The entry belongs to the service whose credential makes the call (client credentials grant, `audience` `platform`); any other credential is 403, and it counts only while the organization has the product of that service enabled. An origin has one entry per organization: a second one is 409 `conflict`, whichever service registered the first. `origin` must be an `https` URL without user name, password, path, query or fragment, and never changes; `certificateAuthority` must be the PEM of certificate authorities that have not expired. Otherwise 422 with `source.pointer`.
+     * @description Registers the certificate authority that issued the server certificate of an `https` origin (scheme, host and port) outside the installation. For calls of this organization to exactly this origin, whichever service makes them, the proxy then checks the certificate and the host name against this authority instead of the public ones; another port, another host, a redirect and another organization get nothing from it. The address guard of the proxy applies unchanged. The entry belongs to the service whose credential makes the call (client credentials grant, `audience` `platform`); any other credential is 403, and it counts only while the organization has the product of that service enabled. An origin has one entry per organization: a second one is 409 `conflict`, whichever service registered the first. `origin` must be an `https` URL without user name, password, path, query or fragment, and never changes; `certificateAuthority` must be the PEM of certificate authorities that have not expired. Otherwise 422 with `source.pointer`.
      */
     post: operations["createAddressCertificateAuthority"];
     delete?: never;
@@ -140,14 +140,14 @@ export interface paths {
     post?: never;
     /**
      * Delete the certificate authority of an address, registered by the calling service
-     * @description The gateway trusts the authority no longer from the next call on; the server of the address then needs a certificate of a public authority. Only with the credential of a service (403); an entry of another service is 404.
+     * @description The proxy trusts the authority no longer from the next call on; the server of the address then needs a certificate of a public authority. Only with the credential of a service (403); an entry of another service is 404.
      */
     delete: operations["deleteAddressCertificateAuthority"];
     options?: never;
     head?: never;
     /**
      * Change the certificate authority of an address, registered by the calling service
-     * @description Changes `certificateAuthority`; the origin never changes. The gateway takes the change with the next call. The authority follows the rules of registering one (422). Only with the credential of a service (403); an entry of another service is 404.
+     * @description Changes `certificateAuthority`; the origin never changes. The proxy takes the change with the next call. The authority follows the rules of registering one (422). Only with the credential of a service (403); an entry of another service is 404.
      */
     patch: operations["updateAddressCertificateAuthority"];
     trace?: never;
@@ -277,7 +277,7 @@ export interface paths {
     put?: never;
     /**
      * Enter a local module
-     * @description Enters a module the signed-in user runs on their own machine. `slug` names the module it replaces or a new one and is unique for the user (409 `local_module_slug_taken`); it never changes. `url` must have the scheme http or https, the host `localhost` or `127.0.0.1`, a port and no path, user name, password, query or fragment, otherwise 422 with `source.pointer`. The browser loads the module directly from this address, only for this user, and the gateway adds the address to the Content Security Policy of the host page. Needs `platform.develop_modules`, which only the owner holds until an organization assigns it.
+     * @description Enters a module the signed-in user runs on their own machine. `slug` names the module it replaces or a new one and is unique for the user (409 `local_module_slug_taken`); it never changes. `url` must have the scheme http or https, the host `localhost` or `127.0.0.1`, a port and no path, user name, password, query or fragment, otherwise 422 with `source.pointer`. The browser loads the module directly from this address, only for this user, and the proxy adds the address to the Content Security Policy of the host page. Needs `platform.develop_modules`, which only the owner holds until an organization assigns it.
      */
     post: operations["createLocalModule"];
     delete?: never;
@@ -690,11 +690,11 @@ export interface paths {
      *       service in `act`. A `subject_token` issued to another service, an expired
      *       one or one of another tenant is `invalid_grant`.
      *
-     *       `service-gateway` exchanges the session ID
+     *       `service-proxy` exchanges the session ID
      *       (`subject_token_type` `urn:fundus:params:oauth:token-type:session_id`) or
      *       the service account's access token (`…:access_token`) of a client for
      *       the JWT of the receiver instead (policy § 9.2 (6), § 9.5 (2)). It sends
-     *       `client_id` `service-gateway` and authenticates with the client
+     *       `client_id` `service-proxy` and authenticates with the client
      *       certificate of its mutual TLS connection alone (`tls_client_auth`,
      *       RFC 8705); no other client may present a session ID or an opaque token.
      *       The JWT has the client's principal as `sub` and no `act`.
@@ -942,7 +942,7 @@ export interface paths {
     };
     /**
      * Come back from an identity provider (single sign-on)
-     * @description Browser endpoint, the redirection endpoint of the platform as an OAuth 2.1 client of the organization's identity providers; its address is the `redirectUri` of every identity provider. The `state` must belong to a single sign-on in `sso_pending` that the same browser started (interaction cookie) less than 10 minutes ago, and it is used once. The platform redeems the code with the PKCE verifier, which like the `nonce` it derives from the browser's interaction cookie, and the client secret at the provider's token endpoint and verifies the ID token (asymmetric signature by a key of the provider, `iss`, `aud`, `azp`, `exp`, `iat`, `nonce`, `at_hash`), every call through the way out of the gateway. The account is found by provider and `sub` only. An account without a user is linked once by its address, only when `email_verified` is `true` and the domain is one of the provider's `emailDomains`: to the active user with that address that is no break-glass user and has no account at that provider yet, or, while `security.isJustInTimeProvisioningEnabled`, to a new user without roles (`platform.user.created`). Break-glass users never sign in this way. Success sets the session cookie (`method: sso`, no MFA step: MFA is left to the provider, and the platform's ID tokens of the session pass on the `amr` of the provider's ID token) and redirects to the return path of the sign-in. Every failure redirects to the sign-in screen with `error=sso_failed` and nothing else about the reason, and a sign-in that was found ends `failed` (`platform.sign_in.failed`).
+     * @description Browser endpoint, the redirection endpoint of the platform as an OAuth 2.1 client of the organization's identity providers; its address is the `redirectUri` of every identity provider. The `state` must belong to a single sign-on in `sso_pending` that the same browser started (interaction cookie) less than 10 minutes ago, and it is used once. The platform redeems the code with the PKCE verifier, which like the `nonce` it derives from the browser's interaction cookie, and the client secret at the provider's token endpoint and verifies the ID token (asymmetric signature by a key of the provider, `iss`, `aud`, `azp`, `exp`, `iat`, `nonce`, `at_hash`), every call through the way out of the proxy. The account is found by provider and `sub` only. An account without a user is linked once by its address, only when `email_verified` is `true` and the domain is one of the provider's `emailDomains`: to the active user with that address that is no break-glass user and has no account at that provider yet, or, while `security.isJustInTimeProvisioningEnabled`, to a new user without roles (`platform.user.created`). Break-glass users never sign in this way. Success sets the session cookie (`method: sso`, no MFA step: MFA is left to the provider, and the platform's ID tokens of the session pass on the `amr` of the provider's ID token) and redirects to the return path of the sign-in. Every failure redirects to the sign-in screen with `error=sso_failed` and nothing else about the reason, and a sign-in that was found ends `failed` (`platform.sign_in.failed`).
      */
     get: operations["getSsoCallback"];
     put?: never;
@@ -1176,7 +1176,7 @@ export interface paths {
     };
     /**
      * Stream realtime events (server-sent events)
-     * @description Delivers events whose audience matches the session. Platform events (`platform.*`) are for whoever holds the permission that manages what they are about (e.g. `platform.manage_teams` for `platform.team.*`) and for the users, service accounts and teams they are about; products set the audience of theirs. May lose events; refetch details through the API. With every heartbeat comment the stream checks its session or token again and ends once it was signed out, revoked or expired. Through `service-gateway` it is opened with the gateway's JWT, and the gateway closes it once the session or token behind that JWT is revoked.
+     * @description Delivers events whose audience matches the session. Platform events (`platform.*`) are for whoever holds the permission that manages what they are about (e.g. `platform.manage_teams` for `platform.team.*`) and for the users, service accounts and teams they are about; products set the audience of theirs. May lose events; refetch details through the API. With every heartbeat comment the stream checks its session or token again and ends once it was signed out, revoked or expired. Through `service-proxy` it is opened with the proxy's JWT, and the proxy closes it once the session or token behind that JWT is revoked.
      */
     get: operations["streamEvents"];
     put?: never;
@@ -1191,58 +1191,6 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  "/api/platform/v1/gateway-routes": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * List the gateway routes of the calling service
-     * @description The routes the calling service registered in the organization; those of other services are not listed. Only with the credential of a service (403). Default order: by target.
-     */
-    get: operations["listGatewayRoutes"];
-    put?: never;
-    /**
-     * Register a gateway route of the calling service
-     * @description Opens a target outside the installation to the signed-in callers of the organization at `/api/<slug>/v1/proxy/<target>/…`, where `<slug>` is always the service whose credential makes the call (client credentials grant, `audience` `platform`); any other credential is 403. The gateway forwards such a call to `url` over mTLS with the client certificate of the organization and a JWT whose `aud` is `<slug>/<target>`, and checks no permission: the target must verify the JWT. The route is off unless `isEnabled` is `true`. `target` is unique per service (409 `conflict`) and never changes. `url` must be `https` without user name, password, query or fragment, and `certificateAuthority`, when given, the PEM of the certificate authority of the target's server certificate; without it a public authority must have issued it. Otherwise 422 with `source.pointer`.
-     */
-    post: operations["createGatewayRoute"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/platform/v1/gateway-routes/{id}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * Get a gateway route of the calling service
-     * @description Only with the credential of a service (403). A route of another service or of another organization is 404.
-     */
-    get: operations["getGatewayRoute"];
-    put?: never;
-    post?: never;
-    /**
-     * Delete a gateway route of the calling service
-     * @description Removes the route; its address answers 404 from the next call on. Only with the credential of a service (403); a route of another service is 404.
-     */
-    delete: operations["deleteGatewayRoute"];
-    options?: never;
-    head?: never;
-    /**
-     * Change, switch on or switch off a gateway route of the calling service
-     * @description Changes `url`, `certificateAuthority` (`null`: a public authority) or `isEnabled`; the target never changes. The gateway takes the change with the next call, without a restart: a route that is off answers 404 there. `url` and `certificateAuthority` follow the rules of registering a route (422). Only with the credential of a service (403); a route of another service is 404.
-     */
-    patch: operations["updateGatewayRoute"];
-    trace?: never;
-  };
   "/api/platform/v1/health/live": {
     parameters: {
       query?: never;
@@ -1252,7 +1200,7 @@ export interface paths {
     };
     /**
      * Liveness of the process
-     * @description Liveness for probes: the resource `health-checks` `live` with the status `pass` while the process runs and answers requests. It checks no dependency, so a slow database never restarts the container. Served on every host, including the internal service address, before tenant resolution and authentication; through `service-gateway` it counts against the rate limit of the client address (`429`).
+     * @description Liveness for probes: the resource `health-checks` `live` with the status `pass` while the process runs and answers requests. It checks no dependency, so a slow database never restarts the container. Served on every host, including the internal service address, before tenant resolution and authentication; through `service-proxy` it counts against the rate limit of the client address (`429`).
      */
     get: operations["getLiveness"];
     put?: never;
@@ -1272,7 +1220,7 @@ export interface paths {
     };
     /**
      * Readiness of the service
-     * @description Readiness for probes: runs every readiness check (PostgreSQL, SpiceDB, Valkey and the start steps). When all pass, `200` with the resource `health-checks` `ready`, the status `pass` and each check under `checks`. Otherwise `503` with one error `unavailable` per failing check, its name in `meta.check` and its output in `detail`, and every check under the document's `meta.checks`. Served on every host, including the internal service address, before tenant resolution and authentication; through `service-gateway` it counts against the rate limit of the client address (`429`).
+     * @description Readiness for probes: runs every readiness check (PostgreSQL, SpiceDB, Valkey and the start steps). When all pass, `200` with the resource `health-checks` `ready`, the status `pass` and each check under `checks`. Otherwise `503` with one error `unavailable` per failing check, its name in `meta.check` and its output in `detail`, and every check under the document's `meta.checks`. Served on every host, including the internal service address, before tenant resolution and authentication; through `service-proxy` it counts against the rate limit of the client address (`429`).
      */
     get: operations["getReadiness"];
     put?: never;
@@ -1423,7 +1371,7 @@ export interface paths {
     };
     /**
      * Get the certificate authority of your organization
-     * @description The certificate of the organization's own authority, which signs the client certificates the gateway presents to the organization's customer services and customer modules. Their servers trust it, and only it, for client certificates. The private key never leaves the platform and is no part of the answer.
+     * @description The certificate of the organization's own authority, which signs the client certificates the proxy presents to the organization's customer services and customer modules. Their servers trust it, and only it, for client certificates. The private key never leaves the platform and is no part of the answer.
      */
     get: operations["getCertificateAuthority"];
     put?: never;
@@ -1474,7 +1422,7 @@ export interface paths {
     post?: never;
     /**
      * Delete a customer module
-     * @description Removes the registration; the gateway no longer reaches the module. Needs `platform.manage_modules`.
+     * @description Removes the registration; the proxy no longer reaches the module. Needs `platform.manage_modules`.
      */
     delete: operations["deleteCustomerModule"];
     options?: never;
@@ -1501,7 +1449,7 @@ export interface paths {
     put?: never;
     /**
      * Register a customer service
-     * @description Registers a service the customer runs itself. `slug` starts with `x-` and is unique in the organization (409 `customer_service_slug_taken`); it never changes. `url` must be `https` without user name, password, query or fragment, and `certificateAuthority` the PEM of the certificate authority of the server certificate (one or more certificates that are certificate authorities and have not expired); otherwise 422 with `source.pointer`. The service is reachable only for this organization, through the gateway over mTLS. The relationship `serviceAccount` names the service account with whose access token the service delivers its events (`POST /events`); it needs `platform.manage_service_accounts` too (403), the account must be one of the organization (422) and of no other customer service (409 `conflict`). Needs `platform.manage_services`. In a demo it is 403 `feature_off_in_demo`.
+     * @description Registers a service the customer runs itself. `slug` starts with `x-` and is unique in the organization (409 `customer_service_slug_taken`); it never changes. `url` must be `https` without user name, password, query or fragment, and `certificateAuthority` the PEM of the certificate authority of the server certificate (one or more certificates that are certificate authorities and have not expired); otherwise 422 with `source.pointer`. The service is reachable only for this organization, through the proxy over mTLS. The relationship `serviceAccount` names the service account with whose access token the service delivers its events (`POST /events`); it needs `platform.manage_service_accounts` too (403), the account must be one of the organization (422) and of no other customer service (409 `conflict`). Needs `platform.manage_services`. In a demo it is 403 `feature_off_in_demo`.
      */
     post: operations["createCustomerService"];
     delete?: never;
@@ -1526,14 +1474,14 @@ export interface paths {
     post?: never;
     /**
      * Delete a customer service
-     * @description Removes the registration; the gateway no longer reaches the service, its service account delivers no events any more, and its permissions leave every role and assignment of the organization. Needs `platform.manage_services`.
+     * @description Removes the registration; the proxy no longer reaches the service, its service account delivers no events any more, and its permissions leave every role and assignment of the organization. Needs `platform.manage_services`.
      */
     delete: operations["deleteCustomerService"];
     options?: never;
     head?: never;
     /**
      * Change, disable or enable a customer service
-     * @description Changes `url`, `certificateAuthority`, `status` (`disabled`: the gateway forwards no call to the service) or the relationship `serviceAccount`; the slug never changes. `url`, `certificateAuthority` and `serviceAccount` follow the rules of registering a service (403, 409, 422); the account named before delivers no events of the service any more. Needs `platform.manage_services`. In a demo it is 403 `feature_off_in_demo`.
+     * @description Changes `url`, `certificateAuthority`, `status` (`disabled`: the proxy forwards no call to the service) or the relationship `serviceAccount`; the slug never changes. `url`, `certificateAuthority` and `serviceAccount` follow the rules of registering a service (403, 409, 422); the account named before delivers no events of the service any more. Needs `platform.manage_services`. In a demo it is 403 `feature_off_in_demo`.
      */
     patch: operations["updateCustomerService"];
     trace?: never;
@@ -2358,6 +2306,58 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/platform/v1/proxy-routes": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List the proxy routes of the calling service
+     * @description The routes the calling service registered in the organization; those of other services are not listed. Only with the credential of a service (403). Default order: by target.
+     */
+    get: operations["listProxyRoutes"];
+    put?: never;
+    /**
+     * Register a proxy route of the calling service
+     * @description Opens a target outside the installation to the signed-in callers of the organization at `/api/<slug>/v1/proxy/<target>/…`, where `<slug>` is always the service whose credential makes the call (client credentials grant, `audience` `platform`); any other credential is 403. The proxy forwards such a call to `url` over mTLS with the client certificate of the organization and a JWT whose `aud` is `<slug>/<target>`, and checks no permission: the target must verify the JWT. The route is off unless `isEnabled` is `true`. `target` is unique per service (409 `conflict`) and never changes. `url` must be `https` without user name, password, query or fragment, and `certificateAuthority`, when given, the PEM of the certificate authority of the target's server certificate; without it a public authority must have issued it. Otherwise 422 with `source.pointer`.
+     */
+    post: operations["createProxyRoute"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/platform/v1/proxy-routes/{id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get a proxy route of the calling service
+     * @description Only with the credential of a service (403). A route of another service or of another organization is 404.
+     */
+    get: operations["getProxyRoute"];
+    put?: never;
+    post?: never;
+    /**
+     * Delete a proxy route of the calling service
+     * @description Removes the route; its address answers 404 from the next call on. Only with the credential of a service (403); a route of another service is 404.
+     */
+    delete: operations["deleteProxyRoute"];
+    options?: never;
+    head?: never;
+    /**
+     * Change, switch on or switch off a proxy route of the calling service
+     * @description Changes `url`, `certificateAuthority` (`null`: a public authority) or `isEnabled`; the target never changes. The proxy takes the change with the next call, without a restart: a route that is off answers 404 there. `url` and `certificateAuthority` follow the rules of registering a route (422). Only with the credential of a service (403); a route of another service is 404.
+     */
+    patch: operations["updateProxyRoute"];
+    trace?: never;
+  };
   "/api/platform/v1/secret-bindings": {
     parameters: {
       query?: never;
@@ -2931,7 +2931,7 @@ export interface paths {
     head?: never;
     /**
      * Enable or disable a product of a tenant, or delete the data of a disabled one
-     * @description `isEnabled: true` enables the product or enterprise extension for the tenant, `enabled: false` disables it. Disabling ends access at once: the gateway answers 404 and every permission of the product is denied. The data and the permissions of the product are kept for at least 30 days, and enabling it again restores them. Sending the current value changes nothing and emits no event. The event goes to the operators' history and, `platform.product.disabled` included, to the product it is about.
+     * @description `isEnabled: true` enables the product or enterprise extension for the tenant, `enabled: false` disables it. Disabling ends access at once: the proxy answers 404 and every permission of the product is denied. The data and the permissions of the product are kept for at least 30 days, and enabling it again restores them. Sending the current value changes nothing and emits no event. The event goes to the operators' history and, `platform.product.disabled` included, to the product it is about.
      *
      *     Nothing is deleted by itself. 30 days after the product was disabled (`finalDeletionAllowedAt`), `dataStatus: being_deleted` starts the final deletion of its data, only for an active tenant; it cannot be undone (409 before, while the product is enabled or when nothing waits to be deleted). The platform emits `platform.product.purge_due`, shows in `unconfirmedServices` whether the product still has to confirm (`POST /deletion-confirmations`) and only once it has, deletes the permissions and relationships of the product in the tenant. There is no way to delete without the confirmation, and until the data is deleted the product cannot be enabled again (409).
      */
@@ -2947,7 +2947,7 @@ export interface paths {
     };
     /**
      * Name and version of the running build
-     * @description The resource `versions` named by the running build: its name, its version and the major versions of the API it serves. Served on every host, including the internal service address, before tenant resolution and authentication; through `service-gateway` it counts against the rate limit of the client address (`429`).
+     * @description The resource `versions` named by the running build: its name, its version and the major versions of the API it serves. Served on every host, including the internal service address, before tenant resolution and authentication; through `service-proxy` it counts against the rate limit of the client address (`429`).
      */
     get: operations["getVersion"];
     put?: never;
@@ -3030,7 +3030,7 @@ export interface paths {
     put?: never;
     /**
      * Subscribe an endpoint to events
-     * @description Deliveries follow Standard Webhooks, signed with the returned secret, and are retried with exponential backoff until `platform.webhooks.maxAttempts`. Needs `platform.manage_webhooks` (403). `url` must be `https` (also `http` when `platform.webhooks.isHttpAllowed` is on) and must not name a loopback, link-local or metadata address. Deliveries leave through the way out of the gateway: private addresses are reached unless `gateway.wayOut` blocks them, and the address of a host name is checked when a delivery connects. Each of `eventTypes` is an event type (`platform.user.deactivated`), a namespace with `.*` (`platform.user.*`) or `*` (422 with `source.pointer`); one in the namespace of a product (`notes.*`) needs the product to be enabled for the organization (422). Events of a product are delivered only while it is enabled, also to `*`. In a demo it is 403 `feature_off_in_demo`.
+     * @description Deliveries follow Standard Webhooks, signed with the returned secret, and are retried with exponential backoff until `platform.webhooks.maxAttempts`. Needs `platform.manage_webhooks` (403). `url` must be `https` (also `http` when `platform.webhooks.isHttpAllowed` is on) and must not name a loopback, link-local or metadata address. Deliveries leave through the way out of the proxy: private addresses are reached unless `proxy.wayOut` blocks them, and the address of a host name is checked when a delivery connects. Each of `eventTypes` is an event type (`platform.user.deactivated`), a namespace with `.*` (`platform.user.*`) or `*` (422 with `source.pointer`); one in the namespace of a product (`notes.*`) needs the product to be enabled for the organization (422). Events of a product are delivered only while it is enabled, also to `*`. In a demo it is 403 `feature_off_in_demo`.
      */
     post: operations["createWebhookSubscription"];
     delete?: never;
@@ -3316,7 +3316,7 @@ export interface components {
     AuthorizedApplicationAccess: {
       /**
        * @description Product slug the application may act in as the user.
-       * @example mcp-gateway
+       * @example gateway
        */
       product: string;
       authorizedAt: components["schemas"]["Timestamp"];
@@ -3410,8 +3410,8 @@ export interface components {
      *     omitted and defaults to that tenant; naming another tenant there is
      *     `invalid_target`.
      *
-     *     **The receiver is named in `audience`**: `platform` (the default), `gateway`
-     *     for the way out of the gateway, or another service of the installation that
+     *     **The receiver is named in `audience`**: `platform` (the default), `proxy`
+     *     for the way out of the proxy, or another service of the installation that
      *     the tenant has enabled. A service whose
      *     product the tenant disabled still gets a JWT for `platform`, so that it can
      *     delete its data.
@@ -3437,7 +3437,7 @@ export interface components {
       audience?: string;
       /**
        * @description Optional next to `client_assertion`.
-       * @example mcp-gateway
+       * @example gateway
        */
       client_id?: string;
       /** @description `urn:ietf:params:oauth:client-assertion-type:jwt-bearer`, with `client_assertion`. */
@@ -4008,7 +4008,7 @@ export interface components {
       attributes: components["schemas"]["EventsAttributes"];
     };
     EventsAttributes: {
-      /** @example mcp-gateway.virtual_server.created */
+      /** @example gateway.virtual_server.created */
       type?: string;
       /** @description From the token. */
       readonly tenantId?: components["schemas"]["Id"];
@@ -4024,7 +4024,7 @@ export interface components {
         /** @constant */
         type: "events";
         attributes: {
-          /** @example mcp-gateway.virtual_server.created */
+          /** @example gateway.virtual_server.created */
           type: string;
           actor: components["schemas"]["EventEnvelope"]["actor"];
           occurredAt: components["schemas"]["Timestamp"];
@@ -4040,70 +4040,6 @@ export interface components {
     };
     EventsDocument: {
       data: components["schemas"]["Events"];
-    };
-    GatewayRoutes: {
-      /** @constant */
-      type: "gateway-routes";
-      id: components["schemas"]["Id"];
-      attributes: components["schemas"]["GatewayRoutesAttributes"];
-      links?: {
-        self?: string;
-      };
-    };
-    GatewayRoutesAttributes: {
-      /** @description Slug of the service that registered the route: always the calling service. */
-      readonly service?: string;
-      /** @description Name of the target, the path segment after `proxy/`, unique per service; set when registering, never changes. */
-      target?: string;
-      /**
-       * Format: uri
-       * @description Base URL of the target, `https`.
-       */
-      url?: string;
-      /** @description PEM of the certificate authority of the target's server certificate; `null` for a public one. */
-      certificateAuthority?: string | null;
-      /** @description Whether the gateway forwards calls; a route that is off answers 404 there. */
-      isEnabled?: boolean;
-      readonly createdAt?: components["schemas"]["Timestamp"];
-      readonly updatedAt?: components["schemas"]["Timestamp"];
-    };
-    GatewayRoutesCreateDocument: {
-      data: {
-        /** @constant */
-        type: "gateway-routes";
-        attributes: {
-          target: string;
-          /** Format: uri */
-          url: string;
-          /** @description A public authority when left out. */
-          certificateAuthority?: string;
-          /** @description Off when left out. */
-          isEnabled?: boolean;
-        };
-      };
-    };
-    GatewayRoutesDocument: {
-      data: components["schemas"]["GatewayRoutes"];
-      included?: Record<string, unknown>[];
-    };
-    GatewayRoutesListDocument: {
-      data: components["schemas"]["GatewayRoutes"][];
-      included?: Record<string, unknown>[];
-      links?: components["schemas"]["ListLinks"];
-      meta?: components["schemas"]["ListMeta"];
-    };
-    GatewayRoutesUpdateDocument: {
-      data: {
-        /** @constant */
-        type: "gateway-routes";
-        id: components["schemas"]["Id"];
-        attributes?: {
-          /** Format: uri */
-          url?: string;
-          certificateAuthority?: string | null;
-          isEnabled?: boolean;
-        };
-      };
     };
     /**
      * Format: uuid
@@ -4687,8 +4623,8 @@ export interface components {
       error_description?: string;
     };
     /**
-     * @description `<type>:<id>`, e.g. `mcp_gateway/server:srv_1`.
-     * @example mcp_gateway/server:srv_1
+     * @description `<type>:<id>`, e.g. `gateway/server:srv_1`.
+     * @example gateway/server:srv_1
      */
     ObjectRef: string;
     OpenIdConfiguration: components["schemas"]["AuthorizationServerMetadata"] & {
@@ -4801,7 +4737,7 @@ export interface components {
     /**
      * @description `<slug>.<name>`: `platform` or a product slug, then the name in snake case.
      * @example platform.manage_users
-     * @example mcp-gateway.use
+     * @example gateway.use
      */
     PermissionId: string;
     PermissionIdentifier: {
@@ -4839,7 +4775,7 @@ export interface components {
       /**
        * @description `platform` or the product's slug.
        * @example platform
-       * @example mcp_gateway
+       * @example gateway
        */
       readonly namespace?: string;
       /** @description Only users may hold it: it cannot be given to a service account or team, and a role grants it only to the users among its assignees. */
@@ -4863,9 +4799,9 @@ export interface components {
      * @example {
      *       "iss": "https://acme.example.com/",
      *       "aud": "platform",
-     *       "sub": "mcp-gateway",
+     *       "sub": "gateway",
      *       "tenantId": "019a2f64-7c1e-7b3a-9f2d-5c8e1a4b6d70",
-     *       "client_id": "mcp-gateway",
+     *       "client_id": "gateway",
      *       "jti": "019a2f64-7c1e-7b3a-9f2d-5c8e1a4b6d74",
      *       "iat": 1796112000,
      *       "exp": 1796112060
@@ -4884,19 +4820,19 @@ export interface components {
       aud: string;
       /**
        * @description The slug of the service for `client_credentials`; the principal the service acts for after a token exchange.
-       * @example mcp-gateway
+       * @example gateway
        */
       sub: string;
       /** @description After a token exchange: the calling service (RFC 8693). */
       act?: {
-        /** @example mcp-gateway */
+        /** @example gateway */
         sub: string;
       };
       /** @example 019a2f64-7c1e-7b3a-9f2d-5c8e1a4b6d70 */
       tenantId: string;
       /**
        * @description The slug of the calling service (RFC 9068).
-       * @example mcp-gateway
+       * @example gateway
        */
       client_id: string;
       jti: string;
@@ -4961,7 +4897,7 @@ export interface components {
       meta?: components["schemas"]["ListMeta"];
     };
     ProtectedResourceMetadata: {
-      /** @example https://acme.example.com/api/mcp-gateway/mcp/sales */
+      /** @example https://acme.example.com/api/gateway/mcp/sales */
       resource: string;
       /**
        * @description The tenant issuer.
@@ -4974,6 +4910,70 @@ export interface components {
       /** @description The product's name from its manifest. */
       resource_name?: string;
       resource_documentation?: string;
+    };
+    ProxyRoutes: {
+      /** @constant */
+      type: "proxy-routes";
+      id: components["schemas"]["Id"];
+      attributes: components["schemas"]["ProxyRoutesAttributes"];
+      links?: {
+        self?: string;
+      };
+    };
+    ProxyRoutesAttributes: {
+      /** @description Slug of the service that registered the route: always the calling service. */
+      readonly service?: string;
+      /** @description Name of the target, the path segment after `proxy/`, unique per service; set when registering, never changes. */
+      target?: string;
+      /**
+       * Format: uri
+       * @description Base URL of the target, `https`.
+       */
+      url?: string;
+      /** @description PEM of the certificate authority of the target's server certificate; `null` for a public one. */
+      certificateAuthority?: string | null;
+      /** @description Whether the proxy forwards calls; a route that is off answers 404 there. */
+      isEnabled?: boolean;
+      readonly createdAt?: components["schemas"]["Timestamp"];
+      readonly updatedAt?: components["schemas"]["Timestamp"];
+    };
+    ProxyRoutesCreateDocument: {
+      data: {
+        /** @constant */
+        type: "proxy-routes";
+        attributes: {
+          target: string;
+          /** Format: uri */
+          url: string;
+          /** @description A public authority when left out. */
+          certificateAuthority?: string;
+          /** @description Off when left out. */
+          isEnabled?: boolean;
+        };
+      };
+    };
+    ProxyRoutesDocument: {
+      data: components["schemas"]["ProxyRoutes"];
+      included?: Record<string, unknown>[];
+    };
+    ProxyRoutesListDocument: {
+      data: components["schemas"]["ProxyRoutes"][];
+      included?: Record<string, unknown>[];
+      links?: components["schemas"]["ListLinks"];
+      meta?: components["schemas"]["ListMeta"];
+    };
+    ProxyRoutesUpdateDocument: {
+      data: {
+        /** @constant */
+        type: "proxy-routes";
+        id: components["schemas"]["Id"];
+        attributes?: {
+          /** Format: uri */
+          url?: string;
+          certificateAuthority?: string | null;
+          isEnabled?: boolean;
+        };
+      };
     };
     /** @description A public RSA or EC key (RFC 7517) for client assertions signed with `ES256`, `PS256` or `RS256`. Private members are refused. */
     PublicJwk: {
@@ -5097,7 +5097,7 @@ export interface components {
         /** @description The id of the resource within `resourceType`. */
         id: string;
         attributes?: {
-          /** @example mcp_gateway/server */
+          /** @example gateway/server */
           resourceType?: string;
         };
       }[];
@@ -5205,7 +5205,7 @@ export interface components {
       reference?: string;
       /**
        * @description The object of the service that needs the secret, `<definition>:<id>`.
-       * @example mcp_gateway/server:123
+       * @example gateway/server:123
        */
       object?: string | null;
       /**
@@ -5228,7 +5228,7 @@ export interface components {
           reference: string;
           /**
            * @description The object of the service that needs the secret, `<definition>:<id>`.
-           * @example mcp_gateway/server:123
+           * @example gateway/server:123
            */
           object?: string;
           /**
@@ -5986,7 +5986,7 @@ export interface components {
     };
     /**
      * @description An `ObjectRef` as SpiceDB stores it, whose id may contain `/`, e.g. a permission of a customer service, `customer_permission:<tenant>/x-invoices/approve`. Only responses use it.
-     * @example mcp_gateway/server:srv_1
+     * @example gateway/server:srv_1
      * @example customer_permission:0190a6f0-0000-7000-8000-000000000001/x-invoices/approve
      */
     StoredObjectRef: string;
@@ -6039,7 +6039,7 @@ export interface components {
         /** @description The id of the resource within `resourceType`. */
         id: string;
         attributes?: {
-          /** @example mcp_gateway/server */
+          /** @example gateway/server */
           resourceType?: string;
         };
       }[];
@@ -6422,7 +6422,7 @@ export interface components {
     /**
      * @description A service's JWT for another service, made from the JWT it received (RFC 8693, policy § 9.7 (1)). The service authenticates as its own service account, like for `client_credentials`; the `subject_token` is the JWT whose `aud` is that service. The new JWT keeps `sub` and `tenantId`, names the calling service in `act` and the requested receiver in `aud`.
      *
-     *     `service-gateway` exchanges the session ID or opaque access token of a client instead (policy § 9.2 (6), § 9.5 (2)): it sends `client_id` `service-gateway` and authenticates with the client certificate of its mutual TLS connection alone (`tls_client_auth`, RFC 8705). The JWT has the client's principal as `sub`, the tenant of the host and the requested receiver as `aud`, and no `act`. Only the gateway may present a session ID or an opaque token.
+     *     `service-proxy` exchanges the session ID or opaque access token of a client instead (policy § 9.2 (6), § 9.5 (2)): it sends `client_id` `service-proxy` and authenticates with the client certificate of its mutual TLS connection alone (`tls_client_auth`, RFC 8705). The JWT has the client's principal as `sub`, the tenant of the host and the requested receiver as `aud`, and no `act`. Only the proxy may present a session ID or an opaque token.
      */
     TokenExchangeRequest: {
       /**
@@ -6430,10 +6430,10 @@ export interface components {
        * @enum {string}
        */
       grant_type: "urn:ietf:params:oauth:grant-type:token-exchange";
-      /** @description The JWT the calling service received for a request; for the gateway, the session ID or opaque access token of the client. */
+      /** @description The JWT the calling service received for a request; for the proxy, the session ID or opaque access token of the client. */
       subject_token: string;
       /**
-       * @description `urn:fundus:params:oauth:token-type:session_id` only from the gateway.
+       * @description `urn:fundus:params:oauth:token-type:session_id` only from the proxy.
        * @enum {unknown}
        */
       subject_token_type:
@@ -6451,8 +6451,8 @@ export interface components {
        */
       requested_token_type?: "urn:ietf:params:oauth:token-type:access_token";
       /**
-       * @description Optional next to `client_assertion`; `service-gateway` for the gateway.
-       * @example mcp-gateway
+       * @description Optional next to `client_assertion`; `service-proxy` for the proxy.
+       * @example gateway
        */
       client_id?: string;
       /** @description `urn:ietf:params:oauth:client-assertion-type:jwt-bearer`, with `client_assertion`. */
@@ -8045,7 +8045,7 @@ export interface operations {
         code_challenge_method: "S256";
         /** @description Returned unchanged; clients should always send it. */
         state?: string;
-        /** @description The product resource (RFC 8707), as in its Protected Resource Metadata: `https://<tenant-host>/api/mcp-gateway/mcp/sales`. At most one. */
+        /** @description The product resource (RFC 8707), as in its Protected Resource Metadata: `https://<tenant-host>/api/gateway/mcp/sales`. At most one. */
         resource?: string;
         /** @description Space-separated, only `openid`, `profile`, `email` and `offline_access` (accepted and ignored: refresh tokens are always issued). Required with `openid` when `resource` is absent. */
         scope?: string;
@@ -8245,7 +8245,7 @@ export interface operations {
           "application/json": components["schemas"]["OAuthError"];
         };
       };
-      /** @description `invalid_client`: client authentication failed (unknown client, wrong secret, a service secret or key that is not configured, an application for `client_credentials`, `service-gateway` without its client certificate of the internal authority or with a secret or assertion). */
+      /** @description `invalid_client`: client authentication failed (unknown client, wrong secret, a service secret or key that is not configured, an application for `client_credentials`, `service-proxy` without its client certificate of the internal authority or with a secret or assertion). */
       401: {
         headers: {
           "WWW-Authenticate"?: string;
@@ -9103,7 +9103,7 @@ export interface operations {
   streamEvents: {
     parameters: {
       query?: {
-        /** @description Comma-separated event types, wildcards allowed (`mcp-gateway.*`). */
+        /** @description Comma-separated event types, wildcards allowed (`gateway.*`). */
         types?: string;
       };
       header?: never;
@@ -9172,162 +9172,6 @@ export interface operations {
       };
       409: components["responses"]["Conflict"];
       422: components["responses"]["Unprocessable"];
-      429: components["responses"]["TooManyRequests"];
-    };
-  };
-  listGatewayRoutes: {
-    parameters: {
-      query?: {
-        "page[size]"?: components["parameters"]["PageSize"];
-        /** @description Cursor from `links.next`. */
-        "page[after]"?: components["parameters"]["PageAfter"];
-        /** @description Cursor from `links.prev`. */
-        "page[before]"?: components["parameters"]["PageBefore"];
-        /** @description Comma-separated, `-` for descending. Fields: `target`, `createdAt`. */
-        sort?: string;
-        "fields[gateway-routes]"?: string;
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/vnd.api+json": components["schemas"]["GatewayRoutesListDocument"];
-        };
-      };
-      400: components["responses"]["BadRequest"];
-      401: components["responses"]["Unauthorized"];
-      403: components["responses"]["Forbidden"];
-      429: components["responses"]["TooManyRequests"];
-    };
-  };
-  createGatewayRoute: {
-    parameters: {
-      query?: never;
-      header?: {
-        "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
-      };
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/vnd.api+json": components["schemas"]["GatewayRoutesCreateDocument"];
-      };
-    };
-    responses: {
-      /** @description Created */
-      201: {
-        headers: {
-          ETag: components["headers"]["ETag"];
-          [name: string]: unknown;
-        };
-        content: {
-          "application/vnd.api+json": components["schemas"]["GatewayRoutesDocument"];
-        };
-      };
-      400: components["responses"]["BadRequest"];
-      401: components["responses"]["Unauthorized"];
-      403: components["responses"]["Forbidden"];
-      409: components["responses"]["Conflict"];
-      422: components["responses"]["Unprocessable"];
-      429: components["responses"]["TooManyRequests"];
-    };
-  };
-  getGatewayRoute: {
-    parameters: {
-      query?: {
-        "fields[gateway-routes]"?: string;
-      };
-      header?: never;
-      path: {
-        id: components["parameters"]["Id"];
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          ETag: components["headers"]["ETag"];
-          [name: string]: unknown;
-        };
-        content: {
-          "application/vnd.api+json": components["schemas"]["GatewayRoutesDocument"];
-        };
-      };
-      401: components["responses"]["Unauthorized"];
-      403: components["responses"]["Forbidden"];
-      404: components["responses"]["NotFound"];
-      429: components["responses"]["TooManyRequests"];
-    };
-  };
-  deleteGatewayRoute: {
-    parameters: {
-      query?: never;
-      header: {
-        /** @description Strong `ETag` of the resource. */
-        "If-Match": components["parameters"]["IfMatch"];
-      };
-      path: {
-        id: components["parameters"]["Id"];
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      204: components["responses"]["NoContent"];
-      401: components["responses"]["Unauthorized"];
-      403: components["responses"]["Forbidden"];
-      404: components["responses"]["NotFound"];
-      412: components["responses"]["PreconditionFailed"];
-      428: components["responses"]["PreconditionRequired"];
-      429: components["responses"]["TooManyRequests"];
-    };
-  };
-  updateGatewayRoute: {
-    parameters: {
-      query?: never;
-      header: {
-        /** @description Strong `ETag` of the resource. */
-        "If-Match": components["parameters"]["IfMatch"];
-      };
-      path: {
-        id: components["parameters"]["Id"];
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/vnd.api+json": components["schemas"]["GatewayRoutesUpdateDocument"];
-      };
-    };
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          ETag: components["headers"]["ETag"];
-          [name: string]: unknown;
-        };
-        content: {
-          "application/vnd.api+json": components["schemas"]["GatewayRoutesDocument"];
-        };
-      };
-      400: components["responses"]["BadRequest"];
-      401: components["responses"]["Unauthorized"];
-      403: components["responses"]["Forbidden"];
-      404: components["responses"]["NotFound"];
-      412: components["responses"]["PreconditionFailed"];
-      422: components["responses"]["Unprocessable"];
-      428: components["responses"]["PreconditionRequired"];
       429: components["responses"]["TooManyRequests"];
     };
   };
@@ -10446,7 +10290,7 @@ export interface operations {
         "page[after]"?: components["parameters"]["PageAfter"];
         /** @description Cursor from `links.prev`. */
         "page[before]"?: components["parameters"]["PageBefore"];
-        /** @description Comma-separated values match any: `platform` or a product slug (`mcp-gateway`). */
+        /** @description Comma-separated values match any: `platform` or a product slug (`gateway`). */
         "filter[namespace]"?: string;
         /** @description Comma-separated product slugs. */
         "filter[product]"?: string;
@@ -12259,6 +12103,162 @@ export interface operations {
       429: components["responses"]["TooManyRequests"];
     };
   };
+  listProxyRoutes: {
+    parameters: {
+      query?: {
+        "page[size]"?: components["parameters"]["PageSize"];
+        /** @description Cursor from `links.next`. */
+        "page[after]"?: components["parameters"]["PageAfter"];
+        /** @description Cursor from `links.prev`. */
+        "page[before]"?: components["parameters"]["PageBefore"];
+        /** @description Comma-separated, `-` for descending. Fields: `target`, `createdAt`. */
+        sort?: string;
+        "fields[proxy-routes]"?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/vnd.api+json": components["schemas"]["ProxyRoutesListDocument"];
+        };
+      };
+      400: components["responses"]["BadRequest"];
+      401: components["responses"]["Unauthorized"];
+      403: components["responses"]["Forbidden"];
+      429: components["responses"]["TooManyRequests"];
+    };
+  };
+  createProxyRoute: {
+    parameters: {
+      query?: never;
+      header?: {
+        "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/vnd.api+json": components["schemas"]["ProxyRoutesCreateDocument"];
+      };
+    };
+    responses: {
+      /** @description Created */
+      201: {
+        headers: {
+          ETag: components["headers"]["ETag"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/vnd.api+json": components["schemas"]["ProxyRoutesDocument"];
+        };
+      };
+      400: components["responses"]["BadRequest"];
+      401: components["responses"]["Unauthorized"];
+      403: components["responses"]["Forbidden"];
+      409: components["responses"]["Conflict"];
+      422: components["responses"]["Unprocessable"];
+      429: components["responses"]["TooManyRequests"];
+    };
+  };
+  getProxyRoute: {
+    parameters: {
+      query?: {
+        "fields[proxy-routes]"?: string;
+      };
+      header?: never;
+      path: {
+        id: components["parameters"]["Id"];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          ETag: components["headers"]["ETag"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/vnd.api+json": components["schemas"]["ProxyRoutesDocument"];
+        };
+      };
+      401: components["responses"]["Unauthorized"];
+      403: components["responses"]["Forbidden"];
+      404: components["responses"]["NotFound"];
+      429: components["responses"]["TooManyRequests"];
+    };
+  };
+  deleteProxyRoute: {
+    parameters: {
+      query?: never;
+      header: {
+        /** @description Strong `ETag` of the resource. */
+        "If-Match": components["parameters"]["IfMatch"];
+      };
+      path: {
+        id: components["parameters"]["Id"];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      204: components["responses"]["NoContent"];
+      401: components["responses"]["Unauthorized"];
+      403: components["responses"]["Forbidden"];
+      404: components["responses"]["NotFound"];
+      412: components["responses"]["PreconditionFailed"];
+      428: components["responses"]["PreconditionRequired"];
+      429: components["responses"]["TooManyRequests"];
+    };
+  };
+  updateProxyRoute: {
+    parameters: {
+      query?: never;
+      header: {
+        /** @description Strong `ETag` of the resource. */
+        "If-Match": components["parameters"]["IfMatch"];
+      };
+      path: {
+        id: components["parameters"]["Id"];
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/vnd.api+json": components["schemas"]["ProxyRoutesUpdateDocument"];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          ETag: components["headers"]["ETag"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/vnd.api+json": components["schemas"]["ProxyRoutesDocument"];
+        };
+      };
+      400: components["responses"]["BadRequest"];
+      401: components["responses"]["Unauthorized"];
+      403: components["responses"]["Forbidden"];
+      404: components["responses"]["NotFound"];
+      412: components["responses"]["PreconditionFailed"];
+      422: components["responses"]["Unprocessable"];
+      428: components["responses"]["PreconditionRequired"];
+      429: components["responses"]["TooManyRequests"];
+    };
+  };
   listSecretBindings: {
     parameters: {
       query?: {
@@ -12273,7 +12273,7 @@ export interface operations {
         "filter[reference]"?: string;
         /** @description Service accounts, comma-separated: the slug of a service, or the id of a customer service's account. */
         "filter[consumer]"?: string;
-        /** @description Objects of the service, comma-separated, such as `mcp_gateway/server:123`. */
+        /** @description Objects of the service, comma-separated, such as `gateway/server:123`. */
         "filter[object]"?: string;
         /** @description Comma-separated, `-` for descending. Fields: `createdAt`. */
         sort?: string;

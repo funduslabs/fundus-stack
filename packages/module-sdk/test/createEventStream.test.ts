@@ -43,11 +43,11 @@ afterEach(() => {
 describe("createEventStream", () => {
   it("opens one connection for every subscribed type and reconnects when the set changes", async () => {
     const stream = createEventStream({ tenantId: "ten_1", EventSource: FakeEventSource });
-    const unsubscribe = stream.subscribe("mcp-gateway.server.approved", () => {});
+    const unsubscribe = stream.subscribe("gateway.server.approved", () => {});
     stream.subscribe("platform.user.*", () => {});
     await tick();
     expect(FakeEventSource.instances.map((source) => source.url)).toEqual([
-      `${location.origin}/api/platform/v1/events?types=${encodeURIComponent("mcp-gateway.server.approved,platform.user.*")}`,
+      `${location.origin}/api/platform/v1/events?types=${encodeURIComponent("gateway.server.approved,platform.user.*")}`,
     ]);
     unsubscribe();
     await tick();
@@ -70,18 +70,18 @@ describe("createEventStream", () => {
     const stream = createEventStream({ tenantId: "ten_1", EventSource: FakeEventSource });
     const exact = vi.fn<(event: IServerEventEnvelope) => void>();
     const wildcard = vi.fn<(event: IServerEventEnvelope) => void>();
-    stream.subscribe("mcp-gateway.server.approved", exact);
-    stream.subscribe("mcp-gateway.*", wildcard);
+    stream.subscribe("gateway.server.approved", exact);
+    stream.subscribe("gateway.*", wildcard);
     await tick();
     const source = FakeEventSource.instances[0]!;
-    source.send(event("mcp-gateway.server.approved"));
-    source.send(event("mcp-gateway.server.deleted"));
-    source.send(event("mcp-gateway.server.approved", "ten_2"));
-    source.send(event("mcp-gatewayx.server.approved"));
-    expect(exact.mock.calls.map(([delivered]) => delivered.type)).toEqual(["mcp-gateway.server.approved"]);
+    source.send(event("gateway.server.approved"));
+    source.send(event("gateway.server.deleted"));
+    source.send(event("gateway.server.approved", "ten_2"));
+    source.send(event("gatewayx.server.approved"));
+    expect(exact.mock.calls.map(([delivered]) => delivered.type)).toEqual(["gateway.server.approved"]);
     expect(wildcard.mock.calls.map(([delivered]) => delivered.type)).toEqual([
-      "mcp-gateway.server.approved",
-      "mcp-gateway.server.deleted",
+      "gateway.server.approved",
+      "gateway.server.deleted",
     ]);
   });
 

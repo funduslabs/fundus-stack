@@ -64,10 +64,10 @@ const unusedKeys: IPseudonymKeys = {
 };
 
 const pseudonymizer = createPseudonymizer({
-  tables: { schema: "mcp_gateway", prefix: "audit_pseudonym" },
+  tables: { schema: "gateway", prefix: "audit_pseudonym" },
   keys: unusedKeys,
   journal: unusedJournal,
-  slug: "mcp-gateway",
+  slug: "gateway",
 });
 
 /** An approved four-eyes re-identification request about a pseudonym. */
@@ -128,7 +128,7 @@ describe("pseudonymousActor", () => {
 
 describe("createSqlPseudonymKeys", () => {
   const keys = createSqlPseudonymKeys({
-    tables: { schema: "mcp_gateway" },
+    tables: { schema: "gateway" },
     dataKeys: { keyRingOf: () => Promise.reject(new Error("unused")) },
   });
 
@@ -153,22 +153,22 @@ describe("createSqlPseudonymKeys", () => {
 describe("pseudonymMigrationSql and erasureJournalMigrationSql", () => {
   it("creates tenant tables with forced row-level security and grants only row rights", () => {
     const sql = pseudonymMigrationSql({
-      schema: "mcp_gateway",
+      schema: "gateway",
       prefix: "audit_pseudonym",
       applicationRole: "app",
     });
     for (const table of ["mapping", "key", "reidentification"]) {
-      expect(sql).toContain(`alter table "mcp_gateway"."audit_pseudonym_${table}" force row level security;`);
+      expect(sql).toContain(`alter table "gateway"."audit_pseudonym_${table}" force row level security;`);
     }
     expect(sql).toContain("unique (tenant_id, lookup)");
-    expect(sql).toContain('grant select, insert, delete on "mcp_gateway"."audit_pseudonym_reidentification"');
+    expect(sql).toContain('grant select, insert, delete on "gateway"."audit_pseudonym_reidentification"');
     const journal = erasureJournalMigrationSql({ schema: "journal", applicationRole: "app" });
     expect(journal).toContain('create table "journal"."pseudonym_erasure"');
     expect(journal).toContain("force row level security");
     expect(journal).not.toMatch(/grant[^;]*update/u);
-    const keys = pseudonymTenantKeyMigrationSql({ schema: "mcp_gateway", applicationRole: "app" });
-    expect(keys).toContain('create table "mcp_gateway"."pseudonym_tenant_key"');
-    expect(keys).toContain('alter table "mcp_gateway"."pseudonym_tenant_key" force row level security;');
+    const keys = pseudonymTenantKeyMigrationSql({ schema: "gateway", applicationRole: "app" });
+    expect(keys).toContain('create table "gateway"."pseudonym_tenant_key"');
+    expect(keys).toContain('alter table "gateway"."pseudonym_tenant_key" force row level security;');
     expect(keys).toContain("primary key (tenant_id, version)");
   });
 
@@ -186,12 +186,12 @@ describe("pseudonymMigrationSql and erasureJournalMigrationSql", () => {
 describe("createPseudonymizer", () => {
   it("refuses bad configuration", () => {
     const base = {
-      tables: { schema: "mcp_gateway" },
+      tables: { schema: "gateway" },
       keys: unusedKeys,
       journal: unusedJournal,
-      slug: "mcp-gateway",
+      slug: "gateway",
     };
-    expect(() => createPseudonymizer({ ...base, slug: "mcp_gateway" })).toThrow(/slug/u);
+    expect(() => createPseudonymizer({ ...base, slug: "data_catalog" })).toThrow(/slug/u);
     expect(() => createPseudonymizer({ ...base, initialKeyVersion: 0 })).toThrow(/initialKeyVersion/u);
     expect(() => createPseudonymizer({ ...base, approvalMaxAgeMs: 0 })).toThrow(/approvalMaxAgeMs/u);
     expect(() => createPseudonymizer({ ...base, approvalsValidFrom: new Date(Number.NaN) })).toThrow(
@@ -315,10 +315,10 @@ describe("Pseudonymizer.reidentify without a valid approval", () => {
       .catch((error: unknown) => error);
     expect(late).toMatchObject({ code: "reidentification_not_approved" });
     const restored = createPseudonymizer({
-      tables: { schema: "mcp_gateway" },
+      tables: { schema: "gateway" },
       keys: unusedKeys,
       journal: unusedJournal,
-      slug: "mcp-gateway",
+      slug: "gateway",
       approvalsValidFrom: new Date(Date.now() + 60_000),
     });
     const before = await restored

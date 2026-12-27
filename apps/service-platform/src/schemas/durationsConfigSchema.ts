@@ -44,7 +44,7 @@ export const durationsConfigSchema = z
     rateLimitWindow: z
       .never({
         error:
-          "platform.durations.rateLimitWindow is gone: service-gateway limits every request, set gateway.durations.rateLimitWindow.",
+          "platform.durations.rateLimitWindow is gone: service-proxy limits every request, set proxy.durations.rateLimitWindow.",
       })
       .optional(),
     /** Window in which `rateLimits.signInsPerAddress` is counted. */
@@ -125,7 +125,7 @@ export const durationsConfigSchema = z
     eventStreamHeartbeat: durationSchema.prefault("25s"),
     /**
      * How long a client certificate of a tenant is valid that the platform
-     * signs for the gateway; the gateway renews it after two thirds.
+     * signs for the proxy; the proxy renews it after two thirds.
      */
     tenantClientCertificate: durationSchema.prefault("1d"),
     /** How long a signing key signs before the next one takes over. */

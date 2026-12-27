@@ -13,7 +13,7 @@ const MAX_BYTES = 65_536;
 
 /**
  * Redeems an authorization code with its PKCE verifier at the token
- * endpoint of an identity provider, through the way out of the gateway
+ * endpoint of an identity provider, through the way out of the proxy
  * (policy § 9.5 (6)). The client authenticates with `client_secret_basic`,
  * or with `client_secret_post` when the discovery document offers only
  * that. The answer must be `200` JSON with `token_type` `Bearer` (any case)

@@ -1,4 +1,4 @@
-# The host's files inside the cluster, for service-gateway only.
+# The host's files inside the cluster, for service-proxy only.
 apiVersion: v1
 kind: Service
 metadata:

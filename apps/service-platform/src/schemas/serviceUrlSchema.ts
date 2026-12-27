@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 /**
- * zod schema of the internal URL of a service that `service-gateway` forwards
+ * zod schema of the internal URL of a service that `service-proxy` forwards
  * calls to: `http` or `https`, without user info, query or fragment. The path
  * below `/api/<slug>` is appended to it, as to the `origin` of a product.
  */

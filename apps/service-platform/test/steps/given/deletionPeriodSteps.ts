@@ -14,7 +14,7 @@ import { demoServiceSettings } from "../../support/demos/demoServiceSettings.ts"
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";
 import type { WriteTestConfigInput } from "../../support/interfaces/WriteTestConfigInput.ts";
 import { requirePrincipal } from "../../support/requirePrincipal.ts";
-import { startReplicaBehindGateway } from "../../support/service/startReplicaBehindGateway.ts";
+import { startReplicaBehindProxy } from "../../support/service/startReplicaBehindProxy.ts";
 import { testBaseHost } from "../../support/testBaseHost.ts";
 
 /** A tenant as `POST` and `GET /tenants/{id}` return it. */
@@ -35,7 +35,7 @@ async function runWithDurations(
   further: NonNullable<WriteTestConfigInput["settings"]> = [],
 ): Promise<void> {
   ok(world.installation !== undefined, "Short durations need Given a fresh installation.");
-  await startReplicaBehindGateway(world, {
+  await startReplicaBehindProxy(world, {
     name: `deletion-${world.scenarioId}`,
     config: {
       settings: [
@@ -47,17 +47,17 @@ async function runWithDurations(
       ],
     },
     readyTimeoutMs: 120_000,
-    // Its own addresses, so its operator address answers the requests sent to its gateway.
-    gatewayPort: await findFreePort(),
+    // Its own addresses, so its operator address answers the requests sent to its proxy.
+    proxyPort: await findFreePort(),
   });
-  const gateway = world.replicas[0];
-  ok(gateway !== undefined, "The service has no gateway.");
+  const proxy = world.replicas[0];
+  ok(proxy !== undefined, "The service has no proxy.");
   const { identity } = world.environment;
   // Sign-ins and the harness helpers go to this service from now on, where the harness operator has
   // a session of its own: the one of the run's service stays for the other scenarios.
   world.environment = {
     ...world.environment,
-    service: gateway,
+    service: proxy,
     identity: {
       harnessOperator: { ...identity.harnessOperator, client: createTestClient(), sessionExpiresAt: 0 },
       // The count of the run, not a copy: an address claimed twice runs into the limit of sign-ins per address.

@@ -13,7 +13,7 @@ const MIN_SECRET_BYTES = 24;
 /**
  * zod schema of one internal subscriber in `platform.internalSubscribers` of
  * `fundus.config.yaml`: a service of the installation, such as the MCP
- * gateway or `service-operator`, that the platform delivers the events of
+ * proxy or `service-operator`, that the platform delivers the events of
  * every tenant to, by event type alone. The service need not be a product.
  */
 export const internalSubscriberConfigSchema = z.object({

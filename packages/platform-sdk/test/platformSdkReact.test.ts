@@ -54,7 +54,7 @@ afterAll(() => server.close());
 /** The organisation resources the list and item hooks read, by path segment. */
 const RESOURCES: Readonly<Record<string, { readonly type: string; readonly id: string }>> = {
   applications: { type: "applications", id: "01900000-0011-7310-8000-000000000000" },
-  permissions: { type: "permissions", id: "mcp-gateway.use" },
+  permissions: { type: "permissions", id: "gateway.use" },
   roles: { type: "roles", id: "01900000-0002-7310-8000-000000000000" },
   "service-accounts": { type: "service-accounts", id: "01900000-0004-7310-8000-000000000000" },
   teams: { type: "teams", id: "01900000-0003-7310-8000-000000000000" },
@@ -176,9 +176,9 @@ function answerTo(url: URL): unknown {
   if (path === "/service-accounts/01900000-0004-7310-8000-000000000000/relationships/roles")
     return { data: [{ type: "roles", id: "01900000-0002-7310-8000-000000000000" }] };
   if (path === "/service-accounts/01900000-0004-7310-8000-000000000000/relationships/permissions") {
-    return { data: [{ type: "permissions", id: "mcp-gateway.use" }] };
+    return { data: [{ type: "permissions", id: "gateway.use" }] };
   }
-  if (path === "/permissions/mcp-gateway.use/relationships/assignees")
+  if (path === "/permissions/gateway.use/relationships/assignees")
     return { data: [{ type: "teams", id: "01900000-0003-7310-8000-000000000000" }] };
   const [, segment = "", id] = path.split("/");
   const resource = RESOURCES[segment];
@@ -354,7 +354,7 @@ describe("@fundusstack/platform-sdk/react", () => {
       { id: "01900000-001d-7310-8000-000000000000", name: "deploy" },
     ]);
     expect(result.current.roles.data).toEqual([{ id: "01900000-0002-7310-8000-000000000000" }]);
-    expect(result.current.permissions.data).toEqual([{ id: "mcp-gateway.use" }]);
+    expect(result.current.permissions.data).toEqual([{ id: "gateway.use" }]);
     expect(result.current.waiting.fetchStatus).toBe("idle");
     expect(requests).toHaveLength(3);
   });
@@ -375,11 +375,11 @@ describe("@fundusstack/platform-sdk/react", () => {
         customerModules: useCustomerModules(),
         customerModule: useCustomerModule("01900000-0007-7310-8000-000000000000"),
         localModules: useLocalModules(),
-        permission: usePermission("mcp-gateway.use"),
+        permission: usePermission("gateway.use"),
         role: useRole("01900000-0002-7310-8000-000000000000"),
         serviceAccount: useServiceAccount("01900000-0004-7310-8000-000000000000"),
         team: useTeam("01900000-0003-7310-8000-000000000000"),
-        assignees: usePermissionAssignees("mcp-gateway.use"),
+        assignees: usePermissionAssignees("gateway.use"),
         waiting: usePermissionAssignees(undefined),
       }),
       { wrapper },
@@ -414,7 +414,7 @@ describe("@fundusstack/platform-sdk/react", () => {
         result.current.team,
       ].map((item) => item.data),
     ).toEqual([
-      { id: "mcp-gateway.use", name: "permissions" },
+      { id: "gateway.use", name: "permissions" },
       { id: "01900000-0002-7310-8000-000000000000", name: "roles" },
       { id: "01900000-0004-7310-8000-000000000000", name: "service-accounts" },
       { id: "01900000-0003-7310-8000-000000000000", name: "teams" },

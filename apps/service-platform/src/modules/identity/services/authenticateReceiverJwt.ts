@@ -8,7 +8,7 @@ import type { IPrincipal } from "../../../interfaces/IPrincipal.ts";
 import { activePrincipalOf } from "./activePrincipalOf.ts";
 
 /**
- * Authenticates the JWT that `service-gateway` got by token exchange for a
+ * Authenticates the JWT that `service-proxy` got by token exchange for a
  * call to a product or customer service (policy § 9.5 (2)): it must verify
  * as every service verifies one for that receiver (`aud` its slug) and the
  * tenant of the host, name no `act`, and its `sub` must be a user or

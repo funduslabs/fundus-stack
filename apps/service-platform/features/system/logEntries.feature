@@ -21,11 +21,11 @@ Feature: Log entries of a failed request
     And the mail "mailId" reaches the stand-in mail service no more within 2 seconds
     And the log of the replica does not contain "carol.{scenario}@mail.test"
 
-  Scenario: The gateway names the caller of a product call that fails
+  Scenario: The proxy names the caller of a product call that fails
     Given the product "notes" is enabled for the organization "acme"
     When "alice" sends GET "/api/notes/broken" to tenant "acme"
     Then the response status is 502
-    And the gateway logs "request failed" once at the level "error" with the caller "alice" of the organization "acme"
+    And the proxy logs "request failed" once at the level "error" with the caller "alice" of the organization "acme"
 
   @replica
   Scenario: A replica that starts and stops writes nothing but log entries

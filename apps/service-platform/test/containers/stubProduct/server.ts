@@ -11,7 +11,7 @@
  * `front` with an address of its own it has a document at the root
  * (`/.well-known/fundus-openapi/v1`). It answers every
  * other request with `200 {"ok":true,…}` (`…/teapot` with `418`, `…/slow`
- * after the gateway's forward timeout, `…/broken` by closing the connection,
+ * after the proxy's forward timeout, `…/broken` by closing the connection,
  * `…/stream/<kind>` with server-sent events and `…/download/<kind>` with the
  * same bytes as `application/octet-stream`, `…/mcp` with the answer of the run's MCP server, a
  * path set to fail with `503` as often as set). Below `/modules/notes/` it
@@ -35,7 +35,7 @@ import { join, normalize } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { forwardToMcpServer } from "./forwardToMcpServer.ts";
 import { answerWithEventStream } from "./answerWithEventStream.ts";
-import { FORWARD_TIMEOUT_MS } from "./gatewayDurations.ts";
+import { FORWARD_TIMEOUT_MS } from "./proxyDurations.ts";
 import { readIncomingRequest } from "./readIncomingRequest.ts";
 import { stubManifests } from "./stubManifests.ts";
 
@@ -63,7 +63,7 @@ const STREAM_PATTERN = /\/(stream|download)\/(long|idle|silent|dead|endless)$/;
 /** `/modules/notes/<path>`: a file of the sample module, at the module address of `notes`. */
 const MODULE_FILE_PATTERN = /^\/modules\/notes\/([^?]+)/;
 
-/** How long `/…/slow` takes, longer than the gateway's `durations.forwardTimeout` in the tests. */
+/** How long `/…/slow` takes, longer than the proxy's `durations.forwardTimeout` in the tests. */
 const SLOW_MS = FORWARD_TIMEOUT_MS + 1000;
 
 /** How a product's manifest fails: unreachable (`503`), a manifest the platform refuses, or one for another platform version. */

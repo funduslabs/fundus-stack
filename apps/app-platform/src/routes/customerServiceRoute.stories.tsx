@@ -11,7 +11,7 @@ export const CustomerService = at({
   heading: "Invoices",
 });
 
-/** A service whose manifest is invalid: the gateway keeps it off, and the page says why. */
+/** A service whose manifest is invalid: the proxy keeps it off, and the page says why. */
 export const InvalidManifest = at({
   path: "/organization/customer-services/01900000-0013-7000-8000-000000000003",
   heading: "Payroll",

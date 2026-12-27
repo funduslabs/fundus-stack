@@ -9,7 +9,7 @@ Feature: Traces and request metrics
 
   @smoke
   Scenario: The caller's trace is continued in a span named after the operation
-    Given the requests of the scenario go to the platform behind the gateway
+    Given the requests of the scenario go to the platform behind the proxy
     And the request header "traceparent" is "00-000000000000000000000000{scenario}-b7ad6b7169203331-01"
     When I send GET "/api/platform/v1/version"
     Then the response status is 200
@@ -17,7 +17,7 @@ Feature: Traces and request metrics
     And the OTLP collector receives the metric "http.server.request.duration" of the route "/api/platform/v1/version"
 
   Scenario: A request without trace context starts a new trace
-    Given the requests of the scenario go to the platform behind the gateway
+    Given the requests of the scenario go to the platform behind the proxy
     When I send GET "/api/platform/v1/health/live"
     Then the OTLP collector receives the span "getLiveness" of the response's trace with the parent ""
 
@@ -32,7 +32,7 @@ Feature: Traces and request metrics
     And the OTLP collector receives the span "GET" of the response's trace with the parent "b7ad6b7169203331"
 
   Scenario: Requests are counted per route on the Prometheus endpoint
-    Given the requests of the scenario go to the platform behind the gateway
+    Given the requests of the scenario go to the platform behind the proxy
     And I remember the Prometheus metric "http_server_request_duration_count" with the labels "http_route=/api/platform/v1/version,http_request_method=GET,http_response_status_code=200" as "before"
     When I send GET "/api/platform/v1/version"
     And I send GET "/api/platform/v1/version"
@@ -49,12 +49,12 @@ Feature: Traces and request metrics
   Scenario: Server errors are counted with their error type
     Given an organization "acme" with the owner "alice"
     And the product "notes" is enabled for the organization "acme"
-    And I remember the gateway's Prometheus metric "http_server_request_duration_count" of its public port with the labels "http_request_method=GET,http_response_status_code=502,error_type=502" as "before"
+    And I remember the proxy's Prometheus metric "http_server_request_duration_count" of its public port with the labels "http_request_method=GET,http_response_status_code=502,error_type=502" as "before"
     When "alice" sends GET "/api/notes/broken" to tenant "acme"
     Then the response status is 502
-    And the gateway's Prometheus metric "http_server_request_duration_count" of its public port with the labels "http_request_method=GET,http_response_status_code=502,error_type=502" grew by 1 since "before"
+    And the proxy's Prometheus metric "http_server_request_duration_count" of its public port with the labels "http_request_method=GET,http_response_status_code=502,error_type=502" grew by 1 since "before"
 
   Scenario: The Prometheus endpoint is not served on the service port
-    Given the requests of the scenario go to the platform behind the gateway
+    Given the requests of the scenario go to the platform behind the proxy
     When I send GET "/metrics"
     Then the response status is 404

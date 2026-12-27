@@ -12,7 +12,7 @@ const CONFIG_FILE = "/etc/fundus/fundus.config.yaml";
 /**
  * Starts the run's image of `app-platform` (policy 06 § 6.3 (9)) as a
  * container on the run's network, at `<name>.w<worker>.test.internal`,
- * which the gateways forward the host page to. With `tls` its section
+ * which the proxies forward the host page to. With `tls` its section
  * `appPlatform` names the TLS files, copied into the container, and it
  * serves only mutual TLS with that internal authority, as in an
  * installation; without it the image serves plain HTTP with its own

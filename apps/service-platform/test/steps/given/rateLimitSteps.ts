@@ -1,14 +1,14 @@
 /**
- * @file `Given` step that uses up the limit of `service-gateway` per client
+ * @file `Given` step that uses up the limit of `service-proxy` per client
  * address (`TEST_RATE_LIMITS.perClient`), so that the principal's next
- * request that the gateway counts by its address is `429`. The limit applies
+ * request that the proxy counts by its address is `429`. The limit applies
  * in a window of `TEST_RATE_LIMIT_WINDOW` from its first request. It is used
- * up in bursts sized by the requests the gateway says are left (`RateLimit`
+ * up in bursts sized by the requests the proxy says are left (`RateLimit`
  * `r`), so that a window that ends while the step runs, as it can under the
  * load of a full run, is used up again from its start. The time left is
- * measured when the limit is used up, not when the gateway counted, which
+ * measured when the limit is used up, not when the proxy counted, which
  * under load can be seconds earlier. The limits themselves are tested by
- * `features/flows/gatewayRateLimits.feature`.
+ * `features/flows/proxyRateLimits.feature`.
  */
 import { setTimeout as sleep } from "node:timers/promises";
 import { Given } from "@cucumber/cucumber";
@@ -17,7 +17,7 @@ import { sendClientRequest } from "../../support/http/sendClientRequest.ts";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";
 import type { TestClient } from "../../support/interfaces/TestClient.ts";
 import { requirePrincipal } from "../../support/requirePrincipal.ts";
-import { TEST_RATE_LIMITS, TEST_RATE_LIMIT_WINDOW } from "../../support/service/startGateway.ts";
+import { TEST_RATE_LIMITS, TEST_RATE_LIMIT_WINDOW } from "../../support/service/startProxy.ts";
 import { testBaseHost } from "../../support/testBaseHost.ts";
 
 /** Bursts of requests before the step gives up on a limit. */
@@ -48,7 +48,7 @@ interface UsedUpWindow {
   readonly endsBy: number;
 }
 
-/** A public operation, which the gateway counts per client address. */
+/** A public operation, which the proxy counts per client address. */
 const ANONYMOUS_REQUEST: ISentRequest = {
   method: "GET",
   host: testBaseHost,
@@ -57,8 +57,8 @@ const ANONYMOUS_REQUEST: ISentRequest = {
 };
 
 /**
- * Sends `ANONYMOUS_REQUEST` until the gateway answers `429`: once, then in bursts of
- * one more request than the fewest the gateway said were left.
+ * Sends `ANONYMOUS_REQUEST` until the proxy answers `429`: once, then in bursts of
+ * one more request than the fewest the proxy said were left.
  *
  * @returns When the used-up window ends, by the clock of the step.
  */
@@ -73,7 +73,7 @@ async function exhaust(world: PlatformWorld, client: TestClient): Promise<UsedUp
     );
     const limited = exchanges.find((exchange) => exchange.response.status === 429);
     if (limited !== undefined) {
-      // The gateway rounds the seconds up when it counts, some time between sending and receiving.
+      // The proxy rounds the seconds up when it counts, some time between sending and receiving.
       const retryAfterMs = Number(limited.response.headers["retry-after"] ?? "0") * 1000;
       return { endsAfter: sentAt + retryAfterMs - 1000, endsBy: Date.now() + retryAfterMs };
     }
@@ -89,7 +89,7 @@ async function exhaust(world: PlatformWorld, client: TestClient): Promise<UsedUp
 
 /**
  * The fewest requests any limit of the answer leaves (`r` of `RateLimit`);
- * `Infinity` when the gateway counted none, as when Valkey did not answer.
+ * `Infinity` when the proxy counted none, as when Valkey did not answer.
  */
 function requestsLeftOf(headers: Readonly<Record<string, string>>): number {
   const left = [...(headers["ratelimit"] ?? "").matchAll(/;r=(\d+)/g)].map((match) => Number(match[1]));

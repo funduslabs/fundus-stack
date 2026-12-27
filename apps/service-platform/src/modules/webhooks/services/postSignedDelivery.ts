@@ -17,7 +17,7 @@ import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
  * service of the operator gets the event's `traceparent` and the
  * `traceparent` header of the delivery's span, so it continues the trace; a
  * tenant's endpoint gets neither, nor `tracestate` (policy § 10.7 (2)). With
- * tenant's endpoint is called through the way out of the gateway
+ * tenant's endpoint is called through the way out of the proxy
  * (`platform.wayOut`); the services of the operator are called directly.
  *
  * @param context - The application, in the span of the attempt.

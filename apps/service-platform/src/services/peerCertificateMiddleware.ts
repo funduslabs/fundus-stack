@@ -13,7 +13,7 @@ const HEALTH_PATHS: readonly string[] = [
  * Mutual TLS inside the installation: with `platform.http.tls` every
  * request is `403` `forbidden` unless its connection presented a client
  * certificate of the internal authority, such as the one of
- * `service-gateway`. Only `GET` and `HEAD` of `/api/platform/v1/health/live` and
+ * `service-proxy`. Only `GET` and `HEAD` of `/api/platform/v1/health/live` and
  * `…/health/ready` go on without one, so that the kubelet, which presents
  * no certificate, can probe the platform; they reveal nothing. The TLS
  * handshake itself lets such a connection in only for that reason.

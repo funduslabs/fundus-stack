@@ -1,12 +1,12 @@
 /**
  * @file Run by `pnpm test:features`: builds the images of `service-platform`,
- * `service-gateway` and `app-platform` once from their Dockerfiles (policy 06 § 6.3 (1)),
+ * `service-proxy` and `app-platform` once from their Dockerfiles (policy 06 § 6.3 (1)),
  * starts what the workers share (`startSharedInfrastructure`: PostgreSQL,
  * Valkey, the OpenTelemetry Collector and the webhook receiver, which is also
  * the stand-in mail service),
  * runs Cucumber against them and stops and removes it all again, also when
  * a scenario or the build fails, so a run leaves no container or image
- * behind. Images named in `SERVICE_PLATFORM_IMAGE`, `SERVICE_GATEWAY_IMAGE`
+ * behind. Images named in `SERVICE_PLATFORM_IMAGE`, `SERVICE_PROXY_IMAGE`
  * and `APP_PLATFORM_IMAGE` are used as they are and kept, for repeated runs
  * of a few features. `pnpm test:smoke` and `pnpm test:database` run it with
  * the configuration of the smoke tests (`cucumber.smoke.mjs`) and of the
@@ -28,7 +28,7 @@ const config = process.argv[2];
 /** The services whose images the features run, by the environment variable that names each image. */
 const services = [
   { variable: "SERVICE_PLATFORM_IMAGE", app: "service-platform" },
-  { variable: "SERVICE_GATEWAY_IMAGE", app: "service-gateway" },
+  { variable: "SERVICE_PROXY_IMAGE", app: "service-proxy" },
   { variable: "APP_PLATFORM_IMAGE", app: "app-platform" },
 ] as const;
 

@@ -59,7 +59,7 @@ test("an admin adds a subscription, sees its secret once and then opens it", asy
   await expectSettledAccessible(page);
 
   await url.fill(" https://siem.example.com/in ");
-  await dialog.getByRole("textbox", { name: "Event types" }).fill("mcp-gateway.*\nplatform.user.deactivated");
+  await dialog.getByRole("textbox", { name: "Event types" }).fill("gateway.*\nplatform.user.deactivated");
   await dialog.getByRole("button", { name: "Create Webhook" }).click();
 
   const shown = page.getByRole("dialog", { name: "Signing Secret" });
@@ -75,7 +75,7 @@ test("an admin adds a subscription, sees its secret once and then opens it", asy
       type: "webhook-subscriptions",
       attributes: {
         url: "https://siem.example.com/in",
-        eventTypes: ["mcp-gateway.*", "platform.user.deactivated"],
+        eventTypes: ["gateway.*", "platform.user.deactivated"],
       },
     },
   });
@@ -95,10 +95,10 @@ test("an event type the platform refuses is named at the event types", async ({ 
   const dialog = page.getByRole("dialog", { name: "Add Webhook" });
   await dialog.getByRole("textbox", { name: "Endpoint URL" }).fill("https://siem.example.com/in");
   const eventTypes = dialog.getByRole("textbox", { name: "Event types" });
-  await eventTypes.fill("platform.user.*, mcp-gateway.*");
+  await eventTypes.fill("platform.user.*, gateway.*");
   await dialog.getByRole("button", { name: "Create Webhook" }).click();
 
-  const error = dialog.getByText(/^mcp-gateway\.\* cannot be subscribed/u);
+  const error = dialog.getByText(/^gateway\.\* cannot be subscribed/u);
   await expect(error).toBeVisible();
   const errorId = await error.getAttribute("id");
   expect(errorId).toBeTruthy();

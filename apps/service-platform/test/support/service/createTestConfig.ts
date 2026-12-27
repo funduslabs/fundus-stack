@@ -116,7 +116,7 @@ export function createTestConfig(input: TestConfigInput): Record<string, unknown
         signingKeyRotation: "6s",
         jwksMaxAge: "1s",
         manifestRefresh: "1s",
-        // The default: on a loaded machine a read through the gateway's way out can take longer than 1 s.
+        // The default: on a loaded machine a read through the proxy's way out can take longer than 1 s.
         manifestTimeout: "5s",
         secretSourceTimeout: "5s",
         secretSourceCache: "1s",
