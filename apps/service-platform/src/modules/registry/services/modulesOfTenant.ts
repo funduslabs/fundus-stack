@@ -3,13 +3,15 @@ import type { IWorkContext } from "../../../interfaces/IWorkContext.ts";
 import type { ITenantModule } from "../interfaces/ITenantModule.ts";
 import { findEnabledProducts } from "../repositories/findEnabledProducts.ts";
 import { listActiveCustomerModuleRows } from "../repositories/listActiveCustomerModuleRows.ts";
+import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 import { useProductRegistry } from "../../../clients/useProductRegistry.ts";
 
 /**
  * Every module of a tenant's user interface in one ordered list: first the
  * modules of the installation (products and extensions whose configuration
  * names a module address) that are enabled for the tenant, in the order of
- * the configuration, then the active customer modules of the tenant in the
+ * the configuration, then those of the configuration that belong to no
+ * product (`platform.modules`), which every tenant has, then the active customer modules of the tenant in the
  * order of their registration. The first plugin of this order wins where an
  * extension point takes only one, so the order is the same on every page
  * load (`Module federation.md`, Conflicts).
@@ -42,8 +44,13 @@ export async function modulesOfTenant(
       },
     ];
   });
+  const withoutProduct = usePlatformConfig().modules.map((module): ITenantModule => ({
+    ...module,
+    source: "installation",
+  }));
   return [
     ...installed,
+    ...withoutProduct,
     ...customerModules.map((customerModule): ITenantModule => ({
       slug: customerModule.slug,
       name: customerModule.name,

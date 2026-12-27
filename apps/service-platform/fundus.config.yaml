@@ -3,7 +3,8 @@
 # Secrets come from the environment: PLATFORM_DATABASE_URL (application
 # role), PLATFORM_DATABASE_OWNER_URL (owner role), SPICEDB_PRESHARED_KEY and
 # PLATFORM_MASTER_KEY_FILE (the path of the master key file).
-# Products are listed under `products` (slug, origin), the services the
+# Products are listed under `products` (slug, origin), modules of the console
+# without a product under `modules` (slug, name, url), the services the
 # platform delivers its events to under `internalSubscribers` (name, url,
 # eventTypes, secret); none locally. The services operators reach on their
 # address besides the platform go under `operatorServices` (slug, url), a

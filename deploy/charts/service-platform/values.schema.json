@@ -228,6 +228,31 @@
               },
               "description": "Host names no tenant may have: labels under baseDomain and demos.baseDomain or full host names. Replaces the default (www, mail, smtp, api, admin, operator, mailpit, smoke)."
             },
+            "modules": {
+              "type": "array",
+              "description": "Modules of the user interface that belong to no product. Every tenant has them.",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["slug", "name", "url"],
+                "properties": {
+                  "slug": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string",
+                    "description": "The name the administration shows, in English."
+                  },
+                  "description": {
+                    "type": "string"
+                  },
+                  "url": {
+                    "type": "string",
+                    "description": "Base URL of the module's server, from which the gateway fetches its files."
+                  }
+                }
+              }
+            },
             "serviceAddresses": {
               "type": "array",
               "description": "Services with a public address of their own, where the gateway serves their public operations and nothing else.",
