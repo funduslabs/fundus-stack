@@ -31,15 +31,15 @@ Your contribution is made under the [Apache-2.0 licence](./LICENSE) of this repo
 - **CI:** for a pull request from a fork, a maintainer reads the changes and then starts CI. Every check must be green. Service
   tests run only their smoke scenarios here; all of them run before a release.
 - **Review:** a maintainer approves the pull request. It is merged by rebase, so each of your commits ends up in the history.
-- **Release:** your change ships with the next weekly release, on Tuesday if every test is green. All packages, images and
+- **Release:** your change ships with the next release, which a maintainer starts when it is time. All packages, images and
   charts get the same version.
 
 ## Branches
 
-| Branch | Holds                       | Pull requests                                                   |
-| ------ | --------------------------- | --------------------------------------------------------------- |
-| `next` | The next release            | All, except hotfixes                                            |
-| `main` | The newest released version | Hotfixes only, from branches `hotfix/…` that maintainers create |
+| Branch | Holds                       | Pull requests                                                              |
+| ------ | --------------------------- | -------------------------------------------------------------------------- |
+| `next` | The next release            | All, except releases and hotfixes                                          |
+| `main` | The newest released version | Releases (`release/…`) and hotfixes (`hotfix/…`), which maintainers create |
 
 Hotfixes are for vulnerabilities, lost or exposed data, and a sign-in or installation that is broken without a workaround.
 They are released right after they are merged. Only the newest release gets fixes.

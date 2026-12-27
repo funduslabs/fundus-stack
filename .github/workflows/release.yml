@@ -1,6 +1,6 @@
-# Publishes what is on main, after the weekly release or a hotfix: the packages, the images, the charts, the tag and the
-# GitHub release, and then brings main back into next. What is published already stays as it is, so a failed run can be
-# run again.
+# Publishes what is on main, after the pull request of a release (scripts/startRelease.sh) or a hotfix was merged: the
+# packages, the images, the charts, the tag and the GitHub release, and then brings main back into next. What is published
+# already stays as it is, so a failed run can be run again.
 #
 # Customers verify the signatures against this file on refs/heads/main, and npm trusts this file: do not rename it, and
 # publish nowhere else.
@@ -30,7 +30,7 @@ jobs:
       - name: Read the version
         id: version
         run: |
-          # The weekly release and a hotfix use their changesets up when they raise the version.
+          # A release and a hotfix use their changesets up when they raise the version.
           if [ -n "$(find .changeset -name '*.md' ! -name README.md)" ]; then
             echo "::error::main has changesets, so the version was not raised. Ship a hotfix that runs \`pnpm changeset:version\`."
             exit 1
@@ -396,7 +396,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           cat > "$RUNNER_TEMP/issue.md" <<'TEXT'
-          `main` could not be brought back into `next`, because files conflict. No weekly release starts until this is solved.
+          `main` could not be brought back into `next`, because files conflict. No release can start until this is solved.
 
           1. `git fetch && git switch --create chore/merge-main origin/next && git merge origin/main`
           2. Resolve the conflicts, commit the merge and push the branch.
