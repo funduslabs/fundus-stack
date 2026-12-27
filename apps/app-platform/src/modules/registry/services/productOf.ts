@@ -14,6 +14,7 @@ export function productOf({ id, attributes }: IProductResource): IOrganizationPr
     description: attributes.description ?? "",
     status: attributes.status ?? "available",
     isEnabled: attributes.isEnabled ?? false,
+    ...(attributes.websiteUrl === undefined ? {} : { websiteUrl: attributes.websiteUrl }),
     ...(attributes.statusReason === undefined ? {} : { statusReason: attributes.statusReason }),
   };
 }

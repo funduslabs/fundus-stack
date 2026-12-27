@@ -16,12 +16,12 @@ export const Webhooks = at({ path: "/organization/webhooks", heading: "Webhooks"
 export const CreateWebhook = at({
   path: "/organization/webhooks?action=create",
   heading: "Webhooks",
-  dialog: "Add webhook",
+  dialog: "Add Webhook",
 });
 
 /** Without `platform.manage_webhooks` the page is not found. */
 export const WebhooksAsMember = at(
-  { path: "/organization/webhooks", heading: "Page not found" },
+  { path: "/organization/webhooks", heading: "Page Not Found" },
   { persona: MEMBER },
 );
 
@@ -51,7 +51,7 @@ export const CreateWebhookEventTypeRefused: RouteStoryObj = {
     route: {
       path: "/organization/webhooks?action=create",
       heading: "Webhooks",
-      dialog: "Add webhook",
+      dialog: "Add Webhook",
     } satisfies RouteParameter,
     mockApi: {
       handlers: {
@@ -80,7 +80,7 @@ export const CreateWebhookEventTypeRefused: RouteStoryObj = {
 
 /** With a module that offers addresses for the URL. */
 export const CreateWebhookWithUrlSource = at(
-  { path: "/organization/webhooks?action=create", heading: "Webhooks", dialog: "Add webhook" },
+  { path: "/organization/webhooks?action=create", heading: "Webhooks", dialog: "Add Webhook" },
   { modules: modulesWithUrlSource },
 );
 

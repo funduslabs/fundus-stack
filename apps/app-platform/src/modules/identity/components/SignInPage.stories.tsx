@@ -127,7 +127,7 @@ export const SignInUnreadable = signingIn(SIGN_IN, {
 export const SignInGone = signingIn(SIGN_IN, { read: [refusal(404, "not_found")] });
 
 /** An address that is not a screen without the console: the console's page, not the sign-in. */
-export const SignInSubpage = at({ path: "/sign-in/more", heading: "Page not found" });
+export const SignInSubpage = at({ path: "/sign-in/more", heading: "Page Not Found" });
 
 // With a session, the sign-in leaves at once: for `returnTo` if it is a path of the page's own origin and not the
 // sign-in itself, else for the start page.

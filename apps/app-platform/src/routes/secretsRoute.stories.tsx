@@ -18,7 +18,7 @@ export const Secrets = at({ path: "/secrets", heading: "Secrets" });
 export const CreateSecret = at({
   path: "/secrets?action=create",
   heading: "Secrets",
-  dialog: "New secret",
+  dialog: "New Secret",
 });
 
 /** A folder with a folder that a secret source backs. */

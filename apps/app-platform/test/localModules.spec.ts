@@ -114,7 +114,7 @@ test("the banner stays on every page and switches every local module off, then r
   });
   await expect(banner(page)).toBeVisible();
 
-  await banner(page).getByRole("button", { name: "Switch off" }).click();
+  await banner(page).getByRole("button", { name: "Switch Off" }).click();
   await expect.poll(() => reloadsOf(page)).toBe(1);
   const changes = localChangesOf(requests);
   expect(changes.map(({ method, path }) => [method, path])).toEqual([
@@ -139,12 +139,12 @@ test("the development section adds a new module and replaces a registered one, a
 
   await section.getByRole("textbox", { name: "Slug" }).fill("x-draft");
   await section.getByRole("textbox", { name: "Address" }).fill("http://localhost:4173/");
-  await section.getByRole("button", { name: "Run locally" }).click();
+  await section.getByRole("button", { name: "Run Locally" }).click();
   await expect.poll(() => reloadsOf(page)).toBe(1);
 
   await section.getByRole("textbox", { name: "Slug" }).fill("notes");
   await section.getByRole("textbox", { name: "Address" }).fill("https://127.0.0.1:5173");
-  await section.getByRole("button", { name: "Run locally" }).click();
+  await section.getByRole("button", { name: "Run Locally" }).click();
   await expect.poll(() => reloadsOf(page)).toBe(2);
 
   expect(localChangesOf(requests).map(({ method, body }) => [method, body])).toEqual([
@@ -169,7 +169,7 @@ test("a slug the user has gets the new address and is switched on; rows switch a
 
   await section.getByRole("textbox", { name: "Slug" }).fill("x-paused");
   await section.getByRole("textbox", { name: "Address" }).fill("http://localhost:5175");
-  await section.getByRole("button", { name: "Run locally" }).click();
+  await section.getByRole("button", { name: "Run Locally" }).click();
   await expect.poll(() => reloadsOf(page)).toBe(1);
 
   await section.getByRole("button", { name: "Switch off notes" }).click();
@@ -238,7 +238,7 @@ test("every address that is not localhost or 127.0.0.1 with a port and nothing e
   for (const [form, url] of REFUSED_ADDRESSES) {
     await test.step(form, async () => {
       await address.fill(url);
-      await section.getByRole("button", { name: "Run locally" }).click();
+      await section.getByRole("button", { name: "Run Locally" }).click();
       await expect(
         section.getByText("Only localhost or 127.0.0.1 with a port", { exact: false }),
       ).toBeVisible();
@@ -246,7 +246,7 @@ test("every address that is not localhost or 127.0.0.1 with a port and nothing e
   }
   await section.getByRole("textbox", { name: "Slug" }).fill("X Draft");
   await address.fill("http://localhost:5173");
-  await section.getByRole("button", { name: "Run locally" }).click();
+  await section.getByRole("button", { name: "Run Locally" }).click();
   await expect(section.getByText("Use lowercase letters", { exact: false })).toBeVisible();
   expect(localChangesOf(requests)).toEqual([]);
   expect(await reloadsOf(page)).toBe(0);

@@ -33,16 +33,29 @@ export function useOrganizationSettingsForm(
   const lockout = draft.isSsoEnforced ? lockoutOf(save.error) : undefined;
   function submit(event: FormEvent): void {
     event.preventDefault();
-    save.mutate(trimmed);
+    void saveDraft();
   }
-  const canSave = isDraftChanged(trimmed, attributes) && !isNameMissing && !save.isPending;
+  // The mutation says itself why it was refused.
+  function saveDraft(): Promise<boolean> {
+    return save.mutateAsync(trimmed).then(
+      () => true,
+      () => false,
+    );
+  }
+  function discard(): void {
+    setDraft(draftOf(attributes));
+    save.reset();
+  }
   return {
     draft,
     isNameMissing,
-    canSave,
+    isChanged: isDraftChanged(trimmed, attributes),
+    isSaving: save.isPending,
     isBreakGlassMissing: isEnforcing && hasBreakGlassUser.data === false,
     ssoRefusal: lockout === undefined ? undefined : errorText(i18n, lockout),
     change: setDraft,
     submit,
+    save: saveDraft,
+    discard,
   };
 }

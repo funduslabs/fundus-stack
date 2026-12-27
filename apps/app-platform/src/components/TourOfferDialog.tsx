@@ -41,7 +41,7 @@ export function TourOfferDialog({ tour, onAnswer }: ITourOfferDialogProps): JSX.
         </DialogHeader>
         <DialogBody className="flex flex-col gap-4">
           <Card>
-            <CardHeader title={tour.title} description={tour.description} className="pb-5" />
+            <CardHeader title={tour.title} description={tour.description} />
           </Card>
           <Text tone="muted">{i18n.t("tours.later")}</Text>
         </DialogBody>

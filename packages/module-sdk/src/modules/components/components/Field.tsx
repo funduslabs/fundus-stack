@@ -3,6 +3,7 @@ import { useFieldContextValue } from "../hooks/useFieldContextValue.ts";
 import type { IFieldPartsProps } from "../interfaces/IFieldPartsProps.ts";
 import type { IFieldProps } from "../interfaces/IFieldProps.ts";
 import type { IFieldsetProps } from "../interfaces/IFieldsetProps.ts";
+import type { IFieldWithInfoProps } from "../interfaces/IFieldWithInfoProps.ts";
 import { FieldContext } from "../providers/FieldContext.ts";
 import { cn } from "../services/cn.ts";
 import { fieldClasses } from "../services/fieldClasses.ts";
@@ -24,6 +25,17 @@ function FieldLabel({ field, context }: IFieldPartsProps): JSX.Element {
     >
       {field.label}
     </Label>
+  );
+}
+
+/** Something of a `Field` with the "i" beside it, if the field has an `info`. */
+function FieldWithInfo({ info, className, children }: IFieldWithInfoProps): JSX.Element {
+  if (!info) return <>{children}</>;
+  return (
+    <div className="flex items-center gap-1.5">
+      <div className={className}>{children}</div>
+      {info}
+    </div>
   );
 }
 
@@ -67,14 +79,18 @@ export function Field(props: IFieldProps): JSX.Element {
           <>
             <div className="flex min-h-5 items-center">{props.children}</div>
             <div className="flex min-w-0 flex-col gap-0.5 pt-px">
-              <FieldLabel {...parts} />
+              <FieldWithInfo info={props.info}>
+                <FieldLabel {...parts} />
+              </FieldWithInfo>
               <FieldMessages {...parts} />
             </div>
           </>
         ) : (
           <>
             <FieldLabel {...parts} />
-            {props.children}
+            <FieldWithInfo info={props.info} className="min-w-0 flex-1">
+              {props.children}
+            </FieldWithInfo>
             <FieldMessages {...parts} />
           </>
         )}

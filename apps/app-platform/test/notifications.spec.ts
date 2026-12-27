@@ -60,11 +60,11 @@ test("the list shows older notifications page by page", async ({ page }) => {
   const items = panel.getByRole("list", { name: "Notifications" }).getByRole("listitem");
   await expect(items).toHaveCount(10);
   await expectAccessible(page);
-  await panel.getByRole("button", { name: "Show older" }).click();
+  await panel.getByRole("button", { name: "Show Older" }).click();
   await expect(items).toHaveCount(20);
-  await panel.getByRole("button", { name: "Show older" }).click();
+  await panel.getByRole("button", { name: "Show Older" }).click();
   await expect(items).toHaveCount(23);
-  await expect(panel.getByRole("button", { name: "Show older" })).toHaveCount(0);
+  await expect(panel.getByRole("button", { name: "Show Older" })).toHaveCount(0);
 });
 
 test("a notification is marked as read on its own or with all others", async ({ page }) => {
@@ -74,9 +74,9 @@ test("a notification is marked as read on its own or with all others", async ({ 
   await expect(page.getByRole("button", { name: "Notifications, 2 unread" })).toBeVisible();
   await expect(panel.getByRole("button", { name: "Mark “Sync of “CRM” failed” as read" })).toHaveCount(0);
 
-  await panel.getByRole("button", { name: "Mark all as read" }).click();
+  await panel.getByRole("button", { name: "Mark All as Read" }).click();
   await expect(page.getByRole("button", { name: "Notifications", exact: true })).toBeVisible();
-  await expect(panel.getByRole("button", { name: "Mark all as read" })).toBeDisabled();
+  await expect(panel.getByRole("button", { name: "Mark All as Read" })).toBeDisabled();
   await expect(panel.getByText("Unread:")).toHaveCount(0);
 });
 
@@ -94,7 +94,7 @@ test("without notifications the panel says so", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Notifications", exact: true })).toBeVisible();
   const panel = page.getByRole("dialog", { name: "Notifications" });
   await expect(panel.getByText("When something needs your attention, it shows up here.")).toBeVisible();
-  await expect(panel.getByRole("button", { name: "Mark all as read" })).toBeDisabled();
+  await expect(panel.getByRole("button", { name: "Mark All as Read" })).toBeDisabled();
   await expectAccessible(page);
 });
 
@@ -102,7 +102,7 @@ test("notifications that cannot be read can be tried again", async ({ page }) =>
   await openStory(page, "routes-shell--notifications-failing");
   const panel = page.getByRole("dialog", { name: "Notifications" });
   await expect(panel.getByRole("alert")).toBeVisible();
-  await expect(panel.getByRole("button", { name: "Try again" })).toBeVisible();
+  await expect(panel.getByRole("button", { name: "Try Again" })).toBeVisible();
   await expectAccessible(page);
 });
 

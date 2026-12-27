@@ -4,29 +4,33 @@
     "mainNavigation": "Main",
     "backTo": "Back to {{name}}",
     "home": "Overview",
-    "allProducts": "All products",
-    "backToOverview": "Back to the overview",
+    "allProducts": "All Products",
+    "backToOverview": "Back to the Overview",
     "switchProduct": "{{area}}, switch product",
     "products": "Products",
+    "fundusProducts": "Fundus Products",
+    "productSettings": "Product Settings",
+    "support": "Support",
     "userMenu": "Account of {{name}}",
-    "signOut": "Sign out",
+    "signOut": "Sign Out",
     "organizationMenu": "{{name}}, organization",
     "organization": "Organization",
     "signOutFailed": "Signing out failed. Try again.",
     "applications": "Applications",
-    "customerServices": "Customer services",
+    "customerServices": "Customer Services",
     "modules": "Modules",
-    "certificateAuthority": "Certificate authority",
-    "myApplications": "My applications",
+    "certificateAuthority": "Certificate Authority",
+    "myApplications": "My Applications",
     "profile": "Profile",
     "sections": {
       "directory": "Directory",
       "access": "Access",
       "integrations": "Integrations",
-      "settings": "Settings"
+      "settings": "Settings",
+      "platform": "Platform"
     },
     "secrets": "Secrets",
-    "secretSources": "Secret sources"
+    "secretSources": "Secret Sources"
   },
   "commandMenu": {
     "open": "Search or run a command",
@@ -37,14 +41,14 @@
       "account": "Account"
     },
     "actions": {
-      "inviteUser": "Invite user",
-      "createTeam": "Create team",
-      "createRole": "Create role",
-      "createServiceAccount": "Create service account",
-      "createWebhook": "Create webhook",
-      "createIdentityProvider": "Create identity provider",
-      "createSecret": "New secret",
-      "createSecretSource": "New source"
+      "inviteUser": "Invite User",
+      "createTeam": "Create Team",
+      "createRole": "Create Role",
+      "createServiceAccount": "Create Service Account",
+      "createWebhook": "Create Webhook",
+      "createIdentityProvider": "Create Identity Provider",
+      "createSecret": "New Secret",
+      "createSecretSource": "New Source"
     },
     "keywords": {
       "invite": "add new member email",
@@ -60,6 +64,13 @@
     "noProductsDescription": "Ask an administrator of your organization for access to a product.",
     "pages": "Pages of {{product}}"
   },
+  "unsavedChanges": {
+    "title": "Save Your Changes?",
+    "description": "You are leaving this page with changes that are not saved yet.",
+    "stay": "Keep Editing",
+    "discard": "Discard",
+    "save": "Save Changes"
+  },
   "orgAccess": {
     "name": "Name",
     "description": "Description",
@@ -69,10 +80,10 @@
     "save": "Save",
     "delete": "Delete",
     "loading": "Loading",
-    "loadMore": "Load more",
+    "loadMore": "Load More",
     "notSaved": "Not saved",
     "readFailed": "This could not be loaded",
-    "retry": "Try again",
+    "retry": "Try Again",
     "errors": {
       "permission_not_held": "You can only give access that you hold yourself. Ask someone who holds it.",
       "product_not_enabled": "This product is not enabled for the organization.",
@@ -109,13 +120,13 @@
     }
   },
   "notFound": {
-    "title": "Page not found",
+    "title": "Page Not Found",
     "description": "There is nothing at this address, or you may not see it."
   },
   "startup": {
     "failedTitle": "The console could not start",
     "failedDescription": "The platform could not be reached. Try again in a moment.",
-    "retry": "Try again",
+    "retry": "Try Again",
     "loadingTitle": "Starting the console"
   },
   "common": {
@@ -123,9 +134,9 @@
     "cancel": "Cancel",
     "loading": "Loading…",
     "actions": "Actions",
-    "more": "Show more",
-    "retry": "Try again",
-    "loadMore": "Load more",
+    "more": "Show More",
+    "retry": "Try Again",
+    "loadMore": "Load More",
     "search": "Search…",
     "noResults": "No results"
   },
@@ -165,15 +176,15 @@
     "title": "Users"
   },
   "organization": {
-    "title": "Organization settings"
+    "title": "Organization Settings"
   },
   "serviceAccounts": {
-    "title": "Service accounts"
+    "title": "Service Accounts"
   },
   "admin": {
     "back": "Cancel",
     "close": "Close",
-    "retry": "Try again",
+    "retry": "Try Again",
     "errors": {
       "conflict": "Someone changed this in the meantime. The page now shows the current state; try again if needed.",
       "notAllowed": "This no longer exists, or you may not change it.",
@@ -194,7 +205,7 @@
     "defectiveTitle": "{{module}} cannot be shown",
     "defectiveDescription": "This module did not pass the checks of the platform, so it is switched off. Your administrator can see why.",
     "reload": "Reload",
-    "backHome": "Back to home"
+    "backHome": "Back to Home"
   },
   "modules": {
     "changed": "The modules of your organization changed. Reload the page to use them."
@@ -203,27 +214,27 @@
     "failed": "This part could not be shown."
   },
   "identityProviders": {
-    "title": "Identity providers"
+    "title": "Identity Providers"
   },
   "localModules": {
     "banner": "Local modules for you only:",
     "from": "from {{url}}",
-    "switchOff": "Switch off",
+    "switchOff": "Switch Off",
     "unavailableDescription": "The local module does not answer at its address. Start its development server, allow this page to reach your local network if the browser asks, and reload. Your profile explains what else to check."
   },
   "demoFeatures": {
     "add_webhooks": "Webhooks",
-    "connect_secret_sources": "Secret sources",
-    "connect_identity_providers": "Identity providers",
-    "connect_customer_services": "Customer services",
-    "add_customer_modules": "Customer modules",
-    "store_secrets": "Store secrets"
+    "connect_secret_sources": "Secret Sources",
+    "connect_identity_providers": "Identity Providers",
+    "connect_customer_services": "Customer Services",
+    "add_customer_modules": "Customer Modules",
+    "store_secrets": "Store Secrets"
   },
   "tours": {
     "question": "How would you like to start?",
     "description": "Take a guided tour, or look around by yourself.",
     "later": "You can start the tour at any time from your account menu at the top right.",
-    "start": "Show me around",
+    "start": "Show Me Around",
     "explore": "I’ll explore on my own"
   }
 }

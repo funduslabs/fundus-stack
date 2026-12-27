@@ -12,8 +12,8 @@ export const buttonVariants: (
   [
     "relative inline-flex shrink-0 select-none items-center justify-center whitespace-nowrap border font-medium",
     "transition-[background-color,border-color,color,scale] duration-100 ease-out active:scale-[0.985]",
-    // A button that opens a menu or popover keeps its size: the popup is placed against it while it is pressed.
-    "[&[aria-haspopup]]:active:scale-100",
+    // A button that opens a menu or popover keeps its size: the popup is placed against it while it is pressed. A dialog is not.
+    "[&[aria-haspopup]:not([data-opens=modal])]:active:scale-100",
     "focus-ring disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50",
     "[&_svg]:pointer-events-none [&_svg]:shrink-0",
   ],
@@ -28,7 +28,7 @@ export const buttonVariants: (
           "border-transparent bg-transparent text-fg-muted hover:bg-hover hover:text-fg active:bg-active",
         danger: "border-transparent bg-danger text-white hover:bg-danger-hover active:bg-danger-hover",
         "danger-ghost":
-          "border-transparent bg-transparent text-fg-muted hover:bg-danger-subtle hover:text-danger-fg active:bg-danger-subtle",
+          "border-transparent bg-transparent text-fg-muted hover:bg-danger hover:text-white active:bg-danger-hover",
       },
       /*
        * The bottom padding is an optical correction: mixed-case labels on a

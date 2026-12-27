@@ -41,6 +41,9 @@ export const WithUnit: IStory = {
   },
 };
 
+/** Shows a value nobody can change here; it can be selected and copied. */
+export const ReadOnly: IStory = { args: { readOnly: true, defaultValue: "acme.example.com" } };
+
 export const ReadOnlyWithCopy: IStory = {
   args: {
     readOnly: true,

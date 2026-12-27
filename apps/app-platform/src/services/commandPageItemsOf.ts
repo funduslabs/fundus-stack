@@ -19,7 +19,7 @@ export function commandPageItemsOf(
 ): ICommandMenuItem[] {
   const organization = i18n.t("shell.organization");
   const hostItems = (group: "main" | "organization"): ICommandMenuItem[] =>
-    hostNavigationOf(group, session.permissions).map((entry) => ({
+    hostNavigationOf(group, session.permissions, ofModules.productSettings.length > 0).map((entry) => ({
       id: `page:${entry.id}`,
       label: i18n.t(entry.label),
       ...(group === "organization" ? { description: organization } : {}),
@@ -35,5 +35,12 @@ export function commandPageItemsOf(
       onSelect: go(entry.path),
     })),
   );
-  return [...hostItems("main"), ...modulePages, ...hostItems("organization")];
+  const productSettings = ofModules.productSettings.map(({ slug, name, path }) => ({
+    id: `page:product-settings:${slug}`,
+    label: name,
+    description: i18n.t("shell.productSettings"),
+    icon: "settings",
+    onSelect: go(path),
+  }));
+  return [...hostItems("main"), ...modulePages, ...hostItems("organization"), ...productSettings];
 }

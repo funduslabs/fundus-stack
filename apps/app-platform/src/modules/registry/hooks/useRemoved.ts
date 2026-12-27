@@ -13,6 +13,6 @@ export function useRemoved(): (name: string) => void {
   const navigate = useNavigate();
   return (name) => {
     toast(t("removed", { name }), { variant: "success" });
-    void navigate({ to: CUSTOMER_SERVICES_PATH });
+    void navigate({ to: CUSTOMER_SERVICES_PATH, ignoreBlocker: true });
   };
 }

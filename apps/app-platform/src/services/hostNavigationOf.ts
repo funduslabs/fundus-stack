@@ -9,16 +9,19 @@ import type { IHostNavigationGroup } from "../interfaces/IHostNavigationGroup.ts
  *
  * @param group The sidebar group.
  * @param permissions The user's tenant-wide permissions.
+ * @param hasProductSettings Whether a product has settings the user may see; else their page is left out.
  * @returns The entries to show.
  */
 export function hostNavigationOf(
   group: IHostNavigationGroup,
   permissions: readonly string[],
+  hasProductSettings = false,
 ): IHostNavigationEntry[] {
   const entries: readonly IHostNavigationEntry[] = HOST_NAVIGATION;
   return entries.filter(
     (entry) =>
       entry.group === group &&
+      (entry.children === undefined || hasProductSettings) &&
       (entry.permission === undefined || permissions.includes(entry.permission)) &&
       (entry.anyPermission === undefined || entry.anyPermission.some((id) => permissions.includes(id))),
   );

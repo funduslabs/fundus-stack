@@ -25,5 +25,5 @@ export const TeamInGerman = at(
 /** A team that does not exist. */
 export const TeamNotFound = at({
   path: "/organization/teams/01900000-0003-7676-8f6e-650000000000",
-  heading: "Page not found",
+  heading: "Page Not Found",
 });

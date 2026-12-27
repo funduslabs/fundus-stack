@@ -1,55 +1,44 @@
-import { Button } from "@fundusstack/module-sdk/components";
-import { ImageUp } from "lucide-react";
-import { type ChangeEvent, type JSX, useRef, useState } from "react";
-import { LOGO_FILE } from "../constants/LOGO_FILE.ts";
-import { useTenancyText } from "../hooks/useTenancyText.ts";
+import { type JSX, useState } from "react";
 import type { IChosenLogo } from "../interfaces/IChosenLogo.ts";
 import type { ILogoChooserProps } from "../interfaces/ILogoChooserProps.ts";
 import { readLogoFile } from "../services/readLogoFile.ts";
+import { CurrentLogo } from "./CurrentLogo.tsx";
 import { LogoDialog } from "./LogoDialog.tsx";
-import { LogoProblem } from "./LogoProblem.tsx";
-import { RemoveLogoButton } from "./RemoveLogoButton.tsx";
+import { LogoDropzone } from "./LogoDropzone.tsx";
 
 /**
- * The buttons that upload, change and remove the logo. A chosen file is shown
- * in a dialog first, which saves it.
+ * The current logo with its buttons, or without one the box that takes one.
+ * A dialog takes another logo, and shows every file before it is saved.
  *
  * @param props Whether there is a logo.
- * @returns The buttons.
+ * @returns The logo or the box.
  */
 export function LogoChooser({ hasLogo }: ILogoChooserProps): JSX.Element {
-  const t = useTenancyText();
-  const input = useRef<HTMLInputElement>(null);
+  const [isChanging, setIsChanging] = useState(false);
   const [chosen, setChosen] = useState<IChosenLogo | undefined>();
-  function handleFileChange(event: ChangeEvent<HTMLInputElement>): void {
-    const { currentTarget } = event;
-    const [file] = currentTarget.files ?? [];
-    if (file === undefined) return;
+  function handleFile(file: File): void {
     void readLogoFile(file).then(setChosen);
-    // So the same file can be chosen again.
-    currentTarget.value = "";
+  }
+  function handleChange(): void {
+    setIsChanging(true);
   }
   function handleClose(): void {
+    setIsChanging(false);
     setChosen(undefined);
   }
   return (
     <>
-      <input
-        ref={input}
-        type="file"
-        hidden
-        accept={LOGO_FILE.accept}
-        aria-label={t("logoFile")}
-        onChange={handleFileChange}
+      {hasLogo ? (
+        <CurrentLogo onChange={handleChange} />
+      ) : (
+        <LogoDropzone chosen={isChanging ? undefined : chosen} onFile={handleFile} />
+      )}
+      <LogoDialog
+        isOpen={isChanging || chosen?.url !== undefined}
+        chosen={chosen}
+        onFile={handleFile}
+        onClose={handleClose}
       />
-      <div className="flex flex-wrap gap-2">
-        <Button onClick={() => input.current?.click()}>
-          <ImageUp aria-hidden /> {t(hasLogo ? "logoChange" : "logoUpload")}
-        </Button>
-        {hasLogo && <RemoveLogoButton onConfirm={handleClose} />}
-      </div>
-      <LogoProblem text={chosen?.problem === undefined ? undefined : t(chosen.problem)} />
-      <LogoDialog chosen={chosen} onClose={handleClose} />
     </>
   );
 }

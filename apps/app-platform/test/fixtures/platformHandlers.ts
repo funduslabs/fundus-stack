@@ -2,7 +2,9 @@ import type { IDemoModeState } from "@fundusstack/module-sdk/fakes";
 import { http, HttpResponse, type RequestHandler } from "msw";
 import { localModuleRefusalOf, moduleRefusalOf } from "./customerModuleHandlers.ts";
 import { certificateAuthorityHandler, refusalOf } from "./customerServiceHandlers.ts";
-import { LOGOS } from "./logoFixtures.ts";
+import type { IOrganizationLogoAttributes } from "../../src/interfaces/IOrganizationLogoAttributes.ts";
+import { drawUploadedLogo } from "./drawUploadedLogo.ts";
+import type { LOGOS } from "./logoFixtures.ts";
 import { type NotificationHandlersOptions, notificationHandlers } from "./notificationHandlers.ts";
 import * as fixtures from "./platformFixtures.ts";
 import { ADMIN, type Assignment, type Persona } from "./platformFixtures.ts";
@@ -133,7 +135,8 @@ function list(resources: readonly Resource[], request: Request, extra: Record<st
     resources.filter((resource) => matches(resource, query)),
     query.get("sort"),
   );
-  return document({ data, links: { next: null }, ...extra });
+  const total = query.get("page[total]") === "true" ? { meta: { page: { total: data.length } } } : {};
+  return document({ data, links: { next: null }, ...total, ...extra });
 }
 
 /** Resources of one type in memory, each with a version for `ETag` and `If-Match`. */
@@ -892,11 +895,11 @@ export function platformHandlers(options: PlatformHandlersOptions = {}): Request
 }
 
 /**
- * The logo of the organization. As the platform does, a change needs `If-Match`; it answers every upload with
- * the wide logo, and refuses the word "refused" in base64 as it refuses a damaged file, "limited" as at its limit.
+ * The logo of the organization, kept until the page is loaded again. As the platform does, a change needs
+ * `If-Match` and answers the uploaded image drawn anew (`drawUploadedLogo`); it refuses the word "refused" in base64 as it refuses a damaged file, "limited" as at its limit.
  */
 function logoHandlers(initial?: LogoFixture | "unavailable"): RequestHandler[] {
-  let logo: LogoFixture | undefined = initial === "unavailable" ? undefined : initial;
+  let logo: IOrganizationLogoAttributes | undefined = initial === "unavailable" ? undefined : initial;
   let version = 1;
   const answer = () =>
     document(
@@ -916,7 +919,7 @@ function logoHandlers(initial?: LogoFixture | "unavailable"): RequestHandler[] {
         return refuse(422, "image_unreadable", "The file is damaged or too complex to be read.");
       }
       if (image === btoa("limited")) return refuse(429, "rate_limited", "Too many requests.");
-      logo = image === null ? undefined : LOGOS.wide;
+      logo = typeof image === "string" ? await drawUploadedLogo(image) : undefined;
       version += 1;
       return answer();
     }),

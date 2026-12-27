@@ -141,7 +141,7 @@ test.describe("the return target", () => {
     ).toBeVisible();
     // Every other path is the console's, below the sign-in too.
     await openStory(page, "routes-sign-in--sign-in-subpage");
-    await expect(page.getByRole("heading", { level: 1, name: "Page not found" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Page Not Found" })).toBeVisible();
     await openStory(page, "routes-home--home");
     await expect(page.getByRole("heading", { level: 1, name: "Welcome, Ada" })).toBeVisible();
   });
@@ -283,7 +283,7 @@ test.describe("the sign-in", () => {
     const sent = recordAuthRequests(page);
     await startSignIn(page);
     await enterEmailCode(page, "123456");
-    await page.getByRole("button", { name: "Use a recovery code instead" }).click();
+    await page.getByRole("button", { name: "Use a Recovery Code Instead" }).click();
     await page.getByLabel("Recovery code").fill("abcde-fghij");
     await page.getByRole("button", { name: "Verify" }).click();
     await expect(page.getByRole("heading", { level: 1, name: "Left for /organization/users" })).toBeVisible();
@@ -341,7 +341,7 @@ test.describe("the sign-in", () => {
     await openStory(page, "routes-sign-in--sign-in-unreadable");
     await startSignIn(page);
     await enterEmailCode(page, "000000");
-    await expect(page.getByRole("button", { name: "Try again" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Try Again" })).toBeVisible();
     await expect(page.getByLabel("Code from the email")).toHaveCount(0);
   });
 
@@ -353,7 +353,7 @@ test.describe("the sign-in", () => {
       "The platform could not be reached. Try again in a moment.",
     );
     expect(await savedSignIn(page)).toMatchObject({ id: SIGN_IN_ID });
-    await page.getByRole("button", { name: "Try again" }).click();
+    await page.getByRole("button", { name: "Try Again" }).click();
     await expect(page.getByRole("heading", { level: 1, name: "Two-factor authentication" })).toBeVisible();
   });
 
@@ -437,7 +437,7 @@ test.describe("the consent screen", () => {
 for (const { story, name, url } of [
   {
     story: "routes-sign-in--sign-in-with-privacy-notice",
-    name: "Privacy notice",
+    name: "Privacy Notice",
     url: "https://kestrel.example/privacy",
   },
   {
@@ -447,7 +447,7 @@ for (const { story, name, url } of [
   },
   {
     story: "routes-accept-invitation--accept-invitation-with-privacy-notice",
-    name: "Privacy notice",
+    name: "Privacy Notice",
     url: "https://kestrel.example/privacy",
   },
 ]) {
@@ -477,7 +477,7 @@ test.describe("accepting an invitation", () => {
   test("accepts with a name and leaves for the console", async ({ page }) => {
     await openStory(page, "routes-accept-invitation--accept-invitation");
     await page.getByLabel("Your name").fill("Ada Lovelace");
-    await page.getByRole("button", { name: "Accept invitation" }).click();
+    await page.getByRole("button", { name: "Accept Invitation" }).click();
     await expect(page.getByRole("heading", { level: 1, name: "Left for /" })).toBeVisible();
   });
 
@@ -486,7 +486,7 @@ test.describe("accepting an invitation", () => {
     const sent = recordAuthRequests(page);
     await expectSettledAccessible(page);
     await page.getByLabel("Your name").fill("Ada Lovelace");
-    await page.getByRole("button", { name: "Accept invitation" }).click();
+    await page.getByRole("button", { name: "Accept Invitation" }).click();
     await expect(page.getByRole("heading", { level: 1, name: "Set up an authenticator app" })).toBeVisible();
     expect(await leaves(page)).toEqual([]);
     expect(sent.filter((request) => request.method === "POST")).toMatchObject([
@@ -506,7 +506,7 @@ test.describe("accepting an invitation", () => {
     await page.clock.install();
     await openStory(page, "routes-accept-invitation--accept-invitation-rate-limited");
     await page.getByLabel("Your name").fill("Ada");
-    const accept = page.getByRole("button", { name: "Accept invitation" });
+    const accept = page.getByRole("button", { name: "Accept Invitation" });
     await accept.click();
     await expect(page.getByRole("alert")).toHaveText("Too many attempts. Wait a moment, then try again.");
     await expect(accept).toBeDisabled();
@@ -521,7 +521,7 @@ test.describe("accepting an invitation", () => {
   test("says an invitation is invalid without telling why", async ({ page }) => {
     await openStory(page, "routes-accept-invitation--accept-invitation-invalid");
     await page.getByLabel("Your name").fill("Ada");
-    await page.getByRole("button", { name: "Accept invitation" }).click();
+    await page.getByRole("button", { name: "Accept Invitation" }).click();
     await expect(page.getByRole("alert")).toHaveText(
       "This invitation is invalid, has expired or was already used. Ask for a new invitation.",
     );
@@ -538,8 +538,8 @@ test("my applications lists the applications the user allowed and revokes one", 
       sent.push(`${request.method()} ${url.pathname}${decodeURIComponent(url.search)}`);
   });
   await openStory(page, "routes-my-applications--my-applications");
-  await expect(page.getByRole("heading", { level: 1, name: "My applications" })).toBeVisible();
-  const table = page.getByRole("table", { name: "My applications" });
+  await expect(page.getByRole("heading", { level: 1, name: "My Applications" })).toBeVisible();
+  const table = page.getByRole("table", { name: "My Applications" });
   await expect(table.getByText("Claude Desktop")).toBeVisible();
   await expect(table.getByText("Acts as you in Notes")).toBeVisible();
   await expectSettledAccessible(page);

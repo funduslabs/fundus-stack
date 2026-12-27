@@ -17,21 +17,21 @@ function jsonApi(body: Record<string, unknown>, status = 200): Response {
   return HttpResponse.json(body, { status, headers: { "content-type": "application/vnd.api+json" } });
 }
 
-export const IdentityProviders = at({ path: PATH, heading: "Identity providers" });
+export const IdentityProviders = at({ path: PATH, heading: "Identity Providers" });
 
 export const AddIdentityProvider = at({
   path: `${PATH}?action=create`,
-  heading: "Identity providers",
-  dialog: "Add identity provider",
+  heading: "Identity Providers",
+  dialog: "Add Identity Provider",
 });
 
 /** Without `platform.manage_identity_providers` the page is not found. */
-export const IdentityProvidersAsMember = at({ path: PATH, heading: "Page not found" }, { persona: MEMBER });
+export const IdentityProvidersAsMember = at({ path: PATH, heading: "Page Not Found" }, { persona: MEMBER });
 
 /** An organization without providers; the one it adds opens as usual. */
 export const IdentityProvidersEmpty: RouteStoryObj = {
   parameters: {
-    route: { path: PATH, heading: "Identity providers" } satisfies RouteParameter,
+    route: { path: PATH, heading: "Identity Providers" } satisfies RouteParameter,
     mockApi: {
       handlers: {
         platform: [
@@ -46,7 +46,7 @@ export const IdentityProvidersEmpty: RouteStoryObj = {
 /** The platform refuses to read the list: the permission was taken away meanwhile. */
 export const IdentityProvidersLoadFailed: RouteStoryObj = {
   parameters: {
-    route: { path: PATH, heading: "Identity providers" } satisfies RouteParameter,
+    route: { path: PATH, heading: "Identity Providers" } satisfies RouteParameter,
     mockApi: {
       handlers: {
         platform: [
@@ -65,8 +65,8 @@ export const AddIdentityProviderIssuerRefused: RouteStoryObj = {
   parameters: {
     route: {
       path: `${PATH}?action=create`,
-      heading: "Identity providers",
-      dialog: "Add identity provider",
+      heading: "Identity Providers",
+      dialog: "Add Identity Provider",
     } satisfies RouteParameter,
     mockApi: {
       handlers: {
@@ -95,6 +95,6 @@ export const AddIdentityProviderIssuerRefused: RouteStoryObj = {
 
 /** A demo: no provider can be added, also not through the address. */
 export const IdentityProvidersInDemo = at(
-  { path: `${PATH}?action=create`, heading: "Identity providers" },
+  { path: `${PATH}?action=create`, heading: "Identity Providers" },
   IN_DEMO,
 );

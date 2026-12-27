@@ -33,14 +33,14 @@ export const RegisterModule = at(
   {
     path: "/organization/modules?action=register",
     heading: "Modules",
-    dialog: "Register a customer module",
+    dialog: "Register a Customer Module",
   },
   { modules: modulesWithCustomerModules },
 );
 
 /** A member without `platform.manage_modules`: the page is not found, and nothing is read. */
 export const WithoutPermission = at(
-  { path: "/organization/modules", heading: "Page not found" },
+  { path: "/organization/modules", heading: "Page Not Found" },
   { persona: MEMBER, modules: modulesWithCustomerModules },
 );
 
@@ -49,7 +49,7 @@ export const RegisterModuleWithUrlSource = at(
   {
     path: "/organization/modules?action=register",
     heading: "Modules",
-    dialog: "Register a customer module",
+    dialog: "Register a Customer Module",
   },
   { modules: modulesWithUrlSource },
 );

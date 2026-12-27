@@ -3,6 +3,7 @@ import { TriangleAlert } from "lucide-react";
 import type { JSX } from "react";
 import type { IProductNoteProps } from "../interfaces/IProductNoteProps.ts";
 import { useRegistryText } from "../hooks/useRegistryText.ts";
+import { ProductReasonButton } from "./ProductReasonButton.tsx";
 
 /**
  * The platform's note on a product the console loads, such as that it
@@ -14,12 +15,10 @@ import { useRegistryText } from "../hooks/useRegistryText.ts";
 export function ProductNote({ reason }: IProductNoteProps): JSX.Element {
   const t = useRegistryText();
   return (
-    <CardFooter tone="warning" className="items-start gap-3">
-      <TriangleAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-      <div className="flex flex-col gap-0.5">
-        <p className="font-medium">{t("productsReasonTitle")}</p>
-        <p className="text-fg-muted">{reason}</p>
-      </div>
+    <CardFooter tone="warning" className="gap-3">
+      <TriangleAlert aria-hidden="true" className="size-4 shrink-0" />
+      <p className="min-w-0 flex-1 font-medium">{t("productsReasonTitle")}</p>
+      <ProductReasonButton reason={reason} hint={t("productsReasonDescription")} />
     </CardFooter>
   );
 }

@@ -1,6 +1,7 @@
 import type { IUsePluginResult, platformCommands } from "@fundusstack/module-sdk";
 import type { IHostModule } from "./IHostModule.ts";
 import type { IModuleNavigationEntry } from "./IModuleNavigationEntry.ts";
+import type { IProductSettingsPage } from "./IProductSettingsPage.ts";
 
 /** The modules the user can open, their navigation and their enabled plugins of `platform.command-menu.commands`. */
 export interface IModuleCommands {
@@ -10,4 +11,6 @@ export interface IModuleCommands {
   readonly navigationOf: (slug: string) => readonly IModuleNavigationEntry[];
   /** The enabled plugins of `platform.command-menu.commands`. */
   readonly commands: IUsePluginResult<typeof platformCommands>;
+  /** The pages with the settings of one product for the whole organization. */
+  readonly productSettings: readonly IProductSettingsPage[];
 }

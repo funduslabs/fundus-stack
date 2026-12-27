@@ -6,4 +6,5 @@ export const HOST_NAVIGATION_SECTIONS = [
   "access",
   "integrations",
   "settings",
+  "platform",
 ] as const satisfies readonly IHostNavigationSection[];

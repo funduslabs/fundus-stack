@@ -51,7 +51,7 @@ export function CardHeader({
   return (
     <div
       data-slot="card-header"
-      className={cn("flex items-start gap-4 px-5 pt-5 pb-2", className)}
+      className={cn("flex items-start gap-4 px-5 pt-5 pb-2 last:pb-5", className)}
       {...props}
     >
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
@@ -88,6 +88,8 @@ export function CardFooter({ tone = "neutral", className, ...props }: ICardFoote
       data-slot="card-footer"
       className={cn(
         "mt-4 flex items-center gap-2 rounded-b-xl px-5 py-3.5",
+        // Two footers stack without a gap; only the last one has the round corners of the card.
+        "not-last:rounded-b-none [[data-slot=card-footer]+&]:mt-0",
         CARD_FOOTER_TONES[tone],
         className,
       )}

@@ -39,7 +39,7 @@ test("a member without platform.manage_identity_providers neither sees nor opens
   page,
 }) => {
   await openStory(page, "routes-identity-providers--identity-providers-as-member");
-  await expect(page.getByRole("heading", { level: 1, name: "Page not found" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Page Not Found" })).toBeVisible();
   await expect(page.locator('a[href="/organization/identity-providers"]')).toHaveCount(0);
 });
 
@@ -58,7 +58,7 @@ test("the list names each provider as a link, with its issuer, client ID and sta
   const okta = page.getByRole("row").filter({ has: page.getByRole("link", { name: "Partner Okta" }) });
   await expect(okta.getByText("Disabled")).toBeVisible();
   await expect(
-    page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Identity providers" }),
+    page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Identity Providers" }),
   ).toBeVisible();
   await expectSettledAccessible(page);
 });
@@ -67,9 +67,9 @@ test("an admin adds a provider with its secret and never sees the secret again",
   const requests = platformRequests(page);
   await openStory(page, "routes-identity-providers--identity-providers");
 
-  await page.getByRole("button", { name: "Add identity provider" }).click();
-  const dialog = page.getByRole("dialog", { name: "Add identity provider" });
-  await dialog.getByRole("button", { name: "Add provider" }).click();
+  await page.getByRole("button", { name: "Add Identity Provider" }).click();
+  const dialog = page.getByRole("dialog", { name: "Add Identity Provider" });
+  await dialog.getByRole("button", { name: "Add Provider" }).click();
   await expect(dialog.getByText("Enter a name.")).toBeVisible();
   await expect(dialog.getByText("Enter the client secret.")).toBeVisible();
   await expect(dialog.getByRole("textbox", { name: "Name" })).toBeFocused();
@@ -82,7 +82,7 @@ test("an admin adds a provider with its secret and never sees the secret again",
   await expect(secret).toHaveAttribute("type", "password");
   await secret.fill(SECRET);
   await dialog.getByRole("textbox", { name: "Email domains" }).fill("Acme.example, acme.test");
-  await dialog.getByRole("button", { name: "Add provider" }).click();
+  await dialog.getByRole("button", { name: "Add Provider" }).click();
 
   await expect(page.getByRole("heading", { level: 1, name: "Acme Okta" })).toBeVisible();
   await expect(toasts(page).getByText("The identity provider was added.")).toBeVisible();
@@ -106,24 +106,24 @@ test("an admin adds a provider with its secret and never sees the secret again",
   ]);
   // The detail page: the redirect URI to register, when the secret was set, never the secret.
   await expect(
-    page.getByText("https://kestrel.fundus.example/api/platform/v1/auth/sso/callback"),
+    page.getByText("https://kestrel.funduscloud.com/api/platform/v1/auth/sso/callback"),
   ).toBeVisible();
   await expect(page.getByText(/^Set, last changed /u)).toBeVisible();
   await expectNoSecret(page);
 
   // The edit form starts with an empty field that would replace the secret.
   await page.getByRole("button", { name: "Edit" }).click();
-  const edit = page.getByRole("dialog", { name: "Edit identity provider" });
+  const edit = page.getByRole("dialog", { name: "Edit Identity Provider" });
   await expect(edit.getByLabel("Replace secret")).toHaveValue("");
   await expectNoSecret(page);
   await edit.getByRole("textbox", { name: "Name" }).fill("Acme SSO");
-  await edit.getByRole("button", { name: "Save changes" }).click();
+  await edit.getByRole("button", { name: "Save Changes" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Acme SSO" })).toBeVisible();
   // Saved without the secret field: the current secret stays.
   expect(writesOf(requests)[1]?.body).not.toHaveProperty("data.attributes.clientSecret");
 
   // The list.
-  await page.getByRole("link", { name: "Identity providers" }).first().click();
+  await page.getByRole("link", { name: "Identity Providers" }).first().click();
   await expect(page.getByRole("link", { name: "Acme SSO" })).toBeVisible();
   await expectNoSecret(page);
 });
@@ -132,10 +132,10 @@ test("a typed secret replaces the provider's secret; an empty one keeps it", asy
   const requests = platformRequests(page);
   await openStory(page, "routes-identity-provider--identity-provider");
   await page.getByRole("button", { name: "Edit" }).click();
-  const edit = page.getByRole("dialog", { name: "Edit identity provider" });
+  const edit = page.getByRole("dialog", { name: "Edit Identity Provider" });
   await expect(edit.getByRole("textbox", { name: "Name" })).toHaveValue("Kestrel Entra ID");
   await edit.getByLabel("Replace secret").fill(SECRET);
-  await edit.getByRole("button", { name: "Save changes" }).click();
+  await edit.getByRole("button", { name: "Save Changes" }).click();
 
   await expect(toasts(page).getByText("The identity provider was saved.")).toBeVisible();
   expect(writesOf(requests)).toEqual([
@@ -151,14 +151,14 @@ test("a typed secret replaces the provider's secret; an empty one keeps it", asy
 
 test("a second provider with the same issuer and client ID is refused at those fields", async ({ page }) => {
   await openStory(page, "routes-identity-providers--add-identity-provider");
-  const dialog = page.getByRole("dialog", { name: "Add identity provider" });
+  const dialog = page.getByRole("dialog", { name: "Add Identity Provider" });
   await dialog.getByRole("textbox", { name: "Name" }).fill("Entra again");
   await dialog
     .getByRole("textbox", { name: "Issuer URL" })
     .fill("https://login.microsoftonline.com/kestrel/v2.0");
   await dialog.getByRole("textbox", { name: "Client ID" }).fill("6731de76-14a6-49ae-97bc-6eba6914391e");
   await dialog.getByLabel("Client secret").fill(SECRET);
-  await dialog.getByRole("button", { name: "Add provider" }).click();
+  await dialog.getByRole("button", { name: "Add Provider" }).click();
 
   await expect(
     dialog.getByText("Another identity provider already uses this issuer and client ID."),
@@ -168,13 +168,13 @@ test("a second provider with the same issuer and client ID is refused at those f
 
 test("an issuer the platform refuses is marked at the issuer", async ({ page }) => {
   await openStory(page, "routes-identity-providers--add-identity-provider-issuer-refused");
-  const dialog = page.getByRole("dialog", { name: "Add identity provider" });
+  const dialog = page.getByRole("dialog", { name: "Add Identity Provider" });
   await dialog.getByRole("textbox", { name: "Name" }).fill("Somewhere");
   const issuer = dialog.getByRole("textbox", { name: "Issuer URL" });
   await issuer.fill("https://nothing.example");
   await dialog.getByRole("textbox", { name: "Client ID" }).fill("client");
   await dialog.getByLabel("Client secret").fill(SECRET);
-  await dialog.getByRole("button", { name: "Add provider" }).click();
+  await dialog.getByRole("button", { name: "Add Provider" }).click();
 
   await expect(dialog.getByText("The platform does not accept this value.")).toBeVisible();
   await expect(issuer).toHaveAttribute("aria-invalid", "true");
@@ -190,8 +190,8 @@ test("an admin disables, enables and deletes a provider", async ({ page }) => {
   await page.getByRole("button", { name: "Delete" }).click();
   const confirm = page.getByRole("alertdialog", { name: "Delete this identity provider?" });
   await expect(confirm.getByText(/Kestrel Entra ID/u)).toBeVisible();
-  await confirm.getByRole("button", { name: "Delete identity provider" }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "Identity providers" })).toBeVisible();
+  await confirm.getByRole("button", { name: "Delete Identity Provider" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Identity Providers" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Kestrel Entra ID" })).toHaveCount(0);
 });
 
@@ -206,7 +206,7 @@ test("the last active provider stays while single sign-on is enforced", async ({
 test("the page has a way back to the list, and a missing provider says so", async ({ page }) => {
   await openStory(page, "routes-identity-provider--identity-provider-not-found");
   await expect(page.getByText("This identity provider does not exist or was deleted.")).toBeVisible();
-  await page.getByRole("link", { name: "Identity providers" }).first().click();
+  await page.getByRole("link", { name: "Identity Providers" }).first().click();
   await expect(page.getByRole("link", { name: "Kestrel Entra ID" })).toBeVisible();
 });
 

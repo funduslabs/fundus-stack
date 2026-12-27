@@ -12,6 +12,7 @@ import { organizationSettingsRoute } from "../routes/organizationSettingsRoute.t
 import { permissionRoute } from "../routes/permissionRoute.tsx";
 import { permissionsRoute } from "../routes/permissionsRoute.tsx";
 import { productsRoute } from "../routes/productsRoute.tsx";
+import { productSettingsRoute } from "../routes/productSettingsRoute.tsx";
 import { profileRoute } from "../routes/profileRoute.tsx";
 import { roleRoute } from "../routes/roleRoute.tsx";
 import { rolesRoute } from "../routes/rolesRoute.tsx";
@@ -20,6 +21,7 @@ import { secretSourcesRoute } from "../routes/secretSourcesRoute.tsx";
 import { secretsRoute } from "../routes/secretsRoute.tsx";
 import { serviceAccountRoute } from "../routes/serviceAccountRoute.tsx";
 import { serviceAccountsRoute } from "../routes/serviceAccountsRoute.tsx";
+import { supportRoute } from "../routes/supportRoute.tsx";
 import { teamRoute } from "../routes/teamRoute.tsx";
 import { teamsRoute } from "../routes/teamsRoute.tsx";
 import { userRoute } from "../routes/userRoute.tsx";
@@ -47,7 +49,9 @@ export const HOST_ROUTES = [
   serviceAccountsRoute,
   serviceAccountRoute,
   organizationSettingsRoute,
+  productSettingsRoute,
   productsRoute,
+  supportRoute,
   applicationsRoute,
   customerServicesRoute,
   customerServiceRoute,

@@ -12,11 +12,11 @@ export default meta;
 
 /** Every product of the installation: `reports` is the one the organization has not enabled, `legacy` has an invalid manifest. */
 export const Products: RouteStoryObj = {
-  ...at({ path: "/organization/products", heading: "Products" }),
+  ...at({ path: "/organization/products", heading: "Fundus Products" }),
   play: async ({ canvasElement }) => {
     const page = within(canvasElement.ownerDocument.body);
     const card = async (name: string) => {
-      const element = (await page.findByText(name, { selector: "h2" })).closest<HTMLElement>(
+      const element = (await page.findByText(name, { selector: "h3" })).closest<HTMLElement>(
         "[data-product]",
       );
       if (element === null) throw new Error(`No card holds the product ${name}.`);
@@ -24,15 +24,15 @@ export const Products: RouteStoryObj = {
     };
     await (await card("Notes")).findByText("Enabled");
     await (await card("Reports")).findByText("Not enabled");
-    // The owner sees why the platform keeps a product off.
-    await (await card("Legacy")).findByText(/the manifest is invalid/u);
+    // The owner can read why the platform keeps a product off.
+    await (await card("Legacy")).findByRole("button", { name: "Show Reason" });
   },
 };
 
 /** The product the console cannot load is not enabled either: nothing warns about it. */
 export const ProductsWithIncompatibleOff: RouteStoryObj = {
   parameters: {
-    route: { path: "/organization/products", heading: "Products" } satisfies RouteParameter,
+    route: { path: "/organization/products", heading: "Fundus Products" } satisfies RouteParameter,
     mockApi: {
       handlers: {
         platform: [
@@ -57,11 +57,11 @@ export const ProductsWithIncompatibleOff: RouteStoryObj = {
 };
 
 export const ProductsAsMember = at(
-  { path: "/organization/products", heading: "Products" },
+  { path: "/organization/products", heading: "Fundus Products" },
   { persona: MEMBER },
 );
 
 export const ProductsInGerman = at(
-  { path: "/organization/products", heading: "Produkte" },
+  { path: "/organization/products", heading: "Fundus-Produkte" },
   { persona: { ...ADMIN, locale: "de" } },
 );

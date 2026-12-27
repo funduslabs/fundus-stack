@@ -8,6 +8,9 @@
     "backToOverview": "Zurück zur Übersicht",
     "switchProduct": "{{area}}, Produkt wechseln",
     "products": "Produkte",
+    "fundusProducts": "Fundus-Produkte",
+    "productSettings": "Produkteinstellungen",
+    "support": "Support",
     "userMenu": "Konto von {{name}}",
     "signOut": "Abmelden",
     "organizationMenu": "{{name}}, Organisation",
@@ -23,7 +26,8 @@
       "directory": "Verzeichnis",
       "access": "Zugriff",
       "integrations": "Integrationen",
-      "settings": "Einstellungen"
+      "settings": "Einstellungen",
+      "platform": "Plattform"
     },
     "secrets": "Secrets",
     "secretSources": "Secret-Quellen"
@@ -59,6 +63,13 @@
     "noProducts": "Noch keine Produkte",
     "noProductsDescription": "Bitte eine Administratorin oder einen Administrator deiner Organisation um Zugriff auf ein Produkt.",
     "pages": "Seiten von {{product}}"
+  },
+  "unsavedChanges": {
+    "title": "Änderungen speichern?",
+    "description": "Sie verlassen diese Seite mit Änderungen, die noch nicht gespeichert sind.",
+    "stay": "Weiter bearbeiten",
+    "discard": "Verwerfen",
+    "save": "Speichern"
   },
   "orgAccess": {
     "name": "Name",

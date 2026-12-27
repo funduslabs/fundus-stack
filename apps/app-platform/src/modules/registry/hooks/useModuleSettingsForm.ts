@@ -1,14 +1,11 @@
-import { toast } from "@fundusstack/module-sdk/components";
 import type { FormEvent } from "react";
-import type { ICustomerModuleForm } from "../interfaces/ICustomerModuleForm.ts";
 import type { ICustomerModuleProps } from "../interfaces/ICustomerModuleProps.ts";
-import { checkArgsOf } from "../services/checkArgsOf.ts";
+import type { ICustomerModuleSettingsForm } from "../interfaces/ICustomerModuleSettingsForm.ts";
 import { moduleChangesOf } from "../services/moduleChangesOf.ts";
-import { useCheckCustomerModule } from "./useCheckCustomerModule.ts";
 import { moduleDraftOf } from "../services/moduleDraftOf.ts";
 import { useModuleFormState } from "./useModuleFormState.ts";
-import { useRegistryText } from "./useRegistryText.ts";
-import { useUpdateCustomerModule } from "./useUpdateCustomerModule.ts";
+import { useModuleSaves } from "./useModuleSaves.ts";
+import { useOnNewVersion } from "./useOnNewVersion.ts";
 
 /**
  * The form that changes the name, description and URL of a customer module
@@ -20,34 +17,32 @@ import { useUpdateCustomerModule } from "./useUpdateCustomerModule.ts";
  * @param props The module as read.
  * @returns The state of the form.
  */
-export function useModuleSettingsForm({ module }: ICustomerModuleProps): ICustomerModuleForm {
-  const t = useRegistryText();
-  const update = useUpdateCustomerModule();
+export function useModuleSettingsForm({ module }: ICustomerModuleProps): ICustomerModuleSettingsForm {
   const state = useModuleFormState(() => moduleDraftOf(module));
-  const checkAndSwitchOn = useCheckCustomerModule();
   const changes = moduleChangesOf(module, state.draft);
-  const save = (): void =>
-    update.mutate(
-      { id: module.id, changes: { etag: module.etag, ...changes } },
-      // The page renders the settings anew for the saved module's etag.
-      { onSuccess: () => toast(t("saved"), { variant: "success" }), onError: state.refuse },
-    );
-  // A new URL switches the module off until the checks of what it serves now have passed.
-  const saveUrl = (): void =>
-    update.mutate(
-      { id: module.id, changes: { etag: module.etag, ...changes, status: "disabled" } },
-      { onSuccess: (saved) => void checkAndSwitchOn(checkArgsOf(saved)), onError: state.refuse },
-    );
+  const { isPending, saveDetails, saveUrl } = useModuleSaves(module, changes, state.refuse);
+  const isChanged = Object.keys(changes).length > 0;
+  // Keeps the failure: it says that someone else made the new version.
+  useOnNewVersion(module.etag, () => {
+    state.setDraft(moduleDraftOf(module));
+    state.setIsConfirmingRisk(false);
+  });
+  const save = async (): Promise<boolean> => {
+    if (!state.check(false) || isPending || !isChanged) return false;
+    if (changes.url === undefined) return saveDetails();
+    state.setIsConfirmingRisk(true);
+    return false;
+  };
   const handleSubmit = (event: FormEvent<HTMLFormElement>): void => {
     event.preventDefault();
-    if (!state.check(false) || update.isPending || Object.keys(changes).length === 0) return;
-    if (changes.url === undefined) save();
-    else state.setIsConfirmingRisk(true);
+    void save();
   };
   return {
     ...state,
-    isPending: update.isPending,
+    isChanged,
+    isPending,
     handleChange: state.setDraft,
+    save,
     handleSubmit,
     confirmRisk: saveUrl,
     cancelRisk: () => state.setIsConfirmingRisk(false),

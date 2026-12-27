@@ -31,7 +31,7 @@ is `@fundusstack/module-sdk` ([README](../packages/module-sdk/README.md)).
 | `platform.navigation.items`               | 1       | `meta`      | yes      | `label` (`en`, `de`), `icon` of the UI kit, `path` below `/<slug>`: a sidebar entry                           |
 | `platform.command-menu.commands`          | 1       | `meta`      | yes      | `label`, `icon`, `path` below `/<slug>`, optional `action` and `keywords`                                     |
 | `platform.home.widgets`                   | 1       | `component` | yes      | `load` with a card on the home page, without props                                                            |
-| `platform.organization-settings.sections` | 1       | `component` | yes      | `title` (`en`, `de`) and `load` with a section of the organization settings, without props                    |
+| `platform.organization-settings.sections` | 1       | `component` | yes      | `title`, optional `description` (`en`, `de`) and `load` with a section of the product settings, without props |
 | `platform.url-sources`                    | 1       | `value`     | yes      | `title` (`en`, `de`), optional `isClientCertificateRequired`, and `load` with a function that loads addresses |
 | `platform.tours`                          | 1       | `meta`      | yes      | `title`, `description` (`en`, `de`), `path` below `/<slug>`, optional `action`: a guided tour                 |
 
@@ -44,8 +44,10 @@ is `@fundusstack/module-sdk` ([README](../packages/module-sdk/README.md)).
   pages has is not found either.
 - A home widget or an organization settings section that fails to load or crashes shows a message with a button to
   reload in its own place.
-- The organization settings page shows the sections below its own settings, each under its `title`. A section that
-  needs a permission sets `isEnabled`; the module's service still checks it.
+- The page "Product Settings" shows the organization settings sections of all modules below each other, each under its
+  `title` and `description`. The sidebar has a sub-item for each module that scrolls to its sections, and the address follows the module
+  in view. Without a section the entry is hidden. A section that needs a permission sets `isEnabled`; the module's
+  service still checks it.
 - The addresses of `platform.url-sources` can be chosen wherever the URL of a customer's system is entered with
   `UrlField`: the URL of a secret source, a customer service, a customer module and a webhook, and the forms of
   modules that use the field. The value stays a plain URL. Without a plugin these fields are plain URL inputs. What a

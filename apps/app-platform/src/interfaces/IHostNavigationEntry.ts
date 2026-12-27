@@ -1,3 +1,4 @@
+import type { IHostNavigationCount } from "./IHostNavigationCount.ts";
 import type { IHostNavigationGroup } from "./IHostNavigationGroup.ts";
 import type { IHostNavigationSection } from "./IHostNavigationSection.ts";
 
@@ -15,6 +16,10 @@ export interface IHostNavigationEntry {
   readonly icon: string;
   /** The key of its label among the host's texts, e.g. `users.title`. */
   readonly label: string;
+  /** `productSettings`: the entry has a sub-item for each product with settings, and hides without any. */
+  readonly children?: "productSettings";
+  /** What the sidebar counts at the entry; no number without it. */
+  readonly count?: IHostNavigationCount;
   /** A tenant-wide permission the entry needs (`platform.manage_users`); hiding only. */
   readonly permission?: string;
   /** Tenant-wide permissions of which the entry needs at least one; hiding only. */

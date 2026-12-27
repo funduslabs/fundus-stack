@@ -27,7 +27,7 @@ export const NotificationsEmpty: RouteStoryObj = {
 /** The notifications cannot be read: the panel says so and offers to try again. */
 export const NotificationsFailing: RouteStoryObj = {
   ...at({ path: "/", heading: "Welcome, Ada" }, { notifications: "failing" }),
-  play: openNotifications("Try again"),
+  play: openNotifications("Try Again"),
 };
 
 export const NotificationsInGerman: RouteStoryObj = {

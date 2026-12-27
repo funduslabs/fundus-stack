@@ -25,7 +25,7 @@ test("the top bar has an organization menu with the organization's pages and a p
   await expect(sidebar(page).getByRole("link")).toHaveText([
     "Overview",
     "Secrets",
-    "Secret sources",
+    "Secret Sources",
     "Notebooks",
     "Shared with me",
     "Templates",
@@ -36,27 +36,29 @@ test("the top bar has an organization menu with the organization's pages and a p
     "Sources",
     "Syncs",
   ]);
-  await expect(switcher(page)).toHaveText("All products");
+  await expect(switcher(page)).toHaveText("All Products");
   await expect((await openMenu(page, ORGANIZATION)).getByRole("menuitem")).toHaveText([
     "Users",
     "Teams",
-    "Service accounts",
+    "Service Accounts",
     "Roles",
     "Permissions",
-    "Identity providers",
+    "Identity Providers",
     "Applications",
-    "Customer services",
+    "Customer Services",
     "Modules",
-    "Certificate authority",
+    "Certificate Authority",
     "Webhooks",
-    "Organization settings",
-    "Products",
+    "Organization Settings",
+    "Product Settings",
+    "Fundus Products",
+    "Support",
   ]);
   await page.keyboard.press("Escape");
   await expect((await openMenu(page, SWITCH_PRODUCT)).getByRole("menuitem")).toHaveText([
-    "All products",
+    "All Products",
     "Connector",
-    "MCP Gateway",
+    "Gateway",
     "Notes",
   ]);
 });
@@ -68,7 +70,7 @@ test("the top bar keeps 'All products' when a link opens a product's page", asyn
   await expect(sidebar(page).getByRole("link", { name: "Servers" })).toBeVisible();
   // Only the page itself is current, not "Notebooks" at /notes, whose path lies above it.
   await expect(sidebar(page).locator('a[aria-current="page"]')).toHaveText(["Templates"]);
-  await expect(switcher(page)).toHaveText("All products");
+  await expect(switcher(page)).toHaveText("All Products");
 });
 
 test("an unavailable module's page has no sidebar, and the switcher names the module without listing it", async ({
@@ -79,9 +81,9 @@ test("an unavailable module's page has no sidebar, and the switcher names the mo
   await expect(sidebar(page)).toHaveCount(0);
   await expect(switcher(page)).toHaveText("Legacy");
   await expect((await openMenu(page, SWITCH_PRODUCT)).getByRole("menuitem")).toHaveText([
-    "All products",
+    "All Products",
     "Connector",
-    "MCP Gateway",
+    "Gateway",
     "Notes",
   ]);
 });
@@ -96,22 +98,25 @@ test("inside the organization the sidebar has a way back and only the organizati
   page,
 }) => {
   await openStory(page, "routes-organization-settings--organization-settings");
-  await expect(page.getByRole("heading", { level: 1, name: "Organization settings" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Organization Settings" })).toBeVisible();
   await expect(sidebar(page).getByRole("link")).toHaveText([
-    "Back to the overview",
-    "Users",
-    "Teams",
-    "Service accounts",
+    "Back to the Overview",
+    // With how many there are.
+    "Users51",
+    "Teams13",
+    "Service Accounts8",
     "Roles",
     "Permissions",
-    "Identity providers",
+    "Identity Providers",
     "Applications",
-    "Customer services",
+    "Customer Services",
     "Modules",
-    "Certificate authority",
+    "Certificate Authority",
     "Webhooks",
-    "Organization settings",
-    "Products",
+    "Organization Settings",
+    "Product Settings",
+    "Fundus Products4",
+    "Support",
   ]);
   await expect(switcher(page)).toHaveText("Organization");
   const sections = await sidebar(page)
@@ -122,7 +127,7 @@ test("inside the organization the sidebar has a way back and only the organizati
         return id === null ? [] : [document.getElementById(id)?.textContent];
       }),
     );
-  expect(sections).toEqual(["Directory", "Access", "Integrations", "Settings"]);
+  expect(sections).toEqual(["Directory", "Access", "Integrations", "Settings", "Platform"]);
 });
 
 test("the organization leads back to the product the user came from", async ({ page }) => {

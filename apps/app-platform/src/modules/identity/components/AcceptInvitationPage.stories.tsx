@@ -13,7 +13,7 @@ const meta = { ...routeMeta, title: "Routes/Accept invitation" } satisfies Meta;
 
 export default meta;
 
-const ACCEPT = { path: "/invitations/accept#token=story-invitation", heading: "Join your organization" };
+const ACCEPT = { path: "/invitations/accept#token=story-invitation", heading: "Join Your Organization" };
 
 export const AcceptInvitation = at(ACCEPT, signedOut);
 

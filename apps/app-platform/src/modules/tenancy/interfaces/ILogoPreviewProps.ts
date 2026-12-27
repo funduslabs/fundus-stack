@@ -1,5 +1,7 @@
 /** Props of `LogoPreview`. */
 export interface ILogoPreviewProps {
-  /** The chosen file as a data URL. */
+  /** The logo as a data URL. */
   readonly file: string | undefined;
+  /** What the pictures show, above them. */
+  readonly label: string;
 }
