@@ -4,6 +4,7 @@ import { platformNavigationItems } from "../extensionPoints/platformNavigationIt
 import { platformOrganizationPages } from "../extensionPoints/platformOrganizationPages.ts";
 import { platformOrganizationSettingsSections } from "../extensionPoints/platformOrganizationSettingsSections.ts";
 import { platformRoutes } from "../extensionPoints/platformRoutes.ts";
+import { platformSupport } from "../extensionPoints/platformSupport.ts";
 import { platformTours } from "../extensionPoints/platformTours.ts";
 import { platformUrlSources } from "../extensionPoints/platformUrlSources.ts";
 
@@ -17,6 +18,7 @@ export const PLATFORM_EXTENSION_POINTS: readonly [
   typeof platformOrganizationSettingsSections,
   typeof platformUrlSources,
   typeof platformTours,
+  typeof platformSupport,
 ] = [
   platformRoutes,
   platformNavigationItems,
@@ -26,4 +28,5 @@ export const PLATFORM_EXTENSION_POINTS: readonly [
   platformOrganizationSettingsSections,
   platformUrlSources,
   platformTours,
+  platformSupport,
 ] as const;
