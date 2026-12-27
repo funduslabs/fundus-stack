@@ -12,9 +12,9 @@ the platform, under Apache-2.0.
 
 ## Products
 
-| Product            | Repository                                                             |
-| ------------------ | ---------------------------------------------------------------------- |
-| Fundus MCP Gateway | [fundus-mcp-gateway](https://github.com/funduslabs/fundus-mcp-gateway) |
+| Product        | Repository                                                     |
+| -------------- | -------------------------------------------------------------- |
+| Fundus Gateway | [fundus-gateway](https://github.com/funduslabs/fundus-gateway) |
 
 **Fundus Cloud** runs the platform with every product in one installation,
 as a service.
@@ -25,11 +25,11 @@ as a service.
 | ------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
 | [`app-platform`](./apps/app-platform/README.md)         | The host: router, layout, navigation, sign-in and administration screens; loads the module of every product |
 | [`service-platform`](./apps/service-platform/README.md) | Tenants, users, teams, service accounts, sign-in, authorisation API, products, webhooks                     |
-| [`service-gateway`](./apps/service-gateway/README.md)   | The single entry point: every request from outside passes it                                                |
+| [`service-proxy`](./apps/service-proxy/README.md)       | The single entry point: every request from outside passes it                                                |
 
 Each deployable ships as an image named after it:
 `ghcr.io/funduslabs/app-platform`, `ghcr.io/funduslabs/service-platform` and
-`ghcr.io/funduslabs/service-gateway`, one tag per version of the deployable. To
+`ghcr.io/funduslabs/service-proxy`, one tag per version of the deployable. To
 develop a product against it, run it locally with
 [`deploy/compose/`](./deploy/compose/README.md):
 `./generate-env.sh && docker compose up -d` in that folder. On Kubernetes,

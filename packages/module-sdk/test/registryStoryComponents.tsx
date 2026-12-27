@@ -10,7 +10,7 @@ import { definePlugin } from "../src/services/definePlugin.ts";
 import { type } from "../src/services/type.ts";
 import type { IModule } from "../src/interfaces/IModule.ts";
 import type { IType } from "../src/interfaces/IType.ts";
-import { serverTabs } from "./fixtures/mcpGateway/extensionPoints/serverTabs.ts";
+import { serverTabs } from "./fixtures/gateway/extensionPoints/serverTabs.ts";
 import { USER } from "./registryHelpers.ts";
 
 /** A `value` extension point of notes that takes one plugin. */
@@ -77,7 +77,7 @@ export const broken: IModule = defineModule({
   ],
 });
 
-/** The page of mcp-gateway that renders the tabs of other modules, as in the vault note "Module SDK". */
+/** The page of gateway that renders the tabs of other modules, as in the vault note "Module SDK". */
 export function ServerPage({ serverId }: { readonly serverId: string }): ReactNode {
   const tabs = usePlugin(serverTabs);
   return tabs.map(({ key, meta, Component }) => (

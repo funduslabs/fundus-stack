@@ -10,7 +10,7 @@ import { modulesOfTenant } from "./modulesOfTenant.ts";
 
 /**
  * The modules of the request's tenant and the active local modules of its
- * user, for `service-gateway`: where each module's server is (the module
+ * user, for `service-proxy`: where each module's server is (the module
  * proxy) and which local addresses to allow in the Content Security Policy.
  * A local module counts only for a user who holds `platform.develop_modules`
  * now, so that a revoked right ends it at once. It checks no permission to

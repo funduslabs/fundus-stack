@@ -83,7 +83,7 @@ test("a local module replaces the registered one, a new slug is added, and the b
   const entries = Object.fromEntries(remotes.map(({ name, entry }) => [name, entry]));
   expect(entries["fundus_notes"]).toBe("http://localhost:5173/mf-manifest.json");
   expect(entries["fundus_x_draft"]).toBe("https://127.0.0.1:4173/mf-manifest.json");
-  expect(entries["fundus_mcp_gateway"]).toBe("/_modules/mcp-gateway/mf-manifest.json");
+  expect(entries["fundus_gateway"]).toBe("/_modules/gateway/mf-manifest.json");
   // Switched off, or an address the host refuses whatever the platform stored: not loaded.
   expect(entries["fundus_x_paused"]).toBeUndefined();
   expect(entries["fundus_x_foreign"]).toBeUndefined();

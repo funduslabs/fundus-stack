@@ -122,7 +122,7 @@ describe("Nitro middlewares and error handler", () => {
       new RegExp(`^00-${"a".repeat(32)}-[0-9a-f]{16}-01$`, "u"),
     );
     expect(await response.json()).toMatchObject({ traceId: "a".repeat(32) });
-    // Only the gateway writes the access log (policy § 10.4 (1)).
+    // Only the proxy writes the access log (policy § 10.4 (1)).
     expect(entries).toEqual([]);
   });
 

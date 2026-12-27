@@ -5,8 +5,8 @@ import type { IAddressAuthorityKeys } from "../interfaces/IAddressAuthorityKeys.
 const KEY_PREFIX = "fundus:address-authority:";
 
 /**
- * The Valkey keys the gateway and the platform share for the certificate
- * authorities that services register for addresses of a tenant: the gateway
+ * The Valkey keys the proxy and the platform share for the certificate
+ * authorities that services register for addresses of a tenant: the proxy
  * caches the platform's answer per origin, the platform refuses that cache
  * when an entry of the tenant changes. A key holds the hash of the origin,
  * so neither its length nor its characters depend on what was entered.

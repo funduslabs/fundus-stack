@@ -32,7 +32,7 @@ export async function startTestServer(input: {
   readonly role: "customer" | "target" | "jwks" | "oidc" | "closing";
   readonly name: string;
   readonly network: StartedNetwork;
-  /** A container whose network the server shares instead, e.g. a gateway's. */
+  /** A container whose network the server shares instead, e.g. a proxy's. */
   readonly inNetworkOf?: StartedTestContainer;
   /** Certificate, key and trusted authority, as PEM. */
   readonly tls?: { readonly certificate: string; readonly key: string; readonly authority: string };

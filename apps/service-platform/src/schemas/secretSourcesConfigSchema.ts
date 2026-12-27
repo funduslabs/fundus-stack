@@ -10,8 +10,8 @@ export const secretSourcesConfigSchema = z
   .object({
     /**
      * The hosts a source may have (`vault.example.com`, `*.example.com`);
-     * every host when absent. The way out of the gateway checks the address
-     * of every call besides (`gateway.wayOut`).
+     * every host when absent. The way out of the proxy checks the address
+     * of every call besides (`proxy.wayOut`).
      */
     allowedHosts: z.array(hostPatternSchema).optional(),
     /**

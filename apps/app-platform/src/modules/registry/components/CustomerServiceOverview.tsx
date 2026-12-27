@@ -7,7 +7,7 @@ import type { ICustomerServiceProps } from "../interfaces/ICustomerServiceProps.
 import { CustomerServiceStatusBadge } from "./CustomerServiceStatusBadge.tsx";
 
 /**
- * The slug of a customer service, its address in the gateway, its status
+ * The slug of a customer service, its address in the proxy, its status
  * and when it was registered and changed.
  *
  * @param props The service.
@@ -21,7 +21,7 @@ export function CustomerServiceOverview({ service }: ICustomerServiceProps): JSX
       <DescriptionList
         items={[
           { term: t("columnSlug"), details: <Code>{service.slug}</Code> },
-          { term: t("gatewayAddress"), details: <Code>{`/api/${service.slug ?? ""}`}</Code> },
+          { term: t("proxyAddress"), details: <Code>{`/api/${service.slug ?? ""}`}</Code> },
           { term: t("columnStatus"), details: <CustomerServiceStatusBadge status={service.status} /> },
           { term: t("registeredAt"), details: formatDateTime(language, service.createdAt) },
           { term: t("changedAt"), details: formatDateTime(language, service.updatedAt) },

@@ -2,8 +2,8 @@ apiVersion: v2
 name: fundus-platform
 description: >-
   The Fundus platform on Kubernetes: the charts of its deployables
-  service-gateway, service-platform and app-platform, the Ingress to the
-  gateway, the internal authority, the SMTP mail service (on by default,
+  service-proxy, service-platform and app-platform, the Ingress to the
+  proxy, the internal authority, the SMTP mail service (on by default,
   replaceable), and optional PostgreSQL, SpiceDB, Valkey and Mailpit for
   evaluation. Product charts fundus-<slug> depend on it.
 type: application
@@ -30,9 +30,9 @@ dependencies:
   - name: service-platform
     version: 0.86.0
     repository: file://../service-platform
-  - name: service-gateway
+  - name: service-proxy
     version: 0.86.0
-    repository: file://../service-gateway
+    repository: file://../service-proxy
   - name: app-platform
     version: 0.86.0
     repository: file://../app-platform

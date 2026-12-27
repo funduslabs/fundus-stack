@@ -20,7 +20,7 @@ export interface ISecretSourceClientConfig {
   /**
    * `fetch` to use instead of the global one: `createMtlsFetch(identity).fetch`
    * of `@fundusstack/server-sdk/mtls` with a certificate of the tenant CA when the source
-   * requires mutual TLS, or one that leaves through the way out of the gateway.
+   * requires mutual TLS, or one that leaves through the way out of the proxy.
    */
   readonly fetch?: ISecretSourceFetch | undefined;
   /** Timeout of each request, in milliseconds. Default 10 000. */

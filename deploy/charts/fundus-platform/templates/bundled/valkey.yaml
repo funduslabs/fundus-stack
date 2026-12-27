@@ -8,7 +8,7 @@
 {{- end }}
 # Evaluation only: realtime fan-out between the replicas (pub/sub only,
 # nothing to keep) and the keys of further services. No default user: the
-# platform and the gateway sign in as `platform`, every entry of
+# platform and the proxy sign in as `platform`, every entry of
 # valkey.users as an ACL user that only touches keys of its pattern and no
 # pub/sub channel.
 apiVersion: v1

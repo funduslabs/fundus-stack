@@ -296,7 +296,7 @@
     },
     {
       "files": [
-        "apps/service-gateway/src/**",
+        "apps/service-proxy/src/**",
         "apps/service-platform/src/**",
         "extensions/*/src/**",
         "packages/server-sdk/src/**",

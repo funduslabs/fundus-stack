@@ -273,14 +273,14 @@ describe("validateManifest", () => {
 
 describe("the current format", () => {
   const current = {
-    slug: "mcp-gateway",
+    slug: "data-catalog",
     requiredPlatformVersion: "^3.2",
-    name: text("MCP gateway"),
+    name: text("gateway"),
     description: text("Serves MCP servers."),
     permissions: [{ name: "approve_servers", title: text("Approve servers"), description: text("Approve") }],
-    schema: "definition mcp_gateway/server { relation tenant: tenant }",
+    schema: "definition data_catalog/server { relation tenant: tenant }",
     notifications: [
-      { event: "mcp-gateway.server.approved", title: text("Approved"), body: text("{name} was approved.") },
+      { event: "data-catalog.server.approved", title: text("Approved"), body: text("{name} was approved.") },
     ],
     oauthResources: ["/v1/mcp/{virtualServer}"],
   };
@@ -300,15 +300,15 @@ describe("the current format", () => {
 
   it.each([
     ["manifestVersion", 1],
-    ["id", "mcp-gateway"],
-    ["eventPrefix", "mcp_gateway"],
+    ["id", "data-catalog"],
+    ["eventPrefix", "data_catalog"],
     ["commands", []],
     ["apiRoutes", []],
     ["version", "1.4.0"],
     ["module", { entry: "/mf-manifest.json" }],
     ["navigation", []],
     ["slots", { offers: [], fills: [] }],
-    ["events", ["mcp_gateway.server_registered"]],
+    ["events", ["data_catalog.server_registered"]],
   ])("refuses the dropped member %s", (member, value) => {
     expect(problemsOf({ ...current, [member]: value })).toEqual(["Unrecognized key"]);
   });
@@ -347,8 +347,8 @@ describe("satisfiesVersionRange", () => {
 
 describe("names", () => {
   it("derives the namespace and the remote name from the slug", () => {
-    expect(namespaceOf("mcp-gateway")).toBe("mcp_gateway");
-    expect(remoteNameOf("mcp-gateway")).toBe("fundus_mcp_gateway");
+    expect(namespaceOf("data-catalog")).toBe("data_catalog");
+    expect(remoteNameOf("data-catalog")).toBe("fundus_data_catalog");
   });
 
   it("tells normalized paths", () => {

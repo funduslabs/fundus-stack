@@ -2,7 +2,7 @@ apiVersion: v2
 name: app-platform
 description: >-
   app-platform of the Fundus platform on Kubernetes: the host app, served as
-  static files, reached only through service-gateway. Installed through the
+  static files, reached only through service-proxy. Installed through the
   platform chart fundus-platform.
 type: application
 # Both follow apps/app-platform/package.json (scripts/syncChartVersion.ts).

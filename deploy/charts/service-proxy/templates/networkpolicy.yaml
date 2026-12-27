@@ -1,0 +1,28 @@
+{{- if .Values.networkPolicy.enabled }}
+# The public port takes every peer (the Ingress controller). The way out
+# takes only the pods of the installation, which with mutual TLS also need a
+# certificate of the internal authority (policy § 9.5 (6)).
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "service-proxy.fullname" . }}
+  labels:
+    {{- include "service-proxy.labels" . | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "service-proxy.selectorLabels" . | nindent 6 }}
+  policyTypes: ["Ingress"]
+  ingress:
+    - ports:
+        - port: http
+    - ports:
+        - port: way-out
+      from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/part-of: fundus
+        {{- with .Values.networkPolicy.wayOutFrom }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+{{- end }}

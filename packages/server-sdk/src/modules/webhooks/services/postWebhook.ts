@@ -8,7 +8,7 @@ import type { IWebhookRequest } from "../interfaces/IWebhookRequest.ts";
  * the installation in `fundus.config.yaml`) and returns the HTTP status of
  * the answer. Redirects are not followed; the endpoint has `timeoutMs` to
  * answer. Its address is not checked, so an endpoint a tenant entered must
- * never be posted here: it leaves through the way out of `service-gateway`
+ * never be posted here: it leaves through the way out of `service-proxy`
  * (policy § 9.5 (6), `createWayOutFetch` of `@fundusstack/server-sdk/http`). Every
  * delivery opens its own connection (no keep-alive pool).
  *

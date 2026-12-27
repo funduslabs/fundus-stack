@@ -3,7 +3,7 @@ Feature: Readiness
   host, before tenant resolution and authentication.
 
   Background:
-    Given the requests of the scenario go to the platform behind the gateway
+    Given the requests of the scenario go to the platform behind the proxy
 
   @smoke @operation:getReadiness:200
   Scenario: The service is ready when every readiness check passes

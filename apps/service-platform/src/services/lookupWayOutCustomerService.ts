@@ -7,12 +7,12 @@ import type { IWayOutCustomerService } from "../interfaces/IWayOutCustomerServic
 
 /**
  * The customer service of a tenant that a call through the way out names,
- * for `service-gateway`: the origin it may call and the certificate
+ * for `service-proxy`: the origin it may call and the certificate
  * authority to trust for its server, whatever its status, as the platform
  * also fetches the manifest of a disabled one. It checks no permission; the
  * lookup middleware has authenticated the caller.
  *
- * @param context - The request context of the gateway.
+ * @param context - The request context of the proxy.
  * @param input - The tenant of the caller and the slug of the service.
  * @returns Where the service is and its authority, or `not_found`.
  */

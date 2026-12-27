@@ -1,16 +1,16 @@
-Feature: The gateway forwards calls to products
-  Every request to `/api/<slug>/…` of a product goes through the gateway,
+Feature: The proxy forwards calls to products
+  Every request to `/api/<slug>/…` of a product goes through the proxy,
   which asks the platform whether it may go on: the tenant comes from the
   host, the caller authenticates with a session or the access token of a service
   account for the product and the product must be enabled for the organization (else
-  `404`, the answer of a product that does not exist). Neither the gateway
+  `404`, the answer of a product that does not exist). Neither the proxy
   nor the platform checks a permission: the product does. A path that is not
   in normalized form is refused with `400` first. The
   platform mints a JWT (`aud` the product, 60 s), passes the trace
   context, limits per tenant and credential, and forwards
   the request; the product verifies the JWT against the JWKS. Answers are
   streamed (Streamable HTTP and SSE): only the status and
-  headers must arrive within the gateway's `forwardTimeout` (10 s in tests), a
+  headers must arrive within the proxy's `forwardTimeout` (10 s in tests), a
   streamed answer is closed when it stays silent for `forwardIdleTimeout`
   (1 s in tests), a stream of server-sent events only when it stays silent
   for `eventStreamIdleTimeout` (5 s in tests), and a client that goes away
@@ -72,19 +72,19 @@ Feature: The gateway forwards calls to products
     And the platform JWT claim "sub" is "{robot.id}"
     And the platform JWT claim "client_id" is "{robot.id}"
 
-  Scenario: The gateway checks no permission, the product does
+  Scenario: The proxy checks no permission, the product does
     When "bob" sends GET "/api/notes/notebooks" to tenant "acme"
     Then the response status is 200
     And the stub product received GET "/notes/notebooks" with a valid platform JWT
     When "bob" sends GET "/api/notes/admin/settings" to tenant "acme"
     Then the response status is 200
 
-  Scenario: Every request passes the gateway, the platform's own included
+  Scenario: Every request passes the proxy, the platform's own included
     When "alice" sends GET "/api/notes/notebooks" to tenant "acme"
-    Then the response header "Via" is "1.1 fundus-gateway"
+    Then the response header "Via" is "1.1 fundus-proxy"
     When "alice" sends GET "/api/platform/v1/organization" to tenant "acme"
     Then the response status is 200
-    And the response header "Via" is "1.1 fundus-gateway"
+    And the response header "Via" is "1.1 fundus-proxy"
 
   Scenario Outline: A path that is not in normalized form is refused before it is matched
     When "alice" sends GET "<path>" to tenant "acme"
@@ -208,7 +208,7 @@ Feature: The gateway forwards calls to products
     And the response content type is "text/event-stream"
     And the stream ended after 27 events
 
-  Scenario: An MCP session over Streamable HTTP streams the answer of a tool call through the gateway
+  Scenario: An MCP session over Streamable HTTP streams the answer of a tool call through the proxy
     Given the organization "acme" has the service account "robot" with the permissions "notes.use"
     And the service account "robot" of "acme" got an access token for "notes" as "robotNotes"
     And the request header "Accept" is "application/json, text/event-stream"
@@ -230,7 +230,7 @@ Feature: The gateway forwards calls to products
     When "robotNotes" posts to the stream "/api/notes/mcp" of tenant "acme"
     Then the response status is 200
     And the response content type is "text/event-stream"
-    And the response header "Via" is "1.1 fundus-gateway"
+    And the response header "Via" is "1.1 fundus-proxy"
     And the stream ended after 27 events
     And the stub product received POST "/notes/mcp" with a valid platform JWT
     And the stub product request header "mcp-session-id" is "{mcpSession}"

@@ -5,7 +5,7 @@ import { useAddressAuthorityRefusals } from "../../../clients/useAddressAuthorit
 
 /**
  * Deletes the certificate authority of an address of the transaction's tenant;
- * the gateway forgets what it cached.
+ * the proxy forgets what it cached.
  *
  * @param transaction - The transaction of the tenant that owns the entry.
  * @param input - The id of the entry to delete.

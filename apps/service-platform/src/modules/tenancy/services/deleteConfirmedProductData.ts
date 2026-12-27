@@ -12,7 +12,7 @@ import { internalError } from "../../../services/internalError.ts";
 import { PURGE_DUE_REPEAT_MS } from "../../../constants/PURGE_DUE_REPEAT_MS.ts";
 import { deleteProductDeletion } from "../../../repositories/deleteProductDeletion.ts";
 import { deleteAddressCertificateAuthoritiesOfService } from "../../../repositories/deleteAddressCertificateAuthoritiesOfService.ts";
-import { deleteGatewayRoutesOfService } from "../../../repositories/deleteGatewayRoutesOfService.ts";
+import { deleteProxyRoutesOfService } from "../../../repositories/deleteProxyRoutesOfService.ts";
 import { emitProductPurgeDue } from "../../../services/emitProductPurgeDue.ts";
 import { findProductDeletion } from "../../../repositories/findProductDeletion.ts";
 import { lockTenantProducts } from "../../../repositories/lockTenantProducts.ts";
@@ -29,7 +29,7 @@ const SYSTEM_ACTOR = { type: "system" } as const;
  * disabled for 30 days and still is, the product confirmed that it deleted its
  * data, the tenant is not marked for deletion and no relationship change waits
  * in its outbox. Then the tenant's permissions and relationships of the
- * product go, its gateway routes, its certificate authorities of addresses, and the record of the deletion, in one transaction that holds
+ * product go, its proxy routes, its certificate authorities of addresses, and the record of the deletion, in one transaction that holds
  * the tenant, so one replica does it. While the confirmation is missing it
  * emits `platform.product.purge_due` again every 24 hours. Every step can be
  * repeated after a failure.
@@ -80,7 +80,7 @@ async function deleteIfConfirmed(
     subjectId: product,
     actor: SYSTEM_ACTOR,
   });
-  await deleteGatewayRoutesOfService(transaction, { service: product });
+  await deleteProxyRoutesOfService(transaction, { service: product });
   await deleteAddressCertificateAuthoritiesOfService(transaction, { service: product });
   await deleteProductDeletion(transaction, { product });
   return ok(true);

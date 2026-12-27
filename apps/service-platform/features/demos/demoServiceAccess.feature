@@ -54,7 +54,7 @@ Feature: Who is the service for demos
     And the response matches the documented schema
     # The JWT of an operator, which names no tenant either.
     Given "olga" is signed in as an operator
-    And "olga" carries the gateway's JWT for the operator session
+    And "olga" carries the proxy's JWT for the operator session
     And the request header "Authorization" is "Bearer {olga.jwt}"
     When a service sends GET "/api/platform/v1/demo-tenants" to the internal address
     Then the response status is 401

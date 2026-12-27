@@ -1,7 +1,7 @@
 Feature: The policy of the host page allows the local modules of its user
   A developer who holds `platform.develop_modules` can enter a module that
   runs on their own machine. The browser loads it straight from that
-  address, so the gateway adds the address to the Content Security Policy
+  address, so the proxy adds the address to the Content Security Policy
   of the host page, with the WebSocket of its development server, for this
   user only, and only while the module is switched on and the user holds
   the permission.

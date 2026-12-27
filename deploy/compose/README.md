@@ -2,10 +2,10 @@
 
 The Fundus platform for local product development and end-to-end tests:
 the three deployables of the platform, `app-platform`, `service-platform` and
-`service-gateway`, each from its own image, with their infrastructure and
+`service-proxy`, each from its own image, with their infrastructure and
 without products. A self-hosted installation with one tenant on
 `http://localhost:3000`, the SMTP mail service, and Mailpit, which catches
-every mail it sends. Only the gateway and Mailpit publish a port.
+every mail it sends. Only the proxy and Mailpit publish a port.
 
 This README describes the code as it is today. The target architecture of the
 platform differs in places (among them a module image and a service image per
@@ -18,16 +18,16 @@ are safe to run in parallel. PostgreSQL, SpiceDB and Valkey run as single
 instances without high availability; production installations use the
 [Helm chart](../charts/fundus-platform/README.md) with their own managed services.
 
-| Service        | What it is                                                                                                | Reached at                       |
-| -------------- | --------------------------------------------------------------------------------------------------------- | -------------------------------- |
-| `gateway`      | The image `service-gateway` (`apps/service-gateway`): the one entry point, every request passes it        | `http://localhost:3000`          |
-| `platform`     | The image `service-platform` (`apps/service-platform`), 2 replicas (`PLATFORM_REPLICAS`)                  | through `gateway`                |
-| `app-platform` | The image `app-platform` (`apps/app-platform`): the host page as static files, started before the gateway | through `gateway`                |
-| `postgres`     | PostgreSQL 18: database `fundus` (schema `platform` and its two roles), database `spicedb`                | `docker compose exec postgres …` |
-| `spicedb`      | SpiceDB on PostgreSQL (`spicedb-migrate` migrates its datastore first)                                    | `http://spicedb:8443` inside     |
-| `valkey`       | Valkey: realtime fan-out between the replicas, the gateway's cached JWTs and rate limit counters          | `redis://valkey:6379` inside     |
-| `smtp-mail`    | The image `service-smtp-mail` (`extensions/service-smtp-mail`): the mail service, hands mails to Mailpit  | by the platform only             |
-| `mailpit`      | Mailpit: sign-in codes and invitations                                                                    | `http://localhost:8025`          |
+| Service        | What it is                                                                                               | Reached at                       |
+| -------------- | -------------------------------------------------------------------------------------------------------- | -------------------------------- |
+| `proxy`        | The image `service-proxy` (`apps/service-proxy`): the one entry point, every request passes it           | `http://localhost:3000`          |
+| `platform`     | The image `service-platform` (`apps/service-platform`), 2 replicas (`PLATFORM_REPLICAS`)                 | through `proxy`                  |
+| `app-platform` | The image `app-platform` (`apps/app-platform`): the host page as static files, started before the proxy  | through `proxy`                  |
+| `postgres`     | PostgreSQL 18: database `fundus` (schema `platform` and its two roles), database `spicedb`               | `docker compose exec postgres …` |
+| `spicedb`      | SpiceDB on PostgreSQL (`spicedb-migrate` migrates its datastore first)                                   | `http://spicedb:8443` inside     |
+| `valkey`       | Valkey: realtime fan-out between the replicas, the proxy's cached JWTs and rate limit counters           | `redis://valkey:6379` inside     |
+| `smtp-mail`    | The image `service-smtp-mail` (`extensions/service-smtp-mail`): the mail service, hands mails to Mailpit | by the platform only             |
+| `mailpit`      | Mailpit: sign-in codes and invitations                                                                   | `http://localhost:8025`          |
 
 Image versions are pinned like the test containers of `@fundusstack/testing-sdk`.
 
@@ -40,15 +40,15 @@ the containers' unpublished ports off your local network.
 ```bash
 cd deploy/compose
 ./generate-env.sh        # writes .env with random secrets (or: cp .env.example .env and fill it in)
-docker compose up -d     # builds service-platform:dev, service-gateway:dev, app-platform:dev and service-smtp-mail:dev from this checkout on the first run
+docker compose up -d     # builds service-platform:dev, service-proxy:dev, app-platform:dev and service-smtp-mail:dev from this checkout on the first run
 curl -s http://localhost:3000/health/ready
 ```
 
 `docker compose up -d --build` rebuilds the images after a change.
 
 To run published images instead, set `FUNDUS_PLATFORM_IMAGE`,
-`FUNDUS_GATEWAY_IMAGE`, `FUNDUS_APP_PLATFORM_IMAGE` and `FUNDUS_SMTP_MAIL_IMAGE` in `.env`, e.g.
-`ghcr.io/funduslabs/service-platform:0.22.0`, `ghcr.io/funduslabs/service-gateway:0.22.0`,
+`FUNDUS_PROXY_IMAGE`, `FUNDUS_APP_PLATFORM_IMAGE` and `FUNDUS_SMTP_MAIL_IMAGE` in `.env`, e.g.
+`ghcr.io/funduslabs/service-platform:0.22.0`, `ghcr.io/funduslabs/service-proxy:0.22.0`,
 `ghcr.io/funduslabs/app-platform:0.12.0` and `ghcr.io/funduslabs/service-smtp-mail:0.1.0`, pull them, and start without
 building, so that a failed pull is never replaced by a build of the
 checkout under the published name. The registry is private for now: log in with a
@@ -56,7 +56,7 @@ classic personal access token with `read:packages`.
 
 ```bash
 docker login ghcr.io -u <github-user>   # password: the token
-docker compose pull platform gateway app-platform smtp-mail
+docker compose pull platform proxy app-platform smtp-mail
 docker compose up -d --no-build
 ```
 
@@ -81,33 +81,33 @@ The platform is stateless: the replicas share PostgreSQL, SpiceDB and Valkey.
 They apply the migrations at start under a PostgreSQL advisory lock, so
 replicas that start together apply each one once, and become ready once
 migrated (`/health/ready`; the image's health check). Scale with
-`docker compose up -d --scale platform=3`; the gateway picks new replicas up
-within seconds. The platform is reachable from the gateway alone: it
-publishes no port, and every request from outside passes the gateway. The
-gateway runs as one replica and publishes the port itself, without a load
-balancer in front; several replicas of the gateway would need one. It has a
+`docker compose up -d --scale platform=3`; the proxy picks new replicas up
+within seconds. The platform is reachable from the proxy alone: it
+publishes no port, and every request from outside passes the proxy. The
+proxy runs as one replica and publishes the port itself, without a load
+balancer in front; several replicas of the proxy would need one. It has a
 fixed address (`10.89.250.11` in the network `10.89.250.0/24`, outside the
 range Docker hands out there), which `http.trustedProxies` of the platform
 trusts, so rate limits and logs see the client's address. Change both if the
 subnet clashes with a network of yours. The other networks are
-`10.89.251.0/24` to `10.89.255.0/24` and `10.89.249.0/24`; `wayOut.clusterNetworks` in `gateway.config.yaml` names all
+`10.89.251.0/24` to `10.89.255.0/24` and `10.89.249.0/24`; `wayOut.clusterNetworks` in `proxy.config.yaml` names all
 seven, so change it with them. A project that was started with other subnets needs one `docker compose down` (the data stays).
 
 The platform calls URLs that tenants entered, their webhooks and the `jwks_uri` of clients, through the way out of
-the gateway (port 3001 inside the project, not published; `apps/service-gateway`, README: Way out). It reaches public
+the proxy (port 3001 inside the project, not published; `apps/service-proxy`, README: Way out). It reaches public
 and private addresses (a `jwks_uri` only public ones), and never loopback, metadata addresses or the project's own
-networks; `wayOut.blockedNetworks` and `wayOut.shouldBlockPrivateNetworks` in `gateway.config.yaml` block more. The way out is
-required: without `wayOut` in `gateway.config.yaml` and `platform.wayOut.url` in `fundus.config.yaml` neither starts.
+networks; `wayOut.blockedNetworks` and `wayOut.shouldBlockPrivateNetworks` in `proxy.config.yaml` block more. The way out is
+required: without `wayOut` in `proxy.config.yaml` and `platform.wayOut.url` in `fundus.config.yaml` neither starts.
 
-| Network (`fundus_…`) | Who is in it                            | Products                                                 |
-| -------------------- | --------------------------------------- | -------------------------------------------------------- |
-| `fundus`             | `gateway`, `platform`                   | join it to reach the platform                            |
-| `database`           | `postgres`                              | join it if they keep data (own roles)                    |
-| `platform`           | `platform`, `postgres`, SpiceDB, Valkey | never: Valkey has no password                            |
-| `mail`               | `platform`, `smtp-mail`                 | never: only the platform reaches the mail service        |
-| `smtp`               | `smtp-mail`, Mailpit                    | never: Mailpit holds sign-in codes                       |
-| `exchange`           | `gateway`, Valkey                       | never: Valkey holds the JWTs of the gateway for a minute |
-| `host`               | `gateway`, `app-platform`               | never: the host page is served by the gateway alone      |
+| Network (`fundus_…`) | Who is in it                            | Products                                               |
+| -------------------- | --------------------------------------- | ------------------------------------------------------ |
+| `fundus`             | `proxy`, `platform`                     | join it to reach the platform                          |
+| `database`           | `postgres`                              | join it if they keep data (own roles)                  |
+| `platform`           | `platform`, `postgres`, SpiceDB, Valkey | never: Valkey has no password                          |
+| `mail`               | `platform`, `smtp-mail`                 | never: only the platform reaches the mail service      |
+| `smtp`               | `smtp-mail`, Mailpit                    | never: Mailpit holds sign-in codes                     |
+| `exchange`           | `proxy`, Valkey                         | never: Valkey holds the JWTs of the proxy for a minute |
+| `host`               | `proxy`, `app-platform`                 | never: the host page is served by the proxy alone      |
 
 ## Mail
 
@@ -151,23 +151,23 @@ and expired; the service README lists them.
 
 ## Mutual TLS
 
-The gateway reaches the platform and app-platform over mutual TLS only, as in every installation (note "API gateway", section mTLS):
+The proxy reaches the platform and app-platform over mutual TLS only, as in every installation (note "API gateway", section mTLS):
 the platform serves only HTTPS inside, answers no request without a client certificate of the internal authority but its
-health checks, and the gateway refuses every plain `http:` address. `./generate-env.sh` runs
+health checks, and the proxy refuses every plain `http:` address. `./generate-env.sh` runs
 [`./generate-certificates.sh`](./generate-certificates.sh), which writes to `certificates/` (ignored by git):
 
-| Folder             | What                                                                                                       |
-| ------------------ | ---------------------------------------------------------------------------------------------------------- |
-| `authority/`       | The internal authority: `ca.crt` and its key `ca.key`, which no container mounts                           |
-| `platform/`        | The platform's certificate for `platform` (server and client): `tls.crt`, `tls.key`, `ca.crt`              |
-| `gateway/`         | The gateway's certificate for `gateway` (server of the way out and client): `tls.crt`, `tls.key`, `ca.crt` |
-| `app-platform/`    | The certificate of app-platform for `app-platform` (server): `tls.crt`, `tls.key`, `ca.crt`                |
-| `products/<name>/` | `./generate-certificates.sh <name>`: a certificate for a product ([Adding a product](#adding-a-product))   |
+| Folder             | What                                                                                                     |
+| ------------------ | -------------------------------------------------------------------------------------------------------- |
+| `authority/`       | The internal authority: `ca.crt` and its key `ca.key`, which no container mounts                         |
+| `platform/`        | The platform's certificate for `platform` (server and client): `tls.crt`, `tls.key`, `ca.crt`            |
+| `proxy/`           | The proxy's certificate for `proxy` (server of the way out and client): `tls.crt`, `tls.key`, `ca.crt`   |
+| `app-platform/`    | The certificate of app-platform for `app-platform` (server): `tls.crt`, `tls.key`, `ca.crt`              |
+| `products/<name>/` | `./generate-certificates.sh <name>`: a certificate for a product ([Adding a product](#adding-a-product)) |
 
 The certificates are valid for 90 days. Run `./generate-certificates.sh` again to renew them: it keeps the authority,
-and the platform, the gateway and app-platform read the new files within a minute, without a restart. Each container mounts its own
+and the platform, the proxy and app-platform read the new files within a minute, without a restart. Each container mounts its own
 folder at `/run/fundus/tls`; the keys there are readable by every local user, as the containers run as another user.
-Without a `certificates/` folder (a `.env` of an earlier setup) the platform, the gateway and app-platform do not
+Without a `certificates/` folder (a `.env` of an earlier setup) the platform, the proxy and app-platform do not
 start: run `./generate-certificates.sh`. Certificates issued before app-platform served mutual TLS lack
 `app-platform/`: run it again. Certificates issued before the way out existed do not let the platform reach it (the
 deliveries to tenant webhooks fail): run `./generate-certificates.sh` again.
@@ -244,10 +244,10 @@ others exist. Start over with `docker compose down -v`.
 
 ## A service with an address of its own
 
-Uncomment `serviceAddresses` in `fundus.config.yaml` and recreate the `platform` service: the gateway then serves the
+Uncomment `serviceAddresses` in `fundus.config.yaml` and recreate the `platform` service: the proxy then serves the
 operations that the service declares `public` for `https://{serviceAddress}` at `http://signup.localhost:3000/api/signup/…`, without a
 sign-in, and nothing else there
-([rules](../../apps/service-gateway/README.md#addresses-of-single-services)). Like a product, the service is reached over
+([rules](../../apps/service-proxy/README.md#addresses-of-single-services)). Like a product, the service is reached over
 mutual TLS only (`./generate-certificates.sh signup`).
 
 ## Adding a product
@@ -260,7 +260,7 @@ part.
    replace `products: []` with a list like the commented `example`. The
    platform reads `<origin>/.well-known/fundus-manifest` at start and every minute;
    the product is `available` once its manifest fits. The platform and the
-   gateway reach a product over mutual TLS only: its origin is `https://`, and
+   proxy reach a product over mutual TLS only: its origin is `https://`, and
    it serves with a certificate of the internal authority and asks for one
    (`./generate-certificates.sh <slug>` writes `certificates/products/<slug>/`,
    whose `ca.crt` is the authority to trust). A product running on
@@ -282,7 +282,7 @@ part.
 
 Then `docker compose up -d --force-recreate platform`. Requests to
 `http://localhost:3000/api/<slug>/…` reach the product through the
-gateway, with a product JWT for the signed-in principal, once the
+proxy, with a product JWT for the signed-in principal, once the
 product is enabled for the tenant.
 
 A product removed from the list loses, a few minutes after the platform started

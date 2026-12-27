@@ -2,7 +2,7 @@
 # renders: everything in the cluster, generated secrets, mutual TLS
 # with the chart's own authority (cert-manager), a self-hosted installation
 # with its one tenant on http://localhost:3000 (a port-forward to the
-# gateway), the SMTP mail service handing the owner's invitation and the
+# proxy), the SMTP mail service handing the owner's invitation and the
 # sign-in codes to Mailpit, and a product's ACL user in Valkey.
 global:
   fundus:

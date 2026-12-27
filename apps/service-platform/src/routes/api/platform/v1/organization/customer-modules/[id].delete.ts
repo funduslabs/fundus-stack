@@ -19,7 +19,7 @@ defineRouteMeta({
     tags: ["customer-modules"],
     summary: "Delete a customer module",
     description:
-      "Removes the registration; the gateway no longer reaches the module. Needs `platform.manage_modules`.",
+      "Removes the registration; the proxy no longer reaches the module. Needs `platform.manage_modules`.",
     servers: [{ url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } }],
     parameters: [{ $ref: "#/components/parameters/Id" }, { $ref: "#/components/parameters/IfMatch" }],
     responses: {

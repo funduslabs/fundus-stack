@@ -1,12 +1,12 @@
 {{- if .Values.networkPolicy.enabled }}
 {{- $platform := include "fundus-platform.deployableSelector" (dict "root" . "name" "service-platform") | fromYaml }}
-{{- $gateway := include "fundus-platform.deployableSelector" (dict "root" . "name" "service-gateway") | fromYaml }}
+{{- $proxy := include "fundus-platform.deployableSelector" (dict "root" . "name" "service-proxy") | fromYaml }}
 {{- $smtpMail := dict "app.kubernetes.io/name" "service-smtp-mail" "app.kubernetes.io/instance" .Release.Name }}
 {{/*
 The bundled services accept connections only from the pods that need them,
 on clusters whose network plugin enforces NetworkPolicy: Mailpit holds
 sign-in codes and takes them from the SMTP mail service alone, PostgreSQL
-and SpiceDB are the platform's, and Valkey is the platform's, the gateway's
+and SpiceDB are the platform's, and Valkey is the platform's, the proxy's
 and that of the pods with valkey.clientPodLabels. The chart of the SMTP mail
 service lets only the platform reach it.
 */}}
@@ -33,7 +33,7 @@ spec:
         {{- if eq $service "valkey" }}
         - podSelector:
             matchLabels:
-              {{- toYaml $gateway | nindent 14 }}
+              {{- toYaml $proxy | nindent 14 }}
         {{- with $.Values.valkey.clientPodLabels }}
         - podSelector:
             matchLabels:

@@ -1,16 +1,16 @@
 #!/bin/sh
 # Checks a running compose setup started from empty volumes (CI runs it after
-# `docker compose up`): every platform replica is healthy, only the gateway
+# `docker compose up`): every platform replica is healthy, only the proxy
 # and Mailpit publish a port, products' networks hold only what they may
 # reach and only the platform reaches the mail service, the platform is ready
-# through the gateway, the tenant of `setup` answers at its address and serves
+# through the proxy, the tenant of `setup` answers at its address and serves
 # the sign-in page, its owner's invitation arrived in Mailpit through the SMTP
 # mail service, also when that starts after the platform (CI starts the setup
 # with `--scale smtp-mail=0`; the script then starts it once the platform is
 # up), the server command sends it again, the owner reset
 # invites the owner again, the operator reset refuses an address that is no
 # operator, and the owner accepts the invitation and signs in with an email
-# code, both through the gateway. Honours FUNDUS_PORT and MAILPIT_PORT.
+# code, both through the proxy. Honours FUNDUS_PORT and MAILPIT_PORT.
 set -eu
 
 base="http://localhost:${FUNDUS_PORT:-3000}"
@@ -42,15 +42,15 @@ all_healthy() {
 echo "Waiting for every platform replica to be healthy"
 retry 180 all_healthy || { echo "Not every platform replica became healthy." >&2; exit 1; }
 
-# Every published port points to the gateway (policy § 9.5 (1)), but Mailpit's.
+# Every published port points to the proxy (policy § 9.5 (1)), but Mailpit's.
 for id in $(docker compose ps --quiet); do
   ports=$(docker inspect --format '{{range $port, $bindings := .NetworkSettings.Ports}}{{if $bindings}}{{$port}} {{end}}{{end}}' "$id")
   [ -n "$ports" ] || continue
   service=$(docker inspect --format '{{index .Config.Labels "com.docker.compose.service"}}' "$id")
   case "$service" in
-    gateway | mailpit) ;;
+    proxy | mailpit) ;;
     *)
-      echo "$service publishes $ports; only the gateway and Mailpit may." >&2
+      echo "$service publishes $ports; only the proxy and Mailpit may." >&2
       exit 1
       ;;
   esac
@@ -81,7 +81,7 @@ for member in $(docker network inspect --format '{{range .Containers}}{{.Name}} 
 done
 members=$(docker network inspect --format '{{range .Containers}}{{.Name}} {{end}}' fundus_smtp)
 case "$members" in
-  *platform* | *gateway*)
+  *platform* | *proxy*)
     echo "fundus_smtp holds more than the mail service and Mailpit: $members" >&2
     exit 1
     ;;
@@ -100,14 +100,14 @@ if [ "$status" != 401 ]; then
 fi
 
 # The sign-in page: the build of app-platform from its own image, through the
-# gateway, with its Content Security Policy and the nonce filled in.
+# proxy, with its Content Security Policy and the nonce filled in.
 page=$(curl -sf -D - "$base/sign-in") || { echo "No sign-in page at $base/sign-in." >&2; exit 1; }
 echo "$page" | grep -qi '^content-security-policy: .*nonce-' || { echo "The sign-in page has no Content Security Policy." >&2; exit 1; }
 if echo "$page" | grep -q '__FUNDUS_CSP_NONCE__'; then
   echo "The sign-in page still holds the nonce placeholder." >&2
   exit 1
 fi
-echo "The sign-in page is served through the gateway."
+echo "The sign-in page is served through the proxy."
 
 invitations() {
   curl -sf "$mailpit/api/v1/search?query=to:$owner%20subject:%22You%20are%20invited%22" |
@@ -156,7 +156,7 @@ latest_mail() {
 }
 
 # The owner accepts the newest invitation, as the link in the mail does, and
-# is signed in by it: the session cookie authenticates at the gateway.
+# is signed in by it: the session cookie authenticates at the proxy.
 token=$(latest_mail "You%20are%20invited" | sed -n 's/.*#token=\([A-Za-z0-9_-]*\).*/\1/p')
 [ -n "$token" ] || { echo "The invitation holds no token." >&2; exit 1; }
 latest_mail "You%20are%20invited" | grep -q "$base/invitations/accept#token=" ||
@@ -169,7 +169,7 @@ status=$(curl -s -o /dev/null -w '%{http_code}' -b "$jars/accepted" "$api/auth/m
 [ "$status" = 200 ] || { echo "The owner is not signed in after accepting: $status." >&2; exit 1; }
 echo "The owner accepted the invitation and is signed in."
 
-# A new sign-in with an email code from Mailpit, through the gateway.
+# A new sign-in with an email code from Mailpit, through the proxy.
 codes() {
   curl -sf "$mailpit/api/v1/search?query=to:$owner%20subject:%22Your%20sign-in%20code%22" |
     sed -n 's/.*"messages_count":\([0-9]*\).*/\1/p'
@@ -191,4 +191,4 @@ status=$(curl -s -o /dev/null -w '%{http_code}' -b "$jars/signed-in" -c "$jars/s
 [ "$status" = 200 ] || { echo "Verifying the sign-in code answered $status." >&2; exit 1; }
 me=$(curl -sf -b "$jars/signed-in" "$api/auth/me") || { echo "The owner is not signed in by the code." >&2; exit 1; }
 echo "$me" | grep -q "$owner" || { echo "Signed in as someone else: $me" >&2; exit 1; }
-echo "The owner signed in with an email code through the gateway."
+echo "The owner signed in with an email code through the proxy."

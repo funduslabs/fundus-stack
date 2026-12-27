@@ -2,6 +2,6 @@
 export interface ISecretObject {
   /** The tenant of the object. */
   readonly tenantId: string;
-  /** The object as SpiceDB names it, `<definition>:<id>`, such as `mcp_gateway/server:123`. */
+  /** The object as SpiceDB names it, `<definition>:<id>`, such as `gateway/server:123`. */
   readonly object: string;
 }

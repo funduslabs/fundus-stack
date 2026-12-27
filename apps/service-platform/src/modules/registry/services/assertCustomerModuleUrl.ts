@@ -3,7 +3,7 @@ import type { IRequestError } from "@fundusstack/server-sdk/http";
 import { tenantUrlHostProblemOf } from "../../../services/tenantUrlHostProblemOf.ts";
 
 /**
- * Checks that a customer module can be reached through the gateway: it must
+ * Checks that a customer module can be reached through the proxy: it must
  * be `https` and carry no user name, password, query or fragment, and its
  * host must be no forbidden IP address (`tenantUrlHostProblemOf`), else
  * `422` `validation_failed` with the pointer of the URL. A URL left out is

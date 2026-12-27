@@ -10,7 +10,7 @@ import {
 } from "@fundusstack/platform-sdk";
 import { API, credentials, PLATFORM_URL, refused, TENANT, transportOf } from "./support/platformStub.ts";
 
-const SERVER = "mcp_gateway/server:1";
+const SERVER = "gateway/server:1";
 const TOKEN = "secret://mcp/one/TOKEN";
 const HEADER = "secret://mcp/one/HEADER";
 const CLIENT_SECRET = "secret://mcp/shared/CLIENT_SECRET";
@@ -338,12 +338,12 @@ describe("a binding that fails after the object was saved", () => {
 describe("settling", () => {
   it("ends every binding of a deleted object, over several pages, and nobody else's", async () => {
     await save([TOKEN, HEADER, CLIENT_SECRET]);
-    bind(TOKEN, "mcp_gateway/server:2");
+    bind(TOKEN, "gateway/server:2");
     bind(TOKEN, SERVER, { consumer: "wiki" });
     stored.delete(SERVER);
     expect(await binderOf().settle({ tenantId: TENANT, object: SERVER })).toEqual(ok(undefined));
     expect(bindings.map(({ object, consumer }) => [object, consumer])).toEqual([
-      ["mcp_gateway/server:2", "notes"],
+      ["gateway/server:2", "notes"],
       [SERVER, "wiki"],
     ]);
     expect(await binderOf().settle({ tenantId: TENANT, object: SERVER })).toEqual(ok(undefined));
@@ -353,13 +353,13 @@ describe("settling", () => {
     stored.set(SERVER, [TOKEN]);
     bind(TOKEN, SERVER);
     bind(HEADER, SERVER);
-    bind(HEADER, "mcp_gateway/server:crashed");
-    bind(HEADER, "mcp_gateway/server:saving", { createdAt: new Date().toISOString() });
+    bind(HEADER, "gateway/server:crashed");
+    bind(HEADER, "gateway/server:saving", { createdAt: new Date().toISOString() });
     bind(HEADER, null);
     expect(await binderOf().settleAll({ tenantId: TENANT })).toEqual(ok(undefined));
     expect(bindings.map(({ object, reference }) => [object, reference])).toEqual([
       [SERVER, TOKEN],
-      ["mcp_gateway/server:saving", HEADER],
+      ["gateway/server:saving", HEADER],
       [null, HEADER],
     ]);
     await binderOf().settleAll({ tenantId: TENANT, minAgeMs: -1_000 });
@@ -367,7 +367,7 @@ describe("settling", () => {
   });
 
   it("goes on after an object it cannot settle, and returns that failure", async () => {
-    bind(HEADER, "mcp_gateway/server:broken");
+    bind(HEADER, "gateway/server:broken");
     bind(HEADER, SERVER);
     const binder = binderOf({
       readReferences: async ({ object }) => (object === SERVER ? ok([]) : err("unreadable")),

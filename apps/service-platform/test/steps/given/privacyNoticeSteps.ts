@@ -14,7 +14,7 @@ import type { TestIdentity } from "../../support/interfaces/TestIdentity.ts";
 import { STAND_IN_MAIL_SERVICE_SECRET } from "../../support/mail/STAND_IN_MAIL_SERVICE_SECRET.ts";
 import { standInMailServicePathOf } from "../../support/mail/standInMailServicePathOf.ts";
 import { TEST_PRIVACY } from "../../support/mail/TEST_PRIVACY.ts";
-import { startReplicaBehindGateway } from "../../support/service/startReplicaBehindGateway.ts";
+import { startReplicaBehindProxy } from "../../support/service/startReplicaBehindProxy.ts";
 
 /**
  * The identity state with a harness operator of its own: the session of the
@@ -38,13 +38,13 @@ Given(
   { timeout: 90_000 },
   async function (this: PlatformWorld) {
     // Its addresses have a port of their own, which is `{servicePort}` from now on, so operators reach it too.
-    const gatewayPort = await findFreePort();
-    this.values.set("servicePort", String(gatewayPort));
-    await startReplicaBehindGateway(this, {
+    const proxyPort = await findFreePort();
+    this.values.set("servicePort", String(proxyPort));
+    await startReplicaBehindProxy(this, {
       name: `privacy-${this.scenarioId}`,
       // Without a scope: demos only is the default.
       config: { settings: [{ path: ["platform", "privacy"], value: TEST_PRIVACY }] },
-      gatewayPort,
+      proxyPort,
     });
   },
 );
@@ -58,7 +58,7 @@ Given(
     const harnessEmail = claimOperatorAddress(this.environment);
     const path = standInMailServicePathOf(this.scenarioId);
     await webhookReceiver.respondWith(path, 202);
-    await startReplicaBehindGateway(this, {
+    await startReplicaBehindProxy(this, {
       name: `privacy-${this.scenarioId}`,
       config: {
         settings: [
@@ -78,15 +78,15 @@ Given(
         ],
       },
       readyTimeoutMs: 120_000,
-      // Its own addresses, so its operator address answers the requests sent to its gateway.
-      gatewayPort: await findFreePort(),
+      // Its own addresses, so its operator address answers the requests sent to its proxy.
+      proxyPort: await findFreePort(),
     });
-    const gateway = this.replicas[0];
-    ok(gateway !== undefined, "The service has no gateway.");
+    const proxy = this.replicas[0];
+    ok(proxy !== undefined, "The service has no proxy.");
     // Sign-ins and the harness helpers go to this service from now on.
     this.environment = {
       ...this.environment,
-      service: gateway,
+      service: proxy,
       identity: identityOfFreshInstallation(identity, harnessEmail),
     };
   },

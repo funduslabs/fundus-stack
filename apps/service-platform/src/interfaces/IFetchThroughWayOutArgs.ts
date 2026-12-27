@@ -2,7 +2,7 @@ import type { ITenant } from "./ITenant.ts";
 
 /**
  * A call to a URL that a tenant entered or that answered for one, made
- * through the way out of the gateway (`fetchThroughWayOut`).
+ * through the way out of the proxy (`fetchThroughWayOut`).
  */
 export interface IFetchThroughWayOutArgs {
   /** The URL. */

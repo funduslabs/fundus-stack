@@ -91,7 +91,7 @@ test("access is checked every minute, and a stalled check does not block the nex
 
 test("a changed list of modules offers to start again, once", async ({ page }) => {
   await openNotebooks(page);
-  await changeAccess(page, { modules: ["notes", "mcp-gateway", "connector", "legacy", "x-invoices"] });
+  await changeAccess(page, { modules: ["notes", "gateway", "connector", "legacy", "x-invoices"] });
   await becomeVisible(page);
   await changeAccess(page, { modules: ["notes"] });
   await becomeVisible(page);

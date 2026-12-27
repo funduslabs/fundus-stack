@@ -1,4 +1,4 @@
-# `helm test`: the gateway is ready, and so the platform behind it, through its Service.
+# `helm test`: the proxy is ready, and so the platform behind it, through its Service.
 apiVersion: v1
 kind: Pod
 metadata:
@@ -20,7 +20,7 @@ spec:
   containers:
     - name: ready
       image: busybox:1.37.0
-      command: ["wget", "-q", "-O", "-", "http://{{ printf "%s-service-gateway" .Release.Name | trunc 63 | trimSuffix "-" }}:{{ dig "service" "port" 3000 (index .Values "service-gateway") }}/health/ready"]
+      command: ["wget", "-q", "-O", "-", "http://{{ printf "%s-service-proxy" .Release.Name | trunc 63 | trimSuffix "-" }}:{{ dig "service" "port" 3000 (index .Values "service-proxy") }}/health/ready"]
       securityContext:
         allowPrivilegeEscalation: false
         readOnlyRootFilesystem: true

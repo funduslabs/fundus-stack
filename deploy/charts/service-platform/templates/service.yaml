@@ -1,4 +1,4 @@
-# The platform inside the cluster: service-gateway and the products reach it
+# The platform inside the cluster: service-proxy and the products reach it
 # at https://<fullname>:<service.port> (http:// without mutual TLS).
 apiVersion: v1
 kind: Service

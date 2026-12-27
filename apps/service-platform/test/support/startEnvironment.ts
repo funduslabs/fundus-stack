@@ -22,7 +22,7 @@ import { harnessOperatorEmail } from "./identity/harnessOperatorEmail.ts";
 import type { TestEnvironment } from "./interfaces/TestEnvironment.ts";
 import { internalDirectoryOf } from "./service/internalDirectoryOf.ts";
 import { internalTlsOf } from "./service/internalTlsOf.ts";
-import { startGateway } from "./service/startGateway.ts";
+import { startProxy } from "./service/startProxy.ts";
 import { startService } from "./service/startService.ts";
 import { waitForReadiness } from "./service/waitForReadiness.ts";
 import { writeInternalCertificates } from "./service/writeInternalCertificates.ts";
@@ -41,12 +41,12 @@ const DOCKER_BRIDGES = "172.16.0.0/12";
  * `app-platform`, the stubs on the private address of this machine, then
  * the run's image of the service as a container with a generated test
  * `fundus.config.yaml`, waits until it has migrated the database and
- * written the SpiceDB schema, then the image of `service-gateway` in front
+ * written the SpiceDB schema, then the image of `service-proxy` in front
  * of it on the public port (`service`), and saves the platform's published
  * OpenAPI document for the API coverage gate. It reads the run's webhook
  * receiver and its own receiver of the OpenTelemetry Collector. The
- * platform, the gateway and the stub product connect over mutual TLS, as in
- * an installation: the platform knows the gateway only by its certificate
+ * platform, the proxy and the stub product connect over mutual TLS, as in
+ * an installation: the platform knows the proxy only by its certificate
  * (`tls_client_auth`).
  */
 export async function startEnvironment(): Promise<TestEnvironment> {
@@ -57,7 +57,7 @@ export async function startEnvironment(): Promise<TestEnvironment> {
   const servicePort = await findFreePort();
   const platformPort = await findFreePort();
   const prometheusPort = await findFreePort();
-  const gatewayPrometheusPort = await findFreePort();
+  const proxyPrometheusPort = await findFreePort();
   const wayOutPort = await findFreePort();
   const [containers, moduleDirectory, webhookReceiver, otlpCollector, certificates] = await Promise.all([
     startContainers(shared, network),
@@ -80,7 +80,7 @@ export async function startEnvironment(): Promise<TestEnvironment> {
     tls: certificates.product,
   });
   const tls = internalTlsOf(runDirectory);
-  const wayOutUrl = `https://${hostOf("gateway")}:${wayOutPort}`;
+  const wayOutUrl = `https://${hostOf("proxy")}:${wayOutPort}`;
   const configFile = writeTestConfig({
     ...containers,
     trustedNetworks,
@@ -101,21 +101,21 @@ export async function startEnvironment(): Promise<TestEnvironment> {
     isTls: true,
   });
   await waitForReadiness(platform.port, undefined, certificates.authorityFile);
-  const service = await startGateway({
+  const service = await startProxy({
     port: servicePort,
     platformUrl: `https://${platform.host}:${platformPort}`,
     appPlatformUrl: hostServer.url,
-    tls: tls.gateway,
+    tls: tls.proxy,
     valkeyUrl: containers.valkey.networkUrl ?? containers.valkey.url,
     trustedNetworks,
     // All addresses: its certificate is for `localhost`, whichever address that is.
     wayOut: testWayOut({ port: wayOutPort }),
-    telemetry: { prometheusPort: gatewayPrometheusPort, otlpEndpoint },
+    telemetry: { prometheusPort: proxyPrometheusPort, otlpEndpoint },
     runDirectory,
     network,
   });
   await waitForReadiness(service.port);
-  // The gateway serves only the addresses of the installation: the operator address reaches the published document.
+  // The proxy serves only the addresses of the installation: the operator address reaches the published document.
   await saveOpenApiDocument({
     port: service.port,
     coverageDirectory,
@@ -147,7 +147,7 @@ export async function startEnvironment(): Promise<TestEnvironment> {
     otlpCollector,
     otlpEndpoint,
     metricsUrl: `http://127.0.0.1:${prometheusPort}/metrics`,
-    gatewayMetricsUrl: `http://127.0.0.1:${gatewayPrometheusPort}/metrics`,
+    proxyMetricsUrl: `http://127.0.0.1:${proxyPrometheusPort}/metrics`,
     configFile,
     runDirectory,
     network,

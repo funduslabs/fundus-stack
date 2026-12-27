@@ -26,7 +26,7 @@ export interface IFakePlatform {
   readonly issuer: string;
   /** The product slug, the manifest's `id`. */
   readonly productSlug: string;
-  /** The product's namespace in permissions, events and SpiceDB (`mcp_gateway`). */
+  /** The product's namespace in permissions, events and SpiceDB (`gateway`). */
   readonly namespace: string;
   /** The SpiceDB the authorisation API is backed by, for assertions. */
   readonly spiceDb: ISpiceDbEndpoint;
@@ -70,7 +70,7 @@ export interface IFakePlatform {
   readonly receivedEvents: () => readonly IReceivedPlatformEvent[];
   /** The service accounts the product created through the API in an organisation, oldest first. */
   readonly serviceAccountsOf: (tenantId: string) => readonly IFakeServiceAccount[];
-  /** The certificate authority of an organisation, with its key, e.g. to issue the gateway's client certificate. */
+  /** The certificate authority of an organisation, with its key, e.g. to issue the proxy's client certificate. */
   readonly certificateAuthorityOf: (tenantId: string) => Promise<ICertificateAuthority>;
   /** Forgets organisations, principals, tokens and events and deletes every relationship. */
   readonly reset: () => Promise<void>;

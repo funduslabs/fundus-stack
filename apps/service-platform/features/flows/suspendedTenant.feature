@@ -1,5 +1,5 @@
 Feature: A suspended tenant serves nothing
-  While an operator has suspended a tenant, the gateway answers `403` at its
+  While an operator has suspended a tenant, the proxy answers `403` at its
   address to every request: below `/api/` with the error `tenant_suspended`
   (the API, sign-in and the proxy), everywhere else with a page that asks
   people to contact us. Products get no credential for it. Suspending ends its sessions, the client secrets and keys of its service

@@ -32,7 +32,7 @@ export async function sendToInternalAddress(
     ...(body === undefined ? {} : { body }),
     ...(call.holdBack === undefined ? {} : { holdBack: call.holdBack }),
     authorityFile: certificates.authorityFile,
-    client: certificates.gateway,
+    client: certificates.proxy,
   });
   const operation = recordApiCall({
     method: exchange.request.method,

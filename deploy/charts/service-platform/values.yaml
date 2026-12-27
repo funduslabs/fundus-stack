@@ -51,7 +51,7 @@ config:
     # `www.<baseDomain>`) and `demos.baseDomain`, or a full host name. The list replaces the default:
     # reservedHosts: [www, mail, smtp, api, admin, operator, mailpit, smoke]
     # A service with a public address of its own, for people who have no tenant
-    # yet: the gateway serves its public operations there and nothing else. The
+    # yet: the proxy serves its public operations there and nothing else. The
     # Ingress serves the host too, and no tenant can have it.
     # serviceAddresses:
     #   - host: api.example.com
@@ -84,7 +84,7 @@ config:
     #   scope: demos
     # spiceDb:
     #   url: http://spicedb.spicedb.svc:8443
-    # The gateway's X-Forwarded-For is trusted from global.fundus.clusterNetworks.
+    # The proxy's X-Forwarded-For is trusted from global.fundus.clusterNetworks.
     # http:
     #   trustedProxies: []
   # Further top-level sections of fundus.config.yaml, e.g. `products` with
@@ -119,7 +119,7 @@ products: {}
 
 # The internal subscribers of the installation, by name: services that react
 # to the events of every tenant, whether or not they are products (the MCP
-# gateway, `service-operator`). Rendered into `platform.internalSubscribers`.
+# proxy, `service-operator`). Rendered into `platform.internalSubscribers`.
 # Every product subscribes to `platform.tenant.purge_due` and
 # `platform.product.purge_due`: a tenant, and the data of a disabled product, is
 # deleted only once each service concerned has confirmed.
@@ -243,7 +243,7 @@ affinity: {}
 priorityClassName: ""
 terminationGracePeriodSeconds: 30
 
-# The platform takes connections only from service-gateway and the pods of
+# The platform takes connections only from service-proxy and the pods of
 # the installation (`app.kubernetes.io/part-of: fundus`); enforced where the
 # network plugin supports NetworkPolicy.
 networkPolicy:

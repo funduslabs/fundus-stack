@@ -4,7 +4,7 @@ import type { IPostgresEndpoint, IValkeyEndpoint } from "@fundusstack/testing-sd
  * The containers one feature run shares between its workers, as
  * `scripts/runFeatures.ts` hands them to the workers (`FUNDUS_TEST_SHARED`):
  * the network and the data stores and servers that can keep the workers'
- * scenarios apart. SpiceDB, the platform and the gateway stay per worker.
+ * scenarios apart. SpiceDB, the platform and the proxy stay per worker.
  */
 export interface SharedInfrastructure {
   /** The run's network. */

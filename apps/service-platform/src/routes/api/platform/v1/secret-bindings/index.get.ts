@@ -43,7 +43,7 @@ defineRouteMeta({
         name: "filter[object]",
         in: "query",
         schema: { type: "string" },
-        description: "Objects of the service, comma-separated, such as `mcp_gateway/server:123`.",
+        description: "Objects of the service, comma-separated, such as `gateway/server:123`.",
       },
       {
         name: "sort",

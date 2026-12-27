@@ -25,7 +25,7 @@ const INTERNAL_NAME = "webhook-receiver";
  * Starts the webhook receiver of a run (`test/containers/webhookReceiver.mjs`)
  * as a container on the run's network (policy 06 § 6.3 (9)), which every
  * worker uses (`connectWebhookReceiver`): the platforms deliver to it at its
- * name there, which the way out of the gateway reaches as a customer's
+ * name there, which the way out of the proxy reaches as a customer's
  * network.
  */
 export async function startWebhookReceiver(

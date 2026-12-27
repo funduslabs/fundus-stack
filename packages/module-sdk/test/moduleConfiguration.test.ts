@@ -13,10 +13,10 @@ import { createTestPlatform } from "@fundusstack/module-sdk/fakes";
 import type { ComponentType } from "react";
 import { describe, expect, expectTypeOf, it } from "vitest";
 import costs from "./fixtures/costs/module.ts";
-import { serverTabs } from "./fixtures/mcpGateway/extensionPoints/serverTabs.ts";
-import mcpGateway from "./fixtures/mcpGateway/module.ts";
+import { serverTabs } from "./fixtures/gateway/extensionPoints/serverTabs.ts";
+import gateway from "./fixtures/gateway/module.ts";
 
-// How the plugins render on the page of mcp-gateway is tested by the module tests of PluginRegistryProvider.
+// How the plugins render on the page of gateway is tested by the module tests of PluginRegistryProvider.
 
 const user = {
   principal: { id: "usr_1", type: "user", displayName: "Ada" },
@@ -69,9 +69,9 @@ describe("the example configuration of the vault note Module SDK", () => {
   it("is registered by the host, which resolves the plugins of other modules", async () => {
     const registry = createPluginRegistry({
       platformVersion: "0.5.0",
-      context: { ...user, permissions: ["mcp-gateway.use", "x-costs.view"] },
+      context: { ...user, permissions: ["gateway.use", "x-costs.view"] },
     });
-    for (const [position, module] of [mcpGateway, costs].entries()) {
+    for (const [position, module] of [gateway, costs].entries()) {
       const result = await registry.register({
         module,
         slug: module.slug,
@@ -84,7 +84,7 @@ describe("the example configuration of the vault note Module SDK", () => {
     expect(registry.problems()).toEqual([]);
     // The navigation item needs a permission the user does not have.
     expect(registry.resolve(platformNavigationItems)).toEqual([]);
-    expect(registry.resolve(platformRoutes).map(({ module }) => module.slug)).toEqual(["mcp-gateway"]);
+    expect(registry.resolve(platformRoutes).map(({ module }) => module.slug)).toEqual(["gateway"]);
     const [tab] = registry.resolve(serverTabs);
     expect(tab).toMatchObject({ key: "x-costs:0", meta: { label: { en: "Costs", de: "Kosten" } } });
     expect(tab?.Component).toBeTypeOf("function");

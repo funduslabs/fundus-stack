@@ -37,7 +37,7 @@ function internalServiceOf(world: PlatformWorld): Pick<IContractService, "send" 
         path,
         ...(headers === undefined ? {} : { headers }),
         authorityFile: certificates.authorityFile,
-        client: certificates.gateway,
+        client: certificates.proxy,
       });
       return exchange.response;
     },
@@ -59,7 +59,7 @@ function internalServiceOf(world: PlatformWorld): Pick<IContractService, "send" 
 export const platformContractOptions: IContractSteps = {
   coverageDirectory,
   recordApiCall,
-  // Every test client has an address of its own; the gateway limits the requests of each.
+  // Every test client has an address of its own; the proxy limits the requests of each.
   requestHeaders: () => ({ "x-forwarded-for": createTestClient().clientAddress }),
   prepare: async (world) => {
     const platform = platformWorldOf(world);

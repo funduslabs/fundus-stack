@@ -18,11 +18,11 @@
 {{- end }}
 
 {{/*
-The name of the gateway of the same release: `<release>-service-gateway`,
-as the chart service-gateway names it.
+The name of the proxy of the same release: `<release>-service-proxy`,
+as the chart service-proxy names it.
 */}}
-{{- define "service-platform.gatewayName" -}}
-{{- printf "%s-service-gateway" .Release.Name | trunc 63 | trimSuffix "-" }}
+{{- define "service-platform.proxyName" -}}
+{{- printf "%s-service-proxy" .Release.Name | trunc 63 | trimSuffix "-" }}
 {{- end }}
 
 {{/*
@@ -172,14 +172,14 @@ references to the variables of "service-platform.subscriberEnv".
 {{/*
 fundus.config.yaml: the `platform` section the chart derives (connections
 as references to the variables of the Deployment, the master key file,
-telemetry, products, the mail service, the gateway in front of it, its way
+telemetry, products, the mail service, the proxy in front of it, its way
 out and mutual TLS), with `.Values.config.platform` merged over it, and
 `.Values.config.sections` beside it. `{{ … }}` in values is rendered, e.g.
 `{{ .Release.Name }}` in the address of a bundled service.
 */}}
 {{- define "service-platform.config" -}}
 {{- $mtls := .Values.global.fundus.mtls.enabled }}
-{{- $gateway := include "service-platform.gatewayName" . }}
+{{- $proxy := include "service-platform.proxyName" . }}
 {{- $platform := dict
   "database" (dict "url" "${env:PLATFORM_DATABASE_URL}" "ownerUrl" "${env:PLATFORM_DATABASE_OWNER_URL}")
   "spiceDb" (dict "presharedKey" "${env:SPICEDB_PRESHARED_KEY}")
@@ -187,7 +187,7 @@ out and mutual TLS), with `.Values.config.platform` merged over it, and
   "keyManagement" (dict "type" "file" "active" "k1" "keys" (dict "k1" "/etc/fundus-master-key/master-key"))
   "products" (include "service-platform.products" . | fromJsonArray)
   "internalSubscribers" (include "service-platform.internalSubscribers" . | fromJsonArray)
-  "wayOut" (dict "url" (printf "%s://%s-way-out:3001" (ternary "https" "http" $mtls) $gateway))
+  "wayOut" (dict "url" (printf "%s://%s-way-out:3001" (ternary "https" "http" $mtls) $proxy))
   "http" (dict "trustedProxies" (.Values.global.fundus.clusterNetworks | default list))
   "mail" (dict "service" (dict
     "url" (tpl (required "mailService.url is required: the URL of the mail service (README of fundus-platform: Mail)" .Values.mailService.url) .)

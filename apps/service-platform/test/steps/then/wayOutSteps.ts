@@ -102,9 +102,6 @@ Then(
       },
       { timeoutMs: 10_000, description: `the access log entry for ${expected}` },
     );
-    ok(
-      !log.includes(interpolate(secret, this.values)),
-      "The log of the gateway holds the path or the query.",
-    );
+    ok(!log.includes(interpolate(secret, this.values)), "The log of the proxy holds the path or the query.");
   },
 );

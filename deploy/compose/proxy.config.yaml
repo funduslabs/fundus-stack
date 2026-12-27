@@ -1,0 +1,35 @@
+# Configuration of service-proxy in the compose setup.
+proxy:
+  # Docker's DNS answers with the addresses of every platform replica.
+  platformUrl: https://platform:3000
+  # The image of app-platform, reached by the proxy alone on the network
+  # `host`, over mutual TLS like the platform.
+  appPlatformUrl: https://app-platform:8080
+  # Mutual TLS to the platform and the products (README: Mutual TLS): the
+  # proxy's certificate of the internal authority, which is the only one
+  # it trusts for them. No plain http: address is reached.
+  tls:
+    certificateFile: /run/fundus/tls/tls.crt
+    privateKeyFile: /run/fundus/tls/tls.key
+    authorityFile: /run/fundus/tls/ca.crt
+  # The platform's Valkey: the JWTs of exchanged sessions and tokens are
+  # cached there, and the platform deletes them when it revokes one.
+  valkey:
+    url: redis://valkey:6379
+  # The way out: the platform calls URLs that tenants entered (webhooks) through
+  # it. Port 3001 is not published: only containers of the project reach it,
+  # with a JWT and a certificate of the internal authority.
+  wayOut:
+    port: 3001
+    # Never reached: the networks of this project (compose.yaml).
+    clusterNetworks:
+      - 10.89.250.0/24
+      - 10.89.251.0/24
+      - 10.89.252.0/24
+      - 10.89.253.0/24
+      - 10.89.254.0/24
+      - 10.89.255.0/24
+      - 10.89.249.0/24
+    # Further addresses and networks tenants must not reach; with
+    # shouldBlockPrivateNetworks: true, no private address at all.
+    blockedNetworks: []

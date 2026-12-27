@@ -1,5 +1,5 @@
 Feature: Access log of the installation
-  Only service-gateway writes an access log (policy § 10.4 (1)): one entry
+  Only service-proxy writes an access log (policy § 10.4 (1)): one entry
   for every request it forwards, with the method, the path template of the
   OpenAPI document of the service that serves it (§ 10.6 (2)), the status,
   the duration and the tenant once it is known. It never holds the path of

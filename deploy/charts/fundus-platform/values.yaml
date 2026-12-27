@@ -16,12 +16,12 @@ global:
     # operator's, or the one `secrets.generate` creates under this name.
     secretName: "{{ .Release.Name }}-fundus-platform-secrets"
     # The pod, service and node networks of the cluster (CIDRs). The way
-    # out of the gateway never reaches them, and the platform trusts the
-    # X-Forwarded-For of the gateway's pods in them. Required.
+    # out of the proxy never reaches them, and the platform trusts the
+    # X-Forwarded-For of the proxy's pods in them. Required.
     clusterNetworks: []
     # Mutual TLS inside the installation (README: Mutual TLS): the platform
     # serves only HTTPS and answers no request without a client certificate
-    # of the internal authority but its health checks; the gateway and the
+    # of the internal authority but its health checks; the proxy and the
     # products present one. Needs cert-manager.
     mtls:
       enabled: true
@@ -52,7 +52,7 @@ secrets:
 service-platform:
   config:
     platform: {}
-service-gateway: {}
+service-proxy: {}
 app-platform: {}
 # The mail service of the installation (README: Mail): the SMTP mail service,
 # on by default, which service-platform finds at
@@ -69,7 +69,7 @@ service-smtp-mail:
 
 # One Ingress for the addresses of the tenants (`hosts`, `setup.address`) and
 # the operator address of service-platform. It names only the Service of
-# service-gateway (policy § 9.5 (1)).
+# service-proxy (policy § 9.5 (1)).
 ingress:
   enabled: false
   # The addresses of the tenants; wildcards allowed, e.g. `*.fundus.example.com`.
@@ -83,7 +83,7 @@ ingress:
     # Secret with the certificate for every host of the Ingress.
     secretName: ""
 
-# NetworkPolicies that let only the platform and the gateway (and SpiceDB,
+# NetworkPolicies that let only the platform and the proxy (and SpiceDB,
 # for PostgreSQL, and the SMTP mail service, for Mailpit) reach the bundled
 # services; enforced where the network plugin supports it.
 networkPolicy:
@@ -113,7 +113,7 @@ spicedb:
     tag: v1.57.1
   resources: {}
 
-# No default user: the platform and the gateway sign in as the ACL user
+# No default user: the platform and the proxy sign in as the ACL user
 # `platform`, and every further service as an ACL user of its own that only
 # touches keys with its prefix (README: Valkey users).
 valkey:

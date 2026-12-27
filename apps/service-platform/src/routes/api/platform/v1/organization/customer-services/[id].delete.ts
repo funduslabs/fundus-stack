@@ -20,7 +20,7 @@ defineRouteMeta({
     tags: ["customer-services"],
     summary: "Delete a customer service",
     description:
-      "Removes the registration; the gateway no longer reaches the service, its service account delivers no events any more, and its permissions leave every role and assignment of the organization. Needs `platform.manage_services`.",
+      "Removes the registration; the proxy no longer reaches the service, its service account delivers no events any more, and its permissions leave every role and assignment of the organization. Needs `platform.manage_services`.",
     servers: [{ url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } }],
     parameters: [{ $ref: "#/components/parameters/Id" }, { $ref: "#/components/parameters/IfMatch" }],
     responses: {

@@ -23,7 +23,7 @@ import { withPlatformRange } from "./withPlatformRange.ts";
  * configurations as the host does.
  *
  * ```ts
- * const test = createTestPlatform({ permissions: ["mcp-gateway.use"] });
+ * const test = createTestPlatform({ permissions: ["gateway.use"] });
  * await test.register(module);
  * test.setPermissions([]); // isEnabled runs again
  * ```

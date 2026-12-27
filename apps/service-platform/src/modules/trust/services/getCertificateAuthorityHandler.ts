@@ -13,7 +13,7 @@ import { readTenantAuthority } from "./readTenantAuthority.ts";
 
 /**
  * `GET /organization/certificate-authority`: the certificate of the
- * organization's authority, which its servers trust for the gateway.
+ * organization's authority, which its servers trust for the proxy.
  *
  * @param context - The context of the request, with its tenant and principal.
  * @param input - The validated request, whose query may select sparse fieldsets.

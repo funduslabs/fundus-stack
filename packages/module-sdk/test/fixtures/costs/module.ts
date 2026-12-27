@@ -1,6 +1,6 @@
 // A customer module with the plugin of the vault note "Module SDK".
 import { defineModule, definePlugin, type IModule } from "@fundusstack/module-sdk";
-import { serverTabs } from "../mcpGateway/extensionPoints/serverTabs.ts";
+import { serverTabs } from "../gateway/extensionPoints/serverTabs.ts";
 
 const config: IModule = defineModule({
   slug: "x-costs",
@@ -12,7 +12,7 @@ const config: IModule = defineModule({
       meta: { label: { en: "Costs", de: "Kosten" } },
       order: 20,
       isEnabled: ({ permissions }) => permissions.has("x-costs.view"),
-      load: () => import("../mcpGateway/components/CostsTab.tsx").then((file) => file.CostsTab),
+      load: () => import("../gateway/components/CostsTab.tsx").then((file) => file.CostsTab),
     }),
   ],
 });

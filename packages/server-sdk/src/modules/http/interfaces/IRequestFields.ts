@@ -18,7 +18,7 @@ export interface IRequestFields {
   readonly logger: ILogger;
   /** Adds `sub`, `tenantId` and `act` to every later entry of `logger`; called by whatever authenticates. */
   readonly identifyCaller: (caller: ILogCaller) => void;
-  /** ILogger of the access log of `service-gateway`, which names no caller (policy § 10.4 (1)). */
+  /** ILogger of the access log of `service-proxy`, which names no caller (policy § 10.4 (1)). */
   readonly accessLogger: ILogger;
   /** When the request arrived, in milliseconds since the epoch. */
   readonly receivedAt: number;

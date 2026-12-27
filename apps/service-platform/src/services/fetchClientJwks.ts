@@ -12,7 +12,7 @@ const TIMEOUT_MS = 5000;
 const MAX_BYTES = 65_536;
 
 /**
- * Fetches the keys behind a `jwks_uri` through the way out of the gateway
+ * Fetches the keys behind a `jwks_uri` through the way out of the proxy
  * (policy § 9.5 (6), `fetchThroughWayOut`), which checks the address it
  * connects to: anyone may register a client, so all private networks are
  * refused too unless `canReachPrivateNetworks`. Redirects are not followed,

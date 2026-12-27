@@ -32,11 +32,11 @@ import { loadRemote, registerRemotes } from "@module-federation/enhanced/runtime
 
 registerRemotes([
   {
-    name: "fundus_mcp_gateway",
-    entry: "/_modules/mcp-gateway/1.4.0/mf-manifest.json",
+    name: "fundus_gateway",
+    entry: "/_modules/gateway/1.4.0/mf-manifest.json",
   },
 ]);
-const module = await loadRemote("fundus_mcp_gateway/module");
+const module = await loadRemote("fundus_gateway/module");
 ```
 
 It provides every singleton in the exact version it is built with

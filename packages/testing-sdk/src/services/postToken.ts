@@ -32,10 +32,10 @@ const PLATFORM = "platform";
 
 /**
  * The receivers the fake platform issues JWTs for besides the product:
- * itself, and the gateway, whose way out a service calls with a JWT of
- * `aud` `gateway` (policy § 9.5 (6)).
+ * itself, and the proxy, whose way out a service calls with a JWT of
+ * `aud` `proxy` (policy § 9.5 (6)).
  */
-const RECEIVERS: readonly string[] = [PLATFORM, "gateway"] as const;
+const RECEIVERS: readonly string[] = [PLATFORM, "proxy"] as const;
 
 /**
  * `POST /api/platform/v1/auth/oauth/token` with the two grants of a service
@@ -55,7 +55,7 @@ const RECEIVERS: readonly string[] = [PLATFORM, "gateway"] as const;
  * the proxy accepts until its credential is revoked or the account deleted.
  *
  * `audience` may only be `platform`, the receiver the fake platform plays,
- * or `gateway` (`400` `invalid_target` otherwise), and becomes the JWT's
+ * or `proxy` (`400` `invalid_target` otherwise), and becomes the JWT's
  * `aud`. Errors follow
  * RFC 6749 §5.2.
  *

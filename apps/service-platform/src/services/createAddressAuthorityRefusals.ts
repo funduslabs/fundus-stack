@@ -3,13 +3,13 @@ import { ADDRESS_AUTHORITY_CHANGE_MS, addressAuthorityKeysOf } from "@fundusstac
 import type { Valkey } from "iovalkey";
 
 /**
- * Creates the call that makes `service-gateway` ask here again which
+ * Creates the call that makes `service-proxy` ask here again which
  * certificate authority it trusts for an address of a tenant. Every change
  * of the entries, and of the products whose entries count, calls it inside
- * its transaction, before it commits: while the marker stands, the gateway
+ * its transaction, before it commits: while the marker stands, the proxy
  * uses nothing it cached for the tenant, also nothing it read just before
  * the commit, and every such entry ends before the marker does. A Valkey
- * that does not answer does not stop the change; the gateway then takes it
+ * that does not answer does not stop the change; the proxy then takes it
  * when its cached entry ends, within `ADDRESS_AUTHORITY_CACHE_MS`.
  *
  * @param input - The Valkey connection the marker is written to and the logger of its failures.

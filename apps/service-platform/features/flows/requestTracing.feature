@@ -5,7 +5,7 @@ Feature: Trace context
   returned (policy § 10.7 (5)).
 
   Background:
-    Given the requests of the scenario go to the platform behind the gateway
+    Given the requests of the scenario go to the platform behind the proxy
 
   Scenario: The service starts a trace
     When I send GET "/api/platform/v1/version"

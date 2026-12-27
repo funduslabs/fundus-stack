@@ -15,7 +15,7 @@ type IStory = StoryObj<typeof meta>;
 
 export const Default: IStory = {};
 
-const PRODUCTS = ["Notes", "MCP Gateway", "Connector", "All products"] as const;
+const PRODUCTS = ["Notes", "Gateway", "Connector", "All products"] as const;
 
 function Switcher(): JSX.Element {
   const [index, setIndex] = useState(0);

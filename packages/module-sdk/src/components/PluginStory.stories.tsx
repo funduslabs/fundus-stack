@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { type JSX, useEffect, useState } from "react";
 import costs from "../../test/fixtures/costs/module.ts";
-import { serverTabs } from "../../test/fixtures/mcpGateway/extensionPoints/serverTabs.ts";
+import { serverTabs } from "../../test/fixtures/gateway/extensionPoints/serverTabs.ts";
 import { createTestPlatform } from "../services/createTestPlatform.ts";
 import { defineModule } from "../services/defineModule.ts";
 import { definePlugin } from "../services/definePlugin.ts";
@@ -35,7 +35,7 @@ const meta: Meta<{ permissions: readonly string[] }> = {
 export default meta;
 type IStory = StoryObj<typeof meta>;
 
-/** The tab of x-costs for the extension point of mcp-gateway, shown while x-costs is enabled. */
+/** The tab of x-costs for the extension point of gateway, shown while x-costs is enabled. */
 export const PluginOfAnotherOwner: IStory = {
   render: ({ permissions }) => <CostsTab permissions={permissions} />,
 };

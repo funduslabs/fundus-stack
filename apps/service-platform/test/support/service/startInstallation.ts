@@ -4,7 +4,7 @@ import type { InstallationInput } from "../interfaces/InstallationInput.ts";
 import type { PlatformWorld } from "../interfaces/PlatformWorld.ts";
 import { hostOf } from "./hostOf.ts";
 import { internalTlsOf } from "./internalTlsOf.ts";
-import { startGateway } from "./startGateway.ts";
+import { startProxy } from "./startProxy.ts";
 import { startReplica } from "./startReplica.ts";
 import { testProducts } from "./testProducts.ts";
 import { waitForReadiness } from "./waitForReadiness.ts";
@@ -22,9 +22,9 @@ const OWNER_INVITATION_DURATION = "5m";
 
 /**
  * Starts a self-hosted installation on the scenario's fresh installation: replicas of
- * the platform without operators and with `platform.setup`, and a gateway in
+ * the platform without operators and with `platform.setup`, and a proxy in
  * front of the last one, over mutual TLS with the run's internal authority. The requests of the scenario and of its helpers go
- * to that gateway from now on. An earlier start of the scenario is stopped
+ * to that proxy from now on. An earlier start of the scenario is stopped
  * first, so this is a restart with the new configuration, unless it is a
  * rollout.
  */
@@ -48,13 +48,13 @@ export async function startInstallation(world: PlatformWorld, input: Installatio
     );
   }
   const wayOutPort = await findFreePort();
-  const gatewayName = `setup-${world.scenarioId}-${start}-gateway`;
+  const proxyName = `setup-${world.scenarioId}-${start}-proxy`;
   const tls = internalTlsOf(environment.runDirectory);
   const replicas = await Promise.all(
     names.map(async (name) => {
       const configFile = writeTestConfig({
         ...environment,
-        wayOutUrl: `https://${hostOf(gatewayName)}:${wayOutPort}`,
+        wayOutUrl: `https://${hostOf(proxyName)}:${wayOutPort}`,
         servicePort: environment.service.port,
         operatorSetup: "no-operators",
         ...scenarioStoresOf(world),
@@ -100,12 +100,12 @@ export async function startInstallation(world: PlatformWorld, input: Installatio
   );
   const platform = replicas.at(-1);
   ok(platform, "An installation needs a replica.");
-  const gateway = await startGateway({
+  const proxy = await startProxy({
     appPlatformUrl: environment.hostServer.url,
-    name: gatewayName,
+    name: proxyName,
     port: await findFreePort(),
     platformUrl: `https://${platform.host}:${platform.port}`,
-    tls: tls.gateway,
+    tls: tls.proxy,
     // All addresses: its certificate is for `localhost`, whichever address that is.
     wayOut: testWayOut({ port: wayOutPort }),
     valkeyUrl: environment.valkey.networkUrl ?? environment.valkey.url,
@@ -114,9 +114,9 @@ export async function startInstallation(world: PlatformWorld, input: Installatio
     runDirectory: environment.runDirectory,
     network: environment.network,
   });
-  world.replicas.push(gateway);
-  await waitForReadiness(gateway.port);
-  world.environment = { ...environment, service: gateway };
+  world.replicas.push(proxy);
+  await waitForReadiness(proxy.port);
+  world.environment = { ...environment, service: proxy };
   world.wayOut = { url: `https://localhost:${wayOutPort}` };
 }
 

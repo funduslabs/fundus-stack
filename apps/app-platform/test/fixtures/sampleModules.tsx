@@ -33,7 +33,7 @@ import {
 } from "@fundusstack/module-sdk/components";
 import { type ComponentType, useState } from "react";
 import type { IFederationRuntime } from "../../src/interfaces/IFederationRuntime.ts";
-import { connectorPages, mcpGatewayPages, MockListPage, mockRoutes, notesPages } from "./mockProducts.tsx";
+import { connectorPages, gatewayPages, MockListPage, mockRoutes, notesPages } from "./mockProducts.tsx";
 import { ConnectorSettings, GatewaySettings } from "./productSettings.tsx";
 
 /** The sample module's own texts, in every language. */
@@ -182,7 +182,7 @@ function settingsOf(name: string, description: { en: string; de: string }, Setti
 /** A mock product as a module: its pages, one navigation entry each, and its organization settings. */
 function mockModule(
   slug: string,
-  pages: typeof mcpGatewayPages,
+  pages: typeof gatewayPages,
   icons: readonly string[],
   settings: ReturnType<typeof settingsOf>,
 ): IModule {
@@ -230,8 +230,8 @@ const late = defineModule({
   version: "1.0.0",
   platform: PLATFORM,
   plugins: [
-    definePlugin(platformRoutes, { load: async () => mockRoutes(mcpGatewayPages.slice(0, 1)) }),
-    entryOf(`/${mcpGatewayPages[0]?.path ?? ""}`, { en: "Late servers", de: "Späte Server" }, "server"),
+    definePlugin(platformRoutes, { load: async () => mockRoutes(gatewayPages.slice(0, 1)) }),
+    entryOf(`/${gatewayPages[0]?.path ?? ""}`, { en: "Late servers", de: "Späte Server" }, "server"),
   ],
 });
 
@@ -254,7 +254,7 @@ const duplicate = defineModule({
   platform: PLATFORM,
   plugins: [
     definePlugin(platformRoutes, {
-      load: async () => mockRoutes([...mcpGatewayPages.slice(0, 1), ...mcpGatewayPages.slice(0, 1)]),
+      load: async () => mockRoutes([...gatewayPages.slice(0, 1), ...gatewayPages.slice(0, 1)]),
     }),
   ],
 });
@@ -299,7 +299,7 @@ const partners = defineModule({
 function GuidePage() {
   const [isTourOpen, setIsTourOpen] = useState(false);
   useRequestedAction("start-tour", () => setIsTourOpen(true));
-  const [page] = mcpGatewayPages;
+  const [page] = gatewayPages;
   if (page === undefined) return null;
   return (
     <MockListPage page={page}>{isTourOpen && <Alert tone="info">Step 1 of the tour</Alert>}</MockListPage>
@@ -313,8 +313,7 @@ const guide = defineModule({
   platform: PLATFORM,
   plugins: [
     definePlugin(platformRoutes, {
-      load: async () =>
-        mockRoutes(mcpGatewayPages.slice(0, 1), { [mcpGatewayPages[0]?.path ?? ""]: GuidePage }),
+      load: async () => mockRoutes(gatewayPages.slice(0, 1), { [gatewayPages[0]?.path ?? ""]: GuidePage }),
     }),
     definePlugin(platformTours, {
       meta: {
@@ -323,7 +322,7 @@ const guide = defineModule({
           en: "Approve a server, block another and see who used which. About five minutes.",
           de: "Geben Sie einen Server frei, sperren Sie einen anderen und sehen Sie, wer welchen benutzt hat. Etwa fünf Minuten.",
         },
-        path: `/${mcpGatewayPages[0]?.path ?? ""}`,
+        path: `/${gatewayPages[0]?.path ?? ""}`,
         action: "start-tour",
       },
     }),
@@ -374,10 +373,10 @@ const help = defineModule({
 /** What each remote's `./module` answers. */
 const exposed: Readonly<Record<string, () => Promise<unknown>>> = {
   "fundus_notes/module": async () => ({ default: notes }),
-  "fundus_mcp_gateway/module": async () => ({
+  "fundus_gateway/module": async () => ({
     default: mockModule(
-      "mcp-gateway",
-      mcpGatewayPages,
+      "gateway",
+      gatewayPages,
       ["server", "plug", "shield-check", "scroll-text"],
       settingsOf(
         "Gateway",
@@ -433,7 +432,7 @@ const CHECK_REMOTE = /__check_[0-9a-f]+\//u;
 /**
  * A Module Federation runtime that serves the sample modules from memory:
  * `notes` (pages, navigation, a command, a home widget and the extension
- * point `notes.notebooks.banner`), the mock products `mcp-gateway` and
+ * point `notes.notebooks.banner`), the mock products `gateway` and
  * `connector`, and for the module tests `x-late` (arrives after 4 s),
  * `x-silent` (never answers), `x-broken` (defective), `x-banner-a` and
  * `x-banner-b` (both want the one banner), `x-outdated` (a plugin for a

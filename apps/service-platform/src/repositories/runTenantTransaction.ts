@@ -20,7 +20,7 @@ import { usePlatformOutbox } from "../clients/usePlatformOutbox.ts";
  * together, the events with the `traceparent` of the context's span. It
  * rolls back when the work returns `err(…)` (`runTransaction`). Services
  * own this call; repositories get the transaction, and record in it the
- * credentials they revoke, which the gateway forgets.
+ * credentials they revoke, which the proxy forgets.
  * A request whose demo moved to another phase since it was authenticated is
  * refused before the work (`phaseChangeOf`).
  *

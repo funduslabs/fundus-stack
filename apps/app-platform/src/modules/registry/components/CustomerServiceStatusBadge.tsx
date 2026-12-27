@@ -4,7 +4,7 @@ import { useRegistryText } from "../hooks/useRegistryText.ts";
 import type { ICustomerServiceStatusBadgeProps } from "../interfaces/ICustomerServiceStatusBadgeProps.ts";
 
 /**
- * Whether the gateway forwards calls to a customer service.
+ * Whether the proxy forwards calls to a customer service.
  *
  * @param props The status.
  * @returns The badge.

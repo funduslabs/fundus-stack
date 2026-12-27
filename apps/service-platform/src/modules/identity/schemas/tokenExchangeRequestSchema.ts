@@ -2,7 +2,7 @@ import { z } from "zod";
 
 /**
  * The token types of RFC 8693 a subject token may have: a JWT of this
- * platform or an opaque access token, and a session ID (gateway only).
+ * platform or an opaque access token, and a session ID (proxy only).
  */
 const SUBJECT_TOKEN_TYPES = [
   "urn:ietf:params:oauth:token-type:access_token",
@@ -17,9 +17,9 @@ const SUBJECT_TOKEN_TYPES = [
  * JWT whose `aud` is that service. The new JWT keeps `sub` and `tenantId`,
  * names the calling service in `act` and the requested receiver in `aud`.
  *
- * `service-gateway` exchanges the session ID or opaque access token of a
+ * `service-proxy` exchanges the session ID or opaque access token of a
  * client instead (policy § 9.2 (6), § 9.5 (2)): it sends `client_id`
- * `service-gateway` and authenticates with the client certificate of its
+ * `service-proxy` and authenticates with the client certificate of its
  * mutual TLS connection alone (`tls_client_auth`, RFC 8705).
  *
  * The OpenAPI component `TokenExchangeRequest`.
@@ -27,13 +27,13 @@ const SUBJECT_TOKEN_TYPES = [
 export const tokenExchangeRequestSchema = z.object({
   grant_type: z.literal("urn:ietf:params:oauth:grant-type:token-exchange"),
   /**
-   * The JWT the calling service received for a request; for the gateway, the
+   * The JWT the calling service received for a request; for the proxy, the
    * session ID or opaque access token of the client.
    */
   subject_token: z.string().min(1),
   /**
    * `urn:ietf:params:oauth:token-type:access_token` or `urn:ietf:params:oauth:token-type:jwt`;
-   * for the gateway also `urn:fundus:params:oauth:token-type:session_id`.
+   * for the proxy also `urn:fundus:params:oauth:token-type:session_id`.
    */
   subject_token_type: z.enum(SUBJECT_TOKEN_TYPES),
   /**
@@ -47,7 +47,7 @@ export const tokenExchangeRequestSchema = z.object({
    */
   requested_token_type: z.literal("urn:ietf:params:oauth:token-type:access_token").optional(),
   /**
-   * Optional next to `client_assertion`; `service-gateway` for the gateway.
+   * Optional next to `client_assertion`; `service-proxy` for the proxy.
    */
   client_id: z.string().optional(),
   /**

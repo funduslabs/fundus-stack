@@ -3,10 +3,10 @@ import { createAddressGuard } from "@fundusstack/server-sdk/http";
 /**
  * What is wrong with the host of a URL that a tenant entered (a webhook
  * endpoint, a customer service, a customer module), or `undefined` when it
- * may be stored. The gateway reaches every such URL and refuses the
+ * may be stored. The proxy reaches every such URL and refuses the
  * networks of the installation on the address it connects to, so only an IP
  * literal that no installation reaches is refused here: loopback,
- * link-local and metadata addresses. A host name is checked by the gateway
+ * link-local and metadata addresses. A host name is checked by the proxy
  * when it connects (DNS rebinding).
  *
  * @param url - The URL the tenant entered.

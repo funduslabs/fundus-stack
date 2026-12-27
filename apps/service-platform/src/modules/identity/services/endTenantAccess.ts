@@ -18,7 +18,7 @@ import { endServiceAccountCredentials } from "./endServiceAccountCredentials.ts"
  * transaction's tenant, each with its `revoked` event and the reason: the
  * browser sessions, the consents, OAuth grants and their tokens, the
  * delegations, and the credentials of the service accounts with their access
- * tokens. What the gateway keeps of them is forgotten before the commit.
+ * tokens. What the proxy keeps of them is forgotten before the commit.
  *
  * @param transaction - The transaction of the tenant.
  * @param input - The actor and the reason of the events.

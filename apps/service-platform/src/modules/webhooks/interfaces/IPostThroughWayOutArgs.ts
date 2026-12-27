@@ -1,4 +1,4 @@
-/** A delivery that leaves through the way out of the gateway. */
+/** A delivery that leaves through the way out of the proxy. */
 export interface IPostThroughWayOutArgs {
   /** The way out (`platform.wayOut.url`). */
   readonly wayOutUrl: string;

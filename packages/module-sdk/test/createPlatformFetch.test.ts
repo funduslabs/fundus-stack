@@ -16,10 +16,10 @@ function recorder(answer: (request: Request) => Response = () => Response.json({
 describe("createPlatformFetch", () => {
   it("sends relative paths to the page's origin with the session and a traceparent", async () => {
     const { fetch, sent } = recorder();
-    const response = await fetch("/api/mcp-gateway/v1/servers?page[size]=5", { method: "GET" });
+    const response = await fetch("/api/gateway/v1/servers?page[size]=5", { method: "GET" });
     expect(response.status).toBe(200);
     const [request] = sent;
-    expect(request?.url).toBe(`${location.origin}/api/mcp-gateway/v1/servers?page[size]=5`);
+    expect(request?.url).toBe(`${location.origin}/api/gateway/v1/servers?page[size]=5`);
     expect(request?.credentials).toBe("same-origin");
     expect(request?.redirect).toBe("error");
     expect(request?.headers.has("x-request-id")).toBe(false);

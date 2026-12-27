@@ -3,12 +3,12 @@ import { EXCHANGE_REVOCATION_MS, exchangeKeysOf } from "@fundusstack/server-sdk/
 import type { Valkey } from "iovalkey";
 
 /**
- * Creates the call that deletes what `service-gateway` cached for revoked
+ * Creates the call that deletes what `service-proxy` cached for revoked
  * credentials and refuses anything it caches for them from now on, so that
  * the next request is authenticated here again (note "Authentication",
  * Deactivation). The keys are written inside the revoking transaction, before
  * it commits: an entry written meanwhile is refused too. A Valkey that does
- * not answer does not stop the revocation; the gateway then drops the
+ * not answer does not stop the revocation; the proxy then drops the
  * credential when its cached JWT ends.
  *
  * @param input - The Valkey connection the keys are written to and the logger of its failures.

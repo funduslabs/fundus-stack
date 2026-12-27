@@ -17,7 +17,7 @@ export const listPermissionsQuerySchema = z.object({
    */
   "page[before]": z.string().optional(),
   /**
-   * Comma-separated values match any: `platform` or a product namespace (`mcp_gateway`).
+   * Comma-separated values match any: `platform` or a product namespace (`gateway`).
    */
   "filter[namespace]": z.string().optional(),
   /**

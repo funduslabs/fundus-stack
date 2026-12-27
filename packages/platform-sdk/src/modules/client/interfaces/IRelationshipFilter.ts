@@ -1,6 +1,6 @@
 /** Which relationships a read or delete matches; every given field must match. */
 export interface IRelationshipFilter {
-  /** The resource type, e.g. `mcp_gateway/server`. */
+  /** The resource type, e.g. `gateway/server`. */
   readonly resourceType?: string;
   /** The resource id. */
   readonly resourceId?: string;

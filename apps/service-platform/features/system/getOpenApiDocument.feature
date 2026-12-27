@@ -1,6 +1,6 @@
 Feature: OpenAPI document of the API
   `GET /.well-known/fundus-openapi/v1` publishes the OpenAPI document of
-  version 1, from which the gateway learns which operations are public and
+  version 1, from which the proxy learns which operations are public and
   their path templates.
 
   @smoke @operation:getOpenApiDocument:200

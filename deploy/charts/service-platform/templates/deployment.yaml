@@ -2,7 +2,7 @@
 {{- $mtls := .Values.global.fundus.mtls.enabled }}
 # service-platform: stateless replicas that share PostgreSQL,
 # SpiceDB and Valkey and apply the migrations once under an advisory lock.
-# Only service-gateway, and the pods of the installation with a client
+# Only service-proxy, and the pods of the installation with a client
 # certificate, reach it (NetworkPolicy, mutual TLS).
 apiVersion: apps/v1
 kind: Deployment

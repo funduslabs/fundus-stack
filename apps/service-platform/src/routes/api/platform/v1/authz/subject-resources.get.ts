@@ -26,7 +26,7 @@ defineRouteMeta({
         name: "filter[type]",
         in: "query",
         required: true,
-        schema: { type: "string", pattern: "^[a-z0-9_/-]+$", examples: ["mcp_gateway/server"] },
+        schema: { type: "string", pattern: "^[a-z0-9_/-]+$", examples: ["gateway/server"] },
       },
       {
         name: "filter[permission]",

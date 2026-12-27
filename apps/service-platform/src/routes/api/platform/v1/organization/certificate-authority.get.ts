@@ -13,7 +13,7 @@ defineRouteMeta({
     tags: ["certificate-authority"],
     summary: "Get the certificate authority of your organization",
     description:
-      "The certificate of the organization's own authority, which signs the client certificates the gateway presents to the organization's customer services and customer modules. Their servers trust it, and only it, for client certificates. The private key never leaves the platform and is no part of the answer.",
+      "The certificate of the organization's own authority, which signs the client certificates the proxy presents to the organization's customer services and customer modules. Their servers trust it, and only it, for client certificates. The private key never leaves the platform and is no part of the answer.",
     servers: [{ url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } }],
     parameters: [{ name: "fields[certificate-authorities]", in: "query", schema: { type: "string" } }],
     responses: {

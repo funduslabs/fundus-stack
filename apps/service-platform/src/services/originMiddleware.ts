@@ -10,7 +10,7 @@ const SAFE_METHODS: readonly string[] = ["GET", "HEAD", "OPTIONS"] as const;
  * session cookie, valid or not, is `403` `forbidden` unless its `Origin` is
  * the origin of the requested host. A request without a session cookie goes
  * on. It covers platform operations, product calls and the operator address.
- * `service-gateway` checks the same first, because it replaces the cookie of
+ * `service-proxy` checks the same first, because it replaces the cookie of
  * most requests before they reach the platform.
  *
  * @param event - The request event, with its method, cookies and `Origin`.

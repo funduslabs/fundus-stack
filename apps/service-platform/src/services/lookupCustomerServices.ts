@@ -9,7 +9,7 @@ import { listAllCustomerServiceRows } from "../repositories/listAllCustomerServi
 
 /**
  * The customer services of the request's tenant, by slug, for
- * `service-gateway`: where each is, which certificate authority its server
+ * `service-proxy`: where each is, which certificate authority its server
  * certificate has and whether it is active. It checks no permission; the
  * caller (the lookup middleware) has authenticated the request.
  *

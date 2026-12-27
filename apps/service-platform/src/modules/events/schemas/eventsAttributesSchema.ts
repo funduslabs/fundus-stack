@@ -9,7 +9,7 @@ import { timestampSchema } from "../../../schemas/timestampSchema.ts";
  */
 export const eventsAttributesSchema = z.object({
   /**
-   * @example "mcp-gateway.virtual_server.created"
+   * @example "gateway.virtual_server.created"
    */
   type: z.string().optional(),
   /**

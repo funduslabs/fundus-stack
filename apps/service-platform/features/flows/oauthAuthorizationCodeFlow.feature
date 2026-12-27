@@ -5,7 +5,7 @@ Feature: An MCP client acts as a user in a product
   the user through authorize and consent, exchanges the code, and calls
   the product through the proxy, which mints the product JWT with the
   client in `act`. The resource is one value of the stub's templated
-  `/mcp/{virtualServer}`, like a virtual server of the MCP gateway. The
+  `/mcp/{virtualServer}`, like a virtual server of the gateway. The
   token is bound to that product, not to the one path: which virtual
   servers the user may reach is the product's decision.
 

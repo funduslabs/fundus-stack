@@ -1,0 +1,20 @@
+apiVersion: v2
+name: service-proxy
+description: >-
+  service-proxy of the Fundus platform on Kubernetes: the single entry
+  point of an installation, which every Ingress names, and the way out for
+  calls to addresses that tenants entered. Installed through the platform
+  chart fundus-platform.
+type: application
+# Both follow apps/service-proxy/package.json (scripts/syncChartVersion.ts).
+version: 0.86.0
+appVersion: "0.86.0"
+kubeVersion: ">=1.29.0-0"
+home: https://github.com/funduslabs/fundus-stack/tree/main/deploy/charts/service-proxy
+sources:
+  - https://github.com/funduslabs/fundus-stack
+keywords:
+  - fundus
+  - proxy
+annotations:
+  org.opencontainers.image.licenses: Apache-2.0

@@ -19,11 +19,11 @@ export const webhooksConfigSchema = z
     allowHttp: z
       .never({ error: "platform.webhooks.allowHttp is renamed: set platform.webhooks.isHttpAllowed." })
       .optional(),
-    /** Removed: deliveries leave through the way out of the gateway, which decides what endpoints reach (`gateway.wayOut`). */
+    /** Removed: deliveries leave through the way out of the proxy, which decides what endpoints reach (`proxy.wayOut`). */
     allowedPrivateAddresses: z
       .never({
         error:
-          "platform.webhooks.allowedPrivateAddresses is gone: the way out of the gateway decides what endpoints reach (gateway.wayOut).",
+          "platform.webhooks.allowedPrivateAddresses is gone: the way out of the proxy decides what endpoints reach (proxy.wayOut).",
       })
       .optional(),
   })

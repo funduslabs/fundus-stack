@@ -12,6 +12,6 @@ export interface IOperatorPrincipal {
   readonly id: string;
   /** The operator's mail address. */
   readonly email: string;
-  /** How the request was authenticated: the operator session, or the JWT the gateway got for it. */
+  /** How the request was authenticated: the operator session, or the JWT the proxy got for it. */
   readonly credential: ISessionCredential | IExchangedJwtCredential;
 }

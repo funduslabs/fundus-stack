@@ -1,4 +1,4 @@
-/** The request `createWayOutFetch` sends to the gateway itself. */
+/** The request `createWayOutFetch` sends to the proxy itself. */
 export interface IWayOutTransportInit {
   /** The method of the call. */
   readonly method: string;

@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import mcpGateway from "../../test/fixtures/mcpGateway/module.ts";
+import gateway from "../../test/fixtures/gateway/module.ts";
 import { ModuleRouteStory } from "./ModuleRouteStory.tsx";
 
 const meta: Meta<typeof ModuleRouteStory> = {
@@ -7,15 +7,15 @@ const meta: Meta<typeof ModuleRouteStory> = {
   parameters: { layout: "padded" },
   component: ModuleRouteStory,
   args: {
-    module: mcpGateway,
+    module: gateway,
     path: "/approvals",
     platformVersion: "0.5.0",
-    permissions: ["mcp-gateway.use"],
+    permissions: ["gateway.use"],
   },
 };
 
 export default meta;
 type IStory = StoryObj<typeof meta>;
 
-/** A page of the example configuration of the vault note "Module SDK", below `/mcp-gateway`. */
+/** A page of the example configuration of the vault note "Module SDK", below `/gateway`. */
 export const Approvals: IStory = {};

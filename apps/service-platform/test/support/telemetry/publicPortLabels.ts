@@ -2,7 +2,7 @@ import type { PlatformWorld } from "../interfaces/PlatformWorld.ts";
 
 /**
  * A label list (`key=value,key=value`) narrowed to the requests of the
- * gateway's public port (`server_port`). The gateway also counts the calls
+ * proxy's public port (`server_port`). The proxy also counts the calls
  * of its way out, whose `502`s for unreachable targets come from the
  * deliveries of other scenarios and carry the same method, status and
  * missing route.

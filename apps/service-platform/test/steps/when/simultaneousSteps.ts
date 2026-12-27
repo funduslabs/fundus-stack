@@ -1,7 +1,7 @@
 /**
  * @file Steps that send more requests at once than the pool of the platform
  * has connections, while another organization is served. Each comes from a
- * client address of its own, so the gateway limits none of them.
+ * client address of its own, so the proxy limits none of them.
  */
 import { deepEqual, equal } from "node:assert/strict";
 import { Then, When } from "@cucumber/cucumber";

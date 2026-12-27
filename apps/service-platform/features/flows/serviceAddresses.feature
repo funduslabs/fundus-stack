@@ -2,9 +2,9 @@
 Feature: A service with a public address of its own
   `platform.serviceAddresses` gives a service of the installation an address
   for people who have no tenant yet (policy § 9.5 (9)). The platform tells the
-  gateway which host leads to which service, and no tenant can have such a
-  host. What the gateway forwards there is in the features of
-  `service-gateway` (`serviceAddresses.feature`); here both run together over
+  proxy which host leads to which service, and no tenant can have such a
+  host. What the proxy forwards there is in the features of
+  `service-proxy` (`serviceAddresses.feature`); here both run together over
   mutual TLS, with the stub product as the service `front`.
 
   Scenario: The address belongs to the service, and to no tenant on either domain
@@ -56,7 +56,8 @@ Feature: A service with a public address of its own
       | tenant | t2-{scenario}   | api-{scenario}.demos.test:1234  | 409    | host_reserved |
 
   Scenario: The address is reserved on the domain of the other tenants too
-    Given the service "front" has the address "api-{scenario}.platform.test", and the demos of the installation are below "demos.test:{servicePort}"
+    The service is called `gateway`, a slug that is not reserved: the platform's own entry point is `proxy`.
+    Given the service "gateway" has the address "api-{scenario}.platform.test", and the demos of the installation are below "demos.test:{servicePort}"
     And "olga" is signed in as an operator
     Then "olga" creating these tenants is answered with:
       | kind   | slug           | host | status | answer                                     |
@@ -144,6 +145,7 @@ Feature: A service with a public address of its own
       | the slug of a product     | [{ "host": "api.test", "slug": "notes", "url": "https://front:3000" }]                                                                                              | notes is the slug of a product or of an operator service      |
       | an operator service       | [{ "host": "api.test", "slug": "operator", "url": "https://front:3000" }]                                                                                           | operator is the slug of a product or of an operator service   |
       | the platform itself       | [{ "host": "api.test", "slug": "platform", "url": "https://front:3000" }]                                                                                           | The slug platform is the platform's own                       |
+      | the way out of the proxy | [{ "host": "api.test", "slug": "proxy", "url": "https://front:3000" }] | The slug proxy is the way out of service-proxy |
       | the same slug twice       | [{ "host": "api.test", "slug": "front", "url": "https://front:3000" }, { "host": "api2.test", "slug": "front", "url": "https://front:3000" }]                       | Every slug may appear once in serviceAddresses                |
       | the same host twice       | [{ "host": "api.test", "slug": "front", "url": "https://front:3000" }, { "host": "api.test", "slug": "back", "url": "https://back:3000" }]                         | Every host may appear once in serviceAddresses                |
       | a URL with a query        | [{ "host": "api.test", "slug": "front", "url": "https://front:3000/?a=1" }]                                                                                         | The URL must not carry user info, a query or a fragment       |

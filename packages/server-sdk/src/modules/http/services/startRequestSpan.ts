@@ -23,7 +23,7 @@ export function startRequestSpan(telemetry: ITelemetry, request: Request): IRequ
   const parentContext =
     parent === undefined ? ROOT_CONTEXT : trace.setSpanContext(ROOT_CONTEXT, remoteSpanContextOf(parent));
   const method = normalizeMethod(request.method);
-  // A service with more than one server (the gateway's way out) tells their requests apart by it.
+  // A service with more than one server (the proxy's way out) tells their requests apart by it.
   const serverPort = socketPortOf(request);
   // No `url.path`: paths carry caller-controlled values (ids, product
   // paths behind the proxy) that must not leave the process. The

@@ -25,7 +25,7 @@ Feature: The service for demos fills a demo in the name of invented people
     When the service for demos asks for a JWT of "ida" in "acme" for "wiki"
     Then the response status is 400
     And the response is the OAuth error "invalid_target"
-    When the service for demos asks for a JWT of "ida" in "acme" for "gateway"
+    When the service for demos asks for a JWT of "ida" in "acme" for "proxy"
     Then the response status is 400
     And the response is the OAuth error "invalid_target"
     When the service for demos asks for a JWT of "ida" in "acme" for "notes"

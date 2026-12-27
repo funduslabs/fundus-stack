@@ -103,7 +103,7 @@ test("a source in use lists the consumers, one without folders goes", async ({ p
   await page.getByRole("button", { name: "Delete" }).click();
   const dialog = page.getByRole("alertdialog", { name: "Remove Ops vault?" });
   await dialog.getByRole("button", { name: "Remove Source" }).click();
-  await expect(dialog.getByText("mcp_gateway/server:123")).toBeVisible();
+  await expect(dialog.getByText("gateway/server:123")).toBeVisible();
 
   await openStory(page, "routes-secret-source--secret-source-unavailable");
   await page.getByRole("button", { name: "Delete" }).click();

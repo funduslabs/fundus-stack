@@ -21,7 +21,7 @@ export const oauthConfigSchema = z
           .optional(),
         /**
          * Whether a `jwks_uri` may reach private networks the way out of the
-         * gateway allows. Off, the way out refuses all private networks for
+         * proxy allows. Off, the way out refuses all private networks for
          * it, because anyone may register a client; loopback, link-local and
          * metadata addresses are refused either way.
          */

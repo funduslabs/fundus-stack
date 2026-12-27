@@ -7,7 +7,7 @@ import { uuidColumn } from "./uuidColumn.ts";
  * The certificate authorities of addresses of a tenant (note "API gateway",
  * Certificate authorities of customers): a service of the installation
  * registers the authority that issued the server certificate of an `https`
- * origin, and the gateway trusts it for calls of this tenant to exactly that
+ * origin, and the proxy trusts it for calls of this tenant to exactly that
  * origin. An origin has one entry per tenant, whichever service registered
  * it, so no service widens or replaces what another one trusts there.
  * Row-level security keeps every tenant to its own rows.

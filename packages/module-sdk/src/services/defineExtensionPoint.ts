@@ -10,7 +10,7 @@ import { brand } from "./brand.ts";
  *
  * ```ts
  * export const serverTabs = defineExtensionPoint({
- *   id: "mcp-gateway.server.tabs",
+ *   id: "gateway.server.tabs",
  *   version: 1,
  *   kind: "component",
  *   isMultiple: true,

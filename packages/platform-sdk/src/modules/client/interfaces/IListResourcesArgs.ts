@@ -2,7 +2,7 @@ import type { IConsistency } from "./IConsistency.ts";
 
 /** Input of `authz.listResources`. */
 export interface IListResourcesArgs {
-  /** The resource type, e.g. `mcp_gateway/server`. */
+  /** The resource type, e.g. `gateway/server`. */
   readonly type: string;
   /** The permission the subject holds on them. */
   readonly permission: string;

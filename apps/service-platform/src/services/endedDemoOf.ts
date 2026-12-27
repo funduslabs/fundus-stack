@@ -3,7 +3,7 @@ import type { IEndedDemo } from "../interfaces/IEndedDemo.ts";
 import type { ITenant } from "../interfaces/ITenant.ts";
 
 /**
- * What the gateway shows at the address of a demo that has ended: one that is
+ * What the proxy shows at the address of a demo that has ended: one that is
  * marked for deletion or being deleted. A demo that is only suspended has not
  * ended, and a tenant that is no demo never gets it, whatever its status.
  *

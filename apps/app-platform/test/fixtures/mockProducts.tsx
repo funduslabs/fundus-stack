@@ -158,8 +158,8 @@ export const notesPages = {
 
 const health = { Healthy: "success", Degraded: "warning", Down: "danger", Paused: "neutral" } as const;
 
-/** The pages of the mock product `mcp-gateway`. */
-export const mcpGatewayPages: readonly MockPage[] = [
+/** The pages of the mock product `gateway`. */
+export const gatewayPages: readonly MockPage[] = [
   {
     path: "servers",
     title: text("Servers", "Server"),

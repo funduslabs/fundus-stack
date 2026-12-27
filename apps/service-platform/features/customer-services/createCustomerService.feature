@@ -196,10 +196,10 @@ Feature: Register a customer service
       | https://100.100.100.200/                  |
 
   @operation:createCustomerService:201
-  Scenario: A private address passes, for the gateway decides what it reaches
+  Scenario: A private address passes, for the proxy decides what it reaches
     The platform refuses only what no installation reaches, as for webhook
     endpoints. The networks of the installation and the blocked networks are
-    known to the gateway alone, which refuses them when it connects
+    known to the proxy alone, which refuses them when it connects
     (`customerServiceProxy.feature`).
 
     Given the request body is:

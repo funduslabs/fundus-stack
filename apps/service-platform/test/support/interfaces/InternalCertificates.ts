@@ -1,6 +1,6 @@
 /**
  * The files of an internal authority: the authority, the certificates of
- * the platform, the gateway, the stub product and app-platform with their keys, and a
+ * the platform, the proxy, the stub product and app-platform with their keys, and a
  * client certificate of another authority.
  */
 export interface InternalCertificates {
@@ -8,8 +8,8 @@ export interface InternalCertificates {
   readonly authorityFile: string;
   /** The platform's certificate (server and client, for `localhost`) and its key. */
   readonly platform: { readonly certificateFile: string; readonly privateKeyFile: string };
-  /** The gateway's client certificate and its key. */
-  readonly gateway: { readonly certificateFile: string; readonly privateKeyFile: string };
+  /** The proxy's client certificate and its key. */
+  readonly proxy: { readonly certificateFile: string; readonly privateKeyFile: string };
   /** The stub product's server certificate (for `localhost`) and its key. */
   readonly product: { readonly certificateFile: string; readonly privateKeyFile: string };
   /** The server certificate of the image of `app-platform` (for `localhost`) and its key. */

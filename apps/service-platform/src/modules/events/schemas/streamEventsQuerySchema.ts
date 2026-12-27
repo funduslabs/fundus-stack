@@ -5,7 +5,7 @@ import { z } from "zod";
  */
 export const streamEventsQuerySchema = z.object({
   /**
-   * Comma-separated event types, wildcards allowed (`mcp_gateway.*`).
+   * Comma-separated event types, wildcards allowed (`gateway.*`).
    */
   types: z.string().optional(),
 });

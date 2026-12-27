@@ -92,7 +92,7 @@ Feature: Services call the platform at its internal address
   @operation:listTenants:403 @operation:createTenant:403 @operation:getTenant:403 @operation:updateTenant:403 @operation:resendOwnerInvitationTenant:403 @operation:resetOwnerAccessTenant:403 @operation:listTenantProducts:403 @operation:getTenantProduct:403 @operation:updateTenantProduct:403 @operation:listTenantProductDeletions:403
   Scenario: A service holds no permission operator, so the operations for operators refuse its JWT
     The platform checks the permission of every request, also of one that did
-    not come through the gateway (policy § 9.8 (7)): the JWT of a service is
+    not come through the proxy (policy § 9.8 (7)): the JWT of a service is
     valid at the internal address, but only an operator holds `operator`.
     Given the request header "Content-Type" is "application/x-www-form-urlencoded"
     And the request header "Authorization" is "Basic bm90ZXM6bm90ZXMtdGVzdC1zZWNyZXQ="

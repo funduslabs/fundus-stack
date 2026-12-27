@@ -16,7 +16,7 @@ const MAX_BYTES = 65_536;
 /**
  * Fetches the discovery document of an identity provider
  * (`<issuer>/.well-known/openid-configuration`) through the way out of the
- * gateway (policy § 9.5 (6)). Its `issuer` must equal the configured issuer
+ * proxy (policy § 9.5 (6)). Its `issuer` must equal the configured issuer
  * exactly, and its endpoints must be URLs the platform may use
  * (`isProviderEndpoint`); otherwise `502` `oauth_discovery_failed`.
  *

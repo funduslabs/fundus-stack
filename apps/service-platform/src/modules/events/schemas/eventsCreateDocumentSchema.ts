@@ -11,7 +11,7 @@ export const eventsCreateDocumentSchema = z.object({
     type: z.literal("events"),
     attributes: z.strictObject({
       /**
-       * @example "mcp-gateway.virtual_server.created"
+       * @example "gateway.virtual_server.created"
        */
       type: z.string().regex(new RegExp("^[a-z][a-z0-9-]*\\.[a-z][a-z0-9_]*\\.[a-z][a-z0-9_]*$", "u")),
       actor: actorSchema,

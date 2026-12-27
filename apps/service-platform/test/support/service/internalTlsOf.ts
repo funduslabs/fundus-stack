@@ -9,13 +9,13 @@ interface TlsFiles {
 }
 
 /**
- * The `tls` sections of the platform (`platform.http.tls`) and the gateway
- * (`gateway.tls`) with the run's internal authority: they connect over
- * mutual TLS, so that the platform knows the gateway by its certificate.
+ * The `tls` sections of the platform (`platform.http.tls`) and the proxy
+ * (`proxy.tls`) with the run's internal authority: they connect over
+ * mutual TLS, so that the platform knows the proxy by its certificate.
  */
 export function internalTlsOf(runDirectory: string): {
   readonly platform: TlsFiles;
-  readonly gateway: TlsFiles;
+  readonly proxy: TlsFiles;
 } {
   const directory = internalDirectoryOf(runDirectory);
   const filesOf = (name: string): TlsFiles => ({
@@ -23,5 +23,5 @@ export function internalTlsOf(runDirectory: string): {
     privateKeyFile: join(directory, `${name}.key`),
     authorityFile: join(directory, "ca.crt"),
   });
-  return { platform: filesOf("service-platform"), gateway: filesOf("service-gateway") };
+  return { platform: filesOf("service-platform"), proxy: filesOf("service-proxy") };
 }

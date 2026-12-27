@@ -33,10 +33,10 @@ const SUBJECTS = [
     "/notes/notebooks",
   ],
   [
-    "mcp-gateway.server.approved",
+    "gateway.server.approved",
     "Server “GitHub” was approved",
     "Your team may connect to it now.",
-    "/mcp-gateway/servers",
+    "/gateway/servers",
   ],
   [
     "connector.sync.failed",

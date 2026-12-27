@@ -8,7 +8,7 @@ export const authorizedApplicationAccessSchema = z.object({
   /**
    * Product slug the application may act in as the user.
    *
-   * @example "mcp-gateway"
+   * @example "gateway"
    */
   product: z.string(),
   authorizedAt: timestampSchema,
