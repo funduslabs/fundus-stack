@@ -11,6 +11,7 @@
   "addressInfo": "Only the operator of this installation can change the address. Contact us if you need another one.",
   "addressCopy": "Copy Address",
   "addressContact": "Contact Us",
+  "addressContactSubject": "Another address for our organization",
   "defaultLocaleLabel": "Default language",
   "languageEn": "English",
   "languageDe": "German",

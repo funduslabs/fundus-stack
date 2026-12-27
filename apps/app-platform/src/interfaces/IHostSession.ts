@@ -10,4 +10,6 @@ export interface IHostSession {
   readonly permissions: readonly string[];
   /** The language of the session. */
   readonly language: Language;
+  /** The contact link of the installation, a web page or a `mailto:` address; absent without one. */
+  readonly supportUrl?: string | undefined;
 }

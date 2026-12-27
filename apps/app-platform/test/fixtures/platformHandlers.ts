@@ -45,6 +45,8 @@ export interface PlatformHandlersOptions extends NotificationHandlersOptions, Se
   readonly localModules?: ReturnType<typeof fixtures.localModuleOf>[];
   /** The organization enforces single sign-on; it does not by default. */
   readonly isSsoEnforced?: boolean;
+  /** The contact link of the installation; none by default. */
+  readonly supportUrl?: string;
   /** What the platform says about the demo mode; `inactive` by default, `unknown` answers `503`. */
   readonly demoMode?: IDemoModeState;
   /** What the platform says about a tour: never asked by default; `failing` answers `503`, `read-only` refuses the answer. */
@@ -408,6 +410,9 @@ export function platformHandlers(options: PlatformHandlersOptions = {}): Request
         security: { isMfaRequired: false, isSsoEnforced: true, isJustInTimeProvisioningEnabled: false },
       },
     };
+  }
+  if (options.supportUrl !== undefined) {
+    organization.attributes = { ...organization.attributes, supportUrl: options.supportUrl };
   }
   const organizationVersion = { value: 1 };
   const users = new Store(copyOf(fixtures.users), "usr");

@@ -78,7 +78,7 @@ image is `node /app/serve.mjs health`.
    `createModulePagesRoute`), its sidebar entries
    (`platform.navigation.items`), its commands
    (`platform.command-menu.commands`), its cards on the home page
-   (`platform.home.widgets`), its pages among the organization's (`platform.organization.pages`), its sections of the product settings
+   (`platform.home.widgets`), its pages among the organization's (`platform.organization.pages`), the help (`platform.support`), its sections of the product settings
    (`platform.organization-settings.sections`), the addresses it offers
    in every `UrlField` (`platform.url-sources`) and its guided tours
    (`platform.tours`, see [Tours](#tours)). The host reads them with `usePlugin`; it reads
@@ -479,6 +479,19 @@ is active, so for every other tenant, in an unknown mode and without a tour ther
 
 The stories are those of the home page (`TourOffered` and the ones after it), the module tests `test/tours.spec.ts`.
 
+## Support
+
+The host has one place for help, for every user: the page `/support` and a dialog above any other page with the same content
+(`SupportContent`), the plugin of `platform.support`. Without a plugin there is no page and no dialog: `/support` is not found, and
+every entry is the contact link of the installation itself (`supportUrl` of `GET /organization`). Without both, nothing offers
+help.
+
+The user menu, the command menu, the page of a module that does not load, the "i" beside the address of the
+organization and every `SupportButton` of a module open the dialog, or the contact link. An address with
+`?support=open` (`supportSubject`, `supportMessage`) opens the dialog above its page, only with a plugin; `useRequestedSupport` removes
+the parameters. How pages and modules use it:
+[Support](../../packages/module-sdk/README.md#support).
+
 ## Command menu
 
 The search in the middle of the top bar, or ⌘K or Ctrl+K anywhere in the console,
@@ -493,7 +506,7 @@ types and by the permissions that show each entry:
   and opens its dialog (`invite` on the users page, `create` on teams,
   roles, service accounts and webhooks).
 - **Go to**: every page of the console: the host's pages and every module's navigation, whichever the sidebar shows.
-- **Account**: profile, my applications, the [tours](#tours) and sign out.
+- **Account**: profile, my applications, the [tours](#tours), the [support](#support) and sign out.
 - **Search results**: from two characters on, users, teams, roles, service
   accounts, applications and webhooks the platform finds
   (`entitySearches.ts`, five of each, only of the kinds whose permission the

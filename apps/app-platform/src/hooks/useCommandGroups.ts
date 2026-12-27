@@ -1,4 +1,4 @@
-import { platformCommands, usePlugin } from "@fundusstack/module-sdk";
+import { platformCommands, usePlugin, useSupport } from "@fundusstack/module-sdk";
 import { useNavigate } from "@tanstack/react-router";
 import type { ICommandGroups } from "../interfaces/ICommandGroups.ts";
 import type { IModuleCommands } from "../interfaces/IModuleCommands.ts";
@@ -28,6 +28,7 @@ export function useCommandGroups(search: string): ICommandGroups {
   const host = useHost();
   const navigate = useNavigate();
   const tours = useTours();
+  const support = useSupport();
   const { results, isSearching } = useEntitySearch(search);
   const ofModules: IModuleCommands = {
     modules: useOpenModules(),
@@ -54,7 +55,7 @@ export function useCommandGroups(search: string): ICommandGroups {
       {
         id: "account",
         heading: i18n.t("commandMenu.groups.account"),
-        items: commandAccountItemsOf(host, tours, go),
+        items: commandAccountItemsOf({ host, tours, support, go }),
       },
       ...results.map((found) => commandResultGroupOf(found, i18n, go)),
     ],

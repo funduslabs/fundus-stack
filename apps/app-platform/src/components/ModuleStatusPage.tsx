@@ -1,3 +1,4 @@
+import { SupportButton } from "@fundusstack/module-sdk";
 import { Button, EmptyState, Page, Spinner } from "@fundusstack/module-sdk/components";
 import { Link } from "@tanstack/react-router";
 import { CircleOff, TriangleAlert } from "lucide-react";
@@ -10,7 +11,8 @@ import type { IModuleStatusPageProps } from "../interfaces/IModuleStatusPageProp
  * a loading state while it loads, and a page that says so when it is
  * unavailable (it did not arrive in time, or a file of it is gone, which a
  * reload may fix) or defective (it failed a check of the platform). The
- * reason is for the administration, not for every user. A local module
+ * reason is for the administration, not for every user, who can ask for help
+ * when the installation offers it. A local module
  * that does not answer says what the developer can check.
  *
  * @param props The module and how far the host got with it.
@@ -49,6 +51,7 @@ export function ModuleStatusPage({ module, status }: IModuleStatusPageProps): JS
             <Button asChild variant="secondary">
               <Link to="/">{i18n.t("module.backHome")}</Link>
             </Button>
+            {module.localUrl === undefined && <SupportButton variant="ghost" subject={title} />}
           </>
         }
       />

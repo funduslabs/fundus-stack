@@ -4,12 +4,14 @@ import {
   definePlugin,
   type IModule,
   type IOrganizationPageProps,
+  type ISupportPluginProps,
   platformCommands,
   platformHomeWidgets,
   platformNavigationItems,
   platformOrganizationPages,
   platformOrganizationSettingsSections,
   platformRoutes,
+  platformSupport,
   platformTours,
   platformUrlSources,
   type,
@@ -23,13 +25,18 @@ import {
   Alert,
   Button,
   Dialog,
+  DialogBody,
   DialogContent,
   DialogDescription,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
   FeatureOffInDemo,
+  Field,
+  Input,
   Page,
   PageHeader,
+  Textarea,
 } from "@fundusstack/module-sdk/components";
 import { type ComponentType, useState } from "react";
 import type { IFederationRuntime } from "../../src/interfaces/IFederationRuntime.ts";
@@ -329,11 +336,46 @@ const guide = defineModule({
   ],
 });
 
+/** The help of `x-support`: what the host tells it, and a form it closes. */
+function SampleSupport(props: ISupportPluginProps) {
+  const { variant, request, onClose, path, failedModules } = props;
+  const form = (
+    <div className="flex flex-col gap-4">
+      <p>{`Shown as ${variant}, opened on ${path ?? "its own page"}, not loaded: ${failedModules.join(", ")}`}</p>
+      <Field label="Subject">
+        <Input defaultValue={request.subject} />
+      </Field>
+      <Field label="Message">
+        <Textarea defaultValue={request.message} />
+      </Field>
+    </div>
+  );
+  if (variant === "page") return form;
+  return (
+    <>
+      <DialogBody>{form}</DialogBody>
+      <DialogFooter>
+        <Button variant="primary" onClick={onClose}>
+          Send
+        </Button>
+      </DialogFooter>
+    </>
+  );
+}
+
+/** A module that provides the help of the installation. */
+const support = defineModule({
+  slug: "x-support",
+  version: "1.0.0",
+  platform: PLATFORM,
+  plugins: [definePlugin(platformSupport, { load: async () => SampleSupport })],
+});
+
 /** A page of `x-help` among the organization's pages: what the host tells it. */
 function HelpPage({ platformVersion, failedModules }: IOrganizationPageProps) {
   return (
     <Page>
-      <PageHeader title="Support" description={`Platform ${platformVersion}`} />
+      <PageHeader title="Diagnostics" description={`Platform ${platformVersion}`} />
       <p>Not loaded: {failedModules.join(", ")}</p>
     </Page>
   );
@@ -360,7 +402,7 @@ const help = defineModule({
       load: async () => () => <PageHeader title="Inventory" />,
     }),
     definePlugin(platformOrganizationPages, {
-      meta: { label: { en: "Support", de: "Hilfe" }, icon: "message-square", path: "/support" },
+      meta: { label: { en: "Diagnostics", de: "Diagnose" }, icon: "gauge", path: "/diagnostics" },
       load: async () => HelpPage,
     }),
     definePlugin(platformOrganizationPages, {
@@ -413,6 +455,7 @@ const exposed: Readonly<Record<string, () => Promise<unknown>>> = {
   "fundus_x_banner_b/module": async () => ({ default: bannerModule("x-banner-b", "Banner of Banner B") }),
   "fundus_x_partners/module": async () => ({ default: partners }),
   "fundus_x_guide/module": async () => ({ default: guide }),
+  "fundus_x_support/module": async () => ({ default: support }),
   "fundus_x_help/module": async () => ({ default: help }),
   "fundus_x_stale/module": async () => ({ default: stale }),
   "fundus_x_outdated/module": async () => ({ default: outdated }),
@@ -439,6 +482,7 @@ const CHECK_REMOTE = /__check_[0-9a-f]+\//u;
  * version of the banner that is not offered), `x-stale` (a file of its old
  * version is gone), `x-duplicate` (two pages at one address), `x-partners`
  * (a source of addresses for the URL fields), `x-guide` (a guided tour), `x-help` (pages among the organization's),
+ * `x-support` (the help of the installation),
  * `x-draft` (a local module with a new slug, a banner of `notes`), and for
  * the checks of the administration `x-invoices` (passes), `x-renamed` (its
  * configuration names another slug), `x-faulty` (defective) and

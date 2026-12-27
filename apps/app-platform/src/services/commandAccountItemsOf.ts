@@ -1,21 +1,15 @@
 import type { ICommandMenuItem } from "@fundusstack/module-sdk/components";
-import type { IHostContextValue } from "../interfaces/IHostContextValue.ts";
-import type { IOpenPath } from "../interfaces/IOpenPath.ts";
-import type { ITour } from "../interfaces/ITour.ts";
+import type { ICommandAccountItemsOfArgs } from "../interfaces/ICommandAccountItemsOfArgs.ts";
 
 /**
- * What the user menu offers: the user's profile, applications, the tours of the modules and signing out.
+ * What the user menu offers: the user's profile, applications, the tours of the modules, the help and signing out.
  *
- * @param host The host's state.
- * @param tours The tours the user can start.
- * @param go Opens a path of the console.
+ * @param args See {@link ICommandAccountItemsOfArgs}.
  * @returns The items of the command menu.
  */
-export function commandAccountItemsOf(
-  { i18n, signOut }: IHostContextValue,
-  tours: readonly ITour[],
-  go: IOpenPath,
-): ICommandMenuItem[] {
+export function commandAccountItemsOf(args: ICommandAccountItemsOfArgs): ICommandMenuItem[] {
+  const { host, tours, support, go } = args;
+  const { i18n, signOut } = host;
   return [
     { id: "account:profile", label: i18n.t("shell.profile"), icon: "user", onSelect: go("/account/profile") },
     {
@@ -31,6 +25,17 @@ export function commandAccountItemsOf(
       icon: "flag",
       onSelect: start,
     })),
+    ...(support.isAvailable
+      ? [
+          {
+            id: "account:support",
+            label: i18n.t("support.title"),
+            icon: "message-square",
+            keywords: i18n.t("support.keywords").split(" "),
+            onSelect: () => support.open(),
+          },
+        ]
+      : []),
     { id: "account:sign-out", label: i18n.t("shell.signOut"), icon: "lock", onSelect: signOut },
   ];
 }
