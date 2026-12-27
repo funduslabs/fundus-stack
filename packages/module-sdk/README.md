@@ -197,7 +197,7 @@ import {
   platformRoutes,
 } from "@fundusstack/module-sdk";
 import { handoffOpened } from "@fundusstack/handoff-contracts";
-import { serverTabs } from "@fundusstack/gateway-contracts";
+import { serverTabs } from "@fundusstack/gateway-sdk/extension-points";
 
 export default defineModule({
   slug: "gateway",
@@ -232,7 +232,7 @@ export default defineModule({
 ### Extension points and plugins
 
 ```ts
-// packages/gateway-contracts/src/extensionPoints/serverTabs.ts
+// packages/gateway-sdk/src/modules/extensionPoints/extensionPoints/serverTabs.ts
 import { defineExtensionPoint, localizedText, type } from "@fundusstack/module-sdk";
 import { z } from "zod";
 
@@ -1272,7 +1272,7 @@ that renders a component (policy 06 § 6.4):
 ```tsx
 // src/module.stories.tsx
 import { ModuleRouteStory, PluginStory } from "@fundusstack/module-sdk/fakes";
-import { serverTabs } from "@fundusstack/gateway-contracts";
+import { serverTabs } from "@fundusstack/gateway-sdk/extension-points";
 import module from "./module.ts";
 
 export const Approvals: Story = {
