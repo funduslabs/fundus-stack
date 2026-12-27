@@ -732,6 +732,12 @@ export const modulesWithTour: Schema<"Modules">[] = [
   moduleOf("x-guide", "Guide", modules.length),
 ];
 
+/** The modules of a tenant with one that has pages among the organization's pages. */
+export const modulesWithOrganizationPages: Schema<"Modules">[] = [
+  ...modules,
+  moduleOf("x-help", "Help", modules.length),
+];
+
 export const applications: Schema<"Applications">[] = [
   {
     type: "applications",

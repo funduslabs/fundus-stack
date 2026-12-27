@@ -78,7 +78,7 @@ image is `node /app/serve.mjs health`.
    `createModulePagesRoute`), its sidebar entries
    (`platform.navigation.items`), its commands
    (`platform.command-menu.commands`), its cards on the home page
-   (`platform.home.widgets`), its sections of the product settings
+   (`platform.home.widgets`), its pages among the organization's (`platform.organization.pages`), its sections of the product settings
    (`platform.organization-settings.sections`), the addresses it offers
    in every `UrlField` (`platform.url-sources`) and its guided tours
    (`platform.tours`, see [Tours](#tours)). The host reads them with `usePlugin`; it reads
@@ -170,7 +170,7 @@ image is `node /app/serve.mjs health`.
    (named after the `registry` module of `service-platform`, which holds the
    organisation's customer services and their certificate authority). Its
    texts are in its own locales (`useRegistryText`, keys prefixed by screen:
-   `products…`, `applications…`, `myApplications…`, `authority…`); every
+   `applications…`, `myApplications…`, `authority…`); every
    request runs in a query hook of its `hooks/` or of
    `@fundusstack/platform-sdk/react`. The permissions the navigation and the
    registry both check (`platform.manage_applications`,
@@ -178,17 +178,7 @@ image is `node /app/serve.mjs health`.
    Customer services show the state of the manifest the platform reads from
    them (`manifestState`, with `manifestReason` when it is invalid or cannot
    be fetched) in the list and in the "Manifest" section of their page; the
-   reason uses the same `StatusReason` line as the products overview.
-   - `/organization/products` (`platform.manage_organization` in the
-     sidebar): every product the installation offers, marked as enabled or not
-     enabled for the organisation, read-only. Organisations never enable or
-     disable a product: only operators do. For the owner and the admins a
-     product the platform keeps off shows the platform's reason, such as an
-     invalid manifest (`statusReason`). "Learn More" opens the page the
-     product's manifest names (`websiteUrl`); a product that is not enabled
-     links to the support page.
-   - `/organization/support` (`platform.manage_organization` in the
-     sidebar): whom to contact, and the technical details to send along.
+   reason uses the `StatusReason` line.
    - `/organization/applications` (`platform.manage_applications`): the
      OAuth applications (MCP clients) that registered themselves, with
      client id, redirect hosts, status, registration and last use, filtered

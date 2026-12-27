@@ -68,16 +68,6 @@ test("a URL the platform does not reach is refused at the URL", async ({ page })
   await expect(dialog.getByRole("textbox", { name: "URL" })).toBeFocused();
 });
 
-test("an admin sees why a product with an invalid manifest is off", async ({ page }) => {
-  await openStory(page, "routes-products--products");
-  const legacy = page.locator('[data-product="legacy"]');
-  await expect(legacy.getByText("This product cannot be loaded")).toBeVisible();
-  await legacy.getByRole("button", { name: "Show Reason" }).click();
-  await expect(
-    page.getByRole("dialog", { name: "Reason" }).getByText(/the manifest is invalid/u),
-  ).toBeVisible();
-});
-
 test("an admin sees why a customer service's manifest is invalid", async ({ page }) => {
   await openStory(page, "routes-customer-services--customer-services");
   const payroll = page.getByRole("row", { name: /Payroll/u });

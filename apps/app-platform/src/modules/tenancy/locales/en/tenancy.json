@@ -54,5 +54,6 @@
   "breakGlassMissingAction": "Go to Users",
   "justInTimeLabel": "Create accounts at the first sign-in",
   "justInTimeDescription": "Someone an identity provider signs in who has no account here gets one. When off, only invited users can sign in with single sign-on.",
-  "saved": "Settings saved"
+  "saved": "Settings saved",
+  "addressInfoOperator": "Only the operator of this installation can change the address."
 }

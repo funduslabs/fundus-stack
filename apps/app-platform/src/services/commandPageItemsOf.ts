@@ -1,8 +1,10 @@
 import type { ICommandMenuItem } from "@fundusstack/module-sdk/components";
 import type { IHostContextValue } from "../interfaces/IHostContextValue.ts";
+import type { IHostNavigationEntry } from "../interfaces/IHostNavigationEntry.ts";
 import type { IModuleCommands } from "../interfaces/IModuleCommands.ts";
 import type { IOpenPath } from "../interfaces/IOpenPath.ts";
 import { hostNavigationOf } from "./hostNavigationOf.ts";
+import { navigationLabelOf } from "./navigationLabelOf.ts";
 
 /**
  * The pages of the sidebar: the platform's main pages, the modules', then the organization's.
@@ -17,12 +19,11 @@ export function commandPageItemsOf(
   ofModules: IModuleCommands,
   go: IOpenPath,
 ): ICommandMenuItem[] {
-  const organization = i18n.t("shell.organization");
-  const hostItems = (group: "main" | "organization"): ICommandMenuItem[] =>
-    hostNavigationOf(group, session.permissions, ofModules.productSettings.length > 0).map((entry) => ({
+  const hostItems = (entries: readonly IHostNavigationEntry[], description?: string): ICommandMenuItem[] =>
+    entries.map((entry) => ({
       id: `page:${entry.id}`,
-      label: i18n.t(entry.label),
-      ...(group === "organization" ? { description: organization } : {}),
+      label: navigationLabelOf(entry, i18n),
+      ...(description === undefined ? {} : { description }),
       icon: entry.icon,
       onSelect: go(entry.path),
     }));
@@ -42,5 +43,10 @@ export function commandPageItemsOf(
     icon: "settings",
     onSelect: go(path),
   }));
-  return [...hostItems("main"), ...modulePages, ...hostItems("organization"), ...productSettings];
+  return [
+    ...hostItems(hostNavigationOf("main", session.permissions)),
+    ...modulePages,
+    ...hostItems(ofModules.organizationPages, i18n.t("shell.organization")),
+    ...productSettings,
+  ];
 }

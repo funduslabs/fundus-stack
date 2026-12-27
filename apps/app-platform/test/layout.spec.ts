@@ -51,8 +51,6 @@ test("the top bar has an organization menu with the organization's pages and a p
     "Webhooks",
     "Organization Settings",
     "Product Settings",
-    "Fundus Products",
-    "Support",
   ]);
   await page.keyboard.press("Escape");
   await expect((await openMenu(page, SWITCH_PRODUCT)).getByRole("menuitem")).toHaveText([
@@ -115,8 +113,6 @@ test("inside the organization the sidebar has a way back and only the organizati
     "Webhooks",
     "Organization Settings",
     "Product Settings",
-    "Fundus Products4",
-    "Support",
   ]);
   await expect(switcher(page)).toHaveText("Organization");
   const sections = await sidebar(page)
@@ -127,7 +123,7 @@ test("inside the organization the sidebar has a way back and only the organizati
         return id === null ? [] : [document.getElementById(id)?.textContent];
       }),
     );
-  expect(sections).toEqual(["Directory", "Access", "Integrations", "Settings", "Platform"]);
+  expect(sections).toEqual(["Directory", "Access", "Integrations", "Settings"]);
 });
 
 test("the organization leads back to the product the user came from", async ({ page }) => {
