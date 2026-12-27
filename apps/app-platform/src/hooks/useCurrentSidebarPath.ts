@@ -3,6 +3,7 @@ import { currentPathOf } from "../services/currentPathOf.ts";
 import { hostNavigationOf } from "../services/hostNavigationOf.ts";
 import { useHost } from "./useHost.ts";
 import { useModuleNavigation } from "./useModuleNavigation.ts";
+import { useOrganizationNavigation } from "./useOrganizationNavigation.ts";
 import { useProductSettingsPages } from "./useProductSettingsPages.ts";
 
 /**
@@ -20,11 +21,12 @@ export function useCurrentSidebarPath(
   const { permissions } = useHost().session;
   const navigationOf = useModuleNavigation();
   const productSettings = useProductSettingsPages();
-  const group = products === undefined ? "organization" : "main";
+  const organization = useOrganizationNavigation();
+  const pages = products === undefined ? organization : hostNavigationOf("main", permissions);
   const below =
     products === undefined ? productSettings : products.flatMap((product) => navigationOf(product.slug));
   return currentPathOf(
     pathname,
-    [...hostNavigationOf(group, permissions, productSettings.length > 0), ...below].map(({ path }) => path),
+    [...pages, ...below].map(({ path }) => path),
   );
 }

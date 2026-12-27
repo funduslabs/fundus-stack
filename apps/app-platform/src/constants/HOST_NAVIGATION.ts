@@ -4,7 +4,6 @@ import { IDENTITY_PROVIDERS_PATH } from "./IDENTITY_PROVIDERS_PATH.ts";
 import { PRODUCT_SETTINGS_PATH } from "./PRODUCT_SETTINGS_PATH.ts";
 import { SECRET_SOURCES_PATH } from "./SECRET_SOURCES_PATH.ts";
 import { SECRETS_PATH } from "./SECRETS_PATH.ts";
-import { SUPPORT_PATH } from "./SUPPORT_PATH.ts";
 import { WEBHOOKS_PATH } from "./WEBHOOKS_PATH.ts";
 
 /**
@@ -101,25 +100,6 @@ export const HOST_NAVIGATION = [
     icon: "settings",
     label: "shell.productSettings",
     children: "productSettings",
-  },
-  {
-    id: "products",
-    group: "organization",
-    section: "platform",
-    path: "/organization/products",
-    icon: "package",
-    label: "shell.fundusProducts",
-    count: "products",
-    permission: "platform.manage_organization",
-  },
-  {
-    id: "support",
-    group: "organization",
-    section: "platform",
-    path: SUPPORT_PATH,
-    icon: "message-square",
-    label: "shell.support",
-    permission: "platform.manage_organization",
   },
   {
     id: "applications",

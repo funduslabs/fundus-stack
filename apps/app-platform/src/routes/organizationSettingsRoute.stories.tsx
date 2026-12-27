@@ -1,7 +1,7 @@
 import type { Meta } from "@storybook/react-vite";
 import { userEvent, within } from "storybook/test";
 import { LOGOS } from "../../test/fixtures/logoFixtures.ts";
-import { ADMIN, MEMBER } from "../../test/fixtures/platformFixtures.ts";
+import { ADMIN, MEMBER, modulesWithOrganizationPages } from "../../test/fixtures/platformFixtures.ts";
 import { at, routeMeta, type RouteStoryObj } from "../../test/fixtures/routeStories.tsx";
 
 const meta = { ...routeMeta, title: "Routes/Organization settings" } satisfies Meta;
@@ -96,3 +96,9 @@ export const ChosenSvgLogo: RouteStoryObj = {
     await page.findByRole("dialog", { name: "Use this logo?" });
   },
 };
+
+/** A module offers a page with help, where the address of the organization leads. */
+export const WithPageForHelp = at(
+  { path: "/organization/settings", heading: "Organization Settings" },
+  { modules: modulesWithOrganizationPages },
+);

@@ -62,8 +62,6 @@ test("the command menu opens from the header and with Ctrl+K, with actions, page
     "Service AccountsOrganization",
     "Organization SettingsOrganization",
     "Product SettingsOrganization",
-    "Fundus ProductsOrganization",
-    "SupportOrganization",
     "ApplicationsOrganization",
     "Customer ServicesOrganization",
     "ModulesOrganization",

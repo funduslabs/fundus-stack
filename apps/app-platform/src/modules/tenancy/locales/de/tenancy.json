@@ -54,5 +54,6 @@
   "breakGlassMissingAction": "Zu den Benutzern",
   "justInTimeLabel": "Konten bei der ersten Anmeldung anlegen",
   "justInTimeDescription": "Wer sich über einen Identitätsanbieter anmeldet und hier noch kein Konto hat, bekommt eines. Wenn aus, können sich nur eingeladene Benutzer mit Single Sign-on anmelden.",
-  "saved": "Einstellungen gespeichert"
+  "saved": "Einstellungen gespeichert",
+  "addressInfoOperator": "Nur der Betreiber dieser Installation kann die Adresse ändern."
 }

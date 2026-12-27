@@ -1,9 +1,8 @@
 import { SidebarGroup } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import { useHost } from "../hooks/useHost.ts";
-import { useProductSettingsPages } from "../hooks/useProductSettingsPages.ts";
+import { useOrganizationNavigation } from "../hooks/useOrganizationNavigation.ts";
 import type { ISidebarOrganizationAreaProps } from "../interfaces/ISidebarOrganizationAreaProps.ts";
-import { hostNavigationOf } from "../services/hostNavigationOf.ts";
 import { sectionsOf } from "../services/sectionsOf.ts";
 import { SidebarBackItem } from "./SidebarBackItem.tsx";
 import { SidebarHostItem } from "./SidebarHostItem.tsx";
@@ -21,9 +20,8 @@ export function SidebarOrganizationArea({
   currentPath,
   isExpanded,
 }: ISidebarOrganizationAreaProps): JSX.Element {
-  const { i18n, session } = useHost();
-  const hasProductSettings = useProductSettingsPages().length > 0;
-  const pages = hostNavigationOf("organization", session.permissions, hasProductSettings);
+  const { i18n } = useHost();
+  const pages = useOrganizationNavigation();
   return (
     // The way back belongs to the organization's pages: closer to them and to the top.
     <div className="-mt-1 flex flex-col gap-2">

@@ -3,9 +3,11 @@ import {
   defineModule,
   definePlugin,
   type IModule,
+  type IOrganizationPageProps,
   platformCommands,
   platformHomeWidgets,
   platformNavigationItems,
+  platformOrganizationPages,
   platformOrganizationSettingsSections,
   platformRoutes,
   platformTours,
@@ -26,6 +28,8 @@ import {
   DialogHeader,
   DialogTitle,
   FeatureOffInDemo,
+  Page,
+  PageHeader,
 } from "@fundusstack/module-sdk/components";
 import { type ComponentType, useState } from "react";
 import type { IFederationRuntime } from "../../src/interfaces/IFederationRuntime.ts";
@@ -326,6 +330,47 @@ const guide = defineModule({
   ],
 });
 
+/** A page of `x-help` among the organization's pages: what the host tells it. */
+function HelpPage({ platformVersion, failedModules }: IOrganizationPageProps) {
+  return (
+    <Page>
+      <PageHeader title="Support" description={`Platform ${platformVersion}`} />
+      <p>Not loaded: {failedModules.join(", ")}</p>
+    </Page>
+  );
+}
+
+/** Who may see the pages of `x-help`. */
+const managesOrganization: IModule["isEnabled"] = ({ permissions }) =>
+  permissions.has("platform.manage_organization");
+
+/** A module with pages among the organization's pages; the host has a page of its own at the path of the last one. */
+const help = defineModule({
+  slug: "x-help",
+  version: "1.0.0",
+  platform: PLATFORM,
+  isEnabled: managesOrganization,
+  plugins: [
+    definePlugin(platformOrganizationPages, {
+      meta: {
+        label: { en: "Inventory", de: "Bestand" },
+        icon: "package",
+        path: "/inventory",
+        count: "products",
+      },
+      load: async () => () => <PageHeader title="Inventory" />,
+    }),
+    definePlugin(platformOrganizationPages, {
+      meta: { label: { en: "Support", de: "Hilfe" }, icon: "message-square", path: "/support" },
+      load: async () => HelpPage,
+    }),
+    definePlugin(platformOrganizationPages, {
+      meta: { label: { en: "Other users", de: "Andere Benutzer" }, icon: "users", path: "/users" },
+      load: async () => () => <PageHeader title="Other users" />,
+    }),
+  ],
+});
+
 /** What each remote's `./module` answers. */
 const exposed: Readonly<Record<string, () => Promise<unknown>>> = {
   "fundus_notes/module": async () => ({ default: notes }),
@@ -369,6 +414,7 @@ const exposed: Readonly<Record<string, () => Promise<unknown>>> = {
   "fundus_x_banner_b/module": async () => ({ default: bannerModule("x-banner-b", "Banner of Banner B") }),
   "fundus_x_partners/module": async () => ({ default: partners }),
   "fundus_x_guide/module": async () => ({ default: guide }),
+  "fundus_x_help/module": async () => ({ default: help }),
   "fundus_x_stale/module": async () => ({ default: stale }),
   "fundus_x_outdated/module": async () => ({ default: outdated }),
   "fundus_x_duplicate/module": async () => ({ default: duplicate }),
@@ -393,7 +439,7 @@ const CHECK_REMOTE = /__check_[0-9a-f]+\//u;
  * `x-banner-b` (both want the one banner), `x-outdated` (a plugin for a
  * version of the banner that is not offered), `x-stale` (a file of its old
  * version is gone), `x-duplicate` (two pages at one address), `x-partners`
- * (a source of addresses for the URL fields), `x-guide` (a guided tour),
+ * (a source of addresses for the URL fields), `x-guide` (a guided tour), `x-help` (pages among the organization's),
  * `x-draft` (a local module with a new slug, a banner of `notes`), and for
  * the checks of the administration `x-invoices` (passes), `x-renamed` (its
  * configuration names another slug), `x-faulty` (defective) and

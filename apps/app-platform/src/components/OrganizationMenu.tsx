@@ -7,8 +7,7 @@ import {
 } from "@fundusstack/module-sdk/components";
 import { Fragment, type JSX } from "react";
 import { useHost } from "../hooks/useHost.ts";
-import { useProductSettingsPages } from "../hooks/useProductSettingsPages.ts";
-import { hostNavigationOf } from "../services/hostNavigationOf.ts";
+import { useOrganizationNavigation } from "../hooks/useOrganizationNavigation.ts";
 import { sectionsOf } from "../services/sectionsOf.ts";
 import { OrganizationLogo } from "./OrganizationLogo.tsx";
 import { OrganizationMenuItem } from "./OrganizationMenuItem.tsx";
@@ -24,8 +23,7 @@ import { TenantName } from "./TenantName.tsx";
  */
 export function OrganizationMenu(): JSX.Element {
   const { i18n, session } = useHost();
-  const hasProductSettings = useProductSettingsPages().length > 0;
-  const pages = hostNavigationOf("organization", session.permissions, hasProductSettings);
+  const pages = useOrganizationNavigation();
   const name = session.tenant.name;
   if (pages.length === 0) {
     return (

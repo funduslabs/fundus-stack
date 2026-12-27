@@ -6,10 +6,6 @@ import { toasts } from "./support/toasts.ts";
 const ORGANIZATION = "/api/platform/v1/organization";
 const CLAUDE_DESKTOP = "01900000-0011-7636-8c61-756465000000";
 
-/** The card of the product `name`. */
-const card = (page: Page, name: string) =>
-  page.locator("[data-product]").filter({ has: page.getByRole("heading", { level: 3, name, exact: true }) });
-
 /** The row of the application `name`. */
 const row = (page: Page, name: string) => page.getByRole("row").filter({ hasText: name });
 
@@ -50,72 +46,6 @@ async function pickFilter(page: Page, name: string): Promise<void> {
   await page.getByRole("menuitemcheckbox", { name }).click();
   await page.keyboard.press("Escape");
 }
-
-test.describe("products", () => {
-  test("marks every product as enabled or not enabled, read-only", async ({ page }) => {
-    const requests = recordRequests(page);
-    await openStory(page, "routes-products--products");
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Fundus Products");
-    const gateway = card(page, "Gateway");
-    await expect(gateway.getByText("Enabled", { exact: true })).toBeVisible();
-    await expect(gateway.getByRole("link", { name: "Contact Us" })).toHaveCount(0);
-    const reports = card(page, "Reports");
-    await expect(reports.getByText("Not enabled", { exact: true })).toBeVisible();
-    await expect(reports.getByRole("link", { name: "Contact Us" })).toHaveAttribute(
-      "href",
-      "/organization/support",
-    );
-    await expect(
-      page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Fundus Products" }),
-    ).toHaveAttribute("href", "/organization/products");
-
-    // No plan, seat, limit or date, and nothing that changes a product: operators enable and disable them.
-    for (const name of ["Enabled", "Additional Products"]) {
-      const list = page.getByRole("list", { name });
-      await expect(list).toBeVisible();
-      await expect(list.getByRole("button")).toHaveCount(0);
-      await expect(list.getByText(/plan|seat|limit|trial|license/iu)).toHaveCount(0);
-    }
-    expect(changesOf(requests)).toEqual([]);
-  });
-
-  test("warns about an enabled product the console cannot load, and only about that one", async ({
-    page,
-  }) => {
-    await openStory(page, "routes-products--products");
-    const legacy = card(page, "Legacy");
-    await expect(legacy.getByText("This product cannot be loaded")).toBeVisible();
-    await expect(legacy.getByText(/does not support the installed version/u)).toBeVisible();
-    await expect(
-      page.getByRole("list", { name: "Needs Attention" }).getByRole("heading", { level: 3 }),
-    ).toHaveText(["Legacy"]);
-    await expect(card(page, "Gateway").getByText("This product cannot be loaded")).toHaveCount(0);
-    await expectSettledAccessible(page);
-  });
-
-  test("does not warn about a product that is not enabled", async ({ page }) => {
-    await openStory(page, "routes-products--products-with-incompatible-off");
-    const legacy = card(page, "Legacy");
-    await expect(legacy.getByText("Not enabled", { exact: true })).toBeVisible();
-    await expect(legacy.getByText("This product cannot be loaded")).toHaveCount(0);
-  });
-
-  test("is only in the navigation of those who manage the organization", async ({ page }) => {
-    await openStory(page, "routes-products--products-as-member");
-    const navigation = page.getByRole("navigation", { name: "Main" });
-    await expect(navigation.getByRole("link", { name: "Overview" })).toBeVisible();
-    await expect(navigation.getByRole("link", { name: "Fundus Products" })).toHaveCount(0);
-    await expect(page.locator('a[href="/organization/products"]')).toHaveCount(0);
-  });
-
-  test("speaks German", async ({ page }) => {
-    await openStory(page, "routes-products--products-in-german");
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Fundus-Produkte");
-    await expect(page.getByRole("heading", { level: 3, name: "Gateway" })).toBeVisible();
-    await expect(card(page, "Gateway").getByText("Aktiviert", { exact: true })).toBeVisible();
-    await expect(card(page, "Berichte").getByText("Nicht aktiviert", { exact: true })).toBeVisible();
-  });
-});
 
 test.describe("applications", () => {
   test("lists the applications and blocks one after saying what it revokes, then unblocks it", async ({
