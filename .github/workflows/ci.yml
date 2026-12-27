@@ -9,10 +9,6 @@ on:
     branches: [next]
   workflow_call:
     inputs:
-      ref:
-        description: The commit to test; by default the one that started the workflow.
-        type: string
-        default: ""
       full:
         description: Run every test, not only the smoke tests.
         type: boolean
@@ -27,17 +23,17 @@ permissions:
   contents: read
 
 jobs:
-  # Which tests run (04 Continuous integration § 4.3 (3)): all of them for a pull request to main, a push to main, a
-  # branch release/<version> and the rehearsal, the smoke tests otherwise. Nothing restores results of an earlier run:
-  # the runners start empty and there is no remote cache of Turborepo.
+  # Which tests run (04 Continuous integration § 4.3 (3)): all of them for a pull request to main, which is a release or
+  # a hotfix, and for a push to main, the smoke tests otherwise. Nothing restores results of an earlier run: the runners
+  # start empty and there is no remote cache of Turborepo.
   plan:
     runs-on: ubuntu-24.04
     outputs:
-      full: ${{ inputs.full || github.base_ref == 'main' || github.ref == 'refs/heads/main' || startsWith(github.head_ref, 'release/') }}
+      full: ${{ inputs.full || github.base_ref == 'main' || github.ref == 'refs/heads/main' }}
     steps:
-      - run: echo "Every test runs for main, a release and the rehearsal, the smoke tests otherwise."
+      - run: echo "Every test runs for main, the smoke tests otherwise."
 
-  # Only a hotfix goes to main, and a hotfix goes nowhere else (03 Version control § 3.4 (9)).
+  # Only a release and a hotfix go to main, and they go nowhere else (03 Version control § 3.4 (9)).
   merge-target:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-24.04
@@ -49,14 +45,14 @@ jobs:
           SOURCE_REPOSITORY: ${{ github.event.pull_request.head.repo.full_name }}
           TARGET: ${{ github.base_ref }}
         run: |
-          hotfix='^hotfix/[a-z0-9]+(-[a-z0-9]+)*$'
+          allowed='^(release/[0-9]+\.[0-9]+\.[0-9]+|hotfix/[a-z0-9]+(-[a-z0-9]+)*)$'
           if [ "$TARGET" = main ]; then
-            if [ "$SOURCE_REPOSITORY" != "$GITHUB_REPOSITORY" ] || ! [[ "$SOURCE" =~ $hotfix ]]; then
-              echo "::error::Only a branch hotfix/<summary> of this repository may be merged into main. Change the target branch to next."
+            if [ "$SOURCE_REPOSITORY" != "$GITHUB_REPOSITORY" ] || ! [[ "$SOURCE" =~ $allowed ]]; then
+              echo "::error::Only a branch release/<version> or hotfix/<summary> of this repository may be merged into main. Change the target branch to next."
               exit 1
             fi
-          elif [[ "$SOURCE" == hotfix/* ]]; then
-            echo "::error::A branch hotfix/<summary> may be merged only into main."
+          elif [[ "$SOURCE" == release/* || "$SOURCE" == hotfix/* ]]; then
+            echo "::error::A branch release/<version> or hotfix/<summary> may be merged only into main."
             exit 1
           fi
 
@@ -71,7 +67,6 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
-          ref: ${{ inputs.ref }}
           fetch-depth: 0
           persist-credentials: false
       # The tools of mise.toml: gitleaks, oasdiff, Trivy, …
@@ -87,12 +82,26 @@ jobs:
       # 04 Continuous integration § 4.9: after the install, before the checks.
       - name: Scan the dependencies with Trivy
         run: pnpm scan:dependencies
-      # The commits of the pull request or the push. The rehearsal and a release, which belong to neither, check every
-      # commit that main does not have.
+      # The merge publishes the version of this commit, so it has to be raised by then.
+      - name: The version is raised
+        if: github.base_ref == 'main'
+        env:
+          SOURCE: ${{ github.head_ref }}
+        run: |
+          if [ -n "$(find .changeset -name '*.md' ! -name README.md)" ]; then
+            echo "::error::Changesets are left. For a release run \`pnpm release:start\` again, for a hotfix \`pnpm changeset:version\`."
+            exit 1
+          fi
+          version=$(jq -r .version apps/service-platform/package.json)
+          if [[ "$SOURCE" == release/* && "$SOURCE" != "release/$version" ]]; then
+            echo "::error::The branch $SOURCE holds the version $version."
+            exit 1
+          fi
+      # The commits of the pull request or the push.
       - name: Commit checks
         env:
-          BASE: ${{ github.event.pull_request.base.sha || (!inputs.ref && github.event.before) || 'origin/main' }}
-          HEAD: ${{ github.event.pull_request.head.sha || inputs.ref || github.sha }}
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
           # A branch that was just created has no commit before the push.
           if [[ "$BASE" =~ ^0+$ ]]; then BASE=origin/main; fi
@@ -105,7 +114,6 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
-          ref: ${{ inputs.ref }}
           fetch-depth: 0
           persist-credentials: false
       # The tools of mise.toml: gitleaks, oasdiff, shellcheck, …
@@ -132,7 +140,6 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
-          ref: ${{ inputs.ref }}
           persist-credentials: false
       - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
@@ -157,7 +164,6 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
-          ref: ${{ inputs.ref }}
           persist-credentials: false
       - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
@@ -186,7 +192,6 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
-          ref: ${{ inputs.ref }}
           persist-credentials: false
       - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:
@@ -229,7 +234,6 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
-          ref: ${{ inputs.ref }}
           persist-credentials: false
       - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
@@ -266,7 +270,6 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
-          ref: ${{ inputs.ref }}
           persist-credentials: false
       - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
@@ -296,7 +299,6 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
-          ref: ${{ inputs.ref }}
           persist-credentials: false
       - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
@@ -325,7 +327,6 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
-          ref: ${{ inputs.ref }}
           persist-credentials: false
       - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:
@@ -371,7 +372,6 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
-          ref: ${{ inputs.ref }}
           persist-credentials: false
       - run: ./generate-env.sh
       - run: docker compose build
@@ -394,7 +394,6 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
-          ref: ${{ inputs.ref }}
           persist-credentials: false
       - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:

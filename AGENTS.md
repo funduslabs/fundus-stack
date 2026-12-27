@@ -45,7 +45,8 @@ pnpm test:lint-rules               # tests of the rules of scripts/oxlintPlugin.
 pnpm knip                          # unused files, exports, dependencies
 pnpm storybook                     # Storybook of the module SDK on port 6006
 pnpm changeset                     # record a change to a published package: patch or minor, never major below 1.0.0
-pnpm changeset:version             # raise the version of everything and write the changelogs (the weekly release does it; you only for a hotfix)
+pnpm changeset:version             # raise the version of everything and write the changelogs (release:start does it; you only for a hotfix)
+pnpm release:start                 # owners only: open the pull request that releases next to production, or update it after a fix
 ```
 
 Dependency versions live in the `catalog:` of `pnpm-workspace.yaml`. `pnpm install` takes no version younger
@@ -57,23 +58,24 @@ directly, so no build is needed for development or tests.
 ## Branches and releases
 
 - `next` is the default branch: create every branch from it and open every pull request to it. `main` holds what customers
-  have and changes only through the weekly release and hotfixes (`hotfix/<summary>`, created from `main`). How to
-  contribute: [CONTRIBUTING.md](./CONTRIBUTING.md).
+  have and changes only through releases (`release/<version>`, created from `next`) and hotfixes (`hotfix/<summary>`,
+  created from `main`). How to contribute: [CONTRIBUTING.md](./CONTRIBUTING.md).
+- An owner releases with `pnpm release:start`: it creates `release/<version>` and its pull request to `main`. Every test runs
+  there, and merging it publishes. When a test fails, merge the fix into `next` and run the command again.
+- Pull requests to `main` are merged with a merge commit, so `next` and `main` share their commits; those to `next` by rebase.
 - Everything here has one version: packages, deployables, extensions, tooling and charts. A new package starts with the version
   the others have.
 - A changeset is `patch` for a fix and `minor` for a feature or a breaking change. While the version is below 1.0.0, `major` is
   not allowed: `check:commits` rejects it.
 
-| Workflow             | Runs                                                          | Does                                                                                |
-| -------------------- | ------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| `ci.yml`             | Pull requests, pushes to `next`, and called by the ones below | The checks: smoke tests for `next`, every test for `main` and a release             |
-| `rehearsal.yml`      | Monday 18:00 German time                                      | Every test on `next`                                                                |
-| `weekly-release.yml` | Tuesday 09:00, then every push to `next` until Thursday 18:00 | Raises the version, runs every test, moves `main` forward                           |
-| `release.yml`        | Every push to `main`                                          | Every test again, then publishes, tags, and brings `main` back into `next`          |
-| `merge-back.yml`     | Started by an owner                                           | Moves `next` to a merge of `main` whose conflicts were resolved on a branch         |
-| `scan.yml`           | Every day                                                     | Scans the published images and the dependencies of `main` for known vulnerabilities |
+| Workflow         | Runs                                                         | Does                                                                                |
+| ---------------- | ------------------------------------------------------------ | ----------------------------------------------------------------------------------- |
+| `ci.yml`         | Pull requests, pushes to `next`, and called by `release.yml` | The checks: smoke tests for `next`, every test for `main`                           |
+| `release.yml`    | Every push to `main`                                         | Every test again, then publishes, tags, and brings `main` back into `next`          |
+| `merge-back.yml` | Started by an owner                                          | Moves `next` to a merge of `main` whose conflicts were resolved on a branch         |
+| `scan.yml`       | Every day                                                    | Scans the published images and the dependencies of `main` for known vulnerabilities |
 
-A failed rehearsal, release or scan opens an issue for the owners in `.github/CODEOWNERS`.
+A failed publication or scan opens an issue for the owners in `.github/CODEOWNERS`.
 
 ## Where the rules live
 

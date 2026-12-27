@@ -34,6 +34,7 @@
     "changeset": "changeset",
     "changeset:version": "changeset version && node scripts/syncChartVersion.ts && pnpm format",
     "release": "scripts/release.sh",
+    "release:start": "scripts/startRelease.sh",
     "format:check": "oxfmt --check",
     "knip": "knip",
     "sherif": "sherif",
