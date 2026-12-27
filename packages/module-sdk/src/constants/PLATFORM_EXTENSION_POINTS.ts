@@ -1,6 +1,7 @@
 import { platformCommands } from "../extensionPoints/platformCommands.ts";
 import { platformHomeWidgets } from "../extensionPoints/platformHomeWidgets.ts";
 import { platformNavigationItems } from "../extensionPoints/platformNavigationItems.ts";
+import { platformOrganizationPages } from "../extensionPoints/platformOrganizationPages.ts";
 import { platformOrganizationSettingsSections } from "../extensionPoints/platformOrganizationSettingsSections.ts";
 import { platformRoutes } from "../extensionPoints/platformRoutes.ts";
 import { platformTours } from "../extensionPoints/platformTours.ts";
@@ -12,6 +13,7 @@ export const PLATFORM_EXTENSION_POINTS: readonly [
   typeof platformNavigationItems,
   typeof platformCommands,
   typeof platformHomeWidgets,
+  typeof platformOrganizationPages,
   typeof platformOrganizationSettingsSections,
   typeof platformUrlSources,
   typeof platformTours,
@@ -20,6 +22,7 @@ export const PLATFORM_EXTENSION_POINTS: readonly [
   platformNavigationItems,
   platformCommands,
   platformHomeWidgets,
+  platformOrganizationPages,
   platformOrganizationSettingsSections,
   platformUrlSources,
   platformTours,

@@ -25,15 +25,16 @@ is `@fundusstack/module-sdk` ([README](../packages/module-sdk/README.md)).
 
 ## Extension points the host owns
 
-| ID                                        | Version | Kind        | Multiple | A plugin provides                                                                                             |
-| ----------------------------------------- | ------- | ----------- | -------- | ------------------------------------------------------------------------------------------------------------- |
-| `platform.routes`                         | 1       | `value`     | yes      | `load` with `(parentRoute) => routes`: the module's pages, mounted below `/<slug>`                            |
-| `platform.navigation.items`               | 1       | `meta`      | yes      | `label` (`en`, `de`), `icon` of the UI kit, `path` below `/<slug>`: a sidebar entry                           |
-| `platform.command-menu.commands`          | 1       | `meta`      | yes      | `label`, `icon`, `path` below `/<slug>`, optional `action` and `keywords`                                     |
-| `platform.home.widgets`                   | 1       | `component` | yes      | `load` with a card on the home page, without props                                                            |
-| `platform.organization-settings.sections` | 1       | `component` | yes      | `title`, optional `description` (`en`, `de`) and `load` with a section of the product settings, without props |
-| `platform.url-sources`                    | 1       | `value`     | yes      | `title` (`en`, `de`), optional `isClientCertificateRequired`, and `load` with a function that loads addresses |
-| `platform.tours`                          | 1       | `meta`      | yes      | `title`, `description` (`en`, `de`), `path` below `/<slug>`, optional `action`: a guided tour                 |
+| ID                                        | Version | Kind        | Multiple | A plugin provides                                                                                                  |
+| ----------------------------------------- | ------- | ----------- | -------- | ------------------------------------------------------------------------------------------------------------------ |
+| `platform.routes`                         | 1       | `value`     | yes      | `load` with `(parentRoute) => routes`: the module's pages, mounted below `/<slug>`                                 |
+| `platform.navigation.items`               | 1       | `meta`      | yes      | `label` (`en`, `de`), `icon` of the UI kit, `path` below `/<slug>`: a sidebar entry                                |
+| `platform.command-menu.commands`          | 1       | `meta`      | yes      | `label`, `icon`, `path` below `/<slug>`, optional `action` and `keywords`                                          |
+| `platform.home.widgets`                   | 1       | `component` | yes      | `load` with a card on the home page, without props                                                                 |
+| `platform.organization.pages`             | 1       | `component` | yes      | `label` (`en`, `de`), `icon`, `path` (one segment below `/organization`), optional `count`, and `load` with a page |
+| `platform.organization-settings.sections` | 1       | `component` | yes      | `title`, optional `description` (`en`, `de`) and `load` with a section of the product settings, without props      |
+| `platform.url-sources`                    | 1       | `value`     | yes      | `title` (`en`, `de`), optional `isClientCertificateRequired`, and `load` with a function that loads addresses      |
+| `platform.tours`                          | 1       | `meta`      | yes      | `title`, `description` (`en`, `de`), `path` below `/<slug>`, optional `action`: a guided tour                      |
 
 - A module that has an enabled plugin of `platform.routes` is listed in the product switcher and on the home page,
   under the name of its registration. Its navigation items are its sidebar group and its pages in the command
@@ -44,6 +45,11 @@ is `@fundusstack/module-sdk` ([README](../packages/module-sdk/README.md)).
   pages has is not found either.
 - A home widget or an organization settings section that fails to load or crashes shows a message with a button to
   reload in its own place.
+- A page of `platform.organization.pages` is at `/organization<path>`, in the section "Platform" of the organization's
+  sidebar and in the command menu. A page of the host at the same path wins, then the first module in the order of the
+  list. The page gets `platformVersion` and `failedModules`, the slugs of the modules the console could not load. With
+  `count: "products"` its entry shows how many products are enabled. Without a plugin the section is hidden. A page at
+  `/organization/support` is also where the host sends people who need another address for their organization.
 - The page "Product Settings" shows the organization settings sections of all modules below each other, each under its
   `title` and `description`. The sidebar has a sub-item for each module that scrolls to its sections, and the address follows the module
   in view. Without a section the entry is hidden. A section that needs a permission sets `isEnabled`; the module's
