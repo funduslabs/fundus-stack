@@ -73,8 +73,8 @@ async function reloadScreen(page: Page): Promise<void> {
 /** Enters the address and waits for the code to be asked for. */
 async function startSignIn(page: Page, email = "ada@kestrel.example"): Promise<void> {
   await page.getByLabel("Email").fill(email);
-  await page.getByRole("button", { name: "Continue with email" }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "Check your email" })).toBeVisible();
+  await page.getByRole("button", { name: "Continue with Email" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Check Your Email" })).toBeVisible();
 }
 
 /** Enters a code from the email and verifies it. */
@@ -151,7 +151,7 @@ test.describe("the sign-in", () => {
   test("signs in with the email code and leaves for the return target", async ({ page }) => {
     await openStory(page, "routes-sign-in--sign-in");
     const sent = recordAuthRequests(page);
-    await expect(page.getByRole("heading", { level: 1, name: "Sign in to Fundus" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Sign In to Fundus" })).toBeVisible();
     await expectSettledAccessible(page);
 
     await startSignIn(page);
@@ -213,7 +213,7 @@ test.describe("the sign-in", () => {
     await page.clock.install({ time: new Date("2027-01-15T10:00:00") });
     await openStory(page, "routes-sign-in--sign-in-without-code");
     await page.getByLabel("Email").fill("ada@kestrel.example");
-    const submit = page.getByRole("button", { name: "Continue with email" });
+    const submit = page.getByRole("button", { name: "Continue with Email" });
     await submit.click();
     await expect(page.getByRole("alert")).toHaveText(
       /^No sign-in code can be sent right now\. Try again from Jan 15, 2027, 12:0\d\sPM\.$/u,
@@ -227,7 +227,7 @@ test.describe("the sign-in", () => {
     await page.clock.install();
     await openStory(page, "routes-sign-in--sign-in-rate-limited");
     await page.getByLabel("Email").fill("ada@kestrel.example");
-    const submit = page.getByRole("button", { name: "Continue with email" });
+    const submit = page.getByRole("button", { name: "Continue with Email" });
     await submit.click();
     await expect(page.getByRole("alert")).toHaveText("Too many attempts. Wait a moment, then try again.");
     await expect(submit).toBeDisabled();
@@ -244,7 +244,7 @@ test.describe("the sign-in", () => {
     const sent = recordAuthRequests(page);
     await startSignIn(page);
     await enterEmailCode(page, "123456");
-    await expect(page.getByRole("heading", { level: 1, name: "Set up an authenticator app" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Set Up an Authenticator App" })).toBeVisible();
 
     await page.getByLabel("Name of the app").fill("Phone");
     await page.getByRole("button", { name: "Continue" }).click();
@@ -296,7 +296,7 @@ test.describe("the sign-in", () => {
     await openStory(page, "routes-sign-in--sign-in-with-mfa");
     await startSignIn(page);
     await enterEmailCode(page, "123456");
-    await expect(page.getByRole("heading", { level: 1, name: "Two-factor authentication" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Two-Factor Authentication" })).toBeVisible();
 
     const read = page.waitForRequest(
       (request) =>
@@ -304,7 +304,7 @@ test.describe("the sign-in", () => {
     );
     await reloadScreen(page);
     await read;
-    await expect(page.getByRole("heading", { level: 1, name: "Two-factor authentication" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Two-Factor Authentication" })).toBeVisible();
   });
 
   test("says the recovery codes are lost after a reload before they were confirmed", async ({ page }) => {
@@ -354,7 +354,7 @@ test.describe("the sign-in", () => {
     );
     expect(await savedSignIn(page)).toMatchObject({ id: SIGN_IN_ID });
     await page.getByRole("button", { name: "Try Again" }).click();
-    await expect(page.getByRole("heading", { level: 1, name: "Two-factor authentication" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Two-Factor Authentication" })).toBeVisible();
   });
 
   test("starts again when the sign-in is gone", async ({ page }) => {
@@ -487,7 +487,7 @@ test.describe("accepting an invitation", () => {
     await expectSettledAccessible(page);
     await page.getByLabel("Your name").fill("Ada Lovelace");
     await page.getByRole("button", { name: "Accept Invitation" }).click();
-    await expect(page.getByRole("heading", { level: 1, name: "Set up an authenticator app" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Set Up an Authenticator App" })).toBeVisible();
     expect(await leaves(page)).toEqual([]);
     expect(sent.filter((request) => request.method === "POST")).toMatchObject([
       {
@@ -560,8 +560,8 @@ test.describe("single sign-on", () => {
   test("offers only the email code without an identity provider", async ({ page }) => {
     await openStory(page, "routes-sign-in--sign-in");
     await expect(page.getByLabel("Email")).toBeVisible();
-    await expect(page.getByRole("button", { name: /^Continue with (?!email)/ })).toHaveCount(0);
-    await expect(page.getByRole("button", { name: "Sign in with an emergency account" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: /^Continue with (?!Email)/ })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Sign In with an Emergency Account" })).toHaveCount(0);
   });
 
   test("sends the browser to the one identity provider and returns to the target", async ({ page }) => {
@@ -606,7 +606,7 @@ test.describe("single sign-on", () => {
     await expect(page.getByLabel("Email")).toHaveCount(0);
     await expectSettledAccessible(page);
 
-    await page.getByRole("button", { name: "Sign in with an emergency account" }).click();
+    await page.getByRole("button", { name: "Sign In with an Emergency Account" }).click();
     await expect(page.getByLabel("Email")).toBeFocused();
     // The same answer for every address: whether it is a break-glass account is not shown.
     await startSignIn(page, "nobody@kestrel.example");

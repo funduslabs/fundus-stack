@@ -16,7 +16,7 @@ const meta = { ...routeMeta, title: "Routes/Sign in" } satisfies Meta;
 
 export default meta;
 
-const SIGN_IN = { path: "/sign-in?returnTo=%2Forganization%2Fusers", heading: "Sign in to Fundus" };
+const SIGN_IN = { path: "/sign-in?returnTo=%2Forganization%2Fusers", heading: "Sign In to Fundus" };
 
 /** An organization without an identity provider: the email code alone. */
 export const SignIn = signingIn(SIGN_IN, { methods: [signInMethods([])] });
@@ -37,12 +37,12 @@ export const SignInWithPrivacyNoticeInGerman = signingIn(
 );
 
 /** A page of the console without a session: the sign-in, which returns to it afterwards. */
-export const SignInFromConsole = at({ path: "/notes?a=1&b=2", heading: "Sign in to Fundus" }, signedOut);
+export const SignInFromConsole = at({ path: "/notes?a=1&b=2", heading: "Sign In to Fundus" }, signedOut);
 
 /** `prompt=login`: the sign-in asks again although there is a session. */
 export const SignInAgain = at({
   path: "/sign-in?prompt=login&returnTo=%2Fteams",
-  heading: "Sign in to Fundus",
+  heading: "Sign In to Fundus",
 });
 
 /** The organization has one identity provider: its button, then the email code. */

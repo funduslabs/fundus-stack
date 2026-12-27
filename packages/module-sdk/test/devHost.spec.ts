@@ -16,7 +16,7 @@ test.describe("DevHost", () => {
   }) => {
     await openStory(page, story("default"));
     await page.getByLabel("Permissions").fill("mcp-gateway.use mcp-gateway.approve_servers");
-    await page.getByRole("button", { name: "Apply permissions" }).click();
+    await page.getByRole("button", { name: "Apply Permissions" }).click();
     const navigation = page.getByRole("navigation", { name: "Navigation" });
     await expect(navigation.getByRole("link")).toHaveText(["Home", "Approvals"]);
     await navigation.getByRole("link", { name: "Approvals" }).click();

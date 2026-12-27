@@ -7,7 +7,7 @@ const options = (page: Page) => page.getByRole("option");
 test.describe("CommandMenu", () => {
   test("lists the groups under their headings, named by its title", async ({ page }) => {
     await openStory(page, "overlays-commandmenu--open");
-    await expect(page.getByRole("dialog", { name: "Command menu" })).toBeVisible();
+    await expect(page.getByRole("dialog", { name: "Command Menu" })).toBeVisible();
     await expect(page.getByRole("group", { name: "Actions" })).toBeVisible();
     await expect(options(page)).toHaveText([
       "Invite user",

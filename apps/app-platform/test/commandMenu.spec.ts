@@ -22,7 +22,7 @@ async function boot(page: Page, id: string, heading: string): Promise<void> {
 /** Opens the command menu with Ctrl+K. */
 async function openWithKeyboard(page: Page): Promise<Locator> {
   await page.keyboard.press("Control+k");
-  const menu = page.getByRole("dialog", { name: "Command menu" });
+  const menu = page.getByRole("dialog", { name: "Command Menu" });
   await expect(menu).toBeVisible();
   return menu;
 }
@@ -39,7 +39,7 @@ test("the command menu opens from the header and with Ctrl+K, with actions, page
 }) => {
   await boot(page, "routes-home--home", "Welcome, Ada");
   await page.getByRole("button", { name: "Search or run a command" }).click();
-  await expect(page.getByRole("dialog", { name: "Command menu" })).toBeVisible();
+  await expect(page.getByRole("dialog", { name: "Command Menu" })).toBeVisible();
   await expect(optionsOf(page, "Actions")).toHaveText(ALL_ACTIONS);
   await expect(optionsOf(page, "Go to")).toHaveText([
     "Overview",

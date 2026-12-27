@@ -451,7 +451,7 @@ test.describe("a feature of a module that is off in demos", () => {
   test("gives way to the shared element with the link of the installation", async ({ page }) => {
     await openStory(page, story("product-settings-in-demo"));
     await expect(page.getByText("“Import Files” is not available in this demo")).toBeVisible();
-    await expect(page.getByRole("link", { name: "Talk to us" })).toHaveAttribute(
+    await expect(page.getByRole("link", { name: "Talk to Us" })).toHaveAttribute(
       "href",
       "https://example.com/contact",
     );
@@ -466,7 +466,7 @@ test.describe("a feature of a module that is off in demos", () => {
     test(`stays in ${tenant}`, async ({ page }) => {
       await openStory(page, story(name));
       await expect(page.getByRole("button", { name: "Import Files" })).toBeVisible();
-      await expect(page.getByRole("link", { name: "Talk to us" })).toHaveCount(0);
+      await expect(page.getByRole("link", { name: "Talk to Us" })).toHaveCount(0);
     });
   }
 });

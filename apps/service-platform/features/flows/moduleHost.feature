@@ -41,7 +41,7 @@ Feature: The host loads the modules of the tenant by their module configuration
     And "alice" sends DELETE "/api/platform/v1/organization/users/{bob.id}/relationships/permissions" to tenant "acme"
     And the response status is 204
     When "bob" opens "/notes/notebooks" of tenant "acme" in the browser
-    Then the page shows the heading "Page not found"
+    Then the page shows the heading "Page Not Found"
     And the page has no link to "/notes"
 
   Scenario: For a member without the use permission the module is not enabled
@@ -53,7 +53,7 @@ Feature: The host loads the modules of the tenant by their module configuration
 
   Scenario: The pages of a module that is not enabled for the user are not found
     When "carol" opens "/notes/notebooks" of tenant "acme" in the browser
-    Then the page shows the heading "Page not found"
+    Then the page shows the heading "Page Not Found"
 
   Scenario: Without the product enabled nobody loads its module
     Given an organization "globex" with the owner "dave"
@@ -63,4 +63,4 @@ Feature: The host loads the modules of the tenant by their module configuration
 
   Scenario: Without a session the host shows the sign-in
     When I open "/" of tenant "acme" in the browser
-    Then the page shows the heading "Sign in to Fundus"
+    Then the page shows the heading "Sign In to Fundus"
