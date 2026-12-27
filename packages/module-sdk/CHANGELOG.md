@@ -1,5 +1,32 @@
 # @fundusstack/module-sdk
 
+## 0.86.0
+
+### Minor Changes
+
+- d8381f7: The danger colours are a warmer red that goes with the orange accent: `--fui-danger`, `--fui-danger-hover`, `--fui-danger-subtle` and `--fui-danger-fg`.
+- d8381f7: `FileDropzone` is a dashed box that takes a file, dragged onto it or chosen after a click. A file dropped beside it no longer replaces the page.
+- d8381f7: `InfoPopover` is an "i" that explains what is next to it, with a title and optional buttons, on hover, click, tap and by keyboard. `Field` shows one beside its control with `info`.
+- d8381f7: `Logo` shows a transparent logo on the same light grey in both themes, and one with its own background without a box. Its `background` prop is gone: remove it.
+- 184b6f2: Modules can add pages among the organization's pages, at `/organization/<path>`, with the new extension point `platform.organization.pages`. The console no longer has the pages "Fundus Products" and "Support" of its own: an installation that wants them adds a module with them.
+- d8381f7: `SaveBar` saves or discards the changes of a page: it slides in at the bottom of the content while there are unsaved changes. In an `AppShell` it takes its own room below the scrolling area and covers nothing.
+- d8381f7: `SidebarItem` takes sub-items (`items`, `isOpen`), inset below the entry. The console shows the plugins of `platform.organization-settings.sections` on the page "Product Settings", no longer below the organization settings. A section can have a `description` beside its `title`.
+
+### Patch Changes
+
+- d8381f7: `CardHeader` has the full bottom space when nothing follows it in the card.
+
+  Two `CardFooter`s in one card stack without a gap between them.
+
+- d8381f7: A `danger-ghost` button is filled red on hover instead of a light red background.
+- d8381f7: A button that opens a dialog, a confirmation or a sheet shrinks a little while pressed, as every other button does.
+- d8381f7: A read-only `Input` or `Textarea` looks read-only: flat, on a grey background, with a grey outline when focused.
+- f0d4d88: The English buttons and titles of the components are in title case, such as "Create Secret", "Load More" and "Sign In to Fundus". A test that compares them exactly needs the new spelling.
+- Updated dependencies [39fb2c2]
+- Updated dependencies [39fb2c2]
+- Updated dependencies [39fb2c2]
+  - @fundusstack/platform-sdk@0.86.0
+
 ## 0.85.0
 
 ### Patch Changes
