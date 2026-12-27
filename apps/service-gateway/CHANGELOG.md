@@ -1,5 +1,12 @@
 # @fundusstack/service-gateway
 
+## 0.85.0
+
+### Patch Changes
+
+- @fundusstack/server-sdk@0.85.0
+  - @fundusstack/platform-sdk@0.85.0
+
 ## 0.84.0
 
 ### Minor Changes

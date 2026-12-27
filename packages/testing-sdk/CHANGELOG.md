@@ -1,5 +1,16 @@
 # @fundusstack/testing-sdk
 
+## 0.85.0
+
+### Minor Changes
+
+- ecfb862: `findScenarioTagProblems` and `checkApiCoverage` no longer ask for a scenario of a documented `429`: the gateway answers it in front of every operation, so the scenarios of its rate limits prove it once. A scenario may still carry the tag of a documented `429`.
+
+### Patch Changes
+
+- @fundusstack/server-sdk@0.85.0
+  - @fundusstack/platform-sdk@0.85.0
+
 ## 0.84.0
 
 ### Minor Changes
