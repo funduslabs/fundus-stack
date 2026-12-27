@@ -9,8 +9,8 @@ type: application
 # Both follow extensions/service-smtp-mail/package.json: `pnpm changeset:version`
 # sets them (scripts/syncChartVersion.ts), and the release workflow publishes
 # the chart with the image of the same version.
-version: 0.86.0
-appVersion: "0.86.0"
+version: 0.87.0
+appVersion: "0.87.0"
 kubeVersion: ">=1.29.0-0"
 home: https://github.com/funduslabs/fundus-stack/tree/main/deploy/charts/service-smtp-mail
 sources:

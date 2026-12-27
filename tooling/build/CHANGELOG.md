@@ -1,5 +1,13 @@
 # @fundusstack/build
 
+## 0.87.0
+
+### Patch Changes
+
+- Updated dependencies [f19edfd]
+  - @fundusstack/platform-sdk@0.87.0
+  - @fundusstack/module-sdk@0.87.0
+
 ## 0.86.0
 
 ### Patch Changes
