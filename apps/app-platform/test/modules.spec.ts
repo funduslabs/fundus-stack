@@ -42,7 +42,7 @@ test("a defective module is off and its address says so, while the others work",
   await openStory(page, "routes-module-status--defective-module");
   await expect(page.getByRole("heading", { level: 1, name: "Broken cannot be shown" })).toBeVisible();
   await expectAccessible(page);
-  await page.getByRole("link", { name: "Back to home" }).click();
+  await page.getByRole("link", { name: "Back to Home" }).click();
   await expect(page.getByRole("link", { name: "Open Broken" })).toHaveCount(0);
   await expectHostWorks(page);
 });
@@ -52,7 +52,7 @@ test("an unavailable module opened by its address says so, while the others work
   await expect(page.getByRole("heading", { level: 1, name: "Legacy is unavailable" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Reload" })).toBeVisible();
   await expectAccessible(page);
-  await page.getByRole("link", { name: "Back to home" }).click();
+  await page.getByRole("link", { name: "Back to Home" }).click();
   await expectHostWorks(page);
 });
 

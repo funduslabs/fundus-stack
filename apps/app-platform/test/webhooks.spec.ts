@@ -25,7 +25,7 @@ test("a member without platform.manage_webhooks neither sees nor opens the webho
   page,
 }) => {
   await openStory(page, "routes-webhooks--webhooks-as-member");
-  await expect(page.getByRole("heading", { level: 1, name: "Page not found" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Page Not Found" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Webhooks" })).toHaveCount(0);
   await expect(page.locator('a[href="/organization/webhooks"]')).toHaveCount(0);
 });
@@ -48,9 +48,9 @@ test("an admin adds a subscription, sees its secret once and then opens it", asy
   await openStory(page, "routes-webhooks--webhooks-empty");
   await expect(page.getByText("No webhooks yet")).toBeVisible();
 
-  await page.getByRole("button", { name: "Add webhook" }).click();
-  const dialog = page.getByRole("dialog", { name: "Add webhook" });
-  await dialog.getByRole("button", { name: "Create webhook" }).click();
+  await page.getByRole("button", { name: "Add Webhook" }).click();
+  const dialog = page.getByRole("dialog", { name: "Add Webhook" });
+  await dialog.getByRole("button", { name: "Create Webhook" }).click();
   await expect(dialog.getByText("Enter a URL that starts with https://.")).toBeVisible();
   await expect(dialog.getByText("Enter at least one event type.")).toBeVisible();
   const url = dialog.getByRole("textbox", { name: "Endpoint URL" });
@@ -60,9 +60,9 @@ test("an admin adds a subscription, sees its secret once and then opens it", asy
 
   await url.fill(" https://siem.example.com/in ");
   await dialog.getByRole("textbox", { name: "Event types" }).fill("mcp-gateway.*\nplatform.user.deactivated");
-  await dialog.getByRole("button", { name: "Create webhook" }).click();
+  await dialog.getByRole("button", { name: "Create Webhook" }).click();
 
-  const shown = page.getByRole("dialog", { name: "Signing secret" });
+  const shown = page.getByRole("dialog", { name: "Signing Secret" });
   const secret = shown.getByRole("textbox", { name: "Secret" });
   await expect(secret).toHaveValue("whsec_story_shown_once");
   await expect(secret).toHaveAttribute("readonly", "");
@@ -92,11 +92,11 @@ test("an admin adds a subscription, sees its secret once and then opens it", asy
 
 test("an event type the platform refuses is named at the event types", async ({ page }) => {
   await openStory(page, "routes-webhooks--create-webhook-event-type-refused");
-  const dialog = page.getByRole("dialog", { name: "Add webhook" });
+  const dialog = page.getByRole("dialog", { name: "Add Webhook" });
   await dialog.getByRole("textbox", { name: "Endpoint URL" }).fill("https://siem.example.com/in");
   const eventTypes = dialog.getByRole("textbox", { name: "Event types" });
   await eventTypes.fill("platform.user.*, mcp-gateway.*");
-  await dialog.getByRole("button", { name: "Create webhook" }).click();
+  await dialog.getByRole("button", { name: "Create Webhook" }).click();
 
   const error = dialog.getByText(/^mcp-gateway\.\* cannot be subscribed/u);
   await expect(error).toBeVisible();
@@ -187,11 +187,11 @@ test("a subscription that disabled itself says so and is enabled with its ETag",
 test("rotating the secret asks first, shows the new secret once and returns focus", async ({ page }) => {
   const requests = platformRequests(page);
   await openStory(page, "routes-webhook--webhook");
-  const opener = page.getByRole("button", { name: "Rotate secret" });
+  const opener = page.getByRole("button", { name: "Rotate Secret" });
   await opener.click();
   const dialog = page.getByRole("alertdialog", { name: "Rotate the signing secret?" });
 
-  await dialog.getByRole("button", { name: "Rotate secret" }).click();
+  await dialog.getByRole("button", { name: "Rotate Secret" }).click();
 
   const secret = page.getByRole("textbox", { name: "Secret" });
   await expect(secret).toHaveValue("whsec_story_rotated");
@@ -205,10 +205,10 @@ test("rotating the secret asks first, shows the new secret once and returns focu
 
 test("a rotated secret stays on screen when reading the subscription again fails", async ({ page }) => {
   await openStory(page, "routes-webhook--webhook-read-fails-after-rotation");
-  await page.getByRole("button", { name: "Rotate secret" }).click();
+  await page.getByRole("button", { name: "Rotate Secret" }).click();
   const dialog = page.getByRole("alertdialog", { name: "Rotate the signing secret?" });
 
-  await dialog.getByRole("button", { name: "Rotate secret" }).click();
+  await dialog.getByRole("button", { name: "Rotate Secret" }).click();
 
   const secret = page.getByRole("textbox", { name: "Secret" });
   await expect(secret).toHaveValue("whsec_story_rotated");
@@ -235,7 +235,7 @@ test("deleting a subscription asks first, sends its ETag and returns to the list
   await page.getByRole("button", { name: "Delete" }).click();
   const dialog = page.getByRole("alertdialog", { name: "Delete this webhook?" });
 
-  await dialog.getByRole("button", { name: "Delete webhook" }).click();
+  await dialog.getByRole("button", { name: "Delete Webhook" }).click();
 
   await expect(page.getByRole("heading", { level: 1, name: "Webhooks" })).toBeVisible();
   await expect(page.getByRole("link", { name: "https://chat.kestrel.example/hooks/fundus" })).toBeVisible();

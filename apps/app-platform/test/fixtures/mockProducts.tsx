@@ -213,7 +213,7 @@ export const mcpGatewayPages: readonly MockPage[] = [
       ["Read-only production", "postgres-prod", "Deny", "Today"],
       ["Engineering may use GitHub", "Team Engineering", "Allow", "Last week"],
       ["Confirm Salesforce writes", "salesforce", "Ask first", "2 weeks ago"],
-      ["No file access for agents", "Service accounts", "Deny", "Last month"],
+      ["No file access for agents", "Service Accounts", "Deny", "Last month"],
     ].map(([name, applies, effect, updated]) => ({ name, applies, effect, updated }) as Row),
   },
   {

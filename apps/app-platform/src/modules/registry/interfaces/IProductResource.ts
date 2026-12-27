@@ -10,6 +10,8 @@ export interface IProductResource {
     readonly localizedName?: Readonly<Record<string, string>>;
     /** What the product does, in English. */
     readonly description?: string;
+    /** The product's page on the public website. */
+    readonly websiteUrl?: string;
     /** Whether the platform can serve the product. */
     readonly status?: "available" | "incompatible" | "unreachable";
     /** Whether the product is enabled for the organization. */

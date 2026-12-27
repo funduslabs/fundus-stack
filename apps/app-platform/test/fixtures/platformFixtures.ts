@@ -85,7 +85,8 @@ export const organization: Schema<"Organizations"> = {
   attributes: {
     name: "Kestrel Logistics",
     slug: "kestrel",
-    host: "kestrel.fundus.example",
+    host: "kestrel.funduscloud.com",
+    baseDomain: "funduscloud.com",
     status: "active",
     defaultLocale: "en",
     settings: {
@@ -630,7 +631,9 @@ export const products: Schema<"Products">[] = [
     id: NOTES,
     attributes: {
       name: "Notes",
-      description: "Notebooks for the whole organization.",
+      description:
+        "Shared notebooks for the whole organization, from meeting notes to handbooks. Every note keeps its history, and teams decide who can read and change it.",
+      websiteUrl: "https://example.com/products/notes",
       status: "available",
       isEnabled: true,
       localizedName: { en: "Notes", de: "Notizen" },
@@ -641,7 +644,8 @@ export const products: Schema<"Products">[] = [
     id: LEGACY,
     attributes: {
       name: "Legacy",
-      description: "A product whose version this platform does not support.",
+      description:
+        "The former archive for documents and decisions of the organization. It stays readable while its contents move to the other products.",
       status: "incompatible",
       statusReason: "the manifest is invalid: /permissions/0/name must match pattern ^[a-z][a-z0-9_]*$",
       isEnabled: true,
@@ -652,11 +656,13 @@ export const products: Schema<"Products">[] = [
     type: "products",
     id: "mcp-gateway",
     attributes: {
-      name: "MCP Gateway",
-      description: "Governs the MCP tools of agents.",
+      name: "Gateway",
+      description:
+        "Approve, govern and audit every access of AI agents to your internal systems. Each call is tied to a person, checked against their permissions and can be stopped at once.",
+      websiteUrl: "https://example.com/products/mcp-gateway",
       status: "available",
       isEnabled: true,
-      localizedName: { en: "MCP Gateway", de: "MCP-Gateway" },
+      localizedName: { en: "Gateway", de: "Gateway" },
     },
   },
   {
@@ -664,7 +670,9 @@ export const products: Schema<"Products">[] = [
     id: "connector",
     attributes: {
       name: "Connector",
-      description: "Brings the organization's data to its agents.",
+      description:
+        "Reach systems in your own network from Fundus Cloud, without exposing them to the internet. You run the connector yourself and decide which systems it may reach.",
+      websiteUrl: "https://example.com/products/connector",
       status: "available",
       isEnabled: true,
       localizedName: { en: "Connector", de: "Connector" },
@@ -675,7 +683,9 @@ export const products: Schema<"Products">[] = [
     id: "reports",
     attributes: {
       name: "Reports",
-      description: "Reports on how the organization's agents work.",
+      description:
+        "See how the agents of your organization work and which systems they use. Reports show trends over time and can be shared with your teams.",
+      websiteUrl: "https://example.com/products/reports",
       status: "available",
       // The one product the organization has not enabled: only the overview of the products shows it.
       isEnabled: false,
@@ -705,7 +715,7 @@ export function moduleOf(slug: string, name: string, position: number): Schema<"
  */
 export const modules: Schema<"Modules">[] = [
   moduleOf(NOTES, "Notes", 0),
-  moduleOf("mcp-gateway", "MCP Gateway", 1),
+  moduleOf("mcp-gateway", "Gateway", 1),
   moduleOf("connector", "Connector", 2),
   moduleOf(LEGACY, "Legacy", 3),
 ];
@@ -818,7 +828,7 @@ export const authorization: Schema<"Authorizations"> = {
 };
 
 /** The redirect URI the platform names for every identity provider of the organization. */
-export const SSO_REDIRECT_URI = "https://kestrel.fundus.example/api/platform/v1/auth/sso/callback";
+export const SSO_REDIRECT_URI = "https://kestrel.funduscloud.com/api/platform/v1/auth/sso/callback";
 
 /** OIDC identity providers of the organization: one in use, one switched off. */
 export const identityProviders: Schema<"IdentityProviders">[] = [

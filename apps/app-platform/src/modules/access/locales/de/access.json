@@ -17,8 +17,6 @@
   "rolesPermissions": "Berechtigungen",
   "rolesPermissionsDescription": "Was alle mit dieser Rolle tun dürfen.",
   "rolesOwnerPermissions": "Der Owner hat jede Berechtigung; das lässt sich nicht ändern.",
-  "rolesReset": "Zurücksetzen",
-  "rolesSavePermissions": "Berechtigungen speichern",
   "rolesPermissionsSaved": "Berechtigungen von {{name}} gespeichert",
   "permissionsDetails": "Details",
   "permissionsNamespace": "Plattform oder Produkt",

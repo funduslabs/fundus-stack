@@ -8,7 +8,7 @@ const CLAUDE_DESKTOP = "01900000-0011-7636-8c61-756465000000";
 
 /** The card of the product `name`. */
 const card = (page: Page, name: string) =>
-  page.locator("[data-product]").filter({ has: page.getByRole("heading", { level: 2, name, exact: true }) });
+  page.locator("[data-product]").filter({ has: page.getByRole("heading", { level: 3, name, exact: true }) });
 
 /** The row of the application `name`. */
 const row = (page: Page, name: string) => page.getByRole("row").filter({ hasText: name });
@@ -55,21 +55,27 @@ test.describe("products", () => {
   test("marks every product as enabled or not enabled, read-only", async ({ page }) => {
     const requests = recordRequests(page);
     await openStory(page, "routes-products--products");
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Products");
-    const gateway = card(page, "MCP Gateway");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Fundus Products");
+    const gateway = card(page, "Gateway");
     await expect(gateway.getByText("Enabled", { exact: true })).toBeVisible();
-    await expect(gateway.getByText(/Contact us/u)).toHaveCount(0);
+    await expect(gateway.getByRole("link", { name: "Contact Us" })).toHaveCount(0);
     const reports = card(page, "Reports");
     await expect(reports.getByText("Not enabled", { exact: true })).toBeVisible();
-    await expect(reports.getByText("Contact us to enable it.", { exact: false })).toBeVisible();
+    await expect(reports.getByRole("link", { name: "Contact Us" })).toHaveAttribute(
+      "href",
+      "/organization/support",
+    );
     await expect(
-      page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Products" }),
+      page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Fundus Products" }),
     ).toHaveAttribute("href", "/organization/products");
 
     // No plan, seat, limit or date, and nothing that changes a product: operators enable and disable them.
-    const list = page.getByRole("list", { name: "Products" });
-    await expect(list.getByRole("button")).toHaveCount(0);
-    await expect(list.getByText(/plan|seat|limit|trial|license/iu)).toHaveCount(0);
+    for (const name of ["Enabled", "Additional Products"]) {
+      const list = page.getByRole("list", { name });
+      await expect(list).toBeVisible();
+      await expect(list.getByRole("button")).toHaveCount(0);
+      await expect(list.getByText(/plan|seat|limit|trial|license/iu)).toHaveCount(0);
+    }
     expect(changesOf(requests)).toEqual([]);
   });
 
@@ -80,7 +86,10 @@ test.describe("products", () => {
     const legacy = card(page, "Legacy");
     await expect(legacy.getByText("This product cannot be loaded")).toBeVisible();
     await expect(legacy.getByText(/does not support the installed version/u)).toBeVisible();
-    await expect(card(page, "MCP Gateway").getByText("This product cannot be loaded")).toHaveCount(0);
+    await expect(
+      page.getByRole("list", { name: "Needs Attention" }).getByRole("heading", { level: 3 }),
+    ).toHaveText(["Legacy"]);
+    await expect(card(page, "Gateway").getByText("This product cannot be loaded")).toHaveCount(0);
     await expectSettledAccessible(page);
   });
 
@@ -95,15 +104,15 @@ test.describe("products", () => {
     await openStory(page, "routes-products--products-as-member");
     const navigation = page.getByRole("navigation", { name: "Main" });
     await expect(navigation.getByRole("link", { name: "Overview" })).toBeVisible();
-    await expect(navigation.getByRole("link", { name: "Products" })).toHaveCount(0);
+    await expect(navigation.getByRole("link", { name: "Fundus Products" })).toHaveCount(0);
     await expect(page.locator('a[href="/organization/products"]')).toHaveCount(0);
   });
 
   test("speaks German", async ({ page }) => {
     await openStory(page, "routes-products--products-in-german");
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Produkte");
-    await expect(page.getByRole("heading", { level: 2, name: "MCP-Gateway" })).toBeVisible();
-    await expect(card(page, "MCP-Gateway").getByText("Aktiviert", { exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Fundus-Produkte");
+    await expect(page.getByRole("heading", { level: 3, name: "Gateway" })).toBeVisible();
+    await expect(card(page, "Gateway").getByText("Aktiviert", { exact: true })).toBeVisible();
     await expect(card(page, "Berichte").getByText("Nicht aktiviert", { exact: true })).toBeVisible();
   });
 });
@@ -164,7 +173,7 @@ test.describe("applications", () => {
         );
     await openStory(page, "routes-applications--applications-page-by-page");
     await expect(row(page, "Claude Desktop")).toBeVisible();
-    await page.getByRole("button", { name: "Show more" }).click();
+    await page.getByRole("button", { name: "Show More" }).click();
     // The console's query client tries a read a few times before it gives up.
     await expect(page.getByText("More applications could not be read.")).toBeVisible({ timeout: 15_000 });
     await expect(row(page, "Claude Desktop")).toBeVisible();
@@ -172,7 +181,7 @@ test.describe("applications", () => {
     expect(failed).toBeGreaterThan(0);
 
     await controlApplications(page, { recover: true });
-    await page.getByRole("button", { name: "Try again" }).click();
+    await page.getByRole("button", { name: "Try Again" }).click();
     await expect(row(page, "Unknown scraper")).toBeVisible();
     await expect(row(page, "Claude Desktop")).toBeVisible();
     // Read once more, each time in the order of the first page.

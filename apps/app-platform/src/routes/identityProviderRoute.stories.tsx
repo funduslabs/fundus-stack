@@ -62,7 +62,7 @@ export const IdentityProviderRequired = answering(
 /** A provider that does not exist. */
 export const IdentityProviderNotFound = at({
   path: `${PATH}/01900000-0010-7676-8f6e-650000000000`,
-  heading: "Identity providers",
+  heading: "Identity Providers",
 });
 
 /** The provider's discovery document names another issuer, and its key set has no signing key. */

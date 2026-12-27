@@ -109,14 +109,14 @@ test("an owner creates a team with an idempotency key and lands on its page", as
     if (request.method() === "GET" && pathname.startsWith(ORGANIZATION))
       reads.push(pathname.slice(ORGANIZATION.length));
   });
-  await page.getByRole("button", { name: "Create team" }).click();
-  const dialog = page.getByRole("dialog", { name: "Create a team" });
+  await page.getByRole("button", { name: "Create Team" }).click();
+  const dialog = page.getByRole("dialog", { name: "Create a Team" });
   await dialog.getByRole("textbox", { name: "Name" }).fill("Platform");
   const created = page.waitForResponse(
     (response) =>
       response.request().method() === "POST" && new URL(response.url()).pathname === `${ORGANIZATION}/teams`,
   );
-  await dialog.getByRole("button", { name: "Create team" }).click();
+  await dialog.getByRole("button", { name: "Create Team" }).click();
   const { data } = (await (await created).json()) as { data: { id: string } };
 
   // The page of the new team, which reads its members.
@@ -149,7 +149,7 @@ test("an owner adds a member and gives the team a permission with its subteams",
   await openStory(page, "routes-team--team");
   const sent = recordWrites(page);
 
-  await page.getByRole("button", { name: "Add members" }).click();
+  await page.getByRole("button", { name: "Add Members" }).click();
   let dialog = page.getByRole("dialog");
   await dialog.getByRole("searchbox").fill("Grace");
   await dialog.getByRole("checkbox", { name: "Grace Wong" }).click();
@@ -162,7 +162,7 @@ test("an owner adds a member and gives the team a permission with its subteams",
   expect(added?.path).toBe(`/teams/${ENGINEERING}/relationships/members`);
   expect(added?.body).toEqual({ data: [{ type: "users", id: expect.any(String) }] });
 
-  await page.getByRole("button", { name: "Assign permissions" }).click();
+  await page.getByRole("button", { name: "Assign Permissions" }).click();
   dialog = page.getByRole("dialog", { name: "Assign permissions to Engineering" });
   await dialog.getByRole("checkbox", { name: /Manage webhooks/u }).click();
   await dialog.getByRole("switch", { name: /Include subteams/u }).click();
@@ -185,7 +185,7 @@ test("an owner adds a member and gives the team a permission with its subteams",
 
 test("the refusal of a permission the user does not hold shows in the dialog", async ({ page }) => {
   await openStory(page, "routes-team--team");
-  await page.getByRole("button", { name: "Assign permissions" }).click();
+  await page.getByRole("button", { name: "Assign Permissions" }).click();
   const dialog = page.getByRole("dialog", { name: "Assign permissions to Engineering" });
   await dialog.getByRole("checkbox", { name: /Manage notebooks/u }).click();
   await dialog.getByRole("button", { name: "Assign" }).click();
@@ -202,15 +202,15 @@ test("a member who may only read sees the team's access but no way to change it"
   await expect(
     page.getByText("Permissions given directly, in addition to those of the roles."),
   ).toBeVisible();
-  await expect(page.getByRole("button", { name: "Assign permissions" })).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "Assign roles" })).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "Add members" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Assign Permissions" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Assign Roles" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Add Members" })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Rename" })).toHaveCount(0);
 });
 
 test("a team that does not exist is a page that is not found", async ({ page }) => {
   await openStory(page, "routes-team--team-not-found");
-  await expect(page.getByRole("heading", { level: 1, name: "Page not found" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Page Not Found" })).toBeVisible();
 });
 
 test("the team's page speaks German", async ({ page }) => {
@@ -223,7 +223,7 @@ test("the team's page and its dialog to assign permissions are accessible", asyn
   await openStory(page, "routes-team--team");
   await expect(page.getByRole("table", { name: "Permissions" })).toBeVisible();
   await expectSettledAccessible(page);
-  await page.getByRole("button", { name: "Assign permissions" }).click();
+  await page.getByRole("button", { name: "Assign Permissions" }).click();
   await expect(page.getByRole("dialog").getByRole("checkbox", { name: /Use Notes/u })).toBeVisible();
   await expectSettledAccessible(page);
 });
@@ -249,7 +249,7 @@ test("a role's permissions are saved as a whole set with the version it read", a
   await openStory(page, "routes-role--role");
   const sent = recordWrites(page);
   await page.getByRole("checkbox", { name: /Manage teams/u }).click();
-  await page.getByRole("button", { name: "Save permissions" }).click();
+  await page.getByRole("button", { name: "Save Changes" }).click();
   await expect(page.getByText("Permissions of Auditor saved", { exact: true })).toBeVisible();
   const patches = sent.filter((write) => write.method === "PATCH");
   expect(patches).toHaveLength(1);

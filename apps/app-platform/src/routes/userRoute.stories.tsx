@@ -46,13 +46,13 @@ export const UserWithAuthenticatorApp = at({
 /** An address whose id is not a user id: the page asks the platform nothing. */
 export const UserWithInvalidId = at({
   path: "/organization/users/01900000-0000-7626-8f62-000000000000%2F..%2Fusr_ada",
-  heading: "User not found",
+  heading: "User Not Found",
 });
 
 /** A user the platform does not show. */
 export const UnknownUser = at({
   path: "/organization/users/01900000-0000-7780-8000-000000000000",
-  heading: "User not found",
+  heading: "User Not Found",
 });
 
 /** Bob is an emergency account; single sign-on is enforced, so he stays one while he is the only one. */

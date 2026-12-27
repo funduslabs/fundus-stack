@@ -60,6 +60,10 @@
   "field": {
     "required": "*"
   },
+  "infoPopover": {
+    "label": "More information"
+  },
+  "saveBar": { "message": "You have unsaved changes.", "discard": "Discard", "save": "Save Changes" },
   "pagination": {
     "navigation": "Pagination",
     "previous": "Previous page",

@@ -19,12 +19,12 @@ export const SecretSourceUnavailable = at({
 /** A source that does not exist. */
 export const SecretSourceMissing = at({
   path: "/secrets/sources/01900000-0017-7000-9000-0000000000ff",
-  heading: "Secret sources",
+  heading: "Secret Sources",
 });
 
 /** Without `platform.manage_secrets` the page is not found. */
 export const SecretSourceAsMember = at(
-  { path: `/secrets/sources/${OPS_VAULT}`, heading: "Page not found" },
+  { path: `/secrets/sources/${OPS_VAULT}`, heading: "Page Not Found" },
   { persona: MEMBER },
 );
 

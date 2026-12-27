@@ -12,16 +12,16 @@ async function expectExplained(page: Page, feature: string): Promise<void> {
 
 // The address of each story asks for the form (`?action=…`), as the command menu does.
 for (const { id, feature, button } of [
-  { id: "webhooks--webhooks", feature: "Webhooks", button: "Add webhook" },
-  { id: "secret-sources--secret-sources", feature: "Secret sources", button: "New source" },
+  { id: "webhooks--webhooks", feature: "Webhooks", button: "Add Webhook" },
+  { id: "secret-sources--secret-sources", feature: "Secret Sources", button: "New Source" },
   {
     id: "identity-providers--identity-providers",
-    feature: "Identity providers",
-    button: "Add identity provider",
+    feature: "Identity Providers",
+    button: "Add Identity Provider",
   },
-  { id: "customer-services--customer-services", feature: "Customer services", button: "Register a service" },
-  { id: "modules--modules", feature: "Customer modules", button: "Register a module" },
-  { id: "secrets--secrets", feature: "Store secrets", button: "New secret" },
+  { id: "customer-services--customer-services", feature: "Customer Services", button: "Register a Service" },
+  { id: "modules--modules", feature: "Customer Modules", button: "Register a Module" },
+  { id: "secrets--secrets", feature: "Store Secrets", button: "New Secret" },
 ]) {
   test(`${feature}: a demo explains why there is no "${button}", also when the address asks for the form`, async ({
     page,
@@ -44,34 +44,34 @@ for (const { id, feature, off, stays } of [
   {
     id: "webhook--webhook",
     feature: "Webhooks",
-    off: ["Disable", "Rotate secret", /^Redeliver/u],
+    off: ["Disable", "Rotate Secret", /^Redeliver/u],
     stays: "Delete",
   },
   {
     id: "secret-source--secret-source",
-    feature: "Secret sources",
-    off: ["Edit", "Test connection"],
+    feature: "Secret Sources",
+    off: ["Edit", "Test Connection"],
     stays: "Delete",
   },
   {
     id: "identity-provider--identity-provider",
-    feature: "Identity providers",
+    feature: "Identity Providers",
     off: ["Edit", "Disable", "Test"],
     stays: "Delete",
   },
   {
     id: "customer-service--customer-service",
-    feature: "Customer services",
-    off: ["Disable", "Save"],
+    feature: "Customer Services",
+    off: ["Disable"],
     stays: "Remove",
   },
   {
     id: "customer-module--customer-module",
-    feature: "Customer modules",
-    off: ["Switch off", "Save"],
+    feature: "Customer Modules",
+    off: ["Switch Off"],
     stays: "Remove",
   },
-  { id: "secrets--secret", feature: "Store secrets", off: ["Replace value"], stays: "Delete" },
+  { id: "secrets--secret", feature: "Store Secrets", off: ["Replace Value"], stays: "Delete" },
 ]) {
   test(`${feature}: what a demo already has can be read and deleted, but not changed`, async ({ page }) => {
     await openStory(page, `routes-${id}-in-demo`);
@@ -79,6 +79,8 @@ for (const { id, feature, off, stays } of [
     await expectSettledAccessible(page);
     await expect(page.getByRole("button", { name: stays, exact: true })).toBeVisible();
     for (const name of off) await expect(page.getByRole("button", { name, exact: true })).toHaveCount(0);
+    // Nor a form with its save bar.
+    await expect(page.locator("[data-slot=save-bar]")).toHaveCount(0);
   });
 
   test(`${feature}: every other organization changes what it has`, async ({ page }) => {
@@ -95,7 +97,7 @@ test("the page of a secret source in a demo does not make the platform call the 
     if (request.url().endsWith("/test")) tests.push(request.url());
   });
   await openStory(page, "routes-secret-source--secret-source-in-demo");
-  await expectExplained(page, "Secret sources");
+  await expectExplained(page, "Secret Sources");
   await expectSettledAccessible(page);
   expect(tests).toEqual([]);
 });
@@ -104,16 +106,16 @@ test("the command menu of a demo leads to the explanation instead of the form", 
   await openStory(page, "routes-webhook--webhook-in-demo");
   await expectExplained(page, "Webhooks");
   await page.keyboard.press("Control+k");
-  await page.getByRole("combobox").fill("New secret");
-  await page.getByRole("option", { name: "New secret" }).click();
+  await page.getByRole("combobox").fill("New Secret");
+  await page.getByRole("option", { name: "New Secret" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Secrets" })).toBeVisible();
-  await expectExplained(page, "Store secrets");
+  await expectExplained(page, "Store Secrets");
   await expect(page.getByRole("dialog")).toHaveCount(0);
 });
 
 test("folders, which hold no credential, can still be created in a demo", async ({ page }) => {
   await openStory(page, "routes-secrets--secrets-in-demo");
-  await expect(page.getByRole("button", { name: "New folder" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "New Folder" })).toBeVisible();
 });
 
 test("a member who could not store a secret anyway gets no explanation", async ({ page }) => {

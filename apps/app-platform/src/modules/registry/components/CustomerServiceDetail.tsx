@@ -43,7 +43,7 @@ export function CustomerServiceDetail({ id }: ICustomerServiceDetailProps): JSX.
       <FeatureOffNotice feature={PLATFORM_FEATURES.connectCustomerServices} />
       <CustomerServiceOverview service={service.data} />
       <CustomerServiceManifestSection service={service.data} />
-      {!isOff && <CustomerServiceSettings key={service.data.etag} service={service.data} />}
+      {!isOff && <CustomerServiceSettings service={service.data} />}
     </CustomerServiceShell>
   );
 }

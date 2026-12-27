@@ -52,7 +52,7 @@ test("the host reads the session without the email address, and the tenant's mod
   expect(JSON.stringify(session)).not.toContain("@");
   expect(moduleList).toEqual([
     { slug: "notes", name: "Notes", position: 0 },
-    { slug: "mcp-gateway", name: "MCP Gateway", position: 1 },
+    { slug: "mcp-gateway", name: "Gateway", position: 1 },
     { slug: "connector", name: "Connector", position: 2 },
     { slug: "legacy", name: "Legacy", position: 3 },
   ]);
@@ -136,5 +136,5 @@ test("the console and the modules speak German", async ({ page }) => {
 
 test("an unknown address is not found", async ({ page }) => {
   await openStory(page, "routes-not-found--not-found");
-  await expect(page.getByRole("heading", { level: 1, name: "Page not found" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Page Not Found" })).toBeVisible();
 });

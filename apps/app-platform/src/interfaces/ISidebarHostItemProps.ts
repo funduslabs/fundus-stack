@@ -6,4 +6,6 @@ export interface ISidebarHostItemProps {
   readonly entry: IHostNavigationEntry;
   /** The path of the sidebar's current entry. */
   readonly currentPath: string | undefined;
+  /** Whether the sub-items of an entry that has any show. */
+  readonly isExpanded?: boolean;
 }

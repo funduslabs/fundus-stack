@@ -1,8 +1,10 @@
 import type { IHostNavigationEntry } from "../interfaces/IHostNavigationEntry.ts";
 import { CERTIFICATE_AUTHORITY_PATH } from "./CERTIFICATE_AUTHORITY_PATH.ts";
 import { IDENTITY_PROVIDERS_PATH } from "./IDENTITY_PROVIDERS_PATH.ts";
+import { PRODUCT_SETTINGS_PATH } from "./PRODUCT_SETTINGS_PATH.ts";
 import { SECRET_SOURCES_PATH } from "./SECRET_SOURCES_PATH.ts";
 import { SECRETS_PATH } from "./SECRETS_PATH.ts";
+import { SUPPORT_PATH } from "./SUPPORT_PATH.ts";
 import { WEBHOOKS_PATH } from "./WEBHOOKS_PATH.ts";
 
 /**
@@ -31,6 +33,7 @@ export const HOST_NAVIGATION = [
     path: "/organization/users",
     icon: "users",
     label: "users.title",
+    count: "users",
     permission: "platform.view_directory",
   },
   {
@@ -40,6 +43,7 @@ export const HOST_NAVIGATION = [
     path: "/organization/teams",
     icon: "network",
     label: "orgAccess.teams.title",
+    count: "teams",
     permission: "platform.view_directory",
   },
   {
@@ -76,6 +80,7 @@ export const HOST_NAVIGATION = [
     path: "/organization/service-accounts",
     icon: "bot",
     label: "serviceAccounts.title",
+    count: "serviceAccounts",
     permission: "platform.manage_service_accounts",
   },
   {
@@ -87,13 +92,33 @@ export const HOST_NAVIGATION = [
     label: "organization.title",
     permission: "platform.manage_organization",
   },
+  // For whom each product decides: a section that needs a permission sets `isEnabled`.
+  {
+    id: "product-settings",
+    group: "organization",
+    section: "settings",
+    path: PRODUCT_SETTINGS_PATH,
+    icon: "settings",
+    label: "shell.productSettings",
+    children: "productSettings",
+  },
   {
     id: "products",
     group: "organization",
-    section: "settings",
+    section: "platform",
     path: "/organization/products",
     icon: "package",
-    label: "shell.products",
+    label: "shell.fundusProducts",
+    count: "products",
+    permission: "platform.manage_organization",
+  },
+  {
+    id: "support",
+    group: "organization",
+    section: "platform",
+    path: SUPPORT_PATH,
+    icon: "message-square",
+    label: "shell.support",
     permission: "platform.manage_organization",
   },
   {

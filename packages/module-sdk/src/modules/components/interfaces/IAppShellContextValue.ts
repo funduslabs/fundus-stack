@@ -6,4 +6,6 @@ export interface IAppShellContextValue {
   readonly hasTopBar: boolean;
   /** Whether there is a sidebar, and so a drawer to open at all. */
   readonly hasSidebar: boolean;
+  /** The place below the scrolling area where a `SaveBar` appears; `null` until the shell is on the page. */
+  readonly footer: HTMLElement | null;
 }

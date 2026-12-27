@@ -26,21 +26,21 @@ test("an admin registers a customer service and opens it", async ({ page }) => {
   await expect(page.getByRole("link", { name: "Invoices" })).toBeVisible();
   await expectAccessible(page);
 
-  await page.getByRole("button", { name: "Register a service" }).click();
-  const dialog = page.getByRole("dialog", { name: "Register a customer service" });
+  await page.getByRole("button", { name: "Register a Service" }).click();
+  const dialog = page.getByRole("dialog", { name: "Register a Customer Service" });
   await fill(dialog, { slug: "x-orders", url: "https://orders.kestrel.example" });
   await dialog.getByRole("textbox", { name: "Name" }).fill("Orders");
   await dialog.getByRole("button", { name: "Register" }).click();
 
   await expect(page.getByRole("heading", { level: 1, name: "Orders" })).toBeVisible();
   await expect(page.getByText("/api/x-orders")).toBeVisible();
-  await page.getByRole("link", { name: "Customer services" }).first().click();
+  await page.getByRole("link", { name: "Customer Services" }).first().click();
   await expect(page.getByRole("link", { name: "Orders" })).toBeVisible();
 });
 
 test("a slug of the wrong form or one the organization has is refused at the slug", async ({ page }) => {
   await openStory(page, "routes-customer-services--register-customer-service");
-  const dialog = page.getByRole("dialog", { name: "Register a customer service" });
+  const dialog = page.getByRole("dialog", { name: "Register a Customer Service" });
   const slug = dialog.getByRole("textbox", { name: "Slug" });
 
   await fill(dialog, { slug: "orders", url: "https://orders.kestrel.example" });
@@ -56,7 +56,7 @@ test("a slug of the wrong form or one the organization has is refused at the slu
 
 test("a URL the platform does not reach is refused at the URL", async ({ page }) => {
   await openStory(page, "routes-customer-services--register-customer-service");
-  const dialog = page.getByRole("dialog", { name: "Register a customer service" });
+  const dialog = page.getByRole("dialog", { name: "Register a Customer Service" });
 
   await fill(dialog, { slug: "x-orders", url: "http://orders.kestrel.example" });
   await dialog.getByRole("button", { name: "Register" }).click();
@@ -72,7 +72,10 @@ test("an admin sees why a product with an invalid manifest is off", async ({ pag
   await openStory(page, "routes-products--products");
   const legacy = page.locator('[data-product="legacy"]');
   await expect(legacy.getByText("This product cannot be loaded")).toBeVisible();
-  await expect(legacy.getByText(/the manifest is invalid/u)).toBeVisible();
+  await legacy.getByRole("button", { name: "Show Reason" }).click();
+  await expect(
+    page.getByRole("dialog", { name: "Reason" }).getByText(/the manifest is invalid/u),
+  ).toBeVisible();
 });
 
 test("an admin sees why a customer service's manifest is invalid", async ({ page }) => {
@@ -95,7 +98,7 @@ test("an admin sees why a customer service's manifest is invalid", async ({ page
 
 test("a newly registered customer service waits for its manifest", async ({ page }) => {
   await openStory(page, "routes-customer-services--register-customer-service");
-  const dialog = page.getByRole("dialog", { name: "Register a customer service" });
+  const dialog = page.getByRole("dialog", { name: "Register a Customer Service" });
   await fill(dialog, { slug: "x-orders", url: "https://orders.kestrel.example" });
   await dialog.getByRole("button", { name: "Register" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "x-orders" })).toBeVisible();
@@ -113,13 +116,13 @@ test("an admin disables a customer service and removes it", async ({ page }) => 
   await page.getByRole("button", { name: "Remove" }).click();
   const confirm = page.getByRole("alertdialog", { name: "Remove Invoices?" });
   await confirm.getByRole("button", { name: "Remove" }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "Customer services" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Customer Services" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Invoices" })).toHaveCount(0);
 });
 
 test("an admin copies and downloads the certificate authority of the organization", async ({ page }) => {
   await openStory(page, "routes-certificate-authority--certificate-authority");
-  await expect(page.getByRole("heading", { level: 1, name: "Certificate authority" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Certificate Authority" })).toBeVisible();
   await expect(page.getByText("3F:A2:9C:11", { exact: false })).toBeVisible();
   await expectAccessible(page);
 

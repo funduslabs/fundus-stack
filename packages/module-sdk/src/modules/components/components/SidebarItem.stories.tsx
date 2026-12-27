@@ -27,5 +27,20 @@ export const Default: IStory = {};
 /** The page the user is on. */
 export const Active: IStory = { args: { isActive: true } };
 
+/** Open: the pages below the entry, inset. */
+export const WithSubItems: IStory = {
+  args: {
+    isOpen: true,
+    items: (
+      <>
+        <SidebarItem href="#internal" isActive>
+          Internal
+        </SidebarItem>
+        <SidebarItem href="#external">External</SidebarItem>
+      </>
+    ),
+  },
+};
+
 /** With the number of entries on the page. */
 export const WithCount: IStory = { args: { count: 12 } };

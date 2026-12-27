@@ -25,7 +25,7 @@ export function Dialog(props: ComponentProps<typeof DialogPrimitive.Root>): JSX.
  * @returns The trigger.
  */
 export function DialogTrigger(props: ComponentProps<typeof DialogPrimitive.Trigger>): JSX.Element {
-  return <DialogPrimitive.Trigger {...props} />;
+  return <DialogPrimitive.Trigger data-opens="modal" {...props} />;
 }
 
 /**

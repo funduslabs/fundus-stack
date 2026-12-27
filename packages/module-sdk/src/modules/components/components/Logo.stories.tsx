@@ -17,7 +17,6 @@ const meta: Meta<typeof Logo> = {
   args: { name: "Kestrel Logistics", size: "lg" },
   argTypes: {
     size: { control: "inline-radio", options: ["md", "lg", "xl"] },
-    background: { control: "inline-radio", options: ["light", "dark"] },
   },
 };
 
@@ -25,6 +24,11 @@ export default meta;
 type IStory = StoryObj<typeof meta>;
 
 export const Square: IStory = { args: { src: svgUrl(64, 64, mark("#1f4b99")) } };
+
+/** With a background of its own, as the icon of an app: no box around it. */
+export const WithOwnBackground: IStory = {
+  args: { src: svgUrl(64, 64, `<rect width="64" height="64" rx="12" fill="#1f6f63"/>${mark("#ffffff")}`) },
+};
 
 /** Whole, not cropped: the width follows the proportions up to a limit. */
 export const Wide: IStory = { args: { src: svgUrl(248, 64, wordmark("#1f4b99")) } };
@@ -34,9 +38,9 @@ export const VeryWide: IStory = {
   args: { src: svgUrl(640, 64, `<rect y="24" width="640" height="16" fill="#1f4b99"/>`) },
 };
 
-/** A white logo on the dark background it can be seen on, in both themes. */
+/** A white logo is hard to see on the light grey: such an organization uploads a darker version. */
 export const VeryLight: IStory = {
-  args: { src: svgUrl(248, 64, wordmark("#ffffff")), background: "dark" },
+  args: { src: svgUrl(248, 64, wordmark("#ffffff")) },
 };
 
 /** Without a logo: the initials. */

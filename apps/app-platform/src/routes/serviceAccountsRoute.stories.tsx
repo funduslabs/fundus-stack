@@ -6,12 +6,12 @@ const meta = { ...routeMeta, title: "Routes/Service accounts" } satisfies Meta;
 
 export default meta;
 
-export const ServiceAccounts = at({ path: "/organization/service-accounts", heading: "Service accounts" });
+export const ServiceAccounts = at({ path: "/organization/service-accounts", heading: "Service Accounts" });
 
 export const CreateServiceAccount = at({
   path: "/organization/service-accounts?action=create",
-  heading: "Service accounts",
-  dialog: "Create service account",
+  heading: "Service Accounts",
+  dialog: "Create Service Account",
 });
 
 export const ServiceAccountsInGerman = at(

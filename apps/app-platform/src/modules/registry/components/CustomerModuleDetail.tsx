@@ -45,7 +45,7 @@ export function CustomerModuleDetail({ id }: ICustomerModuleDetailProps): JSX.El
       <CustomerModuleOverview module={module.data} />
       <ModuleCheckResult module={module.data} />
       <ModuleTrustNotice />
-      {!isOff && <CustomerModuleSettings key={module.data.etag} module={module.data} />}
+      {!isOff && <CustomerModuleSettings module={module.data} />}
     </CustomerModuleShell>
   );
 }

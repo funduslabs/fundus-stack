@@ -10,5 +10,5 @@ export const Teams = at({ path: "/organization/teams", heading: "Teams" });
 export const CreateTeam = at({
   path: "/organization/teams?action=create",
   heading: "Teams",
-  dialog: "Create a team",
+  dialog: "Create a Team",
 });

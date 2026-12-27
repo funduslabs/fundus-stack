@@ -22,7 +22,7 @@ export function AlertDialog(props: ComponentProps<typeof AlertDialogPrimitive.Ro
  * @returns The trigger.
  */
 export function AlertDialogTrigger(props: ComponentProps<typeof AlertDialogPrimitive.Trigger>): JSX.Element {
-  return <AlertDialogPrimitive.Trigger {...props} />;
+  return <AlertDialogPrimitive.Trigger data-opens="modal" {...props} />;
 }
 
 /**

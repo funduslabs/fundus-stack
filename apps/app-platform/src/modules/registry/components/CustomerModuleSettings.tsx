@@ -1,5 +1,6 @@
-import { Button, PageSection } from "@fundusstack/module-sdk/components";
-import type { JSX } from "react";
+import { PageSection } from "@fundusstack/module-sdk/components";
+import { type JSX, useId } from "react";
+import { PageSaveBar } from "../../../components/PageSaveBar.tsx";
 import { useModuleSettingsForm } from "../hooks/useModuleSettingsForm.ts";
 import { useRegistryText } from "../hooks/useRegistryText.ts";
 import type { ICustomerModuleProps } from "../interfaces/ICustomerModuleProps.ts";
@@ -17,9 +18,11 @@ import { ModuleRiskDialog } from "./ModuleRiskDialog.tsx";
 export function CustomerModuleSettings(props: ICustomerModuleProps): JSX.Element {
   const t = useRegistryText();
   const state = useModuleSettingsForm(props);
+  const formId = useId();
   return (
     <PageSection title={t("settingsTitle")} description={t("modulesSettingsDescription")}>
       <form
+        id={formId}
         ref={state.form}
         noValidate
         onSubmit={state.handleSubmit}
@@ -32,12 +35,14 @@ export function CustomerModuleSettings(props: ICustomerModuleProps): JSX.Element
           isNew={false}
           onChange={state.handleChange}
         />
-        <div>
-          <Button type="submit" variant="primary" isLoading={state.isPending}>
-            {t("save")}
-          </Button>
-        </div>
       </form>
+      <PageSaveBar
+        isChanged={state.isChanged}
+        isSaving={state.isPending}
+        form={formId}
+        save={state.save}
+        onDiscard={state.reset}
+      />
       <ModuleRiskDialog form={state} />
     </PageSection>
   );

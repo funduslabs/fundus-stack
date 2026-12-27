@@ -62,8 +62,8 @@ const contents = (page: Page, path: string) => page.getByRole("table", { name: `
 
 /** Opens the question before the open folder is deleted. */
 async function askToDeleteFolder(page: Page): Promise<void> {
-  await page.getByRole("button", { name: "More actions" }).click();
-  await page.getByRole("menuitem", { name: "Delete folder" }).click();
+  await page.getByRole("button", { name: "More Actions" }).click();
+  await page.getByRole("menuitem", { name: "Delete Folder" }).click();
 }
 
 test.describe("the browser", () => {
@@ -78,7 +78,7 @@ test.describe("the browser", () => {
       "STRIPE_WEBHOOK_SECRET",
     ]);
     expect(await addressOf(page)).toBe("/secrets?path=%2Fpayments");
-    await page.getByRole("navigation", { name: "Folder" }).getByRole("link", { name: "All secrets" }).click();
+    await page.getByRole("navigation", { name: "Folder" }).getByRole("link", { name: "All Secrets" }).click();
     await expect(contents(page, "/")).toBeVisible();
   });
 
@@ -89,7 +89,7 @@ test.describe("the browser", () => {
     const table = contents(page, "/payments/db");
     await expect(table.getByRole("link")).toHaveText(["replica", "DATABASE_PASSWORD"]);
     await expect(table.getByRole("row").filter({ hasText: "db-legacy" })).toContainText("Not bindable");
-    await expect(page.getByRole("button", { name: "New secret" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "New Secret" })).toHaveCount(0);
     await table.getByRole("link", { name: "replica" }).click();
     await expect(contents(page, "/payments/db/replica").getByRole("link")).toHaveText(["REPLICA_PASSWORD"]);
     await expect(page.getByRole("tab", { name: "Access" })).toHaveCount(0);
@@ -99,7 +99,7 @@ test.describe("the browser", () => {
     await openStory(page, "routes-secrets--source-unavailable");
     const requests = platformRequests(page);
     await expect(page.getByText("The secret source cannot be reached.", { exact: false })).toBeVisible();
-    await page.getByRole("button", { name: "Try again" }).click();
+    await page.getByRole("button", { name: "Try Again" }).click();
     await expect.poll(() => requests.filter((r) => r.url().includes("secret-entries")).length).toBe(1);
   });
 
@@ -122,10 +122,10 @@ test.describe("the browser", () => {
   test("leads a member to the only folder they may list", async ({ page }) => {
     await openStory(page, "routes-secrets--secrets-as-member");
     await expect(contents(page, "/").getByRole("link")).toHaveText(["payments"]);
-    await expect(page.getByRole("button", { name: "New folder" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "New Folder" })).toHaveCount(0);
     await page.getByRole("link", { name: "payments" }).click();
     await expect(contents(page, "/payments").getByRole("link", { name: "STRIPE_API_KEY" })).toBeVisible();
-    await expect(page.getByRole("button", { name: "New secret" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "New Secret" })).toHaveCount(0);
     await expect(page.getByRole("tab")).toHaveCount(0);
   });
 });
@@ -133,17 +133,17 @@ test.describe("the browser", () => {
 test.describe("creating", () => {
   test("a secret keeps its value out of every cache", async ({ page }) => {
     await openStory(page, "routes-secrets--folder");
-    await page.getByRole("button", { name: "New secret" }).click();
-    const dialog = page.getByRole("dialog", { name: "New secret" });
+    await page.getByRole("button", { name: "New Secret" }).click();
+    const dialog = page.getByRole("dialog", { name: "New Secret" });
     await dialog.getByLabel("Name").fill("STRIPE_API_KEY");
     await dialog.getByRole("textbox", { name: "Value" }).fill("story-new-value");
-    await dialog.getByRole("button", { name: "Create secret" }).click();
+    await dialog.getByRole("button", { name: "Create Secret" }).click();
     await expect(dialog.getByRole("alert")).toHaveText("The folder already has something with this name.");
     await dialog.getByLabel("Name").fill("STRIPE_RESTRICTED_KEY");
-    await dialog.getByRole("button", { name: "Create secret" }).click();
+    await dialog.getByRole("button", { name: "Create Secret" }).click();
     await expect(toasts(page).getByText("STRIPE_RESTRICTED_KEY was created.")).toBeVisible();
     await expect(dialog).toBeHidden();
-    await expect(page.getByRole("button", { name: "New secret" })).toBeFocused();
+    await expect(page.getByRole("button", { name: "New Secret" })).toBeFocused();
     await expect(page.getByRole("link", { name: "STRIPE_RESTRICTED_KEY" })).toBeVisible();
     expect(await keptByPage(page)).not.toContain("story-new-value");
   });
@@ -151,12 +151,12 @@ test.describe("creating", () => {
   test("a secret with a key of several lines keeps every line", async ({ page }) => {
     const requests = platformRequests(page);
     await openStory(page, "routes-secrets--folder");
-    await page.getByRole("button", { name: "New secret" }).click();
-    const dialog = page.getByRole("dialog", { name: "New secret" });
+    await page.getByRole("button", { name: "New Secret" }).click();
+    const dialog = page.getByRole("dialog", { name: "New Secret" });
     await dialog.getByLabel("Name").fill("TLS_KEY");
     await dialog.getByRole("textbox", { name: "Value" }).focus();
     await paste(page, KEY);
-    await dialog.getByRole("button", { name: "Create secret" }).click();
+    await dialog.getByRole("button", { name: "Create Secret" }).click();
     await expect(dialog).toBeHidden();
     const post = requests.find((request) => request.method() === "POST");
     expect(post?.postDataJSON().data.attributes).toMatchObject({ name: "TLS_KEY", value: KEY });
@@ -164,12 +164,12 @@ test.describe("creating", () => {
 
   test("a folder of the internal store opens it", async ({ page }) => {
     await openStory(page, "routes-secrets--folder");
-    await page.getByRole("button", { name: "New folder" }).click();
-    const dialog = page.getByRole("dialog", { name: "New folder" });
-    await dialog.getByRole("button", { name: "Create folder" }).click();
+    await page.getByRole("button", { name: "New Folder" }).click();
+    const dialog = page.getByRole("dialog", { name: "New Folder" });
+    await dialog.getByRole("button", { name: "Create Folder" }).click();
     await expect(dialog.getByText("Use only letters", { exact: false })).toBeVisible();
     await dialog.getByLabel("Name").fill("refunds");
-    await dialog.getByRole("button", { name: "Create folder" }).click();
+    await dialog.getByRole("button", { name: "Create Folder" }).click();
     await expect(page.getByText("This folder is empty")).toBeVisible();
     expect(await addressOf(page)).toBe("/secrets?path=%2Fpayments%2Frefunds");
   });
@@ -177,11 +177,11 @@ test.describe("creating", () => {
   test("a folder from a source navigates its paths live", async ({ page }) => {
     const requests = platformRequests(page);
     await openStory(page, "routes-secrets--secrets");
-    await page.getByRole("button", { name: "New folder" }).click();
-    const dialog = page.getByRole("dialog", { name: "New folder" });
+    await page.getByRole("button", { name: "New Folder" }).click();
+    const dialog = page.getByRole("dialog", { name: "New Folder" });
     await dialog.getByLabel("Name").fill("vault");
     await dialog.getByRole("radio", { name: "From source" }).click();
-    await dialog.getByRole("button", { name: "Create folder" }).click();
+    await dialog.getByRole("button", { name: "Create Folder" }).click();
     await expect(dialog.getByText("Choose a source.")).toBeVisible();
     await dialog.getByRole("combobox", { name: "Secret source" }).click();
     await page.getByRole("option", { name: "Legacy vault" }).click();
@@ -193,7 +193,7 @@ test.describe("creating", () => {
     await expectSettledAccessible(page);
     await dialog.getByRole("button", { name: "payments" }).click();
     await dialog.getByRole("button", { name: "kv" }).click();
-    await dialog.getByRole("button", { name: "Create folder" }).click();
+    await dialog.getByRole("button", { name: "Create Folder" }).click();
     await expect(dialog).toBeHidden();
     const post = requests.find((request) => request.method() === "POST");
     expect(post?.postDataJSON()).toMatchObject({
@@ -211,19 +211,19 @@ test.describe("deleting", () => {
     await openStory(page, "routes-secrets--source-folder");
     await askToDeleteFolder(page);
     const dialog = page.getByRole("alertdialog", { name: "Delete the folder /payments/db?" });
-    await dialog.getByRole("button", { name: "Delete folder" }).click();
+    await dialog.getByRole("button", { name: "Delete Folder" }).click();
     await expect(dialog.getByText("Services still use it")).toBeVisible();
     await expect(dialog.getByText("mcp_gateway/server:123", { exact: false })).toBeVisible();
-    await expect(dialog.getByRole("button", { name: "Delete folder" })).toHaveCount(0);
+    await expect(dialog.getByRole("button", { name: "Delete Folder" })).toHaveCount(0);
     await expectSettledAccessible(page);
     await dialog.getByRole("button", { name: "Close" }).click();
-    await expect(page.getByRole("button", { name: "More actions" })).toBeFocused();
+    await expect(page.getByRole("button", { name: "More Actions" })).toBeFocused();
   });
 
   test("an empty folder leads back to the one above", async ({ page }) => {
     await openStory(page, "routes-secrets--folder-empty");
     await askToDeleteFolder(page);
-    await page.getByRole("alertdialog").getByRole("button", { name: "Delete folder" }).click();
+    await page.getByRole("alertdialog").getByRole("button", { name: "Delete Folder" }).click();
     await expect(contents(page, "/").getByRole("link", { name: "payments" })).toBeVisible();
     await expect(page.getByRole("link", { name: "staging" })).toHaveCount(0);
   });
@@ -232,13 +232,13 @@ test.describe("deleting", () => {
     await openStory(page, "routes-secrets--secret");
     await page.getByRole("button", { name: "Delete" }).click();
     const dialog = page.getByRole("alertdialog", { name: "Delete STRIPE_API_KEY?" });
-    await dialog.getByRole("button", { name: "Delete secret" }).click();
+    await dialog.getByRole("button", { name: "Delete Secret" }).click();
     await expect(dialog.getByRole("listitem")).toHaveCount(2);
     await expect(dialog.getByRole("link", { name: "ci" })).toBeVisible();
 
     await openStory(page, "routes-secrets--secret-unused");
     await page.getByRole("button", { name: "Delete" }).click();
-    await page.getByRole("alertdialog").getByRole("button", { name: "Delete secret" }).click();
+    await page.getByRole("alertdialog").getByRole("button", { name: "Delete Secret" }).click();
     await expect(contents(page, "/payments").getByRole("link")).toHaveText(["db", "STRIPE_API_KEY"]);
   });
 });
@@ -288,10 +288,10 @@ test.describe("a secret", () => {
   test("replaces the value with its ETag", async ({ page }) => {
     const requests = platformRequests(page);
     await openStory(page, "routes-secrets--secret");
-    await page.getByRole("button", { name: "Replace value" }).click();
+    await page.getByRole("button", { name: "Replace Value" }).click();
     const dialog = page.getByRole("dialog", { name: "Replace the value of STRIPE_API_KEY" });
     await dialog.getByLabel("New value").fill("story-replaced-value");
-    await dialog.getByRole("button", { name: "Replace value" }).click();
+    await dialog.getByRole("button", { name: "Replace Value" }).click();
     await expect(toasts(page).getByText("The value of STRIPE_API_KEY was replaced.")).toBeVisible();
     const patch = requests.find((request) => request.method() === "PATCH");
     expect(patch?.headers()["if-match"]).toBeTruthy();
@@ -303,11 +303,11 @@ test.describe("a secret", () => {
   test("reveals a key of several lines as it was pasted", async ({ page }) => {
     const requests = platformRequests(page);
     await openStory(page, "routes-secrets--secret");
-    await page.getByRole("button", { name: "Replace value" }).click();
+    await page.getByRole("button", { name: "Replace Value" }).click();
     const dialog = page.getByRole("dialog", { name: "Replace the value of STRIPE_API_KEY" });
     await dialog.getByLabel("New value").focus();
     await paste(page, KEY);
-    await dialog.getByRole("button", { name: "Replace value" }).click();
+    await dialog.getByRole("button", { name: "Replace Value" }).click();
     await expect(dialog).toBeHidden();
     const patch = requests.find((request) => request.method() === "PATCH");
     expect(patch?.postDataJSON().data.attributes.value).toBe(KEY);
@@ -319,7 +319,7 @@ test.describe("a secret", () => {
     const requests = platformRequests(page);
     await openStory(page, "routes-secrets--secret-of-source");
     await expect(page.getByText(/^Ops vault, retrieved /u)).toBeVisible();
-    await expect(page.getByRole("button", { name: "Replace value" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Replace Value" })).toHaveCount(0);
     await expect(page.getByRole("button", { name: "Delete" })).toHaveCount(0);
     await page.getByRole("button", { name: "Reveal" }).click();
     await expect(page.getByText("story-value-of-database_password")).toBeVisible();
@@ -333,7 +333,7 @@ test.describe("a secret", () => {
     await openStory(page, "routes-secrets--secret-as-member");
     await expect(page.getByText("You may not see the value.", { exact: false })).toBeVisible();
     await expect(page.getByRole("button", { name: "Reveal" })).toHaveCount(0);
-    await expect(page.getByRole("button", { name: "Replace value" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Replace Value" })).toHaveCount(0);
   });
 });
 
@@ -352,16 +352,16 @@ test.describe("the Access tab", () => {
   test("gives a right; the one to see values is for people only", async ({ page }) => {
     const requests = platformRequests(page);
     await openStory(page, "routes-secrets--folder-access");
-    await page.getByRole("button", { name: "Give access" }).click();
+    await page.getByRole("button", { name: "Give Access" }).click();
     const dialog = page.getByRole("dialog", { name: "Give access to /payments" });
-    await expect(dialog.getByRole("radio", { name: "Service accounts" })).toBeVisible();
+    await expect(dialog.getByRole("radio", { name: "Service Accounts" })).toBeVisible();
     await dialog.getByRole("combobox", { name: "Right" }).click();
     await page.getByRole("option", { name: "Reveal" }).click();
-    await expect(dialog.getByRole("radio", { name: "Service accounts" })).toHaveCount(0);
+    await expect(dialog.getByRole("radio", { name: "Service Accounts" })).toHaveCount(0);
     await dialog.getByRole("radio", { name: "Teams" }).click();
     await dialog.getByRole("checkbox", { name: "Operations", exact: true }).check();
     await dialog.getByRole("switch", { name: "Include subteams" }).click();
-    await dialog.getByRole("button", { name: "Give access" }).click();
+    await dialog.getByRole("button", { name: "Give Access" }).click();
     await expect(toasts(page).getByText("Access was given.")).toBeVisible();
     await expect(page.getByRole("table", { name: "Who has access" })).toContainText("Operations");
     const post = requests.find((request) => request.method() === "POST");
@@ -383,24 +383,24 @@ test.describe("the way to the pages", () => {
     await openStory(page, "routes-secrets--secrets");
     const sidebar = page.getByRole("navigation", { name: "Main" });
     await expect(sidebar.getByRole("link", { name: "Secrets", exact: true })).toBeVisible();
-    await sidebar.getByRole("link", { name: "Secret sources" }).click();
-    await expect(page.getByRole("heading", { level: 1, name: "Secret sources" })).toBeVisible();
+    await sidebar.getByRole("link", { name: "Secret Sources" }).click();
+    await expect(page.getByRole("heading", { level: 1, name: "Secret Sources" })).toBeVisible();
 
     await openStory(page, "routes-secrets--secrets-without-rights");
     await expect(sidebar.getByRole("link", { name: "Secrets", exact: true })).toBeVisible();
-    await expect(sidebar.getByRole("link", { name: "Secret sources" })).toHaveCount(0);
+    await expect(sidebar.getByRole("link", { name: "Secret Sources" })).toHaveCount(0);
   });
 
   test("the command New secret asks for the folder", async ({ page }) => {
     await openStory(page, "routes-secrets--create-secret");
-    const dialog = page.getByRole("dialog", { name: "New secret" });
+    const dialog = page.getByRole("dialog", { name: "New Secret" });
     await dialog.getByRole("combobox", { name: "Folder" }).click();
     // The folder a source backs is read-only, so it is not offered.
     await expect(page.getByRole("option")).toHaveText(["/", "/mcp", "/payments", "/staging"]);
     await page.getByRole("option", { name: "/mcp" }).click();
     await dialog.getByLabel("Name").fill("NEW_TOKEN");
     await dialog.getByRole("textbox", { name: "Value" }).fill("story-new-value");
-    await dialog.getByRole("button", { name: "Create secret" }).click();
+    await dialog.getByRole("button", { name: "Create Secret" }).click();
     await expect(dialog).toBeHidden();
     await contents(page, "/").getByRole("link", { name: "mcp" }).click();
     await expect(page.getByRole("link", { name: "NEW_TOKEN" })).toBeVisible();
@@ -410,7 +410,7 @@ test.describe("the way to the pages", () => {
 test.describe("importing a .env file", () => {
   test("says what became of each name and keeps no value", async ({ page }) => {
     await openStory(page, "routes-secrets--folder");
-    await page.getByRole("button", { name: "More actions" }).click();
+    await page.getByRole("button", { name: "More Actions" }).click();
     await page.getByRole("menuitem", { name: "Import .env" }).click();
     const dialog = page.getByRole("dialog", { name: "Import a .env file into /payments" });
     await dialog.getByRole("button", { name: "Import", exact: true }).click();
@@ -418,7 +418,7 @@ test.describe("importing a .env file", () => {
     await dialog.getByRole("textbox", { name: "Content" }).fill("lower=story-imported");
     await dialog.getByRole("button", { name: "Import", exact: true }).click();
     await expect(dialog.getByRole("alert")).toContainText("The name of entry 1 is not valid.");
-    await dialog.getByLabel("Choose file").setInputFiles({
+    await dialog.getByLabel("Choose File").setInputFiles({
       name: ".env",
       mimeType: "text/plain",
       buffer: Buffer.from("STRIPE_API_KEY=story-imported\nPAYPAL_KEY=story-imported\n"),
@@ -429,7 +429,7 @@ test.describe("importing a .env file", () => {
     await expect(dialog.getByText("Left alone (1)")).toBeVisible();
     await expectSettledAccessible(page);
     await dialog.getByRole("button", { name: "Done" }).click();
-    await expect(page.getByRole("button", { name: "More actions" })).toBeFocused();
+    await expect(page.getByRole("button", { name: "More Actions" })).toBeFocused();
     await expect(page.getByRole("link", { name: "PAYPAL_KEY" })).toBeVisible();
     expect(await keptByPage(page)).not.toContain("story-imported");
   });

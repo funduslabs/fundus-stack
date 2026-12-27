@@ -5,4 +5,4 @@ const meta = { ...routeMeta, title: "Routes/Not found" } satisfies Meta;
 
 export default meta;
 
-export const NotFound = at({ path: "/no-such-page", heading: "Page not found" });
+export const NotFound = at({ path: "/no-such-page", heading: "Page Not Found" });

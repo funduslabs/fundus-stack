@@ -7,8 +7,6 @@ export interface ILogoProps extends Omit<ComponentProps<typeof AvatarPrimitive.R
   readonly name: string;
   /** URL of the logo; the initials show without one and when it cannot be loaded. */
   readonly src?: string | undefined;
-  /** The background the logo can be seen on, whatever the theme: `dark` for a white logo; `light` by default. */
-  readonly background?: "light" | "dark" | undefined;
   /** Hides the logo from assistive technology, next to the name as text. */
   readonly isDecorative?: boolean;
   /** The height, as of an `Avatar`; `md` by default. A wide logo gets up to about five times as wide. */

@@ -1,13 +1,16 @@
 import { Alert, Button, EmptyState } from "@fundusstack/module-sdk/components";
 import { Package } from "lucide-react";
 import type { JSX } from "react";
+import { useHost } from "../../../hooks/useHost.ts";
+import { PRODUCT_STATES } from "../constants/PRODUCT_STATES.ts";
 import type { IProductListProps } from "../interfaces/IProductListProps.ts";
-import { ProductCard } from "./ProductCard.tsx";
+import { productStateOf } from "../services/productStateOf.ts";
+import { ProductSection } from "./ProductSection.tsx";
 import { ProductsLoading } from "./ProductsLoading.tsx";
 import { useRegistryText } from "../hooks/useRegistryText.ts";
 
 /**
- * The products as cards, or that they are loading, could not be read or
+ * The products as cards in a section per state, or that they are loading, could not be read or
  * that the installation has none.
  *
  * @param props The read of the products.
@@ -15,6 +18,7 @@ import { useRegistryText } from "../hooks/useRegistryText.ts";
  */
 export function ProductList({ products }: IProductListProps): JSX.Element {
   const t = useRegistryText();
+  const { modules } = useHost();
   if (products.isPending) return <ProductsLoading />;
   if (products.isError) {
     const retry = (
@@ -30,12 +34,14 @@ export function ProductList({ products }: IProductListProps): JSX.Element {
     );
   }
   return (
-    <ul className="grid gap-4 xl:grid-cols-2" aria-label={t("productsList")}>
-      {products.data.map((product) => (
-        <li key={product.slug}>
-          <ProductCard product={product} />
-        </li>
+    <div>
+      {PRODUCT_STATES.map((state) => (
+        <ProductSection
+          key={state.state}
+          state={state}
+          products={products.data.filter((product) => productStateOf(product, modules) === state.state)}
+        />
       ))}
-    </ul>
+    </div>
   );
 }

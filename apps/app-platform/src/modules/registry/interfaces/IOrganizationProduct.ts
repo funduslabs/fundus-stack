@@ -6,6 +6,8 @@ export interface IOrganizationProduct {
   readonly name: Readonly<Record<string, string>>;
   /** What the product does. */
   readonly description: string;
+  /** The product's page on the public website, when its manifest names one. */
+  readonly websiteUrl?: string;
   /** Whether the platform can serve the product: `incompatible` versions and `unreachable` products cannot be loaded. */
   readonly status: "available" | "incompatible" | "unreachable";
   /** Whether the product is enabled for the organization. */

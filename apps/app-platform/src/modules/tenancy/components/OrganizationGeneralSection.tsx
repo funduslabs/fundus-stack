@@ -3,6 +3,7 @@ import { Field, Input, PageSection } from "@fundusstack/module-sdk/components";
 import type { ChangeEvent, JSX } from "react";
 import { useTenancyText } from "../hooks/useTenancyText.ts";
 import type { IOrganizationGeneralSectionProps } from "../interfaces/IOrganizationGeneralSectionProps.ts";
+import { OrganizationAddressField } from "./OrganizationAddressField.tsx";
 import { OrganizationLocaleField } from "./OrganizationLocaleField.tsx";
 
 /**
@@ -13,7 +14,7 @@ import { OrganizationLocaleField } from "./OrganizationLocaleField.tsx";
  * @returns The section.
  */
 export function OrganizationGeneralSection(props: IOrganizationGeneralSectionProps): JSX.Element {
-  const { draft, host, isNameMissing, canEdit, onChange } = props;
+  const { draft, host, baseDomain, isNameMissing, canEdit, onChange } = props;
   const t = useTenancyText();
   function handleNameChange(event: ChangeEvent<HTMLInputElement>): void {
     onChange({ ...draft, name: event.target.value });
@@ -32,9 +33,7 @@ export function OrganizationGeneralSection(props: IOrganizationGeneralSectionPro
         >
           <Input value={draft.name} maxLength={120} onChange={handleNameChange} />
         </Field>
-        <Field label={t("addressLabel")} description={t("addressDescription")}>
-          <Input value={host} readOnly />
-        </Field>
+        <OrganizationAddressField host={host} baseDomain={baseDomain} />
         <OrganizationLocaleField
           value={draft.defaultLocale}
           canEdit={canEdit}

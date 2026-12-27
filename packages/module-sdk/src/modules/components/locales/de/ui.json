@@ -60,6 +60,14 @@
   "field": {
     "required": "*"
   },
+  "infoPopover": {
+    "label": "Mehr Informationen"
+  },
+  "saveBar": {
+    "message": "Sie haben ungespeicherte Änderungen.",
+    "discard": "Verwerfen",
+    "save": "Änderungen speichern"
+  },
   "pagination": {
     "navigation": "Seitennavigation",
     "previous": "Vorherige Seite",

@@ -44,7 +44,7 @@ test("lists the service accounts with status and owner", async ({ page }) => {
     .filter({ has: page.getByRole("link", { name: "nightly", exact: true }) });
   await expect(nightly.getByText("Suspended", { exact: true })).toBeVisible();
   await expect(nightly.getByText("Bob", { exact: true })).toBeVisible();
-  await expect(navigation(page).getByRole("link", { name: "Service accounts" })).toHaveAttribute(
+  await expect(navigation(page).getByRole("link", { name: "Service Accounts" })).toHaveAttribute(
     "href",
     "/organization/service-accounts",
   );
@@ -56,8 +56,8 @@ test("an admin creates a service account owned by them, opens it, and creates an
 }) => {
   const changes = recordChanges(page);
   await openStory(page, "routes-service-accounts--service-accounts");
-  await page.getByRole("button", { name: "Create service account" }).click();
-  const create = page.getByRole("dialog", { name: "Create service account" });
+  await page.getByRole("button", { name: "Create Service Account" }).click();
+  const create = page.getByRole("dialog", { name: "Create Service Account" });
   await create.getByRole("textbox", { name: "Name" }).fill("deploy pipeline");
   await create.getByRole("button", { name: "Create" }).click();
 
@@ -78,10 +78,10 @@ test("an admin creates a service account owned by them, opens it, and creates an
   expect(await pathnameOf(page)).toBe(`/organization/service-accounts/${id}`);
   await expect(page.getByText("No client credentials")).toBeVisible();
 
-  await page.getByRole("button", { name: "Create secret" }).click();
-  const secret = page.getByRole("dialog", { name: "Create secret" });
+  await page.getByRole("button", { name: "Create Secret" }).click();
+  const secret = page.getByRole("dialog", { name: "Create Secret" });
   await secret.getByRole("textbox", { name: "Name" }).fill("ci");
-  await secret.getByRole("button", { name: "Create secret" }).click();
+  await secret.getByRole("button", { name: "Create Secret" }).click();
   await expect(page.getByText("This is the only time the secret is shown.", { exact: false })).toBeVisible();
   await page.getByRole("button", { name: "Done" }).click();
   const credentials = page.getByRole("table", { name: "Client credentials of deploy pipeline" });
@@ -126,7 +126,7 @@ test("deletes the account and returns to the list", async ({ page }) => {
     .getByRole("button", { name: "Delete" })
     .click();
 
-  await expect(page.getByRole("heading", { level: 1, name: "Service accounts" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Service Accounts" })).toBeVisible();
   expect(await pathnameOf(page)).toBe("/organization/service-accounts");
   const table = page.getByRole("table", { name: "Service accounts of Kestrel Logistics" });
   await expect(table.getByRole("link", { name: "ci", exact: true })).toBeVisible();
@@ -160,7 +160,7 @@ test("hides what needs permissions the user does not hold", async ({ page }) => 
   await expect(page.getByRole("heading", { name: "Client credentials" })).toHaveCount(0);
   await expect(page.getByRole("heading", { name: "Roles and permissions" })).toHaveCount(0);
   await expect(navigation(page).getByRole("link", { name: "Overview" })).toBeVisible();
-  await expect(navigation(page).getByRole("link", { name: "Service accounts" })).toHaveCount(0);
+  await expect(navigation(page).getByRole("link", { name: "Service Accounts" })).toHaveCount(0);
 });
 
 test("a member's console links to no service accounts", async ({ page }) => {

@@ -105,10 +105,12 @@ export {
 export { FeatureOffInDemo } from "./modules/components/components/FeatureOffInDemo.tsx";
 export type { IFeatureOffInDemoProps } from "./modules/components/interfaces/IFeatureOffInDemoProps.ts";
 export { EmptyState } from "./modules/components/components/EmptyState.tsx";
+export { FileDropzone } from "./modules/components/components/FileDropzone.tsx";
 export { Field, Fieldset } from "./modules/components/components/Field.tsx";
 export { FlipText } from "./modules/components/components/FlipText.tsx";
 export { Heading } from "./modules/components/components/Heading.tsx";
 export { IconButton } from "./modules/components/components/IconButton.tsx";
+export { InfoPopover } from "./modules/components/components/InfoPopover.tsx";
 export { Input } from "./modules/components/components/Input.tsx";
 export { Kbd, KbdShortcut } from "./modules/components/components/Kbd.tsx";
 export { Label } from "./modules/components/components/Label.tsx";
@@ -211,6 +213,7 @@ export type { IDialogContentProps } from "./modules/components/interfaces/IDialo
 export type { IDropdownMenuItemProps } from "./modules/components/interfaces/IDropdownMenuItemProps.ts";
 export type { IEmptyStateProps } from "./modules/components/interfaces/IEmptyStateProps.ts";
 export type { IFieldControlProps } from "./modules/components/interfaces/IFieldControlProps.ts";
+export type { IFileDropzoneProps } from "./modules/components/interfaces/IFileDropzoneProps.ts";
 export type { IFieldProps } from "./modules/components/interfaces/IFieldProps.ts";
 export type { IFieldsetProps } from "./modules/components/interfaces/IFieldsetProps.ts";
 export type { IFlipTextProps } from "./modules/components/interfaces/IFlipTextProps.ts";
@@ -249,6 +252,7 @@ export type { IToastOptions } from "./modules/components/interfaces/IToastOption
 export type { IToggleGroupItemProps } from "./modules/components/interfaces/IToggleGroupItemProps.ts";
 export type { IToggleGroupProps } from "./modules/components/interfaces/IToggleGroupProps.ts";
 export type { IToggleProps } from "./modules/components/interfaces/IToggleProps.ts";
+export type { IInfoPopoverProps } from "./modules/components/interfaces/IInfoPopoverProps.ts";
 export type { ITooltipProps } from "./modules/components/interfaces/ITooltipProps.ts";
 export type { ITooltipProviderProps } from "./modules/components/interfaces/ITooltipProviderProps.ts";
 export type { IAuthMethod } from "./modules/login/interfaces/IAuthMethod.ts";
@@ -274,6 +278,7 @@ export { AppShellBanner } from "./modules/components/components/AppShellBanner.t
 export { AppShellTopBarItem } from "./modules/components/components/AppShellTopBarItem.tsx";
 export { AuthLayout } from "./modules/components/components/AuthLayout.tsx";
 export { Page, PageHeader, PageSection } from "./modules/components/components/Page.tsx";
+export { SaveBar } from "./modules/components/components/SaveBar.tsx";
 export {
   Sidebar,
   SidebarContent,
@@ -292,6 +297,7 @@ export type { IAuthLayoutProps } from "./modules/components/interfaces/IAuthLayo
 export type { IPageHeaderProps } from "./modules/components/interfaces/IPageHeaderProps.ts";
 export type { IPageProps } from "./modules/components/interfaces/IPageProps.ts";
 export type { IPageSectionProps } from "./modules/components/interfaces/IPageSectionProps.ts";
+export type { ISaveBarProps } from "./modules/components/interfaces/ISaveBarProps.ts";
 export type { ISidebarContentProps } from "./modules/components/interfaces/ISidebarContentProps.ts";
 export type { ISidebarGroupProps } from "./modules/components/interfaces/ISidebarGroupProps.ts";
 export type { ISidebarItemProps } from "./modules/components/interfaces/ISidebarItemProps.ts";

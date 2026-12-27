@@ -5,4 +5,4 @@ const meta = { ...routeMeta, title: "Routes/My applications" } satisfies Meta;
 
 export default meta;
 
-export const MyApplications = at({ path: "/account/applications", heading: "My applications" });
+export const MyApplications = at({ path: "/account/applications", heading: "My Applications" });

@@ -78,7 +78,7 @@ image is `node /app/serve.mjs health`.
    `createModulePagesRoute`), its sidebar entries
    (`platform.navigation.items`), its commands
    (`platform.command-menu.commands`), its cards on the home page
-   (`platform.home.widgets`), its sections of the organization settings
+   (`platform.home.widgets`), its sections of the product settings
    (`platform.organization-settings.sections`), the addresses it offers
    in every `UrlField` (`platform.url-sources`) and its guided tours
    (`platform.tours`, see [Tours](#tours)). The host reads them with `usePlugin`; it reads
@@ -141,6 +141,10 @@ image is `node /app/serve.mjs health`.
      bar and the organization menu (`OrganizationLogo`), so a change shows at
      once; other open pages read it again when they get the focus. Without a
      logo, and when it cannot be read, the initials stand in for it.
+     The other settings are saved with the bar at the bottom
+     (`PageSaveBar`, the `SaveBar` of the module SDK), as on the pages of a
+     role, a customer service and a module: it is there while something is
+     unsaved, and leaving the page then asks whether to save (`useLeaveGuard`).
    - `/organization/service-accounts` (`platform.manage_service_accounts`
      in the sidebar): the service accounts with status, owner and expiry;
      creating one (owner, optional expiry).
@@ -180,7 +184,11 @@ image is `node /app/serve.mjs health`.
      enabled for the organisation, read-only. Organisations never enable or
      disable a product: only operators do. For the owner and the admins a
      product the platform keeps off shows the platform's reason, such as an
-     invalid manifest (`statusReason`).
+     invalid manifest (`statusReason`). "Learn More" opens the page the
+     product's manifest names (`websiteUrl`); a product that is not enabled
+     links to the support page.
+   - `/organization/support` (`platform.manage_organization` in the
+     sidebar): whom to contact, and the technical details to send along.
    - `/organization/applications` (`platform.manage_applications`): the
      OAuth applications (MCP clients) that registered themselves, with
      client id, redirect hosts, status, registration and last use, filtered
@@ -416,6 +424,12 @@ come from the platform in the user's language.
   page becomes visible.
 
 ## Organisation screens: teams, roles and permissions
+
+In the organisation's sidebar, users (active), teams, service accounts
+(active) and products (enabled) show how many there are (`count` of
+`HOST_NAVIGATION`, `NAVIGATION_COUNTS`): one small request each, kept for a
+minute and read again when the console changes the list. A number that cannot
+be read is left out, as is one from 10,000 on.
 
 Pages of the host below `/organization/` for admins of a self-hosted
 bundle: the teams in the directory domain

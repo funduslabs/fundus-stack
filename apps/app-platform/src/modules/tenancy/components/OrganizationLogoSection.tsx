@@ -4,6 +4,7 @@ import { OrganizationLogo } from "../../../components/OrganizationLogo.tsx";
 import { useOrganizationLogo } from "../../../hooks/useOrganizationLogo.ts";
 import { useTenancyText } from "../hooks/useTenancyText.ts";
 import type { IOrganizationLogoSectionProps } from "../interfaces/IOrganizationLogoSectionProps.ts";
+import { CurrentLogo } from "./CurrentLogo.tsx";
 import { LogoChooser } from "./LogoChooser.tsx";
 
 /**
@@ -18,14 +19,18 @@ export function OrganizationLogoSection({ canEdit }: IOrganizationLogoSectionPro
   const t = useTenancyText();
   const logo = useOrganizationLogo();
   const hasLogo = typeof logo.data?.data.attributes.image === "string";
+  const canUpload = canEdit && logo.isSuccess;
   return (
     <PageSection layout="split" title={t("logoTitle")} description={t("logoDescription")}>
       <div className="flex flex-col items-start gap-4">
-        <div className="flex min-h-10 max-w-full flex-wrap items-center gap-3">
-          <OrganizationLogo size="xl" />
-          {logo.isSuccess && !hasLogo && <Text tone="muted">{t("logoMissing")}</Text>}
-        </div>
-        {canEdit && logo.isSuccess && <LogoChooser hasLogo={hasLogo} />}
+        {canUpload && <LogoChooser hasLogo={hasLogo} />}
+        {!canUpload && hasLogo && <CurrentLogo />}
+        {!canUpload && !hasLogo && (
+          <div className="flex min-h-10 max-w-full flex-wrap items-center gap-3">
+            <OrganizationLogo size="xl" />
+            {logo.isSuccess && <Text tone="muted">{t("logoMissing")}</Text>}
+          </div>
+        )}
       </div>
     </PageSection>
   );
