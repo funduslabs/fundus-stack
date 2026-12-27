@@ -19,7 +19,7 @@ export interface TestConfigInput {
   readonly valkey: IValkeyEndpoint;
   /** The stub product, the origin of the test products. */
   readonly stubProduct: { readonly url: string };
-  /** The way out of the gateway (`platform.wayOut.url`). */
+  /** The way out of the proxy (`platform.wayOut.url`). */
   readonly wayOutUrl: string;
   /** The networks whose gateways and proxies the service trusts (`http.trustedProxies`). */
   readonly trustedNetworks: readonly string[];

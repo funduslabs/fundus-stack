@@ -10,7 +10,7 @@ export interface ICreatePseudonymizerArgs {
   readonly keys: IPseudonymKeys;
   /** The erasure journal (`createSqlErasureJournal`), outside the product database's backups. */
   readonly journal: IErasureJournal;
-  /** The service's slug, the start of its event types, e.g. `mcp-gateway`. */
+  /** The service's slug, the start of its event types, e.g. `gateway`. */
   readonly slug: string;
   /** Key version of a tenant that has none recorded yet; default 1. */
   readonly initialKeyVersion?: number;

@@ -7,7 +7,7 @@ const TIMEOUT_MS = 5000;
 
 /**
  * Fetches a JSON document of an identity provider through the way out of
- * the gateway (policy § 9.5 (6)) for a test of the provider: `unreachable`
+ * the proxy (policy § 9.5 (6)) for a test of the provider: `unreachable`
  * without an answer or with another status than `200`, `invalid_document`
  * when the answer is no JSON.
  *

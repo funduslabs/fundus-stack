@@ -6,7 +6,7 @@ import { findRegisteredProduct } from "../../../services/findRegisteredProduct.t
 /**
  * The slug of the service of the installation whose own credential (client
  * credentials) makes the request: only that says whose
- * gateway routes and certificate authorities of addresses it manages, never
+ * proxy routes and certificate authorities of addresses it manages, never
  * the body. Every other principal, a user, a
  * service account and a service acting for a caller included, is `403`
  * `forbidden`.

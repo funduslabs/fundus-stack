@@ -1,0 +1,24 @@
+# Configuration for running service-proxy locally (`pnpm start`).
+# Installations mount their own fundus.config.yaml (see deploy/).
+proxy:
+  logLevel: debug
+  # The address of service-platform inside the installation.
+  platformUrl: http://localhost:3001
+  # The host page: the image of app-platform (`docker run -p 8080:8080 app-platform`).
+  appPlatformUrl: http://localhost:8080
+  http:
+    trustedProxies: []
+  # The way out for the calls of the services to URLs that tenants entered
+  # (README: Way out); the proxy does not start without it.
+  wayOut:
+    port: 3002
+    host: 127.0.0.1
+    # Never reached. Name the networks of your own machine's containers here.
+    clusterNetworks:
+      - 172.17.0.0/16
+  telemetry:
+    # Prometheus scrapes GET http://127.0.0.1:9465/metrics; 9464, the default,
+    # is service-platform's on this machine.
+    prometheus:
+      port: 9465
+      host: 127.0.0.1

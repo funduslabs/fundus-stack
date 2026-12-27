@@ -1,5 +1,5 @@
 /**
- * @file Steps for a platform and a gateway of the scenario's own that
+ * @file Steps for a platform and a proxy of the scenario's own that
  * connect over mutual TLS with an internal authority of the scenario, and
  * for calls straight to that platform.
  */
@@ -14,7 +14,7 @@ import { testWayOut } from "../../support/wayOut/testWayOut.ts";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";
 import { sendTlsRequest } from "../../support/http/sendTlsRequest.ts";
 import { hostOf } from "../../support/service/hostOf.ts";
-import { startGateway } from "../../support/service/startGateway.ts";
+import { startProxy } from "../../support/service/startProxy.ts";
 import { startAppPlatform } from "../../support/containers/startAppPlatform.ts";
 import { startReplica } from "../../support/service/startReplica.ts";
 import { waitForReadiness } from "../../support/service/waitForReadiness.ts";
@@ -23,7 +23,7 @@ import { scenarioStoresOf } from "../../support/installation/scenarioStoresOf.ts
 import { writeTestConfig } from "../../support/service/writeTestConfig.ts";
 
 Given(
-  "the platform and its gateway connect over mutual TLS",
+  "the platform and its proxy connect over mutual TLS",
   { timeout: 90_000 },
   async function (this: PlatformWorld) {
     const { environment } = this;
@@ -37,9 +37,9 @@ Given(
       isTls: true,
       configFile: writeTestConfig({
         ...environment,
-        // Its own gateway: this platform does not trust the certificate of the shared one, and reads the manifests
+        // Its own proxy: this platform does not trust the certificate of the shared one, and reads the manifests
         // of customer services too, as it shares its database with the shared platform.
-        wayOutUrl: `https://${hostOf(`${name}-gateway`)}:${wayOutPort}`,
+        wayOutUrl: `https://${hostOf(`${name}-proxy`)}:${wayOutPort}`,
         servicePort: environment.service.port,
         ...scenarioStoresOf(this),
         directory: environment.runDirectory,
@@ -63,33 +63,33 @@ Given(
       },
       { timeoutMs: 60_000, description: "the platform with mutual TLS to become ready" },
     );
-    // An image of app-platform with a certificate of the scenario's authority, the only one its gateway trusts.
+    // An image of app-platform with a certificate of the scenario's authority, the only one its proxy trusts.
     const hostServer = await startAppPlatform({
       network: environment.network,
       name: `${name}-app-platform`,
       tls: { ...certificates.appPlatform, authorityFile: certificates.authorityFile },
     });
     this.hostServers.push(hostServer);
-    const gateway = await startGateway({
+    const proxy = await startProxy({
       appPlatformUrl: hostServer.url,
       // All addresses: its certificate is for `localhost`, whichever address that is.
       wayOut: testWayOut({ port: wayOutPort }),
       ...(this.publicAuthorityFile === undefined
         ? {}
         : { environment: { NODE_EXTRA_CA_CERTS: this.publicAuthorityFile } }),
-      name: `${name}-gateway`,
+      name: `${name}-proxy`,
       port: await findFreePort(),
       platformUrl: `https://${platform.host}:${port}`,
-      tls: { ...certificates.gateway, authorityFile: certificates.authorityFile },
+      tls: { ...certificates.proxy, authorityFile: certificates.authorityFile },
       valkeyUrl: environment.valkey.networkUrl ?? environment.valkey.url,
       trustedNetworks: environment.trustedNetworks,
       telemetry: { prometheusPort: await findFreePort(), otlpEndpoint: environment.otlpEndpoint },
       runDirectory: environment.runDirectory,
       network: environment.network,
     });
-    this.replicas.push(gateway);
-    await waitForReadiness(gateway.port);
-    this.servicePort = gateway.port;
+    this.replicas.push(proxy);
+    await waitForReadiness(proxy.port);
+    this.servicePort = proxy.port;
     this.internalTls = { certificates, platformPort: port };
     const caller = createMtlsFetch(identityOf(certificates));
     ok(caller, "No fetch over mutual TLS for the platform.");
@@ -110,11 +110,11 @@ function identityOf(certificates: InternalCertificates) {
 When(
   "a client with {string} sends GET {string} straight to the platform",
   async function (this: PlatformWorld, credential: string, path: string) {
-    ok(this.internalTls, "The platform and its gateway must connect over mutual TLS.");
+    ok(this.internalTls, "The platform and its proxy must connect over mutual TLS.");
     const { certificates, platformPort } = this.internalTls;
-    const clients: Readonly<Record<string, typeof certificates.gateway | undefined>> = {
+    const clients: Readonly<Record<string, typeof certificates.proxy | undefined>> = {
       "no certificate": undefined,
-      "the certificate of the gateway": certificates.gateway,
+      "the certificate of the proxy": certificates.proxy,
       "a certificate of another authority": certificates.stranger,
     };
     ok(Object.hasOwn(clients, credential), `Unknown client credential: ${credential}`);
@@ -132,7 +132,7 @@ When(
 When(
   "a client sends GET {string} over plain HTTP straight to the platform",
   async function (this: PlatformWorld, path: string) {
-    ok(this.internalTls, "The platform and its gateway must connect over mutual TLS.");
+    ok(this.internalTls, "The platform and its proxy must connect over mutual TLS.");
     const answer = await fetch(`http://127.0.0.1:${this.internalTls.platformPort}${path}`).catch(
       () => undefined,
     );

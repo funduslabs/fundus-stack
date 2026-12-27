@@ -1,10 +1,10 @@
-{{- $gateway := printf "%s-service-gateway" .Release.Name | trunc 63 | trimSuffix "-" }}
+{{- $proxy := printf "%s-service-proxy" .Release.Name | trunc 63 | trimSuffix "-" }}
 {{- $platform := printf "%s-service-platform" .Release.Name | trunc 63 | trimSuffix "-" }}
 {{- $config := dig "config" "platform" dict (index .Values "service-platform") }}
-The Fundus platform {{ .Chart.AppVersion }}: service-gateway, service-platform and app-platform,
+The Fundus platform {{ .Chart.AppVersion }}: service-proxy, service-platform and app-platform,
 each with two replicas by default.
 
-Every request from outside passes the gateway: http://{{ $gateway }}.{{ .Release.Namespace }}.svc:3000
+Every request from outside passes the proxy: http://{{ $proxy }}.{{ .Release.Namespace }}.svc:3000
 fundus.config.yaml of the platform: ConfigMap {{ printf "%s-fundus-config" .Release.Name }}
 {{- if .Values.global.fundus.mtls.enabled }}
 Mutual TLS inside the installation; the internal authority's issuer: {{ tpl .Values.global.fundus.mtls.issuerRef.name . }}
@@ -14,7 +14,7 @@ Hosts: {{ include "fundus-platform.ingressHosts" . | fromJsonArray | join ", " }
 {{- else }}
 
 Without an Ingress, reach it with:
-  kubectl --namespace {{ .Release.Namespace }} port-forward service/{{ $gateway }} 3000:3000
+  kubectl --namespace {{ .Release.Namespace }} port-forward service/{{ $proxy }} 3000:3000
 {{- end }}
 {{- $mail := index .Values "service-platform" "mailService" | default dict }}
 

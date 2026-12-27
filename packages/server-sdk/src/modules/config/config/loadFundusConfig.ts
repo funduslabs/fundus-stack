@@ -19,7 +19,7 @@ export function loadFundusConfig<TSchema extends z.ZodType>(
 ): IResult<z.infer<TSchema>, IError<"invalid_config">> {
   const environment = input.environment ?? process.env;
   const path = input.path ?? environment["FUNDUS_CONFIG"] ?? "fundus.config.yaml";
-  const document = readDocument(path);
+  const document = readDocument(path, input);
   if (!document.isOk) return document;
   const problems: string[] = [];
   const section = resolveReferences({
@@ -43,8 +43,20 @@ export function loadFundusConfig<TSchema extends z.ZodType>(
   return ok(result.data);
 }
 
-/** Reads and parses the YAML file into its top-level sections. */
-function readDocument(path: string): IResult<Record<string, unknown>, IError<"invalid_config">> {
+/** The problem of a file that has the section only under its former name, `undefined` for any other file. */
+function renamedSectionProblemOf(
+  { section, formerSection }: ILoadFundusConfigArgs<z.ZodType>,
+  document: Readonly<Record<string, unknown>>,
+): string | undefined {
+  if (formerSection === undefined || section in document || !(formerSection in document)) return undefined;
+  return `${formerSection}: the section is now called ${section}.`;
+}
+
+/** Reads and parses the YAML file into its top-level sections; refuses the former name of the section. */
+function readDocument(
+  path: string,
+  sections: ILoadFundusConfigArgs<z.ZodType>,
+): IResult<Record<string, unknown>, IError<"invalid_config">> {
   const text = readTextFile(path);
   if (!text.isOk) {
     return err({
@@ -64,6 +76,10 @@ function readDocument(path: string): IResult<Record<string, unknown>, IError<"in
   if (document.value === null || document.value === undefined) return ok({});
   if (!isMapping(document.value)) {
     return err({ code: "invalid_config", detail: `Configuration file ${path} must be a YAML mapping` });
+  }
+  const renamed = renamedSectionProblemOf(sections, document.value);
+  if (renamed !== undefined) {
+    return err({ code: "invalid_config", detail: `Invalid configuration in ${path}:\n  - ${renamed}` });
   }
   return ok(document.value);
 }

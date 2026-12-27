@@ -8,21 +8,21 @@ import { WAY_OUT_HEADERS } from "../constants/WAY_OUT_HEADERS.ts";
 
 /**
  * The one function a service needs for the way out (policy § 9.5 (6)): it
- * calls a URL that a tenant entered through `service-gateway`, which refuses
+ * calls a URL that a tenant entered through `service-proxy`, which refuses
  * blocked networks, presents the tenant's client certificate when the server
  * asks for one and writes the access log. The service never connects to the
  * URL itself, and no redirect is followed. Request and answer are streamed.
  *
  * ```ts
  * const send = createWayOutFetch({
- *   wayOutUrl: "https://gateway:3001",
- *   token: async () => (await credentials.forTenant(tenantId, { audience: "gateway" }).credential()).token,
+ *   wayOutUrl: "https://proxy:3001",
+ *   token: async () => (await credentials.forTenant(tenantId, { audience: "proxy" }).credential()).token,
  * });
  * const answer = await send("https://mcp.customer.example/mcp", { method: "POST", body });
  * ```
  *
- * @param args - The gateway's way out, the JWT of the service and the transport.
- * @returns The function. It fails with the code of the gateway's refusal
+ * @param args - The proxy's way out, the JWT of the service and the transport.
+ * @returns The function. It fails with the code of the proxy's refusal
  *   (`outbound_address_forbidden`, `unauthenticated`, `bad_gateway`,
  *   `gateway_timeout`), `invalid_request` for a URL that is not `http:` or
  *   `https:`, `upstream_redirect_refused` with `redirect: "error"`, and
@@ -46,7 +46,7 @@ export function createWayOutFetch(args: ICreateWayOutFetchArgs): IWayOutFetch {
   };
 }
 
-/** The request to the gateway: the call as it is, with the target and the JWT in headers of their own. */
+/** The request to the proxy: the call as it is, with the target and the JWT in headers of their own. */
 function transportInitOf(
   init: IWayOutRequestInit,
   input: { readonly target: URL; readonly token: string },
@@ -66,7 +66,7 @@ function transportInitOf(
   };
 }
 
-/** Why the gateway gave no answer: the call was cancelled, or it cannot be reached. */
+/** Why the proxy gave no answer: the call was cancelled, or it cannot be reached. */
 function failureOf(cause: unknown, signal: AbortSignal | undefined): IResult<never, IError> {
   if (signal?.aborted === true) {
     return err({ code: "client_closed_request", detail: "The request was cancelled or timed out.", cause });

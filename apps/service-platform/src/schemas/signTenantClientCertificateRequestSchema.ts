@@ -7,6 +7,6 @@ export const signTenantClientCertificateRequestSchema: z.ZodObject<{
 }> = z.object({
   /** The tenant whose authority signs. */
   tenantId: z.uuid(),
-  /** The PKCS #10 certificate request of the gateway, as PEM. */
+  /** The PKCS #10 certificate request of the proxy, as PEM. */
   request: z.string().min(1).max(8192),
 });

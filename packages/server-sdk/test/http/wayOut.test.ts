@@ -1,11 +1,11 @@
 import { createWayOutFetch, type IWayOutTransportInit } from "@fundusstack/server-sdk/http";
 import { describe, expect, it } from "vitest";
 
-/** A way out whose gateway answers with `answer`; records what the service sent it. */
+/** A way out whose proxy answers with `answer`; records what the service sent it. */
 function wayOutAnswering(answer: () => Response) {
   const sent: { url: string; init: IWayOutTransportInit }[] = [];
   const send = createWayOutFetch({
-    wayOutUrl: "https://gateway:3001",
+    wayOutUrl: "https://proxy:3001",
     token: async () => "service.jwt",
     fetch: async (url, init) => {
       sent.push({ url, init });
@@ -16,7 +16,7 @@ function wayOutAnswering(answer: () => Response) {
 }
 
 describe("createWayOutFetch", () => {
-  it("sends the call to the gateway with the URL and the JWT, credentials unchanged", async () => {
+  it("sends the call to the proxy with the URL and the JWT, credentials unchanged", async () => {
     const { send, sent } = wayOutAnswering(() => new Response("ok"));
     const answer = await send("https://mcp.customer.example/mcp?page=2", {
       method: "POST",
@@ -26,7 +26,7 @@ describe("createWayOutFetch", () => {
     expect(answer).toMatchObject({ isOk: true });
     expect(sent).toEqual([
       {
-        url: "https://gateway:3001",
+        url: "https://proxy:3001",
         init: {
           method: "POST",
           headers: {
@@ -42,7 +42,7 @@ describe("createWayOutFetch", () => {
     ]);
   });
 
-  it("asks the gateway to refuse private networks only when the call says so", async () => {
+  it("asks the proxy to refuse private networks only when the call says so", async () => {
     const { send, sent } = wayOutAnswering(() => new Response("ok"));
     await send("https://keys.example/jwks", { shouldRefusePrivateNetworks: true });
     await send("https://keys.example/jwks");
@@ -50,7 +50,7 @@ describe("createWayOutFetch", () => {
     expect(sent[1]?.init.headers).not.toHaveProperty("x-fundus-private-networks");
   });
 
-  it("names the customer service whose authority the gateway trusts only when the call says so", async () => {
+  it("names the customer service whose authority the proxy trusts only when the call says so", async () => {
     const { send, sent } = wayOutAnswering(() => new Response("ok"));
     await send("https://invoices.acme.example/.well-known/fundus-manifest", {
       customerService: "x-invoices",
@@ -66,7 +66,7 @@ describe("createWayOutFetch", () => {
     expect(sent[0]?.init).toMatchObject({ method: "PUT", duplex: "half" });
   });
 
-  it("returns the refusal of the gateway as an error", async () => {
+  it("returns the refusal of the proxy as an error", async () => {
     const { send } = wayOutAnswering(() =>
       Response.json(
         { errors: [{ detail: "The address of metadata.internal must not be reached." }] },
@@ -100,7 +100,7 @@ describe("createWayOutFetch", () => {
     });
   });
 
-  it("refuses other schemes without asking the gateway", async () => {
+  it("refuses other schemes without asking the proxy", async () => {
     const { send, sent } = wayOutAnswering(() => new Response("ok"));
     for (const url of ["file:///etc/passwd", "gopher://10.0.0.5/", "not a URL"]) {
       expect(await send(url)).toMatchObject({ isOk: false, error: { code: "invalid_request" } });
@@ -108,9 +108,9 @@ describe("createWayOutFetch", () => {
     expect(sent).toEqual([]);
   });
 
-  it("tells a cancelled call from a gateway that cannot be reached", async () => {
+  it("tells a cancelled call from a proxy that cannot be reached", async () => {
     const failing = createWayOutFetch({
-      wayOutUrl: "https://gateway:3001",
+      wayOutUrl: "https://proxy:3001",
       token: async () => "service.jwt",
       fetch: () => Promise.reject(new TypeError("fetch failed")),
     });

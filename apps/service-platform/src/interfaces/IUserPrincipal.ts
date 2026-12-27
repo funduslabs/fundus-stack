@@ -17,7 +17,7 @@ export interface IUserPrincipal {
   readonly email: string;
   /**
    * How the request was authenticated: a browser session, a forwarded
-   * product JWT, the JWT of the gateway or an OAuth access token.
+   * product JWT, the JWT of the proxy or an OAuth access token.
    */
   readonly credential:
     | ISessionCredential

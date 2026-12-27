@@ -2,7 +2,7 @@ Feature: Version endpoint
   `GET /api/platform/v1/version` names the running build and the API versions it serves.
 
   Background:
-    Given the requests of the scenario go to the platform behind the gateway
+    Given the requests of the scenario go to the platform behind the proxy
 
   @operation:getVersion:200
   Scenario: The version names the build and the API versions

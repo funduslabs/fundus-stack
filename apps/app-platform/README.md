@@ -6,12 +6,12 @@ extension points of the platform; every module of a tenant runs inside it. It is
 a package. It is a deployable of its own with its own image,
 `ghcr.io/funduslabs/app-platform`, and its own chart,
 [`deploy/charts/app-platform`](../../deploy/charts/app-platform/README.md).
-Until `service-gateway` forwards the page (FUN-157), `service-platform` serves
+Until `service-proxy` forwards the page (FUN-157), `service-platform` serves
 its build on every tenant origin, copied from this image by the chart and the
 compose setup.
 
 This README describes the code as it is today. The target architecture of the
-platform differs in places (among them a gateway service of its own and a module
+platform differs in places (among them a proxy service of its own and a module
 image and a service image per product); see "Where the rules live" in `AGENTS.md`.
 
 ## Image
@@ -26,7 +26,7 @@ The image serves the build on port 8080 with
 into one file and started by [`serve.mjs`](./serve.mjs): files below
 `/static/` cached for good (a missing one is `404`), other files with
 `no-cache` and an `ETag`, and every other path `index.html` with `no-store`.
-It sets no Content Security Policy: `service-gateway` forwards the page, sets
+It sets no Content Security Policy: `service-proxy` forwards the page, sets
 it and replaces `__FUNDUS_CSP_NONCE__` ([`src/cspNonce.ts`](./src/cspNonce.ts)).
 
 Its own `/etc/fundus/fundus.config.yaml` has an empty section `appPlatform`:
@@ -194,7 +194,7 @@ image is `node /app/serve.mjs health`.
      authority of its server, also `?action=register`). The platform's
      refusals show at their field: a taken slug, a URL at a loopback,
      link-local or metadata address, an authority that is none.
-   - `/organization/customer-services/<id>`: its address in the gateway
+   - `/organization/customer-services/<id>`: its address in the proxy
      (`/api/<slug>`), changing its name, URL and authority, disabling,
      enabling and removing it.
    - `/organization/modules` (`platform.manage_modules`; without it the
@@ -627,7 +627,7 @@ root route.
   `test/fixtures/sampleModules.tsx` serves module configurations from
   memory, the sample module `notes` (pages, navigation, a command, a home
   widget and an extension point for one banner) and the mock products
-  `mcp-gateway` and `connector`; `x-guide` offers a tour (`modulesWithTour`); `legacy` fails to load, and `reports` is
+  `gateway` and `connector`; `x-guide` offers a tour (`modulesWithTour`); `legacy` fails to load, and `reports` is
   a product not enabled for the organization (only the products overview
   shows it). The stories of module loading add the modules of the module
   tests to the list (`platformHandlers({ modules })`).

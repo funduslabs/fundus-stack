@@ -7,8 +7,8 @@ import { useInternalFetch } from "../clients/useInternalFetch.ts";
 import { usePlatformConfig } from "../clients/usePlatformConfig.ts";
 
 /**
- * Calls a URL through the way out of the gateway (policy § 9.5 (6)) and
- * reads its whole answer: the gateway checks the address it connects to,
+ * Calls a URL through the way out of the proxy (policy § 9.5 (6)) and
+ * reads its whole answer: the proxy checks the address it connects to,
  * a redirect is not followed but answered as it is, and time and size are
  * limited. Fails with `internal` when the way out gives no answer, the
  * answer takes too long or is larger than `maxBytes`.

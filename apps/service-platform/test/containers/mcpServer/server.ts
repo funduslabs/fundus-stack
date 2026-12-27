@@ -5,9 +5,9 @@
  * into one directory and runs it in a Node.js container. It serves
  * Streamable HTTP with sessions on `PORT`, path `/mcp`, without TLS (only
  * the stub product calls it). Its one tool, `search`, answers after
- * progress notifications 400 ms apart for longer than the gateway's
+ * progress notifications 400 ms apart for longer than the proxy's
  * `forwardTimeout` (`FORWARD_TIMEOUT_MS`), so the answer only arrives
- * through a gateway that keeps the stream open.
+ * through a proxy that keeps the stream open.
  */
 import { randomUUID } from "node:crypto";
 import { createServer } from "node:http";

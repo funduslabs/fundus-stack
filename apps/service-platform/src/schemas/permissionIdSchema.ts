@@ -3,7 +3,7 @@ import { z } from "zod";
 /**
  * `<slug>.<name>`: `platform` or a product slug, then the name in snake case.
  *
- * @example "platform.manage_users", "mcp-gateway.use"
+ * @example "platform.manage_users", "gateway.use"
  *
  * The OpenAPI component `PermissionId`.
  */

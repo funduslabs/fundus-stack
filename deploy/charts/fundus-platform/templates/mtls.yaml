@@ -2,7 +2,7 @@
 {{- $fullname := include "fundus-platform.fullname" . }}
 # The internal authority of the installation: a self-signed root that stays
 # the same while the certificates it issues rotate. Its Issuer issues the
-# certificates of service-platform, service-gateway (CN service-gateway) and
+# certificates of service-platform, service-proxy (CN service-proxy) and
 # the products.
 apiVersion: cert-manager.io/v1
 kind: Issuer

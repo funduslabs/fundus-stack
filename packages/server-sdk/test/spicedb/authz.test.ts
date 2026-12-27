@@ -497,7 +497,7 @@ describe("readSchema and writeSchema", () => {
 
 describe("spiceDbPermissionNameOf", () => {
   it("turns a permission id into a SpiceDB permission name", () => {
-    expect(spiceDbPermissionNameOf("mcp-gateway.approve_servers")).toBe("mcp_gateway_approve_servers");
+    expect(spiceDbPermissionNameOf("gateway.approve_servers")).toBe("gateway_approve_servers");
   });
 });
 

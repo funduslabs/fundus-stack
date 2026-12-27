@@ -33,7 +33,7 @@ const FILES = {
     'import { defineExtensionPoint, localizedText, type } from "@fundusstack/module-sdk";',
     'import { z } from "zod";',
     "export const serverTabs = defineExtensionPoint({",
-    '  id: "mcp-gateway.server.tabs",',
+    '  id: "gateway.server.tabs",',
     "  version: 1,",
     '  kind: "component",',
     "  isMultiple: true,",
@@ -116,7 +116,7 @@ describe("the development host of pnpm dev", () => {
     expect(await page.locator("main h2").textContent()).toBe("Invoices of Test User");
     expect(await page.locator("h1").textContent()).toBe("Development host: x-invoices 1.2.0");
     expect(await page.locator("nav a").allTextContents()).toEqual(["Home", "Invoices"]);
-    const tabs = page.getByRole("region", { name: "mcp-gateway.server.tabs" });
+    const tabs = page.getByRole("region", { name: "gateway.server.tabs" });
     await tabs.getByText("Invoices of the server", { exact: true }).waitFor({ timeout: 20_000 });
     expect(await page.locator("html").getAttribute("data-theme")).toBe("dark");
     expect(await page.getByRole("alert").count()).toBe(0);

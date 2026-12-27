@@ -5,7 +5,7 @@ import { z } from "zod";
  * permission of a customer service, `customer_permission:<tenant>/x-invoices/approve`.
  * Only responses use it.
  *
- * @example "mcp_gateway/server:srv_1"
+ * @example "gateway/server:srv_1"
  *
  * The OpenAPI component `StoredObjectRef`.
  */

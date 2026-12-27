@@ -6,7 +6,7 @@ import { operatorIdOf } from "../../../services/operatorIdOf.ts";
 import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 
 /**
- * Authenticates the JWT `service-gateway` got for the session of an
+ * Authenticates the JWT `service-proxy` got for the session of an
  * operator (policy § 9.5 (2), § 9.6 (1)) on the operator address: it must
  * verify as every service verifies one, with `aud` `platform` (or the slug of
  * the operator service whose call is admitted), no `tenantId`

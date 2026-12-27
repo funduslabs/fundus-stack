@@ -1,12 +1,12 @@
 Feature: The module proxy serves module files on the tenant origin
   Browsers never reach the server of a module. The module proxy of
-  `service-gateway` serves the files of the tenant's modules at
+  `service-proxy` serves the files of the tenant's modules at
   `/_modules/<slug>/<path>` by fetching `<module url>/<path>`: `GET` and
   `HEAD` only, without cookies, credentials, the query or the client's
   address, following no redirect, only for the user session of a tenant
   whose module list holds the module (its product is enabled, else `404`),
   and only JavaScript, CSS, JSON, fonts and images, with the media type the
-  gateway sets. No permission, version or license is checked: every user of
+  proxy sets. No permission, version or license is checked: every user of
   the tenant loads every module's configuration, whose `isEnabled` decides.
   The entry and every other file without a content hash in its name are
   fetched every time and revalidated by the browser, so a new build is live

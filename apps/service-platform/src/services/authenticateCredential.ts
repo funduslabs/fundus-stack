@@ -23,7 +23,7 @@ const JWT_PATTERN = /^[\w-]+\.[\w-]+\.[\w-]+$/u;
  * cookie, a bearer token (a platform JWT for `productJwt`, an OAuth access
  * token `foat_…` for `oauthAccessToken`, the access token `fcat_…` of a
  * service account for `bearerToken`) on a tenant host, or the operator
- * session cookie or the JWT the gateway got for it (`productJwt`) on the
+ * session cookie or the JWT the proxy got for it (`productJwt`) on the
  * operator address. `undefined` when there is none.
  * A credential of another tenant is not found in this tenant, and an access
  * token of a service account only works for the `audience` it was issued
@@ -90,7 +90,7 @@ async function authenticateBearer(
   return context.httpOperations.authenticateServiceAccountToken(context, { tenant, token, audience });
 }
 
-/** The operator of a JWT the gateway got for it, on the operator address. */
+/** The operator of a JWT the proxy got for it, on the operator address. */
 async function authenticateOperatorBearer(
   context: IOperationsContext,
   schemes: ReadonlySet<string>,

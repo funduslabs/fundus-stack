@@ -35,7 +35,7 @@ interface SecretConsumer {
 /** The consumer of each scenario. */
 const consumers = new WeakMap<PlatformWorld, SecretConsumer>();
 
-/** The service `notes` of a scenario, which reaches the platform through the gateway of the run. */
+/** The service `notes` of a scenario, which reaches the platform through the proxy of the run. */
 export function secretConsumerOf(world: PlatformWorld): SecretConsumer {
   const existing = consumers.get(world);
   if (existing !== undefined) return existing;

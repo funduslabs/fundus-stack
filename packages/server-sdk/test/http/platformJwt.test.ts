@@ -64,7 +64,7 @@ function signToken(key: TestKey, changes: TokenChanges = {}): Promise<string> {
   const issuedAt = changes.issuedAt ?? Math.floor(Date.now() / 1000);
   return new SignJWT({
     iss: ACME_ISSUER,
-    aud: "gateway",
+    aud: "proxy",
     sub: "usr_1",
     client_id: "platform",
     tenantId: "ten_1",
@@ -101,7 +101,7 @@ function createFakeJwks(keys: JWK[]): FakeJwks {
   return fake;
 }
 
-/** Creates the verifier of the `gateway` product on an installation with the tenants `ten_1` and `ten_2`. */
+/** Creates the verifier of the `proxy` product on an installation with the tenants `ten_1` and `ten_2`. */
 function createVerifier(
   jwks: FakeJwks,
   input: Partial<ICreatePlatformJwtVerifierArgs> = {},
@@ -109,7 +109,7 @@ function createVerifier(
   return createPlatformJwtVerifier({
     platformUrl: PLATFORM_URL,
     issuers: ISSUERS,
-    audience: "gateway",
+    audience: "proxy",
     jwksMaxAgeMs: 60_000,
     jwksRefreshIntervalMs: 10_000,
     fetchJson: jwks.fetchJson,
@@ -195,7 +195,7 @@ describe("createPlatformJwtVerifier", () => {
       status: "valid",
       claims: {
         iss: ACME_ISSUER,
-        aud: "gateway",
+        aud: "proxy",
         sub: "usr_1",
         client_id: "platform",
         tenantId: "ten_1",
@@ -299,7 +299,7 @@ describe("createPlatformJwtVerifier", () => {
     expect(await verify(await signToken(key, { claims: { aud: "other" } }))).toMatchObject({
       status: "invalid",
     });
-    expect(await verify(await signToken(key, { claims: { aud: ["gateway", "other"] } }))).toMatchObject({
+    expect(await verify(await signToken(key, { claims: { aud: ["proxy", "other"] } }))).toMatchObject({
       status: "invalid",
     });
     expect(await verify(await signToken(key, { claims: { aud: undefined } }))).toMatchObject({
@@ -575,7 +575,7 @@ function valkeyStoreOf(valkey: IIdempotencyValkey, service: string) {
 describe("createValkeyIdempotencyStore", () => {
   it("claims a key once, saves and removes its record under the service's prefix", async () => {
     const valkey = createFakeValkey();
-    const store = valkeyStoreOf(valkey, "gateway");
+    const store = valkeyStoreOf(valkey, "proxy");
     const record = { fingerprint: "f1", state: "processing" as const, expiresAt: Date.now() + 60_000 };
     expect(await store.claim("ten_1:createThing:k1", record)).toEqual({ isOk: true, value: undefined });
     expect(await store.claim("ten_1:createThing:k1", { ...record, fingerprint: "f2" })).toEqual({
@@ -584,7 +584,7 @@ describe("createValkeyIdempotencyStore", () => {
     });
     const completed = { ...record, state: "completed" as const, status: 201, body: "{}" };
     await store.save("ten_1:createThing:k1", completed);
-    expect(JSON.parse(valkey.entries.get("fundus:idempotency:gateway:ten_1:createThing:k1") ?? "")).toEqual(
+    expect(JSON.parse(valkey.entries.get("fundus:idempotency:proxy:ten_1:createThing:k1") ?? "")).toEqual(
       completed,
     );
     await store.remove("ten_1:createThing:k1");
@@ -593,10 +593,10 @@ describe("createValkeyIdempotencyStore", () => {
 
   it("keeps the records of services sharing one Valkey apart", async () => {
     const valkey = createFakeValkey();
-    const gateway = valkeyStoreOf(valkey, "gateway");
+    const proxy = valkeyStoreOf(valkey, "proxy");
     const notes = valkeyStoreOf(valkey, "notes");
     const record = { fingerprint: "f1", state: "processing" as const, expiresAt: Date.now() + 60_000 };
-    expect(await gateway.claim("ten_1:usr_1:createThing:k1", record)).toEqual({
+    expect(await proxy.claim("ten_1:usr_1:createThing:k1", record)).toEqual({
       isOk: true,
       value: undefined,
     });

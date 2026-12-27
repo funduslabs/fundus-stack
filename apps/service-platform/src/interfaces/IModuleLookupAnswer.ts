@@ -1,5 +1,5 @@
 /**
- * What `service-gateway` looks up to serve the modules of a tenant and to
+ * What `service-proxy` looks up to serve the modules of a tenant and to
  * build the Content Security Policy of the host page.
  */
 export interface IModuleLookupAnswer {

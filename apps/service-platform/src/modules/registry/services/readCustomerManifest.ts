@@ -12,7 +12,7 @@ import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 
 /**
  * Reads the manifest of a customer service at
- * `<url>/.well-known/fundus-manifest` through the way out of the gateway
+ * `<url>/.well-known/fundus-manifest` through the way out of the proxy
  * (policy § 9.5 (6)), which presents the tenant's client certificate and
  * trusts the authority the service is registered with: `GET` without
  * credentials for the service, within `durations.manifestTimeout`,

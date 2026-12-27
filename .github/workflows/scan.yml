@@ -60,7 +60,7 @@ jobs:
               head -c 12000 <<< "$output" | sed 's/^/    /'
             } >> "$report"
           }
-          for image in service-platform service-gateway app-platform service-smtp-mail; do
+          for image in service-platform service-proxy app-platform service-smtp-mail; do
             scan "$image" trivy image --quiet --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 \
               "ghcr.io/funduslabs/$image:latest"
           done

@@ -18,7 +18,7 @@ import { callingServiceOf } from "./callingServiceOf.ts";
  * organization, always for the service of the calling credential
  * (`callingServiceOf`, else `403`), and emits
  * `platform.address_certificate_authority.created`. From the next call on,
- * the gateway trusts it, and no other authority, for this origin. A value
+ * the proxy trusts it, and no other authority, for this origin. A value
  * that is no usable origin or authority is `422`; an origin that has an
  * entry in the organization is `409` `conflict`, whichever service
  * registered it.

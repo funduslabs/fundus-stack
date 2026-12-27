@@ -102,7 +102,7 @@ Feature: Set, change or remove the logo of your organization
     Then the response status is 413
     And the response is the error "request_too_large"
     And the response matches the documented schema
-    # The connection the gateway sent it over still serves the next request.
+    # The connection the proxy sent it over still serves the next request.
     When "alice" sends GET "/api/platform/v1/organization/logo" to tenant "acme"
     Then the response status is 200
 

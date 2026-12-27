@@ -6,7 +6,7 @@ const story = (name: string) => `testing-devhost--${name}`;
 test.describe("DevHost", () => {
   test("checks the module as the host does: without its permission the module is off", async ({ page }) => {
     await openStory(page, story("default"));
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Development host: mcp-gateway 1.4.0");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Development host: gateway 1.4.0");
     await expect(page.getByRole("navigation", { name: "Navigation" }).getByRole("link")).toHaveText(["Home"]);
     await expect(page.getByRole("alert")).toHaveCount(0);
   });
@@ -15,7 +15,7 @@ test.describe("DevHost", () => {
     page,
   }) => {
     await openStory(page, story("default"));
-    await page.getByLabel("Permissions").fill("mcp-gateway.use mcp-gateway.approve_servers");
+    await page.getByLabel("Permissions").fill("gateway.use gateway.approve_servers");
     await page.getByRole("button", { name: "Apply Permissions" }).click();
     const navigation = page.getByRole("navigation", { name: "Navigation" });
     await expect(navigation.getByRole("link")).toHaveText(["Home", "Approvals"]);
@@ -27,7 +27,7 @@ test.describe("DevHost", () => {
     await openStory(page, story("default"));
     await page.getByLabel("Language").selectOption("de");
     await page.getByLabel("Design").selectOption("dark");
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Entwicklungs-Host: mcp-gateway 1.4.0");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Entwicklungs-Host: gateway 1.4.0");
     await expect(page.getByRole("navigation", { name: "Navigation" }).getByRole("link")).toHaveText([
       "Start",
     ]);
@@ -38,7 +38,7 @@ test.describe("DevHost", () => {
   test("shows why a defective module is off", async ({ page }) => {
     await openStory(page, story("defective-module"));
     await expect(page.getByRole("alert")).toHaveText(
-      /^mcp-gateway is defective: the platform \S+ is not in the range \^0\.1/u,
+      /^gateway is defective: the platform \S+ is not in the range \^0\.1/u,
     );
     await expect(page.getByRole("navigation", { name: "Navigation" }).getByRole("link")).toHaveText(["Home"]);
   });
@@ -46,7 +46,7 @@ test.describe("DevHost", () => {
   test("shows why a module could not be loaded", async ({ page }) => {
     await openStory(page, story("unavailable-module"));
     await expect(page.getByRole("alert")).toHaveText(
-      "mcp-gateway could not be loaded: Error: the remote does not answer",
+      "gateway could not be loaded: Error: the remote does not answer",
     );
   });
 });

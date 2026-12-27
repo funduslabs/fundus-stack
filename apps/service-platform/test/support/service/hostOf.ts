@@ -3,8 +3,8 @@ import { networkDomain } from "./networkDomain.ts";
 
 /**
  * The name on the run's network of the service container that
- * `startService` or `startGateway` starts under a name, known before it
- * starts: a platform names its gateway's way out before the gateway runs.
+ * `startService` or `startProxy` starts under a name, known before it
+ * starts: a platform names its proxy's way out before the proxy runs.
  */
 export function hostOf(name: string): string {
   return `${networkAliasOf(name)}.${networkDomain()}`;

@@ -68,6 +68,20 @@ describe("loadFundusConfig", () => {
     });
   });
 
+  it("refuses a file with only the former name of the section, and names the new one", () => {
+    const input = { schema, section: "proxy", formerSection: "gateway", environment: {} };
+    const former = writeConfig("gateway:\n  name: demo\n  password: x\n");
+    expect(loadFundusConfig({ ...input, path: former })).toEqual({
+      isOk: false,
+      error: {
+        code: "invalid_config",
+        detail: `Invalid configuration in ${former}:\n  - gateway: the section is now called proxy.`,
+      },
+    });
+    const both = writeConfig("proxy:\n  name: demo\n  password: x\ngateway:\n  ofAnotherService: true\n");
+    expect(loadFundusConfig({ ...input, path: both })).toMatchObject({ isOk: true, value: { name: "demo" } });
+  });
+
   it("fails when the file cannot be read", () => {
     expect(
       loadFundusConfig({ schema, section: "platform", path: "/does/not/exist.yaml", environment: {} }),

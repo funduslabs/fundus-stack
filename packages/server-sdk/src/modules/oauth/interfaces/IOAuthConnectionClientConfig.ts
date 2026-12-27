@@ -26,10 +26,10 @@ export interface IOAuthConnectionClientConfig {
   /** How long a person may take to authorize, in milliseconds. Default 600 000 (10 minutes). */
   readonly authorizationTtl?: number;
   /**
-   * Calls every target through the way out of `service-gateway` (policy
+   * Calls every target through the way out of `service-proxy` (policy
    * § 9.5 (6)), e.g. what `createWayOutFetch` of `@fundusstack/server-sdk/http`
    * returns for the client's tenant: the service connects to no URL a tenant
-   * entered. The gateway refuses blocked, loopback, metadata and cluster
+   * entered. The proxy refuses blocked, loopback, metadata and cluster
    * addresses on the address it connects to, so private addresses are
    * accepted here unless it blocks them.
    */

@@ -10,6 +10,6 @@ export interface ICreateCustomerServiceArgs {
   readonly certificateAuthority: string;
   /** The service account with whose access token the service delivers its events. */
   readonly serviceAccountId?: string;
-  /** `active` by default; `disabled` registers the service without letting the gateway reach it. */
+  /** `active` by default; `disabled` registers the service without letting the proxy reach it. */
   readonly status?: "active" | "disabled";
 }

@@ -1,0 +1,10 @@
+# fundus.config.yaml of the proxy: its `proxy` section only.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "service-proxy.fullname" . }}-config
+  labels:
+    {{- include "service-proxy.labels" . | nindent 4 }}
+data:
+  fundus.config.yaml: |
+    {{- include "service-proxy.config" . | nindent 4 }}

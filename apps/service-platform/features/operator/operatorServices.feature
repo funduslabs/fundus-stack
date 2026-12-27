@@ -1,7 +1,7 @@
 Feature: Reach a service of the operators on the operator address
   `platform.operatorServices` lists the services operators reach on the
   operator address besides the platform, such as `service-operator`. The
-  gateway forwards `/api/<slug>/…` there to the service with the operator's
+  proxy forwards `/api/<slug>/…` there to the service with the operator's
   JWT for its slug: `aud` the slug, no `tenantId`, the operator address as
   `iss`. The token exchange issues an operator's JWT only for `platform` and
   for these slugs, and the platform admits a call only with an operator's JWT

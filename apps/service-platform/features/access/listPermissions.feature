@@ -37,7 +37,7 @@ Feature: List the permissions that can be given
     Then the response lists the resources "notes.edit,notes.manage,notes.use" in this order
     When "bob" sends GET "/api/platform/v1/organization/permissions?filter[product]=wiki,legacy" to tenant "acme"
     Then the response lists the resources "wiki.use" in this order
-    When "bob" sends GET "/api/platform/v1/organization/permissions?filter[product]=mcp-gateway" to tenant "acme"
+    When "bob" sends GET "/api/platform/v1/organization/permissions?filter[product]=gateway" to tenant "acme"
     Then the response lists 0 resources
 
   @operation:listPermissions:200

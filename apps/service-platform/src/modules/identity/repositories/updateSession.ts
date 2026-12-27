@@ -10,7 +10,7 @@ import { identitySession } from "../tables/identitySession.ts";
 
 /**
  * Changes a session and returns it as stored. Revoking it (`revokedAt`)
- * records its token in the transaction, for the gateway to forget, and
+ * records its token in the transaction, for the proxy to forget, and
  * forgets the browser that signed in with it (`forgetKnownBrowser`).
  *
  * @param transaction - The transaction of the tenant or operator partition the session belongs to.

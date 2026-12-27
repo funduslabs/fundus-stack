@@ -1,5 +1,5 @@
 /**
- * What `service-gateway` looks up to serve a customer module for its checks
+ * What `service-proxy` looks up to serve a customer module for its checks
  * in the administration, active or switched off.
  */
 export interface IModuleCheckLookupAnswer {

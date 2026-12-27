@@ -17,15 +17,15 @@ import { endedDemoOf } from "./endedDemoOf.ts";
 import { isOperatorHost } from "./isOperatorHost.ts";
 import { usePlatformConfig } from "../clients/usePlatformConfig.ts";
 
-/** The header with which `service-gateway` asks for data it needs to route a request. */
+/** The header with which `service-proxy` asks for data it needs to route a request. */
 const LOOKUP_HEADER = "x-fundus-lookup";
 
-/** With it, a request is the gateway's own: the gateway removes it, like the lookup header, from every client request. */
+/** With it, a request is the proxy's own: the proxy removes it, like the lookup header, from every client request. */
 const ADMISSION_HEADER = "x-fundus-admission";
 
 /**
- * The lookups the gateway may ask for, by the value of the header: each reads
- * what the gateway needs of the request's tenant (and, for the modules, of
+ * The lookups the proxy may ask for, by the value of the header: each reads
+ * what the proxy needs of the request's tenant (and, for the modules, of
  * its user) and the member of the answer that holds it.
  */
 const LOOKUPS: Readonly<
@@ -45,11 +45,11 @@ const WAY_OUT_LOOKUP = "way-out";
 /** The lookup of the address: what the host of a request is, before any credential is read. */
 const ADDRESS_LOOKUP = "address";
 
-/** The lookup of the hosts of all service addresses, which the gateway keeps, so that no request waits for it. */
+/** The lookup of the hosts of all service addresses, which the proxy keeps, so that no request waits for it. */
 const SERVICE_ADDRESSES_LOOKUP = "service-addresses";
 
 /**
- * Whether the gateway passes the requests to a tenant's address on, by the
+ * Whether the proxy passes the requests to a tenant's address on, by the
  * status of the tenant: an active one is served; a suspended one, also one
  * marked for deletion, answers `403`; one being deleted still answers the
  * services that confirm the deletion, so the platform decides there. A
@@ -108,7 +108,7 @@ async function lookupWayOutCaller(
 }
 
 /**
- * The lookups of `service-gateway`. The gateway sends the request it
+ * The lookups of `service-proxy`. The proxy sends the request it
  * received, without the body, with `X-Fundus-Lookup: <kind>` and gets what
  * it needs to route that request:
  *
@@ -124,11 +124,11 @@ async function lookupWayOutCaller(
  *   of the tenant, active or switched off, in the order of registration, so
  *   that the module proxy serves it to the administration for its checks;
  *   only for a user who holds `platform.manage_modules`, else `403`.
- * - `way-out`: `{ tenantId }` of the JWT (`aud` `gateway`) with which a
+ * - `way-out`: `{ tenantId }` of the JWT (`aud` `proxy`) with which a
  *   service calls the way out; `401` for anything else. With
  *   `X-Fundus-Customer-Service: <slug>` also `customerService: { url,
  *   certificateAuthority }` of that customer service of the tenant, whose
- *   authority the gateway trusts for the call, or `404`. Only with
+ *   authority the proxy trusts for the call, or `404`. Only with
  *   `X-Fundus-Admission: 1`; the host does not matter.
  * - `address`: what the host of the request is, before any credential is
  *   read: `{ address: "operator" }` for the operator address (while
@@ -139,19 +139,19 @@ async function lookupWayOutCaller(
  *   (`ADDRESS_ACCESS`), with `endedDemo: { locale, keptUntil?, contactUrl? }`
  *   for a demo that has ended (`endedDemoOf`), `404` for any other host. Only with
  *   `X-Fundus-Admission: 1`; it needs no credential, as every host answers
- *   the same through the gateway.
+ *   the same through the proxy.
  * - `service-addresses`: `{ hosts }`, the host of every address of a service
  *   (`platform.serviceAddresses`). Only with `X-Fundus-Admission: 1`; the host
  *   of the request does not matter.
  *
- * The tenant of the other lookups comes from the platform JWT the gateway got for the caller of the call it
+ * The tenant of the other lookups comes from the platform JWT the proxy got for the caller of the call it
  * routes, never from the host, and that JWT must be valid and name a tenant (`401`; no cookie and no opaque
  * token is read here, policy § 9.5 (3)): the headers are no secret, and whoever reaches this service must
- * learn nothing they have no sign-in for. The gateway removes both from every request of a client. It
+ * learn nothing they have no sign-in for. The proxy removes both from every request of a client. It
  * answers only `GET` (`405`) and only a lookup of the list above (`400`). It runs as a Nitro middleware
  * (`src/middleware/06.lookup.ts`); every request without the header goes on to the routes.
  *
- * @param event - The request event, with the lookup header and the gateway's JWT.
+ * @param event - The request event, with the lookup header and the proxy's JWT.
  * @param next - Hands every request without the header on to the routes.
  * @returns The lookup answer, the error answer, or what `next` returns.
  */
@@ -173,10 +173,10 @@ async function answerLookup(event: H3Event, kind: string): Promise<IResult<Respo
   }
   const context = readOperationsContext(event);
   if (!context.isOk) return context;
-  const isGatewayOwn = event.req.headers.get(ADMISSION_HEADER) === "1";
-  if (kind === WAY_OUT_LOOKUP && isGatewayOwn) return lookupWayOutCaller(context.value, event.req);
-  if (kind === ADDRESS_LOOKUP && isGatewayOwn) return lookupAddress(context.value);
-  if (kind === SERVICE_ADDRESSES_LOOKUP && isGatewayOwn) {
+  const isProxyOwn = event.req.headers.get(ADMISSION_HEADER) === "1";
+  if (kind === WAY_OUT_LOOKUP && isProxyOwn) return lookupWayOutCaller(context.value, event.req);
+  if (kind === ADDRESS_LOOKUP && isProxyOwn) return lookupAddress(context.value);
+  if (kind === SERVICE_ADDRESSES_LOOKUP && isProxyOwn) {
     return ok(Response.json({ hosts: usePlatformConfig().serviceAddresses.map(({ host }) => host) }));
   }
   return answerCallerLookup(context.value, kind);

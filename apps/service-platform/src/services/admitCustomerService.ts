@@ -10,7 +10,7 @@ import type { IRequestContext } from "../interfaces/IRequestContext.ts";
  * of another tenant is never found. Otherwise the answer names the service's
  * address (`base`), the path below it with the query, the tenant
  * (`tenantId`) whose client
- * certificate the gateway presents, and the authority of the service's
+ * certificate the proxy presents, and the authority of the service's
  * server certificate (`certificateAuthority`), the only one it trusts.
  *
  * @param caller - The request context of the admission, with the tenant and the URL.

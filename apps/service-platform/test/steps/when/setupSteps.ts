@@ -22,7 +22,7 @@ import { startInstallation } from "../../support/service/startInstallation.ts";
 import { startReplica } from "../../support/service/startReplica.ts";
 import { writeTestConfig } from "../../support/service/writeTestConfig.ts";
 
-/** How long the start of an installation and its gateway may take. */
+/** How long the start of an installation and its proxy may take. */
 const START_TIMEOUT_MS = 180_000;
 
 /** The `platform.setup` of a step's table, its owner as an alias. */
@@ -74,7 +74,7 @@ When(
   "the earlier replica of the installation stops",
   { timeout: 60_000 },
   async function (this: PlatformWorld) {
-    // The replica that joined last and its gateway keep running.
+    // The replica that joined last and its proxy keep running.
     await Promise.all(this.replicas.splice(0, this.replicas.length - 2).map((replica) => replica.stop()));
   },
 );

@@ -1,13 +1,13 @@
 import { z } from "zod";
 
-/** Limits the platform counts itself; every request is limited by `service-gateway` (`gateway.rateLimits`). */
+/** Limits the platform counts itself; every request is limited by `service-proxy` (`proxy.rateLimits`). */
 export const rateLimitsConfigSchema = z
   .object({
-    /** Removed: `service-gateway` limits every request. */
+    /** Removed: `service-proxy` limits every request. */
     requestsPerClient: z
       .never({
         error:
-          "platform.rateLimits.requestsPerClient is gone: service-gateway limits every request, set gateway.rateLimits.perClient.",
+          "platform.rateLimits.requestsPerClient is gone: service-proxy limits every request, set proxy.rateLimits.perClient.",
       })
       .optional(),
     /**

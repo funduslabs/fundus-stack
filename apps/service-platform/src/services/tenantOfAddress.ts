@@ -13,7 +13,7 @@ import { usePlatformConfig } from "../clients/usePlatformConfig.ts";
  * tenant whose stored address is the host, when it is active (with
  * `beingDeleted`, also when it is being deleted). The operator address and
  * the internal address have none (`undefined`). Any other host is `404`;
- * `service-gateway` answers it before, and decides which operations each
+ * `service-proxy` answers it before, and decides which operations each
  * kind of address reaches.
  *
  * @param context - The request context with the URL of the request.

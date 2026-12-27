@@ -32,7 +32,7 @@ export const registryCustomerService = platformSchema
       certificateAuthority: text("certificate_authority").notNull(),
       /** The service account that delivers the events of the service; `null` when it delivers none. */
       serviceAccountId: uuidColumn("service_account_id"),
-      /** `active`, or `disabled` (the gateway does not forward calls). */
+      /** `active`, or `disabled` (the proxy does not forward calls). */
       status: text("status", { enum: ["active", "disabled"] })
         .notNull()
         .default("active"),

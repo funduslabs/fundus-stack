@@ -5,10 +5,10 @@ import type { PlatformToast } from "@fundusstack/module-sdk";
 import { createPlatform, type CreatePlatformInput } from "@fundusstack/module-sdk/host";
 
 const server = setupServer(
-  http.get(`${location.origin}/api/mcp-gateway/v1/servers`, ({ request }) =>
+  http.get(`${location.origin}/api/gateway/v1/servers`, ({ request }) =>
     HttpResponse.json({ data: [], traceparent: request.headers.get("traceparent") }),
   ),
-  http.get(`${location.origin}/api/mcp-gateway/v1/missing`, () =>
+  http.get(`${location.origin}/api/gateway/v1/missing`, () =>
     HttpResponse.json({ errors: [{ code: "not_found", detail: "No such server." }] }, { status: 404 }),
   ),
 );
@@ -19,8 +19,8 @@ function input(overrides: Partial<CreatePlatformInput> = {}): CreatePlatformInpu
   return {
     principal: { id: "usr_1", type: "user", displayName: "Ada" },
     tenant: { id: "ten_1", name: "Acme" },
-    module: { slug: "mcp-gateway", name: "MCP Gateway", version: "1.4.0" },
-    permissions: ["mcp-gateway.use", "mcp-gateway.approve_servers"],
+    module: { slug: "gateway", name: "Gateway", version: "1.4.0" },
+    permissions: ["gateway.use", "gateway.approve_servers"],
     toast: () => {},
     ...overrides,
   };
@@ -37,7 +37,7 @@ describe("createPlatform", () => {
       "fetch",
       "notifications",
     ]);
-    expect(platform.module).toEqual({ slug: "mcp-gateway", name: "MCP Gateway", version: "1.4.0" });
+    expect(platform.module).toEqual({ slug: "gateway", name: "Gateway", version: "1.4.0" });
     expect(platform.tenant).toEqual({ id: "ten_1", name: "Acme" });
     expect(platform.principal).toEqual({ id: "usr_1", type: "user", displayName: "Ada" });
     expect(Object.isFrozen(platform)).toBe(true);
@@ -59,28 +59,28 @@ describe("createPlatform", () => {
 
   it("answers tenant-wide permission checks", () => {
     const platform = createPlatform(input());
-    expect(platform.permissions.has("mcp-gateway.approve_servers")).toBe(true);
-    expect(platform.permissions.has("mcp-gateway.manage")).toBe(false);
+    expect(platform.permissions.has("gateway.approve_servers")).toBe(true);
+    expect(platform.permissions.has("gateway.manage")).toBe(false);
   });
 
   it("copies a list of permissions, but asks permissions given with has on every check", () => {
-    const list = ["mcp-gateway.use"];
+    const list = ["gateway.use"];
     const copied = createPlatform(input({ permissions: list }));
-    list.push("mcp-gateway.approve_servers");
-    expect(copied.permissions.has("mcp-gateway.approve_servers")).toBe(false);
-    let granted = new Set(["mcp-gateway.use"]);
+    list.push("gateway.approve_servers");
+    expect(copied.permissions.has("gateway.approve_servers")).toBe(false);
+    let granted = new Set(["gateway.use"]);
     const live = createPlatform(input({ permissions: { has: (permission) => granted.has(permission) } }));
-    expect(live.permissions.has("mcp-gateway.approve_servers")).toBe(false);
-    granted = new Set(["mcp-gateway.use", "mcp-gateway.approve_servers"]);
-    expect(live.permissions.has("mcp-gateway.approve_servers")).toBe(true);
+    expect(live.permissions.has("gateway.approve_servers")).toBe(false);
+    granted = new Set(["gateway.use", "gateway.approve_servers"]);
+    expect(live.permissions.has("gateway.approve_servers")).toBe(true);
   });
 
   it("sends requests of the tenant's origin with a traceparent, and throws error answers", async () => {
     const platform = createPlatform(input({ language: "de" }));
-    const response = await platform.fetch("/api/mcp-gateway/v1/servers");
+    const response = await platform.fetch("/api/gateway/v1/servers");
     const body: unknown = await response.json();
     expect(body).toMatchObject({ data: [], traceparent: expect.any(String) });
-    await expect(platform.fetch("/api/mcp-gateway/v1/missing")).rejects.toMatchObject({
+    await expect(platform.fetch("/api/gateway/v1/missing")).rejects.toMatchObject({
       code: "not_found",
       status: 404,
     });
@@ -103,7 +103,7 @@ describe("createPlatform", () => {
     ).toBe("platform");
   });
 
-  it.each(["MCP", "mcp_gateway", ""])("refuses the slug %j", (slug) => {
+  it.each(["MCP", "data_catalog", ""])("refuses the slug %j", (slug) => {
     expect(() => createPlatform(input({ module: { slug, name: "X", version: "1.0.0" } }))).toThrow(
       expect.objectContaining({ code: "invalid_config" }),
     );

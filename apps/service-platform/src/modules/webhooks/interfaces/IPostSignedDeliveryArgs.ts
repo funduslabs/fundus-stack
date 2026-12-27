@@ -14,7 +14,7 @@ export interface IPostSignedDeliveryArgs {
   readonly secrets: readonly string[];
   /**
    * Who chose the endpoint: a tenant (the delivery leaves through the way out
-   * of the gateway) or the operator in `fundus.config.yaml` (posted directly,
+   * of the proxy) or the operator in `fundus.config.yaml` (posted directly,
    * any address).
    */
   readonly chosenBy: "tenant" | "operator";

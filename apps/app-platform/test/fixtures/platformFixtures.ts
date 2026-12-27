@@ -40,7 +40,7 @@ export const ADMIN: Persona = {
     ...PLATFORM_PERMISSIONS.map(([id]) => id),
     "notes.use",
     "legacy.use",
-    "mcp-gateway.use",
+    "gateway.use",
     "connector.use",
   ],
 };
@@ -654,12 +654,12 @@ export const products: Schema<"Products">[] = [
   },
   {
     type: "products",
-    id: "mcp-gateway",
+    id: "gateway",
     attributes: {
       name: "Gateway",
       description:
         "Approve, govern and audit every access of AI agents to your internal systems. Each call is tied to a person, checked against their permissions and can be stopped at once.",
-      websiteUrl: "https://example.com/products/mcp-gateway",
+      websiteUrl: "https://example.com/products/gateway",
       status: "available",
       isEnabled: true,
       localizedName: { en: "Gateway", de: "Gateway" },
@@ -711,11 +711,11 @@ export function moduleOf(slug: string, name: string, position: number): Schema<"
 /**
  * The modules of the tenant (`GET /organization/modules`), served by
  * `sampleModules.tsx`: the sample module `notes`, the mock products
- * `mcp-gateway` and `connector`, and `legacy`, which fails to load.
+ * `gateway` and `connector`, and `legacy`, which fails to load.
  */
 export const modules: Schema<"Modules">[] = [
   moduleOf(NOTES, "Notes", 0),
-  moduleOf("mcp-gateway", "Gateway", 1),
+  moduleOf("gateway", "Gateway", 1),
   moduleOf("connector", "Connector", 2),
   moduleOf(LEGACY, "Legacy", 3),
 ];

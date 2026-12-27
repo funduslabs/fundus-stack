@@ -1,6 +1,6 @@
 # Helm chart app-platform
 
-app-platform, the host app as static files on port 8080. Its NetworkPolicy lets in only service-gateway.
+app-platform, the host app as static files on port 8080. Its NetworkPolicy lets in only service-proxy.
 
 The platform needs all three of its deployables, so install the platform chart
 [`fundus-platform`](../fundus-platform/README.md), which includes this chart and sets its values under `app-platform:`. Its

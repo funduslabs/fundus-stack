@@ -63,7 +63,7 @@ export const CreateWebhookEventTypeRefused: RouteStoryObj = {
                   {
                     status: "422",
                     code: "validation_failed",
-                    detail: "The product mcp-gateway is not enabled.",
+                    detail: "The product gateway is not enabled.",
                     source: { pointer: "/data/attributes/eventTypes/1" },
                   },
                 ],

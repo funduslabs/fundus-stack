@@ -63,7 +63,7 @@ describe("useFeature", () => {
   });
 
   it("is off in a demo that lists it, with the address of the installation if there is one", () => {
-    const offFeatures = ["mcp-gateway.connect_servers", "notes.import_files"];
+    const offFeatures = ["gateway.connect_servers", "notes.import_files"];
     const contactUrl = "https://example.com/contact";
     expect(featureWith({ status: "active", offFeatures, contactUrl })).toEqual({
       status: "off",

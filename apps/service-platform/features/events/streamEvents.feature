@@ -8,7 +8,7 @@ Feature: Stream realtime events
   events reach whoever administers what they are about (the permission
   that manages it) and the users, service accounts and teams they are
   about. The stream ends once its session or token was signed out, revoked
-  or expired: through the gateway, which opened it with a JWT and closes it
+  or expired: through the proxy, which opened it with a JWT and closes it
   then (policy § 9.5 (2)).
 
   Background:

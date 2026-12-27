@@ -4,7 +4,7 @@ import { tenantUrlHostProblemOf } from "../../../services/tenantUrlHostProblemOf
 
 /**
  * The origin a certificate authority is registered for, as the URL standard
- * serializes it (lower-case host, no port 443), which is how the gateway
+ * serializes it (lower-case host, no port 443), which is how the proxy
  * compares it with the URL it calls. Anything but an `https` origin is `422`
  * `validation_failed`: another scheme, a user name, a password, a path, a
  * query or a fragment, or a host that is a forbidden IP address

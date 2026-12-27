@@ -112,7 +112,7 @@ function issueCredentials(expiresIn = 300): void {
     return {
       status: 200,
       body: {
-        access_token: jwt({ iss: `${platform.url}/`, tenantId, sub: "mcp-gateway", n: issued }),
+        access_token: jwt({ iss: `${platform.url}/`, tenantId, sub: "gateway", n: issued }),
         token_type: "Bearer",
         expires_in: expiresIn,
       },
@@ -147,7 +147,7 @@ function subjectAnswerOf(document: unknown): unknown {
 
 /** A resource of `GET /authz/resources`. */
 function resourceOf(id: string): unknown {
-  return { type: "resources", id, attributes: { resourceType: "mcp_gateway/server" } };
+  return { type: "resources", id, attributes: { resourceType: "gateway/server" } };
 }
 
 /**
@@ -212,13 +212,13 @@ describe("client credentials", () => {
       transport: serviceCredentials().forTenant("01900000-0001-7413-8100-000000000000"),
     });
 
-    await platformClient.authz.check({ resource: "mcp_gateway/server:srv_1", permission: "call" });
+    await platformClient.authz.check({ resource: "gateway/server:srv_1", permission: "call" });
 
     const [tokenRequest] = requestsTo(TOKEN);
     expect(tokenRequest?.method).toBe("POST");
     expect(tokenRequest?.headers["content-type"]).toBe("application/x-www-form-urlencoded");
     expect(tokenRequest?.headers.authorization).toBe(
-      `Basic ${Buffer.from("mcp-gateway:s3cret+%C3%BC").toString("base64")}`,
+      `Basic ${Buffer.from("gateway:s3cret+%C3%BC").toString("base64")}`,
     );
     expect(Object.fromEntries(new URLSearchParams(tokenRequest?.body))).toEqual({
       grant_type: "client_credentials",
@@ -242,7 +242,7 @@ describe("client credentials", () => {
       platformUrl: platform.url,
       transport: credentials.forTenant("01900000-0001-7423-8200-000000000000"),
     });
-    const check = { resource: "mcp_gateway/server:srv_1", permission: "call" };
+    const check = { resource: "gateway/server:srv_1", permission: "call" };
 
     await Promise.all([tenantA.authz.check(check), tenantA.authz.check(check), tenantB.authz.check(check)]);
     await tenantA.authz.check(check);
@@ -272,7 +272,7 @@ describe("client credentials", () => {
       platformUrl: platform.url,
       transport: serviceCredentials().forTenant("01900000-0001-7413-8100-000000000000"),
     });
-    const check = { resource: "mcp_gateway/server:srv_1", permission: "call" };
+    const check = { resource: "gateway/server:srv_1", permission: "call" };
 
     await client.authz.check(check);
     vi.advanceTimersByTime(289_000);
@@ -301,9 +301,7 @@ describe("client credentials", () => {
       transport: serviceCredentials().forTenant("01900000-0001-7413-8100-000000000000"),
     });
 
-    expect(await client.authz.check({ resource: "mcp_gateway/server:srv_1", permission: "call" })).toBe(
-      false,
-    );
+    expect(await client.authz.check({ resource: "gateway/server:srv_1", permission: "call" })).toBe(false);
     expect(requestsTo(EVALUATIONS).map((request) => bearerClaims(request).n)).toEqual([1, 2]);
   });
 
@@ -316,7 +314,7 @@ describe("client credentials", () => {
       platformUrl: platform.url,
       transport: serviceCredentials().forTenant("01900000-0001-7413-8100-000000000000"),
     });
-    const check = { resource: "mcp_gateway/server:srv_1", permission: "call" };
+    const check = { resource: "gateway/server:srv_1", permission: "call" };
 
     const error = await rejectionOf(client.authz.check(check));
     await rejectionOf(client.authz.check(check));
@@ -345,7 +343,7 @@ describe("client credentials", () => {
       platformUrl: platform.url,
       transport: serviceCredentials().forTenant("01900000-0001-7413-8100-000000000000"),
     });
-    const check = { resource: "mcp_gateway/server:srv_1", permission: "call" };
+    const check = { resource: "gateway/server:srv_1", permission: "call" };
 
     expect((await rejectionOf(client.authz.check(check))).code).toBe("unauthenticated");
     await rejectionOf(client.authz.check(check));
@@ -395,8 +393,8 @@ function issueServiceTokens(expiresIn = 60): void {
     const subject = presented === null ? undefined : claimsOf(presented);
     const claims =
       subject === undefined
-        ? { sub: "mcp-gateway", tenantId: form.get("resource")?.replace("urn:fundus:tenant:", "") }
-        : { sub: subject.sub, tenantId: subject.tenantId, act: { sub: "mcp-gateway" } };
+        ? { sub: "gateway", tenantId: form.get("resource")?.replace("urn:fundus:tenant:", "") }
+        : { sub: subject.sub, tenantId: subject.tenantId, act: { sub: "gateway" } };
     return {
       status: 200,
       body: {
@@ -412,7 +410,7 @@ function issueServiceTokens(expiresIn = 60): void {
 function serviceCredentials(): ReturnType<typeof createServiceCredentials> {
   return createServiceCredentials({
     platformUrl: platform.url,
-    serviceSlug: "mcp-gateway",
+    serviceSlug: "gateway",
     authentication: { clientSecret: "s3cret ü" },
   });
 }
@@ -420,7 +418,7 @@ function serviceCredentials(): ReturnType<typeof createServiceCredentials> {
 /** The JWT the stub service received for a request of alice. */
 const RECEIVED = jwt({
   iss: "http://127.0.0.1:8420/",
-  aud: "mcp-gateway",
+  aud: "gateway",
   sub: "01900000-0002-7413-8100-000000000000",
   tenantId: "01900000-0001-7413-8100-000000000000",
 });
@@ -435,19 +433,19 @@ describe("service credentials", () => {
       transport: credentials.forTenant("01900000-0001-7413-8100-000000000000"),
     });
 
-    await client.authz.check({ resource: "mcp_gateway/server:srv_1", permission: "call" });
+    await client.authz.check({ resource: "gateway/server:srv_1", permission: "call" });
     const forWiki = await credentials
       .forTenant("01900000-0001-7413-8100-000000000000", { audience: "wiki" })
       .credential()
       .then(valueOf);
 
     expect(bearerClaims(requestsTo(EVALUATIONS)[0])).toMatchObject({
-      sub: "mcp-gateway",
+      sub: "gateway",
       aud: "platform",
       tenantId: "01900000-0001-7413-8100-000000000000",
     });
     expect(bearerClaims(requestsTo(EVALUATIONS)[0])).not.toHaveProperty("act");
-    expect(claimsOf(forWiki.token)).toMatchObject({ sub: "mcp-gateway", aud: "wiki" });
+    expect(claimsOf(forWiki.token)).toMatchObject({ sub: "gateway", aud: "wiki" });
     expect(requestsTo(TOKEN).map((request) => new URLSearchParams(request.body).get("audience"))).toEqual([
       "platform",
       "wiki",
@@ -462,11 +460,11 @@ describe("service credentials", () => {
       transport: serviceCredentials().exchange(RECEIVED),
     });
 
-    await client.authz.check({ resource: "mcp_gateway/server:srv_1", permission: "call" });
+    await client.authz.check({ resource: "gateway/server:srv_1", permission: "call" });
 
     const [tokenRequest] = requestsTo(TOKEN);
     expect(tokenRequest?.headers.authorization).toBe(
-      `Basic ${Buffer.from("mcp-gateway:s3cret+%C3%BC").toString("base64")}`,
+      `Basic ${Buffer.from("gateway:s3cret+%C3%BC").toString("base64")}`,
     );
     expect(Object.fromEntries(new URLSearchParams(tokenRequest?.body))).toEqual({
       grant_type: "urn:ietf:params:oauth:grant-type:token-exchange",
@@ -478,7 +476,7 @@ describe("service credentials", () => {
     expect(evaluation?.headers.authorization).not.toBe(`Bearer ${RECEIVED}`);
     expect(bearerClaims(evaluation)).toMatchObject({
       sub: "01900000-0002-7413-8100-000000000000",
-      act: { sub: "mcp-gateway" },
+      act: { sub: "gateway" },
       aud: "platform",
       tenantId: "01900000-0001-7413-8100-000000000000",
     });
@@ -498,7 +496,7 @@ describe("service credentials", () => {
     const forOther = await credentials.exchange(other).credential().then(valueOf);
 
     expect(new Set([...first, again].map((credential) => credential.token)).size).toBe(1);
-    expect(claimsOf(forWiki.token)).toMatchObject({ aud: "wiki", act: { sub: "mcp-gateway" } });
+    expect(claimsOf(forWiki.token)).toMatchObject({ aud: "wiki", act: { sub: "gateway" } });
     expect(claimsOf(forOther.token)).toMatchObject({ sub: "01900000-0002-7423-8200-000000000000" });
     expect(requestsTo(TOKEN)).toHaveLength(3);
   });
@@ -529,7 +527,7 @@ describe("service credentials", () => {
       transport: serviceCredentials().exchange(RECEIVED),
     });
 
-    expect(await client.authz.check({ resource: "mcp_gateway/server:srv_1", permission: "call" })).toBe(true);
+    expect(await client.authz.check({ resource: "gateway/server:srv_1", permission: "call" })).toBe(true);
     expect(requestsTo(EVALUATIONS).map((request) => bearerClaims(request).n)).toEqual([1, 2]);
   });
 
@@ -585,7 +583,7 @@ describe("service credentials", () => {
     const keys = await crypto.subtle.generateKey(generate, false, ["sign", "verify"]);
     const credentials = createServiceCredentials({
       platformUrl: platform.url,
-      serviceSlug: "mcp-gateway",
+      serviceSlug: "gateway",
       authentication: { privateKey: keys.privateKey, keyId: "key-1" },
     });
 
@@ -607,8 +605,8 @@ describe("service credentials", () => {
     });
     const claims = claimsOf(assertions[0]);
     expect(claims).toMatchObject({
-      iss: "mcp-gateway",
-      sub: "mcp-gateway",
+      iss: "gateway",
+      sub: "gateway",
       aud: `${platform.url}/api/platform/v1/auth/oauth/token`,
     });
     expect(Number(claims.exp) - Number(claims.iat)).toBe(60);
@@ -630,7 +628,7 @@ describe("service credentials", () => {
     ]);
     const credentials = createServiceCredentials({
       platformUrl: platform.url,
-      serviceSlug: "mcp-gateway",
+      serviceSlug: "gateway",
       authentication: { privateKey: keys.privateKey },
     });
 
@@ -659,7 +657,7 @@ describe("work for a user", () => {
     ]);
     const credentials = createServiceCredentials({
       platformUrl: platform.url,
-      serviceSlug: "mcp-gateway",
+      serviceSlug: "gateway",
       authentication: { privateKey: keys.privateKey, keyId: "key-1" },
     });
     return { credentials, publicKey: keys.publicKey };
@@ -674,16 +672,16 @@ describe("work for a user", () => {
       transport: credentials.forUser(ACME, ALICE),
     });
 
-    await client.authz.check({ resource: "mcp_gateway/server:srv_1", permission: "call" });
+    await client.authz.check({ resource: "gateway/server:srv_1", permission: "call" });
     const forWiki = await credentials.forUser(ACME, ALICE, { audience: "wiki" }).credential().then(valueOf);
 
     expect(bearerClaims(requestsTo(EVALUATIONS)[0])).toMatchObject({
       sub: ALICE,
-      act: { sub: "mcp-gateway" },
+      act: { sub: "gateway" },
       aud: "platform",
       tenantId: ACME,
     });
-    expect(claimsOf(forWiki.token)).toMatchObject({ sub: ALICE, act: { sub: "mcp-gateway" }, aud: "wiki" });
+    expect(claimsOf(forWiki.token)).toMatchObject({ sub: ALICE, act: { sub: "gateway" }, aud: "wiki" });
     const [form] = requestsTo(TOKEN).map((request) => new URLSearchParams(request.body));
     expect(form?.get("grant_type")).toBe("urn:ietf:params:oauth:grant-type:jwt-bearer");
     expect(form?.get("audience")).toBe("platform");
@@ -691,7 +689,7 @@ describe("work for a user", () => {
     expect(requestsTo(TOKEN)[0]?.headers.authorization).toBeUndefined();
     const assertion = form?.get("assertion") ?? "";
     expect(claimsOf(assertion)).toMatchObject({
-      iss: "mcp-gateway",
+      iss: "gateway",
       sub: ALICE,
       tenantId: ACME,
       aud: `${platform.url}/api/platform/v1/auth/oauth/token`,
@@ -740,7 +738,7 @@ describe("work for a user", () => {
       transport: credentials.forUser(ACME, ALICE),
     });
 
-    await client.authz.check({ resource: "mcp_gateway/server:srv_1", permission: "call" });
+    await client.authz.check({ resource: "gateway/server:srv_1", permission: "call" });
 
     expect(requestsTo(TOKEN)).toHaveLength(2);
   });
@@ -792,7 +790,7 @@ describe("internal address", () => {
     const credentials = createServiceCredentials({
       platformUrl: platform.url,
       internalUrl: INTERNAL_URL,
-      serviceSlug: "mcp-gateway",
+      serviceSlug: "gateway",
       authentication: { clientSecret: "s3cret ü" },
       fetch: fetchThere,
     });
@@ -803,7 +801,7 @@ describe("internal address", () => {
       fetch: fetchThere,
     });
 
-    await client.authz.check({ resource: "mcp_gateway/server:srv_1", permission: "call" });
+    await client.authz.check({ resource: "gateway/server:srv_1", permission: "call" });
 
     expect(sentTo).toEqual([`${INTERNAL_URL}${TOKEN}`, `${INTERNAL_URL}${EVALUATIONS}`]);
   });
@@ -817,7 +815,7 @@ describe("internal address", () => {
     const credentials = createServiceCredentials({
       platformUrl: platform.url,
       internalUrl: INTERNAL_URL,
-      serviceSlug: "mcp-gateway",
+      serviceSlug: "gateway",
       authentication: { privateKey: keys.privateKey },
       fetch: recordingFetch([]),
     });
@@ -850,7 +848,7 @@ describe("internal address", () => {
     const credentials = createServiceCredentials({
       platformUrl: platform.url,
       internalUrl: "http://platform.internal:3000",
-      serviceSlug: "mcp-gateway",
+      serviceSlug: "gateway",
       authentication: { clientSecret: "s3cret" },
       fetch: recordingFetch(sentTo),
     });
@@ -868,11 +866,11 @@ describe("bearer credential", () => {
     const token = jwt({
       iss: `${platform.url}/`,
       tenantId: "01900000-0001-7413-8100-000000000000",
-      aud: "mcp-gateway",
+      aud: "gateway",
     });
     const client = createPlatformClient({ platformUrl: platform.url, transport: bearerTransport(token) });
 
-    await client.authz.check({ resource: "mcp_gateway/server:srv_1", permission: "call" });
+    await client.authz.check({ resource: "gateway/server:srv_1", permission: "call" });
 
     expect(requestsTo(EVALUATIONS)[0]?.headers.authorization).toBe(`Bearer ${token}`);
     expect(requestsTo(TOKEN)).toHaveLength(0);
@@ -925,7 +923,7 @@ describe("authz", () => {
     platform.answer(EVALUATIONS, () => ({ status: 200, body: evaluations(true) }));
 
     const allowed = await bearerClient().authz.evaluate({
-      checks: [{ resource: "mcp_gateway/server:srv_1", permission: "call" }],
+      checks: [{ resource: "gateway/server:srv_1", permission: "call" }],
       consistency: { kind: "full" },
     });
 
@@ -935,7 +933,7 @@ describe("authz", () => {
     expect(JSON.parse(request?.body ?? "")).toEqual({
       data: {
         type: "evaluations",
-        attributes: { checks: [{ resource: "mcp_gateway/server:srv_1", permission: "call" }] },
+        attributes: { checks: [{ resource: "gateway/server:srv_1", permission: "call" }] },
       },
     });
   });
@@ -948,7 +946,7 @@ describe("authz", () => {
 
     const ids: string[] = [];
     for await (const id of bearerClient().authz.listResources({
-      type: "mcp_gateway/server",
+      type: "gateway/server",
       permission: "call",
       subject: "user:01900000-0000-7320-8000-000000000000",
     })) {
@@ -970,9 +968,9 @@ describe("authz", () => {
 
     const allowed = await bearerClient().authz.evaluate({
       checks: [
-        { resource: "mcp_gateway/server:srv_1", permission: "call" },
+        { resource: "gateway/server:srv_1", permission: "call" },
         {
-          resource: "mcp_gateway/server:srv_2",
+          resource: "gateway/server:srv_2",
           permission: "call",
           subject: "user:01900000-0000-7320-8000-000000000000",
         },
@@ -989,9 +987,9 @@ describe("authz", () => {
         type: "subject-evaluations",
         attributes: {
           checks: [
-            { resource: "mcp_gateway/server:srv_1", permission: "call" },
+            { resource: "gateway/server:srv_1", permission: "call" },
             {
-              resource: "mcp_gateway/server:srv_2",
+              resource: "gateway/server:srv_2",
               permission: "call",
               subject: "user:01900000-0000-7320-8000-000000000000",
             },
@@ -1002,7 +1000,7 @@ describe("authz", () => {
   });
 
   it("takes 1 to 500 checks", async () => {
-    const check = { resource: "mcp_gateway/server:srv_1", permission: "call" };
+    const check = { resource: "gateway/server:srv_1", permission: "call" };
 
     expect((await rejectionOf(bearerClient().authz.evaluate({ checks: [] }))).code).toBe("bad_request");
     expect(
@@ -1027,7 +1025,7 @@ describe("authz", () => {
 
     const ids: string[] = [];
     for await (const id of bearerClient().authz.listResources({
-      type: "mcp_gateway/server",
+      type: "gateway/server",
       permission: "call",
       pageSize: 2,
       consistency: { kind: "full" },
@@ -1038,7 +1036,7 @@ describe("authz", () => {
     expect(ids).toEqual(["srv_1", "srv_2", "srv_3"]);
     const [first, second] = requestsTo(RESOURCES);
     expect(Object.fromEntries(first?.url.searchParams ?? [])).toEqual({
-      "filter[type]": "mcp_gateway/server",
+      "filter[type]": "gateway/server",
       "filter[permission]": "call",
       "page[size]": "2",
     });
@@ -1048,7 +1046,7 @@ describe("authz", () => {
 
   it("lists relationships with a filter", async () => {
     const relationship = {
-      resource: "mcp_gateway/server:srv_1",
+      resource: "gateway/server:srv_1",
       relation: "owner",
       subject: "user:01900000-0000-7310-8000-000000000000",
     };
@@ -1058,7 +1056,7 @@ describe("authz", () => {
         data: [
           {
             type: "relationships",
-            id: "mcp_gateway/server:srv_1#owner@user:01900000-0000-7310-8000-000000000000",
+            id: "gateway/server:srv_1#owner@user:01900000-0000-7310-8000-000000000000",
             attributes: relationship,
           },
         ],
@@ -1068,7 +1066,7 @@ describe("authz", () => {
 
     const relationships = [];
     for await (const found of bearerClient().authz.listRelationships({
-      resourceType: "mcp_gateway/server",
+      resourceType: "gateway/server",
       relation: "owner",
     })) {
       relationships.push(found);
@@ -1076,7 +1074,7 @@ describe("authz", () => {
 
     expect(relationships).toEqual([relationship]);
     expect(Object.fromEntries(requestsTo(RELATIONSHIPS)[0]?.url.searchParams ?? [])).toEqual({
-      "filter[resourceType]": "mcp_gateway/server",
+      "filter[resourceType]": "gateway/server",
       "filter[relation]": "owner",
     });
   });
@@ -1091,7 +1089,7 @@ describe("authz", () => {
     const update = {
       operation: "touch" as const,
       relationship: {
-        resource: "mcp_gateway/server:srv_1",
+        resource: "gateway/server:srv_1",
         relation: "owner",
         subject: "user:01900000-0000-7310-8000-000000000000",
       },
@@ -1102,7 +1100,7 @@ describe("authz", () => {
       idempotencyKey: "msg_1",
     });
     const deleted = await bearerClient().authz.deleteRelationships({
-      resourceType: "mcp_gateway/server",
+      resourceType: "gateway/server",
       resourceId: "srv_1",
     });
 
@@ -1117,7 +1115,7 @@ describe("authz", () => {
     });
     expect(remove?.method).toBe("DELETE");
     expect(Object.fromEntries(remove?.url.searchParams ?? [])).toEqual({
-      "filter[resourceType]": "mcp_gateway/server",
+      "filter[resourceType]": "gateway/server",
       "filter[resourceId]": "srv_1",
     });
   });
@@ -1139,7 +1137,7 @@ describe("authz", () => {
 
     const error = await rejectionOf(
       bearerClient().authz.check({
-        resource: "mcp_gateway/server:srv_1",
+        resource: "gateway/server:srv_1",
         permission: "call",
         subject: "user:01900000-0000-7320-8000-000000000000",
       }),
@@ -1192,7 +1190,7 @@ describe("events", () => {
   /** An outbox event of tenant `01900000-0001-7413-8100-000000000000`, whose actor carries more than the envelope holds. */
   const event: IDeliverableEvent = {
     id: "01900000-000c-7310-8000-000000000000",
-    type: "mcp-gateway.virtual_server.created",
+    type: "gateway.virtual_server.created",
     tenantId: "01900000-0001-7413-8100-000000000000",
     occurredAt: "2026-12-01T10:00:00.000Z",
     actor: {
@@ -1221,13 +1219,13 @@ describe("events", () => {
     expect(request?.headers["idempotency-key"]).toBe("01900000-0000-7000-8000-00000000000a");
     expect(bearerClaims(request)).toMatchObject({
       tenantId: "01900000-0001-7413-8100-000000000000",
-      sub: "mcp-gateway",
+      sub: "gateway",
     });
     expect(JSON.parse(request?.body ?? "")).toEqual({
       data: {
         type: "events",
         attributes: {
-          type: "mcp-gateway.virtual_server.created",
+          type: "gateway.virtual_server.created",
           actor: { type: "user", id: "01900000-0000-7310-8000-000000000000" },
           occurredAt: event.occurredAt,
           data: { virtualServerId: "vsv_1" },
@@ -1437,7 +1435,7 @@ describe("organization resources", () => {
       ["teams", "01900000-0003-7310-8000-000000000000", "name"],
       ["service-accounts", "01900000-0004-7310-8000-000000000000", "name"],
       ["applications", "01900000-0011-7310-8000-000000000000", "clientName"],
-      ["permissions", "mcp-gateway.use", "name"],
+      ["permissions", "gateway.use", "name"],
       ["roles", "01900000-0002-7310-8000-000000000000", "name"],
     ] as const;
     for (const [type, id, attribute] of kinds) {
@@ -1453,7 +1451,7 @@ describe("organization resources", () => {
       client.teams.get("01900000-0003-7310-8000-000000000000"),
       client.serviceAccounts.get("01900000-0004-7310-8000-000000000000"),
       client.applications.get("01900000-0011-7310-8000-000000000000"),
-      client.permissions.get("mcp-gateway.use"),
+      client.permissions.get("gateway.use"),
       client.roles.get("01900000-0002-7310-8000-000000000000"),
     ]);
 
@@ -1472,8 +1470,8 @@ describe("organization resources", () => {
     const lists = await Promise.all([
       collect(client.serviceAccounts.list({ filter: { owner: ["01900000-0000-7310-8000-000000000000"] } })),
       collect(client.applications.list({ filter: { status: ["active"] } })),
-      collect(client.permissions.list({ filter: { namespace: ["mcp_gateway"] } })),
-      collect(client.roles.list({ filter: { builtIn: ["none"], permission: ["mcp-gateway.use"] } })),
+      collect(client.permissions.list({ filter: { namespace: ["gateway"] } })),
+      collect(client.roles.list({ filter: { builtIn: ["none"], permission: ["gateway.use"] } })),
     ]);
 
     expect(lists.map((items) => items.map((item) => item.id))).toEqual([
@@ -1513,7 +1511,7 @@ describe("organization resources", () => {
         },
       }),
     );
-    platform.answer(`${ORGANIZATION}/permissions/mcp-gateway.use/relationships/assignees`, () => ({
+    platform.answer(`${ORGANIZATION}/permissions/gateway.use/relationships/assignees`, () => ({
       status: 200,
       body: { data: [{ type: "users", id: "01900000-0000-7320-8000-000000000000" }] },
     }));
@@ -1531,7 +1529,7 @@ describe("organization resources", () => {
         assignedAt: "2026-12-01T00:00:00Z",
       },
     ]);
-    expect((await client.permissions.assigneesPage("mcp-gateway.use", { pageSize: 10 })).items).toEqual([
+    expect((await client.permissions.assigneesPage("gateway.use", { pageSize: 10 })).items).toEqual([
       { type: "users", id: "01900000-0000-7320-8000-000000000000", shouldIncludeSubteams: false },
     ]);
   });
@@ -1855,7 +1853,7 @@ describe("service account management", () => {
     );
     platform.answer(`${ACCOUNT}/relationships/permissions`, (request) =>
       request.method === "GET"
-        ? { status: 200, body: { data: [{ type: "permissions", id: "mcp-gateway.use" }] } }
+        ? { status: 200, body: { data: [{ type: "permissions", id: "gateway.use" }] } }
         : { status: 204 },
     );
     const accounts = bearerClient().serviceAccounts;
@@ -1864,7 +1862,7 @@ describe("service account management", () => {
       { id: "01900000-0002-7310-8000-000000000000", assignedAt: "2026-12-01T10:00:00Z" },
     ]);
     expect(await accounts.permissions("01900000-0004-7310-8000-000000000000")).toEqual([
-      { id: "mcp-gateway.use" },
+      { id: "gateway.use" },
     ]);
     await accounts.addRoles({
       serviceAccountId: "01900000-0004-7310-8000-000000000000",
@@ -1872,7 +1870,7 @@ describe("service account management", () => {
     });
     await accounts.removePermissions({
       serviceAccountId: "01900000-0004-7310-8000-000000000000",
-      ids: ["mcp-gateway.use"],
+      ids: ["gateway.use"],
     });
 
     const [, addRoles] = requestsTo(`${ACCOUNT}/relationships/roles`);
@@ -1883,7 +1881,7 @@ describe("service account management", () => {
     const [, removePermissions] = requestsTo(`${ACCOUNT}/relationships/permissions`);
     expect(removePermissions?.method).toBe("DELETE");
     expect(JSON.parse(removePermissions?.body ?? "")).toEqual({
-      data: [{ type: "permissions", id: "mcp-gateway.use" }],
+      data: [{ type: "permissions", id: "gateway.use" }],
     });
   });
 
@@ -2133,16 +2131,16 @@ describe("customer services", () => {
   });
 });
 
-const GATEWAY_ROUTES = "/api/platform/v1/gateway-routes";
+const PROXY_ROUTES = "/api/platform/v1/proxy-routes";
 
-describe("gateway routes", () => {
+describe("proxy routes", () => {
   it("registers a route of the service, off unless switched on, and returns its etag", async () => {
-    platform.answer(GATEWAY_ROUTES, () => ({
+    platform.answer(PROXY_ROUTES, () => ({
       status: 201,
       headers: { etag: '"v1"' },
       body: {
         data: {
-          type: "gateway-routes",
+          type: "proxy-routes",
           id: "01900000-0010-7310-8000-000000000000",
           attributes: {
             service: "connector",
@@ -2154,7 +2152,7 @@ describe("gateway routes", () => {
       },
     }));
 
-    const created = await bearerClient().gatewayRoutes.create({
+    const created = await bearerClient().proxyRoutes.create({
       target: "jira",
       url: "https://connector.test",
     });
@@ -2167,15 +2165,15 @@ describe("gateway routes", () => {
       isEnabled: false,
       etag: '"v1"',
     });
-    const [sent] = requestsTo(GATEWAY_ROUTES);
+    const [sent] = requestsTo(PROXY_ROUTES);
     expect(sent?.method).toBe("POST");
     expect(JSON.parse(sent?.body ?? "")).toEqual({
-      data: { type: "gateway-routes", attributes: { target: "jira", url: "https://connector.test" } },
+      data: { type: "proxy-routes", attributes: { target: "jira", url: "https://connector.test" } },
     });
   });
 
   it("switches a route on and deletes it with If-Match", async () => {
-    platform.answer(`${GATEWAY_ROUTES}/01900000-0010-7310-8000-000000000000`, (request) =>
+    platform.answer(`${PROXY_ROUTES}/01900000-0010-7310-8000-000000000000`, (request) =>
       request.method === "DELETE"
         ? { status: 204 }
         : {
@@ -2183,7 +2181,7 @@ describe("gateway routes", () => {
             headers: { etag: '"v2"' },
             body: {
               data: {
-                type: "gateway-routes",
+                type: "proxy-routes",
                 id: "01900000-0010-7310-8000-000000000000",
                 attributes: { isEnabled: true, certificateAuthority: null },
               },
@@ -2192,12 +2190,12 @@ describe("gateway routes", () => {
     );
     const client = bearerClient();
 
-    const updated = await client.gatewayRoutes.update("01900000-0010-7310-8000-000000000000", {
+    const updated = await client.proxyRoutes.update("01900000-0010-7310-8000-000000000000", {
       etag: '"v1"',
       isEnabled: true,
       certificateAuthority: null,
     });
-    await client.gatewayRoutes.delete("01900000-0010-7310-8000-000000000000", { etag: '"v2"' });
+    await client.proxyRoutes.delete("01900000-0010-7310-8000-000000000000", { etag: '"v2"' });
 
     expect(updated).toEqual({
       id: "01900000-0010-7310-8000-000000000000",
@@ -2205,11 +2203,11 @@ describe("gateway routes", () => {
       certificateAuthority: null,
       etag: '"v2"',
     });
-    const [patch, removal] = requestsTo(`${GATEWAY_ROUTES}/01900000-0010-7310-8000-000000000000`);
+    const [patch, removal] = requestsTo(`${PROXY_ROUTES}/01900000-0010-7310-8000-000000000000`);
     expect(patch?.headers["if-match"]).toBe('"v1"');
     expect(JSON.parse(patch?.body ?? "")).toEqual({
       data: {
-        type: "gateway-routes",
+        type: "proxy-routes",
         id: "01900000-0010-7310-8000-000000000000",
         attributes: { isEnabled: true, certificateAuthority: null },
       },
@@ -2219,12 +2217,12 @@ describe("gateway routes", () => {
   });
 
   it("lists the routes of the service and refuses an id that is no id", async () => {
-    platform.answer(GATEWAY_ROUTES, () => ({
+    platform.answer(PROXY_ROUTES, () => ({
       status: 200,
       body: {
         data: [
           {
-            type: "gateway-routes",
+            type: "proxy-routes",
             id: "01900000-0010-7310-8000-000000000000",
             attributes: { target: "jira" },
           },
@@ -2233,11 +2231,11 @@ describe("gateway routes", () => {
     }));
     const client = bearerClient();
 
-    const routes = await collect(client.gatewayRoutes.list({ sort: "target" }));
+    const routes = await collect(client.proxyRoutes.list({ sort: "target" }));
 
     expect(routes).toEqual([{ id: "01900000-0010-7310-8000-000000000000", target: "jira" }]);
-    expect(requestsTo(GATEWAY_ROUTES)[0]?.url.searchParams.get("sort")).toBe("target");
-    expect((await rejectionOf(client.gatewayRoutes.get("../x"))).code).toBe("bad_request");
+    expect(requestsTo(PROXY_ROUTES)[0]?.url.searchParams.get("sort")).toBe("target");
+    expect((await rejectionOf(client.proxyRoutes.get("../x"))).code).toBe("bad_request");
   });
 });
 
@@ -2557,7 +2555,7 @@ describe("webhooks", () => {
 
     const created = await bearerClient().webhookSubscriptions.create({
       url: "https://siem.test/in",
-      eventTypes: ["mcp_gateway.*"],
+      eventTypes: ["gateway.*"],
       description: "SIEM",
     });
 
@@ -2578,7 +2576,7 @@ describe("webhooks", () => {
     expect(JSON.parse(sent?.body ?? "")).toEqual({
       data: {
         type: "webhook-subscriptions",
-        attributes: { url: "https://siem.test/in", eventTypes: ["mcp_gateway.*"], description: "SIEM" },
+        attributes: { url: "https://siem.test/in", eventTypes: ["gateway.*"], description: "SIEM" },
       },
     });
   });
@@ -2939,7 +2937,7 @@ describe("module fetch", () => {
     const { client, sent } = moduleClient();
 
     await client.users.get("01900000-0000-7310-8000-000000000000");
-    await client.authz.check({ resource: "mcp_gateway/server:srv_1", permission: "call" });
+    await client.authz.check({ resource: "gateway/server:srv_1", permission: "call" });
 
     expect(sent.map((request) => request.redirect)).toEqual(["error", "error"]);
     expect(
@@ -3000,7 +2998,7 @@ describe("module fetch", () => {
     const { client } = moduleClient();
     const event: IDeliverableEvent = {
       id: "01900000-000c-7310-8000-000000000000",
-      type: "mcp-gateway.virtual_server.created",
+      type: "gateway.virtual_server.created",
       tenantId: "01900000-0001-7413-8100-000000000000",
       occurredAt: "2026-12-01T10:00:00.000Z",
       actor: { type: "user", id: "01900000-0000-7310-8000-000000000000" },

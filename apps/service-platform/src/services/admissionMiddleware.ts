@@ -11,22 +11,22 @@ import type { ITenantProduct } from "../interfaces/ITenantProduct.ts";
 import { findRegisteredProduct } from "./findRegisteredProduct.ts";
 import { readOperationsContext } from "./readOperationsContext.ts";
 import { admitCustomerService } from "./admitCustomerService.ts";
-import { admitGatewayRoute } from "./admitGatewayRoute.ts";
+import { admitProxyRoute } from "./admitProxyRoute.ts";
 import { admitOperatorService } from "./admitOperatorService.ts";
 import { tenantOfAddress } from "./tenantOfAddress.ts";
 import { tenantOfJwt } from "./tenantOfJwt.ts";
 
-/** The header with which `service-gateway` asks whether it may forward a request. */
+/** The header with which `service-proxy` asks whether it may forward a request. */
 const ADMISSION_HEADER = "x-fundus-admission";
 
 /** `/api/<slug>` and what follows it. */
 const PRODUCT_PATH = /^\/api\/([a-z][a-z0-9-]*)(\/.*)?$/u;
 
-/** `/api/<slug>/v1/proxy/<target>` and what follows it: a gateway route of a service. */
+/** `/api/<slug>/v1/proxy/<target>` and what follows it: a proxy route of a service. */
 const ROUTE_PATH = /^\/api\/[a-z][a-z0-9-]*\/v1\/proxy\/([^/]*)(\/.*)?$/u;
 
 /**
- * The admission of a call to a product, for `service-gateway`. The gateway
+ * The admission of a call to a product, for `service-proxy`. The proxy
  * gets the JWT of the product for the client's session or token by token
  * exchange (policy § 9.2 (6)), sends the request it received (same method,
  * host, path and query, but no body, no cookie and no other credential) with
@@ -40,7 +40,7 @@ const ROUTE_PATH = /^\/api\/[a-z][a-z0-9-]*\/v1\/proxy\/([^/]*)(\/.*)?$/u;
  * refuses unknown products and products that are not enabled for the tenant
  * (`404`, the same answer) and checks that the product is available (`503`).
  * It checks no permission: the product does that itself, and counts no rate
- * limit: `service-gateway` does that before it asks.
+ * limit: `service-proxy` does that before it asks.
  *
  * The answer names the product's address (`base`) and the path below it with
  * the query (`path`). Every other request, a request for a
@@ -51,16 +51,16 @@ const ROUTE_PATH = /^\/api\/[a-z][a-z0-9-]*\/v1\/proxy\/([^/]*)(\/.*)?$/u;
  * A customer service (`x-<name>`) of the tenant is admitted the same way
  * (`admitCustomerService`); the answer also names its tenant and the
  * authority of its server certificate.
- * `/api/<slug>/v1/proxy/<target>/…` of a service is a gateway route
- * (`admitGatewayRoute`): its JWT is for `<slug>/<target>`, and the answer
+ * `/api/<slug>/v1/proxy/<target>/…` of a service is a proxy route
+ * (`admitProxyRoute`): its JWT is for `<slug>/<target>`, and the answer
  * names the target's address, the tenant and, when the route has one, the
  * authority of its server certificate.
  *
  * On the operator address a call to `/api/<slug>/…` is one to a service of
  * the operators (`admitOperatorService`): its JWT is an operator's for the
- * slug, and no product, customer service or gateway route is reached there.
+ * slug, and no product, customer service or proxy route is reached there.
  *
- * Only `service-gateway` may reach this service. The header is no secret:
+ * Only `service-proxy` may reach this service. The header is no secret:
  * whoever sends it gets what the call would have been allowed anyway.
  *
  * @param event - The request event, with the admission header and the product path.
@@ -100,7 +100,7 @@ async function admit(
     return err({ code: "not_found", detail: `No operation has the path ${context.url.pathname}.` });
   }
   if (route !== null) {
-    return admitGatewayRoute(caller.value, {
+    return admitProxyRoute(caller.value, {
       route: { service: slug, target: route[1] ?? "" },
       path: `${route[2] ?? "/"}${context.url.search}`,
     });
@@ -111,7 +111,7 @@ async function admit(
   return ok(Response.json({ base: product.config.origin, path: `${input.rest}${context.url.search}` }));
 }
 
-/** The receiver of the caller's JWT: the product, or `<slug>/<target>` for a gateway route of a service. */
+/** The receiver of the caller's JWT: the product, or `<slug>/<target>` for a proxy route of a service. */
 function receiverOf(slug: string, route: RegExpExecArray | null): string {
   return route === null ? slug : `${slug}/${route[1] ?? ""}`;
 }

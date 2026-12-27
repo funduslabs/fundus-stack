@@ -185,5 +185,5 @@ function binding(n: number, reference: string, consumer: string, object: string 
 export const secretBindings: Schema<"SecretBindings">[] = [
   binding(1, "secret://payments/STRIPE_API_KEY", "connector", "connector/connection:7"),
   binding(2, "secret://payments/STRIPE_API_KEY", CI, null),
-  binding(3, "secret://payments/db/DATABASE_PASSWORD", "mcp-gateway", "mcp_gateway/server:123"),
+  binding(3, "secret://payments/db/DATABASE_PASSWORD", "gateway", "gateway/server:123"),
 ];

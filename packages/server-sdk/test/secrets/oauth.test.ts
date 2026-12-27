@@ -29,7 +29,7 @@ const keyRing = createKeyRing({ active: "k1", keys: { k1: Buffer.alloc(32, 7).to
 const OWNER = { tenantId: "ten_a", principalId: "prn_alice" };
 const ROW = { record: "connection", id: "con_1" };
 const SESSION = "session-hash-1";
-const REDIRECT_URI = "https://gateway.example.com/connections/con_1/callback";
+const REDIRECT_URI = "https://proxy.example.com/connections/con_1/callback";
 
 /** Answers the requests to the stubs; a request no stub answers fails the test. */
 const server = setupServer();
@@ -215,7 +215,7 @@ function stubAuthorizationServer(options: StubOAuthOptions = {}) {
 /** The stub's type. */
 type Stub = ReturnType<typeof stubAuthorizationServer>;
 
-/** A way out that calls the target directly, as the gateway would for an allowed address. */
+/** A way out that calls the target directly, as the proxy would for an allowed address. */
 const directWayOut: IOAuthWayOut = async (url, init) => ok(await fetch(url, init));
 
 /** A client with the test key ring, allowed to call the stub on loopback. */
@@ -273,7 +273,7 @@ async function connect(stub: Stub, overrides: Partial<IOAuthConnectionClientConf
     target,
     tenantId: OWNER.tenantId,
     redirectUris: [REDIRECT_URI],
-    clientName: "Fundus MCP Gateway",
+    clientName: "Fundus Gateway",
   });
   const grant = await oauth.completeAuthorization(callbackOf(stub, oauth, target, client));
   return { oauth, target, client, grant };
@@ -503,7 +503,7 @@ describe("discoverOAuthTarget", () => {
       target,
       tenantId: OWNER.tenantId,
       redirectUris: [REDIRECT_URI],
-      clientName: "Fundus MCP Gateway",
+      clientName: "Fundus Gateway",
     });
     expect(redirects).toHaveLength(stub.received.length);
     expect(new Set(redirects)).toEqual(new Set(["error"]));
@@ -524,7 +524,7 @@ describe("discoverOAuthTarget", () => {
     expect(await discover("https://10.0.0.5/mcp", answering("bad_gateway"))).toMatchObject({
       code: "oauth_target_unavailable",
     });
-    // A name that resolves nowhere here: the gateway resolves it, not this service.
+    // A name that resolves nowhere here: the proxy resolves it, not this service.
     expect(await discover("https://mcp.invalid/mcp", answering("outbound_address_forbidden"))).toMatchObject({
       code: "oauth_url_forbidden",
     });
@@ -579,7 +579,7 @@ describe("registerClient", () => {
       target,
       tenantId: "ten_a",
       redirectUris: [REDIRECT_URI],
-      clientName: "Fundus MCP Gateway",
+      clientName: "Fundus Gateway",
     });
     expect(client).toMatchObject({
       issuer: stub.base,
@@ -588,7 +588,7 @@ describe("registerClient", () => {
     });
     expect(JSON.stringify(client)).not.toContain("client-secret-1");
     expect(stub.received.at(-1)?.json).toEqual({
-      client_name: "Fundus MCP Gateway",
+      client_name: "Fundus Gateway",
       redirect_uris: [REDIRECT_URI],
       grant_types: ["authorization_code", "refresh_token"],
       response_types: ["code"],
@@ -857,7 +857,7 @@ describe("authorization code with PKCE", () => {
         }),
       );
     expect(
-      await complete({ redirectUri: "https://gateway.example.com/connections/con_2/callback" }),
+      await complete({ redirectUri: "https://proxy.example.com/connections/con_2/callback" }),
     ).toMatchObject({
       code: "oauth_callback_invalid",
       message: "The callback arrived at another redirect URI.",
@@ -865,7 +865,7 @@ describe("authorization code with PKCE", () => {
     expect(
       await complete(
         {
-          redirectUri: "https://gateway.example.com/connections/con_2/callback",
+          redirectUri: "https://proxy.example.com/connections/con_2/callback",
           parameters: { iss: undefined },
         },
         { isIssParameterSupported: false },
@@ -1042,14 +1042,14 @@ describe("tokens", () => {
 
   it("authenticates at a revocation endpoint that names no methods with HTTP Basic", async () => {
     const stub = stubAuthorizationServer({ rotate: false });
-    stub.preRegister("gateway", "pre-registered-secret");
+    stub.preRegister("proxy", "pre-registered-secret");
     const oauth = oauthClient({
       secretResolver: { resolve: () => Promise.resolve(ok({ value: "pre-registered-secret" })) },
     });
     const target = await oauth.discoverOAuthTarget({ resource: `${stub.base}/mcp` });
     const client: IOAuthClientCredentials = {
       issuer: stub.base,
-      clientId: "gateway",
+      clientId: "proxy",
       tokenEndpointAuthMethod: "client_secret_post",
       clientSecret: { reference: "secret://oauth/jira/CLIENT_SECRET" },
     };
@@ -1091,18 +1091,18 @@ describe("pre-registered clients", () => {
 
   it("resolves the client secret reference for the tenant", async () => {
     const stub = stubAuthorizationServer();
-    stub.preRegister("gateway", "pre-registered-secret");
+    stub.preRegister("proxy", "pre-registered-secret");
     const resolved: string[] = [];
     const oauth = oauthClient({ secretResolver: recordingResolver(resolved) });
     const target = await oauth.discoverOAuthTarget({ resource: `${stub.base}/mcp` });
     const client: IOAuthClientCredentials = {
       issuer: stub.base,
-      clientId: "gateway",
+      clientId: "proxy",
       tokenEndpointAuthMethod: "client_secret_post",
       clientSecret: { reference: "secret://oauth/jira/CLIENT_SECRET" },
     };
     const grant = await oauth.completeAuthorization(callbackOf(stub, oauth, target, client));
-    expect(grant.clientId).toBe("gateway");
+    expect(grant.clientId).toBe("proxy");
     expect(resolved).toEqual(["ten_a:/oauth/jira"]);
     expect(stub.received.at(-1)?.form.get("client_secret")).toBe("pre-registered-secret");
   });
@@ -1114,7 +1114,7 @@ describe("pre-registered clients", () => {
     const target = await oauth.discoverOAuthTarget({ resource: `${stub.base}/mcp` });
     const client: IOAuthClientCredentials = {
       issuer: "https://auth.vendor.example",
-      clientId: "gateway",
+      clientId: "proxy",
       tokenEndpointAuthMethod: "client_secret_post",
       clientSecret: { reference: "secret://oauth/jira/CLIENT_SECRET" },
     };
@@ -1239,24 +1239,24 @@ describe("moving to other keys", () => {
 
   it("encrypts a pre-registered client's secret, bound to its tenant, issuer and client", async () => {
     const stub = stubAuthorizationServer();
-    stub.preRegister("gateway", "pre-registered-secret");
+    stub.preRegister("proxy", "pre-registered-secret");
     const oauth = oauthClient({ keyRing: dataKeyRing });
     const target = await oauth.discoverOAuthTarget({ resource: `${stub.base}/mcp` });
     const clientSecret = oauth.encryptClientSecret({
       tenantId: OWNER.tenantId,
       issuer: stub.base,
-      clientId: "gateway",
+      clientId: "proxy",
       clientSecret: "pre-registered-secret",
     });
     expect(JSON.stringify(clientSecret)).not.toContain("pre-registered-secret");
     const client: IOAuthClientCredentials = {
       issuer: stub.base,
-      clientId: "gateway",
+      clientId: "proxy",
       tokenEndpointAuthMethod: "client_secret_post",
       clientSecret,
     };
     const grant = await oauth.completeAuthorization(callbackOf(stub, oauth, target, client));
-    expect(grant.clientId).toBe("gateway");
+    expect(grant.clientId).toBe("proxy");
     expect(stub.received.at(-1)?.form.get("client_secret")).toBe("pre-registered-secret");
     expect(oauth.reEncryptClientSecret({ client, tenantId: OWNER.tenantId })).toBe(client);
     expect(await errorOf(() => oauth.reEncryptClientSecret({ client, tenantId: "ten_b" }))).toMatchObject({

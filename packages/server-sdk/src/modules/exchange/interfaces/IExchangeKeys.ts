@@ -1,4 +1,4 @@
-/** The Valkey keys of one credential in the gateway's exchange. */
+/** The Valkey keys of one credential in the proxy's exchange. */
 export interface IExchangeKeys {
   /** Hash of the cached JWTs of the credential, one field per kind, host and receiver. */
   readonly cache: string;

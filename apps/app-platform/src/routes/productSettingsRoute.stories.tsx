@@ -38,7 +38,7 @@ export const ProductSettingsInDemo = at(
 /** A demo in which another product's feature of the same name is off. */
 export const ProductSettingsInDemoOfOthers = at(
   { path: "/organization/product-settings", heading: "Product Settings" },
-  { demoMode: { status: "active", offFeatures: ["mcp-gateway.import_files"] } },
+  { demoMode: { status: "active", offFeatures: ["gateway.import_files"] } },
 );
 
 /** The platform does not say whether the tenant is a demo: the console starts and shows every feature. */

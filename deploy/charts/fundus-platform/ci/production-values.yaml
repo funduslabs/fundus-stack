@@ -60,12 +60,12 @@ service-platform:
       secretRef:
         name: example-platform-credentials
         key: webhook-secret
-service-gateway:
+service-proxy:
   replicaCount: 3
   imagePullSecrets:
     - name: ghcr
   config:
-    gateway:
+    proxy:
       http:
         # The Ingress controller's pods.
         trustedProxies:

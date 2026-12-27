@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { build } from "rolldown";
 import { GenericContainer, type StartedNetwork, type StartedTestContainer, Wait } from "testcontainers";
-import { FORWARD_TIMEOUT_MS } from "../service/startGateway.ts";
+import { FORWARD_TIMEOUT_MS } from "../service/startProxy.ts";
 
 /** The MCP server's sources, which import the MCP SDK. */
 const SERVER = fileURLToPath(new URL("../../containers/mcpServer/server.ts", import.meta.url));

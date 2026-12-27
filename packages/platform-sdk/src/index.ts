@@ -5,7 +5,7 @@
  * a service by token exchange, jwt-bearer and client credentials) and the browser transport of modules, the
  * authorisation API, event delivery and the organisation's directory,
  * applications, permissions and roles, the management of
- * service accounts and their credentials, its customer services and its webhooks, the gateway routes
+ * service accounts and their credentials, its customer services and its webhooks, the proxy routes
  * of a service and the certificate authorities it registers for addresses, the deletion of a
  * service's data when the platform asks for it (`handleDeletionEvent`), and the in-app
  * notifications of the signed-in user, and the id of an operator
@@ -54,11 +54,11 @@ export type { IAddressCertificateAuthority } from "./modules/client/interfaces/I
 export type { IAddressCertificateAuthoritiesResource } from "./modules/client/interfaces/IAddressCertificateAuthoritiesResource.ts";
 export type { IUpdateAddressCertificateAuthorityArgs } from "./modules/client/interfaces/IUpdateAddressCertificateAuthorityArgs.ts";
 export type { IVersionedAddressCertificateAuthority } from "./modules/client/interfaces/IVersionedAddressCertificateAuthority.ts";
-export type { ICreateGatewayRouteArgs } from "./modules/client/interfaces/ICreateGatewayRouteArgs.ts";
-export type { IGatewayRoute } from "./modules/client/interfaces/IGatewayRoute.ts";
-export type { IGatewayRoutesResource } from "./modules/client/interfaces/IGatewayRoutesResource.ts";
-export type { IUpdateGatewayRouteArgs } from "./modules/client/interfaces/IUpdateGatewayRouteArgs.ts";
-export type { IVersionedGatewayRoute } from "./modules/client/interfaces/IVersionedGatewayRoute.ts";
+export type { ICreateProxyRouteArgs } from "./modules/client/interfaces/ICreateProxyRouteArgs.ts";
+export type { IProxyRoute } from "./modules/client/interfaces/IProxyRoute.ts";
+export type { IProxyRoutesResource } from "./modules/client/interfaces/IProxyRoutesResource.ts";
+export type { IUpdateProxyRouteArgs } from "./modules/client/interfaces/IUpdateProxyRouteArgs.ts";
+export type { IVersionedProxyRoute } from "./modules/client/interfaces/IVersionedProxyRoute.ts";
 export type { IRelationshipDeletion } from "./modules/client/interfaces/IRelationshipDeletion.ts";
 export type { IDeliverableEvent } from "./modules/client/interfaces/IDeliverableEvent.ts";
 export type { IDirectAssignment } from "./modules/client/interfaces/IDirectAssignment.ts";

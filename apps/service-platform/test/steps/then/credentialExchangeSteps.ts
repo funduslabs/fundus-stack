@@ -1,5 +1,5 @@
 /**
- * @file `Then` steps for the gateway's credential exchange: no answer to a
+ * @file `Then` steps for the proxy's credential exchange: no answer to a
  * client carries a JWT.
  */
 import { ok } from "node:assert";

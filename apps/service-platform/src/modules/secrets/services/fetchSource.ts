@@ -8,7 +8,7 @@ import type { ISecretSource } from "../interfaces/ISecretSource.ts";
 import { isInternalSourceUrl } from "./isInternalSourceUrl.ts";
 
 /**
- * Sends one request to a source: through the way out of the gateway, which
+ * Sends one request to a source: through the way out of the proxy, which
  * checks the address and presents the client certificate of the tenant when
  * the source asks for one, or directly to an integration of the operator
  * inside the cluster.

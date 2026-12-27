@@ -45,7 +45,7 @@ export const TENANT_DATA_TABLES: readonly ITenantDataTable[] = [
   { table: "registry_customer_module" },
   { table: "registry_customer_service" },
   { table: "registry_enabled_product" },
-  { table: "registry_gateway_route" },
+  { table: "registry_proxy_route" },
   { table: "registry_local_module" },
   { table: "registry_product_deletion" },
   { table: "trust_tenant_authority" },

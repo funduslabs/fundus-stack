@@ -14,7 +14,7 @@ const MAX_BYTES = 131_072;
 
 /**
  * Fetches the signing keys of an identity provider from its `jwks_uri`
- * through the way out of the gateway (policy § 9.5 (6)); keys that cannot
+ * through the way out of the proxy (policy § 9.5 (6)); keys that cannot
  * verify a signature are left out (`isProviderSigningKey`).
  *
  * @param input - The tenant and the URL.

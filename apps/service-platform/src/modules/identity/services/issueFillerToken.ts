@@ -95,7 +95,7 @@ function isBeingFilled(tenant: ITenant): boolean {
   return tenant.isDemo && tenant.phase === "filling" && tenant.status === "active";
 }
 
-/** Whether the audience is the platform or a product the demo has enabled; never the way out of the gateway. */
+/** Whether the audience is the platform or a product the demo has enabled; never the way out of the proxy. */
 async function isReceiver(transaction: ITenantTransaction, audience: string): Promise<boolean> {
   if (audience === PLATFORM_SLUG) return true;
   if (findRegisteredProduct(audience) === undefined) return false;

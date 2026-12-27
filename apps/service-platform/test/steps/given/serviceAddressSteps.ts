@@ -10,7 +10,7 @@ import { demoServiceSettings } from "../../support/demos/demoServiceSettings.ts"
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";
 import type { WriteTestConfigInput } from "../../support/interfaces/WriteTestConfigInput.ts";
 import { startInternalReplica } from "../../support/service/startInternalReplica.ts";
-import { startReplicaBehindGateway } from "../../support/service/startReplicaBehindGateway.ts";
+import { startReplicaBehindProxy } from "../../support/service/startReplicaBehindProxy.ts";
 
 /** The setting that gives the stub product, as the service of the slug, an address. */
 function addressSetting(world: PlatformWorld, input: { readonly slug: string; readonly host: string }) {
@@ -22,7 +22,7 @@ function addressSetting(world: PlatformWorld, input: { readonly slug: string; re
 
 /**
  * Starts a platform with the address and the domain of the demos, behind a
- * gateway of its own whose port is `{servicePort}` from now on, so operators
+ * proxy of its own whose port is `{servicePort}` from now on, so operators
  * reach it too. The settings stand in the file in the order given.
  */
 async function startWithAddress(
@@ -34,19 +34,19 @@ async function startWithAddress(
     readonly isAddressFirst: boolean;
   },
 ): Promise<void> {
-  const gatewayPort = await findFreePort();
-  world.values.set("servicePort", String(gatewayPort));
+  const proxyPort = await findFreePort();
+  world.values.set("servicePort", String(proxyPort));
   const demoDomain = interpolate(input.domain, world.values);
   world.values.set("demoDomain", demoDomain);
   const settings: NonNullable<WriteTestConfigInput["settings"]> = [
     { path: ["platform", "demos", "baseDomain"], value: demoDomain },
     addressSetting(world, input),
   ];
-  await startReplicaBehindGateway(world, {
+  await startReplicaBehindProxy(world, {
     name: `service-address-${world.scenarioId}`,
     config: { settings: input.isAddressFirst ? settings.toReversed() : settings },
     readyTimeoutMs: 120_000,
-    gatewayPort,
+    proxyPort,
   });
 }
 

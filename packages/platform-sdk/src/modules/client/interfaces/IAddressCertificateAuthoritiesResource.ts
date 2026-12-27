@@ -12,7 +12,7 @@ import type { IVersionedAddressCertificateAuthority } from "./IVersionedAddressC
  * The certificate authorities of addresses that the calling service
  * registered, `/address-certificate-authorities`: for calls of this
  * organisation to exactly the origin of an entry, whichever service makes
- * them, the gateway checks the server certificate against its authority
+ * them, the proxy checks the server certificate against its authority
  * instead of the public ones. Server transports with the service's own
  * credential only (client credentials); every other credential is `403`.
  */

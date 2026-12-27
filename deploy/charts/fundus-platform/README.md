@@ -1,6 +1,6 @@
 # Helm chart fundus-platform
 
-The Fundus platform on Kubernetes: the chart of each of its deployables, the Ingress to the gateway, the internal
+The Fundus platform on Kubernetes: the chart of each of its deployables, the Ingress to the proxy, the internal
 authority, the SMTP mail service, and, for evaluation, PostgreSQL, SpiceDB, Valkey and Mailpit. Product charts
 `fundus-<slug>` depend on it.
 
@@ -9,35 +9,35 @@ chart includes them:
 
 | Chart                                        | Image                                  | What it runs                                                                                      |
 | -------------------------------------------- | -------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| [`service-gateway`](../service-gateway/)     | `ghcr.io/funduslabs/service-gateway`   | The single entry point: every request from outside passes it, and the way out                     |
+| [`service-proxy`](../service-proxy/)         | `ghcr.io/funduslabs/service-proxy`     | The single entry point: every request from outside passes it, and the way out                     |
 | [`service-platform`](../service-platform/)   | `ghcr.io/funduslabs/service-platform`  | The authorisation server, tenants, users, the authorisation API, the registry and webhooks        |
 | [`app-platform`](../app-platform/)           | `ghcr.io/funduslabs/app-platform`      | The host app as static files                                                                      |
 | [`service-smtp-mail`](../service-smtp-mail/) | `ghcr.io/funduslabs/service-smtp-mail` | The mail service: delivers the system mails over SMTP; on by default, replaceable ([Mail](#mail)) |
 
 | Resource                                 | What it is                                                                                                                    |
 | ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| Deployment `<release>-service-gateway`   | 2 replicas; Service `<release>-service-gateway` (port `http`, 3000) and `…-way-out` (3001, ClusterIP)                         |
+| Deployment `<release>-service-proxy`     | 2 replicas; Service `<release>-service-proxy` (port `http`, 3000) and `…-way-out` (3001, ClusterIP)                           |
 | Deployment `<release>-service-platform`  | 2 replicas; Service port `http` (3000), `…-metrics` (9464); ConfigMap `<release>-fundus-config` with its `fundus.config.yaml` |
-| Deployment `<release>-app-platform`      | 2 replicas; Service port `http` (8080), reached by the gateway only                                                           |
+| Deployment `<release>-app-platform`      | 2 replicas; Service port `http` (8080), reached by the proxy only                                                             |
 | Deployment `<release>-service-smtp-mail` | 2 replicas; Service port `http` (3000), reached by the platform only ([Mail](#mail))                                          |
 | PodDisruptionBudget, probes              | for each of the three: one replica unavailable at a time                                                                      |
-| NetworkPolicies                          | `service-platform` and `app-platform` closed to all but the gateway (and the installation's pods, for the platform)           |
-| Certificates, Issuer                     | the internal authority and the certificates of the platform and the gateway (cert-manager)                                    |
-| Ingress (optional)                       | the tenant origins, to the gateway's Service only                                                                             |
+| NetworkPolicies                          | `service-platform` and `app-platform` closed to all but the proxy (and the installation's pods, for the platform)             |
+| Certificates, Issuer                     | the internal authority and the certificates of the platform and the proxy (cert-manager)                                      |
+| Ingress (optional)                       | the tenant origins, to the proxy's Service only                                                                               |
 | ServiceMonitor (optional)                | scrapes the platform's `/metrics` (Prometheus Operator)                                                                       |
 | PrometheusRule (optional)                | the alerts of the mail queue (Prometheus Operator, [Mail](#mail))                                                             |
 | Bundled services (optional)              | `<release>-fundus-platform-postgresql`, `…-spicedb`, `…-valkey`, `…-mailpit`, NetworkPolicies, a generated Secret             |
 
 Each chart of a deployable is published on its own as well, but the platform needs all three: install this one. Its
-values hold each chart's values under the chart's name (`service-platform:`, `service-gateway:`, `app-platform:`), and
+values hold each chart's values under the chart's name (`service-platform:`, `service-proxy:`, `app-platform:`), and
 [global values](#global-values) that all three read.
 
 Needs Kubernetes 1.29 or later, Helm 3.8 or later (OCI charts) or Helm 4, and, with mutual TLS (the default),
 [cert-manager](https://cert-manager.io). Release names have at most 49 characters, so the ConfigMap keeps the name
 `<release>-fundus-config` that product charts mount.
 
-**The host page.** `service-gateway` forwards the host page to `app-platform` (`https://<release>-app-platform:8080`,
-over mutual TLS, closed to all but the gateway) and sets its Content Security Policy. No image contains the build of
+**The host page.** `service-proxy` forwards the host page to `app-platform` (`https://<release>-app-platform:8080`,
+over mutual TLS, closed to all but the proxy) and sets its Content Security Policy. No image contains the build of
 another.
 
 ## Install
@@ -72,7 +72,7 @@ verify() { # verify <artifact> <version>
 }
 verify charts/fundus-platform <version>   # the version of service-platform
 verify service-platform <version>
-verify service-gateway <version>
+verify service-proxy <version>
 verify app-platform <version>
 ```
 
@@ -91,10 +91,10 @@ helm install cert-manager oci://quay.io/jetstack/charts/cert-manager --version <
 helm install fundus oci://ghcr.io/funduslabs/charts/fundus-platform --version <version> \
   -f deploy/charts/fundus-platform/ci/evaluation-values.yaml \
   --set 'service-platform.imagePullSecrets[0].name=ghcr' \
-  --set 'service-gateway.imagePullSecrets[0].name=ghcr' \
+  --set 'service-proxy.imagePullSecrets[0].name=ghcr' \
   --set 'app-platform.imagePullSecrets[0].name=ghcr' \
   --wait
-kubectl port-forward service/fundus-service-gateway 3000:3000 &
+kubectl port-forward service/fundus-service-proxy 3000:3000 &
 kubectl port-forward deployment/fundus-fundus-platform-mailpit 8025 &   # its UI listens on loopback only
 curl -s http://localhost:3000/health/ready
 ```
@@ -140,7 +140,7 @@ service-platform:
         url: http://spicedb.authz.svc:8443
       mail:
         from: Fundus <no-reply@example.com>
-service-gateway:
+service-proxy:
   imagePullSecrets: [{ name: ghcr }]
   replicaCount: 3
 app-platform:
@@ -170,13 +170,13 @@ example (many tenants, a product, an SMTP server with a login, an issuer of your
 
 `global.fundus` is read by every chart of the platform. `{{ … }}` in it is rendered, e.g. `{{ .Release.Name }}`.
 
-| Key                                 | Default                                                 | Meaning                                                                                                                                                                     |
-| ----------------------------------- | ------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `secretName`                        | `{{ .Release.Name }}-fundus-platform-secrets`           | The Secret with the installation's secrets ([Secrets](#secrets))                                                                                                            |
-| `clusterNetworks`                   | `[]`, required                                          | The pod, service and node networks of the cluster (CIDRs): the gateway's way out never reaches them, and the platform trusts the `X-Forwarded-For` of the gateway from them |
-| `mtls.enabled`                      | `true`                                                  | Mutual TLS inside the installation ([Mutual TLS](#mutual-tls))                                                                                                              |
-| `mtls.issuerRef`                    | `Issuer` `{{ .Release.Name }}-fundus-platform-internal` | The cert-manager issuer of the internal authority                                                                                                                           |
-| `mtls.duration`, `mtls.renewBefore` | `2160h`, `720h`                                         | Validity of every certificate, and the overlap of its renewal                                                                                                               |
+| Key                                 | Default                                                 | Meaning                                                                                                                                                                 |
+| ----------------------------------- | ------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `secretName`                        | `{{ .Release.Name }}-fundus-platform-secrets`           | The Secret with the installation's secrets ([Secrets](#secrets))                                                                                                        |
+| `clusterNetworks`                   | `[]`, required                                          | The pod, service and node networks of the cluster (CIDRs): the proxy's way out never reaches them, and the platform trusts the `X-Forwarded-For` of the proxy from them |
+| `mtls.enabled`                      | `true`                                                  | Mutual TLS inside the installation ([Mutual TLS](#mutual-tls))                                                                                                          |
+| `mtls.issuerRef`                    | `Issuer` `{{ .Release.Name }}-fundus-platform-internal` | The cert-manager issuer of the internal authority                                                                                                                       |
+| `mtls.duration`, `mtls.renewBefore` | `2160h`, `720h`                                         | Validity of every certificate, and the overlap of its renewal                                                                                                           |
 
 ## First run
 
@@ -239,8 +239,8 @@ of the `platform` section itself:
 | `products`                          | from [`products`](#adding-a-product)                                                         |
 | `internalSubscribers`               | from [`internalSubscribers`](#adding-an-internal-subscriber)                                 |
 | `mail.service`                      | `url` from `mailService.url`, `secret` `${env:PLATFORM_MAIL_SIGNING_SECRET}` ([Mail](#mail)) |
-| `wayOut.url`                        | the way out of the gateway, `https://<release>-service-gateway-way-out:3001`                 |
-| `http.trustedProxies`               | `global.fundus.clusterNetworks`, where the gateway's pods are                                |
+| `wayOut.url`                        | the way out of the proxy, `https://<release>-service-proxy-way-out:3001`                     |
+| `http.trustedProxies`               | `global.fundus.clusterNetworks`, where the proxy's pods are                                  |
 | `http.tls`, `internalAddress`       | the mounted certificate and `<release>-service-platform:3000`, with mutual TLS               |
 
 `service-platform.config.platform` is merged over them, so every key of the platform's schema
@@ -294,47 +294,47 @@ service-platform:
 for the deployables of products. A changed configuration rolls the
 replicas.
 
-### service-gateway
+### service-proxy
 
-The gateway's `fundus.config.yaml` (ConfigMap `<release>-service-gateway-config`) has its `gateway` section only. The
+The proxy's `fundus.config.yaml` (ConfigMap `<release>-service-proxy-config`) has its `proxy` section only. The
 chart sets:
 
-| Key                                                                        | Set to                                                                                      |
-| -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| `platformUrl`                                                              | `https://<release>-service-platform:3000` (`http://` without mutual TLS)                    |
-| `appPlatformUrl`                                                           | `https://<release>-app-platform:8080` (`http://` without mutual TLS)                        |
-| `valkey.url`                                                               | `${env:GATEWAY_VALKEY_URL}`, the `valkey-url` of the Secret                                 |
-| `tls`                                                                      | its certificate of the internal authority (CN `service-gateway`), with mutual TLS           |
-| `wayOut`                                                                   | port 3001, `clusterNetworks` from the global values, the rest from `service-gateway.wayOut` |
-| `durations.forwardTimeout`, `forwardIdleTimeout`, `eventStreamIdleTimeout` | `service-gateway.durations`: `30s`, `1m`, `75s`                                             |
+| Key                                                                        | Set to                                                                                    |
+| -------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| `platformUrl`                                                              | `https://<release>-service-platform:3000` (`http://` without mutual TLS)                  |
+| `appPlatformUrl`                                                           | `https://<release>-app-platform:8080` (`http://` without mutual TLS)                      |
+| `valkey.url`                                                               | `${env:PROXY_VALKEY_URL}`, the `valkey-url` of the Secret                                 |
+| `tls`                                                                      | its certificate of the internal authority (CN `service-proxy`), with mutual TLS           |
+| `wayOut`                                                                   | port 3001, `clusterNetworks` from the global values, the rest from `service-proxy.wayOut` |
+| `durations.forwardTimeout`, `forwardIdleTimeout`, `eventStreamIdleTimeout` | `service-proxy.durations`: `30s`, `1m`, `75s`                                             |
 
-`service-gateway.config.gateway` is merged over them (`apps/service-gateway/src/config/gatewayConfigSchema.ts`).
+`service-proxy.config.proxy` is merged over them (`apps/service-proxy/src/config/proxyConfigSchema.ts`).
 
-**The way out** (policy § 9.5 (6)) is always on, and neither the platform nor the gateway starts without it: the
-platform delivers the webhooks of tenants and fetches the `jwks_uri` of clients through it, and the gateway reaches
+**The way out** (policy § 9.5 (6)) is always on, and neither the platform nor the proxy starts without it: the
+platform delivers the webhooks of tenants and fetches the `jwks_uri` of clients through it, and the proxy reaches
 customer services only with its address guard (FUN-293). A `jwks_uri` reaches no private address unless
 `service-platform.config.platform.oauth.jwksUri.canReachPrivateNetworks` is `true`, because anyone may register a client. It never reaches
-`global.fundus.clusterNetworks` or `service-gateway.wayOut.blockedNetworks`; `shouldBlockPrivateNetworks: true` refuses every
+`global.fundus.clusterNetworks` or `service-proxy.wayOut.blockedNetworks`; `shouldBlockPrivateNetworks: true` refuses every
 private address, as in Fundus Cloud. Its port has a Service of its own that no Ingress names, and its NetworkPolicy lets
-in only the pods of the installation (`app.kubernetes.io/part-of: fundus`) and `service-gateway.networkPolicy.wayOutFrom`.
+in only the pods of the installation (`app.kubernetes.io/part-of: fundus`) and `service-proxy.networkPolicy.wayOutFrom`.
 
 **Event streams** (server-sent events) stay open while they are silent for less than
-`service-gateway.durations.eventStreamIdleTimeout`, three heartbeats of the platform's event stream (FUN-301).
+`service-proxy.durations.eventStreamIdleTimeout`, three heartbeats of the platform's event stream (FUN-301).
 
 ### Tenancy and Ingress
 
 There is no tenancy mode: one tenant or many is data. Every tenant stores its full address, and the platform finds the
 tenant of a request by its `Host` header. The Ingress serves the addresses of the tenants (`ingress.hosts`, wildcards
 allowed, e.g. `*.fundus.example.com`), the host names of `setup.address`, of the operator address and of `serviceAddresses`, and
-names only the Service of the gateway (policy § 9.5 (1)).
+names only the Service of the proxy (policy § 9.5 (1)).
 
 | Setting                                                                                                   | Meaning                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | --------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `service-platform.config.platform.operatorAddress`                                                        | The domain of the operators, `host` or `host:port`. It belongs to no tenant and is not a subdomain next to them. Without it nothing answers for operators                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | `service-platform.config.platform.operators`                                                              | The email addresses of the operators. While the list is empty, the tenant endpoints answer `404` everywhere                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | `service-platform.config.platform.modules`                                                                | Modules of the user interface that belong to no product, which every tenant has, e.g. `[{ slug: handbook, name: Handbook, url: "http://{{ .Release.Name }}-module-handbook:8080" }]`. Empty by default                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
-| `service-platform.config.platform.operatorServices`                                                       | The services operators reach on `operatorAddress` besides the platform, e.g. `[{ slug: operator, url: "http://{{ .Release.Name }}-service-operator:3000/api/operator" }]`: the gateway forwards `/api/<slug>/…` there with an operator JWT whose `aud` is the slug. Empty by default                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
-| `service-platform.config.platform.serviceAddresses`                                                       | Services with a public address of their own, for people who have no tenant yet, e.g. `[{ host: api.example.com, slug: signup, url: "https://{{ .Release.Name }}-service-signup:3000/api/signup" }]`: the gateway serves the operations there that the service declares `public` for the address, and [nothing else](../../../apps/service-gateway/README.md#addresses-of-single-services). The Ingress serves the hosts without listing them, its certificate has to cover them, and no tenant can have one. Empty by default                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| `service-platform.config.platform.operatorServices`                                                       | The services operators reach on `operatorAddress` besides the platform, e.g. `[{ slug: operator, url: "http://{{ .Release.Name }}-service-operator:3000/api/operator" }]`: the proxy forwards `/api/<slug>/…` there with an operator JWT whose `aud` is the slug. Empty by default                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| `service-platform.config.platform.serviceAddresses`                                                       | Services with a public address of their own, for people who have no tenant yet, e.g. `[{ host: api.example.com, slug: signup, url: "https://{{ .Release.Name }}-service-signup:3000/api/signup" }]`: the proxy serves the operations there that the service declares `public` for the address, and [nothing else](../../../apps/service-proxy/README.md#addresses-of-single-services). The Ingress serves the hosts without listing them, its certificate has to cover them, and no tenant can have one. Empty by default                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | `service-platform.config.platform.demos`                                                                  | `service` (`slug`, `jwks`): the one service of the installation that may create, fill, hand over and delete demos, at `internalAddress` and with `private_key_jwt`; it needs `operatorAddress` and one of `demos.baseDomain` and `baseDomain`. `baseDomain`: the [domain every demo is directly below](../../../apps/service-platform/README.md#a-domain-for-demos), `acme.<demos.baseDomain>`, where no other tenant gets an address; the Ingress needs it in `ingress.hosts` (`*.demo.example.com`) and in its certificate. Without it demos are below `baseDomain`. `products`: the slugs of the products every demo has. `contactUrl`: a web page or `mailto:` address, linked as "Talk to us" where a feature is [off in demos](../../../.docs/demo-features.md) and at the address of an ended demo. `shouldReportContact`: whether a click on that link in place of a feature becomes the event `platform.demo.contact_requested`, with the feature and without the user; `false` by default. `keptAfterEnd`: how long that service keeps the data of an ended demo (`30d`), only for the [date on that page](../../../apps/service-platform/README.md#the-end-of-a-demo). Off by default, see [Demos that a service manages](../../../apps/service-platform/README.md#demos-that-a-service-manages) |
 | `service-platform.config.platform.baseDomain`                                                             | Only completes the first part an operator enters: `acme` becomes `acme.<baseDomain>`. Optional; an operator can enter the full address instead                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | `service-platform.config.platform.reservedHosts`                                                          | The host names no tenant may have (`409` `host_reserved`), because the installation uses them for its own hosts: a label under `baseDomain` (`www` reserves `www.<baseDomain>`, any port) and under `demos.baseDomain`, or a full host name. Default `[www, mail, smtp, api, admin, operator, mailpit, smoke]`; a list of its own replaces the default, so repeat the defaults you keep. The operator address and the hosts of `serviceAddresses` are reserved without being listed                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
@@ -358,8 +358,8 @@ ingress:
     nginx.ingress.kubernetes.io/proxy-read-timeout: "3600"
 ```
 
-**Client addresses.** Set `service-gateway.config.gateway.http.trustedProxies` to the addresses or networks of the
-Ingress controller, so rate limits and logs see the client. The platform trusts the gateway's `X-Forwarded-For` from
+**Client addresses.** Set `service-proxy.config.proxy.http.trustedProxies` to the addresses or networks of the
+Ingress controller, so rate limits and logs see the client. The platform trusts the proxy's `X-Forwarded-For` from
 `global.fundus.clusterNetworks`.
 
 ## Mutual TLS
@@ -367,7 +367,7 @@ Ingress controller, so rate limits and logs see the client. The platform trusts 
 With `global.fundus.mtls.enabled` (the default) the services of the installation connect over mutual TLS only (note
 "API gateway", section mTLS, in the vault). The platform serves only HTTPS and answers no request without a client
 certificate of the internal authority but its health checks (its probes switch to `scheme: HTTPS` and need no
-certificate); so does `app-platform`. The gateway reaches the platform, `app-platform` and the products over mutual
+certificate); so does `app-platform`. The proxy reaches the platform, `app-platform` and the products over mutual
 TLS, and serves its way out with it. It
 needs [cert-manager](https://cert-manager.io):
 
@@ -377,14 +377,14 @@ needs [cert-manager](https://cert-manager.io):
   Issuer or ClusterIssuer there and turn `mtls.createAuthority` off. The authority stays the same; only the
   certificates it issues rotate.
 - **The certificates.** From that issuer: `<release>-service-platform-internal-tls` (CN `service-platform`, the names
-  of its Service) and `<release>-service-gateway-internal-tls` (CN `service-gateway`, which the platform requires of the
-  gateway, and the names of the way out's Service), each for server and client, and
+  of its Service) and `<release>-service-proxy-internal-tls` (CN `service-proxy`, which the platform requires of the
+  proxy, and the names of the way out's Service), each for server and client, and
   `<release>-app-platform-internal-tls` (CN `app-platform`, the names of its Service, server only), valid for
   `global.fundus.mtls.duration`
   (90 days) and renewed with a new key `renewBefore` (30 days) before its end: in that overlap the old and the new
   certificate are both valid. The Secrets are mounted as folders at `/etc/fundus-tls`, so the services read a renewal
   within a minute, without a restart.
-- **The Ingress** ends the TLS of the clients and forwards to the gateway, which needs no client certificate from it.
+- **The Ingress** ends the TLS of the clients and forwards to the proxy, which needs no client certificate from it.
 - **The internal address.** The platform answers the other services at `<release>-service-platform:3000`
   (`internalAddress`), where it takes the tenant from the verified JWT instead of `Host` (note "Tenancy", section
   Addressing, in the vault). Products call it at `https://<release>-service-platform:3000` (`internalUrl` of
@@ -394,7 +394,7 @@ needs [cert-manager](https://cert-manager.io):
 
 Product charts get their certificate from the same issuer and set `https://` as their origin.
 
-Without mutual TLS the platform cannot tell the gateway by its certificate, so the gateway gets no JWT for a session
+Without mutual TLS the platform cannot tell the proxy by its certificate, so the proxy gets no JWT for a session
 cookie or an access token (policy § 9.2 (6), `tls_client_auth`): it answers `502` to every request to an operation of
 the platform that needs one. Turn `global.fundus.mtls.enabled` off only for an evaluation without sign-in.
 
@@ -415,7 +415,7 @@ not checked: reference secrets there too
 | `database-url`          | `postgres://platform_app:<password>@<host>:5432/fundus`: the application role                       |
 | `database-owner-url`    | `postgres://platform_owner:<password>@<host>:5432/fundus`: the owner role (migrations)              |
 | `spicedb-preshared-key` | the preshared key SpiceDB was started with                                                          |
-| `valkey-url`            | `redis://[user:password@]<host>:6379[/db]`: the platform's and the gateway's                        |
+| `valkey-url`            | `redis://[user:password@]<host>:6379[/db]`: the platform's and the proxy's                          |
 | `master-key`            | `openssl rand -base64 32` (the master key, with `keyManagement.type: file`)                         |
 | `mail-signing-secret`   | `whsec_` and `openssl rand -base64 32`: shared by the platform and its mail service ([Mail](#mail)) |
 | `smtp-password`         | the password of the SMTP server, when `service-smtp-mail.config.smtp.user` is set                   |
@@ -471,7 +471,7 @@ existing Secret lacks a key, instead of generating a replacement.
 | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | PostgreSQL | 18, the version the platform is tested with. A database `fundus` with the owner role `platform_owner` (may create schemas: `grant create on database fundus`) and the application role `platform_app` (no `BYPASSRLS`), as [`deploy/compose/postgres/init/10-platform.sh`](../../compose/postgres/init/10-platform.sh) creates them. The platform creates its schema `platform`, migrates it and grants `platform_app` its rights. |
 | SpiceDB    | Its HTTP API (`--http-enabled`) with a preshared key, on a datastore with high availability (e.g. PostgreSQL). Set `service-platform.config.platform.spiceDb.url`. The platform writes its schema at start.                                                                                                                                                                                                                        |
-| Valkey     | Or Redis: one per installation. `valkey-url` in the Secret; the platform and the gateway use it (pub/sub, nothing to keep). Give every further service an ACL user of its own, limited to its key prefix, as the bundled Valkey does ([Valkey users](#valkey-users)).                                                                                                                                                              |
+| Valkey     | Or Redis: one per installation. `valkey-url` in the Secret; the platform and the proxy use it (pub/sub, nothing to keep). Give every further service an ACL user of its own, limited to its key prefix, as the bundled Valkey does ([Valkey users](#valkey-users)).                                                                                                                                                                |
 | SMTP       | A mail server the SMTP mail service hands every mail to (`service-smtp-mail.config.smtp`), or a mail service of your own instead ([Mail](#mail)). Sign-in codes and invitations are sent by mail.                                                                                                                                                                                                                                  |
 
 ## Mail
@@ -569,7 +569,7 @@ service-platform:
 ## Adding an internal subscriber
 
 An internal subscriber is a service of the installation that reacts to the events of every tenant, by event type
-alone, whether or not it is a product: the MCP gateway, `service-operator`, or a product that wants to hear of
+alone, whether or not it is a product: the gateway, `service-operator`, or a product that wants to hear of
 `platform.user.deleted`. It is an entry under `service-platform.internalSubscribers`, keyed by its name. The signing secret
 (`whsec_<base64 of at least 24 bytes>`) comes from a Secret by `secretRef`; the chart turns it into a variable
 `FUNDUS_SUBSCRIBER_<NAME>_SECRET` and a reference to it. The URL is posted to from the platform directly, not
@@ -630,7 +630,7 @@ fundus-platform:
 
 The product's containers mount the ConfigMap `<release>-fundus-config` at `/etc/fundus/fundus.config.yaml`, reach the
 platform at `https://<release>-service-platform:3000` with a certificate of the internal authority, and carry the label
-`app.kubernetes.io/part-of: fundus`, which the NetworkPolicies of the platform and of the gateway's way out let in.
+`app.kubernetes.io/part-of: fundus`, which the NetworkPolicies of the platform and of the proxy's way out let in.
 `origin` is rendered, so it may name `{{ .Release.Name }}`. A product that keeps data in the bundled PostgreSQL labels
 its pods with `postgresql.clientPodLabels`, so the NetworkPolicy lets them in; one that keeps keys in the bundled
 Valkey gets an [ACL user](#valkey-users) and labels its pods with `valkey.clientPodLabels`.
@@ -638,7 +638,7 @@ Valkey gets an [ACL user](#valkey-users) and labels its pods with `valkey.client
 ### Valkey users
 
 One Valkey per installation, an ACL user and a key prefix per service (note "Components and deployment", Data per
-service). The bundled Valkey has no default user: the platform and the gateway sign in as `platform` (the
+service). The bundled Valkey has no default user: the platform and the proxy sign in as `platform` (the
 `valkey-url` of the generated Secret), and each entry of `valkey.users` is an ACL user that touches only keys of its
 `keyPattern` and no pub/sub channel. Its commands start from `-@all`; `commands` adds categories and commands back.
 The password comes from a Secret in the release's namespace, which must exist before Valkey starts.
@@ -658,19 +658,19 @@ The product reaches it at `redis://example:<password>@<release>-fundus-platform-
 with `example:`.
 
 **Moving from 0.61 or earlier.** The `valkey-url` of a generated Secret now names the user `platform`. Pods of the
-platform and the gateway that still run with the old URL fail to sign in to the restarted Valkey; an upgrade that
+platform and the proxy that still run with the old URL fail to sign in to the restarted Valkey; an upgrade that
 changes their images replaces them anyway, otherwise run `kubectl rollout restart` on both Deployments.
 
 **Moving from 0.22 or earlier.** The values of the platform moved under `service-platform:` (`image`, `replicaCount`,
 `config`, `products`, `internalSubscribers`, `extraEnv`, …). `secrets.existingSecret` is now
 `global.fundus.secretName`, `mtls.*` is `global.fundus.mtls.*` (on by default), `global.fundus.clusterNetworks` is
-required, and the Service to reach from outside is `<release>-service-gateway`.
+required, and the Service to reach from outside is `<release>-service-proxy`.
 
 **Private registry in product CI.** Until the move to public registries, a product repository's workflow pulls the
 charts and the images with `GITHUB_TOKEN`: give the job `permissions: { packages: read }`, run
 `helm registry login ghcr.io` with the token, and grant the repository **Read** access to every package
-(`charts/fundus-platform`, `charts/service-platform`, `charts/service-gateway`, `charts/app-platform`,
-`service-platform`, `service-gateway` and `app-platform`) under _Manage Actions access_.
+(`charts/fundus-platform`, `charts/service-platform`, `charts/service-proxy`, `charts/app-platform`,
+`service-platform`, `service-proxy` and `app-platform`) under _Manage Actions access_.
 
 ## Values
 
@@ -681,11 +681,11 @@ charts and the images with `GITHUB_TOKEN`: give the job `permissions: { packages
 | `global.fundus.*`                               |                                                                      | [Global values](#global-values)                                                                                                     |
 | `mtls.createAuthority`                          | `true`                                                               | Create the internal authority and its Issuer ([Mutual TLS](#mutual-tls))                                                            |
 | `secrets.generate`                              | `false`                                                              | Evaluation: generate the Secret; needs the bundled PostgreSQL, SpiceDB and Valkey                                                   |
-| `ingress.enabled`                               | `false`                                                              | One Ingress for the tenant addresses and the operator address, to the gateway ([Tenancy and Ingress](#tenancy-and-ingress))         |
+| `ingress.enabled`                               | `false`                                                              | One Ingress for the tenant addresses and the operator address, to the proxy ([Tenancy and Ingress](#tenancy-and-ingress))           |
 | `ingress.hosts`                                 | `[]`                                                                 | The addresses of the tenants; wildcards allowed                                                                                     |
 | `ingress.className`, `ingress.annotations`      | `""`, `{}`                                                           |                                                                                                                                     |
 | `ingress.tls.enabled`, `ingress.tls.secretName` | `false`, `""`                                                        | One TLS Secret for every host                                                                                                       |
-| `networkPolicy.enabled`                         | `true`                                                               | Only the platform and the gateway (and SpiceDB, for PostgreSQL) reach the bundled services                                          |
+| `networkPolicy.enabled`                         | `true`                                                               | Only the platform and the proxy (and SpiceDB, for PostgreSQL) reach the bundled services                                            |
 | `postgresql.enabled`                            | `false`                                                              | Evaluation: bundled PostgreSQL; `image`, `persistence` (`enabled`, `size` 8Gi, `storageClass`), `clientPodLabels`, `resources`      |
 | `spicedb.enabled`                               | `false`                                                              | Evaluation: bundled SpiceDB on that PostgreSQL; `image`, `resources`                                                                |
 | `valkey.enabled`                                | `false`                                                              | Evaluation: bundled Valkey without a default user; `image`, `users`, `clientPodLabels`, `resources` ([Valkey users](#valkey-users)) |
@@ -694,7 +694,7 @@ charts and the images with `GITHUB_TOKEN`: give the job `permissions: { packages
 | `service-platform.mailService.url`              | `http://{{ .Release.Name }}-service-smtp-mail:3000/api/smtp-mail/v1` | The URL of the mail service the platform hands every mail to ([Mail](#mail))                                                        |
 | `service-platform.mailService.secretRef`        | `{ name: "", key: mail-signing-secret }`                             | The signing secret: a key of a Secret, the installation's when `name` is empty                                                      |
 
-**Every chart of a deployable**, under `service-platform:`, `service-gateway:` and `app-platform:`:
+**Every chart of a deployable**, under `service-platform:`, `service-proxy:` and `app-platform:`:
 
 | Key                                               | Default                              | Description                                                            |
 | ------------------------------------------------- | ------------------------------------ | ---------------------------------------------------------------------- |
@@ -715,7 +715,7 @@ charts and the images with `GITHUB_TOKEN`: give the job `permissions: { packages
 | `topologySpreadConstraints`                       | spread over nodes, soft              | Without `labelSelector`, the chart selects the deployable's pods       |
 | `nodeSelector`, `tolerations`, `affinity`         | `{}`, `[]`, `{}`                     |                                                                        |
 | `priorityClassName`                               | `""`                                 |                                                                        |
-| `terminationGracePeriodSeconds`                   | `30` (`60` for the gateway)          |                                                                        |
+| `terminationGracePeriodSeconds`                   | `30` (`60` for the proxy)            |                                                                        |
 | `extraVolumes`, `extraVolumeMounts`               | `[]`                                 | Extra volumes, e.g. Secrets as files                                   |
 | `extraEnv`, `extraEnvFrom`                        | `[]`                                 | Extra environment (the services)                                       |
 
@@ -736,19 +736,19 @@ charts and the images with `GITHUB_TOKEN`: give the job `permissions: { packages
 | `metrics.enabled`, `metrics.port`  | `true`, `9464`                                            | The Prometheus endpoint `/metrics`, on its own port and ClusterIP Service, without authentication                                                                                                                     |
 | `metrics.serviceMonitor.enabled`   | `false`                                                   | A ServiceMonitor; `interval` (`30s`) and `labels`                                                                                                                                                                     |
 | `metrics.prometheusRule.enabled`   | `false`                                                   | The alerts of the mail queue ([Mail](#mail)); `labels`, `mailLagSeconds` (`120`), `mailLagFor` (`1m`), `mailLostWindow` (`15m`)                                                                                       |
-| `networkPolicy.extraFrom`          | `[]`                                                      | Further peers that may reach the platform's port, besides the gateway and the installation's pods                                                                                                                     |
+| `networkPolicy.extraFrom`          | `[]`                                                      | Further peers that may reach the platform's port, besides the proxy and the installation's pods                                                                                                                       |
 | `networkPolicy.metricsFrom`        | `[]`                                                      | Peers that may scrape the metrics port; empty: every peer                                                                                                                                                             |
 
-**`service-gateway:`**
+**`service-proxy:`**
 
-| Key                                 | Default            | Description                                                                        |
-| ----------------------------------- | ------------------ | ---------------------------------------------------------------------------------- |
-| `config.gateway`                    | `{}`               | The `gateway` section, merged over the chart's ([Configuration](#service-gateway)) |
-| `wayOut.blockedNetworks`            | `[]`               | Further networks the way out never reaches                                         |
-| `wayOut.shouldBlockPrivateNetworks` | `false`            | Refuse every private address                                                       |
-| `wayOut.nat64Prefixes`              | `[]`               | NAT64 prefixes of the cluster                                                      |
-| `durations.*`                       | `30s`, `1m`, `75s` | `forwardTimeout`, `forwardIdleTimeout`, `eventStreamIdleTimeout`                   |
-| `networkPolicy.wayOutFrom`          | `[]`               | Further peers that may reach the way out, besides the installation's pods          |
+| Key                                 | Default            | Description                                                                    |
+| ----------------------------------- | ------------------ | ------------------------------------------------------------------------------ |
+| `config.proxy`                      | `{}`               | The `proxy` section, merged over the chart's ([Configuration](#service-proxy)) |
+| `wayOut.blockedNetworks`            | `[]`               | Further networks the way out never reaches                                     |
+| `wayOut.shouldBlockPrivateNetworks` | `false`            | Refuse every private address                                                   |
+| `wayOut.nat64Prefixes`              | `[]`               | NAT64 prefixes of the cluster                                                  |
+| `durations.*`                       | `30s`, `1m`, `75s` | `forwardTimeout`, `forwardIdleTimeout`, `eventStreamIdleTimeout`               |
+| `networkPolicy.wayOutFrom`          | `[]`               | Further peers that may reach the way out, besides the installation's pods      |
 
 `values.schema.json` of each chart checks its values; the services check their `fundus.config.yaml` when they start.
 

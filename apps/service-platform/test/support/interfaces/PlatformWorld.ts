@@ -97,7 +97,7 @@ export interface PlatformWorld extends IWorld {
   replicas: IServiceContainer[];
   /** The Prometheus endpoints of the replicas of the scenario that have one, for the metrics of the installation. */
   replicaMetricsUrls: string[];
-  /** Images of `app-platform` of the scenario's own, for a gateway with its own authority, stopped after it. */
+  /** Images of `app-platform` of the scenario's own, for a proxy with its own authority, stopped after it. */
   hostServers: { readonly stop: () => Promise<void> }[];
   /** The config file of the self-hosted installation the scenario started. */
   installationConfigFile?: string;
@@ -107,17 +107,17 @@ export interface PlatformWorld extends IWorld {
   startFailure?: string;
   /** Port requests of the scenario go to instead of the shared service's, once the scenario started its own. */
   servicePort?: number;
-  /** The public ports of the gateways the scenario started in front of the shared platform, in order. */
-  gatewayPorts: number[];
+  /** The public ports of the proxies the scenario started in front of the shared platform, in order. */
+  proxyPorts: number[];
   /** How the scenario reaches `servicePort` over mutual TLS; plain HTTP without. */
   serviceTls?: ServiceTls;
   /** The server of a customer service the scenario started. */
   customerServer?: CustomerServer;
-  /** A server of a customer service on every address of this machine, loopback included, which the gateway must never reach. */
+  /** A server of a customer service on every address of this machine, loopback included, which the proxy must never reach. */
   internalCustomerServer?: CustomerServer;
-  /** A server at a private address that closes every connection: a target the gateway cannot reach. */
+  /** A server at a private address that closes every connection: a target the proxy cannot reach. */
   closingServer?: StartedTestContainer;
-  /** The internal authority of a scenario whose platform and gateway connect over mutual TLS, and the port of that platform. */
+  /** The internal authority of a scenario whose platform and proxy connect over mutual TLS, and the port of that platform. */
   internalTls?: { readonly certificates: InternalCertificates; readonly platformPort: number };
   /** The server of a customer that the scenario calls through the way out, closed after it. */
   targetServer?: TargetServer;
@@ -125,9 +125,9 @@ export interface PlatformWorld extends IWorld {
   identityProviderServer?: IdentityProviderServer;
   /** The secret source of the scenario, stopped after it. */
   secretSourceServer?: SecretSourceServer;
-  /** The way out and the transport of a scenario with a gateway of its own; the run's gateway when absent. */
+  /** The way out and the transport of a scenario with a proxy of its own; the run's proxy when absent. */
   wayOut?: { readonly url: string; readonly fetch?: ICreateWayOutFetchArgs["fetch"] };
-  /** The authority that issued the certificate of the customer's server, which the scenario's gateway trusts. */
+  /** The authority that issued the certificate of the customer's server, which the scenario's proxy trusts. */
   publicAuthorityFile?: string;
   /** Containers the scenario paused, resumed after it. */
   pausedContainers: string[];

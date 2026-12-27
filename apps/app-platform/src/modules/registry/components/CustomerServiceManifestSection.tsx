@@ -9,7 +9,7 @@ import { CustomerServiceManifestState } from "./CustomerServiceManifestState.tsx
 /**
  * The manifest the platform reads from a customer service: its state, why
  * it is invalid or cannot be fetched, and when it was last fetched. The
- * gateway reaches the service only once a valid manifest was read.
+ * proxy reaches the service only once a valid manifest was read.
  *
  * @param props The service.
  * @returns The section.

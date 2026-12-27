@@ -7,7 +7,7 @@ import { useUpdateCustomerService } from "../hooks/useUpdateCustomerService.ts";
 import type { ICustomerServiceProps } from "../interfaces/ICustomerServiceProps.ts";
 
 /**
- * Disables an active customer service, so the gateway forwards no call to
+ * Disables an active customer service, so the proxy forwards no call to
  * it, or enables a disabled one.
  *
  * @param props The service as read.

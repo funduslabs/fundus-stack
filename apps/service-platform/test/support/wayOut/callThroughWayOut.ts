@@ -9,7 +9,7 @@ import type { PlatformWorld } from "../interfaces/PlatformWorld.ts";
  * @param world - The scenario.
  * @param url - The URL to call.
  * @param init - The request.
- * @returns The result of the client, and the answer of the gateway as it arrived.
+ * @returns The result of the client, and the answer of the proxy as it arrived.
  */
 export async function callThroughWayOut(world: PlatformWorld, url: string, init: IWayOutRequestInit = {}) {
   const transport = world.wayOut?.fetch ?? world.environment.internalFetch;

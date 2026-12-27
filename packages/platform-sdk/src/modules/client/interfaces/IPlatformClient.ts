@@ -5,7 +5,7 @@ import type { ICustomerModulesResource } from "./ICustomerModulesResource.ts";
 import type { ICertificateAuthorityResource } from "./ICertificateAuthorityResource.ts";
 import type { IDemoModeResource } from "./IDemoModeResource.ts";
 import type { ICustomerServicesResource } from "./ICustomerServicesResource.ts";
-import type { IGatewayRoutesResource } from "./IGatewayRoutesResource.ts";
+import type { IProxyRoutesResource } from "./IProxyRoutesResource.ts";
 import type { IDeletionConfirmationsResource } from "./IDeletionConfirmationsResource.ts";
 import type { ILocalModulesResource } from "./ILocalModulesResource.ts";
 import type { IModulesResource } from "./IModulesResource.ts";
@@ -47,8 +47,8 @@ export interface IPlatformClient {
   readonly demoMode: IDemoModeResource;
   /** Customer services of the organisation, `/organization/customer-services`. */
   readonly customerServices: ICustomerServicesResource;
-  /** The gateway routes of the calling service, `/gateway-routes`; server transports only. */
-  readonly gatewayRoutes: IGatewayRoutesResource;
+  /** The proxy routes of the calling service, `/proxy-routes`; server transports only. */
+  readonly proxyRoutes: IProxyRoutesResource;
   /** The certificate authorities the calling service registered for addresses, `/address-certificate-authorities`; server transports only. */
   readonly addressCertificateAuthorities: IAddressCertificateAuthoritiesResource;
   /** The customer modules of the organisation, `/organization/customer-modules`. */

@@ -22,15 +22,15 @@ export const SampleProductShared = at({ path: "/notes/shared", heading: "Shared 
 
 export const SampleProductTemplates = at({ path: "/notes/templates", heading: "Templates" });
 
-export const McpGateway = at({ path: "/mcp-gateway", heading: "Servers" });
+export const Gateway = at({ path: "/gateway", heading: "Servers" });
 
-export const McpGatewayServers = at({ path: "/mcp-gateway/servers", heading: "Servers" });
+export const GatewayServers = at({ path: "/gateway/servers", heading: "Servers" });
 
-export const McpGatewayConnections = at({ path: "/mcp-gateway/connections", heading: "Connections" });
+export const GatewayConnections = at({ path: "/gateway/connections", heading: "Connections" });
 
-export const McpGatewayPolicies = at({ path: "/mcp-gateway/policies", heading: "Policies" });
+export const GatewayPolicies = at({ path: "/gateway/policies", heading: "Policies" });
 
-export const McpGatewayAuditLog = at({ path: "/mcp-gateway/audit-log", heading: "Audit log" });
+export const GatewayAuditLog = at({ path: "/gateway/audit-log", heading: "Audit log" });
 
 export const Connector = at({ path: "/connector", heading: "Sources" });
 

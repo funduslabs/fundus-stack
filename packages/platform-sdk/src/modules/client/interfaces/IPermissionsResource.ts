@@ -15,7 +15,7 @@ export interface IPermissionsResource extends IListOperations<
   IListSelection<IPermissionFilter>,
   IPermission
 > {
-  /** `GET /organization/permissions/{id}`, e.g. `mcp-gateway.use`. */
+  /** `GET /organization/permissions/{id}`, e.g. `gateway.use`. */
   readonly get: (id: string, options?: IRequestSettings) => Promise<IResult<IPermission, IApiError>>;
   /** `GET /organization/permissions/{id}/relationships/assignees`: everyone holding it directly. */
   readonly assignees: (id: string, input?: IPageSize) => AsyncIterable<IResult<IAssignee, IApiError>>;

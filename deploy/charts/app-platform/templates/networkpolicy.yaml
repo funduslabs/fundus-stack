@@ -1,5 +1,5 @@
 {{- if .Values.networkPolicy.enabled }}
-# Closes the host: only service-gateway of the release reaches it (policy
+# Closes the host: only service-proxy of the release reaches it (policy
 # § 9.5 (1)). The kubelet's probes pass.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
@@ -18,6 +18,6 @@ spec:
       from:
         - podSelector:
             matchLabels:
-              app.kubernetes.io/name: service-gateway
+              app.kubernetes.io/name: service-proxy
               app.kubernetes.io/instance: {{ .Release.Name }}
 {{- end }}

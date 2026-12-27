@@ -7,7 +7,7 @@ import { type RouteLoaded, routeLoader, type RouteParameter, RouteStory } from "
  * What every route story shares: the console booted as `startHost` boots
  * it, at `parameters.route.path`, against the in-memory platform API of
  * `platformHandlers.ts` (MSW), with the modules of `sampleModules.tsx`: the
- * sample module `notes` and the mock products `mcp-gateway` and
+ * sample module `notes` and the mock products `gateway` and
  * `connector`, `legacy` unavailable, and `reports` a product not enabled.
  * Each route has its stories in the `*.stories.tsx` next to the file that
  * defines it, titled `Routes/<route>`. `test/stories.spec.ts` opens every

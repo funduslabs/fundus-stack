@@ -1,5 +1,5 @@
 /**
- * @file `Given` steps for the session ID the gateway exchanges and the JWT
+ * @file `Given` steps for the session ID the proxy exchanges and the JWT
  * it gets for it.
  */
 import { Given, Then } from "@cucumber/cucumber";
@@ -12,7 +12,7 @@ import { sendHttpsRequest } from "../../support/http/sendHttpsRequest.ts";
 import { requirePrincipal } from "../../support/requirePrincipal.ts";
 import { requireTenant } from "../../support/requireTenant.ts";
 
-/** Exchanges a session ID, or the access token of a service account, for a JWT for the platform, as the gateway does with its client certificate. */
+/** Exchanges a session ID, or the access token of a service account, for a JWT for the platform, as the proxy does with its client certificate. */
 async function exchangeSession(
   world: PlatformWorld,
   input: { readonly host: string; readonly session: string; readonly type?: "session_id" | "access_token" },
@@ -28,12 +28,12 @@ async function exchangeSession(
     headers: { "content-type": "application/x-www-form-urlencoded" },
     body: new URLSearchParams({
       grant_type: "urn:ietf:params:oauth:grant-type:token-exchange",
-      client_id: "service-gateway",
+      client_id: "service-proxy",
       subject_token: session,
       subject_token_type: `urn:${type === "session_id" ? "fundus" : "ietf"}:params:oauth:token-type:${type}`,
       audience: "platform",
     }).toString(),
-    tls: { authorityFile: certificates.authorityFile, client: certificates.gateway },
+    tls: { authorityFile: certificates.authorityFile, client: certificates.proxy },
   });
   const token = (answer.json as { readonly access_token?: unknown } | undefined)?.access_token;
   ok(answer.status === 200 && typeof token === "string", `The token exchange answered ${answer.status}.`);
@@ -51,7 +51,7 @@ Given(
 );
 
 Given(
-  "{string} carries the gateway's JWT for the session of {string} in {string}",
+  "{string} carries the proxy's JWT for the session of {string} in {string}",
   async function (this: PlatformWorld, alias: string, owner: string, tenant: string) {
     const { host } = requireTenant(this, tenant);
     const session = requirePrincipal(this, owner).client.cookies.get(host)?.get(SESSION_COOKIE_NAMES.user);
@@ -67,7 +67,7 @@ Given(
 );
 
 Given(
-  "{string} carries the gateway's JWT for the operator session",
+  "{string} carries the proxy's JWT for the operator session",
   async function (this: PlatformWorld, alias: string) {
     const jars = [...requirePrincipal(this, alias).client.cookies];
     const jar = jars.find(([, cookies]) => cookies.has(SESSION_COOKIE_NAMES.operator));
@@ -78,7 +78,7 @@ Given(
 );
 
 Given(
-  "I remember the gateway's JWT for the access token of {string} in {string} as {string}",
+  "I remember the proxy's JWT for the access token of {string} in {string} as {string}",
   async function (this: PlatformWorld, account: string, tenant: string, name: string) {
     const session = this.values.get(`${account}.token`) ?? "";
     const { host } = requireTenant(this, tenant);

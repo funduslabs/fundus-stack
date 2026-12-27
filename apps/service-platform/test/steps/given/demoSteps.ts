@@ -27,7 +27,7 @@ import { mailAddressOf } from "../../support/mailAddressOf.ts";
 import { requireTenant } from "../../support/requireTenant.ts";
 import { sendScenarioRequest } from "../../support/http/sendScenarioRequest.ts";
 import { startInternalReplica } from "../../support/service/startInternalReplica.ts";
-import { startReplicaBehindGateway } from "../../support/service/startReplicaBehindGateway.ts";
+import { startReplicaBehindProxy } from "../../support/service/startReplicaBehindProxy.ts";
 
 /** The person of an alias in a tenant, whose id the scenario remembers. */
 function personOf(world: PlatformWorld, alias: string, tenant: string) {
@@ -102,15 +102,15 @@ Given(
   { timeout: 150_000 },
   async function (this: PlatformWorld, domain: string) {
     // Its addresses have a port of their own, which is `{servicePort}` from now on, so operators reach it too.
-    const gatewayPort = await findFreePort();
-    this.values.set("servicePort", String(gatewayPort));
+    const proxyPort = await findFreePort();
+    this.values.set("servicePort", String(proxyPort));
     const value = interpolate(domain, this.values);
     this.values.set("demoDomain", value);
-    await startReplicaBehindGateway(this, {
+    await startReplicaBehindProxy(this, {
       name: `demo-domain-${this.scenarioId}`,
       config: { settings: [{ path: ["platform", "demos", "baseDomain"], value }] },
       readyTimeoutMs: 120_000,
-      gatewayPort,
+      proxyPort,
     });
   },
 );
@@ -120,7 +120,7 @@ Given(
   { timeout: 150_000 },
   async function (this: PlatformWorld) {
     const prometheusPort = await findFreePort();
-    await startReplicaBehindGateway(this, {
+    await startReplicaBehindProxy(this, {
       prometheusPort,
       name: `demo-contact-${this.scenarioId}`,
       config: { settings: [{ path: ["platform", "demos"], value: { shouldReportContact: true } }] },

@@ -5,7 +5,7 @@ import { useAddressAuthorityRefusals } from "../clients/useAddressAuthorityRefus
 
 /**
  * Deletes the certificate authority of every address a service registered in
- * the transaction's tenant; the gateway forgets what it cached.
+ * the transaction's tenant; the proxy forgets what it cached.
  *
  * @param transaction - The tenant transaction the entries are deleted in.
  * @param input - The name of the service whose entries go.

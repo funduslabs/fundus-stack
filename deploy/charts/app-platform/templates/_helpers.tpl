@@ -50,7 +50,7 @@ app.kubernetes.io/component: host
 {{/*
 The `appPlatform` section of its fundus.config.yaml: with mutual TLS the
 files of its certificate of the internal authority, which is also the only
-authority of its clients (the gateway).
+authority of its clients (the proxy).
 */}}
 {{- define "app-platform.config" -}}
 {{- $section := dict "logLevel" .Values.logLevel }}

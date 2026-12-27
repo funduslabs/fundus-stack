@@ -8,9 +8,9 @@ import { serviceJwtSecondsOf } from "./serviceJwtSecondsOf.ts";
 import { signServiceJwt } from "./signServiceJwt.ts";
 
 /**
- * The JWT with which the platform calls the way out of the gateway for a
+ * The JWT with which the platform calls the way out of the proxy for a
  * tenant: the one a service gets from the token endpoint with
- * `audience=gateway`, signed by the platform for itself.
+ * `audience=proxy`, signed by the platform for itself.
  *
  * @param tenant - The tenant, whose issuer signs it.
  * @returns The signed token.

@@ -1,6 +1,6 @@
 /**
  * @file Steps for what a scenario of the way out needs: the JWT of a service,
- * a server of a customer at a private address and a gateway that blocks
+ * a server of a customer at a private address and a proxy that blocks
  * private networks.
  */
 import { Given } from "@cucumber/cucumber";
@@ -14,7 +14,7 @@ import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";
 import { productSecretOf } from "../../support/registry/productSecretOf.ts";
 import { requireTenant } from "../../support/requireTenant.ts";
 import { internalTlsOf } from "../../support/service/internalTlsOf.ts";
-import { startGateway } from "../../support/service/startGateway.ts";
+import { startProxy } from "../../support/service/startProxy.ts";
 import { waitForReadiness } from "../../support/service/waitForReadiness.ts";
 import { testWayOut } from "../../support/wayOut/testWayOut.ts";
 import { startTargetServer } from "../../support/containers/startTargetServer.ts";
@@ -34,7 +34,7 @@ Given(
     };
     const { response } = await sendScenarioRequest(this, {
       method: "POST",
-      // On the tenant's host, which every gateway of a scenario serves.
+      // On the tenant's host, which every proxy of a scenario serves.
       tenant,
       path: "/api/platform/v1/auth/oauth/token",
     });
@@ -110,15 +110,15 @@ Given(
   },
 );
 
-Given("a gateway whose way out blocks private networks", async function (this: PlatformWorld) {
+Given("a proxy whose way out blocks private networks", async function (this: PlatformWorld) {
   const { environment } = this;
   const wayOutPort = await findFreePort();
-  const gateway = await startGateway({
+  const proxy = await startProxy({
     appPlatformUrl: environment.hostServer.url,
-    name: `private-${this.scenarioId}-gateway`,
+    name: `private-${this.scenarioId}-proxy`,
     port: await findFreePort(),
     platformUrl: `https://${environment.platform.host}:${environment.platform.port}`,
-    tls: internalTlsOf(environment.runDirectory).gateway,
+    tls: internalTlsOf(environment.runDirectory).proxy,
     // All addresses: its certificate is for `localhost`, whichever address that is.
     wayOut: testWayOut({ port: wayOutPort, shouldBlockPrivateNetworks: true }),
     valkeyUrl: environment.valkey.networkUrl ?? environment.valkey.url,
@@ -127,7 +127,7 @@ Given("a gateway whose way out blocks private networks", async function (this: P
     runDirectory: environment.runDirectory,
     network: environment.network,
   });
-  this.replicas.push(gateway);
-  await waitForReadiness(gateway.port);
+  this.replicas.push(proxy);
+  await waitForReadiness(proxy.port);
   this.wayOut = { url: `https://localhost:${wayOutPort}` };
 });

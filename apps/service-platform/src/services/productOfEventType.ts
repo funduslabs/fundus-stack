@@ -3,7 +3,7 @@ import { useProductRegistry } from "../clients/useProductRegistry.ts";
 
 /**
  * The configured product whose events an event type or event type pattern
- * names (`mcp-gateway.server.approved`, `mcp-gateway.*`), by the slug it
+ * names (`data-catalog.server.approved`, `data-catalog.*`), by the slug it
  * starts with, or `undefined` for the platform's own event types and `*`.
  *
  * @param eventType - The event type or pattern.

@@ -30,7 +30,7 @@ export const secretsBinding = platformSchema
       entryName: text("entry_name"),
       /** The service account that uses it: the slug of a service, or the UUID of a customer service's account. */
       consumer: text("consumer").notNull(),
-      /** The object of the service that needs it, such as `mcp_gateway/server:123`; empty for none. */
+      /** The object of the service that needs it, such as `gateway/server:123`; empty for none. */
       object: text("object").notNull().default(""),
       /** The name under which the manifest of the service declares it; empty for none. */
       declaredName: text("declared_name").notNull().default(""),

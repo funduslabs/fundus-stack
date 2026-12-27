@@ -3,9 +3,9 @@ import { WAY_OUT_HEADERS } from "../constants/WAY_OUT_HEADERS.ts";
 
 /**
  * What an answer of the way out says: the answer of the target, or the
- * gateway's refusal, which its `x-fundus-way-out-error` header marks.
+ * proxy's refusal, which its `x-fundus-way-out-error` header marks.
  *
- * @param response - The answer of the gateway.
+ * @param response - The answer of the proxy.
  * @param redirect - Whether a redirect of the target is returned or refused.
  * @returns The target's answer, or the refusal.
  */

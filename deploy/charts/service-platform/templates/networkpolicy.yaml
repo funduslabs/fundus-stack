@@ -1,6 +1,6 @@
 {{- if .Values.networkPolicy.enabled }}
 # Closes the platform (policy § 9.1, § 9.5): its port takes connections only
-# from service-gateway and from the pods of the installation
+# from service-proxy and from the pods of the installation
 # (`app.kubernetes.io/part-of: fundus`, such as the products), which also
 # need a client certificate of the internal authority with mutual TLS. Its
 # metrics port is open to `networkPolicy.metricsFrom`. Enforced where the
@@ -22,7 +22,7 @@ spec:
       from:
         - podSelector:
             matchLabels:
-              app.kubernetes.io/name: service-gateway
+              app.kubernetes.io/name: service-proxy
               app.kubernetes.io/instance: {{ .Release.Name }}
         - podSelector:
             matchLabels:

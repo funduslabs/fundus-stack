@@ -1,7 +1,7 @@
 import type { TestEnvironment } from "./interfaces/TestEnvironment.ts";
 
 /**
- * Stops the gateway and the platform first (so it can still reach its
+ * Stops the proxy and the platform first (so it can still reach its
  * dependencies while shutting down), then the stubs and the worker's own
  * containers, and stops reading the run's webhook receiver and collector.
  * What the run shares is stopped by `scripts/runFeatures.ts`.

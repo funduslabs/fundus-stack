@@ -2,7 +2,7 @@ import { sendTlsRequest } from "../http/sendTlsRequest.ts";
 
 /**
  * The readiness checks a service of the run answers: `service-platform`
- * its own, `service-gateway` its own at the root. Each answers the other
+ * its own, `service-proxy` its own at the root. Each answers the other
  * path with `404`.
  */
 const READINESS_PATHS = ["/api/platform/v1/health/ready", "/health/ready"];

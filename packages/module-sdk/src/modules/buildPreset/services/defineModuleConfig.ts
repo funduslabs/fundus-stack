@@ -22,7 +22,7 @@ import { writeModuleEntry } from "./writeModuleEntry.ts";
  * module, through `config`.
  *
  * ```ts
- * export default defineModuleConfig({ slug: "mcp-gateway", module: "./src/module.ts" });
+ * export default defineModuleConfig({ slug: "gateway", module: "./src/module.ts" });
  * ```
  * @param args The slug, the file of the module configuration, the port and the host origins.
  * @param config Further Rsbuild configuration of the module.

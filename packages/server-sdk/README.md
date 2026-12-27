@@ -107,7 +107,7 @@ adds to h3's `H3EventContext` (`fundusRequestState`, `fundusPlatformCaller`); re
 and `readPlatformCaller`.
 
 The error middleware comes after the request fields middleware, which reads the status of the error response it
-returns. A service writes no access log: only `service-gateway` does, one entry per request it forwards, with the path
+returns. A service writes no access log: only `service-proxy` does, one entry per request it forwards, with the path
 template of the operation (policy § 10.4 (1), § 10.6 (2)). A service's own Nitro middlewares and route middleware (tenant, authentication, rate limits,
 proxy) are h3 `Middleware`s (`import type { Middleware } from "nitro/h3"`).
 
@@ -131,7 +131,7 @@ in the log.
 
 Behind a trusted proxy (`server.trustedProxies`: addresses, or networks in CIDR notation such as `10.0.0.0/8`), the client address is the last address of `X-Forwarded-For` that is
 not a trusted proxy, and the scheme of `IRequestFields.url` is that of `X-Forwarded-Proto` (`http` or `https`): the
-proxy, such as `service-gateway` over mutual TLS, knows the scheme the client used. Both headers of any other peer are
+proxy, such as `service-proxy` over mutual TLS, knows the scheme the client used. Both headers of any other peer are
 ignored.
 
 The error handler logs every server error (`5xx` but `501`) once, as `request failed` with `code`, `operationId`
@@ -253,7 +253,7 @@ the Prometheus endpoint it is `http_server_request_duration_{count,sum,bucket}`
 with the labels `http_request_method`, `http_response_status_code`,
 `server_port`, `http_route` and `error_type`: request count, duration and server
 errors per route. `server_port` keeps the servers of one service apart, such
-as the public port and the way out of `service-gateway`. Unknown methods are counted as `_OTHER`.
+as the public port and the way out of `service-proxy`. Unknown methods are counted as `_OTHER`.
 
 Work outside a request runs in a span of its own with `runInSpan`
 (policy § 10.7 (4)): a round of a background job, the handling of an event
@@ -394,21 +394,21 @@ https.request(url, { agent }, onResponse);
 ### The way out
 
 A service connects to no URL a tenant entered: it calls it through
-`service-gateway` (policy § 9.5 (6)). The gateway refuses blocked networks,
+`service-proxy` (policy § 9.5 (6)). The proxy refuses blocked networks,
 loopback, cloud metadata addresses and the installation's own networks,
 presents the tenant's client certificate when the server asks for one, and
 writes an access log with the host of the call. Other private addresses are
 reached unless the installation blocks them, or the call sets
 `shouldRefusePrivateNetworks` (for a URL someone without an account entered; the
-gateway then also presents no client certificate). A call to the server of a
-customer service names its slug in `customerService`: the gateway then also
+proxy then also presents no client certificate). A call to the server of a
+customer service names its slug in `customerService`: the proxy then also
 trusts the certificate authority of that service's registration in the
 caller's tenant, and refuses a URL outside the registered origin.
 
 ```ts
 const send = createWayOutFetch({
-  wayOutUrl: "https://gateway:3001",
-  token: async () => jwtFor(tenantId), // client_credentials with audience=gateway; cache it
+  wayOutUrl: "https://proxy:3001",
+  token: async () => jwtFor(tenantId), // client_credentials with audience=proxy; cache it
   fetch: internalFetch.fetch, // createMtlsFetch, when the installation uses mutual TLS
 });
 const answer = await send("https://mcp.customer.example/mcp", {
@@ -419,24 +419,24 @@ const answer = await send("https://mcp.customer.example/mcp", {
 });
 ```
 
-| Export              | Purpose                                                                                                                                                                                       |
-| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `createWayOutFetch` | `IWayOutFetch`: `(url, { method, headers, body, signal, redirect, shouldRefusePrivateNetworks, customerService })` to the target's `Response`, or why there is none (`IError`)                |
-| `WAY_OUT_AUDIENCE`  | `gateway`, the `aud` of the JWT with which a service calls the way out                                                                                                                        |
-| `WAY_OUT_HEADERS`   | `x-fundus-url` (the URL to call), `x-fundus-private-networks` (`refuse`), `x-fundus-customer-service` (a slug) and `x-fundus-way-out-error` (marks a refusal of the gateway), for the gateway |
+| Export              | Purpose                                                                                                                                                                                   |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `createWayOutFetch` | `IWayOutFetch`: `(url, { method, headers, body, signal, redirect, shouldRefusePrivateNetworks, customerService })` to the target's `Response`, or why there is none (`IError`)            |
+| `WAY_OUT_AUDIENCE`  | `proxy`, the `aud` of the JWT with which a service calls the way out                                                                                                                      |
+| `WAY_OUT_HEADERS`   | `x-fundus-url` (the URL to call), `x-fundus-private-networks` (`refuse`), `x-fundus-customer-service` (a slug) and `x-fundus-way-out-error` (marks a refusal of the proxy), for the proxy |
 
 Headers, credentials included, reach the target unchanged, and request and
 answer are streamed. No redirect is followed: it is returned as the answer
 (`redirect: "manual"`, the default) or fails with
 `upstream_redirect_refused` (`redirect: "error"`); a service that follows one
-makes a new call, which is checked like the first. A refusal of the gateway
+makes a new call, which is checked like the first. A refusal of the proxy
 is an error with its code (`outbound_address_forbidden`, `unauthenticated`,
 `bad_gateway`, `gateway_timeout`), so an error answer of the target stays a
 `Response`.
 
 ### Certificate authorities of addresses
 
-`addressAuthorityKeysOf({ tenantId })` gives the Valkey keys that `service-gateway` and `service-platform` share for the
+`addressAuthorityKeysOf({ tenantId })` gives the Valkey keys that `service-proxy` and `service-platform` share for the
 certificate authorities services register for addresses (`IAddressAuthorityKeys`): `cacheOf(origin)` holds the
 platform's answer for `ADDRESS_AUTHORITY_CACHE_MS` from when it was asked for, and `changed` is set for
 `ADDRESS_AUTHORITY_CHANGE_MS` before a change is committed. While it is set, nothing cached for the tenant is used.
@@ -499,7 +499,7 @@ What the verifier checks:
 const verifyPlatformJwt = createPlatformJwtVerifier({
   issuers: { issuerOf: async (tenantId) => (await tenants.read(tenantId))?.issuer },
   platformUrl: "https://fundus.example.com",
-  audience: "gateway",
+  audience: "proxy",
 });
 // in a route file
 export default defineHandler({
@@ -543,12 +543,12 @@ agent of the address guard is tested against a local server, because the guard s
 Loads the section of `fundus.config.yaml` that a deployable owns and validates it with the deployable's own zod schema. Secrets are never
 in the file, only referenced.
 
-| Export                  | Purpose                                                                                                   |
-| ----------------------- | --------------------------------------------------------------------------------------------------------- |
-| `loadFundusConfig`      | `loadFundusConfig({ schema, section, path?, environment? })`; an `IResult` with an `invalid_config` error |
-| `durationSchema`        | zod schema for durations such as `500ms`, `30s`, `10m`, `8h`, `30d`, `1h30m`; parses to milliseconds      |
-| `parseDuration`         | The same conversion as a function; `undefined` for anything that is not a duration                        |
-| `ILoadFundusConfigArgs` | The arguments of `loadFundusConfig`                                                                       |
+| Export                  | Purpose                                                                                                                                                            |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `loadFundusConfig`      | `loadFundusConfig({ schema, section, formerSection?, path?, environment? })`; an `IResult` with an `invalid_config` error; `formerSection` names a renamed section |
+| `durationSchema`        | zod schema for durations such as `500ms`, `30s`, `10m`, `8h`, `30d`, `1h30m`; parses to milliseconds                                                               |
+| `parseDuration`         | The same conversion as a function; `undefined` for anything that is not a duration                                                                                 |
+| `ILoadFundusConfigArgs` | The arguments of `loadFundusConfig`                                                                                                                                |
 
 The file is `FUNDUS_CONFIG`, or `fundus.config.yaml` in the working
 directory. A string that is exactly `${env:NAME}` or `${file:/path}` is
@@ -593,7 +593,7 @@ another tenant than the transaction.
 
 Each product owns its data access, so the table is
 **SQL the product copies into its own migrations**, not a shared Drizzle
-definition: `outboxTableSql({ table: "mcp_gateway.outbox_message" })`
+definition: `outboxTableSql({ table: "gateway.outbox_message" })`
 prints it. A product on Drizzle declares the same columns in its schema so
 Drizzle Kit keeps them. The product adds what only it knows: row-level
 security (`FORCE`, `tenant_isolation` with
@@ -602,7 +602,7 @@ lets the dispatcher's transactions see every tenant's messages), grants and
 the schema.
 
 ```sql
-create table mcp_gateway.outbox_message (
+create table gateway.outbox_message (
   tenant_id uuid not null,
   id uuid not null,
   payload jsonb not null,
@@ -616,9 +616,9 @@ create table mcp_gateway.outbox_message (
   position bigint generated always as identity,
   primary key (tenant_id, id)
 );
-create index outbox_message_pending on mcp_gateway.outbox_message (available_at) where status = 'pending';
-create index outbox_message_pending_position on mcp_gateway.outbox_message (tenant_id, position) where status = 'pending';
-create index outbox_message_processed on mcp_gateway.outbox_message (processed_at) where status = 'processed';
+create index outbox_message_pending on gateway.outbox_message (available_at) where status = 'pending';
+create index outbox_message_pending_position on gateway.outbox_message (tenant_id, position) where status = 'pending';
+create index outbox_message_processed on gateway.outbox_message (processed_at) where status = 'processed';
 ```
 
 The package never connects to the database itself: it hands statements
@@ -632,14 +632,14 @@ Drizzle `sql`).
 import { defineOutbox } from "@fundusstack/server-sdk/events";
 
 export const outbox = defineOutbox({
-  table: "mcp_gateway.outbox_message",
+  table: "gateway.outbox_message",
   eventTargets: ["platform"], // one message per target, retried on its own
 });
 
 // In the product's tenant transaction (`SET LOCAL app.tenant_id`):
 const transaction = { tenantId, execute: (statement) => tx.unsafe(statement.text, [...statement.values]) };
-await outbox.emitEvent(transaction, { type: "mcp-gateway.server.created", actor, data: { serverId } });
-const server = `mcp_gateway/server:${serverId}`;
+await outbox.emitEvent(transaction, { type: "gateway.server.created", actor, data: { serverId } });
+const server = `gateway/server:${serverId}`;
 await outbox.enqueueRelationshipWrite(transaction, {
   updates: [
     // A new resource joins the tenant in the same batch (G-0011 §7.4.6).
@@ -686,7 +686,7 @@ import { createServiceCredentials } from "@fundusstack/platform-sdk";
 
 const credentials = createServiceCredentials({
   platformUrl,
-  serviceSlug: "mcp-gateway",
+  serviceSlug: "gateway",
   authentication: { clientSecret },
 });
 const dispatcher = createOutboxDispatcher({
@@ -785,7 +785,7 @@ installation (`platform.internalSubscribers`).
 `postWebhook` posts only to a subscriber the operator lists in
 `fundus.config.yaml` (the platform's deliveries to an internal subscriber)
 and checks no address. An endpoint a tenant entered leaves through the way
-out of `service-gateway` instead (policy § 9.5 (6), `createWayOutFetch` of
+out of `service-proxy` instead (policy § 9.5 (6), `createWayOutFetch` of
 `@fundusstack/server-sdk/http`), which refuses the networks of the installation on
 the address it connects to.
 
@@ -1209,7 +1209,7 @@ const created = createOAuthConnectionClient({
   keyRing: config.connections.encryptionKeys,
   secretResolver,
   isAllowedUrl: (url) => allowedTargetHosts.has(url.host), // the product's egress policy
-  wayOut: createWayOutFetch({ wayOutUrl, token: () => gatewayTokenOf(tenantId) }), // @fundusstack/server-sdk/http
+  wayOut: createWayOutFetch({ wayOutUrl, token: () => proxyTokenOf(tenantId) }), // @fundusstack/server-sdk/http
 });
 if (!created.isOk) return created;
 const oauth = created.value;
@@ -1229,7 +1229,7 @@ const client =
 //    The redirect URI carries the connection id, so it is unique per target.
 const owner = { tenantId, principalId };
 const sessionBinding = sha256(sessionId); // only this browser session holds it
-const redirectUri = `https://gateway.example.com/connections/${connectionId}/callback`;
+const redirectUri = `https://proxy.example.com/connections/${connectionId}/callback`;
 const { url } = oauth.startAuthorization({ target, client, owner, redirectUri, sessionBinding });
 
 // 4. Callback: exchange the code; the state is used once.
@@ -1263,8 +1263,8 @@ await oauth.revokeGrant({ target, client, grant, owner, associatedData });
   `isLoopbackAllowed` (plain HTTP included), for tests. `isAllowedUrl` is
   required: the product's egress policy, e.g. an allowlist of target hosts.
 - **Way out.** `wayOut` is required: every request leaves through
-  `service-gateway` (policy § 9.5 (6)) and the service connects to no URL a
-  tenant entered. The gateway checks the address it connects to, so private
+  `service-proxy` (policy § 9.5 (6)) and the service connects to no URL a
+  tenant entered. The proxy checks the address it connects to, so private
   addresses are accepted unless it blocks them, and DNS rebinding cannot
   slip through; a refused address is `oauth_url_forbidden`. Make one client
   per tenant with that tenant's JWT:
@@ -1273,7 +1273,7 @@ await oauth.revokeGrant({ target, client, grant, owner, associatedData });
   createOAuthConnectionClient({
     keyRing,
     isAllowedUrl,
-    wayOut: createWayOutFetch({ wayOutUrl, token: () => gatewayTokenOf(tenantId) }), // @fundusstack/server-sdk/http
+    wayOut: createWayOutFetch({ wayOutUrl, token: () => proxyTokenOf(tenantId) }), // @fundusstack/server-sdk/http
   });
   ```
 
@@ -1437,7 +1437,7 @@ serialising one shows no key.
 | `loadTlsIdentity`            | Reads the files, checks that key and certificate belong together, and reads them again after a change           |
 | `createMtlsServerOptions`    | Options of a Node.js HTTPS server that asks for a client certificate of the authority and follows renewed files |
 | `isAuthorizedPeer`           | Whether the socket of a request presented a client certificate of a trusted authority                           |
-| `peerCommonNameOf`           | The common name of an authorized peer's client certificate, e.g. `service-gateway`                              |
+| `peerCommonNameOf`           | The common name of an authorized peer's client certificate, e.g. `service-proxy`                                |
 | `createMtlsAgent`            | `node:https` agents that present the certificate and trust only the authority; a new agent after a renewal      |
 | `createMtlsFetch`            | A `fetch` over mutual TLS (undici) that refuses every `http:` URL; a body may be a stream (`duplex: "half"`)    |
 | `createCertificateRequest`   | A new ECDSA P-256 key and a signed PKCS #10 request for it; the key stays with its maker                        |
@@ -1529,7 +1529,7 @@ x509.
 ### Certificates whose key stays where it is used
 
 ```ts
-// At the gateway: one renewing certificate per tenant, signed by the tenant's authority in service-platform.
+// At the proxy: one renewing certificate per tenant, signed by the tenant's authority in service-platform.
 const certificate = createRenewingCertificate({
   commonName: `tenant ${tenantId}`,
   requestCertificate: (request) => askThePlatformToSign(tenantId, request), // IResult of the PEM
@@ -1589,7 +1589,7 @@ of the kubelet without a client certificate.
   `authorityFile` and answers `403` to a client without one, but `/health/live` and `/health/ready`, which the kubelet
   probes without a certificate. Without `tls` it serves plain HTTP, for development.
 
-It logs nothing per request: the gateway writes the one access log of the installation.
+It logs nothing per request: the proxy writes the one access log of the installation.
 
 ### In an image
 
@@ -1703,7 +1703,7 @@ await db.transaction(async (tx) => {
   const change = result.value;
   await approvals.save(tx, change.request);
   await outbox.emitEvent(tx, {
-    type: change.kind === "approved" ? "mcp-gateway.server.approved" : "mcp-gateway.server.approval_recorded",
+    type: change.kind === "approved" ? "gateway.server.approved" : "gateway.server.approval_recorded",
     actor: change.actor,
     data: { approvalId: change.request.id, decision: change.decision },
   });
@@ -1771,7 +1771,7 @@ import {
   createSqlPseudonymKeys,
 } from "@fundusstack/server-sdk/pseudonymization";
 
-const tables = { schema: "mcp_gateway", prefix: "audit_pseudonym" };
+const tables = { schema: "gateway", prefix: "audit_pseudonym" };
 // The data keys the service encrypts its other secrets of a tenant with.
 const keyManagement = createKeyManagement(config.keyManagement);
 if (!keyManagement.isOk) return keyManagement;
@@ -1784,7 +1784,7 @@ const dataKeys = createDataKeys({
 const keys = createSqlPseudonymKeys({ tables, dataKeys });
 if (!keys.isOk) return keys;
 const journal = createSqlErasureJournal({
-  tables: { schema: "mcp_gateway_journal" },
+  tables: { schema: "gateway_journal" },
   inTenantTransaction: (tenantId, work) => withJournalTenantTransaction(tenantId, work),
 });
 if (!journal.isOk) return journal;
@@ -1792,7 +1792,7 @@ const created = createPseudonymizer({
   tables,
   keys: keys.value,
   journal: journal.value,
-  slug: "mcp-gateway",
+  slug: "gateway",
 });
 if (!created.isOk) return created;
 const pseudonymizer = created.value;
@@ -1843,7 +1843,7 @@ if (!pseudonym.isOk) return pseudonym; // roll the transaction back
 const actor = pseudonymousActor(pseudonym.value);
 if (!actor.isOk) return actor;
 await auditRecords.insert(sql, { tenantId, pseudonym: pseudonym.value, tool, outcome });
-await outbox.emitEvent(transaction, { type: "mcp-gateway.tool.called", actor: actor.value, data });
+await outbox.emitEvent(transaction, { type: "gateway.tool.called", actor: actor.value, data });
 ```
 
 Store the pseudonym, never the user id, in records of pseudonymised usage.
@@ -1945,7 +1945,7 @@ entries may need them.
 
 ### Moving existing keys
 
-A service that held the tenant keys itself, such as the MCP gateway with
+A service that held the tenant keys itself, such as the gateway with
 `audit.pseudonymKeys`, moves them with `importKey`. Pseudonyms, mapping rows
 and journal entries stay as they are.
 

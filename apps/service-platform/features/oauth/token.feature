@@ -4,7 +4,7 @@ Feature: Tokens from the token endpoint
   `client_id` is the slug, it authenticates with the secret configured for
   it or a signed assertion with the keys configured for it, the tenant is
   named in `resource` (on a tenant host it defaults to that tenant) and the
-  receiver in `audience` (`platform` by default, `gateway`,
+  receiver in `audience` (`platform` by default, `proxy`,
   else another service that the tenant has enabled). The JWT has the slug as `sub` and `client_id`
   and is valid 60 seconds. The product must be enabled for the tenant; a
   product that is not still gets a JWT for the platform, with which it

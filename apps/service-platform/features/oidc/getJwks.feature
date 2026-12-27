@@ -24,7 +24,7 @@ Feature: Signing keys of platform JWTs
 
   @operation:getJwks:200
   Scenario: Keys rotate with an overlap
-    # The gateway keeps a JWT for its caller while it is valid, so each call that must be signed comes from another user.
+    # The proxy keeps a JWT for its caller while it is valid, so each call that must be signed comes from another user.
     Given the organization "acme" has the member "bob"
     And the organization "acme" has the member "carol"
     When "alice" sends GET "/api/notes/first" to tenant "acme"

@@ -1,7 +1,7 @@
 import type { IWorkContext } from "../../../interfaces/IWorkContext.ts";
 import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
 import { deleteAddressCertificateAuthoritiesOfService } from "../../../repositories/deleteAddressCertificateAuthoritiesOfService.ts";
-import { deleteGatewayRoutesOfService } from "../../../repositories/deleteGatewayRoutesOfService.ts";
+import { deleteProxyRoutesOfService } from "../../../repositories/deleteProxyRoutesOfService.ts";
 import { deleteProductDeletion } from "../../../repositories/deleteProductDeletion.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";
 import { listTenantIds } from "../../../repositories/listTenantIds.ts";
@@ -18,7 +18,7 @@ const SYSTEM_ACTOR = { type: "system" } as const;
  * installation, each tenant in a transaction of its own: that it is enabled
  * (with `platform.product.disabled`, which also ends the delegations to its
  * service), its permissions in roles and given directly, the rights and
- * bindings of its service account in the secret store, its gateway routes
+ * bindings of its service account in the secret store, its proxy routes
  * and certificate authorities of addresses, and the wait for the deletion of its data, which it can no longer
  * confirm. A tenant that is being deleted is left alone. The relationships
  * of the product are the caller's.
@@ -62,7 +62,7 @@ async function deleteTenantProduct(
     subjectId: product,
     actor: SYSTEM_ACTOR,
   });
-  await deleteGatewayRoutesOfService(transaction, { service: product });
+  await deleteProxyRoutesOfService(transaction, { service: product });
   await deleteAddressCertificateAuthoritiesOfService(transaction, { service: product });
   await deleteProductDeletion(transaction, { product });
 }

@@ -12,7 +12,7 @@ import { brand } from "./brand.ts";
  *
  * ```ts
  * export default defineModule({
- *   slug: "mcp-gateway",
+ *   slug: "gateway",
  *   version: "1.4.0",
  *   plugins: [definePlugin(platformRoutes, { load: () => import("./routes/moduleRoutes.ts").then((file) => file.moduleRoutes) })],
  * });

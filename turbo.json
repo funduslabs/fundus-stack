@@ -40,7 +40,7 @@
         "FEATURES",
         "CUCUMBER_PARALLEL",
         "SERVICE_PLATFORM_IMAGE",
-        "SERVICE_GATEWAY_IMAGE",
+        "SERVICE_PROXY_IMAGE",
         "APP_PLATFORM_IMAGE",
         "DOCKER_HOST"
       ],
@@ -51,7 +51,7 @@
         "FEATURES",
         "CUCUMBER_PARALLEL",
         "SERVICE_PLATFORM_IMAGE",
-        "SERVICE_GATEWAY_IMAGE",
+        "SERVICE_PROXY_IMAGE",
         "APP_PLATFORM_IMAGE",
         "DOCKER_HOST"
       ],

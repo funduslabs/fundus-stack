@@ -19,7 +19,7 @@ export interface CreatePlatformInput {
   /** The module: the slug and name of its registration and its version; `platform` for the host's own pages. */
   readonly module: PlatformModule;
   /**
-   * The tenant-wide permissions the principal holds (`mcp-gateway.use`, …), copied;
+   * The tenant-wide permissions the principal holds (`gateway.use`, …), copied;
    * or a `PlatformPermissions` that `permissions.has` asks every time, so the
    * platform object follows a change of the user's permissions.
    */

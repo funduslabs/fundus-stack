@@ -1,4 +1,4 @@
-/** What the page at the address of an ended demo shows, and all the gateway learns about it. */
+/** What the page at the address of an ended demo shows, and all the proxy learns about it. */
 export interface IEndedDemo {
   /** The language of the page. */
   readonly locale: "en" | "de";

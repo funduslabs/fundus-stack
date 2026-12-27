@@ -42,7 +42,7 @@ defineRouteMeta({
         name: "resource",
         in: "query",
         description:
-          "The product resource (RFC 8707), as in its Protected Resource Metadata: `https://<tenant-host>/api/mcp-gateway/mcp/sales`. At most one.",
+          "The product resource (RFC 8707), as in its Protected Resource Metadata: `https://<tenant-host>/api/gateway/mcp/sales`. At most one.",
         schema: { type: "string", format: "uri" },
       },
       {

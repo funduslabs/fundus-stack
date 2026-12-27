@@ -78,7 +78,7 @@ jobs:
         include:
           - deployable: service-platform
             folder: apps
-          - deployable: service-gateway
+          - deployable: service-proxy
             folder: apps
           - deployable: app-platform
             folder: apps
@@ -209,8 +209,8 @@ jobs:
         include:
           - chart: service-platform
             deployable: service-platform
-          - chart: service-gateway
-            deployable: service-gateway
+          - chart: service-proxy
+            deployable: service-proxy
           - chart: app-platform
             deployable: app-platform
           # Signed when the image of service-platform is.

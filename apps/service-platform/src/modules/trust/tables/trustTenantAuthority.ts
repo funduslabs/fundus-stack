@@ -5,10 +5,10 @@ import { uuidColumn } from "../../../tables/uuidColumn.ts";
 
 /**
  * The certificate authority of each tenant (note "API gateway", section
- * mTLS): it signs the client certificates with which the gateway reaches
+ * mTLS): it signs the client certificates with which the proxy reaches
  * the servers of that tenant, and nothing else. It stays the same for the
  * life of the tenant, so a customer's server trusts it once. Its private
- * key is encrypted with the data key of the tenant; the gateway's client
+ * key is encrypted with the data key of the tenant; the proxy's client
  * keys are never stored.
  */
 export const trustTenantAuthority = platformSchema

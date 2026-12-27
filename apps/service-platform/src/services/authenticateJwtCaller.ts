@@ -10,7 +10,7 @@ import { usePlatformConfig } from "../clients/usePlatformConfig.ts";
 /**
  * Authenticates the bearer token of an operation that takes only a platform
  * JWT, and takes the tenant from it, never from `Host` (note "Tenancy",
- * Addressing): `service-gateway` resolved the address and exchanged the
+ * Addressing): `service-proxy` resolved the address and exchanged the
  * client's credential, and a service of the installation calls the internal
  * address with its own JWT.
  *

@@ -7,7 +7,7 @@ import { usePlatformConfig } from "../clients/usePlatformConfig.ts";
  * The admission of a call to a service of the operator address
  * (`platform.operatorServices`, `/api/<slug>/…` there): `404` for a slug
  * that names none, like an unknown path, then `401` unless the JWT the
- * gateway got by token exchange is an operator's for exactly that service
+ * proxy got by token exchange is an operator's for exactly that service
  * (`authenticateOperatorJwt` with `aud` the slug: no tenant's JWT, and no
  * operator JWT for the platform or another service). The answer names the
  * service's address (`base`) and the path below `/api/<slug>` with the

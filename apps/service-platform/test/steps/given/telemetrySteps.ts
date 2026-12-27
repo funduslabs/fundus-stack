@@ -16,10 +16,10 @@ Given(
 );
 
 Given(
-  "I remember the gateway's Prometheus metric {string} of its public port with the labels {string} as {string}",
+  "I remember the proxy's Prometheus metric {string} of its public port with the labels {string} as {string}",
   async function (this: PlatformWorld, name: string, labelList: string, valueName: string) {
     const value = await readPrometheusMetric(
-      this.environment.gatewayMetricsUrl,
+      this.environment.proxyMetricsUrl,
       name,
       publicPortLabels(this, labelList),
     );

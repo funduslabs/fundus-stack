@@ -11,7 +11,7 @@ const MAX_BODY_BYTES = 1_048_576;
 
 /**
  * Sends one request to a target with the configured timeout, through the
- * way out of the gateway, which resolves the name and checks the address it
+ * way out of the proxy, which resolves the name and checks the address it
  * connects to. Redirects are refused, so credentials never follow to another host, and bodies over
  * 1 MiB are refused. A network failure, timeout, oversized or broken body is
  * `oauth_target_unavailable` without the transport error; a caller's

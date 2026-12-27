@@ -13,7 +13,7 @@ import { containerOf } from "../../support/containerOf.ts";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";
 import { scenarioStoresOf } from "../../support/installation/scenarioStoresOf.ts";
 import { startReplica } from "../../support/service/startReplica.ts";
-import { startReplicaBehindGateway } from "../../support/service/startReplicaBehindGateway.ts";
+import { startReplicaBehindProxy } from "../../support/service/startReplicaBehindProxy.ts";
 import { writeTestConfig } from "../../support/service/writeTestConfig.ts";
 import { setContainerPaused } from "../../support/setContainerPaused.ts";
 
@@ -92,7 +92,7 @@ When(
   "the requests of the scenario go to a second replica of the service",
   { timeout: 60_000 },
   async function (this: PlatformWorld) {
-    await startReplicaBehindGateway(this, {
+    await startReplicaBehindProxy(this, {
       name: `replica-${this.scenarioId}-${this.replicas.length + 1}`,
       config: {},
     });
@@ -129,7 +129,7 @@ When(
 
 /**
  * Starts a service of its own on the scenario's fresh installation with
- * operators but no operator address, behind a gateway of its own, and sends
+ * operators but no operator address, behind a proxy of its own, and sends
  * the requests of the scenario to it from now on.
  */
 Given(
@@ -137,7 +137,7 @@ Given(
   { timeout: 150_000 },
   async function (this: PlatformWorld) {
     requireOwnStores(this);
-    await startReplicaBehindGateway(this, {
+    await startReplicaBehindProxy(this, {
       name: `no-address-${this.scenarioId}`,
       config: { operatorSetup: "no-address" },
       readyTimeoutMs: 120_000,
@@ -150,7 +150,7 @@ Given(
   { timeout: 150_000 },
   async function (this: PlatformWorld, scheme: string) {
     // Its addresses are those of the shared service, so the tenants of the scenario are found there.
-    await startReplicaBehindGateway(this, {
+    await startReplicaBehindProxy(this, {
       name: `scheme-${this.scenarioId}`,
       config: { settings: [{ path: ["platform", "publicScheme"], value: scheme }] },
       readyTimeoutMs: 120_000,
@@ -163,7 +163,7 @@ Given(
   { timeout: 150_000 },
   async function (this: PlatformWorld, path: string) {
     // Its addresses are those of the shared service, so the tenants of the scenario are found there.
-    await startReplicaBehindGateway(this, {
+    await startReplicaBehindProxy(this, {
       name: `off-${this.scenarioId}`,
       config: { settings: [{ path: path.split("."), value: false }] },
       readyTimeoutMs: 120_000,
@@ -176,7 +176,7 @@ Given(
   { timeout: 150_000 },
   async function (this: PlatformWorld, path: string, value: string) {
     // Its addresses are those of the shared service, so the tenants of the scenario are found there.
-    await startReplicaBehindGateway(this, {
+    await startReplicaBehindProxy(this, {
       name: `set-${this.scenarioId}`,
       config: { settings: [{ path: path.split("."), value }] },
       readyTimeoutMs: 120_000,
@@ -189,7 +189,7 @@ Given(
   { timeout: 150_000 },
   async function (this: PlatformWorld, path: string, json: string) {
     // Its addresses are those of the shared service, so the tenants of the scenario are found there.
-    await startReplicaBehindGateway(this, {
+    await startReplicaBehindProxy(this, {
       name: `json-${this.scenarioId}`,
       config: { settings: [{ path: path.split("."), value: JSON.parse(json) as unknown }] },
       readyTimeoutMs: 120_000,

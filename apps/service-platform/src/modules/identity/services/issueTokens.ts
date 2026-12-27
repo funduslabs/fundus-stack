@@ -3,9 +3,9 @@ import type { IRequestError } from "@fundusstack/server-sdk/http";
 import type { IProductCredentialResponse } from "../interfaces/IProductCredentialResponse.ts";
 import type { ITokenRequestBody } from "../interfaces/ITokenRequestBody.ts";
 import type { IUserTokenResponse } from "../interfaces/IUserTokenResponse.ts";
-import { GATEWAY_NAME } from "../../../constants/GATEWAY_NAME.ts";
+import { PROXY_NAME } from "../../../constants/PROXY_NAME.ts";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
-import { exchangeGatewayCredential } from "../services/exchangeGatewayCredential.ts";
+import { exchangeProxyCredential } from "../services/exchangeProxyCredential.ts";
 import { exchangeToken } from "../services/exchangeToken.ts";
 import { findServiceAccountClient } from "../services/findServiceAccountClient.ts";
 import { isDemoServiceClient } from "./isDemoServiceClient.ts";
@@ -29,8 +29,8 @@ import { refreshTokens } from "./refreshTokens.ts";
  * (policy § 9.6). An application asking for either is `unauthorized_client`
  * once it has authenticated. A service account of the tenant gets an opaque
  * access token with `client_credentials` instead (policy § 9.3). A token
- * exchange with `client_id` `service-gateway` is the gateway's, for the
- * session ID or opaque token of a client (`exchangeGatewayCredential`).
+ * exchange with `client_id` `service-proxy` is the proxy's, for the
+ * session ID or opaque token of a client (`exchangeProxyCredential`).
  * The service that manages the demos is no product: it gets a JWT only for the
  * installation (`issueInstallationToken`) and for the invented people of a
  * demo it fills (`issueFillerToken`), and cannot exchange one.
@@ -105,7 +105,7 @@ async function issueUserToken(
   return isDemoService.value ? issueFillerToken(context, { body }) : issueDelegatedToken(context, { body });
 }
 
-/** The token exchange grant: of the gateway for a credential of a client, or of a service of the installation. */
+/** The token exchange grant: of the proxy for a credential of a client, or of a service of the installation. */
 async function issueExchangedToken(
   context: IRequestContext,
   input: {
@@ -117,8 +117,8 @@ async function issueExchangedToken(
   },
 ): Promise<IResult<IProductCredentialResponse, IRequestError>> {
   const { body } = input;
-  if (body.client_id === GATEWAY_NAME) {
-    return exchangeGatewayCredential(context, {
+  if (body.client_id === PROXY_NAME) {
+    return exchangeProxyCredential(context, {
       body,
       peerName: input.peerName,
       authenticateOAuthAccessToken: (token) => authenticateOAuthAccessToken(context, token),

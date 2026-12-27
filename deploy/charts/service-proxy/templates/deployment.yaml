@@ -1,0 +1,134 @@
+{{- $mtls := .Values.global.fundus.mtls.enabled }}
+# service-proxy: the single entry point. Stateless replicas that cache in
+# the installation's Valkey and reach the platform and the products over
+# mutual TLS.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "service-proxy.fullname" . }}
+  labels:
+    {{- include "service-proxy.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      {{- include "service-proxy.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      annotations:
+        # A changed configuration rolls the replicas.
+        checksum/config: {{ include "service-proxy.config" . | sha256sum }}
+        {{- with .Values.podAnnotations }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+      labels:
+        {{- include "service-proxy.selectorLabels" . | nindent 8 }}
+        app.kubernetes.io/part-of: fundus
+        {{- with .Values.podLabels }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+    spec:
+      serviceAccountName: {{ include "service-proxy.serviceAccountName" . }}
+      # The proxy never calls the Kubernetes API.
+      automountServiceAccountToken: false
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.priorityClassName }}
+      priorityClassName: {{ . }}
+      {{- end }}
+      terminationGracePeriodSeconds: {{ .Values.terminationGracePeriodSeconds }}
+      securityContext:
+        {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      containers:
+        - name: proxy
+          image: {{ include "service-proxy.image" . }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          securityContext:
+            {{- toYaml .Values.securityContext | nindent 12 }}
+          ports:
+            - name: http
+              containerPort: 3000
+              protocol: TCP
+            - name: way-out
+              containerPort: 3001
+              protocol: TCP
+          env:
+            - name: PORT
+              value: "3000"
+            - name: FUNDUS_CONFIG
+              value: /etc/fundus/fundus.config.yaml
+            # Referenced by fundus.config.yaml: the Valkey of the platform.
+            - name: PROXY_VALKEY_URL
+              valueFrom:
+                secretKeyRef: { name: {{ include "service-proxy.secretName" . | quote }}, key: valkey-url }
+            {{- with .Values.extraEnv }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+          {{- with .Values.extraEnvFrom }}
+          envFrom:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          volumeMounts:
+            - name: config
+              mountPath: /etc/fundus
+              readOnly: true
+            {{- if $mtls }}
+            # Not a subPath: renewed files reach the running container.
+            - name: internal-tls
+              mountPath: /etc/fundus-tls
+              readOnly: true
+            {{- end }}
+            - name: tmp
+              mountPath: /tmp
+            {{- with .Values.extraVolumeMounts }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+          {{- range $name := list "startupProbe" "livenessProbe" "readinessProbe" }}
+          {{- with get $.Values $name }}
+          {{ $name }}:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- end }}
+          {{- with .Values.resources }}
+          resources:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+      volumes:
+        - name: config
+          configMap:
+            name: {{ include "service-proxy.fullname" . }}-config
+        {{- if $mtls }}
+        - name: internal-tls
+          secret:
+            secretName: {{ include "service-proxy.fullname" . }}-internal-tls
+        {{- end }}
+        - name: tmp
+          emptyDir: {}
+        {{- with .Values.extraVolumes }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+      {{- with .Values.topologySpreadConstraints }}
+      topologySpreadConstraints:
+        {{- range . }}
+        - {{ toYaml . | nindent 10 | trim }}
+          {{- if not .labelSelector }}
+          labelSelector:
+            matchLabels:
+              {{- include "service-proxy.selectorLabels" $ | nindent 14 }}
+          {{- end }}
+        {{- end }}
+      {{- end }}
+      {{- with .Values.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}

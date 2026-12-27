@@ -10,7 +10,7 @@ import { oauthError } from "../../../errors/oauthError.ts";
 /**
  * Refuses (`invalid_target`) a JWT that a service may not have for this
  * receiver in this tenant: the receiver must be the platform, the way out of
- * the gateway (`gateway`) or another service of the installation that the
+ * the proxy (`proxy`) or another service of the installation that the
  * tenant has enabled, and the calling
  * service must have its own product enabled. A service whose product the
  * tenant did not enable, or disabled again, gets a JWT only for `platform`
@@ -42,12 +42,12 @@ export async function assertReceiver(
 
 /**
  * The receiving service of an audience; `null` for the platform and the way
- * out of the gateway, `undefined` for one the caller may not reach (unknown,
+ * out of the proxy, `undefined` for one the caller may not reach (unknown,
  * or itself).
  */
 function receiverOf(input: IAssertReceiverArgs): IRegisteredProduct | null | undefined {
   const { service, audience } = input;
-  // The platform and the way out of the gateway belong to the installation: no tenant enables them.
+  // The platform and the way out of the proxy belong to the installation: no tenant enables them.
   if (audience === "platform" || audience === WAY_OUT_AUDIENCE) return null;
   const receiver = findRegisteredProduct(audience);
   return receiver === undefined || receiver.slug === service.slug ? undefined : receiver;

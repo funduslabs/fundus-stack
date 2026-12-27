@@ -10,7 +10,7 @@ export const LOGO_LIMITS = {
   scans: 32,
   /** Milliseconds until a conversion is stopped; an ordinary one needs about a tenth of a second of a processor core. */
   conversionMs: 8_000,
-  /** Tenants whose logos a replica converts or keeps waiting, one after the other; together within the gateway's 30 seconds. */
+  /** Tenants whose logos a replica converts or keeps waiting, one after the other; together within the proxy's 30 seconds. */
   queueLength: 3,
   /** Conversions of a tenant per window, on all replicas together. */
   conversionsPerTenant: 10,

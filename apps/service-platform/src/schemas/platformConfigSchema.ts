@@ -105,10 +105,10 @@ const platformSettingsSchema = z.object({
   /** HTTP behaviour of the routes and the error handler. */
   http: httpConfigSchema,
   /**
-   * The way out of `service-gateway` (policy § 9.5 (6)), where the platform
+   * The way out of `service-proxy` (policy § 9.5 (6)), where the platform
    * calls URLs that tenants entered: webhook deliveries to tenant
-   * subscriptions and the `jwks_uri` of clients. The gateway decides what
-   * they may reach (`gateway.wayOut`); the platform connects to no such URL
+   * subscriptions and the `jwks_uri` of clients. The proxy decides what
+   * they may reach (`proxy.wayOut`); the platform connects to no such URL
    * itself, so it does not start without it. An `https:` address with
    * `http.tls`.
    */

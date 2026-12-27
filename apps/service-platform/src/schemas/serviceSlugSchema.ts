@@ -16,6 +16,6 @@ export const serviceSlugSchema = z
   .string()
   .regex(SLUG_PATTERN)
   .refine((slug) => slug !== "platform", "The slug platform is the platform's own.")
-  .refine((slug) => slug !== WAY_OUT_AUDIENCE, "The slug gateway is the way out of service-gateway.")
+  .refine((slug) => slug !== WAY_OUT_AUDIENCE, "The slug proxy is the way out of service-proxy.")
   .refine((slug) => !isCustomerServiceSlug(slug), "Slugs that start with x- are those of customer services.")
   .refine((slug) => !isUuid(slug), "The slug must not be a UUID.");

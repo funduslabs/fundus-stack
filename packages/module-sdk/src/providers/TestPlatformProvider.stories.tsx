@@ -2,8 +2,8 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { http, HttpResponse } from "msw";
 import { type JSX, useEffect, useState } from "react";
 import { handoffOpened, handoffOpenRequested, userDeleted } from "../../test/fixtures/handoff/events.ts";
-import { shown } from "../../test/fixtures/mcpGateway/listeners/showHandoff.ts";
-import mcpGateway from "../../test/fixtures/mcpGateway/module.ts";
+import { shown } from "../../test/fixtures/gateway/listeners/showHandoff.ts";
+import gateway from "../../test/fixtures/gateway/module.ts";
 import { platformNavigationItems } from "../extensionPoints/platformNavigationItems.ts";
 import { useEvent } from "../hooks/useEvent.ts";
 import { useLanguage } from "../hooks/useLanguage.ts";
@@ -43,7 +43,7 @@ function Navigation(): JSX.Element {
           <li key={key}>{meta.label.en}</li>
         ))}
       </ul>
-      <p>{permissions.has("mcp-gateway.approve_servers") ? "may approve" : "may not approve"}</p>
+      <p>{permissions.has("gateway.approve_servers") ? "may approve" : "may not approve"}</p>
     </>
   );
 }
@@ -88,7 +88,7 @@ function Preferences(args: IArgs): JSX.Element {
   );
 }
 
-/** The test platform with mcp-gateway registered, from the story's loader. */
+/** The test platform with gateway registered, from the story's loader. */
 function Registered({ test, ...args }: IArgs & { readonly test: ITestPlatform }): JSX.Element {
   useArgsOf(test, args);
   return (
@@ -98,7 +98,7 @@ function Registered({ test, ...args }: IArgs & { readonly test: ITestPlatform })
   );
 }
 
-/** What the test platform recorded, read again every 50 ms: the listener of mcp-gateway runs on its own time. */
+/** What the test platform recorded, read again every 50 ms: the listener of gateway runs on its own time. */
 function Recorded({ test }: { readonly test: ITestPlatform }): JSX.Element {
   const [, setTick] = useState(0);
   useEffect(() => {
@@ -142,11 +142,11 @@ function Events({ test }: { readonly test: ITestPlatform }): JSX.Element {
   );
 }
 
-/** A test platform of mcp-gateway with the module registered, created anew for every story. */
-async function loadMcpGateway(): Promise<{ test: ITestPlatform }> {
+/** A test platform of gateway with the module registered, created anew for every story. */
+async function loadGateway(): Promise<{ test: ITestPlatform }> {
   shown.length = 0;
-  const test = createTestPlatform({ module: { slug: "mcp-gateway" }, platformVersion: "0.5.0" });
-  await test.register(mcpGateway, { name: "MCP Gateway" });
+  const test = createTestPlatform({ module: { slug: "gateway" }, platformVersion: "0.5.0" });
+  await test.register(gateway, { name: "Gateway" });
   return { test };
 }
 
@@ -173,25 +173,25 @@ export const ChangingPreferences: IStory = {
   render: (args) => <Preferences {...args} />,
 };
 
-/** `isEnabled` of mcp-gateway runs again when the permissions change, and the children render anew. */
+/** `isEnabled` of gateway runs again when the permissions change, and the children render anew. */
 export const ChangingPermissions: IStory = {
-  loaders: [loadMcpGateway],
+  loaders: [loadGateway],
   render: (args, { loaded }) => <Registered {...args} test={loaded["test"]} />,
 };
 
 /** Events in both directions: the test publishes and emits, the module publishes and fetches. */
 export const BothDirections: IStory = {
-  args: { permissions: ["mcp-gateway.use"] },
+  args: { permissions: ["gateway.use"] },
   loaders: [
     async () => {
-      const loaded = await loadMcpGateway();
-      loaded.test.setPermissions(["mcp-gateway.use"]);
+      const loaded = await loadGateway();
+      loaded.test.setPermissions(["gateway.use"]);
       return loaded;
     },
   ],
   parameters: {
     mockApi: {
-      handlers: [http.get("/api/mcp-gateway/v1/servers", () => HttpResponse.json({ data: ["srv_1"] }))],
+      handlers: [http.get("/api/gateway/v1/servers", () => HttpResponse.json({ data: ["srv_1"] }))],
     },
   },
   render: (_args, { loaded }) => <Events test={loaded["test"]} />,

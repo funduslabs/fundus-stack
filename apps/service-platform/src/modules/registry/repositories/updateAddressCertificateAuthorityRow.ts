@@ -10,7 +10,7 @@ import { useAddressAuthorityRefusals } from "../../../clients/useAddressAuthorit
 
 /**
  * Writes changes to the certificate authority of an address of the
- * transaction's tenant and sets `updated_at`; the gateway forgets what it
+ * transaction's tenant and sets `updated_at`; the proxy forgets what it
  * cached. Returns the entry as stored; a row that is gone is `500`
  * `internal`, as the caller locked it before.
  *

@@ -8,6 +8,6 @@ export default meta;
 /** An address below a module that none of its pages has. */
 export const NotesAddressNotFound = at({ path: "/notes/no-such-page", heading: "Page Not Found" });
 
-export const McpGatewayAddressNotFound = at({ path: "/mcp-gateway/no-such-page", heading: "Page Not Found" });
+export const GatewayAddressNotFound = at({ path: "/gateway/no-such-page", heading: "Page Not Found" });
 
 export const ConnectorAddressNotFound = at({ path: "/connector/no-such-page", heading: "Page Not Found" });

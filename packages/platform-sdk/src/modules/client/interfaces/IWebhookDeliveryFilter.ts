@@ -4,6 +4,6 @@ export interface IWebhookDeliveryFilter {
   readonly subscription?: readonly string[];
   /** Deliveries in any of these states. */
   readonly status?: readonly ("pending" | "succeeded" | "failed" | "dead")[];
-  /** Exact event types, e.g. `mcp-gateway.tool.called`. */
+  /** Exact event types, e.g. `gateway.tool.called`. */
   readonly eventType?: readonly string[];
 }

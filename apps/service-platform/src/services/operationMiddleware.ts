@@ -18,7 +18,7 @@ const PERMISSIONS = { operator: "operator", demos: "manage_demos" } as const;
  * An operation of `permission: "demos"` is `404` everywhere but at the internal
  * address, before any of it (`requireDemosAddress`).
  * A creating `POST` appends `idempotency()`; every route ends with
- * `operationResponses(...)`. Rate limits are counted by `service-gateway`
+ * `operationResponses(...)`. Rate limits are counted by `service-proxy`
  * before the request gets here.
  *
  * @param input - The operationId, error format, body limit, security, permission and tenant handling of the operation.

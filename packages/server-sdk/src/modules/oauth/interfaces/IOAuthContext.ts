@@ -19,7 +19,7 @@ export interface IOAuthContext {
   readonly authorizationTtl: number;
   /** The product's extra URL check. */
   readonly isAllowedUrl: (url: URL) => boolean;
-  /** Calls targets through the way out of the gateway. */
+  /** Calls targets through the way out of the proxy. */
   readonly wayOut: IOAuthWayOut;
   /** Whether loopback hosts may be called. */
   readonly isLoopbackAllowed: boolean;

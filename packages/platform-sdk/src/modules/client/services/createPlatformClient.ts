@@ -8,7 +8,7 @@ import { createAddressCertificateAuthoritiesResource } from "./createAddressCert
 import { createApplicationsResource } from "./createApplicationsResource.ts";
 import { createCertificateAuthorityResource } from "./createCertificateAuthorityResource.ts";
 import { createCustomerModulesResource } from "./createCustomerModulesResource.ts";
-import { createGatewayRoutesResource } from "./createGatewayRoutesResource.ts";
+import { createProxyRoutesResource } from "./createProxyRoutesResource.ts";
 import { createDemoModeResource } from "./createDemoModeResource.ts";
 import { createCustomerServicesResource } from "./createCustomerServicesResource.ts";
 import { createLocalModulesResource } from "./createLocalModulesResource.ts";
@@ -58,7 +58,7 @@ export function createPlatformClient(input: ICreatePlatformClientArgs): IPlatfor
     certificateAuthority: createCertificateAuthorityResource(api),
     demoMode: createDemoModeResource(api),
     customerServices: createCustomerServicesResource(api),
-    gatewayRoutes: createGatewayRoutesResource(api),
+    proxyRoutes: createProxyRoutesResource(api),
     addressCertificateAuthorities: createAddressCertificateAuthoritiesResource(api),
     customerModules: createCustomerModulesResource(api),
     localModules: createLocalModulesResource(api),

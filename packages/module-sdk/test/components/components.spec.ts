@@ -304,12 +304,12 @@ test.describe("FlipText", () => {
     await openStory(page, "components-fliptext--turning");
     await holdAnimations(page);
     await page.getByRole("button", { name: "Next product" }).click();
-    await expect(sides(page)).toHaveText(["Notes", "MCP Gateway"]);
+    await expect(sides(page)).toHaveText(["Notes", "Gateway"]);
     await expect(sides(page).first()).toHaveAttribute("aria-hidden", "true");
     await expect(sides(page).first()).toHaveClass(/animate-flip-out/u);
     await expect(sides(page).last()).toHaveClass(/animate-flip-in(?!-down)/u);
     await finishAnimations(page);
-    await expect(sides(page)).toHaveText(["MCP Gateway"]);
+    await expect(sides(page)).toHaveText(["Gateway"]);
   });
 
   test("turns down from above to an earlier item of its list", async ({ page }) => {

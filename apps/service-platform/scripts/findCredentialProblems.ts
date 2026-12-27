@@ -33,7 +33,7 @@ const SESSION_OR_OPAQUE_SCHEMES: readonly string[] = [
   "oauthAccessToken",
 ];
 
-/** The parts of an operation that say how the gateway forwards its credential. */
+/** The parts of an operation that say how the proxy forwards its credential. */
 export interface CredentialOfOperation {
   /** The protocol the operation implements instead of JSON:API. */
   "x-fundus-protocol"?: string;
@@ -49,7 +49,7 @@ export interface CredentialOfOperation {
  * OAuth or OpenID Connect protocol or an operation that issues, reads, steps
  * up or ends a session, an MFA factor or a consent, must declare
  * `forwarded`, and no other operation may declare it or accept a session
- * cookie or an opaque token (§ 9.5 (3), (4)): it takes the gateway's JWT.
+ * cookie or an opaque token (§ 9.5 (3), (4)): it takes the proxy's JWT.
  */
 export function findCredentialProblems(path: string, operation: CredentialOfOperation): string[] {
   const credential = operation["x-fundus-credential"];
@@ -70,7 +70,7 @@ export function findCredentialProblems(path: string, operation: CredentialOfOper
   const read = SESSION_OR_OPAQUE_SCHEMES.filter((scheme) => schemes.includes(scheme));
   if (!ofAuthorisationServer && read.length > 0) {
     return [
-      `accepts ${read.join(", ")} but is no operation of the authorisation server; it takes the JWT of the gateway.`,
+      `accepts ${read.join(", ")} but is no operation of the authorisation server; it takes the JWT of the proxy.`,
     ];
   }
   return [];

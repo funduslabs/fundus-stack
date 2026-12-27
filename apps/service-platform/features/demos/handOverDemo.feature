@@ -44,7 +44,7 @@ Feature: A demo is handed over in two phases
     When "robot" sends GET "/api/platform/v1/organization" to tenant "acme"
     Then the response status is 200
     # Every JWT of the demo is short, not only those of the service.
-    Given I remember the gateway's JWT for the access token of "robot" in "acme" as "robotJwt"
+    Given I remember the proxy's JWT for the access token of "robot" in "acme" as "robotJwt"
     Then the JWT "robotJwt" is valid for 15 seconds
     When "robot" opens the event stream of tenant "acme"
     Then the event stream of "robot" is open

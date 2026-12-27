@@ -5,7 +5,7 @@ import { z } from "zod";
  */
 export const protectedResourceMetadataSchema = z.object({
   /**
-   * @example "https://acme.example.com/api/mcp-gateway/mcp/sales"
+   * @example "https://acme.example.com/api/gateway/mcp/sales"
    */
   resource: z.string(),
   /**

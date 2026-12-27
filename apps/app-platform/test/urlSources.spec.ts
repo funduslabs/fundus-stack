@@ -108,7 +108,7 @@ test("a customer module takes an address and shows it again", async ({ page }) =
 test("a webhook takes an address", async ({ page }) => {
   await openStory(page, "routes-webhooks--create-webhook-with-url-source");
   const dialog = page.getByRole("dialog", { name: "Add Webhook" });
-  await dialog.getByRole("textbox", { name: "Event types" }).fill("mcp-gateway.*");
+  await dialog.getByRole("textbox", { name: "Event types" }).fill("gateway.*");
 
   // Without an address, the focus goes to the list.
   await dialog.getByRole("radio", { name: "Partner systems" }).click();

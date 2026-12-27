@@ -330,11 +330,11 @@ describe("platformEventTarget", () => {
 
 describe("the outbox table", () => {
   it("creates the documented table for a plain schema-qualified name", () => {
-    const sql = outboxTableSql({ table: "mcp_gateway.outbox_message" });
+    const sql = outboxTableSql({ table: "gateway.outbox_message" });
     const ddl = sql.isOk ? sql.value : "";
-    expect(ddl).toContain("create table mcp_gateway.outbox_message (");
+    expect(ddl).toContain("create table gateway.outbox_message (");
     expect(ddl).toContain("primary key (tenant_id, id)");
-    expect(ddl).toContain("create index outbox_message_pending on mcp_gateway.outbox_message");
+    expect(ddl).toContain("create index outbox_message_pending on gateway.outbox_message");
   });
 
   it("refuses a table name that is not plain and an outbox without event targets", () => {

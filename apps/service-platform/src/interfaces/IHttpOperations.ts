@@ -42,7 +42,7 @@ export interface IHttpOperations {
   ) => Promise<IServiceAccountPrincipal | undefined>;
   /** Whether the request reaches the operator address; identity's. */
   readonly servesOperators: (context: IRequestContext) => boolean;
-  /** The operator of a JWT the gateway exchanged, for the platform or the operator service `audience`; identity's. */
+  /** The operator of a JWT the proxy exchanged, for the platform or the operator service `audience`; identity's. */
   readonly authenticateOperatorJwt: (
     context: IRequestContext,
     input: { readonly token: string; readonly audience?: string },
@@ -52,7 +52,7 @@ export interface IHttpOperations {
     context: IRequestContext,
     token: string,
   ) => Promise<IInstallationServicePrincipal | undefined>;
-  /** The principal of a JWT the gateway exchanged for a tenant; identity's. */
+  /** The principal of a JWT the proxy exchanged for a tenant; identity's. */
   readonly authenticateProductJwt: (
     context: IRequestContext,
     input: IAuthenticateProductJwtArgs,

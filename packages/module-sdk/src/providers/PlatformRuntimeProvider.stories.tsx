@@ -115,12 +115,12 @@ function Entries({
 interface IArgs {
   /** The module that publishes from its buttons. */
   readonly publisher: string;
-  /** Whether mcp-gateway also has a handler that throws. */
+  /** Whether gateway also has a handler that throws. */
   readonly hasFailingHandler: boolean;
 }
 
 /**
- * A page with two modules on one runtime: `publisher` publishes, mcp-gateway
+ * A page with two modules on one runtime: `publisher` publishes, gateway
  * receives. The test publishes and emits from the buttons above them.
  */
 function Page({ publisher, hasFailingHandler }: IArgs): JSX.Element {
@@ -149,7 +149,7 @@ function Page({ publisher, hasFailingHandler }: IArgs): JSX.Element {
         <Publisher />
       </As>
       {isReceiving ? (
-        <As test={test} slug="mcp-gateway">
+        <As test={test} slug="gateway">
           {hasFailingHandler ? <Failing /> : null}
           <Receiver onSeen={onSeen} />
         </As>
@@ -176,5 +176,5 @@ export const AnotherModule: IStory = {};
 /** The owner of `handoff.opened` publishes it. */
 export const OwnerOfTheEvent: IStory = { args: { publisher: "handoff" } };
 
-/** A handler of mcp-gateway throws, which affects nobody else. */
+/** A handler of gateway throws, which affects nobody else. */
 export const FailingHandler: IStory = { args: { hasFailingHandler: true } };

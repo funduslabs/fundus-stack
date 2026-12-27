@@ -15,7 +15,7 @@ export const listSecretBindingsQuerySchema = z.object({
   "filter[reference]": referencesFilterSchema.optional(),
   /** Service accounts, comma-separated: the slug of a service, or the id of a customer service's account. */
   "filter[consumer]": z.string().optional(),
-  /** Objects of the service, comma-separated, such as `mcp_gateway/server:123`. */
+  /** Objects of the service, comma-separated, such as `gateway/server:123`. */
   "filter[object]": z.string().optional(),
   /** Comma-separated, `-` for descending. Fields: `createdAt`. */
   sort: z.string().optional(),
