@@ -1,4 +1,5 @@
 import type { IJsonApiResource } from "@fundusstack/server-sdk/http";
+import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 import type { ITenant } from "../../../interfaces/ITenant.ts";
 import { baseDomainOf } from "./baseDomainOf.ts";
 import { demoAttributesOf } from "./demoAttributesOf.ts";
@@ -12,6 +13,7 @@ import { demoAttributesOf } from "./demoAttributesOf.ts";
  */
 export function toOrganizationResource(tenant: ITenant): IJsonApiResource {
   const baseDomain = baseDomainOf(tenant.host);
+  const supportUrl = usePlatformConfig().support.contactUrl;
   return {
     type: "organizations",
     id: tenant.id,
@@ -23,6 +25,7 @@ export function toOrganizationResource(tenant: ITenant): IJsonApiResource {
       status: tenant.status,
       defaultLocale: tenant.defaultLocale,
       settings: tenant.settings,
+      ...(supportUrl === undefined ? {} : { supportUrl }),
       ...demoAttributesOf(tenant),
       createdAt: tenant.createdAt.toISOString(),
       updatedAt: tenant.updatedAt.toISOString(),

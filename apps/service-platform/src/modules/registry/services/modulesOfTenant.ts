@@ -44,13 +44,9 @@ export async function modulesOfTenant(
       },
     ];
   });
-  const withoutProduct = usePlatformConfig().modules.map((module): ITenantModule => ({
-    ...module,
-    source: "installation",
-  }));
   return [
     ...installed,
-    ...withoutProduct,
+    ...modulesWithoutProduct(),
     ...customerModules.map((customerModule): ITenantModule => ({
       slug: customerModule.slug,
       name: customerModule.name,
@@ -59,4 +55,15 @@ export async function modulesOfTenant(
       url: customerModule.url,
     })),
   ];
+}
+
+/** The modules of the configuration that belong to no product; the address of their own service is not for the list. */
+function modulesWithoutProduct(): ITenantModule[] {
+  return usePlatformConfig().modules.map(({ slug, name, description, url }) => ({
+    slug,
+    name,
+    description,
+    source: "installation",
+    url,
+  }));
 }

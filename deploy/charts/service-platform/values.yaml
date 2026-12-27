@@ -46,6 +46,11 @@ config:
     #   keptAfterEnd: 30d
     # Reports clicks on that link in place of a feature, without the user:
     #   shouldReportContact: true
+    # Where the people of the organizations ask for help: a mail address, the
+    # link of a Teams chat or channel, or a ticket form. The console links it
+    # wherever it offers help, unless a module provides more than a link.
+    # support:
+    #   contactUrl: mailto:it-help@example.com
     # The host names no tenant may have, because the installation uses them for
     # its own hosts: a label under `baseDomain` (`www` reserves
     # `www.<baseDomain>`) and `demos.baseDomain`, or a full host name. The list replaces the default:

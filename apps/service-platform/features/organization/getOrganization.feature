@@ -42,6 +42,22 @@ Feature: Get your organization
     Then the response value "/data/attributes/isDemo" is "false"
     And the response has no value "/data/attributes/expiresAt"
 
+  @replica @operation:getOrganization:200
+  Scenario: A member reads where the installation gives help
+    When "alice" sends GET "/api/platform/v1/organization" to tenant "acme"
+    Then the response has no value "/data/attributes/supportUrl"
+    Given the service runs with the setting "platform.support.contactUrl" set to "mailto:it-help@example.com"
+    When "alice" sends GET "/api/platform/v1/organization" to tenant "acme"
+    Then the response status is 200
+    And the response value "/data/attributes/supportUrl" is "mailto:it-help@example.com"
+    And the response matches the documented schema
+
+  @replica
+  Scenario: A contact link that is no web page and no mail address stops the start
+    When the service is started with the setting "platform.support.contactUrl" set to "javascript:alert(1)"
+    Then the service did not start
+    And its log says "platform.support.contactUrl"
+
   @operation:getOrganization:401
   Scenario: Without a session the organization is not shown
     When I send GET "/api/platform/v1/organization" to tenant "acme"
