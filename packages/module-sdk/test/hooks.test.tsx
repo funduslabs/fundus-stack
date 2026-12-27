@@ -5,6 +5,7 @@ import {
   useFeature,
   useLanguage,
   usePlatform,
+  useSupport,
   useTheme,
   useUrlSource,
 } from "@fundusstack/module-sdk";
@@ -23,11 +24,13 @@ describe("the hooks of a module", () => {
     const Language = () => useLanguage();
     const Theme = () => useTheme();
     const Feature = () => useFeature("import_files").status;
+    const Support = () => String(useSupport().isAvailable);
     const Source = () => useUrlSource("https://a.example")?.title;
     expect(() => renderToStaticMarkup(<Source />)).toThrow(/usePlatform\(\) needs the platform/);
     expect(() => renderToStaticMarkup(<Platform />)).toThrow(/usePlatform\(\) needs the platform/);
     expect(() => renderToStaticMarkup(<Language />)).toThrow(/need the platform/);
     expect(() => renderToStaticMarkup(<Feature />)).toThrow(/needs the platform/);
+    expect(() => renderToStaticMarkup(<Support />)).toThrow(/need the platform/);
     expect(() => renderToStaticMarkup(<Theme />)).toThrow(/need the platform/);
   });
 });

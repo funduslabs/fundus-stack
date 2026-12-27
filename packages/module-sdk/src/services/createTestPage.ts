@@ -8,13 +8,14 @@ import type { ITestPublishedEvent } from "../interfaces/ITestPublishedEvent.ts";
 import type { PlatformToast } from "../interfaces/Platform.ts";
 import { createEventBus } from "./createEventBus.ts";
 import { createPreferencesStore } from "./createPreferencesStore.ts";
+import { createSupportStore } from "./createSupportStore.ts";
 import { createRecordingBus } from "./createRecordingBus.ts";
 
 /**
  * The page of a test platform: the test user in the test tenant, the
  * recordings, the bus, the runtime and the recording `fetch`.
  *
- * @param args The user, the language, the theme, the demo mode and `fetch` of the test platform.
+ * @param args The user, the language, the theme, the demo mode, the contact link and `fetch` of the test platform.
  * @param permissions The permissions granted at the start.
  * @returns The page, without the platforms and the registry.
  */
@@ -33,6 +34,7 @@ export function createTestPage(
     bus,
     preferences: createPreferencesStore({ language, theme: args.theme ?? "light" }),
     demoMode: args.demoMode ?? { status: "inactive" },
+    support: createSupportStore(args.supportUrl),
   });
   const requests: Request[] = [];
   const fetch = createPlatformFetch({ language, send: recordingSend(requests, args.fetch) });

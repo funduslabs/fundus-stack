@@ -82,6 +82,24 @@ export const Default: IStory = { render: () => <ServerActions /> };
 
 export const Open: IStory = { tags: ["!autodocs"], render: () => <ServerActions isDefaultOpen /> };
 
+/** An item that is a link, with `asChild`. */
+export const LinkItem: IStory = {
+  render: () => (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button size="sm">Help</Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent className="w-52">
+        <DropdownMenuItem asChild shortcut="?">
+          <a href="https://docs.example.com/" target="_blank" rel="noopener noreferrer">
+            <Share2 /> Documentation
+          </a>
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  ),
+};
+
 function GroupBy(): JSX.Element {
   const [grouping, setGrouping] = useState("status");
 

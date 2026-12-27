@@ -24,6 +24,12 @@ export interface ICreateTestPlatformArgs {
    */
   readonly demoMode?: IDemoModeState;
   /**
+   * The contact link of the installation, which `SupportButton` opens while no
+   * registered module has a plugin of `platformSupport`; none by default, so
+   * the button renders nothing.
+   */
+  readonly supportUrl?: string;
+  /**
    * Answers the requests of `platform.fetch`, after the same checks as in the
    * host (relative paths, no credential headers). Without it, requests go to
    * the global `fetch`, for MSW.
