@@ -2,7 +2,7 @@
  * @file Database test (policy 06 § 6.6) of the demo mark: what a migrated
  * tenant has, and that the table itself refuses to change it.
  */
-import { useDatabase } from "@fundusstack/testing";
+import { useDatabase } from "@fundusstack/testing-sdk/environment";
 import { deepEqual, rejects } from "node:assert/strict";
 import { Then } from "@cucumber/cucumber";
 import { superuserUrl } from "../../support/database/superuserUrl.ts";

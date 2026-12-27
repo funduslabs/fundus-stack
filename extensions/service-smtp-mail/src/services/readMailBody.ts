@@ -1,5 +1,5 @@
-import { attempt, err, type IResult, ok } from "@fundusstack/core";
-import type { IRequestError } from "@fundusstack/server";
+import { attempt, err, type IResult, ok } from "@fundusstack/platform-sdk/core";
+import type { IRequestError } from "@fundusstack/server-sdk/http";
 import { BODY_LIMIT } from "../constants/BODY_LIMIT.ts";
 
 /** The media type of a mail document. */

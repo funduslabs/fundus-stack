@@ -1,13 +1,13 @@
-import { err, type IResult, ok } from "@fundusstack/core";
+import { err, type IResult, ok } from "@fundusstack/platform-sdk/core";
 import { keyRingOf } from "../../../services/keyRingOf.ts";
 import {
   createCertificateAuthority,
   readPrivateKey,
   revealPrivateKey,
   type ICertificateAuthority,
-} from "@fundusstack/mtls";
-import type { IAssociatedData, IKeyRing } from "@fundusstack/secrets";
-import type { IRequestError } from "@fundusstack/server";
+} from "@fundusstack/server-sdk/mtls";
+import type { IAssociatedData, IKeyRing } from "@fundusstack/server-sdk/secrets";
+import type { IRequestError } from "@fundusstack/server-sdk/http";
 import { decryptSecret } from "../../../services/decryptSecret.ts";
 import { encryptSecret } from "../../../services/encryptSecret.ts";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";

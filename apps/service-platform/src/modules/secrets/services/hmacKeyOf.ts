@@ -1,6 +1,6 @@
-import type { IResult } from "@fundusstack/core";
-import { generateDataKey } from "@fundusstack/secrets";
-import type { IRequestError } from "@fundusstack/server";
+import type { IResult } from "@fundusstack/platform-sdk/core";
+import { generateDataKey } from "@fundusstack/server-sdk/secrets";
+import type { IRequestError } from "@fundusstack/server-sdk/http";
 import type { IDatabaseContext } from "../../../interfaces/IDatabaseContext.ts";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
 import { decryptSecret } from "../../../services/decryptSecret.ts";

@@ -1,4 +1,4 @@
-import type { IFundusManifest } from "@fundusstack/manifest";
+import type { IFundusManifest } from "@fundusstack/platform-sdk/manifest";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
 import { applyQueuedRelationships } from "../../../repositories/applyQueuedRelationships.ts";
 import { reserveQueuedRelationships } from "../../../repositories/reserveQueuedRelationships.ts";

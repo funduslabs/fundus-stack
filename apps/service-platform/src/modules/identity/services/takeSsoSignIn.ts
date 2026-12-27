@@ -4,7 +4,7 @@ import { hashToken } from "../../../services/hashToken.ts";
 import { runRealmTransaction } from "../../../services/runRealmTransaction.ts";
 import type { ISignIn } from "../interfaces/ISignIn.ts";
 import { consumeSsoSignIn } from "../repositories/consumeSsoSignIn.ts";
-import { ok } from "@fundusstack/core";
+import { ok } from "@fundusstack/platform-sdk/core";
 
 /** Longest `state` accepted; the platform's are 43 characters. */
 const MAX_STATE_LENGTH = 512;

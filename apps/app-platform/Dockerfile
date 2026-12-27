@@ -5,7 +5,7 @@
 #
 #   docker build -f apps/app-platform/Dockerfile -t app-platform .
 #
-# It serves port 8080 with @fundusstack/static-server: plain HTTP with the
+# It serves port 8080 with @fundusstack/server-sdk/static: plain HTTP with the
 # image's own fundus.config.yaml, mutual TLS with the internal authority when
 # the installation mounts one whose section `appPlatform` names TLS files.
 # The Content Security Policy and its nonce are set by service-gateway, which
@@ -25,12 +25,12 @@ COPY . .
 # Every @fundusstack package the host uses comes from this workspace, so the
 # install needs no registry token.
 RUN --mount=type=cache,id=pnpm-store,target=/root/.local/share/pnpm/store \
-    pnpm install --frozen-lockfile --filter "@fundusstack/app-platform..." --filter "@fundusstack/static-server..."
+    pnpm install --frozen-lockfile --filter "@fundusstack/app-platform..." --filter "@fundusstack/server-sdk..."
 RUN pnpm --filter @fundusstack/app-platform run build \
-  && pnpm --filter @fundusstack/static-server run build:bundle
+  && pnpm --filter @fundusstack/server-sdk run build:bundle
 
 # Set up like the node image, on the current Alpine release: Node.js runs
-# the bundled @fundusstack/static-server, nothing else is installed.
+# the bundled @fundusstack/server-sdk/static, nothing else is installed.
 FROM ${NODE_IMAGE}
 # Version labels (OCI image spec), set by the release build.
 ARG VERSION=0.0.0-dev
@@ -56,7 +56,7 @@ ENV NODE_ENV=production \
     FUNDUS_CONFIG=/etc/fundus/fundus.config.yaml \
     FUNDUS_VERSION=${VERSION}
 WORKDIR /app
-COPY --from=build /repo/packages/static-server/bundle/index.js ./static-server.js
+COPY --from=build /repo/packages/server-sdk/bundle/static.js ./static-server.js
 COPY apps/app-platform/serve.mjs ./serve.mjs
 COPY --from=build /repo/apps/app-platform/dist /srv
 # The `node` user of the base image, by id so that runtimes can verify it

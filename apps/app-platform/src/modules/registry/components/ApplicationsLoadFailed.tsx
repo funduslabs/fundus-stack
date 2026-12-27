@@ -1,4 +1,4 @@
-import { Alert, Button } from "@fundusstack/ui";
+import { Alert, Button } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import type { IApplicationsLoadFailedProps } from "../interfaces/IApplicationsLoadFailedProps.ts";
 import { useRegistryText } from "../hooks/useRegistryText.ts";

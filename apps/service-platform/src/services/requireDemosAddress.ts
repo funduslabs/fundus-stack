@@ -1,4 +1,4 @@
-import { toHttpError } from "@fundusstack/server";
+import { toHttpError } from "@fundusstack/server-sdk/http";
 import type { Middleware } from "nitro/h3";
 import { isInternalHost } from "./isInternalHost.ts";
 import { readRequestContext } from "./readRequestContext.ts";

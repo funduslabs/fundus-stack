@@ -1,10 +1,10 @@
-import { type IResult, ok } from "@fundusstack/core";
+import { type IResult, ok } from "@fundusstack/platform-sdk/core";
 import {
   createResourceResult,
   type IOperationResult,
   parseFieldsets,
   type IRequestError,
-} from "@fundusstack/server";
+} from "@fundusstack/server-sdk/http";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import type { IGetDemoModeRequest } from "../interfaces/IGetDemoModeRequest.ts";

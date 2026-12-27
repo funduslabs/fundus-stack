@@ -1,4 +1,4 @@
-import { IconButton } from "@fundusstack/ui";
+import { IconButton } from "@fundusstack/module-sdk/components";
 import { Check } from "lucide-react";
 import type { JSX } from "react";
 import { useNotificationsText } from "../hooks/useNotificationsText.ts";

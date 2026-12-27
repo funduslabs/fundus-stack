@@ -1,4 +1,4 @@
-import type { IAssociatedData } from "@fundusstack/secrets";
+import type { IAssociatedData } from "@fundusstack/server-sdk/secrets";
 
 /**
  * What the encrypted client secret of an identity provider is bound to: its

@@ -10,7 +10,7 @@
  * the memory of one machine, and replicas that several workers start at
  * once are its highest peaks. A scenario tagged `@exclusive` runs alone.
  */
-import { formatExchange } from "@fundusstack/testing";
+import { formatExchange } from "@fundusstack/testing-sdk/steps";
 import { readFileSync } from "node:fs";
 import {
   After,

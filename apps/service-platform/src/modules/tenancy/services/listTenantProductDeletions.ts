@@ -1,5 +1,10 @@
-import type { IResult } from "@fundusstack/core";
-import { type IListPage, pageRowsInMemory, readListPage, type IRequestError } from "@fundusstack/server";
+import type { IResult } from "@fundusstack/platform-sdk/core";
+import {
+  type IListPage,
+  pageRowsInMemory,
+  readListPage,
+  type IRequestError,
+} from "@fundusstack/server-sdk/http";
 import { useDatabase } from "../../../clients/useDatabase.ts";
 import { findTenantsByIds } from "../../../repositories/findTenantsByIds.ts";
 import { listAllProductDeletions } from "../../../repositories/listAllProductDeletions.ts";

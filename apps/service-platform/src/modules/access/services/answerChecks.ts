@@ -1,6 +1,10 @@
-import { checkBulkPermissions, type IConsistency, type ISubjectReference } from "@fundusstack/authz";
-import { err, type IResult, ok } from "@fundusstack/core";
-import type { IRequestError } from "@fundusstack/server";
+import {
+  checkBulkPermissions,
+  type IConsistency,
+  type ISubjectReference,
+} from "@fundusstack/server-sdk/spicedb";
+import { err, type IResult, ok } from "@fundusstack/platform-sdk/core";
+import type { IRequestError } from "@fundusstack/server-sdk/http";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import type { IAnswerChecksArgs } from "../interfaces/IAnswerChecksArgs.ts";
 import { assertPhaseUnchanged } from "../../../services/assertPhaseUnchanged.ts";

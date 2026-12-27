@@ -3,7 +3,7 @@
  * stand-in mail service: its language, what it shows and that it
  * loads nothing from outside. The plain text is read by `mailSteps.ts`.
  */
-import { interpolate } from "@fundusstack/testing";
+import { interpolate } from "@fundusstack/testing-sdk/steps";
 import { ok } from "node:assert/strict";
 import { Then } from "@cucumber/cucumber";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";

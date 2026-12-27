@@ -4,7 +4,8 @@
  * with the stub product as the service.
  */
 import { Given } from "@cucumber/cucumber";
-import { findFreePort, interpolate } from "@fundusstack/testing";
+import { findFreePort } from "@fundusstack/testing-sdk/environment";
+import { interpolate } from "@fundusstack/testing-sdk/steps";
 import { demoServiceSettings } from "../../support/demos/demoServiceSettings.ts";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";
 import type { WriteTestConfigInput } from "../../support/interfaces/WriteTestConfigInput.ts";

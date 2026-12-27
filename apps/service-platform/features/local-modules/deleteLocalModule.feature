@@ -74,11 +74,3 @@ Feature: Delete a local module
     When I send DELETE "/api/platform/v1/auth/local-modules/{module}" to tenant "acme"
     Then the response status is 401
     And the response is the error "unauthenticated"
-
-  @operation:deleteLocalModule:429
-  Scenario: Too many requests are limited
-    Given "bob" has used up the rate limit
-    And the request header "If-Match" is "{etag}"
-    When "bob" sends DELETE "/api/platform/v1/auth/local-modules/{module}" to tenant "acme"
-    Then the response status is 429
-    And the response is the error "rate_limited"

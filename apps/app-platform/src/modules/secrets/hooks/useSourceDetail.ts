@@ -1,4 +1,4 @@
-import { FundusError } from "@fundusstack/core";
+import { FundusError } from "@fundusstack/platform-sdk/core";
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 import type { ISourceDetail } from "../interfaces/ISourceDetail.ts";
 import { useSecretsStore } from "./useSecretsStore.ts";

@@ -7,7 +7,7 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "@fundusstack/ui";
+} from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import { useHost } from "../../../hooks/useHost.ts";
 import type { IRevokeClientCredentialDialogProps } from "../interfaces/IRevokeClientCredentialDialogProps.ts";

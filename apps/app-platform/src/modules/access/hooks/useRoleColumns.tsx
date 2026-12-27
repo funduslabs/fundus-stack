@@ -1,5 +1,5 @@
 import type { IRole } from "@fundusstack/platform-sdk";
-import { type IDataTableColumn, Link, TableCellText } from "@fundusstack/ui";
+import { type IDataTableColumn, Link, TableCellText } from "@fundusstack/module-sdk/components";
 import { Link as RouterLink } from "@tanstack/react-router";
 import { useHost } from "../../../hooks/useHost.ts";
 import { RoleKindBadge } from "../components/RoleKindBadge.tsx";

@@ -1,4 +1,4 @@
-import { limitIdleTime, WAY_OUT_HEADERS } from "@fundusstack/server";
+import { limitIdleTime, WAY_OUT_HEADERS } from "@fundusstack/server-sdk/http";
 import type { IncomingMessage } from "node:http";
 import { sendHeadersAtOnce } from "../../../forwarding/sendHeadersAtOnce.ts";
 import { webStreamOf } from "../../../services/webStreamOf.ts";

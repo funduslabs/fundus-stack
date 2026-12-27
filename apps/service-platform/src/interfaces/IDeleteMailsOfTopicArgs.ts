@@ -1,4 +1,4 @@
-import type { IMailKind } from "@fundusstack/mail";
+import type { IMailKind } from "@fundusstack/server-sdk/mail";
 
 /** The waiting mails whose credential stopped working: the kind and what they are about. */
 export interface IDeleteMailsOfTopicArgs {

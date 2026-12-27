@@ -1,4 +1,4 @@
-import type { IObjectReference } from "@fundusstack/authz";
+import type { IObjectReference } from "@fundusstack/server-sdk/spicedb";
 
 /**
  * Input of `storeZedToken`: the ZedToken of an applied relationship write

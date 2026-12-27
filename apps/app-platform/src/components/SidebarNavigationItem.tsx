@@ -1,4 +1,4 @@
-import { NavigationIcon, SidebarItem } from "@fundusstack/ui";
+import { NavigationIcon, SidebarItem } from "@fundusstack/module-sdk/components";
 import { Link } from "@tanstack/react-router";
 import type { JSX } from "react";
 import type { ISidebarNavigationItemProps } from "../interfaces/ISidebarNavigationItemProps.ts";

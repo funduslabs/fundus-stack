@@ -2,7 +2,7 @@
  * @file `Then` steps on error responses: JSON:API error documents and the
  * OAuth error format of `/auth/oauth/*`.
  */
-import { readJsonPointer, requireLastExchange } from "@fundusstack/testing";
+import { readJsonPointer, requireLastExchange } from "@fundusstack/testing-sdk/steps";
 import { ok, strictEqual } from "node:assert/strict";
 import { Then } from "@cucumber/cucumber";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";

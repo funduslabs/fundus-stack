@@ -1,5 +1,5 @@
-import { parseSecretUri } from "@fundusstack/secrets/reference";
-import { SecretReference } from "@fundusstack/ui";
+import { parseSecretUri } from "@fundusstack/platform-sdk/secrets";
+import { SecretReference } from "../../secretControls/components/SecretReference.tsx";
 import type { JSX } from "react";
 import { useSecretLookup } from "../hooks/useSecretLookup.ts";
 import type { ISecretFieldReferenceProps } from "../interfaces/ISecretFieldReferenceProps.ts";

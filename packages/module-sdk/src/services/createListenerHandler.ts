@@ -1,4 +1,4 @@
-import { err, type IError, ok, type IResult } from "@fundusstack/core";
+import { err, type IError, ok, type IResult } from "@fundusstack/platform-sdk/core";
 import type { IEventHandler } from "../interfaces/IEventHandler.ts";
 import type { IListenArgs } from "../interfaces/IListenArgs.ts";
 import type { IListenerHandler } from "../interfaces/IListenerHandler.ts";

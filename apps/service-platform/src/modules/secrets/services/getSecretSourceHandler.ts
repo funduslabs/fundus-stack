@@ -1,10 +1,10 @@
-import { type IResult, ok } from "@fundusstack/core";
+import { type IResult, ok } from "@fundusstack/platform-sdk/core";
 import {
   createResourceResult,
   type IOperationResult,
   type IRequestError,
   parseFieldsets,
-} from "@fundusstack/server";
+} from "@fundusstack/server-sdk/http";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import type { IGetSecretSourceRequest } from "../interfaces/IGetSecretSourceRequest.ts";
 import { readSecretSource } from "./readSecretSource.ts";

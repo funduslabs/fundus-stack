@@ -1,6 +1,6 @@
-import type { IRelationshipFilter, IRelationshipUpdate } from "@fundusstack/authz";
-import type { IError, IResult } from "@fundusstack/core";
-import { defineOutbox } from "@fundusstack/events-server";
+import type { IRelationshipFilter, IRelationshipUpdate } from "@fundusstack/server-sdk/spicedb";
+import type { IError, IResult } from "@fundusstack/platform-sdk/core";
+import { defineOutbox } from "@fundusstack/server-sdk/events";
 import type { IPlatformOutbox } from "../interfaces/IPlatformOutbox.ts";
 import { CONSUMERS_TARGET } from "../constants/CONSUMERS_TARGET.ts";
 import { platformAudienceOf } from "./platformAudienceOf.ts";

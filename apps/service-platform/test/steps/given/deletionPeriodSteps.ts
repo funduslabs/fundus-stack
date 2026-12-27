@@ -4,7 +4,8 @@
  * and the operators' reminder are reached through the API alone, and of a
  * tenant or demo its operator created there.
  */
-import { findFreePort, waitUntil } from "@fundusstack/testing";
+import { findFreePort } from "@fundusstack/testing-sdk/environment";
+import { waitUntil } from "@fundusstack/testing-sdk/steps";
 import { ok } from "node:assert/strict";
 import { Given } from "@cucumber/cucumber";
 import { createTestClient } from "../../support/createTestClient.ts";

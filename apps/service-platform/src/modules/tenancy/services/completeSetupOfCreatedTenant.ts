@@ -1,4 +1,4 @@
-import { err, ok } from "@fundusstack/core";
+import { err, ok } from "@fundusstack/platform-sdk/core";
 import type { IEventConsumer } from "../../../interfaces/IEventConsumer.ts";
 import { internalError } from "../../../services/internalError.ts";
 import { markTenantReady } from "./markTenantReady.ts";

@@ -1,5 +1,5 @@
-import { attemptSync, err, type IResult, ok } from "@fundusstack/core";
-import type { IRequestError } from "@fundusstack/server";
+import { attemptSync, err, type IResult, ok } from "@fundusstack/platform-sdk/core";
+import type { IRequestError } from "@fundusstack/server-sdk/http";
 import { fetchThroughWayOut } from "../../../services/fetchThroughWayOut.ts";
 import type { IFetchProviderMetadataArgs } from "../interfaces/IFetchProviderMetadataArgs.ts";
 import type { IOpenIdProviderMetadata } from "../interfaces/IOpenIdProviderMetadata.ts";

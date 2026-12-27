@@ -1,6 +1,6 @@
 import { useRequestedAction } from "@fundusstack/module-sdk";
 import type { IRole } from "@fundusstack/platform-sdk";
-import { Button, DataTable, Page, PageHeader } from "@fundusstack/ui";
+import { Button, DataTable, Page, PageHeader } from "@fundusstack/module-sdk/components";
 import { useNavigate } from "@tanstack/react-router";
 import { Plus } from "lucide-react";
 import { type JSX, useState } from "react";

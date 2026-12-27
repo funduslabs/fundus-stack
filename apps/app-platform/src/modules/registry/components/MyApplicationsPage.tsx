@@ -1,4 +1,4 @@
-import { Alert, Button, DataTable, Page, PageHeader } from "@fundusstack/ui";
+import { Alert, Button, DataTable, Page, PageHeader } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import { MyApplicationsEmpty } from "./MyApplicationsEmpty.tsx";
 import { useMyApplicationColumns } from "../hooks/useMyApplicationColumns.tsx";

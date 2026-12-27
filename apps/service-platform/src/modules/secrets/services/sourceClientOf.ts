@@ -1,6 +1,10 @@
-import type { IResult } from "@fundusstack/core";
-import { createSecretSourceClient, type ISecretSourceClient, isInternalAddress } from "@fundusstack/secrets";
-import type { IRequestError } from "@fundusstack/server";
+import type { IResult } from "@fundusstack/platform-sdk/core";
+import {
+  createSecretSourceClient,
+  type ISecretSourceClient,
+  isInternalAddress,
+} from "@fundusstack/server-sdk/secrets";
+import type { IRequestError } from "@fundusstack/server-sdk/http";
 import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 import { PLATFORM_SLUG } from "../../../constants/PLATFORM_SLUG.ts";
 import type { ITenant } from "../../../interfaces/ITenant.ts";

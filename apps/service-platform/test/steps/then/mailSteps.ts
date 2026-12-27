@@ -2,7 +2,7 @@
  * @file `Then` steps that read the mails the stand-in mail services took:
  * sign-in codes, invitations. Addresses are per scenario (`mailAddressOf`).
  */
-import { interpolate, waitUntil } from "@fundusstack/testing";
+import { interpolate, waitUntil } from "@fundusstack/testing-sdk/steps";
 import { ok } from "node:assert/strict";
 import { Then } from "@cucumber/cucumber";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";

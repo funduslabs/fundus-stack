@@ -1,4 +1,4 @@
-import { Alert } from "@fundusstack/ui";
+import { Alert } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import type { ILogoProblemProps } from "../interfaces/ILogoProblemProps.ts";
 

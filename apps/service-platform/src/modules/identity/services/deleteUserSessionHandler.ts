@@ -1,5 +1,5 @@
-import { type IResult, ok } from "@fundusstack/core";
-import type { IOperationResult, IRequestError } from "@fundusstack/server";
+import { type IResult, ok } from "@fundusstack/platform-sdk/core";
+import type { IOperationResult, IRequestError } from "@fundusstack/server-sdk/http";
 import { toKnownBrowserCookie } from "./toKnownBrowserCookie.ts";
 import { toSessionCookie } from "./toSessionCookie.ts";
 import { deleteUserSession } from "./deleteUserSession.ts";

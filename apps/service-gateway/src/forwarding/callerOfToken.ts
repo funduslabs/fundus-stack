@@ -1,4 +1,4 @@
-import type { ILogCaller } from "@fundusstack/server";
+import type { ILogCaller } from "@fundusstack/server-sdk/http";
 
 /**
  * Who calls, by the claims of the product JWT `service-platform` minted for

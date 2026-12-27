@@ -1,5 +1,5 @@
 import { usePlatformClient, valueOrThrow } from "@fundusstack/platform-sdk/react";
-import { toast } from "@fundusstack/ui";
+import { toast } from "@fundusstack/module-sdk/components";
 import { QueryClient, useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import type { IClientCredentialInput } from "../interfaces/IClientCredentialInput.ts";

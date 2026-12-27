@@ -1,5 +1,5 @@
-import { createUuidV7, err, type IResult, ok } from "@fundusstack/core";
-import type { IRequestError } from "@fundusstack/server";
+import { createUuidV7, err, type IResult, ok } from "@fundusstack/platform-sdk/core";
+import type { IRequestError } from "@fundusstack/server-sdk/http";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { principalActorOf } from "../../../services/principalActorOf.ts";

@@ -1,4 +1,4 @@
-import { Button } from "@fundusstack/ui";
+import { Button } from "@fundusstack/module-sdk/components";
 import type { JSX, MouseEvent } from "react";
 import type { IRevokeClientCredentialButtonProps } from "../interfaces/IRevokeClientCredentialButtonProps.ts";
 import { useDirectoryText } from "../hooks/useDirectoryText.ts";

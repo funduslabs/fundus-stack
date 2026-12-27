@@ -1,5 +1,5 @@
 import { platformQueryKey, usePlatformClient, valueOrThrow } from "@fundusstack/platform-sdk/react";
-import { toast } from "@fundusstack/ui";
+import { toast } from "@fundusstack/module-sdk/components";
 import { type UseMutationResult, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { WEBHOOKS_PATH } from "../../../constants/WEBHOOKS_PATH.ts";

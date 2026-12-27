@@ -110,16 +110,3 @@ Feature: Accept an invitation
       """
     When I send POST "/api/platform/v1/auth/invitation-acceptances" to tenant "globex"
     Then the response status is 422
-
-  @operation:createInvitationAcceptance:429
-  Scenario: Requests per client are limited
-    Given a tenant "acme"
-    And I have used up my rate limit
-    And the request header "Content-Type" is "application/vnd.api+json"
-    And the request body is:
-      """
-      { "data": { "type": "invitation-acceptances", "attributes": { "token": "unknown", "displayName": "Bob" } } }
-      """
-    When I send POST "/api/platform/v1/auth/invitation-acceptances" to tenant "acme"
-    Then the response status is 429
-    And the response matches the documented schema

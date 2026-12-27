@@ -3,7 +3,7 @@ import {
   readValidatedPath,
   readValidatedQuery,
   toHttpError,
-} from "@fundusstack/server";
+} from "@fundusstack/server-sdk/http";
 import { defineHandler, defineRouteMeta } from "nitro";
 import { operationMiddleware } from "../../../../../../services/operationMiddleware.ts";
 import { operationResponses } from "../../../../../../services/operationResponses.ts";

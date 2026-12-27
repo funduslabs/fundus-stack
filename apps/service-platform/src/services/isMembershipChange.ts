@@ -1,4 +1,4 @@
-import type { IRelationshipUpdate } from "@fundusstack/authz";
+import type { IRelationshipUpdate } from "@fundusstack/server-sdk/spicedb";
 import { zedTokenTableOf } from "./zedTokenTableOf.ts";
 
 /** The relations that only link a new resource to its tenant and to itself. */

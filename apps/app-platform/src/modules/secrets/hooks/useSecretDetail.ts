@@ -1,4 +1,4 @@
-import type { ISecretUri } from "@fundusstack/secrets/reference";
+import type { ISecretUri } from "@fundusstack/platform-sdk/secrets";
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 import type { ISecretDetail } from "../interfaces/ISecretDetail.ts";
 import { readSecretDetail } from "../services/readSecretDetail.ts";

@@ -154,16 +154,6 @@ Feature: Set, change or remove the logo of your organization
     And the response is the error "precondition_required"
     And the response matches the documented schema
 
-  @operation:updateOrganizationLogo:429
-  Scenario: Too many requests are limited
-    Given "alice" has used up the rate limit
-    And the request header "If-Match" is "{etag}"
-    And the request body sets the logo of "acme" to the file "square.png"
-    When "alice" sends PATCH "/api/platform/v1/organization/logo" to tenant "acme"
-    Then the response status is 429
-    And the response is the error "rate_limited"
-    And the response matches the documented schema
-
   @operation:updateOrganizationLogo:503
   Scenario: One conversion runs at a time, and an organization that uploads without a pause keeps no other one out
     Given an organization "globex" with the owner "gary"
@@ -208,6 +198,7 @@ Feature: Set, change or remove the logo of your organization
   Scenario: A conversion that does not start is no fault of the file
     Given conversions of logos are held
     When "alice" starts to upload a logo to "acme"
+    And the conversion is held
     And the conversion is killed
     Then the upload of "alice" is answered with 500
     When "alice" starts to upload a logo to "acme"

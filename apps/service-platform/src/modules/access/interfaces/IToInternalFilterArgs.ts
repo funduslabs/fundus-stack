@@ -1,4 +1,4 @@
-import type { IReadRelationshipsFilter } from "@fundusstack/authz";
+import type { IReadRelationshipsFilter } from "@fundusstack/server-sdk/spicedb";
 
 /**
  * A relationship filter of the authorisation API in a tenant.

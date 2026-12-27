@@ -1,4 +1,4 @@
-import { FundusError } from "@fundusstack/core";
+import { FundusError } from "@fundusstack/platform-sdk/core";
 import { useHost } from "../../../hooks/useHost.ts";
 import { describeWriteError } from "../../../services/describeWriteError.ts";
 import { KNOWN_SECRET_ERROR_CODES } from "../constants/KNOWN_SECRET_ERROR_CODES.ts";

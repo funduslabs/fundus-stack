@@ -1,5 +1,5 @@
 import type { ITeamMember } from "@fundusstack/platform-sdk";
-import { Badge, type IDataTableColumn } from "@fundusstack/ui";
+import { Badge, type IDataTableColumn } from "@fundusstack/module-sdk/components";
 import { useHost } from "../../../hooks/useHost.ts";
 import { useWriteErrorToast } from "../../../hooks/useWriteErrorToast.ts";
 import { PrincipalLink } from "../../../components/PrincipalLink.tsx";

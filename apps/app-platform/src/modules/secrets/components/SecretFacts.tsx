@@ -1,4 +1,10 @@
-import { Card, CardContent, CardHeader, DescriptionList, type IDescriptionListItem } from "@fundusstack/ui";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  DescriptionList,
+  type IDescriptionListItem,
+} from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import { useFormatTime } from "../hooks/useFormatTime.ts";
 import { useSecretsText } from "../hooks/useSecretsText.ts";

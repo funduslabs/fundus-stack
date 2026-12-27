@@ -1,5 +1,5 @@
-import { type IMemoized, memoize } from "@fundusstack/core";
-import { createTelemetry, type ITelemetry } from "@fundusstack/server";
+import { type IMemoized, memoize } from "@fundusstack/platform-sdk/core";
+import { createTelemetry, type ITelemetry } from "@fundusstack/server-sdk/http";
 import { serviceBuild } from "../services/serviceBuild.ts";
 import { useLogger } from "./useLogger.ts";
 import { usePlatformConfig } from "./usePlatformConfig.ts";

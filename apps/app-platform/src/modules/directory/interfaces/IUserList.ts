@@ -1,6 +1,6 @@
 import type { IUser } from "@fundusstack/platform-sdk";
 import type { IPlatformPage } from "@fundusstack/platform-sdk";
-import type { IDataTableSort } from "@fundusstack/ui";
+import type { IDataTableSort } from "@fundusstack/module-sdk/components";
 import type { InfiniteData, UseInfiniteQueryResult } from "@tanstack/react-query";
 import type { ChangeEvent } from "react";
 import type { IUserStatus } from "./IUserStatus.ts";

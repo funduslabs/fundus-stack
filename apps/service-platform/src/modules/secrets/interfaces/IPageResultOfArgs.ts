@@ -1,4 +1,4 @@
-import type { IJsonApiResource, IListPage } from "@fundusstack/server";
+import type { IJsonApiResource, IListPage } from "@fundusstack/server-sdk/http";
 
 /** Input of `pageResultOf`. */
 export interface IPageResultOfArgs<TRow> {

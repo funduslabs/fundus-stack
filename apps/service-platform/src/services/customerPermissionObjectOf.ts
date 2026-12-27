@@ -1,4 +1,4 @@
-import type { IObjectReference } from "@fundusstack/authz";
+import type { IObjectReference } from "@fundusstack/server-sdk/spicedb";
 import { isCustomerServiceSlug } from "./isCustomerServiceSlug.ts";
 import type { ITenantPermissionCheck } from "../interfaces/ITenantPermissionCheck.ts";
 

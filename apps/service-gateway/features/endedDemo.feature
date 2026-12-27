@@ -10,6 +10,7 @@ Feature: The address of an ended demo says that the demo has ended
   Background:
     Given a gateway in front of a stub platform
 
+  @smoke
   Scenario: The page in English
     Given the request header "Host" is "english.shut.test"
     When I send GET "/some/page" through that gateway

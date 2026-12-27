@@ -1,4 +1,4 @@
-import type { IDataTableColumn } from "@fundusstack/ui";
+import type { IDataTableColumn } from "@fundusstack/module-sdk/components";
 import type { UseMutationResult } from "@tanstack/react-query";
 import type { IAuthorizedApplication } from "../interfaces/IAuthorizedApplication.ts";
 import { MyApplicationAccess } from "../components/MyApplicationAccess.tsx";

@@ -1,4 +1,4 @@
-import type { IRelationshipUpdate } from "@fundusstack/authz";
+import type { IRelationshipUpdate } from "@fundusstack/server-sdk/spicedb";
 
 /**
  * A batch of relationship updates in a tenant, in SpiceDB's form.

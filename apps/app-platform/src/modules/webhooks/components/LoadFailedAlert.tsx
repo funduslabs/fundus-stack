@@ -1,4 +1,4 @@
-import { Alert, Button } from "@fundusstack/ui";
+import { Alert, Button } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import { useWebhooksText } from "../hooks/useWebhooksText.ts";
 import type { ILoadFailedAlertProps } from "../interfaces/ILoadFailedAlertProps.ts";

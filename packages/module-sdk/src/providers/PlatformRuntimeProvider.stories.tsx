@@ -162,6 +162,7 @@ function Page({ publisher, hasFailingHandler }: IArgs): JSX.Element {
 
 const meta: Meta<IArgs> = {
   title: "Host/PlatformRuntimeProvider",
+  parameters: { layout: "padded" },
   args: { publisher: "x-costs", hasFailingHandler: false },
   render: (args) => <Page {...args} />,
 };

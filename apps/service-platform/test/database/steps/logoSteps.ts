@@ -1,5 +1,5 @@
 /** @file Database steps about the logos of tenants: whom their rows are visible to, and a row to delete. */
-import { queryAsTenant, useDatabase } from "@fundusstack/testing";
+import { queryAsTenant, useDatabase } from "@fundusstack/testing-sdk/environment";
 import { equal } from "node:assert/strict";
 import { Given, Then } from "@cucumber/cucumber";
 import { applicationUrl } from "../../support/database/applicationUrl.ts";

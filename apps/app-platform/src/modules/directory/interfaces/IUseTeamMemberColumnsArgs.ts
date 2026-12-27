@@ -1,4 +1,4 @@
-import type { IPrincipalReference } from "@fundusstack/ui";
+import type { IPrincipalReference } from "@fundusstack/module-sdk/components";
 import type { ITeamMembersSectionProps } from "./ITeamMembersSectionProps.ts";
 
 /** What the columns of a team's members depend on. */

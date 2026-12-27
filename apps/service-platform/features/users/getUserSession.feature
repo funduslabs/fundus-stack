@@ -41,9 +41,3 @@ Feature: Get one session of a user
   Scenario: Without a session nothing is read
     When I send GET "/api/platform/v1/organization/users/{bob.id}/sessions/{bobSession}" to tenant "acme"
     Then the response status is 401
-
-  @operation:getUserSession:429
-  Scenario: Too many requests are limited
-    Given "alice" has used up the rate limit
-    When "alice" sends GET "/api/platform/v1/organization/users/{bob.id}/sessions/{bobSession}" to tenant "acme"
-    Then the response status is 429

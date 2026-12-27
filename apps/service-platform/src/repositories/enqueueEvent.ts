@@ -1,5 +1,5 @@
-import { err, type IEventEnvelope, type IResult, ok } from "@fundusstack/core";
-import type { IRequestError } from "@fundusstack/server";
+import { err, type IEventEnvelope, type IResult, ok } from "@fundusstack/platform-sdk/core";
+import type { IRequestError } from "@fundusstack/server-sdk/http";
 import type { ITenantTransaction } from "../interfaces/ITenantTransaction.ts";
 import { outboxTransactionOf } from "../services/outboxTransactionOf.ts";
 import { internalError } from "../services/internalError.ts";

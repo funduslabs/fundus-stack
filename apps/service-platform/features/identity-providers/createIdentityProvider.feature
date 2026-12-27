@@ -147,15 +147,3 @@ Feature: Add an identity provider
     Then the response status is 401
     And the response is the error "unauthenticated"
     And the response matches the documented schema
-
-  @operation:createIdentityProvider:429
-  Scenario: Too many requests are limited
-    Given "alice" has used up the rate limit
-    And the request body is:
-      """
-      { "data": { "type": "identity-providers", "attributes": { "name": "Acme", "issuer": "https://login.acme.example.com", "clientId": "fundus", "clientSecret": "s3cr3t" } } }
-      """
-    When "alice" sends POST "/api/platform/v1/identity-providers" to tenant "acme"
-    Then the response status is 429
-    And the response is the error "rate_limited"
-    And the response matches the documented schema

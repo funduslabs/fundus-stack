@@ -1,5 +1,5 @@
 import type { IPlatformDatabase } from "../../../interfaces/IPlatformDatabase.ts";
-import type { IFundusManifest } from "@fundusstack/manifest";
+import type { IFundusManifest } from "@fundusstack/platform-sdk/manifest";
 import type { IKnownProduct } from "../../../interfaces/IKnownProduct.ts";
 import type { IRegisteredProduct } from "../../../interfaces/IRegisteredProduct.ts";
 import type { IRefreshProductsArgs } from "./IRefreshProductsArgs.ts";

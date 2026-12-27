@@ -1,5 +1,5 @@
-import { err, type IResult, ok } from "@fundusstack/core";
-import type { IRequestError } from "@fundusstack/server";
+import { err, type IResult, ok } from "@fundusstack/platform-sdk/core";
+import type { IRequestError } from "@fundusstack/server-sdk/http";
 import { recordAccessTarget } from "../../../accessLog/recordAccessTarget.ts";
 import { suspendedAnswer } from "../../../addressing/suspendedAnswer.ts";
 import { lookupModuleChecks } from "../../../services/lookupModuleChecks.ts";

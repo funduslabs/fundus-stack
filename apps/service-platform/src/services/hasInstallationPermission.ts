@@ -1,6 +1,6 @@
-import { checkPermission } from "@fundusstack/authz";
-import { err, type IResult, ok } from "@fundusstack/core";
-import type { IRequestError } from "@fundusstack/server";
+import { checkPermission } from "@fundusstack/server-sdk/spicedb";
+import { err, type IResult, ok } from "@fundusstack/platform-sdk/core";
+import type { IRequestError } from "@fundusstack/server-sdk/http";
 import type { IInstallationPermission } from "../interfaces/IInstallationPermission.ts";
 import type { IRequestContext } from "../interfaces/IRequestContext.ts";
 import { AUTHORIZATION_CONSISTENCY } from "../constants/AUTHORIZATION_CONSISTENCY.ts";

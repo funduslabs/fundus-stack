@@ -1,4 +1,4 @@
-import type { IJsonApiResource } from "@fundusstack/server";
+import type { IJsonApiResource } from "@fundusstack/server-sdk/http";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import type { IInvitation } from "../../../interfaces/IInvitation.ts";
 import { invitationStatusOf } from "./invitationStatusOf.ts";

@@ -59,8 +59,8 @@ machine as every user does in a tenant: as a local module of their profile
 The host shares the list `SHARED_SINGLETONS` of
 `@fundusstack/module-sdk/build`, the same list every module shares: `react`
 (with `react/jsx-runtime`, `react/jsx-dev-runtime`), `react-dom` (with
-`react-dom/client`), `@tanstack/react-router`, `@tanstack/react-query`,
-`@fundusstack/ui` and `@fundusstack/module-sdk`. Versions are read from the
+`react-dom/client`), `@tanstack/react-router`, `@tanstack/react-query` and `@fundusstack/module-sdk` (with
+`@fundusstack/module-sdk/components`). Versions are read from the
 nearest `node_modules/<name>/package.json` above the project root.
 
 ## Tests

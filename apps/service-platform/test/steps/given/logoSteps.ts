@@ -2,7 +2,7 @@
  * @file `Given` steps that make the body of `PATCH /organization/logo`: a
  * file of `test/fixtures/logos/`, a text of the scenario, or one made to size.
  */
-import { interpolate } from "@fundusstack/testing";
+import { interpolate } from "@fundusstack/testing-sdk/steps";
 import { readFileSync } from "node:fs";
 import { deflateSync } from "node:zlib";
 import { Given } from "@cucumber/cucumber";

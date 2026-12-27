@@ -2,7 +2,7 @@ import {
   createPlatformJwtVerifier,
   type IPlatformJwtVerification,
   type IPlatformJwtVerifier,
-} from "@fundusstack/server";
+} from "@fundusstack/server-sdk/http";
 import { testBaseHost } from "../support/testBaseHost.ts";
 import { fetchServiceJson } from "./fetchServiceJson.ts";
 import { testTenantIssuerOf } from "./testTenantIssuers.ts";
@@ -19,7 +19,7 @@ const verifiers = new Map<string, IPlatformJwtVerifier>();
 
 /**
  * Verifies a platform JWT the way a product does, with
- * `createPlatformJwtVerifier` of `@fundusstack/server`: the JWKS is
+ * `createPlatformJwtVerifier` of `@fundusstack/server-sdk/http`: the JWKS is
  * fetched from the local service on the operator address and cached for the
  * test's `jwksMaxAge`, the issuer must be the one of the tenant `tenantId`
  * names, or the operator address for a token without one (the service of the

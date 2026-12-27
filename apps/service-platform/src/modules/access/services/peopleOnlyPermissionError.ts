@@ -1,4 +1,4 @@
-import type { IRequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server-sdk/http";
 
 /**
  * The `422` `people_only_permission` of a people-only permission given to a

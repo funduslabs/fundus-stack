@@ -1,5 +1,5 @@
-import { type IResult, ok } from "@fundusstack/core";
-import { checkDocumentId, type IRequestError } from "@fundusstack/server";
+import { type IResult, ok } from "@fundusstack/platform-sdk/core";
+import { checkDocumentId, type IRequestError } from "@fundusstack/server-sdk/http";
 import { runFeatureTransaction } from "../../../services/runFeatureTransaction.ts";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";

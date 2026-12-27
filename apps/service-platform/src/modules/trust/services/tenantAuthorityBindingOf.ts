@@ -1,4 +1,4 @@
-import type { IAssociatedData } from "@fundusstack/secrets";
+import type { IAssociatedData } from "@fundusstack/server-sdk/secrets";
 
 /**
  * What the encrypted key of a tenant's authority is bound to: the tenant and its row.

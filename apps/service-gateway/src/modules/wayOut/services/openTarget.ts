@@ -1,5 +1,5 @@
-import { attempt, err, type IResult, ok } from "@fundusstack/core";
-import type { IRequestError } from "@fundusstack/server";
+import { attempt, err, type IResult, ok } from "@fundusstack/platform-sdk/core";
+import type { IRequestError } from "@fundusstack/server-sdk/http";
 import http, { type ClientRequest, type IncomingMessage } from "node:http";
 import https from "node:https";
 import { wayOutError } from "../errors/wayOutError.ts";

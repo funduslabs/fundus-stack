@@ -2,8 +2,9 @@
  * @file Database test (policy 06 § 6.6) of a demo that is filled: rows the
  * API gives nobody, which the hand-over ends, and what the table refuses.
  */
-import { createUuidV7 } from "@fundusstack/core";
-import { interpolate, useDatabase } from "@fundusstack/testing";
+import { createUuidV7 } from "@fundusstack/platform-sdk/core";
+import { interpolate } from "@fundusstack/testing-sdk/steps";
+import { useDatabase } from "@fundusstack/testing-sdk/environment";
 import { deepEqual, rejects } from "node:assert/strict";
 import { setTimeout as delay } from "node:timers/promises";
 import { Given, Then, When } from "@cucumber/cucumber";

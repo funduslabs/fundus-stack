@@ -1,4 +1,4 @@
-import type { ISubjectReference } from "@fundusstack/authz";
+import type { ISubjectReference } from "@fundusstack/server-sdk/spicedb";
 
 /**
  * An object or subject of the authorisation API in a tenant.

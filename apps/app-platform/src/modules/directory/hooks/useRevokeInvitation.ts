@@ -1,4 +1,4 @@
-import { toast } from "@fundusstack/ui";
+import { toast } from "@fundusstack/module-sdk/components";
 import { type UseMutationResult, useMutation } from "@tanstack/react-query";
 import { useHost } from "../../../hooks/useHost.ts";
 import type { IReadDocument } from "../../../interfaces/IReadDocument.ts";

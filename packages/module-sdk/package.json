@@ -1,7 +1,7 @@
 {
   "name": "@fundusstack/module-sdk",
-  "version": "0.82.1",
-  "description": "The module contract of the Fundus platform: defineModule, extension points, plugins, usePlugin, the event bus, usePlatform, useLanguage and useTheme, the host side of it in /host, the Rsbuild preset of a module in /build, a fake platform with story helpers and the MSW loader in /testing, MSW's worker for Storybook in /storybook, the Vitest setup in /vitest and the Playwright module tests in /playwright.",
+  "version": "0.85.0",
+  "description": "Everything a module of the Fundus platform is built with: the module contract (defineModule, extension points, plugins, the event bus, usePlatform), the components and styles of the design system in /components and /styles, the host side in /host, the Rsbuild preset in /build, fakes and story helpers in /fakes, and the setup of Storybook, Vitest and Playwright.",
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
@@ -12,12 +12,17 @@
     "dist"
   ],
   "type": "module",
-  "sideEffects": false,
+  "sideEffects": [
+    "**/*.css"
+  ],
   "exports": {
     ".": "./src/index.ts",
+    "./components": "./src/components.ts",
+    "./styles/styles.css": "./src/styles.css",
+    "./styles/theme.css": "./src/theme.css",
     "./host": "./src/host.ts",
     "./build": "./src/build.ts",
-    "./testing": "./src/testing.ts",
+    "./fakes": "./src/fakes.ts",
     "./storybook": "./src/storybook.ts",
     "./vitest": "./src/vitest.ts",
     "./playwright": "./src/playwright.ts"
@@ -28,6 +33,12 @@
         "types": "./dist/index.d.ts",
         "default": "./dist/index.js"
       },
+      "./components": {
+        "types": "./dist/components.d.ts",
+        "default": "./dist/components.js"
+      },
+      "./styles/styles.css": "./dist/styles.css",
+      "./styles/theme.css": "./dist/theme.css",
       "./host": {
         "types": "./dist/host.d.ts",
         "default": "./dist/host.js"
@@ -36,9 +47,9 @@
         "types": "./dist/build.d.ts",
         "default": "./dist/build.js"
       },
-      "./testing": {
-        "types": "./dist/testing.d.ts",
-        "default": "./dist/testing.js"
+      "./fakes": {
+        "types": "./dist/fakes.d.ts",
+        "default": "./dist/fakes.js"
       },
       "./storybook": {
         "types": "./dist/storybook.d.ts",
@@ -53,35 +64,48 @@
         "default": "./dist/playwright.js"
       }
     },
-    "access": "restricted",
+    "access": "public",
     "registry": "https://registry.npmjs.org/"
   },
   "scripts": {
-    "build": "tsdown",
+    "build": "tsdown && tailwindcss --input ./src/styles.css --output ./dist/styles.css --minify && cp ./src/theme.css ./dist/theme.css",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "publint": "publint --pack pnpm --strict",
     "test:modules": "playwright test",
-    "storybook": "storybook dev --port 6007",
+    "storybook": "storybook dev --port 6006",
     "build-storybook": "storybook build"
   },
   "dependencies": {
-    "@fundusstack/core": "workspace:^",
     "@fundusstack/platform-sdk": "workspace:^",
-    "@fundusstack/secrets": "workspace:^",
-    "@fundusstack/ui": "workspace:^",
     "@module-federation/enhanced": "catalog:",
     "@module-federation/rsbuild-plugin": "catalog:",
     "@rsbuild/plugin-react": "catalog:",
+    "class-variance-authority": "catalog:",
+    "clsx": "catalog:",
+    "cmdk": "catalog:",
     "i18next": "catalog:",
+    "lucide-react": "catalog:",
     "openapi-fetch": "catalog:",
+    "radix-ui": "catalog:",
+    "tailwind-merge": "catalog:",
+    "uqr": "catalog:",
     "zod": "catalog:"
   },
   "devDependencies": {
-    "@fundusstack/tsconfig": "workspace:*",
+    "@fontsource-variable/geist": "catalog:",
+    "@fontsource-variable/hanken-grotesk": "catalog:",
+    "@fontsource-variable/inter": "catalog:",
+    "@fontsource-variable/schibsted-grotesk": "catalog:",
+    "@fontsource-variable/space-grotesk": "catalog:",
+    "@fontsource/dm-mono": "catalog:",
+    "@fontsource/space-mono": "catalog:",
     "@rsbuild/core": "catalog:",
     "@storybook/addon-a11y": "catalog:",
+    "@storybook/addon-docs": "catalog:",
+    "@storybook/addon-themes": "catalog:",
     "@storybook/react-vite": "catalog:",
+    "@tailwindcss/cli": "catalog:",
     "@tailwindcss/vite": "catalog:",
     "@tanstack/react-query": "catalog:",
     "@tanstack/react-router": "catalog:",
@@ -96,6 +120,7 @@
     "react": "catalog:",
     "react-dom": "catalog:",
     "storybook": "catalog:",
+    "tailwindcss": "catalog:",
     "tsdown": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:",
@@ -124,9 +149,6 @@
       "optional": true
     },
     "playwright": {
-      "optional": true
-    },
-    "react-dom": {
       "optional": true
     },
     "vite": {

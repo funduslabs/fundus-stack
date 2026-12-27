@@ -1,4 +1,4 @@
-import type { IReadinessCheck } from "@fundusstack/server";
+import type { IReadinessCheck } from "@fundusstack/server-sdk/http";
 import type { IRealtimeHub } from "../interfaces/IRealtimeHub.ts";
 import { usePlatformConfig } from "../clients/usePlatformConfig.ts";
 import { useRealtimeHub } from "../clients/useRealtimeHub.ts";

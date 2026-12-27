@@ -1,4 +1,4 @@
-import { type IMemoized, memoize } from "@fundusstack/core";
+import { type IMemoized, memoize } from "@fundusstack/platform-sdk/core";
 import { createModuleFileCache } from "../services/createModuleFileCache.ts";
 import type { IModuleFileCache } from "../../../interfaces/IModuleFileCache.ts";
 import { useGatewayConfig } from "../../../clients/useGatewayConfig.ts";

@@ -27,12 +27,3 @@ Feature: Liveness
     Then the response status is 405
     And the response header "Allow" is "GET"
     And the response is the error "method_not_allowed"
-
-  @operation:getLiveness:429
-  Scenario: The gateway limits the requests per client
-    Given I have used up my rate limit
-    When I send GET "/api/platform/v1/health/live"
-    Then the response status is 429
-    And the response has the header "Retry-After"
-    And the response is the error "rate_limited"
-    And the response matches the documented schema

@@ -1,4 +1,4 @@
-import type { IObjectReference } from "@fundusstack/authz";
+import type { IObjectReference } from "@fundusstack/server-sdk/spicedb";
 
 /**
  * Names a permission of the request's principal on one resource.

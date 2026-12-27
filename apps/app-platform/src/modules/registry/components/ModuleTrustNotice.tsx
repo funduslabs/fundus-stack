@@ -1,4 +1,4 @@
-import { Alert, Link } from "@fundusstack/ui";
+import { Alert, Link } from "@fundusstack/module-sdk/components";
 import { Link as RouterLink } from "@tanstack/react-router";
 import type { JSX } from "react";
 import { CERTIFICATE_AUTHORITY_PATH } from "../../../constants/CERTIFICATE_AUTHORITY_PATH.ts";

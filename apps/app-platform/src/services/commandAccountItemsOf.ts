@@ -1,4 +1,4 @@
-import type { ICommandMenuItem } from "@fundusstack/ui";
+import type { ICommandMenuItem } from "@fundusstack/module-sdk/components";
 import type { IHostContextValue } from "../interfaces/IHostContextValue.ts";
 import type { IOpenPath } from "../interfaces/IOpenPath.ts";
 import type { ITour } from "../interfaces/ITour.ts";

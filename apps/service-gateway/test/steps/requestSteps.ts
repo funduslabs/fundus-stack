@@ -4,7 +4,7 @@
  * request is sent.
  */
 import { type DataTable, Given, When } from "@cucumber/cucumber";
-import { interpolate, sendHttpRequest } from "@fundusstack/testing";
+import { interpolate, sendHttpRequest } from "@fundusstack/testing-sdk/steps";
 import type { GatewayWorld } from "../support/interfaces/GatewayWorld.ts";
 
 /** The `Host` of a request whose scenario set none: an address of the stub platform's one tenant. */

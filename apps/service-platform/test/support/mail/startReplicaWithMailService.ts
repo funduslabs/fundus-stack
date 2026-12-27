@@ -1,4 +1,4 @@
-import { findFreePort, type IServiceContainer } from "@fundusstack/testing";
+import { findFreePort, type IServiceContainer } from "@fundusstack/testing-sdk/environment";
 import type { PlatformWorld } from "../interfaces/PlatformWorld.ts";
 import { startReplicaBehindGateway } from "../service/startReplicaBehindGateway.ts";
 import { STAND_IN_MAIL_SERVICE_SECRET } from "./STAND_IN_MAIL_SERVICE_SECRET.ts";

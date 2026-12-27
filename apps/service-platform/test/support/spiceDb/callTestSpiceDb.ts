@@ -1,4 +1,4 @@
-import type { ISpiceDbEndpoint } from "@fundusstack/testing";
+import type { ISpiceDbEndpoint } from "@fundusstack/testing-sdk/environment";
 import type { TestSpiceDbRequest } from "./interfaces/TestSpiceDbRequest.ts";
 
 /**

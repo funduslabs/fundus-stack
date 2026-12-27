@@ -1,4 +1,4 @@
-import { Button } from "@fundusstack/ui";
+import { Button } from "@fundusstack/module-sdk/components";
 import { RefreshCw, Trash2 } from "lucide-react";
 import { type JSX, useState } from "react";
 import { PLATFORM_FEATURES } from "../../../constants/PLATFORM_FEATURES.ts";

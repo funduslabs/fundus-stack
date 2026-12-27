@@ -1,4 +1,4 @@
-import { Fieldset, RadioGroup, RadioGroupItem } from "@fundusstack/ui";
+import { Fieldset, RadioGroup, RadioGroupItem } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import { useSecretsText } from "../hooks/useSecretsText.ts";
 import type { ICreateFolderFormPartProps } from "../interfaces/ICreateFolderFormPartProps.ts";

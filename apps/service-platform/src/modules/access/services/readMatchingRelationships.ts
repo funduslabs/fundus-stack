@@ -1,7 +1,7 @@
-import { readRelationships, readSchema } from "@fundusstack/authz";
-import type { IRelationship } from "@fundusstack/authz";
-import { err, type IResult, ok } from "@fundusstack/core";
-import type { IRequestError } from "@fundusstack/server";
+import { readRelationships, readSchema } from "@fundusstack/server-sdk/spicedb";
+import type { IRelationship } from "@fundusstack/server-sdk/spicedb";
+import { err, type IResult, ok } from "@fundusstack/platform-sdk/core";
+import type { IRequestError } from "@fundusstack/server-sdk/http";
 import type { IReadMatchingRelationshipsArgs } from "../interfaces/IReadMatchingRelationshipsArgs.ts";
 import { definitionNamesOf } from "./definitionNamesOf.ts";
 import { spiceDbQuestionError } from "./spiceDbQuestionError.ts";

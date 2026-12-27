@@ -1,6 +1,6 @@
-import { readRelationships, type IRelationshipUpdate } from "@fundusstack/authz";
-import { err, type IResult, ok } from "@fundusstack/core";
-import type { IRequestError } from "@fundusstack/server";
+import { readRelationships, type IRelationshipUpdate } from "@fundusstack/server-sdk/spicedb";
+import { err, type IResult, ok } from "@fundusstack/platform-sdk/core";
+import type { IRequestError } from "@fundusstack/server-sdk/http";
 import { INSTALLATION_OBJECT } from "../../../constants/INSTALLATION_OBJECT.ts";
 import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
 import { enqueueRelationshipDelete } from "../../../repositories/enqueueRelationshipDelete.ts";

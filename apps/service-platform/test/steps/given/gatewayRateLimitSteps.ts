@@ -4,7 +4,8 @@
  * Valkey of their own, so that nothing else counts against them, and
  * requests through one of them, from a principal's address or another's.
  */
-import { findFreePort, requireLastExchange, startValkey } from "@fundusstack/testing";
+import { findFreePort, startValkey } from "@fundusstack/testing-sdk/environment";
+import { requireLastExchange } from "@fundusstack/testing-sdk/steps";
 import { Given, Then, When } from "@cucumber/cucumber";
 import { ok } from "node:assert/strict";
 import { sendScenarioRequest } from "../../support/http/sendScenarioRequest.ts";

@@ -1,4 +1,4 @@
-import type { ILoginStep } from "@fundusstack/ui";
+import type { ILoginStep } from "@fundusstack/module-sdk/components";
 import { useCallback, useRef, useState } from "react";
 import type { IPendingSignIn } from "../interfaces/IPendingSignIn.ts";
 import type { ISignInFlowContext } from "../interfaces/ISignInFlowContext.ts";

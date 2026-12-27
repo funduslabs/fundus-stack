@@ -7,8 +7,9 @@ import {
   PlatformRuntimeProvider,
 } from "@fundusstack/module-sdk/host";
 // Module Federation provides only the singletons the host's build imports:
-// the host imports the root entry of the SDK, not only its `/host` entry.
+// the host imports the root entry of the SDK and its components, not only its `/host` entry.
 import { platformRoutes } from "@fundusstack/module-sdk";
+import { Toaster } from "@fundusstack/module-sdk/components";
 import { loadRemote, registerRemotes } from "@module-federation/enhanced/runtime";
 import { QueryClient } from "@tanstack/react-query";
 import {
@@ -45,7 +46,7 @@ async function start() {
   const runtime = createPlatformRuntime({
     server: createEventStream({ tenantId: USER.tenant.id }),
     language: "en",
-    theme: "light",
+    theme: "dark",
   });
   const platform = createPlatform({
     ...USER,
@@ -79,6 +80,7 @@ async function start() {
   createRoot(root).render(
     <PlatformRuntimeProvider runtime={runtime}>
       <RouterProvider router={router} />
+      <Toaster />
     </PlatformRuntimeProvider>,
   );
   window.fundusSmoke = { mounted: true, platform: registered.value.platform };

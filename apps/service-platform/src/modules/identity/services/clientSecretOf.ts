@@ -1,5 +1,5 @@
-import type { IResult } from "@fundusstack/core";
-import type { IRequestError } from "@fundusstack/server";
+import type { IResult } from "@fundusstack/platform-sdk/core";
+import type { IRequestError } from "@fundusstack/server-sdk/http";
 import type { ITenant } from "../../../interfaces/ITenant.ts";
 import { decryptSecret } from "../../../services/decryptSecret.ts";
 import { keyRingOf } from "../../../services/keyRingOf.ts";

@@ -1,4 +1,4 @@
-import { Alert, Button } from "@fundusstack/ui";
+import { Alert, Button } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import { useTenancyText } from "../hooks/useTenancyText.ts";
 import { PLATFORM_PERMISSIONS } from "../../../constants/PLATFORM_PERMISSIONS.ts";

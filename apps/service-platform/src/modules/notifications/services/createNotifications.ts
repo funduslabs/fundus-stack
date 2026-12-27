@@ -1,5 +1,5 @@
-import { createUuidV7, type IResult, ok } from "@fundusstack/core";
-import type { IRequestError } from "@fundusstack/server";
+import { createUuidV7, type IResult, ok } from "@fundusstack/platform-sdk/core";
+import type { IRequestError } from "@fundusstack/server-sdk/http";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
 import type { IWorkContext } from "../../../interfaces/IWorkContext.ts";
 import { isOperatorEvent } from "../../../services/isOperatorEvent.ts";

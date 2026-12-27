@@ -1,8 +1,12 @@
 import { createHash } from "node:crypto";
 import type { Agent } from "node:https";
-import { FundusError, type ILogger } from "@fundusstack/core";
-import { createClientAgent, createRenewingCertificate, type IRenewingCertificate } from "@fundusstack/mtls";
-import type { IAddressGuard, IProtectedAddressGuard } from "@fundusstack/server";
+import { FundusError, type ILogger } from "@fundusstack/platform-sdk/core";
+import {
+  createClientAgent,
+  createRenewingCertificate,
+  type IRenewingCertificate,
+} from "@fundusstack/server-sdk/mtls";
+import type { IAddressGuard, IProtectedAddressGuard } from "@fundusstack/server-sdk/http";
 import type { IGatewayConfig } from "../config/interfaces/IGatewayConfig.ts";
 import type { IInternalTransport } from "./interfaces/IInternalTransport.ts";
 import type { IAgentForArgs } from "./interfaces/IAgentForArgs.ts";

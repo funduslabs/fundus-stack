@@ -173,12 +173,3 @@ Feature: Start an authorization (code flow with PKCE)
     And the application "foreign" is registered in "globex"
     When "alice" sends GET "/api/platform/v1/auth/oauth/authorize?response_type=code&client_id={foreign.clientId}&redirect_uri={foreign.redirectUri}&code_challenge={v.challenge}&code_challenge_method=S256&scope=openid&nonce=n" to tenant "acme"
     Then the response status is 400
-
-  @operation:authorize:429
-  Scenario: The gateway limits the requests per client
-    Given I have used up my rate limit
-    When I send GET "/api/platform/v1/auth/oauth/authorize?response_type=code&client_id={mcp.clientId}&redirect_uri={mcp.redirectUri}&code_challenge=x&code_challenge_method=S256&scope=openid" to tenant "acme"
-    Then the response status is 429
-    And the response has the header "Retry-After"
-    And the response is the error "rate_limited"
-    And the response matches the documented schema

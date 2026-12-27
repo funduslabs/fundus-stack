@@ -1,4 +1,10 @@
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@fundusstack/ui";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import { useDialogReturnFocus } from "../../../hooks/useDialogReturnFocus.ts";
 import { useSecretsText } from "../hooks/useSecretsText.ts";

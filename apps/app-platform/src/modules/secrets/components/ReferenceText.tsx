@@ -1,4 +1,4 @@
-import { CopyButton } from "@fundusstack/ui";
+import { CopyButton } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import { useSecretsText } from "../hooks/useSecretsText.ts";
 import type { ISecretDetailProps } from "../interfaces/ISecretDetailProps.ts";

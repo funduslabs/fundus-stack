@@ -4,7 +4,7 @@
  * soon grows, a gauge of the shared platform that soon reaches a value,
  * and the log entry of a mail that left the queue unsent.
  */
-import { waitUntil } from "@fundusstack/testing";
+import { waitUntil } from "@fundusstack/testing-sdk/steps";
 import { ok, strictEqual } from "node:assert/strict";
 import { Then } from "@cucumber/cucumber";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";

@@ -1,4 +1,4 @@
-import { Badge, PageHeader } from "@fundusstack/ui";
+import { Badge, PageHeader } from "@fundusstack/module-sdk/components";
 import { Link as RouterLink } from "@tanstack/react-router";
 import type { JSX } from "react";
 import type { ITeamHeaderProps } from "../interfaces/ITeamHeaderProps.ts";

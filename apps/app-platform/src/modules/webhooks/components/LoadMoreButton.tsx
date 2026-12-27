@@ -1,4 +1,4 @@
-import { Button } from "@fundusstack/ui";
+import { Button } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import { useWebhooksText } from "../hooks/useWebhooksText.ts";
 import type { ILoadMoreButtonProps } from "../interfaces/ILoadMoreButtonProps.ts";

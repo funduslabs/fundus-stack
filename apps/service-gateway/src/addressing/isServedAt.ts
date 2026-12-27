@@ -1,4 +1,4 @@
-import { isNormalizedPath } from "@fundusstack/manifest";
+import { isNormalizedPath } from "@fundusstack/platform-sdk/manifest";
 import type { IOperatorAddress } from "./interfaces/IOperatorAddress.ts";
 import type { ITenantAddress } from "./interfaces/ITenantAddress.ts";
 import { usePlatformOperations } from "../clients/usePlatformOperations.ts";

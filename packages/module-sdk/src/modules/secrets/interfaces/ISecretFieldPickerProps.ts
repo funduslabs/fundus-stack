@@ -1,4 +1,4 @@
-import type { ISecretAddress } from "@fundusstack/ui";
+import type { ISecretAddress } from "../../secretControls/interfaces/ISecretAddress.ts";
 
 /** Props of {@link SecretFieldPicker}. */
 export interface ISecretFieldPickerProps {

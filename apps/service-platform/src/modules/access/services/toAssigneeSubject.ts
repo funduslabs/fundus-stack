@@ -1,4 +1,4 @@
-import type { ISubjectReference } from "@fundusstack/authz";
+import type { ISubjectReference } from "@fundusstack/server-sdk/spicedb";
 import type { IToAssigneeSubjectArgs } from "../interfaces/IToAssigneeSubjectArgs.ts";
 
 /**

@@ -1,6 +1,6 @@
-import { createUuidV7, type IResult, ok } from "@fundusstack/core";
-import type { IKeyRing } from "@fundusstack/secrets";
-import type { IRequestError } from "@fundusstack/server";
+import { createUuidV7, type IResult, ok } from "@fundusstack/platform-sdk/core";
+import type { IKeyRing } from "@fundusstack/server-sdk/secrets";
+import type { IRequestError } from "@fundusstack/server-sdk/http";
 import { encryptSecret } from "../../../services/encryptSecret.ts";
 import { createTotpSecret } from "../../../services/createTotpSecret.ts";
 import { emitEvent } from "../../../repositories/emitEvent.ts";

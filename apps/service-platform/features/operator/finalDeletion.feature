@@ -13,12 +13,14 @@ Feature: A final deletion that has started, reached through the API
     And "olga" created the tenant "acme"
 
   @operation:getDeletionConfirmation:200 @operation:createDeletionConfirmation:201 @operation:createDeletionConfirmation:422 @operation:createDeletionConfirmation:200
+  @event:platform.tenant.purge_due
   Scenario: A service confirms the final deletion of a tenant once, and a repeated confirmation answers the first
     Given "olga" sets the status of tenant "acme" to "deletion_due"
     And 1500 milliseconds pass
     When "olga" sets the status of tenant "acme" to "being_deleted"
     Then the response status is 200
     And the response value "/data/attributes/status" is "being_deleted"
+    And the internal subscriber "wiki" receives a signed delivery of "platform.tenant.purge_due" whose "/tenantId" is "{acme.id}"
     Given the product "notes" holds a credential for "acme"
     When "notes" sends GET "/api/platform/v1/deletion-confirmations/platform.tenant.purge_due" to tenant "acme"
     Then the response status is 200

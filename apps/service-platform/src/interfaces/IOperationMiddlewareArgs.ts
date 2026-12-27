@@ -1,4 +1,4 @@
-import type { IErrorFormat } from "@fundusstack/server";
+import type { IErrorFormat } from "@fundusstack/server-sdk/http";
 import type { ISecurityScheme } from "./ISecurityScheme.ts";
 
 /**

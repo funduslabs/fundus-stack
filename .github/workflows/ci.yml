@@ -2,24 +2,74 @@ name: CI
 
 on:
   pull_request:
-  # The release workflow dispatches CI on the version PR it opens.
-  workflow_dispatch:
-  # The release workflow runs these checks on every push to main before it
-  # versions or publishes anything.
+    # `edited` is what GitHub sends when somebody changes the target branch.
+    types: [opened, synchronize, reopened, edited]
+  # A push to main is tested by release.yml, which calls this workflow.
+  push:
+    branches: [next]
   workflow_call:
+    inputs:
+      full:
+        description: Run every test, not only the smoke tests.
+        type: boolean
+        default: false
+
+# A new commit makes the run of the one before it pointless. Every other run is a group of its own.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
 
 jobs:
-  check:
-    runs-on: blacksmith-8vcpu-ubuntu-2404
+  # Which tests run (04 Continuous integration § 4.3 (3)): all of them for a pull request to main, which is a release or
+  # a hotfix, and for a push to main, the smoke tests otherwise. Nothing restores results of an earlier run: the runners
+  # start empty and there is no remote cache of Turborepo.
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      full: ${{ inputs.full || github.base_ref == 'main' || github.ref == 'refs/heads/main' }}
+    steps:
+      - run: echo "Every test runs for main, the smoke tests otherwise."
+
+  # Only a release and a hotfix go to main, and they go nowhere else (03 Version control § 3.4 (9)).
+  merge-target:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    steps:
+      # The names come from the pull request, so they reach the script only as variables.
+      - name: Compare the source and the target branch
+        env:
+          SOURCE: ${{ github.head_ref }}
+          SOURCE_REPOSITORY: ${{ github.event.pull_request.head.repo.full_name }}
+          TARGET: ${{ github.base_ref }}
+        run: |
+          allowed='^(release/[0-9]+\.[0-9]+\.[0-9]+|hotfix/[a-z0-9]+(-[a-z0-9]+)*)$'
+          if [ "$TARGET" = main ]; then
+            if [ "$SOURCE_REPOSITORY" != "$GITHUB_REPOSITORY" ] || ! [[ "$SOURCE" =~ $allowed ]]; then
+              echo "::error::Only a branch release/<version> or hotfix/<summary> of this repository may be merged into main. Change the target branch to next."
+              exit 1
+            fi
+          elif [[ "$SOURCE" == release/* || "$SOURCE" == hotfix/* ]]; then
+            echo "::error::A branch release/<version> or hotfix/<summary> may be merged only into main."
+            exit 1
+          fi
+
+  # `pnpm check:smoke`, and the parts of `pnpm check` that need no image, on machines of their own, so that a pull request
+  # waits only for the slowest part. GitHub runs 20 jobs of the organisation at a time (Free plan) and the rest wait:
+  # count the jobs of a run before adding one.
+  #
+  # The commits and the dependencies.
+  commits:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           fetch-depth: 0
           persist-credentials: false
-      # The tools of mise.toml: gitleaks, oasdiff, shellcheck, Trivy, …
+      # The tools of mise.toml: gitleaks, oasdiff, Trivy, …
       - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:
           version: 2026.12.6
@@ -32,29 +82,113 @@ jobs:
       # 04 Continuous integration § 4.9: after the install, before the checks.
       - name: Scan the dependencies with Trivy
         run: pnpm scan:dependencies
-      # A pull request, a push to main (through release.yml) or the dispatch
-      # of the version PR, which starts from main.
+      # The merge publishes the version of this commit, so it has to be raised by then.
+      - name: The version is raised
+        if: github.base_ref == 'main'
+        env:
+          SOURCE: ${{ github.head_ref }}
+        run: |
+          if [ -n "$(find .changeset -name '*.md' ! -name README.md)" ]; then
+            echo "::error::Changesets are left. For a release run \`pnpm release:start\` again, for a hotfix \`pnpm changeset:version\`."
+            exit 1
+          fi
+          version=$(jq -r .version apps/service-platform/package.json)
+          if [[ "$SOURCE" == release/* && "$SOURCE" != "release/$version" ]]; then
+            echo "::error::The branch $SOURCE holds the version $version."
+            exit 1
+          fi
+      # The commits of the pull request or the push.
       - name: Commit checks
         env:
-          BASE: ${{ github.event.pull_request.base.sha || github.event.before || 'origin/main' }}
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
           HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
-        run: pnpm check:commits "$BASE" "$HEAD"
-      # The sign-in screens, the stories of the module tests and the
-      # development host of module-sdk are tested in a real browser
-      # (Playwright), the last one by the package tests of check:push.
+        run: |
+          # A branch that was just created has no commit before the push.
+          if [[ "$BASE" =~ ^0+$ ]]; then BASE=origin/main; fi
+          pnpm check:commits "$BASE" "$HEAD"
+
+  # The push checks.
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      # The tools of mise.toml: gitleaks, oasdiff, shellcheck, …
+      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+        with:
+          version: 2026.12.6
+      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # The package tests run the development host of module-sdk in a real browser (Playwright).
       - name: Install Chromium for the browser tests
         run: pnpm --filter @fundusstack/service-platform exec playwright install --with-deps chromium
-      # Every branch runs the smoke tests; a branch release/* runs every test (§ 4.3).
-      - name: Smoke checks
-        if: "!startsWith(github.head_ref || github.ref_name, 'release/')"
-        run: pnpm check:smoke
-      - name: Full checks
-        if: startsWith(github.head_ref || github.ref_name, 'release/')
-        run: pnpm check
+      - run: pnpm check:push
 
-  # The image of app-platform, started on its own.
-  app-image:
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+  # The smoke tests. When every test runs, platform-features and other-features run them with all the others.
+  smoke:
+    needs: plan
+    if: needs.plan.outputs.full != 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Install Chromium for the sign-in features
+        run: pnpm --filter @fundusstack/service-platform exec playwright install --with-deps chromium
+      - run: pnpm test:smoke
+
+  # The module tests: each part gets a share of the test files of one package (Playwright's --shard).
+  module-tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        package: [app-platform, module-sdk]
+        # The number of parts is also in SHARD below.
+        part: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Install Chromium for the module tests
+        run: pnpm --filter @fundusstack/service-platform exec playwright install --with-deps chromium
+      - name: Module tests of this part
+        env:
+          PACKAGE: ${{ matrix.package }}
+          SHARD: ${{ matrix.part }}/3
+        run: pnpm test:modules --filter="@fundusstack/$PACKAGE" -- --shard="$SHARD"
+
+  # The images of the deployables, built once: scanned, and handed to the service and database tests.
+  image:
+    needs: plan
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        deployable: [service-platform, service-gateway, app-platform]
+    env:
+      DEPLOYABLE: ${{ matrix.deployable }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -63,32 +197,131 @@ jobs:
         with:
           version: 2026.12.6
           install_args: trivy
-      - run: docker build -f apps/app-platform/Dockerfile -t app-platform:ci .
+      - run: docker build -f "apps/$DEPLOYABLE/Dockerfile" -t "$DEPLOYABLE:ci" .
       # § 4.5 (3): every HIGH or CRITICAL finding that has a fix.
       - name: Scan the image with Trivy
-        run: trivy image --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 app-platform:ci
-      - run: scripts/smokeTestAppImage.sh app-platform:ci
+        run: trivy image --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 "$DEPLOYABLE:ci"
+      - name: Start the image on its own
+        if: matrix.deployable == 'app-platform'
+        run: scripts/smokeTestAppImage.sh app-platform:ci
+      - name: Save the image for the tests
+        if: needs.plan.outputs.full == 'true'
+        run: docker save "$DEPLOYABLE:ci" | gzip -1 > "$RUNNER_TEMP/$DEPLOYABLE.tar.gz"
+      - if: needs.plan.outputs.full == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: image-${{ matrix.deployable }}
+          path: ${{ runner.temp }}/${{ matrix.deployable }}.tar.gz
+          compression-level: 0
+          retention-days: 1
+          overwrite: true
 
-  # The image service-gateway, built and scanned.
-  gateway-image:
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+  # The service tests of service-platform, by far the largest suite, split over the machines of the matrix: Cucumber
+  # gives each part every n-th scenario. To change the number of machines, change the list.
+  platform-features:
+    needs: [plan, image]
+    if: needs.plan.outputs.full == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4, 5, 6, 7, 8]
+    env:
+      SERVICE_PLATFORM_IMAGE: service-platform:ci
+      SERVICE_GATEWAY_IMAGE: service-gateway:ci
+      APP_PLATFORM_IMAGE: app-platform:ci
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
-      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
-          version: 2026.12.6
-          install_args: trivy
-      - run: docker build -f apps/service-gateway/Dockerfile -t service-gateway:ci .
-      # § 4.5 (3): every HIGH or CRITICAL finding that has a fix.
-      - name: Scan the image with Trivy
-        run: trivy image --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 service-gateway:ci
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Install Chromium for the sign-in features
+        run: pnpm --filter @fundusstack/service-platform exec playwright install --with-deps chromium
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: image-*
+          path: ${{ runner.temp }}/images
+          merge-multiple: true
+      - name: Load the images
+        run: for image in "$RUNNER_TEMP"/images/*.tar.gz; do docker load --input "$image"; done
+      - name: Service tests of this part
+        env:
+          CUCUMBER_SHARD: ${{ matrix.part }}/${{ strategy.job-total }}
+        run: pnpm --filter @fundusstack/service-platform test:features:run
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage-${{ matrix.part }}
+          path: apps/service-platform/coverage
+          if-no-files-found: error
+          retention-days: 1
+          overwrite: true
+
+  # The coverage gates of these tests need the records of every part.
+  platform-coverage:
+    needs: platform-features
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: coverage-*
+          path: ${{ runner.temp }}/coverage
+      - name: Merge the records of the parts
+        run: pnpm --filter @fundusstack/service-platform coverage:merge "$RUNNER_TEMP/coverage"
+      - name: Coverage gates
+        run: pnpm --filter @fundusstack/service-platform test:features:gates
+
+  # Every other service test, and the database tests.
+  other-features:
+    needs: [plan, image]
+    if: needs.plan.outputs.full == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      SERVICE_PLATFORM_IMAGE: service-platform:ci
+      SERVICE_GATEWAY_IMAGE: service-gateway:ci
+      APP_PLATFORM_IMAGE: app-platform:ci
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Install Chromium for the browser tests
+        run: pnpm --filter @fundusstack/service-platform exec playwright install --with-deps chromium
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: image-*
+          path: ${{ runner.temp }}/images
+          merge-multiple: true
+      - name: Load the images
+        run: for image in "$RUNNER_TEMP"/images/*.tar.gz; do docker load --input "$image"; done
+      - run: pnpm test:features --filter='!@fundusstack/service-platform'
+      - run: pnpm test:database
 
   # The extension service-smtp-mail: its image built and scanned, its chart
   # linted, and the image started with the configuration the chart renders.
   smtp-mail:
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    runs-on: ubuntu-24.04
     env:
       CHART: deploy/charts/service-smtp-mail
     steps:
@@ -132,7 +365,7 @@ jobs:
   # service starts after the platform (smoke-test.sh starts it), so the
   # owner invitation has to wait in the queue for it.
   compose:
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    runs-on: ubuntu-24.04
     defaults:
       run:
         working-directory: deploy/compose
@@ -150,20 +383,12 @@ jobs:
       - if: always()
         run: docker compose down -v
 
-  # The charts: each linted, the alerts of the platform unit-tested, the
-  # configurations the platform chart renders checked against the services'
-  # schemas, the production-like values
-  # validated by the API server, and the platform chart installed on kind
-  # with cert-manager (mutual TLS) and the images built from this checkout,
-  # its mail service started after the platform, upgraded, and smoke-tested
-  # through the gateway up to the owner's sign-in.
+  # The charts: each linted, the alerts of the platform unit-tested, and the configurations the platform chart renders
+  # checked against the services' schemas. CI installs no chart.
   chart:
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    runs-on: ubuntu-24.04
     env:
       CHART: deploy/charts/fundus-platform
-      # cert-manager v1.21.3: its chart and images, pinned to digests
-      # (05 Dependencies § 5.10 (2)).
-      CERT_MANAGER_CHART: oci://quay.io/jetstack/charts/cert-manager@sha256:e482675aec32862d323a9218293ff7de81192337998615e4378c56498473f240
       # Prometheus v3.5.0, for promtool, pinned to its digest (05 Dependencies § 5.10 (2)).
       PROMETHEUS_IMAGE: prom/prometheus@sha256:63805ebb8d2b3920190daf1cb14a60871b16fd38bed42b857a3182bc621f4996
     steps:
@@ -173,14 +398,14 @@ jobs:
       - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:
           version: 2026.12.6
-          install_args: helm kind kubectl trivy yq
+          install_args: helm yq
       - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - name: Chart versions follow the deployables
+      - name: Everything has one version
         run: node scripts/syncChartVersion.ts --check
       - run: helm dependency build "$CHART"
       # Each chart of a deployable on its own, with the settings the platform
@@ -229,47 +454,36 @@ jobs:
               exit 1
             fi
           done
-      - run: docker build -f apps/service-platform/Dockerfile -t service-platform:ci .
-      # § 4.5 (3): every HIGH or CRITICAL finding that has a fix. The images
-      # of service-gateway and app-platform are scanned by their own jobs.
-      - name: Scan the image with Trivy
-        run: trivy image --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 service-platform:ci
-      - run: docker build -f apps/service-gateway/Dockerfile -t service-gateway:ci .
-      - run: docker build -f apps/app-platform/Dockerfile -t app-platform:ci .
-      - run: docker build -f extensions/service-smtp-mail/Dockerfile -t service-smtp-mail:ci .
-      - run: kind create cluster --name fundus --wait 2m
-      - run: kind load docker-image service-platform:ci service-gateway:ci app-platform:ci service-smtp-mail:ci --name fundus
-      - name: Install cert-manager
+
+  # The one check a pull request must pass (the names of the split jobs change with their number): every job succeeded.
+  # Only a job that this run leaves out on purpose may be skipped.
+  passed:
+    if: always()
+    needs:
+      - plan
+      - merge-target
+      - commits
+      - check
+      - smoke
+      - module-tests
+      - image
+      - platform-features
+      - platform-coverage
+      - other-features
+      - smtp-mail
+      - compose
+      - chart
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Every job succeeded
+        env:
+          NEEDS: ${{ toJSON(needs) }}
         run: |
-          helm install cert-manager "$CERT_MANAGER_CHART" --namespace cert-manager --create-namespace \
-            --set crds.enabled=true \
-            --set image.digest=sha256:9f4f96a33c7774cef24466fcd85031997531a03a8d117f151126baa8d1290dcc \
-            --set webhook.image.digest=sha256:055ac8e9de6a0ba6763794838fe38944acc650f68ebe1b01dd8be079e580f458 \
-            --set cainjector.image.digest=sha256:083d0e906f8eb44e255fe4ff817ae54e49f9ed82e22f1011bb4e9e4f4b8a641f \
-            --set startupapicheck.image.digest=sha256:1c519d4afca1413d1e4ccd78bdc756184418ab55a34569a3b3de39d32f9974e1 \
-            --set acmesolver.image.digest=sha256:c8c1225bb2fe8ab37a330b77f0d8c2ee6a41210fcb54fc07ca606ab9a022b8b7 \
-            --wait --timeout 4m
-      - name: Validate the production-like manifests
-        run: helm template fundus "$CHART" --values "$CHART/ci/production-values.yaml" | kubectl apply --dry-run=server -f -
-      # Without a running mail service: smoke-test.sh starts it after the
-      # platform, and the owner's invitation waits in the queue until then.
-      - name: Install
-        run: |
-          kubectl create secret generic example-valkey --from-literal=password="$(openssl rand -hex 24)"
-          helm install fundus "$CHART" --values "$CHART/ci/evaluation-values.yaml" --values "$CHART/ci/kind-images.yaml" \
-            --set service-smtp-mail.replicaCount=0 --wait --timeout 8m
-      - run: '"$CHART/ci/smoke-test.sh" fundus'
-      # The generated secrets are kept, so a new replica still reaches
-      # PostgreSQL with the passwords on its volume.
-      - name: Upgrade to three replicas
-        run: |
-          helm upgrade fundus "$CHART" --values "$CHART/ci/evaluation-values.yaml" --values "$CHART/ci/kind-images.yaml" \
-            --set service-platform.replicaCount=3 --set service-gateway.replicaCount=3 --wait --timeout 6m
-      - run: '"$CHART/ci/smoke-test.sh" fundus'
-      - name: State and logs
-        if: failure()
-        run: |
-          kubectl get all,pvc,certificates,networkpolicies,events
-          kubectl logs --all-containers --prefix --tail=200 -l app.kubernetes.io/instance=fundus
-      - if: always()
-        run: kind delete cluster --name fundus
+          jq -r 'to_entries[] | "\(.key): \(.value.result)"' <<< "$NEEDS"
+          jq -e --arg event "$GITHUB_EVENT_NAME" '
+            .plan.outputs.full as $full
+            | (if $event == "pull_request" then [] else ["merge-target"] end
+              + if $full == "true" then ["smoke"] else ["platform-features", "platform-coverage", "other-features"] end) as $left_out
+            | to_entries
+            | all(.key as $job | .value.result == "success" or (.value.result == "skipped" and ($left_out | index($job) != null)))
+          ' <<< "$NEEDS"

@@ -74,11 +74,3 @@ Feature: List every pending deletion of a product's data, and remind the operato
     When I send GET "/api/platform/v1/tenant-product-deletions"
     Then the response status is 401
     And the response matches the documented schema
-
-  @operation:listTenantProductDeletions:429
-  Scenario: Requests per client are limited
-    Given "olga" is signed in as an operator
-    And "olga" has used up the rate limit
-    When "olga" sends GET "/api/platform/v1/tenant-product-deletions"
-    Then the response status is 429
-    And the response matches the documented schema

@@ -1,4 +1,4 @@
-import { Skeleton } from "@fundusstack/ui";
+import { Skeleton } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 
 /**

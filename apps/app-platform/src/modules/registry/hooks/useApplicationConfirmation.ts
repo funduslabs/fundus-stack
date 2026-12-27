@@ -1,5 +1,5 @@
 import type { IApplication } from "@fundusstack/platform-sdk";
-import { toast } from "@fundusstack/ui";
+import { toast } from "@fundusstack/module-sdk/components";
 import { useRef, useState } from "react";
 import { useHost } from "../../../hooks/useHost.ts";
 import type { IConfirmation } from "../../../interfaces/IConfirmation.ts";

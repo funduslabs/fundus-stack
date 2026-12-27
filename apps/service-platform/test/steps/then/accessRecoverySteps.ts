@@ -3,7 +3,7 @@
  * locked-out owner or operator: the open invitations of an address and what
  * a command printed.
  */
-import { readJsonPointer } from "@fundusstack/testing";
+import { readJsonPointer } from "@fundusstack/testing-sdk/steps";
 import { equal, ok } from "node:assert/strict";
 import { Then } from "@cucumber/cucumber";
 import { readAsOwner } from "../../support/http/readAsOwner.ts";

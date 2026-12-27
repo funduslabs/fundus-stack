@@ -1,6 +1,6 @@
-import { isSpiceDbInvalidArgument, readRelationships } from "@fundusstack/authz";
-import { err, type IResult, ok } from "@fundusstack/core";
-import type { IRequestError } from "@fundusstack/server";
+import { isSpiceDbInvalidArgument, readRelationships } from "@fundusstack/server-sdk/spicedb";
+import { err, type IResult, ok } from "@fundusstack/platform-sdk/core";
+import type { IRequestError } from "@fundusstack/server-sdk/http";
 import type { IRegisteredProduct } from "../../../interfaces/IRegisteredProduct.ts";
 import { spiceDbFailure } from "../../../services/spiceDbFailure.ts";
 import { useSpiceDb } from "../../../clients/useSpiceDb.ts";

@@ -5,7 +5,7 @@
  * failed scenario printed to stderr (the progress formatter does not show
  * attachments).
  */
-import { formatExchange } from "@fundusstack/testing";
+import { formatExchange } from "@fundusstack/testing-sdk/steps";
 import { readFileSync } from "node:fs";
 import { After, AfterAll, Before, BeforeAll, setDefaultTimeout, Status } from "@cucumber/cucumber";
 import { initializeWorld } from "./initializeWorld.ts";

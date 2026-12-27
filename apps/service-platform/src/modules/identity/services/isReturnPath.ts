@@ -1,4 +1,4 @@
-import { attemptSync } from "@fundusstack/core";
+import { attemptSync } from "@fundusstack/platform-sdk/core";
 import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 
 /** Longest return path accepted. */

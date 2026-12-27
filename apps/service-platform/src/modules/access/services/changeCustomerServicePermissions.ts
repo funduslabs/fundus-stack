@@ -1,4 +1,4 @@
-import type { IRelationshipUpdate } from "@fundusstack/authz";
+import type { IRelationshipUpdate } from "@fundusstack/server-sdk/spicedb";
 import { enqueueRelationshipDelete } from "../../../repositories/enqueueRelationshipDelete.ts";
 import { enqueueRelationshipWrite } from "../../../repositories/enqueueRelationshipWrite.ts";
 import type { IChangeCustomerServicePermissionsArgs } from "../../../interfaces/IChangeCustomerServicePermissionsArgs.ts";

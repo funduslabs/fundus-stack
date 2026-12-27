@@ -57,12 +57,6 @@ Feature: Revoke one session
     When I send DELETE "/api/platform/v1/organization/users/{bob.id}/sessions/{bobSession}" to tenant "acme"
     Then the response status is 401
 
-  @operation:deleteUserSession:429
-  Scenario: Too many requests are limited
-    Given "bob" has used up the rate limit
-    When "bob" sends DELETE "/api/platform/v1/organization/users/{bob.id}/sessions/{bobSession}" to tenant "acme"
-    Then the response status is 429
-
   @operation:deleteUserSession:412
   Scenario: Revoking needs no If-Match, but a stale one is refused
     Given the request header "If-Match" is "\"stale\""

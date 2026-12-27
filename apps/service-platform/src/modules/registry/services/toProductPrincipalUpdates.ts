@@ -1,4 +1,4 @@
-import type { IRelationshipUpdate } from "@fundusstack/authz";
+import type { IRelationshipUpdate } from "@fundusstack/server-sdk/spicedb";
 import type { IRegisteredProduct } from "../../../interfaces/IRegisteredProduct.ts";
 
 /** The relations of a product and the wildcards they hold: every principal, and every person for people-only permissions. */

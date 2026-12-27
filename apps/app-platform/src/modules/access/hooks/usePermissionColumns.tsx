@@ -1,5 +1,5 @@
 import type { IPermission } from "@fundusstack/platform-sdk";
-import { Code, type IDataTableColumn, Link, TableCellText } from "@fundusstack/ui";
+import { Code, type IDataTableColumn, Link, TableCellText } from "@fundusstack/module-sdk/components";
 import { Link as RouterLink } from "@tanstack/react-router";
 import { useHost } from "../../../hooks/useHost.ts";
 import { useAccessText } from "./useAccessText.ts";

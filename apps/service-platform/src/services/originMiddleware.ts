@@ -1,4 +1,4 @@
-import { isOriginOfHost, readCookie, SESSION_COOKIE_NAMES, toHttpError } from "@fundusstack/server";
+import { isOriginOfHost, readCookie, SESSION_COOKIE_NAMES, toHttpError } from "@fundusstack/server-sdk/http";
 import type { Middleware } from "nitro/h3";
 
 /** Methods that change nothing and need no `Origin`. */

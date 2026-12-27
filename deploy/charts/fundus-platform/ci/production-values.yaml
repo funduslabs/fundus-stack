@@ -1,8 +1,7 @@
 # A production-like install: external PostgreSQL, SpiceDB and Valkey, the
 # operator's Secret and ClusterIssuer, an Ingress with TLS for many tenants,
 # one product and the SMTP mail service with a login. CI lints it and
-# validates its manifests against the kind cluster's API server (`kubectl
-# apply --dry-run=server`); it is not installed.
+# checks what it renders; it is not installed.
 global:
   fundus:
     secretName: fundus-platform

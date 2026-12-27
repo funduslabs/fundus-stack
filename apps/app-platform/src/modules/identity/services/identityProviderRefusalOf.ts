@@ -1,4 +1,4 @@
-import { FundusError } from "@fundusstack/core";
+import { FundusError } from "@fundusstack/platform-sdk/core";
 import { invalidFieldsOf } from "../../../services/invalidFieldsOf.ts";
 import type { IIdentityProviderDraft } from "../interfaces/IIdentityProviderDraft.ts";
 import type { IIdentityProviderFieldErrors } from "../interfaces/IIdentityProviderFieldErrors.ts";

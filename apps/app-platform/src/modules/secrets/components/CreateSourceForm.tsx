@@ -1,4 +1,4 @@
-import { toast } from "@fundusstack/ui";
+import { toast } from "@fundusstack/module-sdk/components";
 import { useNavigate } from "@tanstack/react-router";
 import type { JSX } from "react";
 import { EMPTY_SOURCE_DRAFT } from "../constants/EMPTY_SOURCE_DRAFT.ts";

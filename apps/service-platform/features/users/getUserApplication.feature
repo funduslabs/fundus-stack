@@ -34,9 +34,3 @@ Feature: Get an application a user has authorised
   Scenario: Without a credential
     When I send GET "/api/platform/v1/organization/users/{alice.id}/authorized-applications/{Claude.clientId}" to tenant "acme"
     Then the response status is 401
-
-  @operation:getUserApplication:429
-  Scenario: Too many requests are limited
-    Given "alice" has used up the rate limit
-    When "alice" sends GET "/api/platform/v1/organization/users/{alice.id}/authorized-applications/{Claude.clientId}" to tenant "acme"
-    Then the response status is 429

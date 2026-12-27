@@ -1,5 +1,9 @@
-import { type IResult, ok } from "@fundusstack/core";
-import { createResourceDocument, type IOperationResult, type IRequestError } from "@fundusstack/server";
+import { type IResult, ok } from "@fundusstack/platform-sdk/core";
+import {
+  createResourceDocument,
+  type IOperationResult,
+  type IRequestError,
+} from "@fundusstack/server-sdk/http";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import type { IDeletionEventType } from "../interfaces/IDeletionEventType.ts";
 import { toDeletionConfirmationResource } from "./toDeletionConfirmationResource.ts";

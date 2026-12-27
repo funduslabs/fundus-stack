@@ -89,7 +89,7 @@ Rules:
 // apps/module-notes/src/components/ImportButton.tsx
 import { useFeature } from "@fundusstack/module-sdk";
 import type { IDemoFeatureName } from "@fundusstack/notes-contracts";
-import { Button, FeatureOffInDemo } from "@fundusstack/ui";
+import { Button, FeatureOffInDemo } from "@fundusstack/module-sdk/components";
 
 export function ImportButton({ onImport }: IImportButtonProps): JSX.Element {
   const { t } = useTranslation();
@@ -128,7 +128,7 @@ same name.
 
 ### 4. Test all three cases
 
-A service, against the fake platform of `@fundusstack/testing`:
+A service, against the fake platform of `@fundusstack/testing-sdk`:
 
 ```gherkin
 Scenario: A demo cannot import files

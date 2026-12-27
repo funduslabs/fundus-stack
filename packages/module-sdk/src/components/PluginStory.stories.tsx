@@ -28,6 +28,7 @@ function CostsTab({ permissions }: { readonly permissions: readonly string[] }):
 
 const meta: Meta<{ permissions: readonly string[] }> = {
   title: "Testing/PluginStory",
+  parameters: { layout: "padded" },
   args: { permissions: ["x-costs.view"] },
 };
 

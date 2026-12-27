@@ -8,7 +8,7 @@ import {
   DialogHeader,
   DialogTitle,
   Field,
-} from "@fundusstack/ui";
+} from "@fundusstack/module-sdk/components";
 import { type JSX, useState } from "react";
 import { useIdentityText } from "../hooks/useIdentityText.ts";
 import type { IRecoveryCodesStepProps } from "../interfaces/IRecoveryCodesStepProps.ts";

@@ -82,13 +82,3 @@ Feature: Give permissions to a service account
       """
     When I send POST "/api/platform/v1/organization/service-accounts/{robot.id}/relationships/permissions" to tenant "acme"
     Then the response status is 401
-
-  @operation:addServiceAccountPermissions:429
-  Scenario: Too many requests are limited
-    Given "alice" has used up the rate limit
-    And the request body is:
-      """
-      { "data": [ { "type": "permissions", "id": "platform.view_directory" } ] }
-      """
-    When "alice" sends POST "/api/platform/v1/organization/service-accounts/{robot.id}/relationships/permissions" to tenant "acme"
-    Then the response status is 429

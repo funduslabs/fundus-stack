@@ -1,5 +1,5 @@
-import type { IResult } from "@fundusstack/core";
-import { type IListPage, parseFilters, readListPage, type IRequestError } from "@fundusstack/server";
+import type { IResult } from "@fundusstack/platform-sdk/core";
+import { type IListPage, parseFilters, readListPage, type IRequestError } from "@fundusstack/server-sdk/http";
 import { lookupListVisibility } from "../../../services/lookupListVisibility.ts";
 import { readVisibleRows } from "../../../services/readVisibleRows.ts";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";

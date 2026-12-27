@@ -1,5 +1,5 @@
-import type { IError, IResult, ILogger } from "@fundusstack/core";
-import { createProtectedAddressGuard, type IProtectedAddressGuard } from "@fundusstack/server";
+import type { IError, IResult, ILogger } from "@fundusstack/platform-sdk/core";
+import { createProtectedAddressGuard, type IProtectedAddressGuard } from "@fundusstack/server-sdk/http";
 import type { IGatewayConfig } from "../config/interfaces/IGatewayConfig.ts";
 import { ALWAYS_BLOCKED_NETWORKS } from "./ALWAYS_BLOCKED_NETWORKS.ts";
 import { PRIVATE_NETWORKS } from "./PRIVATE_NETWORKS.ts";

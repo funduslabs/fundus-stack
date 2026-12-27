@@ -1,4 +1,4 @@
-import type { IListRowsRequest } from "@fundusstack/server";
+import type { IListRowsRequest } from "@fundusstack/server-sdk/http";
 import { asc, desc, sql, type SQL } from "drizzle-orm";
 import { keysetCondition } from "./keysetCondition.ts";
 import type { ISortConditions } from "../interfaces/ISortConditions.ts";

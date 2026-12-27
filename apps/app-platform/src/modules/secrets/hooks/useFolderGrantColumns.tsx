@@ -1,4 +1,4 @@
-import { Badge, type IAssignmentEditorProps } from "@fundusstack/ui";
+import { Badge, type IAssignmentEditorProps } from "@fundusstack/module-sdk/components";
 import { FolderLink } from "../components/FolderLink.tsx";
 import type { IFolderGrantItem } from "../interfaces/IFolderGrantItem.ts";
 import { useSecretsText } from "./useSecretsText.ts";

@@ -1,5 +1,9 @@
-import { type IResult, ok } from "@fundusstack/core";
-import { createResourceDocument, type IOperationResult, type IRequestError } from "@fundusstack/server";
+import { type IResult, ok } from "@fundusstack/platform-sdk/core";
+import {
+  createResourceDocument,
+  type IOperationResult,
+  type IRequestError,
+} from "@fundusstack/server-sdk/http";
 import { toRecoveryCodeSetResource } from "./toRecoveryCodeSetResource.ts";
 import { regenerateUserRecoveryCodes } from "./regenerateUserRecoveryCodes.ts";
 import { ownUserIdOf } from "./ownUserIdOf.ts";

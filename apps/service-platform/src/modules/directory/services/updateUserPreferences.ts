@@ -1,5 +1,5 @@
-import { type IResult, ok } from "@fundusstack/core";
-import { checkIfMatch, computeEtag, type IRequestError } from "@fundusstack/server";
+import { type IResult, ok } from "@fundusstack/platform-sdk/core";
+import { checkIfMatch, computeEtag, type IRequestError } from "@fundusstack/server-sdk/http";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import type { IUpdateUserPreferencesArgs } from "../interfaces/IUpdateUserPreferencesArgs.ts";
 import type { IUser } from "../../../interfaces/IUser.ts";

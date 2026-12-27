@@ -1,4 +1,4 @@
-import type { IRequestError } from "@fundusstack/server";
+import type { IRequestError } from "@fundusstack/server-sdk/http";
 import type { IDatabaseContext } from "../interfaces/IDatabaseContext.ts";
 import type { ITenantTransaction } from "../interfaces/ITenantTransaction.ts";
 import { shareTenant } from "./shareTenant.ts";

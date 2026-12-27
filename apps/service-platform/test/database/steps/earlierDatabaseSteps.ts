@@ -4,9 +4,9 @@
  * rows written in the format of that version and their SpiceDB
  * relationships, so that a replica started on it applies the rest.
  */
-import { spiceDbPermissionNameOf } from "@fundusstack/authz";
-import { createUuidV7 } from "@fundusstack/core";
-import { postgresUrl, useDatabase } from "@fundusstack/testing";
+import { spiceDbPermissionNameOf } from "@fundusstack/server-sdk/spicedb";
+import { createUuidV7 } from "@fundusstack/platform-sdk/core";
+import { postgresUrl, useDatabase } from "@fundusstack/testing-sdk/environment";
 import { ok } from "node:assert/strict";
 import { Given } from "@cucumber/cucumber";
 import { superuserUrl } from "../../support/database/superuserUrl.ts";

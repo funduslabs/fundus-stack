@@ -1,7 +1,7 @@
 import type { INewMail } from "./INewMail.ts";
 import type { ITenantTransaction } from "./ITenantTransaction.ts";
-import type { IResult } from "@fundusstack/core";
-import type { IRequestError } from "@fundusstack/server";
+import type { IResult } from "@fundusstack/platform-sdk/core";
+import type { IRequestError } from "@fundusstack/server-sdk/http";
 
 /**
  * The mails of one change, opened before its transaction (`openMailBatch`)

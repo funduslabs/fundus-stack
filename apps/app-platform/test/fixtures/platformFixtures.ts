@@ -1,4 +1,4 @@
-import type { IDemoModeState } from "@fundusstack/module-sdk/testing";
+import type { IDemoModeState } from "@fundusstack/module-sdk/fakes";
 import { PLATFORM_FEATURES } from "../../src/constants/PLATFORM_FEATURES.ts";
 import type { components } from "@fundusstack/platform-sdk";
 import { testId } from "./testId.ts";

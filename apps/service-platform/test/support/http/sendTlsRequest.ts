@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { request } from "node:https";
-import type { IHttpExchange } from "@fundusstack/testing";
+import type { IHttpExchange } from "@fundusstack/testing-sdk/steps";
 
 /**
  * Sends a request (`GET` unless another method is given) over HTTPS to

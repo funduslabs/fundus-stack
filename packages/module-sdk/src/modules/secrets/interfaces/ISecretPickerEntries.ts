@@ -1,4 +1,4 @@
-import type { ISecretPickerEntry } from "@fundusstack/ui";
+import type { ISecretPickerEntry } from "../../secretControls/interfaces/ISecretPickerEntry.ts";
 import type { ISecretSourceProblem } from "./ISecretSourceProblem.ts";
 
 /** What a picker lists: an open folder or the results of a search. */

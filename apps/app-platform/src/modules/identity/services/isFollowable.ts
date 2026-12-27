@@ -1,4 +1,4 @@
-import { attemptSync } from "@fundusstack/core";
+import { attemptSync } from "@fundusstack/platform-sdk/core";
 import { SCRIPT_SCHEMES } from "../constants/SCRIPT_SCHEMES.ts";
 
 /**

@@ -1,4 +1,4 @@
-import type { ILocalizedText } from "@fundusstack/manifest";
+import type { ILocalizedText } from "@fundusstack/platform-sdk/manifest";
 import { boolean, index, jsonb, primaryKey, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
 import { platformSchema } from "../../../tables/platformSchema.ts";
 import { notificationPurgePolicies } from "../../../repositories/notificationPurgePolicies.ts";

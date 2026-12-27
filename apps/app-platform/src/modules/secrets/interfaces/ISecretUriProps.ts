@@ -1,4 +1,4 @@
-import type { ISecretUri } from "@fundusstack/secrets/reference";
+import type { ISecretUri } from "@fundusstack/platform-sdk/secrets";
 
 /** Props of `SecretDetail`. */
 export interface ISecretUriProps {

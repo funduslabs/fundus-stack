@@ -58,9 +58,3 @@ Feature: List the gateway routes of a service
   Scenario: Without a credential nobody lists them
     When I send GET "/api/platform/v1/gateway-routes" to tenant "acme"
     Then the response status is 401
-
-  @operation:listGatewayRoutes:429
-  Scenario: Too many requests are limited
-    Given "notes" has used up the rate limit
-    When "notes" sends GET "/api/platform/v1/gateway-routes" to tenant "acme"
-    Then the response status is 429

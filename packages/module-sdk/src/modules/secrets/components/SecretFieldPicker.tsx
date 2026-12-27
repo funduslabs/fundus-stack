@@ -1,4 +1,4 @@
-import { SecretPicker } from "@fundusstack/ui";
+import { SecretPicker } from "../../secretControls/components/SecretPicker.tsx";
 import { type JSX, useState } from "react";
 import { usePickerEntries } from "../hooks/usePickerEntries.ts";
 import { useRecentSecrets } from "../hooks/useRecentSecrets.ts";

@@ -323,21 +323,12 @@ importers:
       '@fontsource/space-mono':
         specifier: 'catalog:'
         version: 5.3.0
-      '@fundusstack/core':
-        specifier: workspace:^
-        version: link:../../packages/core
       '@fundusstack/module-sdk':
         specifier: workspace:^
         version: link:../../packages/module-sdk
       '@fundusstack/platform-sdk':
         specifier: workspace:^
         version: link:../../packages/platform-sdk
-      '@fundusstack/secrets':
-        specifier: workspace:^
-        version: link:../../packages/secrets
-      '@fundusstack/ui':
-        specifier: workspace:^
-        version: link:../../packages/ui
       '@module-federation/enhanced':
         specifier: 'catalog:'
         version: 2.9.5(@rspack/core@2.3.5(@module-federation/runtime-tools@2.9.5)(@swc/helpers@0.5.24))(typescript@7.0.2)
@@ -366,9 +357,6 @@ importers:
       '@fundusstack/build':
         specifier: workspace:*
         version: link:../../tooling/build
-      '@fundusstack/tsconfig':
-        specifier: workspace:*
-        version: link:../../packages/tsconfig
       '@rsbuild/core':
         specifier: 'catalog:'
         version: 2.3.7(@module-federation/runtime-tools@2.9.5)
@@ -408,21 +396,12 @@ importers:
 
   apps/service-gateway:
     dependencies:
-      '@fundusstack/config':
+      '@fundusstack/platform-sdk':
         specifier: workspace:^
-        version: link:../../packages/config
-      '@fundusstack/core':
+        version: link:../../packages/platform-sdk
+      '@fundusstack/server-sdk':
         specifier: workspace:^
-        version: link:../../packages/core
-      '@fundusstack/manifest':
-        specifier: workspace:^
-        version: link:../../packages/manifest
-      '@fundusstack/mtls':
-        specifier: workspace:^
-        version: link:../../packages/mtls
-      '@fundusstack/server':
-        specifier: workspace:^
-        version: link:../../packages/server
+        version: link:../../packages/server-sdk
       iovalkey:
         specifier: 'catalog:'
         version: 0.4.0
@@ -436,12 +415,9 @@ importers:
       '@cucumber/cucumber':
         specifier: 'catalog:'
         version: 13.3.0
-      '@fundusstack/testing':
+      '@fundusstack/testing-sdk':
         specifier: workspace:*
-        version: link:../../packages/testing
-      '@fundusstack/tsconfig':
-        specifier: workspace:*
-        version: link:../../packages/tsconfig
+        version: link:../../packages/testing-sdk
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.11
@@ -460,33 +436,12 @@ importers:
       '@cf-wasm/photon':
         specifier: 'catalog:'
         version: 0.4.2
-      '@fundusstack/authz':
+      '@fundusstack/platform-sdk':
         specifier: workspace:^
-        version: link:../../packages/authz
-      '@fundusstack/config':
+        version: link:../../packages/platform-sdk
+      '@fundusstack/server-sdk':
         specifier: workspace:^
-        version: link:../../packages/config
-      '@fundusstack/core':
-        specifier: workspace:^
-        version: link:../../packages/core
-      '@fundusstack/events-server':
-        specifier: workspace:^
-        version: link:../../packages/events-server
-      '@fundusstack/mail':
-        specifier: workspace:^
-        version: link:../../packages/mail
-      '@fundusstack/manifest':
-        specifier: workspace:^
-        version: link:../../packages/manifest
-      '@fundusstack/mtls':
-        specifier: workspace:^
-        version: link:../../packages/mtls
-      '@fundusstack/secrets':
-        specifier: workspace:^
-        version: link:../../packages/secrets
-      '@fundusstack/server':
-        specifier: workspace:^
-        version: link:../../packages/server
+        version: link:../../packages/server-sdk
       drizzle-orm:
         specifier: 'catalog:'
         version: 0.45.4(@opentelemetry/api@1.10.0)(postgres@4.1.1)
@@ -512,15 +467,9 @@ importers:
       '@fundusstack/module-sdk':
         specifier: workspace:*
         version: link:../../packages/module-sdk
-      '@fundusstack/platform-sdk':
+      '@fundusstack/testing-sdk':
         specifier: workspace:*
-        version: link:../../packages/platform-sdk
-      '@fundusstack/testing':
-        specifier: workspace:*
-        version: link:../../packages/testing
-      '@fundusstack/tsconfig':
-        specifier: workspace:*
-        version: link:../../packages/tsconfig
+        version: link:../../packages/testing-sdk
       '@modelcontextprotocol/node':
         specifier: 'catalog:'
         version: 2.1.2(@modelcontextprotocol/server@2.5.0)
@@ -581,18 +530,12 @@ importers:
 
   extensions/service-smtp-mail:
     dependencies:
-      '@fundusstack/config':
+      '@fundusstack/platform-sdk':
         specifier: workspace:^
-        version: link:../../packages/config
-      '@fundusstack/core':
+        version: link:../../packages/platform-sdk
+      '@fundusstack/server-sdk':
         specifier: workspace:^
-        version: link:../../packages/core
-      '@fundusstack/mail':
-        specifier: workspace:^
-        version: link:../../packages/mail
-      '@fundusstack/server':
-        specifier: workspace:^
-        version: link:../../packages/server
+        version: link:../../packages/server-sdk
       nitro:
         specifier: 'catalog:'
         version: 3.0.261103-rc
@@ -606,12 +549,9 @@ importers:
       '@cucumber/cucumber':
         specifier: 'catalog:'
         version: 13.3.0
-      '@fundusstack/testing':
+      '@fundusstack/testing-sdk':
         specifier: workspace:*
-        version: link:../../packages/testing
-      '@fundusstack/tsconfig':
-        specifier: workspace:*
-        version: link:../../packages/tsconfig
+        version: link:../../packages/testing-sdk
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.11
@@ -625,262 +565,11 @@ importers:
         specifier: 'catalog:'
         version: 7.0.2
 
-  packages/api-client:
-    dependencies:
-      '@fundusstack/core':
-        specifier: workspace:^
-        version: link:../core
-      zod:
-        specifier: 'catalog:'
-        version: 4.6.7
-    devDependencies:
-      '@fundusstack/tsconfig':
-        specifier: workspace:*
-        version: link:../tsconfig
-      '@types/node':
-        specifier: 'catalog:'
-        version: 26.6.11
-      publint:
-        specifier: 'catalog:'
-        version: 0.3.25
-      tsdown:
-        specifier: 'catalog:'
-        version: 0.23.7(oxc-resolver@11.24.2)(publint@0.3.25)(tsx@4.23.15)(typescript@7.0.2)
-      typescript:
-        specifier: 'catalog:'
-        version: 7.0.2
-      vitest:
-        specifier: 'catalog:'
-        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(jsdom@31.0.1)(msw@3.0.9(@types/node@26.6.11)(typescript@7.0.2)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
-
-  packages/approvals:
-    dependencies:
-      '@fundusstack/core':
-        specifier: workspace:^
-        version: link:../core
-    devDependencies:
-      '@fundusstack/tsconfig':
-        specifier: workspace:*
-        version: link:../tsconfig
-      '@types/node':
-        specifier: 'catalog:'
-        version: 26.6.11
-      publint:
-        specifier: 'catalog:'
-        version: 0.3.25
-      tsdown:
-        specifier: 'catalog:'
-        version: 0.23.7(oxc-resolver@11.24.2)(publint@0.3.25)(tsx@4.23.15)(typescript@7.0.2)
-      typescript:
-        specifier: 'catalog:'
-        version: 7.0.2
-      vitest:
-        specifier: 'catalog:'
-        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(jsdom@31.0.1)(msw@3.0.9(@types/node@26.6.11)(typescript@7.0.2)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
-
-  packages/authz:
-    dependencies:
-      '@fundusstack/core':
-        specifier: workspace:^
-        version: link:../core
-    devDependencies:
-      '@fundusstack/tsconfig':
-        specifier: workspace:*
-        version: link:../tsconfig
-      '@types/node':
-        specifier: 'catalog:'
-        version: 26.6.11
-      msw:
-        specifier: 'catalog:'
-        version: 3.0.9(@types/node@26.6.11)(typescript@7.0.2)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
-      publint:
-        specifier: 'catalog:'
-        version: 0.3.25
-      tsdown:
-        specifier: 'catalog:'
-        version: 0.23.7(oxc-resolver@11.24.2)(publint@0.3.25)(tsx@4.23.15)(typescript@7.0.2)
-      typescript:
-        specifier: 'catalog:'
-        version: 7.0.2
-      vitest:
-        specifier: 'catalog:'
-        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(jsdom@31.0.1)(msw@3.0.9(@types/node@26.6.11)(typescript@7.0.2)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
-
-  packages/config:
-    dependencies:
-      '@fundusstack/core':
-        specifier: workspace:^
-        version: link:../core
-      yaml:
-        specifier: 'catalog:'
-        version: 2.9.1
-      zod:
-        specifier: 'catalog:'
-        version: 4.6.7
-    devDependencies:
-      '@fundusstack/tsconfig':
-        specifier: workspace:*
-        version: link:../tsconfig
-      '@types/node':
-        specifier: 'catalog:'
-        version: 26.6.11
-      publint:
-        specifier: 'catalog:'
-        version: 0.3.25
-      tsdown:
-        specifier: 'catalog:'
-        version: 0.23.7(oxc-resolver@11.24.2)(publint@0.3.25)(tsx@4.23.15)(typescript@7.0.2)
-      typescript:
-        specifier: 'catalog:'
-        version: 7.0.2
-      vitest:
-        specifier: 'catalog:'
-        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(jsdom@31.0.1)(msw@3.0.9(@types/node@26.6.11)(typescript@7.0.2)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
-
-  packages/core:
-    dependencies:
-      zod:
-        specifier: 'catalog:'
-        version: 4.6.7
-    devDependencies:
-      '@fundusstack/tsconfig':
-        specifier: workspace:*
-        version: link:../tsconfig
-      '@types/node':
-        specifier: 'catalog:'
-        version: 26.6.11
-      publint:
-        specifier: 'catalog:'
-        version: 0.3.25
-      tsdown:
-        specifier: 'catalog:'
-        version: 0.23.7(oxc-resolver@11.24.2)(publint@0.3.25)(tsx@4.23.15)(typescript@7.0.2)
-      typescript:
-        specifier: 'catalog:'
-        version: 7.0.2
-      vitest:
-        specifier: 'catalog:'
-        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(jsdom@31.0.1)(msw@3.0.9(@types/node@26.6.11)(typescript@7.0.2)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
-
-  packages/events-server:
-    dependencies:
-      '@fundusstack/core':
-        specifier: workspace:^
-        version: link:../core
-      '@fundusstack/platform-sdk':
-        specifier: workspace:^
-        version: link:../platform-sdk
-      '@fundusstack/server':
-        specifier: workspace:^
-        version: link:../server
-    devDependencies:
-      '@fundusstack/testing':
-        specifier: workspace:*
-        version: link:../testing
-      '@fundusstack/tsconfig':
-        specifier: workspace:*
-        version: link:../tsconfig
-      '@opentelemetry/sdk-trace':
-        specifier: 'catalog:'
-        version: 3.1.1(@opentelemetry/api@1.10.0)
-      '@types/node':
-        specifier: 'catalog:'
-        version: 26.6.11
-      msw:
-        specifier: 'catalog:'
-        version: 3.0.9(@types/node@26.6.11)(typescript@7.0.2)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
-      postgres:
-        specifier: 'catalog:'
-        version: 4.1.1
-      publint:
-        specifier: 'catalog:'
-        version: 0.3.25
-      tsdown:
-        specifier: 'catalog:'
-        version: 0.23.7(oxc-resolver@11.24.2)(publint@0.3.25)(tsx@4.23.15)(typescript@7.0.2)
-      typescript:
-        specifier: 'catalog:'
-        version: 7.0.2
-      vitest:
-        specifier: 'catalog:'
-        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(jsdom@31.0.1)(msw@3.0.9(@types/node@26.6.11)(typescript@7.0.2)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
-
-  packages/mail:
-    dependencies:
-      '@fundusstack/core':
-        specifier: workspace:^
-        version: link:../core
-      '@fundusstack/events-server':
-        specifier: workspace:^
-        version: link:../events-server
-      '@fundusstack/secrets':
-        specifier: workspace:^
-        version: link:../secrets
-      zod:
-        specifier: 'catalog:'
-        version: 4.6.7
-    devDependencies:
-      '@fundusstack/tsconfig':
-        specifier: workspace:*
-        version: link:../tsconfig
-      '@types/node':
-        specifier: 'catalog:'
-        version: 26.6.11
-      publint:
-        specifier: 'catalog:'
-        version: 0.3.25
-      tsdown:
-        specifier: 'catalog:'
-        version: 0.23.7(oxc-resolver@11.24.2)(publint@0.3.25)(tsx@4.23.15)(typescript@7.0.2)
-      typescript:
-        specifier: 'catalog:'
-        version: 7.0.2
-      vitest:
-        specifier: 'catalog:'
-        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(jsdom@31.0.1)(msw@3.0.9(@types/node@26.6.11)(typescript@7.0.2)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
-
-  packages/manifest:
-    dependencies:
-      '@fundusstack/core':
-        specifier: workspace:^
-        version: link:../core
-      zod:
-        specifier: 'catalog:'
-        version: 4.6.7
-    devDependencies:
-      '@fundusstack/tsconfig':
-        specifier: workspace:*
-        version: link:../tsconfig
-      '@types/node':
-        specifier: 'catalog:'
-        version: 26.6.11
-      publint:
-        specifier: 'catalog:'
-        version: 0.3.25
-      tsdown:
-        specifier: 'catalog:'
-        version: 0.23.7(oxc-resolver@11.24.2)(publint@0.3.25)(tsx@4.23.15)(typescript@7.0.2)
-      typescript:
-        specifier: 'catalog:'
-        version: 7.0.2
-      vitest:
-        specifier: 'catalog:'
-        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(jsdom@31.0.1)(msw@3.0.9(@types/node@26.6.11)(typescript@7.0.2)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
-
   packages/module-sdk:
     dependencies:
-      '@fundusstack/core':
-        specifier: workspace:^
-        version: link:../core
       '@fundusstack/platform-sdk':
         specifier: workspace:^
         version: link:../platform-sdk
-      '@fundusstack/secrets':
-        specifier: workspace:^
-        version: link:../secrets
-      '@fundusstack/ui':
-        specifier: workspace:^
-        version: link:../ui
       '@module-federation/enhanced':
         specifier: 'catalog:'
         version: 2.9.5(@rspack/core@2.3.5(@module-federation/runtime-tools@2.9.5)(@swc/helpers@0.5.24))(typescript@7.0.2)
@@ -890,28 +579,76 @@ importers:
       '@rsbuild/plugin-react':
         specifier: 'catalog:'
         version: 2.1.1(@rsbuild/core@2.3.7(@module-federation/runtime-tools@2.9.5))(@rspack/core@2.3.5(@module-federation/runtime-tools@2.9.5)(@swc/helpers@0.5.24))
+      class-variance-authority:
+        specifier: 'catalog:'
+        version: 0.7.1
+      clsx:
+        specifier: 'catalog:'
+        version: 2.1.1
+      cmdk:
+        specifier: 'catalog:'
+        version: 1.1.1(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       i18next:
         specifier: 'catalog:'
         version: 27.2.10(typescript@7.0.2)
+      lucide-react:
+        specifier: 'catalog:'
+        version: 1.82.0(@types/react@19.3.3)(react@19.3.1)
       openapi-fetch:
         specifier: 'catalog:'
         version: 0.17.0
+      radix-ui:
+        specifier: 'catalog:'
+        version: 1.8.1(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      tailwind-merge:
+        specifier: 'catalog:'
+        version: 3.7.1
+      uqr:
+        specifier: 'catalog:'
+        version: 0.1.3
       zod:
         specifier: 'catalog:'
         version: 4.6.7
     devDependencies:
-      '@fundusstack/tsconfig':
-        specifier: workspace:*
-        version: link:../tsconfig
+      '@fontsource-variable/geist':
+        specifier: 'catalog:'
+        version: 5.3.0
+      '@fontsource-variable/hanken-grotesk':
+        specifier: 'catalog:'
+        version: 5.3.0
+      '@fontsource-variable/inter':
+        specifier: 'catalog:'
+        version: 5.3.0
+      '@fontsource-variable/schibsted-grotesk':
+        specifier: 'catalog:'
+        version: 5.3.0
+      '@fontsource-variable/space-grotesk':
+        specifier: 'catalog:'
+        version: 5.3.0
+      '@fontsource/dm-mono':
+        specifier: 'catalog:'
+        version: 5.3.0
+      '@fontsource/space-mono':
+        specifier: 'catalog:'
+        version: 5.3.0
       '@rsbuild/core':
         specifier: 'catalog:'
         version: 2.3.7(@module-federation/runtime-tools@2.9.5)
       '@storybook/addon-a11y':
         specifier: 'catalog:'
         version: 10.6.9(storybook@10.6.9(@types/react@19.3.3)(react@19.3.1))
+      '@storybook/addon-docs':
+        specifier: 'catalog:'
+        version: 10.6.9(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(storybook@10.6.9(@types/react@19.3.3)(react@19.3.1))
+      '@storybook/addon-themes':
+        specifier: 'catalog:'
+        version: 10.6.9(storybook@10.6.9(@types/react@19.3.3)(react@19.3.1))
       '@storybook/react-vite':
         specifier: 'catalog:'
         version: 10.6.9(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(storybook@10.6.9(@types/react@19.3.3)(react@19.3.1))(typescript@7.0.2)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
+      '@tailwindcss/cli':
+        specifier: 'catalog:'
+        version: 4.3.5
       '@tailwindcss/vite':
         specifier: 'catalog:'
         version: 4.3.5(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
@@ -954,6 +691,9 @@ importers:
       storybook:
         specifier: 'catalog:'
         version: 10.6.9(@types/react@19.3.3)(react@19.3.1)
+      tailwindcss:
+        specifier: 'catalog:'
+        version: 4.3.5
       tsdown:
         specifier: 'catalog:'
         version: 0.23.7(oxc-resolver@11.24.2)(publint@0.3.25)(tsx@4.23.15)(typescript@7.0.2)
@@ -967,54 +707,8 @@ importers:
         specifier: 'catalog:'
         version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(jsdom@31.0.1)(msw@3.0.9(@types/node@26.6.11)(typescript@7.0.2)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
 
-  packages/mtls:
-    dependencies:
-      '@fundusstack/config':
-        specifier: workspace:^
-        version: link:../config
-      '@fundusstack/core':
-        specifier: workspace:^
-        version: link:../core
-      '@peculiar/x509':
-        specifier: 'catalog:'
-        version: 3.1.0(@peculiar/asn1-schema@3.1.0(asn1js@4.1.0))(asn1js@4.1.0)
-      reflect-metadata:
-        specifier: 'catalog:'
-        version: 0.2.2
-      undici:
-        specifier: 'catalog:'
-        version: 8.14.1
-      zod:
-        specifier: 'catalog:'
-        version: 4.6.7
-    devDependencies:
-      '@fundusstack/tsconfig':
-        specifier: workspace:*
-        version: link:../tsconfig
-      '@types/node':
-        specifier: 'catalog:'
-        version: 26.6.11
-      publint:
-        specifier: 'catalog:'
-        version: 0.3.25
-      tsdown:
-        specifier: 'catalog:'
-        version: 0.23.7(oxc-resolver@11.24.2)(publint@0.3.25)(tsx@4.23.15)(typescript@7.0.2)
-      typescript:
-        specifier: 'catalog:'
-        version: 7.0.2
-      vitest:
-        specifier: 'catalog:'
-        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(jsdom@31.0.1)(msw@3.0.9(@types/node@26.6.11)(typescript@7.0.2)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
-
   packages/platform-sdk:
     dependencies:
-      '@fundusstack/api-client':
-        specifier: workspace:^
-        version: link:../api-client
-      '@fundusstack/core':
-        specifier: workspace:^
-        version: link:../core
       openapi-fetch:
         specifier: 'catalog:'
         version: 0.17.0
@@ -1022,9 +716,6 @@ importers:
         specifier: 'catalog:'
         version: 4.6.7
     devDependencies:
-      '@fundusstack/tsconfig':
-        specifier: workspace:*
-        version: link:../tsconfig
       '@tanstack/react-query':
         specifier: 'catalog:'
         version: 5.108.4(@types/react@19.3.3)(react@19.3.1)
@@ -1065,91 +756,11 @@ importers:
         specifier: 'catalog:'
         version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(jsdom@31.0.1)(msw@3.0.9(@types/node@26.6.11)(typescript@7.0.2)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
 
-  packages/pseudonymization:
+  packages/server-sdk:
     dependencies:
-      '@fundusstack/approvals':
+      '@fundusstack/platform-sdk':
         specifier: workspace:^
-        version: link:../approvals
-      '@fundusstack/core':
-        specifier: workspace:^
-        version: link:../core
-      '@fundusstack/secrets':
-        specifier: workspace:^
-        version: link:../secrets
-    devDependencies:
-      '@fundusstack/testing':
-        specifier: workspace:*
-        version: link:../testing
-      '@fundusstack/tsconfig':
-        specifier: workspace:*
-        version: link:../tsconfig
-      '@types/node':
-        specifier: 'catalog:'
-        version: 26.6.11
-      postgres:
-        specifier: 'catalog:'
-        version: 4.1.1
-      publint:
-        specifier: 'catalog:'
-        version: 0.3.25
-      tsdown:
-        specifier: 'catalog:'
-        version: 0.23.7(oxc-resolver@11.24.2)(publint@0.3.25)(tsx@4.23.15)(typescript@7.0.2)
-      typescript:
-        specifier: 'catalog:'
-        version: 7.0.2
-      vitest:
-        specifier: 'catalog:'
-        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(jsdom@31.0.1)(msw@3.0.9(@types/node@26.6.11)(typescript@7.0.2)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
-
-  packages/secrets:
-    dependencies:
-      '@fundusstack/core':
-        specifier: workspace:^
-        version: link:../core
-      zod:
-        specifier: 'catalog:'
-        version: 4.6.7
-    devDependencies:
-      '@fundusstack/mtls':
-        specifier: workspace:*
-        version: link:../mtls
-      '@fundusstack/testing':
-        specifier: workspace:*
-        version: link:../testing
-      '@fundusstack/tsconfig':
-        specifier: workspace:*
-        version: link:../tsconfig
-      '@types/node':
-        specifier: 'catalog:'
-        version: 26.6.11
-      msw:
-        specifier: 'catalog:'
-        version: 3.0.9(@types/node@26.6.11)(typescript@7.0.2)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
-      publint:
-        specifier: 'catalog:'
-        version: 0.3.25
-      testcontainers:
-        specifier: 'catalog:'
-        version: 12.2.2(bare-buffer@3.7.3)
-      tsdown:
-        specifier: 'catalog:'
-        version: 0.23.7(oxc-resolver@11.24.2)(publint@0.3.25)(tsx@4.23.15)(typescript@7.0.2)
-      typescript:
-        specifier: 'catalog:'
-        version: 7.0.2
-      vitest:
-        specifier: 'catalog:'
-        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(jsdom@31.0.1)(msw@3.0.9(@types/node@26.6.11)(typescript@7.0.2)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
-
-  packages/server:
-    dependencies:
-      '@fundusstack/config':
-        specifier: workspace:^
-        version: link:../config
-      '@fundusstack/core':
-        specifier: workspace:^
-        version: link:../core
+        version: link:../platform-sdk
       '@opentelemetry/api':
         specifier: 'catalog:'
         version: 1.10.0
@@ -1171,28 +782,46 @@ importers:
       '@opentelemetry/sdk-trace':
         specifier: 'catalog:'
         version: 3.1.1(@opentelemetry/api@1.10.0)
+      '@peculiar/x509':
+        specifier: 'catalog:'
+        version: 3.1.0(@peculiar/asn1-schema@3.1.0(asn1js@4.1.0))(asn1js@4.1.0)
       h3:
         specifier: 'catalog:'
         version: 2.0.8(crossws@0.4.17(srvx@1.0.8))(ocache@0.3.2)
       jose:
         specifier: 'catalog:'
         version: 6.2.18
+      reflect-metadata:
+        specifier: 'catalog:'
+        version: 0.2.2
+      undici:
+        specifier: 'catalog:'
+        version: 8.14.1
+      yaml:
+        specifier: 'catalog:'
+        version: 2.9.1
       zod:
         specifier: 'catalog:'
         version: 4.6.7
     devDependencies:
-      '@fundusstack/tsconfig':
+      '@fundusstack/testing-sdk':
         specifier: workspace:*
-        version: link:../tsconfig
+        version: link:../testing-sdk
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.11
       msw:
         specifier: 'catalog:'
         version: 3.0.9(@types/node@26.6.11)(typescript@7.0.2)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
+      postgres:
+        specifier: 'catalog:'
+        version: 4.1.1
       publint:
         specifier: 'catalog:'
         version: 0.3.25
+      testcontainers:
+        specifier: 'catalog:'
+        version: 12.2.2(bare-buffer@3.7.3)
       tsdown:
         specifier: 'catalog:'
         version: 0.23.7(oxc-resolver@11.24.2)(publint@0.3.25)(tsx@4.23.15)(typescript@7.0.2)
@@ -1203,54 +832,14 @@ importers:
         specifier: 'catalog:'
         version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(jsdom@31.0.1)(msw@3.0.9(@types/node@26.6.11)(typescript@7.0.2)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
 
-  packages/static-server:
+  packages/testing-sdk:
     dependencies:
-      '@fundusstack/config':
+      '@fundusstack/platform-sdk':
         specifier: workspace:^
-        version: link:../config
-      '@fundusstack/core':
+        version: link:../platform-sdk
+      '@fundusstack/server-sdk':
         specifier: workspace:^
-        version: link:../core
-      '@fundusstack/mtls':
-        specifier: workspace:^
-        version: link:../mtls
-      zod:
-        specifier: 'catalog:'
-        version: 4.6.7
-    devDependencies:
-      '@fundusstack/tsconfig':
-        specifier: workspace:*
-        version: link:../tsconfig
-      '@types/node':
-        specifier: 'catalog:'
-        version: 26.6.11
-      publint:
-        specifier: 'catalog:'
-        version: 0.3.25
-      tsdown:
-        specifier: 'catalog:'
-        version: 0.23.7(oxc-resolver@11.24.2)(publint@0.3.25)(tsx@4.23.15)(typescript@7.0.2)
-      typescript:
-        specifier: 'catalog:'
-        version: 7.0.2
-      vitest:
-        specifier: 'catalog:'
-        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(jsdom@31.0.1)(msw@3.0.9(@types/node@26.6.11)(typescript@7.0.2)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
-
-  packages/testing:
-    dependencies:
-      '@fundusstack/authz':
-        specifier: workspace:^
-        version: link:../authz
-      '@fundusstack/core':
-        specifier: workspace:^
-        version: link:../core
-      '@fundusstack/manifest':
-        specifier: workspace:^
-        version: link:../manifest
-      '@fundusstack/mtls':
-        specifier: workspace:^
-        version: link:../mtls
+        version: link:../server-sdk
       jose:
         specifier: 'catalog:'
         version: 6.2.18
@@ -1267,15 +856,6 @@ importers:
       '@cucumber/cucumber':
         specifier: 'catalog:'
         version: 13.3.0
-      '@fundusstack/platform-sdk':
-        specifier: workspace:*
-        version: link:../platform-sdk
-      '@fundusstack/server':
-        specifier: workspace:*
-        version: link:../server
-      '@fundusstack/tsconfig':
-        specifier: workspace:*
-        version: link:../tsconfig
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.11
@@ -1295,135 +875,14 @@ importers:
         specifier: 'catalog:'
         version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(jsdom@31.0.1)(msw@3.0.9(@types/node@26.6.11)(typescript@7.0.2)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
 
-  packages/tsconfig:
-    devDependencies:
-      publint:
-        specifier: 'catalog:'
-        version: 0.3.25
-
-  packages/ui:
-    dependencies:
-      '@fundusstack/core':
-        specifier: workspace:^
-        version: link:../core
-      class-variance-authority:
-        specifier: 'catalog:'
-        version: 0.7.1
-      clsx:
-        specifier: 'catalog:'
-        version: 2.1.1
-      cmdk:
-        specifier: 'catalog:'
-        version: 1.1.1(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      i18next:
-        specifier: 'catalog:'
-        version: 27.2.10(typescript@7.0.2)
-      lucide-react:
-        specifier: 'catalog:'
-        version: 1.82.0(@types/react@19.3.3)(react@19.3.1)
-      radix-ui:
-        specifier: 'catalog:'
-        version: 1.8.1(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      tailwind-merge:
-        specifier: 'catalog:'
-        version: 3.7.1
-      uqr:
-        specifier: 'catalog:'
-        version: 0.1.3
-    devDependencies:
-      '@fontsource-variable/geist':
-        specifier: 'catalog:'
-        version: 5.3.0
-      '@fontsource-variable/hanken-grotesk':
-        specifier: 'catalog:'
-        version: 5.3.0
-      '@fontsource-variable/inter':
-        specifier: 'catalog:'
-        version: 5.3.0
-      '@fontsource-variable/schibsted-grotesk':
-        specifier: 'catalog:'
-        version: 5.3.0
-      '@fontsource-variable/space-grotesk':
-        specifier: 'catalog:'
-        version: 5.3.0
-      '@fontsource/dm-mono':
-        specifier: 'catalog:'
-        version: 5.3.0
-      '@fontsource/space-mono':
-        specifier: 'catalog:'
-        version: 5.3.0
-      '@fundusstack/module-sdk':
-        specifier: workspace:*
-        version: link:../module-sdk
-      '@fundusstack/tsconfig':
-        specifier: workspace:*
-        version: link:../tsconfig
-      '@storybook/addon-a11y':
-        specifier: 'catalog:'
-        version: 10.6.9(storybook@10.6.9(@types/react@19.3.3)(react@19.3.1))
-      '@storybook/addon-docs':
-        specifier: 'catalog:'
-        version: 10.6.9(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(storybook@10.6.9(@types/react@19.3.3)(react@19.3.1))
-      '@storybook/addon-themes':
-        specifier: 'catalog:'
-        version: 10.6.9(storybook@10.6.9(@types/react@19.3.3)(react@19.3.1))
-      '@storybook/react-vite':
-        specifier: 'catalog:'
-        version: 10.6.9(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(storybook@10.6.9(@types/react@19.3.3)(react@19.3.1))(typescript@7.0.2)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
-      '@tailwindcss/cli':
-        specifier: 'catalog:'
-        version: 4.3.5
-      '@tailwindcss/vite':
-        specifier: 'catalog:'
-        version: 4.3.5(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.3
-      '@types/react-dom':
-        specifier: 'catalog:'
-        version: 19.3.0(@types/react@19.3.3)
-      axe-core:
-        specifier: 'catalog:'
-        version: 4.14.1
-      playwright:
-        specifier: 'catalog:'
-        version: 1.65.2
-      publint:
-        specifier: 'catalog:'
-        version: 0.3.25
-      react:
-        specifier: 'catalog:'
-        version: 19.3.1
-      react-dom:
-        specifier: 'catalog:'
-        version: 19.3.1(react@19.3.1)
-      storybook:
-        specifier: 'catalog:'
-        version: 10.6.9(@types/react@19.3.3)(react@19.3.1)
-      tailwindcss:
-        specifier: 'catalog:'
-        version: 4.3.5
-      tsdown:
-        specifier: 'catalog:'
-        version: 0.23.7(oxc-resolver@11.24.2)(publint@0.3.25)(tsx@4.23.15)(typescript@7.0.2)
-      typescript:
-        specifier: 'catalog:'
-        version: 7.0.2
-      vite:
-        specifier: 'catalog:'
-        version: 8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)
-      vitest:
-        specifier: 'catalog:'
-        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(jsdom@31.0.1)(msw@3.0.9(@types/node@26.6.11)(typescript@7.0.2)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
-
   tooling/build:
     dependencies:
-      '@fundusstack/core':
-        specifier: workspace:*
-        version: link:../../packages/core
       '@fundusstack/module-sdk':
         specifier: workspace:*
         version: link:../../packages/module-sdk
+      '@fundusstack/platform-sdk':
+        specifier: workspace:*
+        version: link:../../packages/platform-sdk
       '@module-federation/rsbuild-plugin':
         specifier: 'catalog:'
         version: 2.9.5(@rsbuild/core@2.3.7(@module-federation/runtime-tools@2.9.5))(@rspack/core@2.3.5(@module-federation/runtime-tools@2.9.5)(@swc/helpers@0.5.24))(typescript@7.0.2)
@@ -1431,9 +890,6 @@ importers:
         specifier: 'catalog:'
         version: 2.1.1(@rsbuild/core@2.3.7(@module-federation/runtime-tools@2.9.5))(@rspack/core@2.3.5(@module-federation/runtime-tools@2.9.5)(@swc/helpers@0.5.24))
     devDependencies:
-      '@fundusstack/tsconfig':
-        specifier: workspace:*
-        version: link:../../packages/tsconfig
       '@module-federation/enhanced':
         specifier: 'catalog:'
         version: 2.9.5(@rspack/core@2.3.5(@module-federation/runtime-tools@2.9.5)(@swc/helpers@0.5.24))(typescript@7.0.2)

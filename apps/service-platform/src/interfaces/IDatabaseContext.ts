@@ -1,4 +1,4 @@
-import type { ITraceContext } from "@fundusstack/server";
+import type { ITraceContext } from "@fundusstack/server-sdk/http";
 import type { ITenant } from "./ITenant.ts";
 
 /**

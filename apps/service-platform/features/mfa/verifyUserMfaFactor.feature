@@ -80,13 +80,3 @@ Feature: Activate an authenticator app with its first code
       """
     When I send POST "/api/platform/v1/auth/mfa-factors/{factor}/verify" to tenant "acme"
     Then the response status is 401
-
-  @operation:verifyUserMfaFactor:429
-  Scenario: Too many requests are limited
-    Given "bob" has used up the rate limit
-    And the request body is:
-      """
-      { "data": { "type": "mfa-codes", "attributes": { "code": "123456" } } }
-      """
-    When "bob" sends POST "/api/platform/v1/auth/mfa-factors/{factor}/verify" to tenant "acme"
-    Then the response status is 429

@@ -3,7 +3,8 @@
  * scenario's own that knows how long the data of an ended demo is kept and
  * where people ask, behind a gateway, and what a page does not say.
  */
-import { findFreePort, interpolate, requireLastExchange } from "@fundusstack/testing";
+import { findFreePort } from "@fundusstack/testing-sdk/environment";
+import { interpolate, requireLastExchange } from "@fundusstack/testing-sdk/steps";
 import { ok } from "node:assert/strict";
 import { Given, Then } from "@cucumber/cucumber";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";

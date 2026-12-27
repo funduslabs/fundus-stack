@@ -1,4 +1,4 @@
-import type { ISecretSourceResult } from "@fundusstack/secrets";
+import type { ISecretSourceResult } from "@fundusstack/server-sdk/secrets";
 import type { ITenant } from "../../../interfaces/ITenant.ts";
 import { ROOT_PATH } from "../constants/ROOT_PATH.ts";
 import type { IBoundSecret } from "../interfaces/IBoundSecret.ts";

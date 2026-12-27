@@ -1,4 +1,4 @@
-import { type IMemoized, memoize } from "@fundusstack/core";
+import { type IMemoized, memoize } from "@fundusstack/platform-sdk/core";
 import { createTenantTransport } from "../transport/createTenantTransport.ts";
 import type { ITenantTransport } from "../transport/interfaces/ITenantTransport.ts";
 import { useGatewayConfig } from "./useGatewayConfig.ts";

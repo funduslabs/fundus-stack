@@ -1,4 +1,4 @@
-import { attemptSync, eventEnvelopeSchema, type IEventEnvelope } from "@fundusstack/core";
+import { attemptSync, eventEnvelopeSchema, type IEventEnvelope } from "@fundusstack/platform-sdk/core";
 import type { IRealtimeHubContext } from "../interfaces/IRealtimeHubContext.ts";
 import { REALTIME_CHANNEL_PREFIX } from "../constants/REALTIME_CHANNEL_PREFIX.ts";
 

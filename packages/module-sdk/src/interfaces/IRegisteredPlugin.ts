@@ -1,4 +1,4 @@
-import type { IResult } from "@fundusstack/core";
+import type { IResult } from "@fundusstack/platform-sdk/core";
 import type { IPlugin } from "./IPlugin.ts";
 import type { IResolvedPlugin } from "./IResolvedPlugin.ts";
 

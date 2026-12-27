@@ -1,5 +1,5 @@
-import { FundusError } from "@fundusstack/core";
-import { EXCHANGE_CACHE_MS, hashOfCredential, type IRequestFields } from "@fundusstack/server";
+import { FundusError } from "@fundusstack/platform-sdk/core";
+import { EXCHANGE_CACHE_MS, hashOfCredential, type IRequestFields } from "@fundusstack/server-sdk/http";
 import { z } from "zod";
 import { forwardRequest } from "../forwarding/forwardRequest.ts";
 import type { IExchange } from "./interfaces/IExchange.ts";

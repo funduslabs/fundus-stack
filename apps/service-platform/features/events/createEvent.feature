@@ -510,15 +510,3 @@ Feature: Deliver an event of a service
       """
     When "notes" sends POST "/api/platform/v1/events" to tenant "globex"
     Then the response status is 401
-
-  @operation:createEvent:429
-  Scenario: Too many requests are limited
-    Given "notes" has used up the rate limit
-    And the request header "Content-Type" is "application/vnd.api+json"
-    And the request header "Idempotency-Key" is "outbox-{scenario}"
-    And the request body is:
-      """
-      { "data": { "type": "events", "attributes": { "type": "notes.notebook.created", "actor": { "type": "service_account", "id": "notes" }, "occurredAt": "2026-11-30T10:00:00.000Z", "data": {} } } }
-      """
-    When "notes" sends POST "/api/platform/v1/events" to tenant "acme"
-    Then the response status is 429

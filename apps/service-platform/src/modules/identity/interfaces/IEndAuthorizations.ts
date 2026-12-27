@@ -1,4 +1,4 @@
-import type { IActor } from "@fundusstack/core";
+import type { IActor } from "@fundusstack/platform-sdk/core";
 
 /**
  * Ends authorizations: deletes consents and revokes grants and their tokens.

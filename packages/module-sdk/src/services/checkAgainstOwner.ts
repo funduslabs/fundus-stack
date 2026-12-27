@@ -1,4 +1,4 @@
-import { err, type IResult } from "@fundusstack/core";
+import { err, type IResult } from "@fundusstack/platform-sdk/core";
 import type { IExtensionPoint } from "../interfaces/IExtensionPoint.ts";
 import type { IPlugin } from "../interfaces/IPlugin.ts";
 import { validateMeta } from "./validateMeta.ts";

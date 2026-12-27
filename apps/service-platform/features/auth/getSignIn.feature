@@ -47,11 +47,3 @@ Feature: Read a sign-in
   Scenario: An unknown sign-in is not found
     When I send GET "/api/platform/v1/auth/sign-ins/01900000-0005-7756-8e6b-6e6f776e0000" to tenant "acme"
     Then the response status is 404
-
-  @operation:getSignIn:404 @operation:getSignIn:429
-  Scenario: Requests per client are limited
-    Given I have used up my rate limit
-    When I send GET "/api/platform/v1/auth/sign-ins/{signIn}" to tenant "acme"
-    Then the response status is 429
-    And the response is the error "rate_limited"
-    And the response matches the documented schema

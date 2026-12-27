@@ -1,5 +1,5 @@
-import { attempt, err, type IResult, ok } from "@fundusstack/core";
-import { readBearerToken, type IRequestError, WAY_OUT_HEADERS } from "@fundusstack/server";
+import { attempt, err, type IResult, ok } from "@fundusstack/platform-sdk/core";
+import { readBearerToken, type IRequestError, WAY_OUT_HEADERS } from "@fundusstack/server-sdk/http";
 import type { IWayOutCaller } from "../interfaces/IWayOutCaller.ts";
 import { wayOutCallerSchema } from "../schemas/wayOutCallerSchema.ts";
 import { wayOutError } from "../errors/wayOutError.ts";

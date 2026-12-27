@@ -5,7 +5,7 @@
  */
 import { ok } from "node:assert/strict";
 import { randomUUID } from "node:crypto";
-import { waitUntil } from "@fundusstack/testing";
+import { waitUntil } from "@fundusstack/testing-sdk/steps";
 import type { PlatformWorld } from "../interfaces/PlatformWorld.ts";
 
 /** A child process that converts a logo, as the kernel shows it. */

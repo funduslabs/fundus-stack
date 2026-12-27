@@ -1,4 +1,4 @@
-import { SegmentedControl, SegmentedControlItem } from "@fundusstack/ui";
+import { SegmentedControl, SegmentedControlItem } from "@fundusstack/module-sdk/components";
 import { type JSX, useId } from "react";
 import type { IChoiceControlProps } from "../interfaces/IChoiceControlProps.ts";
 

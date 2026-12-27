@@ -1,5 +1,5 @@
-import type { IErrorCode } from "@fundusstack/core";
-import { type IRequestError, WAY_OUT_HEADERS } from "@fundusstack/server";
+import type { IErrorCode } from "@fundusstack/platform-sdk/core";
+import { type IRequestError, WAY_OUT_HEADERS } from "@fundusstack/server-sdk/http";
 
 /**
  * An answer of the way out itself: the error with the header that tells the

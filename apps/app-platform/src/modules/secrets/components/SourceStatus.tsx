@@ -1,4 +1,4 @@
-import { Badge, Skeleton } from "@fundusstack/ui";
+import { Badge, Skeleton } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import { SOURCE_STATE_TONES } from "../constants/SOURCE_STATE_TONES.ts";
 import { useSecretsText } from "../hooks/useSecretsText.ts";

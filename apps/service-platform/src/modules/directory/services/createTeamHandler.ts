@@ -1,5 +1,9 @@
-import { type IResult, ok } from "@fundusstack/core";
-import { createResourceResult, type IOperationResult, type IRequestError } from "@fundusstack/server";
+import { type IResult, ok } from "@fundusstack/platform-sdk/core";
+import {
+  createResourceResult,
+  type IOperationResult,
+  type IRequestError,
+} from "@fundusstack/server-sdk/http";
 import { toTeamResource } from "./toTeamResource.ts";
 import { createTeam } from "./createTeam.ts";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";

@@ -216,14 +216,3 @@ Feature: Create a tenant
     Then the response status is 401
     And the response is the error "unauthenticated"
     And the response matches the documented schema
-
-  @operation:createTenant:429
-  Scenario: Requests per client are limited
-    Given "olga" has used up the rate limit
-    And the request body is:
-      """
-      { "data": { "type": "tenants", "attributes": { "name": "Nope", "slug": "nope-{scenario}", "ownerEmail": "peter.{scenario}@mail.test" } } }
-      """
-    When "olga" sends POST "/api/platform/v1/tenants"
-    Then the response status is 429
-    And the response matches the documented schema

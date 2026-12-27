@@ -1,4 +1,4 @@
-import type { IJsonApiResource, IListPage } from "@fundusstack/server";
+import type { IJsonApiResource, IListPage } from "@fundusstack/server-sdk/http";
 import type { IWebhookDelivery } from "./IWebhookDelivery.ts";
 
 /**

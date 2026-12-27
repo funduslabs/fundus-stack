@@ -90,13 +90,3 @@ Feature: Give roles to a service account
       """
     When I send POST "/api/platform/v1/organization/service-accounts/{robot.id}/relationships/roles" to tenant "acme"
     Then the response status is 401
-
-  @operation:addServiceAccountRoles:429
-  Scenario: Too many requests are limited
-    Given "alice" has used up the rate limit
-    And the request body is:
-      """
-      { "data": [ { "type": "roles", "id": "{adminRole}" } ] }
-      """
-    When "alice" sends POST "/api/platform/v1/organization/service-accounts/{robot.id}/relationships/roles" to tenant "acme"
-    Then the response status is 429

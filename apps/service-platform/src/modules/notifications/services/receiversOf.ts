@@ -1,6 +1,12 @@
-import { isSpiceDbInvalidArgument, lookupSubjects } from "@fundusstack/authz";
-import { err, type IEventAudience, type IEventEnvelope, type IResult, ok } from "@fundusstack/core";
-import type { IRequestError } from "@fundusstack/server";
+import { isSpiceDbInvalidArgument, lookupSubjects } from "@fundusstack/server-sdk/spicedb";
+import {
+  err,
+  type IEventAudience,
+  type IEventEnvelope,
+  type IResult,
+  ok,
+} from "@fundusstack/platform-sdk/core";
+import type { IRequestError } from "@fundusstack/server-sdk/http";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
 import type { IWorkContext } from "../../../interfaces/IWorkContext.ts";
 import { listActiveUserIds } from "../../../repositories/listActiveUserIds.ts";

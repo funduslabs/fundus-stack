@@ -1,6 +1,6 @@
-import { err, type IResult, ok } from "@fundusstack/core";
-import type { ISecretEntryPage } from "@fundusstack/secrets";
-import { type IOperationResult, type IRequestError, parseFilters } from "@fundusstack/server";
+import { err, type IResult, ok } from "@fundusstack/platform-sdk/core";
+import type { ISecretEntryPage } from "@fundusstack/server-sdk/secrets";
+import { type IOperationResult, type IRequestError, parseFilters } from "@fundusstack/server-sdk/http";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { hasResourcePermission } from "../../../services/hasResourcePermission.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";

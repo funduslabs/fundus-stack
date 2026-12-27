@@ -1,4 +1,4 @@
-import type { IEventAudience, IEventEnvelope } from "@fundusstack/core";
+import type { IEventAudience, IEventEnvelope } from "@fundusstack/platform-sdk/core";
 import { spiceDbPermissionOf } from "./spiceDbPermissionOf.ts";
 import type { ITenantPermission } from "../interfaces/ITenantPermission.ts";
 import { isOperatorEvent } from "./isOperatorEvent.ts";

@@ -2,8 +2,8 @@
  * @file `Then` steps for the privacy notice below a mail (`TEST_PRIVACY`),
  * in the HTML and the plain text, and for the mails of every kind.
  */
-import { MAIL_KINDS } from "@fundusstack/mail";
-import { waitUntil } from "@fundusstack/testing";
+import { MAIL_KINDS } from "@fundusstack/server-sdk/mail";
+import { waitUntil } from "@fundusstack/testing-sdk/steps";
 import { ok } from "node:assert/strict";
 import { Then } from "@cucumber/cucumber";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";

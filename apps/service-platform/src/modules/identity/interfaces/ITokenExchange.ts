@@ -1,4 +1,4 @@
-import type { IErrorCode } from "@fundusstack/core";
+import type { IErrorCode } from "@fundusstack/platform-sdk/core";
 import type { IUser } from "../../../interfaces/IUser.ts";
 import type { IGrant } from "./IGrant.ts";
 import type { IIssuedTokens } from "./IIssuedTokens.ts";

@@ -7,7 +7,7 @@ import {
   SelectValue,
   Skeleton,
   Text,
-} from "@fundusstack/ui";
+} from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import { useSecretSources } from "../hooks/useSecretSources.ts";
 import { useSecretsText } from "../hooks/useSecretsText.ts";

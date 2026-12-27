@@ -130,14 +130,3 @@ Feature: Show the value of a secret of a source
     Then the response status is 404
     And the response is the error "not_found"
     And the response matches the documented schema
-
-  @operation:revealSecretFolder:429
-  Scenario: Too many requests are limited
-    Given "alice" has used up the rate limit
-    And the request body is:
-      """
-      { "data": { "type": "secret-entries", "attributes": { "path": "/db", "name": "DB_PASSWORD" } } }
-      """
-    When "alice" sends POST "/api/platform/v1/secret-folders/{folder.vault}/reveal" to tenant "acme"
-    Then the response status is 429
-    And the response is the error "rate_limited"

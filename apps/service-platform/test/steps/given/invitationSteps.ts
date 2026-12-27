@@ -3,7 +3,7 @@
  * accepts the link from the mail like the invitation page and is signed in.
  */
 import { Given } from "@cucumber/cucumber";
-import { interpolate, waitUntil } from "@fundusstack/testing";
+import { interpolate, waitUntil } from "@fundusstack/testing-sdk/steps";
 import { createTestClient } from "../../support/createTestClient.ts";
 import { acceptInvitationThroughApi } from "../../support/identity/acceptInvitationThroughApi.ts";
 import { readUserIdThroughApi } from "../../support/identity/readUserIdThroughApi.ts";

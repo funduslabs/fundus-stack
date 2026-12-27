@@ -1,4 +1,4 @@
-import { Badge, type IDataTableColumn } from "@fundusstack/ui";
+import { Badge, type IDataTableColumn } from "@fundusstack/module-sdk/components";
 import { SecretRowName } from "../components/SecretRowName.tsx";
 import type { ISecretRow } from "../interfaces/ISecretRow.ts";
 import { useFormatTime } from "./useFormatTime.ts";

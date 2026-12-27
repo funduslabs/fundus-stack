@@ -1,5 +1,5 @@
-import { isSpiceDbInvalidArgument, type ISpiceDbError } from "@fundusstack/authz";
-import type { IRequestError } from "@fundusstack/server";
+import { isSpiceDbInvalidArgument, type ISpiceDbError } from "@fundusstack/server-sdk/spicedb";
+import type { IRequestError } from "@fundusstack/server-sdk/http";
 import { spiceDbFailure } from "../../../services/spiceDbFailure.ts";
 import { invalidRequestError } from "./invalidRequestError.ts";
 

@@ -1,4 +1,4 @@
-import { type IMemoized, memoize } from "@fundusstack/core";
+import { type IMemoized, memoize } from "@fundusstack/platform-sdk/core";
 import { createAddressBook } from "../addressing/createAddressBook.ts";
 import type { IAddressBook } from "../addressing/interfaces/IAddressBook.ts";
 import { useGatewayConfig } from "./useGatewayConfig.ts";

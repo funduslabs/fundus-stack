@@ -6,8 +6,8 @@ it: over SMTP, through the API of a mail provider, or any other way. Fundus ship
 for everyone who wants to write their own, in any language. Nothing here requires reading the code of Fundus.
 
 The binding definition is the OpenAPI document
-[`mailService.v1.json`](../packages/mail/openapi/mailService.v1.json), published in the npm package
-`@fundusstack/mail`. This guide explains it.
+[`mailService.v1.json`](../packages/server-sdk/openapi/mailService.v1.json), published in the npm package
+`@fundusstack/server-sdk` as `@fundusstack/server-sdk/mail/mailService.v1.json`. This guide explains it.
 
 ## Trust first
 
@@ -87,8 +87,8 @@ before you parse them, and compare in constant time. Answer `401` and do nothing
 - `webhook-timestamp` is more than 5 minutes away from your clock, so a recorded request cannot be replayed later;
 - no signature in `webhook-signature` matches.
 
-A mail service written in TypeScript can use `receiveMail` of `@fundusstack/mail`, which does all of this and checks
-the document as well ([README](../packages/mail/README.md)).
+A mail service written in TypeScript can use `receiveMail` of `@fundusstack/server-sdk/mail`, which does all of this and checks
+the document as well ([README](../packages/server-sdk/README.md#mail)).
 
 ## Answering
 

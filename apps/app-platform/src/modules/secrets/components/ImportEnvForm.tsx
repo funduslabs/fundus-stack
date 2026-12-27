@@ -1,4 +1,4 @@
-import { Alert, Button, DialogBody, DialogFooter, Field, Switch } from "@fundusstack/ui";
+import { Alert, Button, DialogBody, DialogFooter, Field, Switch } from "@fundusstack/module-sdk/components";
 import { type FormEvent, type JSX, useState } from "react";
 import { useSecretsErrorText } from "../hooks/useSecretsErrorText.ts";
 import { useSecretsText } from "../hooks/useSecretsText.ts";

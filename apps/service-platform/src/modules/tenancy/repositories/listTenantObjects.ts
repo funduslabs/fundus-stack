@@ -1,4 +1,4 @@
-import type { IObjectReference } from "@fundusstack/authz";
+import type { IObjectReference } from "@fundusstack/server-sdk/spicedb";
 import { sql } from "drizzle-orm";
 import { platformSchema } from "../../../tables/platformSchema.ts";
 import type { ITenantDataTable } from "../../../interfaces/ITenantDataTable.ts";

@@ -1,4 +1,4 @@
-import { DataTable } from "@fundusstack/ui";
+import { DataTable } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import { InlineReadError } from "../../../components/InlineReadError.tsx";
 import type { IAccessListProps } from "../interfaces/IAccessListProps.ts";

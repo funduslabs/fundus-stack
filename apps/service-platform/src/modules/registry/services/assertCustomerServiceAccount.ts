@@ -1,5 +1,5 @@
-import { err, type IResult, ok } from "@fundusstack/core";
-import type { IRequestError } from "@fundusstack/server";
+import { err, type IResult, ok } from "@fundusstack/platform-sdk/core";
+import type { IRequestError } from "@fundusstack/server-sdk/http";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
 import { hasResourcePermission } from "../../../services/hasResourcePermission.ts";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";

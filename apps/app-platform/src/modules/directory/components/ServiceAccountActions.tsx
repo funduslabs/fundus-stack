@@ -1,4 +1,4 @@
-import { Button } from "@fundusstack/ui";
+import { Button } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import type { IServiceAccountActionsProps } from "../interfaces/IServiceAccountActionsProps.ts";
 import { useDirectoryText } from "../hooks/useDirectoryText.ts";

@@ -1,4 +1,4 @@
-import { attempt } from "@fundusstack/core";
+import { attempt } from "@fundusstack/platform-sdk/core";
 import type { PlatformFetch } from "@fundusstack/module-sdk";
 import { useState } from "react";
 import type { IAuthorizationDecision } from "../interfaces/IAuthorizationDecision.ts";

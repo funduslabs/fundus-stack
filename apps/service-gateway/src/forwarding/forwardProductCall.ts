@@ -1,5 +1,5 @@
-import { FundusError } from "@fundusstack/core";
-import type { ILogCaller } from "@fundusstack/server";
+import { FundusError } from "@fundusstack/platform-sdk/core";
+import type { ILogCaller } from "@fundusstack/server-sdk/http";
 import type { IAccessTarget } from "../accessLog/interfaces/IAccessTarget.ts";
 import { fallbackPathOf } from "../accessLog/fallbackPathOf.ts";
 import { recordAccessTarget } from "../accessLog/recordAccessTarget.ts";

@@ -1,4 +1,4 @@
-import type { IMailAddress } from "@fundusstack/mail";
+import type { IMailAddress } from "@fundusstack/server-sdk/mail";
 
 /** What the queue stores of a mail only encrypted: sender, recipient, subject, HTML and text. */
 export interface IMailContent {

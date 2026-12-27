@@ -1,5 +1,5 @@
-import { type IResult, ok } from "@fundusstack/core";
-import { checkDocumentId, type IOperationResult, type IRequestError } from "@fundusstack/server";
+import { type IResult, ok } from "@fundusstack/platform-sdk/core";
+import { checkDocumentId, type IOperationResult, type IRequestError } from "@fundusstack/server-sdk/http";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";

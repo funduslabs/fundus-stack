@@ -1,4 +1,4 @@
-import { Page } from "@fundusstack/ui";
+import { Page } from "@fundusstack/module-sdk/components";
 import { type JSX, useState } from "react";
 import { PLATFORM_PERMISSIONS } from "../../../constants/PLATFORM_PERMISSIONS.ts";
 import { useHolds } from "../../../hooks/useHolds.ts";

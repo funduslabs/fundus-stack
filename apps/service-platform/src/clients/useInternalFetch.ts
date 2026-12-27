@@ -1,5 +1,5 @@
-import { type IMemoized, memoize } from "@fundusstack/core";
-import type { IMtlsFetch } from "@fundusstack/mtls";
+import { type IMemoized, memoize } from "@fundusstack/platform-sdk/core";
+import type { IMtlsFetch } from "@fundusstack/server-sdk/mtls";
 import { createInternalFetch } from "../services/createInternalFetch.ts";
 import { valueOrExit } from "../services/valueOrExit.ts";
 import { useLogger } from "./useLogger.ts";

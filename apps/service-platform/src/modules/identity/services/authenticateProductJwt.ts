@@ -1,5 +1,5 @@
-import { isUuid } from "@fundusstack/core";
-import type { IPlatformJwtClaims } from "@fundusstack/server";
+import { isUuid } from "@fundusstack/platform-sdk/core";
+import type { IPlatformJwtClaims } from "@fundusstack/server-sdk/http";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { findRegisteredProduct } from "../../../services/findRegisteredProduct.ts";

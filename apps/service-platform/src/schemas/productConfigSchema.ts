@@ -1,5 +1,5 @@
-import { WAY_OUT_AUDIENCE } from "@fundusstack/server";
-import { isUuid } from "@fundusstack/core";
+import { WAY_OUT_AUDIENCE } from "@fundusstack/server-sdk/http";
+import { isUuid } from "@fundusstack/platform-sdk/core";
 import { z } from "zod";
 import { clientJwksSchema } from "./clientJwksSchema.ts";
 import { isCustomerServiceSlug } from "../services/isCustomerServiceSlug.ts";

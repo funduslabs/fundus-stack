@@ -1,4 +1,4 @@
-import { interpolate } from "@fundusstack/testing";
+import { interpolate } from "@fundusstack/testing-sdk/steps";
 import { randomUUID } from "node:crypto";
 import { importJWK, SignJWT } from "jose";
 import type { GrantAssertionFixture } from "../interfaces/GrantAssertionFixture.ts";

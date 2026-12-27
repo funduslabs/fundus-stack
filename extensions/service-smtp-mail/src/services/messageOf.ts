@@ -1,4 +1,4 @@
-import type { IMail, IMailAddress } from "@fundusstack/mail";
+import type { IMail, IMailAddress } from "@fundusstack/server-sdk/mail";
 import type { SendMailOptions } from "nodemailer";
 
 /** An address of the contract as nodemailer takes it, with its display name when it has one. */

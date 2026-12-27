@@ -1,5 +1,5 @@
-import { attempt, type ILogger } from "@fundusstack/core";
-import { ADDRESS_AUTHORITY_CHANGE_MS, addressAuthorityKeysOf } from "@fundusstack/server";
+import { attempt, type ILogger } from "@fundusstack/platform-sdk/core";
+import { ADDRESS_AUTHORITY_CHANGE_MS, addressAuthorityKeysOf } from "@fundusstack/server-sdk/http";
 import type { Valkey } from "iovalkey";
 
 /**

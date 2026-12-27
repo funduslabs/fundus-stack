@@ -1,4 +1,4 @@
-import { CONTAINER_IMAGES } from "@fundusstack/testing";
+import { CONTAINER_IMAGES } from "@fundusstack/testing-sdk/environment";
 import { fileURLToPath } from "node:url";
 import { GenericContainer, type StartedNetwork, type StartedTestContainer, Wait } from "testcontainers";
 import { hostOf } from "../service/hostOf.ts";

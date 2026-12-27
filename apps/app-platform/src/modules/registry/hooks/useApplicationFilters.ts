@@ -1,4 +1,4 @@
-import type { IDataTableSort } from "@fundusstack/ui";
+import type { IDataTableSort } from "@fundusstack/module-sdk/components";
 import { useState } from "react";
 import { useDebounced } from "../../../hooks/useDebounced.ts";
 import { applicationListInputOf } from "../services/applicationListInputOf.ts";

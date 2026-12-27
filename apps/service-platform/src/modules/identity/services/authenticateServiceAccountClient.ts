@@ -1,5 +1,5 @@
-import { attempt, err, type IResult, ok } from "@fundusstack/core";
-import type { IRequestError } from "@fundusstack/server";
+import { attempt, err, type IResult, ok } from "@fundusstack/platform-sdk/core";
+import type { IRequestError } from "@fundusstack/server-sdk/http";
 import { createClientKeysResolver } from "../../../services/createClientKeysResolver.ts";
 import { hashToken } from "../../../services/hashToken.ts";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";

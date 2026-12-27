@@ -1,4 +1,4 @@
-import type { ISecretEntry } from "@fundusstack/secrets";
+import type { ISecretEntry } from "@fundusstack/server-sdk/secrets";
 import { isEntryBindable } from "./isEntryBindable.ts";
 
 /**

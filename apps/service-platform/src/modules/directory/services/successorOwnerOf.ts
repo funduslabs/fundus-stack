@@ -1,6 +1,6 @@
-import { lookupSubjects } from "@fundusstack/authz";
-import { err, type IResult, ok } from "@fundusstack/core";
-import type { IRequestError } from "@fundusstack/server";
+import { lookupSubjects } from "@fundusstack/server-sdk/spicedb";
+import { err, type IResult, ok } from "@fundusstack/platform-sdk/core";
+import type { IRequestError } from "@fundusstack/server-sdk/http";
 import { useSpiceDb } from "../../../clients/useSpiceDb.ts";
 import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
 import { listActiveUserIds } from "../../../repositories/listActiveUserIds.ts";

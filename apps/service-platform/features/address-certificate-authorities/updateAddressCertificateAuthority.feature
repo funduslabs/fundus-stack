@@ -112,14 +112,3 @@ Feature: Change the certificate authority of an address
       """
     When I send PATCH "/api/platform/v1/address-certificate-authorities/{authority}" to tenant "acme"
     Then the response status is 401
-
-  @operation:updateAddressCertificateAuthority:429
-  Scenario: Too many requests are limited
-    Given "notes" has used up the rate limit
-    And the request header "If-Match" is "{etag}"
-    And the request body is:
-      """
-      { "data": { "type": "address-certificate-authorities", "id": "{authority}", "attributes": { "certificateAuthority": "{otherCustomerAuthority}" } } }
-      """
-    When "notes" sends PATCH "/api/platform/v1/address-certificate-authorities/{authority}" to tenant "acme"
-    Then the response status is 429

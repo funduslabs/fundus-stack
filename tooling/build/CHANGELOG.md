@@ -1,5 +1,18 @@
 # @fundusstack/build
 
+## 0.85.0
+
+### Patch Changes
+
+- @fundusstack/module-sdk@0.85.0
+  - @fundusstack/platform-sdk@0.85.0
+
+## 0.84.0
+
+### Minor Changes
+
+- Everything in the repository now has one version: every package, image and chart.
+
 ## 0.3.35
 
 ### Patch Changes

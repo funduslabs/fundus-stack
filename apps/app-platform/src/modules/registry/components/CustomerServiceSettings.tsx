@@ -1,4 +1,4 @@
-import { Button, PageSection } from "@fundusstack/ui";
+import { Button, PageSection } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import { useRegistryText } from "../hooks/useRegistryText.ts";
 import { useSettingsForm } from "../hooks/useSettingsForm.ts";

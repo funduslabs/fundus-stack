@@ -1,5 +1,5 @@
-import type { IResult } from "@fundusstack/core";
-import type { IRequestError } from "@fundusstack/server";
+import type { IResult } from "@fundusstack/platform-sdk/core";
+import type { IRequestError } from "@fundusstack/server-sdk/http";
 import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 import { useSignInRefusals } from "../clients/useSignInRefusals.ts";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";

@@ -1,4 +1,4 @@
-import { CONTAINER_IMAGES, findFreePort } from "@fundusstack/testing";
+import { CONTAINER_IMAGES, findFreePort } from "@fundusstack/testing-sdk/environment";
 import { readdirSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";

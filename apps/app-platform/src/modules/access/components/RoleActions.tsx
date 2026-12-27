@@ -1,4 +1,4 @@
-import { Button } from "@fundusstack/ui";
+import { Button } from "@fundusstack/module-sdk/components";
 import { Pencil } from "lucide-react";
 import { type JSX, useState } from "react";
 import { DeleteRoleButton } from "./DeleteRoleButton.tsx";

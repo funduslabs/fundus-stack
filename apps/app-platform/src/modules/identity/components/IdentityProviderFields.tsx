@@ -1,4 +1,4 @@
-import { Field, Input } from "@fundusstack/ui";
+import { Field, Input } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import { useIdentityProvidersText } from "../hooks/useIdentityProvidersText.ts";
 import type { IIdentityProviderFieldsProps } from "../interfaces/IIdentityProviderFieldsProps.ts";

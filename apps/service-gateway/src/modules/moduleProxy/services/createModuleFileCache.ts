@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { attempt, type ILogger } from "@fundusstack/core";
+import { attempt, type ILogger } from "@fundusstack/platform-sdk/core";
 import { Valkey } from "iovalkey";
 import type { IModuleFileCache } from "../../../interfaces/IModuleFileCache.ts";
 import type { IModuleFileKey } from "../../../interfaces/IModuleFileKey.ts";

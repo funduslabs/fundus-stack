@@ -2,7 +2,7 @@
  * @file `Then` steps on the page a real browser (Chromium) shows last. They
  * wait for what they look for, since pages load asynchronously.
  */
-import { interpolate } from "@fundusstack/testing";
+import { interpolate } from "@fundusstack/testing-sdk/steps";
 import { Then } from "@cucumber/cucumber";
 import { currentRealBrowserPage } from "../../support/browser/realBrowser.ts";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";

@@ -1,4 +1,4 @@
-import { durationSchema } from "@fundusstack/config";
+import { durationSchema } from "@fundusstack/server-sdk/config";
 import { z } from "zod";
 
 /** PostgreSQL: the service's schema `platform` and its two roles. */

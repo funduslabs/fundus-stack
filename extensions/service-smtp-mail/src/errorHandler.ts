@@ -1,4 +1,4 @@
-import { createErrorHandler } from "@fundusstack/server";
+import { createErrorHandler } from "@fundusstack/server-sdk/http";
 import { defineErrorHandler } from "nitro";
 import { H3Event } from "nitro/h3";
 import { useServerApplication } from "./clients/useServerApplication.ts";

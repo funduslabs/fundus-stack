@@ -26,14 +26,10 @@
     "packages/platform-sdk": {
       "ignore": ["src/generated/v1.ts"]
     },
-    "packages/ui": {
-      "entry": ["playwright.config.ts", "test/**/*.spec.ts"],
-      "ignore": ["serve.mjs"]
-    },
     "tooling/build": {
       "entry": ["test/fixtures/host/src/index.tsx", "test/fixtures/module/src/module.ts"]
     },
-    "packages/testing": {
+    "packages/testing-sdk": {
       "entry": ["test/steps/**/*.ts", "test/support/hooks.ts"]
     },
     "apps/service-gateway": {
@@ -43,7 +39,8 @@
         "src/middleware/*.ts",
         "src/routes/**/*.ts",
         "scripts/*.ts",
-        "test/steps/**/*.ts"
+        "test/steps/**/*.ts",
+        "cucumber.smoke.mjs"
       ]
     },
     "packages/module-sdk": {

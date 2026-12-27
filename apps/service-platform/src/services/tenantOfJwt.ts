@@ -1,4 +1,4 @@
-import { attemptSync, isUuid } from "@fundusstack/core";
+import { attemptSync, isUuid } from "@fundusstack/platform-sdk/core";
 import { decodeJwt } from "jose";
 import { findTenantById } from "../repositories/findTenantById.ts";
 import type { ITenant } from "../interfaces/ITenant.ts";

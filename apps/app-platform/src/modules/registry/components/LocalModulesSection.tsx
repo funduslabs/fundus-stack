@@ -1,4 +1,4 @@
-import { Alert, DataTable, PageSection } from "@fundusstack/ui";
+import { Alert, DataTable, PageSection } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import { PLATFORM_PERMISSIONS } from "../../../constants/PLATFORM_PERMISSIONS.ts";
 import { useCan } from "../../../hooks/useCan.ts";

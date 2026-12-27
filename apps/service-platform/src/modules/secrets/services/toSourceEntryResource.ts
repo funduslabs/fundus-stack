@@ -1,5 +1,5 @@
-import type { ISecretEntry } from "@fundusstack/secrets";
-import type { IJsonApiResource } from "@fundusstack/server";
+import type { ISecretEntry } from "@fundusstack/server-sdk/secrets";
+import type { IJsonApiResource } from "@fundusstack/server-sdk/http";
 import type { ISecretSource } from "../interfaces/ISecretSource.ts";
 import { entryAttributesOf } from "./entryAttributesOf.ts";
 import { entryIdOf } from "./entryIdOf.ts";

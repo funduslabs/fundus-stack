@@ -2,7 +2,7 @@
  * Whether a feature is available, as `useFeature` returns it:
  * - `on`: show it.
  * - `off`: the tenant is a demo in which the feature is off; show
- *   `FeatureOffInDemo` of `@fundusstack/ui` in its place.
+ *   `FeatureOffInDemo` of `@fundusstack/module-sdk/components` in its place.
  * - `unknown`: the platform did not say; show the feature. The service refuses
  *   it itself as long as the platform does not say it (`demo_mode_unknown`).
  */

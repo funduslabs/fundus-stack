@@ -1,4 +1,4 @@
-import { interpolate } from "@fundusstack/testing";
+import { interpolate } from "@fundusstack/testing-sdk/steps";
 import { ok } from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { SignJWT } from "jose";

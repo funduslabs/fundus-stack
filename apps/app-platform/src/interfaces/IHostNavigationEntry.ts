@@ -11,7 +11,7 @@ export interface IHostNavigationEntry {
   readonly section?: IHostNavigationSection;
   /** Absolute path, e.g. `/organization/users`. */
   readonly path: string;
-  /** A name of the `@fundusstack/ui` icon set. */
+  /** A name of the `@fundusstack/module-sdk/components` icon set. */
   readonly icon: string;
   /** The key of its label among the host's texts, e.g. `users.title`. */
   readonly label: string;

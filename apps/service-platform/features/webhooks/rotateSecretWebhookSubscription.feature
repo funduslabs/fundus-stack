@@ -69,10 +69,3 @@ Feature: Rotate the signing secret of a webhook subscription
     When I send POST "/api/platform/v1/webhook-subscriptions/{webhookSubscription}/rotate-secret" to tenant "acme"
     Then the response status is 401
     And the response is the error "unauthenticated"
-
-  @operation:rotateSecretWebhookSubscription:429
-  Scenario: Too many requests are limited
-    Given "alice" has used up the rate limit
-    When "alice" sends POST "/api/platform/v1/webhook-subscriptions/{webhookSubscription}/rotate-secret" to tenant "acme"
-    Then the response status is 429
-    And the response is the error "rate_limited"

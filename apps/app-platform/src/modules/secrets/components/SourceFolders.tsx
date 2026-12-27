@@ -1,4 +1,4 @@
-import { DataTable, PageSection } from "@fundusstack/ui";
+import { DataTable, PageSection } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import { useSecretFolders } from "../hooks/useSecretFolders.ts";
 import { useSecretsText } from "../hooks/useSecretsText.ts";

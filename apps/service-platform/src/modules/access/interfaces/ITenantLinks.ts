@@ -1,4 +1,4 @@
-import type { IRelationship } from "@fundusstack/authz";
+import type { IRelationship } from "@fundusstack/server-sdk/spicedb";
 
 /** What SpiceDB says belongs to a tenant. */
 export interface ITenantLinks {

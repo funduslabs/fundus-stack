@@ -1,4 +1,4 @@
-import { FundusError } from "@fundusstack/core";
+import { FundusError } from "@fundusstack/platform-sdk/core";
 import { useMutation, type UseMutationResult, useQueryClient } from "@tanstack/react-query";
 import type { INewSecret } from "../interfaces/INewSecret.ts";
 import { readSecretFolders } from "../services/readSecretFolders.ts";

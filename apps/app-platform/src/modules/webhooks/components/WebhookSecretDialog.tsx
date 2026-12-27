@@ -8,7 +8,7 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@fundusstack/ui";
+} from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import { useWebhooksText } from "../hooks/useWebhooksText.ts";
 import type { IWebhookSecretDialogProps } from "../interfaces/IWebhookSecretDialogProps.ts";

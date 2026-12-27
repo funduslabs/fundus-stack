@@ -1,4 +1,4 @@
-import { describeOperation } from "@fundusstack/server";
+import { describeOperation } from "@fundusstack/server-sdk/http";
 import type { Middleware } from "nitro/h3";
 import type { IOperationMiddlewareArgs } from "../interfaces/IOperationMiddlewareArgs.ts";
 import { requireAuthentication } from "./requireAuthentication.ts";

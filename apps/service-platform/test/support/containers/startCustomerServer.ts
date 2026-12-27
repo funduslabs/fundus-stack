@@ -1,4 +1,4 @@
-import { createCertificateAuthority, issueCertificate, revealPrivateKey } from "@fundusstack/mtls";
+import { createCertificateAuthority, issueCertificate, revealPrivateKey } from "@fundusstack/server-sdk/mtls";
 import type { StartedNetwork, StartedTestContainer } from "testcontainers";
 import type { CustomerServer } from "../interfaces/CustomerServer.ts";
 import { hostOf } from "../service/hostOf.ts";

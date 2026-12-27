@@ -1,4 +1,4 @@
-import type { IRelationshipFilter } from "@fundusstack/authz";
+import type { IRelationshipFilter } from "@fundusstack/server-sdk/spicedb";
 import type { IRemovedProduct } from "../interfaces/IRemovedProduct.ts";
 
 /**

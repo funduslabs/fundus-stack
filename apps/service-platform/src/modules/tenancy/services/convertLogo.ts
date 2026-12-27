@@ -1,5 +1,5 @@
 import { initPhoton, PhotonImage } from "@cf-wasm/photon/others";
-import { attemptSync } from "@fundusstack/core";
+import { attemptSync } from "@fundusstack/platform-sdk/core";
 import { readFileSync } from "node:fs";
 import { LOGO_CONVERTER } from "../constants/LOGO_CONVERTER.ts";
 import { LOGO_LIMITS } from "../constants/LOGO_LIMITS.ts";

@@ -1,4 +1,4 @@
-import { readCookie } from "@fundusstack/server";
+import { readCookie } from "@fundusstack/server-sdk/http";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import type { ISignInCodeLane } from "../interfaces/ISignInCodeLane.ts";
 import type { ISignInCodeLaneOfArgs } from "../interfaces/ISignInCodeLaneOfArgs.ts";

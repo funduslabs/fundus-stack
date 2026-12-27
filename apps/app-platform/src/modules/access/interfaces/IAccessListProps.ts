@@ -1,4 +1,4 @@
-import type { IDataTableColumn } from "@fundusstack/ui";
+import type { IDataTableColumn } from "@fundusstack/module-sdk/components";
 import type { IAccessKind } from "./IAccessKind.ts";
 import type { IAccessRow } from "./IAccessRow.ts";
 import type { IAccessRows } from "./IAccessRows.ts";

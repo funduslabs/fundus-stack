@@ -1,4 +1,4 @@
-import { type IPrincipalReference, principalKey, toast } from "@fundusstack/ui";
+import { type IPrincipalReference, principalKey, toast } from "@fundusstack/module-sdk/components";
 import { type FormEvent, useState } from "react";
 import { PEOPLE_TYPES } from "../constants/PEOPLE_TYPES.ts";
 import { PRINCIPAL_TYPES } from "../constants/PRINCIPAL_TYPES.ts";

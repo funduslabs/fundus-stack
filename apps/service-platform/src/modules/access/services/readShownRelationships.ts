@@ -1,6 +1,6 @@
-import { readRelationships, type IRelationship } from "@fundusstack/authz";
-import { err, type IResult, ok } from "@fundusstack/core";
-import type { IRequestError } from "@fundusstack/server";
+import { readRelationships, type IRelationship } from "@fundusstack/server-sdk/spicedb";
+import { err, type IResult, ok } from "@fundusstack/platform-sdk/core";
+import type { IRequestError } from "@fundusstack/server-sdk/http";
 import { isCustomerServiceSlug } from "../../../services/isCustomerServiceSlug.ts";
 import type { IReadShownRelationshipsArgs } from "../interfaces/IReadShownRelationshipsArgs.ts";
 import { customerResourcePrefixOf } from "./customerResourcePrefixOf.ts";

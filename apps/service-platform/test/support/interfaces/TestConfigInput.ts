@@ -1,4 +1,8 @@
-import type { IPostgresEndpoint, ISpiceDbEndpoint, IValkeyEndpoint } from "@fundusstack/testing";
+import type {
+  IPostgresEndpoint,
+  ISpiceDbEndpoint,
+  IValkeyEndpoint,
+} from "@fundusstack/testing-sdk/environment";
 import type { TestTelemetryInput } from "./TestTelemetryInput.ts";
 
 /**

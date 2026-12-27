@@ -1,4 +1,4 @@
-import { FundusError } from "@fundusstack/core";
+import { FundusError } from "@fundusstack/platform-sdk/core";
 
 /**
  * The `404` of a path that nothing serves here, the same as the platform's for an unknown path.

@@ -1,7 +1,7 @@
 /**
  * The style of the page of an ended demo, inline, as the page loads nothing.
  * Colours and sizes are those of the sign-in screen (`theme.css` of
- * `@fundusstack/ui`) as plain values, without its brand colours and fonts.
+ * `@fundusstack/module-sdk/components`) as plain values, without its brand colours and fonts.
  */
 export const ENDED_DEMO_STYLE = `
 :root {

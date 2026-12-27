@@ -5,7 +5,7 @@
  * the test makes; the tenant's just-in-time provisioning.
  */
 import { Given } from "@cucumber/cucumber";
-import { interpolate } from "@fundusstack/testing";
+import { interpolate } from "@fundusstack/testing-sdk/steps";
 import { randomBytes } from "node:crypto";
 import { startIdentityProviderServer } from "../../support/containers/startIdentityProviderServer.ts";
 import { callAsClient } from "../../support/http/callAsClient.ts";

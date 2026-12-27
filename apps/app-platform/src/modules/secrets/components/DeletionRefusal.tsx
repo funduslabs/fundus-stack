@@ -1,4 +1,4 @@
-import { Alert } from "@fundusstack/ui";
+import { Alert } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import { useSecretsErrorText } from "../hooks/useSecretsErrorText.ts";
 import { useSecretsText } from "../hooks/useSecretsText.ts";

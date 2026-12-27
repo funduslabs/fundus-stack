@@ -1,4 +1,4 @@
-import { DataTable, EmptyState } from "@fundusstack/ui";
+import { DataTable, EmptyState } from "@fundusstack/module-sdk/components";
 import { Send } from "lucide-react";
 import type { JSX } from "react";
 import { useWebhooksText } from "../hooks/useWebhooksText.ts";

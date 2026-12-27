@@ -1,5 +1,5 @@
 import { UrlField } from "@fundusstack/module-sdk";
-import { Field, Input } from "@fundusstack/ui";
+import { Field, Input } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import { useWebhooksText } from "../hooks/useWebhooksText.ts";
 import { EventTypesField } from "./EventTypesField.tsx";

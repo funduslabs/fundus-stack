@@ -1,4 +1,4 @@
-import { DialogBody, SecretCreateForm } from "@fundusstack/ui";
+import { DialogBody, SecretCreateForm } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import { useNewSecretForm } from "../hooks/useNewSecretForm.ts";
 import { useSecretsErrorText } from "../hooks/useSecretsErrorText.ts";

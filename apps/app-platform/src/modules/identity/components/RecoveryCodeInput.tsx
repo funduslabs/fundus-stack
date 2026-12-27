@@ -1,4 +1,4 @@
-import { Field, Input } from "@fundusstack/ui";
+import { Field, Input } from "@fundusstack/module-sdk/components";
 import type { ChangeEvent, JSX } from "react";
 import { useIdentityText } from "../hooks/useIdentityText.ts";
 import type { IRecoveryCodeInputProps } from "../interfaces/IRecoveryCodeInputProps.ts";

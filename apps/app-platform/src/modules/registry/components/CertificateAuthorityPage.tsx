@@ -1,5 +1,5 @@
 import { useCertificateAuthority } from "@fundusstack/platform-sdk/react";
-import { Alert, Button, Page, PageHeader, Skeleton } from "@fundusstack/ui";
+import { Alert, Button, Page, PageHeader, Skeleton } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import { errorText } from "../../../services/errorText.ts";
 import { useHost } from "../../../hooks/useHost.ts";

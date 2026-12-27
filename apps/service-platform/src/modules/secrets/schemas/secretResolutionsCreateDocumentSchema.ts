@@ -1,4 +1,4 @@
-import { secretUriSchema } from "@fundusstack/secrets";
+import { secretUriSchema } from "@fundusstack/server-sdk/secrets";
 import { z } from "zod";
 import { RESOLUTION_LIMIT } from "../constants/RESOLUTION_LIMIT.ts";
 import { secretNameSchema } from "./secretNameSchema.ts";

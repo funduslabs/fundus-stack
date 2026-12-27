@@ -1,6 +1,6 @@
-import { err, type IResult, ok } from "@fundusstack/core";
-import type { IKeyRing } from "@fundusstack/secrets";
-import type { IRequestError } from "@fundusstack/server";
+import { err, type IResult, ok } from "@fundusstack/platform-sdk/core";
+import type { IKeyRing } from "@fundusstack/server-sdk/secrets";
+import type { IRequestError } from "@fundusstack/server-sdk/http";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import type { IRealmTransactionStep } from "../interfaces/IRealmTransactionStep.ts";
 import type { ISignInOutcome } from "../interfaces/ISignInOutcome.ts";

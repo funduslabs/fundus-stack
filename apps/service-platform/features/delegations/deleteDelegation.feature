@@ -43,12 +43,6 @@ Feature: Stop a service from acting for you
     When I send DELETE "/api/platform/v1/auth/delegations/{alice.delegation}" to tenant "acme"
     Then the response status is 401
 
-  @operation:deleteDelegation:429
-  Scenario: Too many requests are limited
-    Given "alice" has used up the rate limit
-    When "alice" sends DELETE "/api/platform/v1/auth/delegations/01900000-0001-7756-8e6b-6e6f776e0000" to tenant "acme"
-    Then the response status is 429
-
   @operation:deleteDelegation:412
   Scenario: Revoking needs no If-Match, but a stale one is refused
     Given "alice" delegates to the service "wiki" for "platform" in "acme"

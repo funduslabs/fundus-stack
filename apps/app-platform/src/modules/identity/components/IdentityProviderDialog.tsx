@@ -1,4 +1,4 @@
-import { Dialog, DialogContent } from "@fundusstack/ui";
+import { Dialog, DialogContent } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import { useIdentityProvidersText } from "../hooks/useIdentityProvidersText.ts";
 import type { IIdentityProviderDialogProps } from "../interfaces/IIdentityProviderDialogProps.ts";

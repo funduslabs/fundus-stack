@@ -1,6 +1,6 @@
-// oxlint-disable-next-line import/no-unassigned-import -- the stylesheet of the UI kit, as the host loads it
-import "@fundusstack/ui/styles.css";
-import { Button, Field, UiTranslationProvider } from "@fundusstack/ui";
+import { Button } from "../../components/components/Button.tsx";
+import { Field } from "../../components/components/Field.tsx";
+import { UiTranslationProvider } from "../../components/providers/UiTranslationProvider.tsx";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { http, HttpResponse } from "msw";
@@ -72,7 +72,7 @@ const meta: Meta<IArgs> = {
     onSubmit: fn(),
     suggestedName: "NEW_TOKEN",
   },
-  parameters: { mockApi: { handlers: { platform: secretStoreHandlers() } } },
+  parameters: { layout: "padded", mockApi: { handlers: { platform: secretStoreHandlers() } } },
   render: (args) => (
     <Page>
       <ServerForm {...args} />

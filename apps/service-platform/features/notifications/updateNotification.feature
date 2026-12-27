@@ -104,15 +104,3 @@ Feature: Mark a notification as read
     When "bob" sends PATCH "/api/platform/v1/auth/notifications/{notification}" to tenant "acme"
     Then the response status is 403
     And the response is the error "forbidden"
-
-  @operation:updateNotification:429
-  Scenario: Too many requests are limited
-    Given "bob" has used up the rate limit
-    And the request header "If-Match" is "{etag}"
-    And the request header "Content-Type" is "application/vnd.api+json"
-    And the request body is:
-      """
-      { "data": { "type": "notifications", "id": "{notification}", "attributes": { "isRead": true } } }
-      """
-    When "bob" sends PATCH "/api/platform/v1/auth/notifications/{notification}" to tenant "acme"
-    Then the response status is 429

@@ -1,6 +1,6 @@
 import type { IVersionedIdentityProvider } from "@fundusstack/platform-sdk";
 import { platformQueryKey, usePlatformClient, valueOrThrow } from "@fundusstack/platform-sdk/react";
-import { toast } from "@fundusstack/ui";
+import { toast } from "@fundusstack/module-sdk/components";
 import { type UseMutationResult, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useIdentityProviderFailure } from "./useIdentityProviderFailure.ts";
 import { useIdentityProvidersText } from "./useIdentityProvidersText.ts";

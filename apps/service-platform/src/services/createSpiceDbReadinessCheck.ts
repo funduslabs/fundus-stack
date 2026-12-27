@@ -1,6 +1,6 @@
-import { readSchema } from "@fundusstack/authz";
-import type { IReadinessCheck } from "@fundusstack/server";
-import { err, ok } from "@fundusstack/core";
+import { readSchema } from "@fundusstack/server-sdk/spicedb";
+import type { IReadinessCheck } from "@fundusstack/server-sdk/http";
+import { err, ok } from "@fundusstack/platform-sdk/core";
 import { stepDoneOf } from "./stepDoneOf.ts";
 import { useSpiceDb } from "../clients/useSpiceDb.ts";
 import { usePlatformConfig } from "../clients/usePlatformConfig.ts";

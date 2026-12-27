@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { durationSchema } from "@fundusstack/config";
+import { durationSchema } from "@fundusstack/server-sdk/config";
 
 /** Lifetimes and intervals; short in the test configuration. */
 export const durationsConfigSchema = z

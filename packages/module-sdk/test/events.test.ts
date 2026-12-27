@@ -1,7 +1,7 @@
 import { describe, expect, expectTypeOf, it } from "vitest";
 import type { IServerEventEnvelope, Platform, useEvent } from "@fundusstack/module-sdk";
 import { createPlatform } from "@fundusstack/module-sdk/host";
-import { createTestPlatform } from "@fundusstack/module-sdk/testing";
+import { createTestPlatform } from "@fundusstack/module-sdk/fakes";
 import { handoffOpened, handoffOpenRequested, userDeleted } from "./fixtures/handoff/events.ts";
 
 // How modules publish and receive them in a page is tested by the module tests of PlatformRuntimeProvider.

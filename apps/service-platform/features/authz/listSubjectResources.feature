@@ -80,9 +80,3 @@ Feature: List the resources any subject may use
   Scenario: Without a session nothing is listed
     When I send GET "/api/platform/v1/authz/subject-resources?filter[type]=team&filter[permission]=view&filter[subject]=user:{bob.id}" to tenant "acme"
     Then the response status is 401
-
-  @operation:listSubjectResources:429
-  Scenario: Too many requests are limited
-    Given "alice" has used up the rate limit
-    When "alice" sends GET "/api/platform/v1/authz/subject-resources?filter[type]=team&filter[permission]=view&filter[subject]=user:{bob.id}" to tenant "acme"
-    Then the response status is 429

@@ -1,4 +1,4 @@
-import { Field, Input } from "@fundusstack/ui";
+import { Field, Input } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import { useRegistryText } from "../hooks/useRegistryText.ts";
 import type { IModuleSlugFieldProps } from "../interfaces/IModuleSlugFieldProps.ts";

@@ -1,4 +1,4 @@
-import { Badge } from "@fundusstack/ui";
+import { Badge } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import { useIdentityProvidersText } from "../hooks/useIdentityProvidersText.ts";
 import type { IIdentityProviderProps } from "../interfaces/IIdentityProviderProps.ts";

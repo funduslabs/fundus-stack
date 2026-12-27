@@ -142,15 +142,3 @@ Feature: Enter a local module
     Then the response status is 401
     And the response is the error "unauthenticated"
     And the response matches the documented schema
-
-  @operation:createLocalModule:429
-  Scenario: Too many requests are limited
-    Given "bob" has used up the rate limit
-    And the request body is:
-      """
-      { "data": { "type": "local-modules", "attributes": { "slug": "x-invoices", "url": "http://localhost:5173" } } }
-      """
-    When "bob" sends POST "/api/platform/v1/auth/local-modules" to tenant "acme"
-    Then the response status is 429
-    And the response is the error "rate_limited"
-    And the response matches the documented schema

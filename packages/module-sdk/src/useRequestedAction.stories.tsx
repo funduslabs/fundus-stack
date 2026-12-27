@@ -45,6 +45,7 @@ function Notebooks({ path }: { readonly path: string }): JSX.Element {
 
 const meta: Meta<typeof Notebooks> = {
   title: "Hooks/useRequestedAction",
+  parameters: { layout: "padded" },
   component: Notebooks,
   args: { path: "/notebooks?action=create&tab=shared" },
 };

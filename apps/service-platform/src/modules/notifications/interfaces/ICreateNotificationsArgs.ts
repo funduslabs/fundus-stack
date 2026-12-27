@@ -1,5 +1,5 @@
-import type { IEventEnvelope } from "@fundusstack/core";
-import type { IManifestNotification } from "@fundusstack/manifest";
+import type { IEventEnvelope } from "@fundusstack/platform-sdk/core";
+import type { IManifestNotification } from "@fundusstack/platform-sdk/manifest";
 
 /**
  * An event of the outbox to create notifications for.

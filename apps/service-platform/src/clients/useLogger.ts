@@ -1,4 +1,4 @@
-import { createLogger, type IMemoized, type ILogger, memoize } from "@fundusstack/core";
+import { createLogger, type IMemoized, type ILogger, memoize } from "@fundusstack/platform-sdk/core";
 import { serviceBuild } from "../services/serviceBuild.ts";
 import { usePlatformConfig } from "./usePlatformConfig.ts";
 

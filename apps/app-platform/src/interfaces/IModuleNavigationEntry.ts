@@ -6,7 +6,7 @@ export interface IModuleNavigationEntry {
   readonly key: string;
   /** The label of the entry. */
   readonly label: ILocalizedText;
-  /** A name of the `@fundusstack/ui` icon set. */
+  /** A name of the `@fundusstack/module-sdk/components` icon set. */
   readonly icon: string;
   /** Absolute: `/<slug>` and the plugin's path. */
   readonly path: string;

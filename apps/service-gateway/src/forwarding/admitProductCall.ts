@@ -1,5 +1,5 @@
-import { FundusError } from "@fundusstack/core";
-import { hashOfCredential } from "@fundusstack/server";
+import { FundusError } from "@fundusstack/platform-sdk/core";
+import { hashOfCredential } from "@fundusstack/server-sdk/http";
 import { z } from "zod";
 import { exchangeCredential } from "../exchange/exchangeCredential.ts";
 import type { IExchange } from "../exchange/interfaces/IExchange.ts";

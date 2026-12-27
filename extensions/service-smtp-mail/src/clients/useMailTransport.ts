@@ -1,4 +1,4 @@
-import { type IMemoized, memoize } from "@fundusstack/core";
+import { type IMemoized, memoize } from "@fundusstack/platform-sdk/core";
 import type { Transporter } from "nodemailer";
 import { createMailTransport } from "../services/createMailTransport.ts";
 import { useSmtpMailConfig } from "./useSmtpMailConfig.ts";

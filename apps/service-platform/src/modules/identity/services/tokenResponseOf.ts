@@ -1,5 +1,5 @@
-import { type IResult, ok } from "@fundusstack/core";
-import type { IRequestError } from "@fundusstack/server";
+import { type IResult, ok } from "@fundusstack/platform-sdk/core";
+import type { IRequestError } from "@fundusstack/server-sdk/http";
 import type { IUserTokenResponse } from "../interfaces/IUserTokenResponse.ts";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import type { ITokenResponseOfArgs } from "../interfaces/ITokenResponseOfArgs.ts";

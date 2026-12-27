@@ -1,4 +1,4 @@
-import { attemptSync } from "@fundusstack/core";
+import { attemptSync } from "@fundusstack/platform-sdk/core";
 import { isOwnOriginPath } from "@fundusstack/module-sdk/host";
 import { authPageOf } from "./authPageOf.ts";
 

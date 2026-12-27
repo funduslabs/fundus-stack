@@ -1,4 +1,4 @@
-import type { IDataTableColumn } from "@fundusstack/ui";
+import type { IDataTableColumn } from "@fundusstack/module-sdk/components";
 import { FolderLink } from "../components/FolderLink.tsx";
 import type { IFolderResource } from "../interfaces/IFolderResource.ts";
 import { useSecretsText } from "./useSecretsText.ts";

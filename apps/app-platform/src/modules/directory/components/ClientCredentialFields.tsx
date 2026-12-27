@@ -1,4 +1,4 @@
-import { Alert, DialogBody, Field, Input } from "@fundusstack/ui";
+import { Alert, DialogBody, Field, Input } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import { useHost } from "../../../hooks/useHost.ts";
 import { errorText } from "../../../services/errorText.ts";

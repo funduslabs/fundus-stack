@@ -1,4 +1,9 @@
-import { Sidebar, SidebarContent, SidebarStack, useInAppShellDrawer } from "@fundusstack/ui";
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarStack,
+  useInAppShellDrawer,
+} from "@fundusstack/module-sdk/components";
 import { useLocation } from "@tanstack/react-router";
 import type { JSX } from "react";
 import { ORGANIZATION_PATH } from "../constants/ORGANIZATION_PATH.ts";

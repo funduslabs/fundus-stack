@@ -1,5 +1,5 @@
-import type { IError } from "@fundusstack/core";
-import type { ISecretLocation, ISecretSourceResult } from "@fundusstack/secrets";
+import type { IError } from "@fundusstack/platform-sdk/core";
+import type { ISecretLocation, ISecretSourceResult } from "@fundusstack/server-sdk/secrets";
 import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 import type { ITenant } from "../../../interfaces/ITenant.ts";
 import { useSourceValueCache } from "../clients/useSourceValueCache.ts";

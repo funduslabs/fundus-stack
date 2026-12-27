@@ -1,4 +1,4 @@
-import { EmptyState, Page, PageHeader } from "@fundusstack/ui";
+import { EmptyState, Page, PageHeader } from "@fundusstack/module-sdk/components";
 import { Lock } from "lucide-react";
 import type { JSX } from "react";
 import { PLATFORM_PERMISSIONS } from "../../../constants/PLATFORM_PERMISSIONS.ts";

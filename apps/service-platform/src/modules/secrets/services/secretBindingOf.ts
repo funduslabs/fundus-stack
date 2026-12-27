@@ -1,4 +1,4 @@
-import type { IAssociatedData } from "@fundusstack/secrets";
+import type { IAssociatedData } from "@fundusstack/server-sdk/secrets";
 import type { ISecretPlace } from "../interfaces/ISecretPlace.ts";
 
 /**

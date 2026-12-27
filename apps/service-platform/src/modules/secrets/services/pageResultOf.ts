@@ -3,7 +3,7 @@ import {
   createCollectionDocument,
   type IOperationResult,
   parseFieldsets,
-} from "@fundusstack/server";
+} from "@fundusstack/server-sdk/http";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import type { IPageResultOfArgs } from "../interfaces/IPageResultOfArgs.ts";
 

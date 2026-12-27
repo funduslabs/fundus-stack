@@ -4,7 +4,7 @@ import {
   AlertDialogDescription,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "@fundusstack/ui";
+} from "@fundusstack/module-sdk/components";
 import { type JSX, useId, useState } from "react";
 import { useRowReturnFocus } from "../hooks/useRowReturnFocus.ts";
 import type { IConfirmDialogProps } from "../interfaces/IConfirmDialogProps.ts";
@@ -13,7 +13,7 @@ import { ConfirmDialogFooter } from "./ConfirmDialogFooter.tsx";
 
 /**
  * Asks before a change of an application (`AlertDialog` of
- * `@fundusstack/ui`). Open while `confirmation` is set; `onClose` clears it.
+ * `@fundusstack/module-sdk/components`). Open while `confirmation` is set; `onClose` clears it.
  * The confirm button cannot be pressed twice; closing gives focus back.
  *
  * @param props See {@link IConfirmDialogProps}.

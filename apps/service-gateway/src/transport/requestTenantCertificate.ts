@@ -1,4 +1,4 @@
-import { err, ok, type IError, type IResult } from "@fundusstack/core";
+import { err, ok, type IError, type IResult } from "@fundusstack/platform-sdk/core";
 import type { IGatewayConfig } from "../config/interfaces/IGatewayConfig.ts";
 import type { IInternalTransport } from "./interfaces/IInternalTransport.ts";
 

@@ -1,4 +1,4 @@
-import type { IError, IResult } from "@fundusstack/core";
+import type { IError, IResult } from "@fundusstack/platform-sdk/core";
 
 /** Which certificate authorities the services of the installation registered for addresses of tenants. */
 export interface IAddressAuthorities {

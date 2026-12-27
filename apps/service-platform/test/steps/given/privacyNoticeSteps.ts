@@ -3,7 +3,7 @@
  * `TEST_PRIVACY` (`platform.privacy`): in demos only, or in every mail of the
  * scenario's fresh installation.
  */
-import { findFreePort } from "@fundusstack/testing";
+import { findFreePort } from "@fundusstack/testing-sdk/environment";
 import { ok } from "node:assert/strict";
 import { Given } from "@cucumber/cucumber";
 import { createTestClient } from "../../support/createTestClient.ts";

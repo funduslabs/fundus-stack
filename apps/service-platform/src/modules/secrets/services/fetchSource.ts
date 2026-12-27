@@ -1,4 +1,4 @@
-import type { ISecretSourceFetchInit } from "@fundusstack/secrets";
+import type { ISecretSourceFetchInit } from "@fundusstack/server-sdk/secrets";
 import { useInternalFetch } from "../../../clients/useInternalFetch.ts";
 import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 import type { ITenant } from "../../../interfaces/ITenant.ts";

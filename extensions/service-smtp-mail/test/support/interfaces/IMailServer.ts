@@ -1,4 +1,4 @@
-import type { IMailpitEndpoint } from "@fundusstack/testing";
+import type { IMailpitEndpoint } from "@fundusstack/testing-sdk/environment";
 import type { StartedTestContainer } from "testcontainers";
 
 /** A Mailpit of the run: its API for the steps, its name on the network for the service. */

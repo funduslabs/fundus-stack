@@ -1,4 +1,4 @@
-import { type IMemoized, memoize } from "@fundusstack/core";
+import { type IMemoized, memoize } from "@fundusstack/platform-sdk/core";
 import { createExchangeCache } from "../exchange/createExchangeCache.ts";
 import type { IExchangeCache } from "../exchange/interfaces/IExchangeCache.ts";
 import { useGatewayConfig } from "./useGatewayConfig.ts";

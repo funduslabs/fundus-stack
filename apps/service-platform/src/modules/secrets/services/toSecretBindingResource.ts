@@ -1,5 +1,5 @@
-import { formatSecretUri } from "@fundusstack/secrets";
-import type { IJsonApiResource } from "@fundusstack/server";
+import { formatSecretUri } from "@fundusstack/platform-sdk/secrets";
+import type { IJsonApiResource } from "@fundusstack/server-sdk/http";
 import type { ISecretBinding } from "../interfaces/ISecretBinding.ts";
 
 /**

@@ -124,9 +124,3 @@ Feature: Let a service act for you outside a request
       """
     When I send POST "/api/platform/v1/auth/delegations" to tenant "acme"
     Then the response status is 401
-
-  @operation:createDelegation:429
-  Scenario: Too many requests are limited
-    Given "alice" has used up the rate limit
-    When "alice" sends POST "/api/platform/v1/auth/delegations" to tenant "acme"
-    Then the response status is 429

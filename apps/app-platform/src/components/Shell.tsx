@@ -1,4 +1,4 @@
-import { AppShell, AppShellBody, AppShellTopBar } from "@fundusstack/ui";
+import { AppShell, AppShellBody, AppShellTopBar } from "@fundusstack/module-sdk/components";
 import { Outlet } from "@tanstack/react-router";
 import type { JSX } from "react";
 import type { IShellProps } from "../interfaces/IShellProps.ts";
@@ -14,7 +14,7 @@ import { ShellSidebar } from "./ShellSidebar.tsx";
 import { UserMenu } from "./UserMenu.tsx";
 
 /**
- * The frame of the console (`AppShell` of `@fundusstack/ui`): the banner of
+ * The frame of the console (`AppShell` of `@fundusstack/module-sdk/components`): the banner of
  * the developer's local modules, if the page loaded any; a bar across
  * the whole window with the organization menu and the product switcher
  * on the left, the command menu (⌘K) in its middle and the actions of the

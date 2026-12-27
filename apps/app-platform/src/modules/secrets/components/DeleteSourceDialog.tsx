@@ -1,4 +1,4 @@
-import { toast } from "@fundusstack/ui";
+import { toast } from "@fundusstack/module-sdk/components";
 import { useNavigate } from "@tanstack/react-router";
 import type { JSX } from "react";
 import { SECRET_SOURCES_PATH } from "../../../constants/SECRET_SOURCES_PATH.ts";

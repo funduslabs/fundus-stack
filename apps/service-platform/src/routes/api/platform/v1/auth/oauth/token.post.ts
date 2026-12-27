@@ -1,5 +1,5 @@
-import { peerCommonNameOf } from "@fundusstack/mtls";
-import { readValidatedRequestBody, toHttpError } from "@fundusstack/server";
+import { peerCommonNameOf } from "@fundusstack/server-sdk/mtls";
+import { readValidatedRequestBody, toHttpError } from "@fundusstack/server-sdk/http";
 import { defineHandler, defineRouteMeta } from "nitro";
 import { oauthValidationError } from "../../../../../../errors/oauthValidationError.ts";
 import { operationMiddleware } from "../../../../../../services/operationMiddleware.ts";

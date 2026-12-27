@@ -1,4 +1,4 @@
-import { CopyButton } from "@fundusstack/ui";
+import { CopyButton } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import { useIdentityProvidersText } from "../hooks/useIdentityProvidersText.ts";
 import type { IIdentityProviderProps } from "../interfaces/IIdentityProviderProps.ts";

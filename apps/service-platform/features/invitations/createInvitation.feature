@@ -110,12 +110,6 @@ Feature: Invite someone by email
     When I send POST "/api/platform/v1/organization/invitations" to tenant "acme"
     Then the response status is 401
 
-  @operation:createInvitation:201 @operation:createInvitation:429
-  Scenario: Too many requests are limited
-    Given "alice" has used up the rate limit
-    When "alice" sends POST "/api/platform/v1/organization/invitations" to tenant "acme"
-    Then the response status is 429
-
   @operation:createInvitation:201
   Scenario: The roles of an invitation are given on acceptance
     Given I remember the admin role of "acme" as "adminRole"

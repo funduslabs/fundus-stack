@@ -1,4 +1,4 @@
-import { type IMemoized, memoize } from "@fundusstack/core";
+import { type IMemoized, memoize } from "@fundusstack/platform-sdk/core";
 import type { IProviderCache } from "../interfaces/IProviderCache.ts";
 import { createProviderCache } from "../services/createProviderCache.ts";
 

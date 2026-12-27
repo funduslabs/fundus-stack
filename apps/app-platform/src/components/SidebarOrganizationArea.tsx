@@ -1,4 +1,4 @@
-import { SidebarGroup } from "@fundusstack/ui";
+import { SidebarGroup } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import { useHost } from "../hooks/useHost.ts";
 import type { ISidebarOrganizationAreaProps } from "../interfaces/ISidebarOrganizationAreaProps.ts";

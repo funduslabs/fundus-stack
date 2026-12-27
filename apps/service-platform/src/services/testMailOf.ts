@@ -1,5 +1,5 @@
-import { createUuidV7 } from "@fundusstack/core";
-import type { IMail } from "@fundusstack/mail";
+import { createUuidV7 } from "@fundusstack/platform-sdk/core";
+import type { IMail } from "@fundusstack/server-sdk/mail";
 import type { IMailMessage } from "../interfaces/IMailMessage.ts";
 import { OPERATOR_MAIL_PARTITION } from "../constants/OPERATOR_MAIL_PARTITION.ts";
 import { TEST_MAIL_TEXTS } from "../constants/TEST_MAIL_TEXTS.ts";

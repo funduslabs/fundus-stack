@@ -8,7 +8,8 @@
  * metadata and the deletion confirmations (their parameter is an event type),
  * whose ids are the same in every organization.
  */
-import { type IApiOperation, checkContractCoverage } from "@fundusstack/testing";
+import { type IApiOperation } from "@fundusstack/testing-sdk/coverage";
+import { checkContractCoverage } from "@fundusstack/testing-sdk/contract";
 import { coverageDirectory } from "../test/support/coverageDirectory.ts";
 
 /** Paths whose parameter names something every organization shares. */

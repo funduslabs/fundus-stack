@@ -9,7 +9,7 @@ import {
   DialogTitle,
   Field,
   Input,
-} from "@fundusstack/ui";
+} from "@fundusstack/module-sdk/components";
 import type { FocusEvent, JSX } from "react";
 import type { IClientSecretProps } from "../interfaces/IClientSecretProps.ts";
 import { useDirectoryText } from "../hooks/useDirectoryText.ts";

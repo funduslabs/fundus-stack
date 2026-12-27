@@ -2,7 +2,7 @@ import { http, HttpResponse } from "msw";
 import { setupServer } from "msw/node";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { defineModule, platformNavigationItems } from "@fundusstack/module-sdk";
-import { createTestPlatform } from "@fundusstack/module-sdk/testing";
+import { createTestPlatform } from "@fundusstack/module-sdk/fakes";
 import { handoffOpened, userDeleted } from "./fixtures/handoff/events.ts";
 import { shown } from "./fixtures/mcpGateway/listeners/showHandoff.ts";
 import mcpGateway from "./fixtures/mcpGateway/module.ts";

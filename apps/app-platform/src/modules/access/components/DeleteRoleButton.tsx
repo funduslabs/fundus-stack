@@ -9,7 +9,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
   Button,
-} from "@fundusstack/ui";
+} from "@fundusstack/module-sdk/components";
 import { Trash2 } from "lucide-react";
 import type { JSX } from "react";
 import { useHost } from "../../../hooks/useHost.ts";

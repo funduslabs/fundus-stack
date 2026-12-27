@@ -1,5 +1,5 @@
-import { err, type IResult, ok } from "@fundusstack/core";
-import type { IAddressGuard, IRequestError } from "@fundusstack/server";
+import { err, type IResult, ok } from "@fundusstack/platform-sdk/core";
+import type { IAddressGuard, IRequestError } from "@fundusstack/server-sdk/http";
 import { wayOutError } from "../errors/wayOutError.ts";
 import type { ICallTargetArgs } from "../interfaces/ICallTargetArgs.ts";
 import { agentOfTenant } from "./agentOfTenant.ts";

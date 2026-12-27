@@ -1,4 +1,4 @@
-import { FundusError } from "@fundusstack/core";
+import { FundusError } from "@fundusstack/platform-sdk/core";
 import type { IHostI18n } from "../../../interfaces/IHostI18n.ts";
 import { errorText } from "../../../services/errorText.ts";
 import type { IRegistryTranslate } from "../interfaces/IRegistryTranslate.ts";

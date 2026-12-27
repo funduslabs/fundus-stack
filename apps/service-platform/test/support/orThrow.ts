@@ -1,4 +1,4 @@
-import type { IError, IResult } from "@fundusstack/core";
+import type { IError, IResult } from "@fundusstack/platform-sdk/core";
 
 /** The value of a result, or its error thrown, which fails the step that called it. */
 export function orThrow<TValue>(result: IResult<TValue, IError>): TValue {

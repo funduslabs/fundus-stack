@@ -1,4 +1,4 @@
-import { err } from "@fundusstack/core";
+import { err } from "@fundusstack/platform-sdk/core";
 import type { IPlatformClient } from "@fundusstack/platform-sdk";
 import { valueOrThrow } from "@fundusstack/platform-sdk/react";
 import { IDS_PER_REQUEST } from "../constants/IDS_PER_REQUEST.ts";

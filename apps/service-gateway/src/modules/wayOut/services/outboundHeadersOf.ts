@@ -1,4 +1,4 @@
-import { WAY_OUT_HEADERS } from "@fundusstack/server";
+import { WAY_OUT_HEADERS } from "@fundusstack/server-sdk/http";
 
 /**
  * Request headers that never leave the installation: those of one

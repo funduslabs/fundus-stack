@@ -1,4 +1,4 @@
-import type { IHttpExchange } from "@fundusstack/testing";
+import type { IHttpExchange } from "@fundusstack/testing-sdk/steps";
 
 /**
  * A request that was sent but for the last byte of its body.

@@ -1,4 +1,4 @@
-import { ok, type IResult } from "@fundusstack/core";
+import { ok, type IResult } from "@fundusstack/platform-sdk/core";
 import type { AnyRoute } from "@tanstack/react-router";
 import type { IHostModuleRoutes } from "../interfaces/IHostModuleRoutes.ts";
 import { modulePagesRoute } from "../routes/modulePagesRoute.tsx";

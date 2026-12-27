@@ -1,6 +1,6 @@
-import { err, type IResult, ok } from "@fundusstack/core";
-import { isNormalizedPath } from "@fundusstack/manifest";
-import type { IRequestError } from "@fundusstack/server";
+import { err, type IResult, ok } from "@fundusstack/platform-sdk/core";
+import { isNormalizedPath } from "@fundusstack/platform-sdk/manifest";
+import type { IRequestError } from "@fundusstack/server-sdk/http";
 import { recordAccessTarget } from "../../../accessLog/recordAccessTarget.ts";
 import { useGatewayConfig } from "../../../clients/useGatewayConfig.ts";
 import { useInternalTransport } from "../../../clients/useInternalTransport.ts";

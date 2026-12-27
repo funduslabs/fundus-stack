@@ -1,4 +1,4 @@
-import type { IListQuery } from "@fundusstack/server";
+import type { IListQuery } from "@fundusstack/server-sdk/http";
 
 /**
  * A page of the members of a team to list.

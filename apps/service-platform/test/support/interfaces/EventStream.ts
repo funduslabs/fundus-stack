@@ -1,4 +1,4 @@
-import type { IReceivedResponse } from "@fundusstack/testing";
+import type { IReceivedResponse } from "@fundusstack/testing-sdk/steps";
 
 /**
  * An event stream (`GET /events`) a scenario opened.

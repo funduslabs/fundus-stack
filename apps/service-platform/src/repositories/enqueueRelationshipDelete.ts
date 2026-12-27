@@ -1,4 +1,4 @@
-import type { IRelationshipDeletion } from "@fundusstack/authz";
+import type { IRelationshipDeletion } from "@fundusstack/server-sdk/spicedb";
 import type { ITenantTransaction } from "../interfaces/ITenantTransaction.ts";
 import { outboxTransactionOf } from "../services/outboxTransactionOf.ts";
 

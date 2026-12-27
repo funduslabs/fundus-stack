@@ -1,6 +1,10 @@
 import { readFileSync } from "node:fs";
 import { request } from "node:https";
-import { toReceivedResponse, type ISendHttpRequestArgs, type IReceivedResponse } from "@fundusstack/testing";
+import {
+  toReceivedResponse,
+  type ISendHttpRequestArgs,
+  type IReceivedResponse,
+} from "@fundusstack/testing-sdk/steps";
 import type { ServiceTls } from "../interfaces/ServiceTls.ts";
 
 /**

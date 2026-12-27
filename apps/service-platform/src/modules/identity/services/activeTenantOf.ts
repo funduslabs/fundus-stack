@@ -1,5 +1,5 @@
-import { err, type IResult, ok } from "@fundusstack/core";
-import type { IRequestError } from "@fundusstack/server";
+import { err, type IResult, ok } from "@fundusstack/platform-sdk/core";
+import type { IRequestError } from "@fundusstack/server-sdk/http";
 import { findTenantById } from "../../../repositories/findTenantById.ts";
 import type { ITenant } from "../../../interfaces/ITenant.ts";
 import { oauthError } from "../../../errors/oauthError.ts";

@@ -7,7 +7,7 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "@fundusstack/ui";
+} from "@fundusstack/module-sdk/components";
 import type { JSX, MouseEvent } from "react";
 import { useWebhooksText } from "../hooks/useWebhooksText.ts";
 import type { IWebhookConfirmDialogProps } from "../interfaces/IWebhookConfirmDialogProps.ts";

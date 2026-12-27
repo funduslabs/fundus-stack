@@ -1,7 +1,7 @@
 {
   "name": "@fundusstack/platform-sdk",
-  "version": "0.41.0",
-  "description": "Client of the Fundus platform API: server and browser transports, authorisation, event delivery, directory, applications, permissions and roles, and TanStack Query hooks.",
+  "version": "0.85.0",
+  "description": "The basics of every Fundus package and product, and access to the platform: results, errors, IDs, logging and events, the client of the platform API with its React hooks, the JSON:API basics of product SDKs, the product manifest, secret references and the TypeScript settings.",
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
@@ -9,13 +9,23 @@
     "directory": "packages/platform-sdk"
   },
   "files": [
-    "dist"
+    "dist",
+    "tsconfig.base.json",
+    "tsconfig.library.json",
+    "tsconfig.react.json"
   ],
   "type": "module",
   "sideEffects": false,
   "exports": {
     ".": "./src/index.ts",
-    "./react": "./src/react.ts"
+    "./react": "./src/react.ts",
+    "./core": "./src/core.ts",
+    "./api": "./src/api.ts",
+    "./manifest": "./src/manifest.ts",
+    "./secrets": "./src/secrets.ts",
+    "./tsconfig/base.json": "./tsconfig.base.json",
+    "./tsconfig/library.json": "./tsconfig.library.json",
+    "./tsconfig/react.json": "./tsconfig.react.json"
   },
   "publishConfig": {
     "exports": {
@@ -26,9 +36,28 @@
       "./react": {
         "types": "./dist/react.d.ts",
         "default": "./dist/react.js"
-      }
+      },
+      "./core": {
+        "types": "./dist/core.d.ts",
+        "default": "./dist/core.js"
+      },
+      "./api": {
+        "types": "./dist/api.d.ts",
+        "default": "./dist/api.js"
+      },
+      "./manifest": {
+        "types": "./dist/manifest.d.ts",
+        "default": "./dist/manifest.js"
+      },
+      "./secrets": {
+        "types": "./dist/secrets.d.ts",
+        "default": "./dist/secrets.js"
+      },
+      "./tsconfig/base.json": "./tsconfig.base.json",
+      "./tsconfig/library.json": "./tsconfig.library.json",
+      "./tsconfig/react.json": "./tsconfig.react.json"
     },
-    "access": "restricted",
+    "access": "public",
     "registry": "https://registry.npmjs.org/"
   },
   "scripts": {
@@ -40,13 +69,10 @@
     "publint": "publint --pack pnpm --strict"
   },
   "dependencies": {
-    "@fundusstack/api-client": "workspace:^",
-    "@fundusstack/core": "workspace:^",
     "openapi-fetch": "catalog:",
     "zod": "catalog:"
   },
   "devDependencies": {
-    "@fundusstack/tsconfig": "workspace:*",
     "@tanstack/react-query": "catalog:",
     "@testing-library/react": "catalog:",
     "@types/node": "catalog:",

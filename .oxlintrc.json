@@ -106,7 +106,7 @@
       }
     },
     {
-      "files": ["packages/ui/src/index.ts"],
+      "files": ["packages/module-sdk/src/components.ts"],
       "rules": {
         "max-lines": "off"
       }
@@ -131,21 +131,16 @@
     },
     {
       "files": [
-        "packages/api-client/src/**/*.ts",
-        "packages/approvals/src/**/*.ts",
-        "packages/authz/src/**/*.ts",
-        "packages/config/src/**/*.ts",
-        "packages/core/src/**/*.ts",
-        "packages/events-server/src/**/*.ts",
         "packages/platform-sdk/src/*.ts",
-        "packages/platform-sdk/src/constants/**/*.ts",
-        "packages/platform-sdk/src/errors/**/*.ts",
-        "packages/platform-sdk/src/interfaces/**/*.ts",
-        "packages/platform-sdk/src/services/**/*.ts",
-        "packages/pseudonymization/src/**/*.ts",
-        "packages/secrets/src/**/*.ts",
-        "packages/server/src/**/*.ts",
-        "packages/testing/src/**/*.ts",
+        "packages/platform-sdk/src/modules/api/**/*.ts",
+        "packages/platform-sdk/src/modules/core/**/*.ts",
+        "packages/platform-sdk/src/modules/secrets/**/*.ts",
+        "packages/platform-sdk/src/modules/client/constants/**/*.ts",
+        "packages/platform-sdk/src/modules/client/errors/**/*.ts",
+        "packages/platform-sdk/src/modules/client/interfaces/**/*.ts",
+        "packages/platform-sdk/src/modules/client/services/**/*.ts",
+        "packages/server-sdk/src/**/*.ts",
+        "packages/testing-sdk/src/**/*.ts",
         "tooling/build/src/**/*.ts"
       ],
       "rules": {
@@ -155,31 +150,33 @@
     },
     {
       "files": [
-        "packages/platform-sdk/src/services/handleDeletionEvent.ts",
-        "packages/platform-sdk/src/services/valueOrThrow.ts",
-        "packages/testing/src/services/checkApiCoverage.ts",
-        "packages/testing/src/services/checkContractCoverage.ts",
-        "packages/testing/src/services/createApiCallRecorder.ts",
-        "packages/testing/src/services/createFakePlatform.ts",
-        "packages/testing/src/services/createServiceDatabase.ts",
-        "packages/testing/src/services/deleteMail.ts",
-        "packages/testing/src/services/findFreePort.ts",
-        "packages/testing/src/services/interpolate.ts",
-        "packages/testing/src/services/readMail.ts",
-        "packages/testing/src/services/recordExitCode.ts",
-        "packages/testing/src/services/removeServiceImage.ts",
-        "packages/testing/src/services/requireLastExchange.ts",
-        "packages/testing/src/services/saveOpenApiDocument.ts",
-        "packages/testing/src/services/searchMails.ts",
-        "packages/testing/src/services/setFakeProductEnabled.ts",
-        "packages/testing/src/services/startFakePlatform.ts",
-        "packages/testing/src/services/startPostgres.ts",
-        "packages/testing/src/services/startServiceContainer.ts",
-        "packages/testing/src/services/startOtelCollector.ts",
-        "packages/testing/src/services/startMailpit.ts",
-        "packages/testing/src/services/startServiceProcess.ts",
-        "packages/testing/src/services/valueOrThrow.ts",
-        "packages/testing/src/services/waitUntil.ts"
+        "packages/platform-sdk/src/modules/client/services/handleDeletionEvent.ts",
+        "packages/platform-sdk/src/modules/client/services/valueOrThrow.ts",
+        "packages/server-sdk/src/modules/mtls/services/createMtlsFetch.ts",
+        "packages/server-sdk/src/modules/mtls/services/loadTlsIdentity.ts",
+        "packages/testing-sdk/src/services/checkApiCoverage.ts",
+        "packages/testing-sdk/src/services/checkContractCoverage.ts",
+        "packages/testing-sdk/src/services/createApiCallRecorder.ts",
+        "packages/testing-sdk/src/services/createFakePlatform.ts",
+        "packages/testing-sdk/src/services/createServiceDatabase.ts",
+        "packages/testing-sdk/src/services/deleteMail.ts",
+        "packages/testing-sdk/src/services/findFreePort.ts",
+        "packages/testing-sdk/src/services/interpolate.ts",
+        "packages/testing-sdk/src/services/readMail.ts",
+        "packages/testing-sdk/src/services/recordExitCode.ts",
+        "packages/testing-sdk/src/services/removeServiceImage.ts",
+        "packages/testing-sdk/src/services/requireLastExchange.ts",
+        "packages/testing-sdk/src/services/saveOpenApiDocument.ts",
+        "packages/testing-sdk/src/services/searchMails.ts",
+        "packages/testing-sdk/src/services/setFakeProductEnabled.ts",
+        "packages/testing-sdk/src/services/startFakePlatform.ts",
+        "packages/testing-sdk/src/services/startPostgres.ts",
+        "packages/testing-sdk/src/services/startServiceContainer.ts",
+        "packages/testing-sdk/src/services/startOtelCollector.ts",
+        "packages/testing-sdk/src/services/startMailpit.ts",
+        "packages/testing-sdk/src/services/startServiceProcess.ts",
+        "packages/testing-sdk/src/services/valueOrThrow.ts",
+        "packages/testing-sdk/src/services/waitUntil.ts"
       ],
       "rules": {
         "fundus/no-throw": "off",
@@ -235,26 +232,41 @@
     },
     {
       "files": [
-        "packages/api-client/src/**",
-        "packages/approvals/src/**",
-        "packages/authz/src/**",
-        "packages/config/src/**",
-        "packages/core/src/**",
-        "packages/events-server/src/**",
-        "packages/manifest/src/**",
-        "packages/mtls/src/**",
+        "packages/server-sdk/src/**",
         "packages/platform-sdk/src/**",
-        "packages/pseudonymization/src/**",
-        "packages/secrets/src/**",
-        "packages/server/src/**",
-        "packages/static-server/src/**",
-        "packages/testing/src/**",
+        "packages/testing-sdk/src/**",
         "tooling/build/src/**"
       ],
       "rules": {
         "fundus/file-layout": "error",
         "fundus/one-export": "error",
         "fundus/no-module-import": "error"
+      }
+    },
+    {
+      "files": ["packages/platform-sdk/src/**", "packages/module-sdk/src/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["node:*"],
+                "message": "A browser loads this code, which has no Node.js modules."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "packages/module-sdk/src/modules/buildPreset/**",
+        "packages/module-sdk/src/modules/moduleTests/**",
+        "packages/module-sdk/src/modules/mockApi/services/mockServiceWorker.ts"
+      ],
+      "rules": {
+        "no-restricted-imports": "off"
       }
     },
     {
@@ -273,7 +285,7 @@
           {
             "paths": [
               {
-                "name": "@fundusstack/core",
+                "name": "@fundusstack/platform-sdk/core",
                 "importNames": ["FundusError", "IFundusErrorArgs", "isFundusError"],
                 "message": "Return an IResult with a RequestError instead (07 Code style § 7.10)."
               }
@@ -287,20 +299,9 @@
         "apps/service-gateway/src/**",
         "apps/service-platform/src/**",
         "extensions/*/src/**",
-        "packages/api-client/src/**",
-        "packages/approvals/src/**",
-        "packages/authz/src/**",
-        "packages/config/src/**",
-        "packages/core/src/**",
-        "packages/events-server/src/**",
-        "packages/manifest/src/**",
-        "packages/mtls/src/**",
+        "packages/server-sdk/src/**",
         "packages/platform-sdk/src/**",
-        "packages/pseudonymization/src/**",
-        "packages/secrets/src/**",
-        "packages/server/src/**",
-        "packages/static-server/src/**",
-        "packages/testing/src/**",
+        "packages/testing-sdk/src/**",
         "tooling/build/src/**"
       ],
       "rules": {
@@ -319,8 +320,9 @@
     {
       "files": [
         "packages/platform-sdk/src/react.ts",
-        "packages/platform-sdk/src/hooks/**",
-        "packages/platform-sdk/src/providers/**",
+        "packages/platform-sdk/src/modules/client/hooks/**",
+        "packages/platform-sdk/src/modules/client/providers/**",
+        "packages/server-sdk/src/modules/mail/interfaces/IMailKind.ts",
         "packages/*/src/generated/**"
       ],
       "rules": {

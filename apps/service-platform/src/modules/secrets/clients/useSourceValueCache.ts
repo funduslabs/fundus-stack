@@ -1,4 +1,4 @@
-import { type IMemoized, memoize } from "@fundusstack/core";
+import { type IMemoized, memoize } from "@fundusstack/platform-sdk/core";
 import type { ISourceValueCache } from "../interfaces/ISourceValueCache.ts";
 import { createSourceValueCache } from "../services/createSourceValueCache.ts";
 

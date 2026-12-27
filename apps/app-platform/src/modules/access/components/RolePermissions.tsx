@@ -1,4 +1,4 @@
-import { PageSection } from "@fundusstack/ui";
+import { PageSection } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import { useHost } from "../../../hooks/useHost.ts";
 import { WriteRefusal } from "./WriteRefusal.tsx";

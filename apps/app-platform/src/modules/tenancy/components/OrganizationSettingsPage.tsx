@@ -1,4 +1,4 @@
-import { Alert, Page, PageHeader, Skeleton } from "@fundusstack/ui";
+import { Alert, Page, PageHeader, Skeleton } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import { useOrganizationSettings } from "../hooks/useOrganizationSettings.ts";
 import { useTenancyText } from "../hooks/useTenancyText.ts";

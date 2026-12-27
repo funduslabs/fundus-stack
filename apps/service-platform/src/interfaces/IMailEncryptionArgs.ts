@@ -1,4 +1,4 @@
-import type { IKeyRing } from "@fundusstack/secrets";
+import type { IKeyRing } from "@fundusstack/server-sdk/secrets";
 
 /** What the content of a queued mail is encrypted with and bound to. */
 export interface IMailEncryptionArgs {

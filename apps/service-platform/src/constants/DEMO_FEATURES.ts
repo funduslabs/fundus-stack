@@ -1,4 +1,4 @@
-import type { IManifestDemoFeature } from "@fundusstack/manifest";
+import type { IManifestDemoFeature } from "@fundusstack/platform-sdk/manifest";
 
 /**
  * The platform's own features that are off in demos (policy § 9.9), declared

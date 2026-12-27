@@ -3,7 +3,7 @@
  * principal's enrolled app, or for a secret from an `enroll-mfa` response.
  * They remember the code as a value for the next request body.
  */
-import { interpolate } from "@fundusstack/testing";
+import { interpolate } from "@fundusstack/testing-sdk/steps";
 import { ok } from "node:assert/strict";
 import { Given } from "@cucumber/cucumber";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";

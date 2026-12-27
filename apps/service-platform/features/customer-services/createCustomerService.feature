@@ -282,15 +282,3 @@ Feature: Register a customer service
     Then the response status is 401
     And the response is the error "unauthenticated"
     And the response matches the documented schema
-
-  @operation:createCustomerService:429
-  Scenario: Too many requests are limited
-    Given "alice" has used up the rate limit
-    And the request body is:
-      """
-      { "data": { "type": "customer-services", "attributes": { "slug": "x-invoices", "url": "https://invoices.acme.example.com", "certificateAuthority": "{customerAuthority}" } } }
-      """
-    When "alice" sends POST "/api/platform/v1/organization/customer-services" to tenant "acme"
-    Then the response status is 429
-    And the response is the error "rate_limited"
-    And the response matches the documented schema

@@ -1,4 +1,4 @@
-import { logProcessErrors } from "@fundusstack/server";
+import { logProcessErrors } from "@fundusstack/server-sdk/http";
 import { definePlugin } from "nitro";
 import { createError } from "nitro/h3";
 import { useAddressAuthorities } from "../clients/useAddressAuthorities.ts";

@@ -1,5 +1,5 @@
-import type { IEventEnvelope, IResult } from "@fundusstack/core";
-import type { IRequestError } from "@fundusstack/server";
+import type { IEventEnvelope, IResult } from "@fundusstack/platform-sdk/core";
+import type { IRequestError } from "@fundusstack/server-sdk/http";
 import type { IWorkContext } from "./IWorkContext.ts";
 
 /**

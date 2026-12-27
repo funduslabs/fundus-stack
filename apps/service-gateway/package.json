@@ -1,6 +1,6 @@
 {
   "name": "@fundusstack/service-gateway",
-  "version": "0.82.1",
+  "version": "0.85.0",
   "private": true,
   "description": "The single entry point of the Fundus platform: forwards every request from outside to the service that serves it.",
   "license": "Apache-2.0",
@@ -10,22 +10,19 @@
     "config:check": "node scripts/checkConfig.ts",
     "start": "node .output/server/index.mjs",
     "typecheck": "tsc --noEmit",
-    "test:features": "node scripts/runFeatures.ts"
+    "test:features": "node scripts/runFeatures.ts",
+    "test:smoke": "node scripts/runFeatures.ts cucumber.smoke.mjs"
   },
   "dependencies": {
-    "@fundusstack/config": "workspace:^",
-    "@fundusstack/core": "workspace:^",
-    "@fundusstack/manifest": "workspace:^",
-    "@fundusstack/mtls": "workspace:^",
-    "@fundusstack/server": "workspace:^",
+    "@fundusstack/platform-sdk": "workspace:^",
+    "@fundusstack/server-sdk": "workspace:^",
     "iovalkey": "catalog:",
     "nitro": "catalog:",
     "zod": "catalog:"
   },
   "devDependencies": {
     "@cucumber/cucumber": "catalog:",
-    "@fundusstack/testing": "workspace:*",
-    "@fundusstack/tsconfig": "workspace:*",
+    "@fundusstack/testing-sdk": "workspace:*",
     "@types/node": "catalog:",
     "testcontainers": "catalog:",
     "typescript": "catalog:",

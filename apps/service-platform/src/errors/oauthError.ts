@@ -1,5 +1,5 @@
-import type { IErrorCode } from "@fundusstack/core";
-import type { IRequestError } from "@fundusstack/server";
+import type { IErrorCode } from "@fundusstack/platform-sdk/core";
+import type { IRequestError } from "@fundusstack/server-sdk/http";
 
 /**
  * An OAuth error of the token endpoint (RFC 6749 §5.2): `400` with the

@@ -1,4 +1,4 @@
-import type { ITelemetry } from "@fundusstack/server";
+import type { ITelemetry } from "@fundusstack/server-sdk/http";
 
 /** The instruments of the mail worker (`useMailMetrics`). */
 export interface IMailMetrics {

@@ -1,4 +1,4 @@
-import { FundusError } from "@fundusstack/core";
+import { FundusError } from "@fundusstack/platform-sdk/core";
 import { HIDDEN_CODES } from "../constants/HIDDEN_CODES.ts";
 
 /**

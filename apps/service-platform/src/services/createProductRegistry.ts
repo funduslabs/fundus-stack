@@ -1,4 +1,4 @@
-import { namespaceOf } from "@fundusstack/manifest";
+import { namespaceOf } from "@fundusstack/platform-sdk/manifest";
 import type { IPlatformConfig } from "../interfaces/IPlatformConfig.ts";
 import type { IProductRegistry } from "../interfaces/IProductRegistry.ts";
 

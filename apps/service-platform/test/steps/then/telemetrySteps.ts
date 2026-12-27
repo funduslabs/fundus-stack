@@ -2,7 +2,7 @@
  * @file `Then` steps on the service's telemetry: the Prometheus endpoint
  * on its own port and the spans and metrics the stub OTLP collector received.
  */
-import { interpolate, requireLastExchange, waitUntil } from "@fundusstack/testing";
+import { interpolate, requireLastExchange, waitUntil } from "@fundusstack/testing-sdk/steps";
 import { ok, strictEqual } from "node:assert/strict";
 import { Then } from "@cucumber/cucumber";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";

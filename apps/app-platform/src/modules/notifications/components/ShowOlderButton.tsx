@@ -1,4 +1,4 @@
-import { Button } from "@fundusstack/ui";
+import { Button } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import { useNotificationsText } from "../hooks/useNotificationsText.ts";
 import type { IShowOlderButtonProps } from "../interfaces/IShowOlderButtonProps.ts";

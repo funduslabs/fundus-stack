@@ -1,4 +1,4 @@
-import { type IResult, ok } from "@fundusstack/core";
+import { type IResult, ok } from "@fundusstack/platform-sdk/core";
 import type { IProductConfig } from "../../../interfaces/IProductConfig.ts";
 import type { IManifestReading } from "../interfaces/IManifestReading.ts";
 import { manifestUrlOf } from "./manifestUrlOf.ts";

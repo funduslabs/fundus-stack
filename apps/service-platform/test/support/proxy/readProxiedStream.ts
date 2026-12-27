@@ -1,4 +1,4 @@
-import { toReceivedResponse } from "@fundusstack/testing";
+import { toReceivedResponse } from "@fundusstack/testing-sdk/steps";
 import { request as httpRequest } from "node:http";
 import type { ProxiedStream } from "../interfaces/ProxiedStream.ts";
 import type { ProxiedStreamRequest } from "../interfaces/ProxiedStreamRequest.ts";

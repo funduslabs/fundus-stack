@@ -1,5 +1,5 @@
-import { err, type IResult, ok } from "@fundusstack/core";
-import type { IRequestError } from "@fundusstack/server";
+import { err, type IResult, ok } from "@fundusstack/platform-sdk/core";
+import type { IRequestError } from "@fundusstack/server-sdk/http";
 import { sql } from "drizzle-orm";
 import { platformSchema } from "../tables/platformSchema.ts";
 import { useDatabase } from "../clients/useDatabase.ts";

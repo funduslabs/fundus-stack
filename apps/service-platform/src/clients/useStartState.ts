@@ -1,4 +1,4 @@
-import { type IMemoized, memoize } from "@fundusstack/core";
+import { type IMemoized, memoize } from "@fundusstack/platform-sdk/core";
 import { createStartStep } from "../services/createStartStep.ts";
 import type { IStartState } from "../interfaces/IStartState.ts";
 

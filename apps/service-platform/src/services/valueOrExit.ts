@@ -1,5 +1,5 @@
 import { writeSync } from "node:fs";
-import { createLogger, type IResult } from "@fundusstack/core";
+import { createLogger, type IResult } from "@fundusstack/platform-sdk/core";
 import { serviceBuild } from "./serviceBuild.ts";
 
 /**

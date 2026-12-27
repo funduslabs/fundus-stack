@@ -94,7 +94,7 @@ config:
 # The mail service the platform hands every system mail to, through its
 # encrypted queue (`platform.mail.service`; README of fundus-platform: Mail).
 # The default is the SMTP mail service that fundus-platform includes. Another
-# mail service of the contract of @fundusstack/mail is used by changing these
+# mail service of the contract of @fundusstack/server-sdk/mail is used by changing these
 # two values alone.
 mailService:
   # Its URL, which `/mails` and `/status` are appended to: HTTPS, or HTTP to a

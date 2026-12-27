@@ -1,4 +1,4 @@
-import { spiceDbPermissionNameOf } from "@fundusstack/authz";
+import { spiceDbPermissionNameOf } from "@fundusstack/server-sdk/spicedb";
 
 /**
  * The name of a tenant-wide right in the SpiceDB `tenant` definition:

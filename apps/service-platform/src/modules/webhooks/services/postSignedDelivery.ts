@@ -1,6 +1,6 @@
-import { attempt, err, type IResult } from "@fundusstack/core";
-import { postWebhook, signWebhook } from "@fundusstack/events-server";
-import { formatTraceparent } from "@fundusstack/server";
+import { attempt, err, type IResult } from "@fundusstack/platform-sdk/core";
+import { postWebhook, signWebhook } from "@fundusstack/server-sdk/webhooks";
+import { formatTraceparent } from "@fundusstack/server-sdk/http";
 import { withoutTraceContext } from "../../../services/withoutTraceContext.ts";
 import type { IWorkContext } from "../../../interfaces/IWorkContext.ts";
 import type { IAttemptOutcome } from "../interfaces/IAttemptOutcome.ts";

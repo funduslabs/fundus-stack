@@ -1,5 +1,5 @@
-import { type IMemoized, memoize } from "@fundusstack/core";
-import { createValkeyIdempotencyStore, type IIdempotencyStore } from "@fundusstack/server";
+import { type IMemoized, memoize } from "@fundusstack/platform-sdk/core";
+import { createValkeyIdempotencyStore, type IIdempotencyStore } from "@fundusstack/server-sdk/http";
 import { valueOrExit } from "../services/valueOrExit.ts";
 import { useValkey } from "./useValkey.ts";
 

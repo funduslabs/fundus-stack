@@ -7,7 +7,7 @@ import {
   BreadcrumbSeparator,
   Page,
   PageHeader,
-} from "@fundusstack/ui";
+} from "@fundusstack/module-sdk/components";
 import { Link } from "@tanstack/react-router";
 import type { JSX } from "react";
 import { WEBHOOKS_PATH } from "../../../constants/WEBHOOKS_PATH.ts";

@@ -1,4 +1,4 @@
-import { Field, Input } from "@fundusstack/ui";
+import { Field, Input } from "@fundusstack/module-sdk/components";
 import type { ChangeEvent, JSX } from "react";
 import { useAuthText } from "../hooks/useAuthText.ts";
 import type { IDisplayNameFieldProps } from "../interfaces/IDisplayNameFieldProps.ts";

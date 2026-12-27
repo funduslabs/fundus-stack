@@ -1,4 +1,4 @@
-import type { IFundusManifest, IManifestSecret } from "@fundusstack/manifest";
+import type { IFundusManifest, IManifestSecret } from "@fundusstack/platform-sdk/manifest";
 
 /**
  * The secrets a service declares in its manifest, for an admin to bind.

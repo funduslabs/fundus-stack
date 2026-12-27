@@ -1,4 +1,4 @@
-import { FundusError } from "@fundusstack/core";
+import { FundusError } from "@fundusstack/platform-sdk/core";
 
 /** How often a failed read is tried again. */
 const MAX_RETRIES = 2;

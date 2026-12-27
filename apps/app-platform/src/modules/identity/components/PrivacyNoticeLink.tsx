@@ -1,4 +1,4 @@
-import { Link } from "@fundusstack/ui";
+import { Link } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import { useAuthText } from "../hooks/useAuthText.ts";
 import type { IPrivacyNoticeLinkProps } from "../interfaces/IPrivacyNoticeLinkProps.ts";

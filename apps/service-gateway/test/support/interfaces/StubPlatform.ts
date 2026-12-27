@@ -1,4 +1,4 @@
-import type { ISentRequest } from "@fundusstack/testing";
+import type { ISentRequest } from "@fundusstack/testing-sdk/steps";
 
 /** The container that stands in for `service-platform` behind the gateway under test. */
 export interface StubPlatform {

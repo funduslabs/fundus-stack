@@ -1,5 +1,5 @@
-import { FundusError } from "@fundusstack/core";
-import { toast } from "@fundusstack/ui";
+import { FundusError } from "@fundusstack/platform-sdk/core";
+import { toast } from "@fundusstack/module-sdk/components";
 import { useMutation } from "@tanstack/react-query";
 import type { IUseSignOutArgs } from "../interfaces/IUseSignOutArgs.ts";
 

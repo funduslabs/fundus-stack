@@ -1,4 +1,4 @@
-import type { ILogger } from "@fundusstack/core";
+import type { ILogger } from "@fundusstack/platform-sdk/core";
 import type { IGatewayConfig } from "../../config/interfaces/IGatewayConfig.ts";
 import type { IInternalTransport } from "../../transport/interfaces/IInternalTransport.ts";
 import type { IPathTemplate } from "./IPathTemplate.ts";

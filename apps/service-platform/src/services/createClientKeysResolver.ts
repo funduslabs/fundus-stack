@@ -1,4 +1,4 @@
-import { attempt } from "@fundusstack/core";
+import { attempt } from "@fundusstack/platform-sdk/core";
 import { createLocalJWKSet, errors, type JWTVerifyGetKey } from "jose";
 import type { IRequestContext } from "../interfaces/IRequestContext.ts";
 import { fetchClientJwks } from "./fetchClientJwks.ts";

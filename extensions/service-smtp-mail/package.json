@@ -1,8 +1,8 @@
 {
   "name": "@fundusstack/ext-service-smtp-mail",
-  "version": "0.2.6",
+  "version": "0.85.0",
   "private": true,
-  "description": "The SMTP mail service: an open-source extension that takes the system mails of the platform by the contract of @fundusstack/mail and hands them to a mail server over SMTP.",
+  "description": "The SMTP mail service: an open-source extension that takes the system mails of the platform by the contract of @fundusstack/server-sdk/mail and hands them to a mail server over SMTP.",
   "license": "Apache-2.0",
   "type": "module",
   "scripts": {
@@ -16,18 +16,15 @@
     "test:smoke": "node scripts/runFeatures.ts cucumber.smoke.mjs"
   },
   "dependencies": {
-    "@fundusstack/config": "workspace:^",
-    "@fundusstack/core": "workspace:^",
-    "@fundusstack/mail": "workspace:^",
-    "@fundusstack/server": "workspace:^",
+    "@fundusstack/platform-sdk": "workspace:^",
+    "@fundusstack/server-sdk": "workspace:^",
     "nitro": "catalog:",
     "nodemailer": "catalog:",
     "zod": "catalog:"
   },
   "devDependencies": {
     "@cucumber/cucumber": "catalog:",
-    "@fundusstack/testing": "workspace:*",
-    "@fundusstack/tsconfig": "workspace:*",
+    "@fundusstack/testing-sdk": "workspace:*",
     "@types/node": "catalog:",
     "@types/nodemailer": "catalog:",
     "testcontainers": "catalog:",

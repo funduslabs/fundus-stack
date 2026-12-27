@@ -1,4 +1,4 @@
-import type { IJsonApiResource } from "@fundusstack/server";
+import type { IJsonApiResource } from "@fundusstack/server-sdk/http";
 import type { IAssignment } from "../../../interfaces/IAssignment.ts";
 
 /** The resource type of each kind of subject. */

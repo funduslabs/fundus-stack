@@ -1,4 +1,4 @@
-import { err, ok, type IResult } from "@fundusstack/core";
+import { err, ok, type IResult } from "@fundusstack/platform-sdk/core";
 import type { IEnabledFlags } from "../interfaces/IEnabledFlags.ts";
 import type { IIsEnabledContext } from "../interfaces/IIsEnabledContext.ts";
 import type { IModule } from "../interfaces/IModule.ts";

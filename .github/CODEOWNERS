@@ -1,0 +1,3 @@
+# The owners of the organisation, for every file. Pull requests of everyone else need the approval of one of them, and
+# the release workflows assign their issues to them (scripts/reportIssue.sh).
+* @ysinghammer @quintus-luis

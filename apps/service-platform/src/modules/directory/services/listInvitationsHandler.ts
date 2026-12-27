@@ -1,11 +1,11 @@
-import { type IResult, ok } from "@fundusstack/core";
+import { type IResult, ok } from "@fundusstack/platform-sdk/core";
 import {
   applySparseFieldsets,
   createCollectionDocument,
   parseFieldsets,
   type IOperationResult,
   type IRequestError,
-} from "@fundusstack/server";
+} from "@fundusstack/server-sdk/http";
 import { toInvitationResource } from "./toInvitationResource.ts";
 import { listInvitations } from "./listInvitations.ts";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";

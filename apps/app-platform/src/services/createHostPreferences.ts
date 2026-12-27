@@ -1,4 +1,4 @@
-import { err, type IResult, ok } from "@fundusstack/core";
+import { err, type IResult, ok } from "@fundusstack/platform-sdk/core";
 import { isLanguage, type ITheme } from "@fundusstack/module-sdk";
 import type { ICreateHostPreferencesArgs } from "../interfaces/ICreateHostPreferencesArgs.ts";
 import type { IHostPreferences } from "../interfaces/IHostPreferences.ts";

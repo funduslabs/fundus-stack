@@ -1,4 +1,4 @@
-import { Link as UiLink, TableCellText } from "@fundusstack/ui";
+import { Link as UiLink, TableCellText } from "@fundusstack/module-sdk/components";
 import { Link } from "@tanstack/react-router";
 import type { JSX } from "react";
 import type { IServiceAccountProps } from "../interfaces/IServiceAccountProps.ts";

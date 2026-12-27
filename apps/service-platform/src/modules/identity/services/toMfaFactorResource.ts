@@ -1,4 +1,4 @@
-import type { IJsonApiResource } from "@fundusstack/server";
+import type { IJsonApiResource } from "@fundusstack/server-sdk/http";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { TOTP_STEP_MS } from "../../../constants/TOTP_STEP_MS.ts";
 import type { IMfaFactor } from "../interfaces/IMfaFactor.ts";

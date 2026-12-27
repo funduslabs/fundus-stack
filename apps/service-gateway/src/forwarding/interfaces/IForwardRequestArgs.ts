@@ -1,5 +1,5 @@
 import type { Agent } from "node:https";
-import type { IRequestFields } from "@fundusstack/server";
+import type { IRequestFields } from "@fundusstack/server-sdk/http";
 import type { IGatewayConfig } from "../../config/interfaces/IGatewayConfig.ts";
 import type { IInternalTransport } from "../../transport/interfaces/IInternalTransport.ts";
 

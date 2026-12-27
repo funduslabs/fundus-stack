@@ -1,4 +1,4 @@
-import { attemptSync } from "@fundusstack/core";
+import { attemptSync } from "@fundusstack/platform-sdk/core";
 
 /**
  * Where a URL leads, for display: the host of a web address, and scheme

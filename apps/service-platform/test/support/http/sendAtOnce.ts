@@ -1,4 +1,4 @@
-import { type IHttpExchange, readJsonPointer } from "@fundusstack/testing";
+import { type IHttpExchange, readJsonPointer } from "@fundusstack/testing-sdk/steps";
 import type { PlatformWorld } from "../interfaces/PlatformWorld.ts";
 
 /** Many requests at once, and one of somebody else meanwhile. */

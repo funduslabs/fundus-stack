@@ -1,6 +1,6 @@
-import { err, type IResult, ok } from "@fundusstack/core";
-import type { IRequestError } from "@fundusstack/server";
-import { checkBulkPermissions } from "@fundusstack/authz";
+import { err, type IResult, ok } from "@fundusstack/platform-sdk/core";
+import type { IRequestError } from "@fundusstack/server-sdk/http";
+import { checkBulkPermissions } from "@fundusstack/server-sdk/spicedb";
 import { AUTHORIZATION_CONSISTENCY } from "../../../constants/AUTHORIZATION_CONSISTENCY.ts";
 import { spiceDbFailure } from "../../../services/spiceDbFailure.ts";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";

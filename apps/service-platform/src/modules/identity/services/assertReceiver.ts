@@ -1,5 +1,5 @@
-import { err, type IResult, ok } from "@fundusstack/core";
-import { type IRequestError, WAY_OUT_AUDIENCE } from "@fundusstack/server";
+import { err, type IResult, ok } from "@fundusstack/platform-sdk/core";
+import { type IRequestError, WAY_OUT_AUDIENCE } from "@fundusstack/server-sdk/http";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { findRegisteredProduct } from "../../../services/findRegisteredProduct.ts";
 import { isProductEnabled } from "../../../services/isProductEnabled.ts";

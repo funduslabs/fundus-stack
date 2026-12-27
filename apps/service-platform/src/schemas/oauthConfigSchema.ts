@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { durationSchema } from "@fundusstack/config";
+import { durationSchema } from "@fundusstack/server-sdk/config";
 
 /** The screens the OAuth authorization endpoint sends browsers to, as paths on the tenant origin. */
 export const oauthConfigSchema = z

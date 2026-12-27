@@ -1,5 +1,5 @@
-import { type IResult, ok } from "@fundusstack/core";
-import type { IOperationResult, IRequestError } from "@fundusstack/server";
+import { type IResult, ok } from "@fundusstack/platform-sdk/core";
+import type { IOperationResult, IRequestError } from "@fundusstack/server-sdk/http";
 import { deleteUserMfaFactor } from "./deleteUserMfaFactor.ts";
 import { ownUserIdOf } from "./ownUserIdOf.ts";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";

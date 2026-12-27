@@ -117,8 +117,19 @@ void describe("fundus/no-module-import", () => {
     );
   });
 
+  void it("allows a module of a package to import another module of the package", () => {
+    deepStrictEqual(
+      reported("no-module-import", "packages/server-sdk/src/modules/billing/services/pay.ts", importsFrom(3)),
+      [],
+    );
+  });
+
   void it("forbids a folder at the top of src other than the four to import a module", () => {
     deepStrictEqual(reported("no-module-import", "service/src/shared/x.ts", importsFrom(1)), [1, 2, 4]);
+    deepStrictEqual(
+      reported("no-module-import", "packages/server-sdk/src/services/x.ts", importsFrom(1)),
+      [1, 2, 4],
+    );
   });
 
   void it("allows routes, middleware, plugins, commands and files directly in src to import a module", () => {
@@ -306,7 +317,7 @@ void describe("fundus/module-state", () => {
   void it("allows literals, as const arrays and objects, functions and the listed definitions", () => {
     const source = [
       'import { z } from "zod";',
-      'import { memoize } from "@fundusstack/core";',
+      'import { memoize } from "@fundusstack/platform-sdk/core";',
       'import { pgSchema } from "drizzle-orm/pg-core";',
       'import { handler } from "./handler.ts";',
       "const LIMIT = 5_000;",

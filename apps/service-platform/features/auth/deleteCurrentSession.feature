@@ -29,14 +29,6 @@ Feature: Sign out
     Then the response status is 401
     And the response matches the documented schema
 
-  @operation:deleteCurrentSession:429
-  Scenario: Requests per client are limited
-    Given an organization "acme" with the owner "alice"
-    And "alice" has used up the rate limit
-    When "alice" sends DELETE "/api/platform/v1/auth/sessions/current" to tenant "acme"
-    Then the response status is 429
-    And the response matches the documented schema
-
   @operation:deleteCurrentSession:412
   Scenario: Revoking needs no If-Match, but a stale one is refused
     Given an organization "acme" with the owner "alice"

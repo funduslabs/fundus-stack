@@ -1,10 +1,10 @@
-import { type IResult, ok } from "@fundusstack/core";
+import { type IResult, ok } from "@fundusstack/platform-sdk/core";
 import {
   createResourceResult,
   parseFieldsets,
   type IOperationResult,
   type IRequestError,
-} from "@fundusstack/server";
+} from "@fundusstack/server-sdk/http";
 import { toWebhookSubscriptionResource } from "./toWebhookSubscriptionResource.ts";
 import { readWebhookSubscription } from "./readWebhookSubscription.ts";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";

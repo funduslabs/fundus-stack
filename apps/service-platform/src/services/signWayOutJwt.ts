@@ -1,5 +1,5 @@
-import type { IResult } from "@fundusstack/core";
-import { type IRequestError, WAY_OUT_AUDIENCE } from "@fundusstack/server";
+import type { IResult } from "@fundusstack/platform-sdk/core";
+import { type IRequestError, WAY_OUT_AUDIENCE } from "@fundusstack/server-sdk/http";
 import type { ITenant } from "../interfaces/ITenant.ts";
 import { PLATFORM_SLUG } from "../constants/PLATFORM_SLUG.ts";
 import { tenantIssuerOf } from "./tenantIssuerOf.ts";

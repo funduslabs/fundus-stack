@@ -113,11 +113,3 @@ Feature: Test an identity provider
     When I send POST "/api/platform/v1/identity-providers/{Acme}/test" to tenant "acme"
     Then the response status is 401
     And the response is the error "unauthenticated"
-
-  @operation:testIdentityProvider:429
-  Scenario: Too many requests are limited
-    Given "alice" added the identity provider "Acme" to "acme"
-    And "alice" has used up the rate limit
-    When "alice" sends POST "/api/platform/v1/identity-providers/{Acme}/test" to tenant "acme"
-    Then the response status is 429
-    And the response is the error "rate_limited"

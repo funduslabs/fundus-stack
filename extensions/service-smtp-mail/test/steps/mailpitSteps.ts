@@ -1,6 +1,6 @@
 import { strict as assert } from "node:assert";
 import { Given, Then, When } from "@cucumber/cucumber";
-import { searchMails, waitForMail } from "@fundusstack/testing";
+import { searchMails, waitForMail } from "@fundusstack/testing-sdk/environment";
 import { SENDER } from "../support/constants.ts";
 import { mailServerOf } from "../support/environment.ts";
 import type { IMailWorld } from "../support/interfaces/IMailWorld.ts";

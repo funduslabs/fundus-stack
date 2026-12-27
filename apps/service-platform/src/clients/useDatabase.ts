@@ -1,4 +1,4 @@
-import { type IMemoized, memoize } from "@fundusstack/core";
+import { type IMemoized, memoize } from "@fundusstack/platform-sdk/core";
 import { createDatabase } from "../repositories/createDatabase.ts";
 import type { IPlatformDatabase } from "../interfaces/IPlatformDatabase.ts";
 import { reportNestedConnection } from "../services/reportNestedConnection.ts";

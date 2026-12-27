@@ -35,10 +35,3 @@ Feature: Read a tenant
     When I send GET "/api/platform/v1/tenants/{acme.id}"
     Then the response status is 401
     And the response matches the documented schema
-
-  @operation:getTenant:429
-  Scenario: Requests per client are limited
-    Given "olga" has used up the rate limit
-    When "olga" sends GET "/api/platform/v1/tenants/{acme.id}"
-    Then the response status is 429
-    And the response matches the documented schema

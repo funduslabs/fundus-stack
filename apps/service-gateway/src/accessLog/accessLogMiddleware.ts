@@ -1,4 +1,4 @@
-import { readRequestFields } from "@fundusstack/server";
+import { readRequestFields } from "@fundusstack/server-sdk/http";
 import type { H3Event, Middleware } from "nitro/h3";
 import { OWN_PATHS } from "../forwarding/OWN_PATHS.ts";
 import { fallbackPathOf } from "./fallbackPathOf.ts";

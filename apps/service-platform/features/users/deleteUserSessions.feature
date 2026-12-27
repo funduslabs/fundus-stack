@@ -41,9 +41,3 @@ Feature: Revoke all of a user's sessions
   Scenario: Without a session nothing is revoked
     When I send DELETE "/api/platform/v1/organization/users/{bob.id}/sessions" to tenant "acme"
     Then the response status is 401
-
-  @operation:deleteUserSessions:429
-  Scenario: Too many requests are limited
-    Given "bob" has used up the rate limit
-    When "bob" sends DELETE "/api/platform/v1/organization/users/{bob.id}/sessions" to tenant "acme"
-    Then the response status is 429

@@ -1,4 +1,4 @@
-import { attempt } from "@fundusstack/core";
+import { attempt } from "@fundusstack/platform-sdk/core";
 import { usePlatform } from "../PlatformContext.tsx";
 import { usePlatformRuntime } from "./usePlatformRuntime.ts";
 

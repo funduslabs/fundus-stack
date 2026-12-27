@@ -1,5 +1,5 @@
-import { sendHttpRequest } from "@fundusstack/testing";
-import type { IHttpExchange } from "@fundusstack/testing";
+import { sendHttpRequest } from "@fundusstack/testing-sdk/steps";
+import type { IHttpExchange } from "@fundusstack/testing-sdk/steps";
 import { recordApiCall } from "../recordApiCall.ts";
 import type { ClientRequestInput } from "../interfaces/ClientRequestInput.ts";
 import { cookieHeaderOf } from "./cookieHeaderOf.ts";

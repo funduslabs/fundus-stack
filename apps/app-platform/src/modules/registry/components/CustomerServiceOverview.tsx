@@ -1,4 +1,4 @@
-import { Code, DescriptionList, PageSection } from "@fundusstack/ui";
+import { Code, DescriptionList, PageSection } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import { useHost } from "../../../hooks/useHost.ts";
 import { formatDateTime } from "../../../services/formatDateTime.ts";

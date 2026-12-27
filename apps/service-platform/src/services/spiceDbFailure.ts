@@ -1,8 +1,8 @@
-import type { ISpiceDbError } from "@fundusstack/authz";
-import type { IRequestError } from "@fundusstack/server";
+import type { ISpiceDbError } from "@fundusstack/server-sdk/spicedb";
+import type { IRequestError } from "@fundusstack/server-sdk/http";
 
 /**
- * The `RequestError` of a failed call of `@fundusstack/authz`: `500`
+ * The `RequestError` of a failed call of `@fundusstack/server-sdk/spicedb`: `500`
  * `internal`, as the error handler answers any unexpected failure, with
  * SpiceDB's error as the cause, which is only logged.
  *

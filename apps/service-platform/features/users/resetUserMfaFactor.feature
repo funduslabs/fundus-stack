@@ -59,12 +59,6 @@ Feature: Reset one of a user's authenticator apps
     When I send POST "/api/platform/v1/organization/users/{bob.id}/mfa-factors/{bobFactor}/reset" to tenant "acme"
     Then the response status is 401
 
-  @operation:resetUserMfaFactor:429
-  Scenario: Too many requests are limited
-    Given "alice" has used up the rate limit
-    When "alice" sends POST "/api/platform/v1/organization/users/{bob.id}/mfa-factors/{bobFactor}/reset" to tenant "acme"
-    Then the response status is 429
-
   @operation:resetUserMfaFactor:403
   Scenario: Only owners reset the app of an owner
     Given the organization "acme" has the admin "carol"

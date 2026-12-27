@@ -1,6 +1,6 @@
-import { readSchema } from "@fundusstack/authz";
-import { err, type IResult } from "@fundusstack/core";
-import type { IRequestError } from "@fundusstack/server";
+import { readSchema } from "@fundusstack/server-sdk/spicedb";
+import { err, type IResult } from "@fundusstack/platform-sdk/core";
+import type { IRequestError } from "@fundusstack/server-sdk/http";
 import { spiceDbFailure } from "../../../services/spiceDbFailure.ts";
 import type { IDeleteTenantRelationshipsArgs } from "../../../interfaces/IDeleteTenantRelationshipsArgs.ts";
 import { definitionNamesOf } from "./definitionNamesOf.ts";

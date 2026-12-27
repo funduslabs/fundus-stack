@@ -2,7 +2,7 @@
  * @file `Then` steps that check that a secret value is nowhere it must not
  * be: in an answer, in an event or in the log of the installation.
  */
-import { interpolate, readJsonPointer, requireLastExchange } from "@fundusstack/testing";
+import { interpolate, readJsonPointer, requireLastExchange } from "@fundusstack/testing-sdk/steps";
 import { match, ok } from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { Then } from "@cucumber/cucumber";

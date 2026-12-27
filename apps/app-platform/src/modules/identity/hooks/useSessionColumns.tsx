@@ -1,4 +1,4 @@
-import { Badge, type IDataTableColumn } from "@fundusstack/ui";
+import { Badge, type IDataTableColumn } from "@fundusstack/module-sdk/components";
 import { useHost } from "../../../hooks/useHost.ts";
 import { formatDateTime } from "../../../services/formatDateTime.ts";
 import { EndSessionButton } from "../components/EndSessionButton.tsx";

@@ -1,5 +1,5 @@
-import { err, type IResult } from "@fundusstack/core";
-import { readListPage, type IListPage, type IRequestError } from "@fundusstack/server";
+import { err, type IResult } from "@fundusstack/platform-sdk/core";
+import { readListPage, type IListPage, type IRequestError } from "@fundusstack/server-sdk/http";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
 import { notFoundError } from "../../../errors/notFoundError.ts";
 import { findServiceAccountById } from "../../../repositories/findServiceAccountById.ts";

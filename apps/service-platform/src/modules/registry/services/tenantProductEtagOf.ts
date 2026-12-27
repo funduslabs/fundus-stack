@@ -1,4 +1,4 @@
-import { computeEtag } from "@fundusstack/server";
+import { computeEtag } from "@fundusstack/server-sdk/http";
 import type { ITenantProductView } from "../interfaces/ITenantProductView.ts";
 import { toTenantProductResource } from "./toTenantProductResource.ts";
 

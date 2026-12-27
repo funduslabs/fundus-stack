@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createModulePagesRouter, uncoveredRoutes } from "@fundusstack/module-sdk/testing";
+import { createModulePagesRouter, uncoveredRoutes } from "@fundusstack/module-sdk/fakes";
 import mcpGateway from "./fixtures/mcpGateway/module.ts";
 
 // ModuleRouteStory and PluginStory, which render with it, are tested by module tests.

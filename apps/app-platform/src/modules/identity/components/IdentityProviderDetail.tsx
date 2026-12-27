@@ -1,6 +1,6 @@
-import { FundusError } from "@fundusstack/core";
+import { FundusError } from "@fundusstack/platform-sdk/core";
 import { useIdentityProvider } from "@fundusstack/platform-sdk/react";
-import { Alert, Button, EmptyState, Skeleton } from "@fundusstack/ui";
+import { Alert, Button, EmptyState, Skeleton } from "@fundusstack/module-sdk/components";
 import { Lock } from "lucide-react";
 import type { JSX } from "react";
 import { useHost } from "../../../hooks/useHost.ts";

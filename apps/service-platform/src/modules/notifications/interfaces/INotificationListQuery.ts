@@ -1,4 +1,4 @@
-import type { IListRowsRequest } from "@fundusstack/server";
+import type { IListRowsRequest } from "@fundusstack/server-sdk/http";
 
 /** Which rows of a user's notifications to read. */
 export interface INotificationListQuery extends IListRowsRequest {

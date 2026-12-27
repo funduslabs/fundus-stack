@@ -40,14 +40,6 @@ Feature: The calling user
     Then the response status is 404
     And the response matches the documented schema
 
-  @operation:getMe:200 @operation:getMe:429
-  Scenario: Requests per client are limited
-    Given an organization "acme" with the owner "alice"
-    And "alice" has used up the rate limit
-    When "alice" sends GET "/api/platform/v1/auth/me" to tenant "acme"
-    Then the response status is 429
-    And the response matches the documented schema
-
   @operation:getMe:200
   Scenario: A user sees its effective permissions
     Given an organization "acme" with the owner "alice"

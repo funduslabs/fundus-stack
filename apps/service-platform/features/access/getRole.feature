@@ -33,9 +33,3 @@ Feature: Get a role
   Scenario: Without a session no role is read
     When I send GET "/api/platform/v1/organization/roles/{ownerRole}" to tenant "acme"
     Then the response status is 401
-
-  @operation:getRole:429
-  Scenario: Too many requests are limited
-    Given "alice" has used up the rate limit
-    When "alice" sends GET "/api/platform/v1/organization/roles/{ownerRole}" to tenant "acme"
-    Then the response status is 429

@@ -1,4 +1,4 @@
-import { type IMemoized, memoize } from "@fundusstack/core";
+import { type IMemoized, memoize } from "@fundusstack/platform-sdk/core";
 import { createValkeyRateLimitStore } from "../services/createValkeyRateLimitStore.ts";
 import type { IRateLimitStore } from "../interfaces/IRateLimitStore.ts";
 import { useValkey } from "./useValkey.ts";

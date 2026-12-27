@@ -1,9 +1,9 @@
 // `oasdiff breaking` for the OpenAPI documents of released services (§ 8.4 (2)) and for the released
-// contracts that packages publish for others to implement, such as `packages/mail/openapi/mailService.v1.json`.
+// contracts that packages publish for others to implement, such as `packages/server-sdk/openapi/mailService.v1.json`.
 import { spawnSync } from "node:child_process";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import { fileAt } from "./git.ts";
 
 export const openApiDocument =
@@ -20,6 +20,16 @@ function releasedVersion(previousCommit: string, path: string, previous: string)
   if (manifest === undefined) return undefined;
   const parsed = JSON.parse(manifest) as { version?: string; info?: { version?: string } };
   return service === undefined ? parsed.info?.version : parsed.version;
+}
+
+/**
+ * Where a document of an earlier commit is among `files`: at its path, or, for a contract that moved to another
+ * package, where its file name, which is the name of the contract, is now; undefined when it was deleted.
+ */
+export function findDocument(files: readonly string[], path: string): string | undefined {
+  if (files.includes(path)) return path;
+  if (!path.startsWith("packages/")) return undefined;
+  return files.find((file) => openApiDocument.test(file) && basename(file) === basename(path));
 }
 
 /**

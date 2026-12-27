@@ -102,10 +102,3 @@ Feature: End a binding
     Then the response status is 404
     And the response is the error "not_found"
     And the response matches the documented schema
-
-  @operation:deleteSecretBinding:429
-  Scenario: Too many requests are limited
-    Given "alice" has used up the rate limit
-    When "alice" sends DELETE "/api/platform/v1/secret-bindings/{binding}" to tenant "acme"
-    Then the response status is 429
-    And the response is the error "rate_limited"

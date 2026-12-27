@@ -1,4 +1,4 @@
-import { Card, CardContent, CardHeader } from "@fundusstack/ui";
+import { Card, CardContent, CardHeader } from "@fundusstack/module-sdk/components";
 import { Link } from "@tanstack/react-router";
 import type { JSX } from "react";
 import { useHost } from "../hooks/useHost.ts";

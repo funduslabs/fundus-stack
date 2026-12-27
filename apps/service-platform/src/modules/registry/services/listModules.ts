@@ -1,5 +1,10 @@
-import type { IResult } from "@fundusstack/core";
-import { type IListPage, pageRowsInMemory, readListPage, type IRequestError } from "@fundusstack/server";
+import type { IResult } from "@fundusstack/platform-sdk/core";
+import {
+  type IListPage,
+  pageRowsInMemory,
+  readListPage,
+  type IRequestError,
+} from "@fundusstack/server-sdk/http";
 import { assertTenantPermission } from "../../../services/assertTenantPermission.ts";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";

@@ -1,4 +1,4 @@
-import { attemptSync } from "@fundusstack/core";
+import { attemptSync } from "@fundusstack/platform-sdk/core";
 import type { ICandidateOperation } from "../interfaces/ICandidateOperation.ts";
 import type { IServicePath } from "../interfaces/IServicePath.ts";
 import type { IServicePathSegment } from "../interfaces/IServicePathSegment.ts";

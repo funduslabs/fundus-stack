@@ -1,5 +1,5 @@
 import type { Language } from "@fundusstack/module-sdk";
-import { Field, Input, PageSection } from "@fundusstack/ui";
+import { Field, Input, PageSection } from "@fundusstack/module-sdk/components";
 import type { ChangeEvent, JSX } from "react";
 import { useTenancyText } from "../hooks/useTenancyText.ts";
 import type { IOrganizationGeneralSectionProps } from "../interfaces/IOrganizationGeneralSectionProps.ts";

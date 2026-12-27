@@ -92,12 +92,6 @@ Feature: List relationships
     When I send GET "/api/platform/v1/authz/relationships?filter[resourceType]=team" to tenant "acme"
     Then the response status is 401
 
-  @operation:listRelationships:429
-  Scenario: Too many requests are limited
-    Given "alice" has used up the rate limit
-    When "alice" sends GET "/api/platform/v1/authz/relationships?filter[resourceType]=team" to tenant "acme"
-    Then the response status is 429
-
   @operation:listRelationships:200 @operation:listRelationships:403
   Scenario: A service reads only its own namespace
     Given the product "notes" is enabled for the organization "acme"

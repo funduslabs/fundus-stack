@@ -1,6 +1,6 @@
-import { err, type IResult, ok } from "@fundusstack/core";
-import { isSecretPath } from "@fundusstack/secrets";
-import type { IRequestError } from "@fundusstack/server";
+import { err, type IResult, ok } from "@fundusstack/platform-sdk/core";
+import { isSecretPath } from "@fundusstack/platform-sdk/secrets";
+import type { IRequestError } from "@fundusstack/server-sdk/http";
 import { FOLDER_DEPTH_LIMIT } from "../constants/FOLDER_DEPTH_LIMIT.ts";
 import { childPathOf } from "./childPathOf.ts";
 import { pathChainOf } from "./pathChainOf.ts";

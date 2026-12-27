@@ -1,4 +1,4 @@
-import { Badge } from "@fundusstack/ui";
+import { Badge } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import type { IRoleKindBadgeProps } from "../interfaces/IRoleKindBadgeProps.ts";
 import { useAccessText } from "../hooks/useAccessText.ts";

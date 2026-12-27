@@ -1,4 +1,4 @@
-import type { IMailKind } from "@fundusstack/mail";
+import type { IMailKind } from "@fundusstack/server-sdk/mail";
 import type { IMailLanguage } from "./IMailLanguage.ts";
 import type { IMailMessage } from "./IMailMessage.ts";
 

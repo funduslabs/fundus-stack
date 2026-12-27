@@ -1,4 +1,4 @@
-import { Button, PageSection } from "@fundusstack/ui";
+import { Button, PageSection } from "@fundusstack/module-sdk/components";
 import { Plus } from "lucide-react";
 import type { JSX } from "react";
 import type { ITeamSubteamsSectionProps } from "../interfaces/ITeamSubteamsSectionProps.ts";

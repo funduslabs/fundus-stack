@@ -1,4 +1,4 @@
-import type { ISecretStatus } from "@fundusstack/ui";
+import type { ISecretStatus } from "../../secretControls/interfaces/ISecretStatus.ts";
 
 /** What the platform knows about the secret of a reference, as far as the user may see it. */
 export interface ISecretLookup {

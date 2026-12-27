@@ -1,4 +1,4 @@
-import { DialogBody, type IPrincipalReference, principalKey } from "@fundusstack/ui";
+import { DialogBody, type IPrincipalReference, principalKey } from "@fundusstack/module-sdk/components";
 import { type FormEvent, type JSX, useState } from "react";
 import { OrganizationPrincipalPicker } from "../../../components/OrganizationPrincipalPicker.tsx";
 import { ASSIGNEE_TYPES } from "../constants/ASSIGNEE_TYPES.ts";

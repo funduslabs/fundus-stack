@@ -1,4 +1,4 @@
-import type { IEventAudience } from "@fundusstack/core";
+import type { IEventAudience } from "@fundusstack/platform-sdk/core";
 
 /**
  * An event of the realtime channel, in the small envelope of the vault note

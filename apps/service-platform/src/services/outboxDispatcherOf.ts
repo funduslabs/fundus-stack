@@ -1,10 +1,10 @@
-import { err, type IResult, ok } from "@fundusstack/core";
-import type { IRequestError } from "@fundusstack/server";
+import { err, type IResult, ok } from "@fundusstack/platform-sdk/core";
+import type { IRequestError } from "@fundusstack/server-sdk/http";
 import {
   createOutboxDispatcher,
   type IEventTarget,
   type IOutboxDispatcher,
-} from "@fundusstack/events-server";
+} from "@fundusstack/server-sdk/events";
 import { withOutboxDispatcherTransaction } from "../repositories/withOutboxDispatcherTransaction.ts";
 import type { IWorkContext } from "../interfaces/IWorkContext.ts";
 import { executeStatement } from "../repositories/executeStatement.ts";

@@ -4,7 +4,7 @@
  * to the platform (`I remember the platform JWT as …`). A step on a request
  * the stub product received takes the latest one of that method and path.
  */
-import { interpolate, waitUntil } from "@fundusstack/testing";
+import { interpolate, waitUntil } from "@fundusstack/testing-sdk/steps";
 import { equal, ok, strictEqual } from "node:assert/strict";
 import { setTimeout as sleep } from "node:timers/promises";
 import { Then } from "@cucumber/cucumber";

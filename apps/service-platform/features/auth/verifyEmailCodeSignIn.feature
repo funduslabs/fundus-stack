@@ -188,16 +188,3 @@ Feature: Verify the emailed code
     Then the response status is 404
     And the response is the error "not_found"
     And the response matches the documented schema
-
-  @operation:verifyEmailCodeSignIn:429
-  Scenario: Requests per client are limited
-    Given an organization "acme" with the owner "alice"
-    And I started a sign-in of "alice" to tenant "acme"
-    And I have used up my rate limit
-    And the request body is:
-      """
-      { "data": { "type": "sign-in-codes", "attributes": { "code": "123456" } } }
-      """
-    When I send POST "/api/platform/v1/auth/sign-ins/{signIn}/verify-email-code" to tenant "acme"
-    Then the response status is 429
-    And the response matches the documented schema

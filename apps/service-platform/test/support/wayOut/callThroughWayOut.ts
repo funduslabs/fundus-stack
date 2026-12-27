@@ -1,4 +1,4 @@
-import { createWayOutFetch, type IWayOutRequestInit } from "@fundusstack/server";
+import { createWayOutFetch, type IWayOutRequestInit } from "@fundusstack/server-sdk/http";
 import type { PlatformWorld } from "../interfaces/PlatformWorld.ts";
 
 /**

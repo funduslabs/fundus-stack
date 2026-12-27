@@ -1,4 +1,4 @@
-import { serializeCookie } from "@fundusstack/server";
+import { serializeCookie } from "@fundusstack/server-sdk/http";
 import { KNOWN_BROWSER_COOKIE_NAME } from "./KNOWN_BROWSER_COOKIE_NAME.ts";
 
 /**

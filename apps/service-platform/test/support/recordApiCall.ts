@@ -1,4 +1,4 @@
-import { createApiCallRecorder } from "@fundusstack/testing";
+import { createApiCallRecorder } from "@fundusstack/testing-sdk/coverage";
 import { coverageDirectory } from "./coverageDirectory.ts";
 
 /**

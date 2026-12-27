@@ -1,4 +1,4 @@
-import type { IResult } from "@fundusstack/core";
+import type { IResult } from "@fundusstack/platform-sdk/core";
 import {
   pageRowsInMemory,
   parseFilters,
@@ -6,7 +6,7 @@ import {
   readListPage,
   type IListPage,
   type IRequestError,
-} from "@fundusstack/server";
+} from "@fundusstack/server-sdk/http";
 import { readPermittedUser } from "../../../services/readPermittedUser.ts";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import type { IAuthorizedApplication } from "../interfaces/IAuthorizedApplication.ts";

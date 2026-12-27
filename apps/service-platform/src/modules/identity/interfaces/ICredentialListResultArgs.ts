@@ -1,4 +1,4 @@
-import type { IListPage } from "@fundusstack/server";
+import type { IListPage } from "@fundusstack/server-sdk/http";
 import type { IServiceAccountCredential } from "./IServiceAccountCredential.ts";
 
 /**

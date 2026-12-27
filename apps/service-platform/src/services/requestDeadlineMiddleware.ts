@@ -1,5 +1,5 @@
 import { constants, type ServerHttp2Stream } from "node:http2";
-import { toHttpError } from "@fundusstack/server";
+import { toHttpError } from "@fundusstack/server-sdk/http";
 import type { HTTPError, Middleware } from "nitro/h3";
 import { usePlatformConfig } from "../clients/usePlatformConfig.ts";
 

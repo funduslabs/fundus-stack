@@ -1,4 +1,4 @@
-import { waitUntil } from "@fundusstack/testing";
+import { waitUntil } from "@fundusstack/testing-sdk/steps";
 import { setTimeout as sleep } from "node:timers/promises";
 import { createTestClient } from "../createTestClient.ts";
 import { sendScenarioRequest } from "../http/sendScenarioRequest.ts";

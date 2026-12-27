@@ -1,5 +1,5 @@
-import { type IResult, ok } from "@fundusstack/core";
-import type { IRequestError } from "@fundusstack/server";
+import { type IResult, ok } from "@fundusstack/platform-sdk/core";
+import type { IRequestError } from "@fundusstack/server-sdk/http";
 import type { ISealedValue } from "../interfaces/ISealedValue.ts";
 import type { ISealingKeys } from "../interfaces/ISealingKeys.ts";
 import type { ISealValueArgs } from "../interfaces/ISealValueArgs.ts";

@@ -1,4 +1,4 @@
-import { Code, type IDataTableColumn } from "@fundusstack/ui";
+import { Code, type IDataTableColumn } from "@fundusstack/module-sdk/components";
 import { useHost } from "../../../hooks/useHost.ts";
 import { AccessName } from "../components/AccessName.tsx";
 import { AccessReachBadge } from "../components/AccessReachBadge.tsx";

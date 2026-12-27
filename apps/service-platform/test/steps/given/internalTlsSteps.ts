@@ -4,14 +4,16 @@
  * for calls straight to that platform.
  */
 import { Given, Then, When } from "@cucumber/cucumber";
-import { createMtlsFetch, loadTlsIdentity, tlsFilesSchema } from "@fundusstack/mtls";
-import { findFreePort, waitUntil } from "@fundusstack/testing";
+import { createMtlsFetch, loadTlsIdentity, tlsFilesSchema } from "@fundusstack/server-sdk/mtls";
+import { findFreePort } from "@fundusstack/testing-sdk/environment";
+import { waitUntil } from "@fundusstack/testing-sdk/steps";
 import { ok } from "node:assert/strict";
 import { join } from "node:path";
 import type { InternalCertificates } from "../../support/interfaces/InternalCertificates.ts";
 import { testWayOut } from "../../support/wayOut/testWayOut.ts";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";
 import { sendTlsRequest } from "../../support/http/sendTlsRequest.ts";
+import { hostOf } from "../../support/service/hostOf.ts";
 import { startGateway } from "../../support/service/startGateway.ts";
 import { startAppPlatform } from "../../support/containers/startAppPlatform.ts";
 import { startReplica } from "../../support/service/startReplica.ts";
@@ -28,12 +30,16 @@ Given(
     const name = `mtls-${this.scenarioId}`;
     const certificates = await writeInternalCertificates(join(environment.runDirectory, name));
     const port = await findFreePort();
+    const wayOutPort = await findFreePort();
     const platform = await startReplica(this, {
       name,
       port,
       isTls: true,
       configFile: writeTestConfig({
         ...environment,
+        // Its own gateway: this platform does not trust the certificate of the shared one, and reads the manifests
+        // of customer services too, as it shares its database with the shared platform.
+        wayOutUrl: `https://${hostOf(`${name}-gateway`)}:${wayOutPort}`,
         servicePort: environment.service.port,
         ...scenarioStoresOf(this),
         directory: environment.runDirectory,
@@ -57,7 +63,6 @@ Given(
       },
       { timeoutMs: 60_000, description: "the platform with mutual TLS to become ready" },
     );
-    const wayOutPort = await findFreePort();
     // An image of app-platform with a certificate of the scenario's authority, the only one its gateway trusts.
     const hostServer = await startAppPlatform({
       network: environment.network,

@@ -1,4 +1,4 @@
-import { EmptyState } from "@fundusstack/ui";
+import { EmptyState } from "@fundusstack/module-sdk/components";
 import { AppWindow } from "lucide-react";
 import type { JSX } from "react";
 import type { IApplicationsEmptyProps } from "../interfaces/IApplicationsEmptyProps.ts";

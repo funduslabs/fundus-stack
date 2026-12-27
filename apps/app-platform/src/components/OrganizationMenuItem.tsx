@@ -1,4 +1,4 @@
-import { DropdownMenuItem, NavigationIcon } from "@fundusstack/ui";
+import { DropdownMenuItem, NavigationIcon } from "@fundusstack/module-sdk/components";
 import { useLocation, useNavigate } from "@tanstack/react-router";
 import type { JSX } from "react";
 import { useHost } from "../hooks/useHost.ts";

@@ -1,11 +1,11 @@
-import type { IResult } from "@fundusstack/core";
+import type { IResult } from "@fundusstack/platform-sdk/core";
 import {
   pageRowsInMemory,
   readListPage,
   type IListPage,
   type IPageQuery,
   type IRequestError,
-} from "@fundusstack/server";
+} from "@fundusstack/server-sdk/http";
 
 /**
  * One page, by the cursor pagination profile, of a list that SpiceDB

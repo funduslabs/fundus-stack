@@ -1,4 +1,4 @@
-import { DescriptionList, PageSection } from "@fundusstack/ui";
+import { DescriptionList, PageSection } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import type { IUserProfileSectionProps } from "../interfaces/IUserProfileSectionProps.ts";
 import { useUserProfileItems } from "../hooks/useUserProfileItems.tsx";

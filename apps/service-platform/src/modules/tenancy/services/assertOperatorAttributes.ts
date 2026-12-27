@@ -1,5 +1,5 @@
-import { err, type IResult, ok } from "@fundusstack/core";
-import type { IRequestError } from "@fundusstack/server";
+import { err, type IResult, ok } from "@fundusstack/platform-sdk/core";
+import type { IRequestError } from "@fundusstack/server-sdk/http";
 import type { ITenantsUpdateDocument } from "../interfaces/ITenantsUpdateDocument.ts";
 
 /** Attributes of a tenant that stay with the tenant's admins (`PATCH /organization`). */

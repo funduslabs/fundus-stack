@@ -1,4 +1,4 @@
-import type { IManifestNotification } from "@fundusstack/manifest";
+import type { IManifestNotification } from "@fundusstack/platform-sdk/manifest";
 import { findStoredManifest } from "../repositories/findStoredManifest.ts";
 
 /**

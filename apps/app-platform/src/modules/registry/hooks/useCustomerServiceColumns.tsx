@@ -1,5 +1,5 @@
 import type { ICustomerService } from "@fundusstack/platform-sdk";
-import { Code, type IDataTableColumn, Link, TableCellText } from "@fundusstack/ui";
+import { Code, type IDataTableColumn, Link, TableCellText } from "@fundusstack/module-sdk/components";
 import { Link as RouterLink } from "@tanstack/react-router";
 import { CustomerServiceManifestState } from "../components/CustomerServiceManifestState.tsx";
 import { CustomerServiceStatusBadge } from "../components/CustomerServiceStatusBadge.tsx";

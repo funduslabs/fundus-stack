@@ -1,4 +1,4 @@
-import type { ILoginAction, ILoginStep } from "@fundusstack/ui";
+import type { ILoginAction, ILoginStep } from "@fundusstack/module-sdk/components";
 import type { Dispatch, SetStateAction } from "react";
 import type { IIdentityTranslate } from "./IIdentityTranslate.ts";
 import type { IPendingSignIn } from "./IPendingSignIn.ts";

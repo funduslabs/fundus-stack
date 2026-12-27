@@ -1,5 +1,5 @@
-import { err, type IResult, ok } from "@fundusstack/core";
-import { checkIfMatch, computeEtag, type IRequestError } from "@fundusstack/server";
+import { err, type IResult, ok } from "@fundusstack/platform-sdk/core";
+import { checkIfMatch, computeEtag, type IRequestError } from "@fundusstack/server-sdk/http";
 import { notFoundError } from "../../../errors/notFoundError.ts";
 import { withTenantTransaction } from "../../../repositories/withTenantTransaction.ts";
 import { readPermittedUser } from "../../../services/readPermittedUser.ts";

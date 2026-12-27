@@ -146,7 +146,17 @@ export function checkScope(commit: string, parent: string): string[] {
   for (let index = 0; index < paths.length; index += 2) {
     const status = paths[index];
     const path = paths[index + 1];
-    changes.push({ path, status, before: fileAt(parent, path), after: fileAt(commit, path) });
+    changes.push({
+      path,
+      status,
+      // Read only when a rule looks at them: a large commit has hundreds of files, and each takes several git calls.
+      get before() {
+        return fileAt(parent, path);
+      },
+      get after() {
+        return fileAt(commit, path);
+      },
+    });
   }
 
   if (scope === undefined) {

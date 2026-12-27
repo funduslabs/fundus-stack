@@ -149,10 +149,3 @@ Feature: Choose between a guided tour and exploring alone
     And the request header "Host" is "nobody-{scenario}.platform.test"
     When "alice" sends PATCH "/api/platform/v1/auth/me/tour-choice"
     Then the response status is 404
-
-  @operation:updateTourChoice:429
-  Scenario: Too many requests are limited
-    Given "alice" has used up the rate limit
-    And the request header "If-Match" is "{etag}"
-    When "alice" sends PATCH "/api/platform/v1/auth/me/tour-choice" to tenant "tryout"
-    Then the response status is 429

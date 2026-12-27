@@ -1,4 +1,4 @@
-import { DialogBody, SecretReplaceForm, toast } from "@fundusstack/ui";
+import { DialogBody, SecretReplaceForm, toast } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import { useReplaceValue } from "../hooks/useReplaceValue.ts";
 import { useSecretsErrorText } from "../hooks/useSecretsErrorText.ts";

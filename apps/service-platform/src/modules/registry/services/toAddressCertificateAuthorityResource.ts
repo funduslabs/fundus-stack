@@ -1,4 +1,4 @@
-import type { IJsonApiResource } from "@fundusstack/server";
+import type { IJsonApiResource } from "@fundusstack/server-sdk/http";
 import type { IAddressCertificateAuthority } from "../../../interfaces/IAddressCertificateAuthority.ts";
 
 /**

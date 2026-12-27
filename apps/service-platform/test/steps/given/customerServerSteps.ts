@@ -4,7 +4,7 @@
  * customer services the gateway must not reach.
  */
 import { After, type DataTable, Given, Then, When } from "@cucumber/cucumber";
-import { interpolate, waitUntil } from "@fundusstack/testing";
+import { interpolate, waitUntil } from "@fundusstack/testing-sdk/steps";
 import { decodeJwt } from "jose";
 import { deepEqual, equal, ok } from "node:assert/strict";
 import { readFileSync } from "node:fs";

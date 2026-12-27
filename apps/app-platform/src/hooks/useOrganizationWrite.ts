@@ -1,5 +1,5 @@
 import { platformQueryKey, usePlatformClient } from "@fundusstack/platform-sdk/react";
-import { toast } from "@fundusstack/ui";
+import { toast } from "@fundusstack/module-sdk/components";
 import { type UseMutationResult, useMutation, useQueryClient } from "@tanstack/react-query";
 import type { IUseOrganizationWriteArgs } from "../interfaces/IUseOrganizationWriteArgs.ts";
 import { useHost } from "./useHost.ts";

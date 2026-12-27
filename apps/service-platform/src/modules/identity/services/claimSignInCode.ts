@@ -1,5 +1,5 @@
-import { attempt, err, type IResult, ok } from "@fundusstack/core";
-import type { IRequestError } from "@fundusstack/server";
+import { attempt, err, type IResult, ok } from "@fundusstack/platform-sdk/core";
+import type { IRequestError } from "@fundusstack/server-sdk/http";
 import { z } from "zod";
 import { usePlatformConfig } from "../../../clients/usePlatformConfig.ts";
 import { MAIL_DAY_MS } from "../../../constants/MAIL_DAY_MS.ts";

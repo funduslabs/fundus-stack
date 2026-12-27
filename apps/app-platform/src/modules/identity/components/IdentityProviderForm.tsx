@@ -6,7 +6,7 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@fundusstack/ui";
+} from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import { useIdentityProviderForm } from "../hooks/useIdentityProviderForm.ts";
 import { useIdentityProvidersText } from "../hooks/useIdentityProvidersText.ts";

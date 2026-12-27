@@ -1,6 +1,6 @@
-import { lookupSubjects } from "@fundusstack/authz";
-import { err, type IResult, ok } from "@fundusstack/core";
-import type { IRequestError } from "@fundusstack/server";
+import { lookupSubjects } from "@fundusstack/server-sdk/spicedb";
+import { err, type IResult, ok } from "@fundusstack/platform-sdk/core";
+import type { IRequestError } from "@fundusstack/server-sdk/http";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import type { IAssignment } from "../../../interfaces/IAssignment.ts";
 import { listOwnerAssignments } from "../../../services/listOwnerAssignments.ts";

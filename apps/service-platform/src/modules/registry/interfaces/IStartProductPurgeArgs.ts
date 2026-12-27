@@ -1,4 +1,4 @@
-import type { IActor } from "@fundusstack/core";
+import type { IActor } from "@fundusstack/platform-sdk/core";
 import type { IUpdateTenantProductArgs } from "./IUpdateTenantProductArgs.ts";
 import type { IProductDeletion } from "../../../interfaces/IProductDeletion.ts";
 

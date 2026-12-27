@@ -1,5 +1,5 @@
-import { type IMemoized, memoize } from "@fundusstack/core";
-import type { IServerApplication } from "@fundusstack/server";
+import { type IMemoized, memoize } from "@fundusstack/platform-sdk/core";
+import type { IServerApplication } from "@fundusstack/server-sdk/http";
 import { serviceBuild } from "../services/serviceBuild.ts";
 import { oAuthErrorSchema } from "../schemas/oAuthErrorSchema.ts";
 import { useIdempotencyStore } from "./useIdempotencyStore.ts";
@@ -9,7 +9,7 @@ import { useReadinessChecks } from "./useReadinessChecks.ts";
 import { useTelemetry } from "./useTelemetry.ts";
 
 /**
- * What the HTTP layer of `@fundusstack/server` reads of the service: the
+ * What the HTTP layer of `@fundusstack/server-sdk/http` reads of the service: the
  * logger, the build, the readiness checks, the `Idempotency-Key` records,
  * the settings of `platform.http` and the telemetry.
  */

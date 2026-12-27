@@ -1,5 +1,5 @@
-import type { IResult } from "@fundusstack/core";
-import type { IOperationResult, IRequestError } from "@fundusstack/server";
+import type { IResult } from "@fundusstack/platform-sdk/core";
+import type { IOperationResult, IRequestError } from "@fundusstack/server-sdk/http";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import type { IListSecretFolderEntriesRequest } from "../interfaces/IListSecretFolderEntriesRequest.ts";

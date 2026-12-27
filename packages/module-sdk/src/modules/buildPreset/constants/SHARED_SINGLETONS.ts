@@ -8,6 +8,5 @@ export const SHARED_SINGLETONS = {
   "react-dom": ["react-dom", "react-dom/client"],
   "@tanstack/react-router": ["@tanstack/react-router"],
   "@tanstack/react-query": ["@tanstack/react-query"],
-  "@fundusstack/ui": ["@fundusstack/ui"],
-  "@fundusstack/module-sdk": ["@fundusstack/module-sdk"],
+  "@fundusstack/module-sdk": ["@fundusstack/module-sdk", "@fundusstack/module-sdk/components"],
 } as const;

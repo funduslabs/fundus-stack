@@ -1,4 +1,4 @@
-import type { IFundusManifest } from "@fundusstack/manifest";
+import type { IFundusManifest } from "@fundusstack/platform-sdk/manifest";
 import type { IProductStatus } from "../../../interfaces/IProductStatus.ts";
 
 /**

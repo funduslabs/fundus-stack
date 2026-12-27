@@ -3,7 +3,7 @@
   "info": {
     "title": "Fundus SMTP mail service API",
     "version": "1.0.0",
-    "description": "The SMTP mail service, an open-source extension of Fundus: it implements the contract of the mail service (`mailService.v1.json` of `@fundusstack/mail`) below `/api/smtp-mail/v1` and hands every mail of the platform to the mail server of its configuration over SMTP. `GET /status` and `POST /mails` are the operations of that contract, signed as Standard Webhooks; health and version are for probes. Called only inside the installation, at the service address. Statuses every operation can answer are not repeated per operation: `404` for an unknown path and `405` for another method of a known path."
+    "description": "The SMTP mail service, an open-source extension of Fundus: it implements the contract of the mail service (`mailService.v1.json` of `@fundusstack/server-sdk/mail`) below `/api/smtp-mail/v1` and hands every mail of the platform to the mail server of its configuration over SMTP. `GET /status` and `POST /mails` are the operations of that contract, signed as Standard Webhooks; health and version are for probes. Called only inside the installation, at the service address. Statuses every operation can answer are not repeated per operation: `404` for an unknown path and `405` for another method of a known path."
   },
   "servers": [
     {
@@ -241,7 +241,7 @@
         },
         "operationId": "createMail",
         "summary": "Hand over a mail",
-        "description": "`POST /mails` of the contract of the mail service (`mailService.v1.json` of `@fundusstack/mail`): one finished mail of the platform, signed as Standard Webhooks with `signingSecret`, its ID as `webhook-id`. The service checks the signature on the raw body, then the document and the expiry, and hands the mail to the mail server of `smtp`: from its sender to its recipient, HTML and plain text together as `multipart/alternative`, with `Content-Language` and a `Message-ID` made of the ID. `202` once the mail server accepted it. A known ID is answered `202` without sending the mail again, as long as the same replica sent it and has not restarted; a request for an ID being sent waits for that delivery. The service keeps no mail: nothing but the IDs of sent mails, in memory, until they expire. It answers within 9 seconds; a delivery that takes longer is answered `503` and may still reach the mail server.",
+        "description": "`POST /mails` of the contract of the mail service (`mailService.v1.json` of `@fundusstack/server-sdk/mail`): one finished mail of the platform, signed as Standard Webhooks with `signingSecret`, its ID as `webhook-id`. The service checks the signature on the raw body, then the document and the expiry, and hands the mail to the mail server of `smtp`: from its sender to its recipient, HTML and plain text together as `multipart/alternative`, with `Content-Language` and a `Message-ID` made of the ID. `202` once the mail server accepted it. A known ID is answered `202` without sending the mail again, as long as the same replica sent it and has not restarted; a request for an ID being sent waits for that delivery. The service keeps no mail: nothing but the IDs of sent mails, in memory, until they expire. It answers within 9 seconds; a delivery that takes longer is answered `503` and may still reach the mail server.",
         "requestBody": {
           "required": true,
           "content": {
@@ -388,7 +388,7 @@
         },
         "operationId": "getStatus",
         "summary": "Whether mails can go out",
-        "description": "`GET /status` of the contract of the mail service (`mailService.v1.json` of `@fundusstack/mail`), with the URL `http://<service>/api/smtp-mail/v1` in `mail` of the platform. Signed as Standard Webhooks with an empty body and `signingSecret`; the signature is the only credential. The service connects to the mail server, with TLS as `smtp.tls` and `smtp.isTlsRequired` ask, and signs in with `smtp.user`, without sending anything: `200` with the version of the contract when that works, `503` `unavailable` when it does not, with the reason in `detail`.",
+        "description": "`GET /status` of the contract of the mail service (`mailService.v1.json` of `@fundusstack/server-sdk/mail`), with the URL `http://<service>/api/smtp-mail/v1` in `mail` of the platform. Signed as Standard Webhooks with an empty body and `signingSecret`; the signature is the only credential. The service connects to the mail server, with TLS as `smtp.tls` and `smtp.isTlsRequired` ask, and signs in with `smtp.user`, without sending anything: `200` with the version of the contract when that works, `503` `unavailable` when it does not, with the reason in `detail`.",
         "security": [],
         "x-fundus-permission": "public",
         "x-fundus-protocol": "https://www.standardwebhooks.com/",
@@ -539,7 +539,7 @@
           },
           "code": {
             "type": "string",
-            "description": "Error code from @fundusstack/core.",
+            "description": "Error code from @fundusstack/platform-sdk/core.",
             "examples": ["unavailable"]
           },
           "title": {

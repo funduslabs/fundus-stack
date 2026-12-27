@@ -1,4 +1,4 @@
-import type { IEventEnvelope } from "@fundusstack/core";
+import type { IEventEnvelope } from "@fundusstack/platform-sdk/core";
 
 /** The states in which a tenant is shut: suspended, marked for deletion or being deleted. */
 const SHUT_STATES: readonly unknown[] = ["suspended", "deletion_due", "being_deleted"] as const;

@@ -1,5 +1,5 @@
 import { useRequestedAction } from "@fundusstack/module-sdk";
-import { Button } from "@fundusstack/ui";
+import { Button } from "@fundusstack/module-sdk/components";
 import { FolderPlus, Plus } from "lucide-react";
 import { type JSX, useState } from "react";
 import { PLATFORM_FEATURES } from "../../../constants/PLATFORM_FEATURES.ts";

@@ -1,4 +1,4 @@
-import { MAIL_KINDS } from "@fundusstack/mail";
+import { MAIL_KINDS } from "@fundusstack/server-sdk/mail";
 
 /**
  * The kind of a mail as a metric attribute: a kind of `MAIL_KINDS`, or

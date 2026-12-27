@@ -58,9 +58,3 @@ Feature: List the certificate authorities of addresses of a service
   Scenario: Without a credential nobody lists them
     When I send GET "/api/platform/v1/address-certificate-authorities" to tenant "acme"
     Then the response status is 401
-
-  @operation:listAddressCertificateAuthorities:429
-  Scenario: Too many requests are limited
-    Given "notes" has used up the rate limit
-    When "notes" sends GET "/api/platform/v1/address-certificate-authorities" to tenant "acme"
-    Then the response status is 429

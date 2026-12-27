@@ -1,4 +1,4 @@
-import { FundusError } from "@fundusstack/core";
+import { FundusError } from "@fundusstack/platform-sdk/core";
 import { useMutation, type UseMutationResult, useQueryClient } from "@tanstack/react-query";
 import { useIdempotencyKey } from "../../../hooks/useIdempotencyKey.ts";
 import { JSON_API_WRITE } from "../constants/JSON_API_WRITE.ts";

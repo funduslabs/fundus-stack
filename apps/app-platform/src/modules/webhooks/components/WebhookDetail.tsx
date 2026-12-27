@@ -1,4 +1,4 @@
-import { Skeleton } from "@fundusstack/ui";
+import { Skeleton } from "@fundusstack/module-sdk/components";
 import { type JSX, useRef, useState } from "react";
 import { useWebhook } from "../hooks/useWebhook.ts";
 import type { IWebhookDetailProps } from "../interfaces/IWebhookDetailProps.ts";

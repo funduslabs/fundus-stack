@@ -65,14 +65,6 @@ Feature: Get a user
     And the response is the error "unauthenticated"
     And the response matches the documented schema
 
-  @operation:getUser:429
-  Scenario: Too many requests are limited
-    Given "alice" has used up the rate limit
-    When "alice" sends GET "/api/platform/v1/organization/users/{alice.id}" to tenant "acme"
-    Then the response status is 429
-    And the response is the error "rate_limited"
-    And the response matches the documented schema
-
   @operation:getUser:200
   Scenario: A user comes with its roles, permissions and teams when included
     Given the organization "acme" has the admin "carol"

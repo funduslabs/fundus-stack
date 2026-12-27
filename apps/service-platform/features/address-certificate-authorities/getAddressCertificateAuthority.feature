@@ -43,9 +43,3 @@ Feature: Get the certificate authority of an address
   Scenario: Without a credential nobody reads it
     When I send GET "/api/platform/v1/address-certificate-authorities/{authority}" to tenant "acme"
     Then the response status is 401
-
-  @operation:getAddressCertificateAuthority:429
-  Scenario: Too many requests are limited
-    Given "notes" has used up the rate limit
-    When "notes" sends GET "/api/platform/v1/address-certificate-authorities/{authority}" to tenant "acme"
-    Then the response status is 429

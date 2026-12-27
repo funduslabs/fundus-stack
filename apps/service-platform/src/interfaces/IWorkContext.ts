@@ -1,5 +1,5 @@
-import type { ILogger } from "@fundusstack/core";
-import type { ITraceContext } from "@fundusstack/server";
+import type { ILogger } from "@fundusstack/platform-sdk/core";
+import type { ITraceContext } from "@fundusstack/server-sdk/http";
 
 /**
  * What a piece of work runs with besides the shared objects of `clients/`:
