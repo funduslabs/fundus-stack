@@ -55,12 +55,12 @@ test("an admin creates a client secret, sees it once, registers a public key and
   const credentials = page.getByRole("table", { name: "Client credentials of ci" });
   await expect(credentials.getByRole("row", { name: /deploy/u })).toBeVisible();
 
-  await page.getByRole("button", { name: "Create secret" }).click();
-  const create = page.getByRole("dialog", { name: "Create secret" });
+  await page.getByRole("button", { name: "Create Secret" }).click();
+  const create = page.getByRole("dialog", { name: "Create Secret" });
   await create.getByRole("textbox", { name: "Name" }).fill("pipeline");
-  await create.getByRole("button", { name: "Create secret" }).click();
+  await create.getByRole("button", { name: "Create Secret" }).click();
 
-  const shown = page.getByRole("dialog", { name: "Copy the new secret" });
+  const shown = page.getByRole("dialog", { name: "Copy the New Secret" });
   await expect(shown.getByRole("textbox", { name: "Secret" })).toHaveValue("fcs_story_secret_shown_once");
   await expect(shown.getByRole("textbox", { name: "Secret" })).toBeFocused();
   // Neither query nor mutation cache of the shared client holds the secret.
@@ -71,11 +71,11 @@ test("an admin creates a client secret, sees it once, registers a public key and
   await expect(credentials.getByRole("row", { name: /pipeline.*Client secret/u })).toBeVisible();
   // The secret is gone with the dialog: neither the page nor a new dialog shows it again.
   await expect(page.getByText("fcs_story_secret_shown_once")).toHaveCount(0);
-  await page.getByRole("button", { name: "Create secret" }).click();
+  await page.getByRole("button", { name: "Create Secret" }).click();
   await expect(
-    page.getByRole("dialog", { name: "Create secret" }).getByRole("textbox", { name: "Name" }),
+    page.getByRole("dialog", { name: "Create Secret" }).getByRole("textbox", { name: "Name" }),
   ).toHaveValue("");
-  await page.getByRole("dialog", { name: "Create secret" }).getByRole("button", { name: "Cancel" }).click();
+  await page.getByRole("dialog", { name: "Create Secret" }).getByRole("button", { name: "Cancel" }).click();
   await expect(page.locator("input[readonly]")).toHaveCount(0);
 
   // Two credentials are open: revoke the old one before registering a key.
@@ -86,11 +86,11 @@ test("an admin creates a client secret, sees it once, registers a public key and
     .click();
   await expect(credentials.getByRole("row", { name: /deploy/u })).toHaveCount(0);
 
-  await page.getByRole("button", { name: "Register public key" }).click();
-  const register = page.getByRole("dialog", { name: "Register public key" });
+  await page.getByRole("button", { name: "Register Public Key" }).click();
+  const register = page.getByRole("dialog", { name: "Register Public Key" });
   await register.getByRole("textbox", { name: "Name" }).fill("ci-key");
   await register.getByLabel("Public key (JWK)").fill(JSON.stringify({ ...PUBLIC_KEY, ...PRIVATE_MEMBER }));
-  await register.getByRole("button", { name: "Register key" }).click();
+  await register.getByRole("button", { name: "Register Key" }).click();
   await expect(register.getByText(/without its private members/u)).toBeVisible();
   // Refused before it is sent: the platform never sees the private key.
   expect(
@@ -99,7 +99,7 @@ test("an admin creates a client secret, sees it once, registers a public key and
     { data: { type: "service-account-credentials", attributes: { kind: "secret", name: "pipeline" } } },
   ]);
   await register.getByLabel("Public key (JWK)").fill(JSON.stringify(PUBLIC_KEY));
-  await register.getByRole("button", { name: "Register key" }).click();
+  await register.getByRole("button", { name: "Register Key" }).click();
   await expect(register).toBeHidden();
   await expect(credentials.getByRole("row", { name: /ci-key.*Public key/u })).toBeVisible();
   await expect(page.getByRole("textbox", { name: "Secret" })).toHaveCount(0);
@@ -136,18 +136,18 @@ test("focus returns to the button that opened a dialog, or to Create secret once
   page,
 }) => {
   await openStory(page, "routes-service-account--service-account");
-  const create = page.getByRole("button", { name: "Create secret" });
+  const create = page.getByRole("button", { name: "Create Secret" });
   await create.focus();
   await create.click();
-  await page.getByRole("dialog", { name: "Create secret" }).getByRole("button", { name: "Cancel" }).click();
+  await page.getByRole("dialog", { name: "Create Secret" }).getByRole("button", { name: "Cancel" }).click();
   await expect(create).toBeFocused();
 
   await create.click();
-  const dialog = page.getByRole("dialog", { name: "Create secret" });
+  const dialog = page.getByRole("dialog", { name: "Create Secret" });
   await dialog.getByRole("textbox", { name: "Name" }).fill("pipeline");
-  await dialog.getByRole("button", { name: "Create secret" }).click();
+  await dialog.getByRole("button", { name: "Create Secret" }).click();
   await page
-    .getByRole("dialog", { name: "Copy the new secret" })
+    .getByRole("dialog", { name: "Copy the New Secret" })
     .getByRole("button", { name: "Done" })
     .click();
   for (const name of ["deploy", "pipeline"]) {

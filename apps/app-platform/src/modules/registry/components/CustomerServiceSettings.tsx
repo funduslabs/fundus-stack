@@ -1,5 +1,6 @@
-import { Button, PageSection } from "@fundusstack/module-sdk/components";
-import type { JSX } from "react";
+import { PageSection } from "@fundusstack/module-sdk/components";
+import { type JSX, useId } from "react";
+import { PageSaveBar } from "../../../components/PageSaveBar.tsx";
 import { useRegistryText } from "../hooks/useRegistryText.ts";
 import { useSettingsForm } from "../hooks/useSettingsForm.ts";
 import type { ICustomerServiceProps } from "../interfaces/ICustomerServiceProps.ts";
@@ -16,9 +17,11 @@ import { FormFailure } from "./FormFailure.tsx";
 export function CustomerServiceSettings(props: ICustomerServiceProps): JSX.Element {
   const t = useRegistryText();
   const state = useSettingsForm(props);
+  const formId = useId();
   return (
     <PageSection title={t("settingsTitle")} description={t("settingsDescription")}>
       <form
+        id={formId}
         ref={state.form}
         noValidate
         onSubmit={state.handleSubmit}
@@ -31,12 +34,14 @@ export function CustomerServiceSettings(props: ICustomerServiceProps): JSX.Eleme
           isNew={false}
           onChange={state.handleChange}
         />
-        <div>
-          <Button type="submit" variant="primary" isLoading={state.isPending}>
-            {t("save")}
-          </Button>
-        </div>
       </form>
+      <PageSaveBar
+        isChanged={state.isChanged}
+        isSaving={state.isPending}
+        form={formId}
+        save={state.save}
+        onDiscard={state.reset}
+      />
     </PageSection>
   );
 }

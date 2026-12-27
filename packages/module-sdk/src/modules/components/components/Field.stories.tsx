@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Checkbox } from "./Checkbox.tsx";
 import { Field, Fieldset } from "./Field.tsx";
+import { InfoPopover } from "./InfoPopover.tsx";
 import { Input } from "./Input.tsx";
 import { Switch } from "./Switch.tsx";
 import { Textarea } from "./Textarea.tsx";
@@ -22,6 +23,20 @@ export const WithDescription: IStory = {
     label: "Server name",
     description: "Shown to users in tool approvals. Lowercase letters, digits and dashes.",
     required: true,
+  },
+};
+
+/** An explanation most people need not read, behind an "i" beside the control. */
+export const WithInfo: IStory = {
+  args: {
+    label: "Address",
+    description: "Members sign in here.",
+    info: (
+      <InfoPopover title="Managed by the operator">
+        Only the operator of this installation can change the address.
+      </InfoPopover>
+    ),
+    children: <Input value="acme.example.com" readOnly />,
   },
 };
 

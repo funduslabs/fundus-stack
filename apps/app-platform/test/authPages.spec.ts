@@ -73,8 +73,8 @@ async function reloadScreen(page: Page): Promise<void> {
 /** Enters the address and waits for the code to be asked for. */
 async function startSignIn(page: Page, email = "ada@kestrel.example"): Promise<void> {
   await page.getByLabel("Email").fill(email);
-  await page.getByRole("button", { name: "Continue with email" }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "Check your email" })).toBeVisible();
+  await page.getByRole("button", { name: "Continue with Email" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Check Your Email" })).toBeVisible();
 }
 
 /** Enters a code from the email and verifies it. */
@@ -141,7 +141,7 @@ test.describe("the return target", () => {
     ).toBeVisible();
     // Every other path is the console's, below the sign-in too.
     await openStory(page, "routes-sign-in--sign-in-subpage");
-    await expect(page.getByRole("heading", { level: 1, name: "Page not found" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Page Not Found" })).toBeVisible();
     await openStory(page, "routes-home--home");
     await expect(page.getByRole("heading", { level: 1, name: "Welcome, Ada" })).toBeVisible();
   });
@@ -151,7 +151,7 @@ test.describe("the sign-in", () => {
   test("signs in with the email code and leaves for the return target", async ({ page }) => {
     await openStory(page, "routes-sign-in--sign-in");
     const sent = recordAuthRequests(page);
-    await expect(page.getByRole("heading", { level: 1, name: "Sign in to Fundus" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Sign In to Fundus" })).toBeVisible();
     await expectSettledAccessible(page);
 
     await startSignIn(page);
@@ -213,7 +213,7 @@ test.describe("the sign-in", () => {
     await page.clock.install({ time: new Date("2027-01-15T10:00:00") });
     await openStory(page, "routes-sign-in--sign-in-without-code");
     await page.getByLabel("Email").fill("ada@kestrel.example");
-    const submit = page.getByRole("button", { name: "Continue with email" });
+    const submit = page.getByRole("button", { name: "Continue with Email" });
     await submit.click();
     await expect(page.getByRole("alert")).toHaveText(
       /^No sign-in code can be sent right now\. Try again from Jan 15, 2027, 12:0\d\sPM\.$/u,
@@ -227,7 +227,7 @@ test.describe("the sign-in", () => {
     await page.clock.install();
     await openStory(page, "routes-sign-in--sign-in-rate-limited");
     await page.getByLabel("Email").fill("ada@kestrel.example");
-    const submit = page.getByRole("button", { name: "Continue with email" });
+    const submit = page.getByRole("button", { name: "Continue with Email" });
     await submit.click();
     await expect(page.getByRole("alert")).toHaveText("Too many attempts. Wait a moment, then try again.");
     await expect(submit).toBeDisabled();
@@ -244,7 +244,7 @@ test.describe("the sign-in", () => {
     const sent = recordAuthRequests(page);
     await startSignIn(page);
     await enterEmailCode(page, "123456");
-    await expect(page.getByRole("heading", { level: 1, name: "Set up an authenticator app" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Set Up an Authenticator App" })).toBeVisible();
 
     await page.getByLabel("Name of the app").fill("Phone");
     await page.getByRole("button", { name: "Continue" }).click();
@@ -283,7 +283,7 @@ test.describe("the sign-in", () => {
     const sent = recordAuthRequests(page);
     await startSignIn(page);
     await enterEmailCode(page, "123456");
-    await page.getByRole("button", { name: "Use a recovery code instead" }).click();
+    await page.getByRole("button", { name: "Use a Recovery Code Instead" }).click();
     await page.getByLabel("Recovery code").fill("abcde-fghij");
     await page.getByRole("button", { name: "Verify" }).click();
     await expect(page.getByRole("heading", { level: 1, name: "Left for /organization/users" })).toBeVisible();
@@ -296,7 +296,7 @@ test.describe("the sign-in", () => {
     await openStory(page, "routes-sign-in--sign-in-with-mfa");
     await startSignIn(page);
     await enterEmailCode(page, "123456");
-    await expect(page.getByRole("heading", { level: 1, name: "Two-factor authentication" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Two-Factor Authentication" })).toBeVisible();
 
     const read = page.waitForRequest(
       (request) =>
@@ -304,7 +304,7 @@ test.describe("the sign-in", () => {
     );
     await reloadScreen(page);
     await read;
-    await expect(page.getByRole("heading", { level: 1, name: "Two-factor authentication" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Two-Factor Authentication" })).toBeVisible();
   });
 
   test("says the recovery codes are lost after a reload before they were confirmed", async ({ page }) => {
@@ -341,7 +341,7 @@ test.describe("the sign-in", () => {
     await openStory(page, "routes-sign-in--sign-in-unreadable");
     await startSignIn(page);
     await enterEmailCode(page, "000000");
-    await expect(page.getByRole("button", { name: "Try again" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Try Again" })).toBeVisible();
     await expect(page.getByLabel("Code from the email")).toHaveCount(0);
   });
 
@@ -353,8 +353,8 @@ test.describe("the sign-in", () => {
       "The platform could not be reached. Try again in a moment.",
     );
     expect(await savedSignIn(page)).toMatchObject({ id: SIGN_IN_ID });
-    await page.getByRole("button", { name: "Try again" }).click();
-    await expect(page.getByRole("heading", { level: 1, name: "Two-factor authentication" })).toBeVisible();
+    await page.getByRole("button", { name: "Try Again" }).click();
+    await expect(page.getByRole("heading", { level: 1, name: "Two-Factor Authentication" })).toBeVisible();
   });
 
   test("starts again when the sign-in is gone", async ({ page }) => {
@@ -437,7 +437,7 @@ test.describe("the consent screen", () => {
 for (const { story, name, url } of [
   {
     story: "routes-sign-in--sign-in-with-privacy-notice",
-    name: "Privacy notice",
+    name: "Privacy Notice",
     url: "https://kestrel.example/privacy",
   },
   {
@@ -447,7 +447,7 @@ for (const { story, name, url } of [
   },
   {
     story: "routes-accept-invitation--accept-invitation-with-privacy-notice",
-    name: "Privacy notice",
+    name: "Privacy Notice",
     url: "https://kestrel.example/privacy",
   },
 ]) {
@@ -477,7 +477,7 @@ test.describe("accepting an invitation", () => {
   test("accepts with a name and leaves for the console", async ({ page }) => {
     await openStory(page, "routes-accept-invitation--accept-invitation");
     await page.getByLabel("Your name").fill("Ada Lovelace");
-    await page.getByRole("button", { name: "Accept invitation" }).click();
+    await page.getByRole("button", { name: "Accept Invitation" }).click();
     await expect(page.getByRole("heading", { level: 1, name: "Left for /" })).toBeVisible();
   });
 
@@ -486,8 +486,8 @@ test.describe("accepting an invitation", () => {
     const sent = recordAuthRequests(page);
     await expectSettledAccessible(page);
     await page.getByLabel("Your name").fill("Ada Lovelace");
-    await page.getByRole("button", { name: "Accept invitation" }).click();
-    await expect(page.getByRole("heading", { level: 1, name: "Set up an authenticator app" })).toBeVisible();
+    await page.getByRole("button", { name: "Accept Invitation" }).click();
+    await expect(page.getByRole("heading", { level: 1, name: "Set Up an Authenticator App" })).toBeVisible();
     expect(await leaves(page)).toEqual([]);
     expect(sent.filter((request) => request.method === "POST")).toMatchObject([
       {
@@ -506,7 +506,7 @@ test.describe("accepting an invitation", () => {
     await page.clock.install();
     await openStory(page, "routes-accept-invitation--accept-invitation-rate-limited");
     await page.getByLabel("Your name").fill("Ada");
-    const accept = page.getByRole("button", { name: "Accept invitation" });
+    const accept = page.getByRole("button", { name: "Accept Invitation" });
     await accept.click();
     await expect(page.getByRole("alert")).toHaveText("Too many attempts. Wait a moment, then try again.");
     await expect(accept).toBeDisabled();
@@ -521,7 +521,7 @@ test.describe("accepting an invitation", () => {
   test("says an invitation is invalid without telling why", async ({ page }) => {
     await openStory(page, "routes-accept-invitation--accept-invitation-invalid");
     await page.getByLabel("Your name").fill("Ada");
-    await page.getByRole("button", { name: "Accept invitation" }).click();
+    await page.getByRole("button", { name: "Accept Invitation" }).click();
     await expect(page.getByRole("alert")).toHaveText(
       "This invitation is invalid, has expired or was already used. Ask for a new invitation.",
     );
@@ -538,8 +538,8 @@ test("my applications lists the applications the user allowed and revokes one", 
       sent.push(`${request.method()} ${url.pathname}${decodeURIComponent(url.search)}`);
   });
   await openStory(page, "routes-my-applications--my-applications");
-  await expect(page.getByRole("heading", { level: 1, name: "My applications" })).toBeVisible();
-  const table = page.getByRole("table", { name: "My applications" });
+  await expect(page.getByRole("heading", { level: 1, name: "My Applications" })).toBeVisible();
+  const table = page.getByRole("table", { name: "My Applications" });
   await expect(table.getByText("Claude Desktop")).toBeVisible();
   await expect(table.getByText("Acts as you in Notes")).toBeVisible();
   await expectSettledAccessible(page);
@@ -560,8 +560,8 @@ test.describe("single sign-on", () => {
   test("offers only the email code without an identity provider", async ({ page }) => {
     await openStory(page, "routes-sign-in--sign-in");
     await expect(page.getByLabel("Email")).toBeVisible();
-    await expect(page.getByRole("button", { name: /^Continue with (?!email)/ })).toHaveCount(0);
-    await expect(page.getByRole("button", { name: "Sign in with an emergency account" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: /^Continue with (?!Email)/ })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Sign In with an Emergency Account" })).toHaveCount(0);
   });
 
   test("sends the browser to the one identity provider and returns to the target", async ({ page }) => {
@@ -606,7 +606,7 @@ test.describe("single sign-on", () => {
     await expect(page.getByLabel("Email")).toHaveCount(0);
     await expectSettledAccessible(page);
 
-    await page.getByRole("button", { name: "Sign in with an emergency account" }).click();
+    await page.getByRole("button", { name: "Sign In with an Emergency Account" }).click();
     await expect(page.getByLabel("Email")).toBeFocused();
     // The same answer for every address: whether it is a break-glass account is not shown.
     await startSignIn(page, "nobody@kestrel.example");

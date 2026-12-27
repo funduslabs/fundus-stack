@@ -8,10 +8,11 @@ import { identityProviderRoute } from "../routes/identityProviderRoute.tsx";
 import { identityProvidersRoute } from "../routes/identityProvidersRoute.tsx";
 import { modulesRoute } from "../routes/modulesRoute.tsx";
 import { myApplicationsRoute } from "../routes/myApplicationsRoute.tsx";
+import { organizationPluginPageRoute } from "../routes/organizationPluginPageRoute.tsx";
 import { organizationSettingsRoute } from "../routes/organizationSettingsRoute.tsx";
 import { permissionRoute } from "../routes/permissionRoute.tsx";
 import { permissionsRoute } from "../routes/permissionsRoute.tsx";
-import { productsRoute } from "../routes/productsRoute.tsx";
+import { productSettingsRoute } from "../routes/productSettingsRoute.tsx";
 import { profileRoute } from "../routes/profileRoute.tsx";
 import { roleRoute } from "../routes/roleRoute.tsx";
 import { rolesRoute } from "../routes/rolesRoute.tsx";
@@ -46,8 +47,9 @@ export const HOST_ROUTES = [
   permissionRoute,
   serviceAccountsRoute,
   serviceAccountRoute,
+  organizationPluginPageRoute,
   organizationSettingsRoute,
-  productsRoute,
+  productSettingsRoute,
   applicationsRoute,
   customerServicesRoute,
   customerServiceRoute,

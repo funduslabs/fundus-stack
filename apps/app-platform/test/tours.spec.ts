@@ -56,7 +56,7 @@ test("the owner of a demo takes the tour: the module starts it, the answer is st
   await openHome(page, "tour-offered");
   await expect(questionOf(page)).toContainText(TOUR);
   await expect(questionOf(page)).toContainText("About five minutes.");
-  await questionOf(page).getByRole("button", { name: "Show me around" }).click();
+  await questionOf(page).getByRole("button", { name: "Show Me Around" }).click();
   await expectStarted(page);
   await expect.poll(() => storedOf(page)).toEqual(["tour"]);
   await page.getByRole("link", { name: "Overview" }).click();
@@ -98,7 +98,7 @@ test("the question works by keyboard: no key answers it by accident, Tab reaches
   await page.keyboard.press("Tab");
   await expect(page.getByRole("button", { name: "I’ll explore on my own" })).toBeFocused();
   await page.keyboard.press("Tab");
-  await expect(page.getByRole("button", { name: "Show me around" })).toBeFocused();
+  await expect(page.getByRole("button", { name: "Show Me Around" })).toBeFocused();
   await page.keyboard.press("Enter");
   await expectStarted(page);
 });
@@ -106,7 +106,7 @@ test("the question works by keyboard: no key answers it by accident, Tab reaches
 test("the question fits on a phone", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
   await openHome(page, "tour-offered");
-  for (const name of ["Show me around", "I’ll explore on my own", "Close"]) {
+  for (const name of ["Show Me Around", "I’ll explore on my own", "Close"]) {
     await expect(questionOf(page).getByRole("button", { name })).toBeInViewport({ ratio: 1 });
   }
   const isWider = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
@@ -116,7 +116,7 @@ test("the question fits on a phone", async ({ page }) => {
 
 test("an answer that cannot be stored holds nobody up", async ({ page }) => {
   await openHome(page, "tour-answer-not-stored");
-  await questionOf(page).getByRole("button", { name: "Show me around" }).click();
+  await questionOf(page).getByRole("button", { name: "Show Me Around" }).click();
   await expectStarted(page);
   expect(await storedOf(page)).toEqual([]);
 });

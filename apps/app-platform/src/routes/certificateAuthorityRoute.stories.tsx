@@ -9,7 +9,7 @@ export default meta;
 /** The certificate of the organization's own authority, which the servers of its customer services trust. */
 export const CertificateAuthority = at({
   path: "/organization/certificate-authority",
-  heading: "Certificate authority",
+  heading: "Certificate Authority",
 });
 
 export const CertificateAuthorityInGerman = at(

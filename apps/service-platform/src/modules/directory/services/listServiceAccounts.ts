@@ -1,7 +1,7 @@
 import type { IResult } from "@fundusstack/platform-sdk/core";
-import { type IListPage, parseFilters, readListPage, type IRequestError } from "@fundusstack/server-sdk/http";
+import { type IListPage, parseFilters, type IRequestError } from "@fundusstack/server-sdk/http";
 import { lookupListVisibility } from "../../../services/lookupListVisibility.ts";
-import { readVisibleRows } from "../../../services/readVisibleRows.ts";
+import { readVisibleListPage } from "../../../services/readVisibleListPage.ts";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
@@ -13,7 +13,7 @@ import { serviceAccountFiltersOf } from "./serviceAccountFiltersOf.ts";
 
 /**
  * Lists the service accounts of the organization the principal may see
- * (`service_account#view`, by `lookupListVisibility` and `readVisibleRows`,
+ * (`service_account#view`, by `lookupListVisibility` and `readVisibleListPage`,
  * then SQL with the filters), sorted and paged like every list; by default
  * oldest first.
  *
@@ -34,22 +34,17 @@ export async function listServiceAccounts(
   return runTenantTransaction(context, {
     tenantId: tenant.value.id,
     work: (transaction) =>
-      readListPage({
+      readVisibleListPage(context, {
+        ...permission,
+        visibility: visibility.value,
         query,
         sortable: ["name", "createdAt"],
         defaultSort: [{ field: "createdAt", direction: "ascending" }],
         timestampFields: ["createdAt"],
-        readRows: (request) =>
-          readVisibleRows(context, {
-            ...permission,
-            visibility: visibility.value,
-            request,
-            readRows: (rowsRequest, visibleIds) =>
-              listServiceAccountRows(transaction, {
-                ...serviceAccountFiltersOf(filters, visibleIds),
-                ...rowsRequest,
-              }),
-            valueOf: serviceAccountSortValueOf,
+        readRows: (rowsRequest, visibleIds) =>
+          listServiceAccountRows(transaction, {
+            ...serviceAccountFiltersOf(filters, visibleIds),
+            ...rowsRequest,
           }),
         valueOf: serviceAccountSortValueOf,
       }),

@@ -7,13 +7,13 @@ import {
 import { useLocation } from "@tanstack/react-router";
 import type { JSX } from "react";
 import { ORGANIZATION_PATH } from "../constants/ORGANIZATION_PATH.ts";
+import { PRODUCT_SETTINGS_PATH } from "../constants/PRODUCT_SETTINGS_PATH.ts";
+import { useCurrentSidebarPath } from "../hooks/useCurrentSidebarPath.ts";
 import { useFocusedProduct } from "../hooks/useFocusedProduct.ts";
+import { useHasBeen } from "../hooks/useHasBeen.ts";
 import { useHost } from "../hooks/useHost.ts";
 import { useLastPathOutsideOrganization } from "../hooks/useLastPathOutsideOrganization.ts";
-import { useModuleNavigation } from "../hooks/useModuleNavigation.ts";
 import { useOpenModules } from "../hooks/useOpenModules.ts";
-import { hostNavigationOf } from "../services/hostNavigationOf.ts";
-import { currentPathOf } from "../services/currentPathOf.ts";
 import { isActivePath } from "../services/isActivePath.ts";
 import { SidebarOrganizationArea } from "./SidebarOrganizationArea.tsx";
 import { SidebarProducts } from "./SidebarProducts.tsx";
@@ -28,32 +28,30 @@ import { SidebarProducts } from "./SidebarProducts.tsx";
  * @returns The sidebar.
  */
 export function ShellSidebar(): JSX.Element {
-  const { i18n, session } = useHost();
+  const { i18n } = useHost();
   const open = useOpenModules();
-  const navigationOf = useModuleNavigation();
   const pathname = useLocation({ select: (location) => location.pathname });
   const current = useFocusedProduct();
   const isOrganization = isActivePath(pathname, ORGANIZATION_PATH);
   const back = useLastPathOutsideOrganization(pathname, isOrganization);
   // The mobile drawer has a title and a close button instead of the way back.
   const isInDrawer = useInAppShellDrawer();
+  // Once opened, the sub-items stay, also on other pages; kept here, they outlast the organization's area.
+  const isExpanded = useHasBeen(isActivePath(pathname, PRODUCT_SETTINGS_PATH));
   const products = current === undefined ? open : [current];
-  // Only the most specific entry is current, even where one entry's path lies below another's.
-  const currentPath = currentPathOf(pathname, [
-    ...hostNavigationOf(isOrganization ? "organization" : "main", session.permissions).map(
-      (entry) => entry.path,
-    ),
-    ...(isOrganization
-      ? []
-      : products.flatMap((product) => navigationOf(product.slug).map((entry) => entry.path))),
-  ]);
+  const currentPath = useCurrentSidebarPath(pathname, isOrganization ? undefined : products);
   return (
     <Sidebar>
       <SidebarContent aria-label={i18n.t("shell.mainNavigation")}>
         {/* The organization's area lies one level deeper: it slides in over the products, and back out. */}
         <SidebarStack level={isOrganization ? 1 : 0}>
           {isOrganization ? (
-            <SidebarOrganizationArea back={back} isInDrawer={isInDrawer} currentPath={currentPath} />
+            <SidebarOrganizationArea
+              back={back}
+              isInDrawer={isInDrawer}
+              currentPath={currentPath}
+              isExpanded={isExpanded}
+            />
           ) : (
             <SidebarProducts focused={current} products={products} currentPath={currentPath} />
           )}

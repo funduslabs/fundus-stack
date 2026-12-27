@@ -1,5 +1,13 @@
 # @fundusstack/platform-sdk
 
+## 0.86.0
+
+### Minor Changes
+
+- 39fb2c2: `createCollectionDocument` takes `total` and writes it into `meta.page.total`. The lists of users, teams and service accounts of the platform count the resources of all pages with `page[total]=true`.
+- 39fb2c2: `GET /organization` names the domain an organization shares with others (`baseDomain`), when its address is directly below `platform.baseDomain` or `platform.demos.baseDomain`.
+- 39fb2c2: A product's manifest can name its page on the public website (`websiteUrl`, `https` only). The platform lists it with the products, and the console links it as "Learn More". An older platform refuses a manifest with this member.
+
 ## 0.85.0
 
 No changes in this release.

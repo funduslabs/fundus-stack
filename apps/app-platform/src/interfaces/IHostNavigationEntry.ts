@@ -1,7 +1,9 @@
+import type { IHostNavigationCount } from "./IHostNavigationCount.ts";
 import type { IHostNavigationGroup } from "./IHostNavigationGroup.ts";
 import type { IHostNavigationSection } from "./IHostNavigationSection.ts";
+import type { ILocalizedText } from "./ILocalizedText.ts";
 
-/** The sidebar entry of a page of the host (`HOST_NAVIGATION`). */
+/** The sidebar entry of a page of the host (`HOST_NAVIGATION`), or of a page of a module among them. */
 export interface IHostNavigationEntry {
   /** The entry's id, unique among the host's entries. */
   readonly id: string;
@@ -13,8 +15,12 @@ export interface IHostNavigationEntry {
   readonly path: string;
   /** A name of the `@fundusstack/module-sdk/components` icon set. */
   readonly icon: string;
-  /** The key of its label among the host's texts, e.g. `users.title`. */
-  readonly label: string;
+  /** The key of its label among the host's texts, e.g. `users.title`; for a page of a module the label itself. */
+  readonly label: string | ILocalizedText;
+  /** `productSettings`: the entry has a sub-item for each product with settings, and hides without any. */
+  readonly children?: "productSettings";
+  /** What the sidebar counts at the entry; no number without it. */
+  readonly count?: IHostNavigationCount;
   /** A tenant-wide permission the entry needs (`platform.manage_users`); hiding only. */
   readonly permission?: string;
   /** Tenant-wide permissions of which the entry needs at least one; hiding only. */

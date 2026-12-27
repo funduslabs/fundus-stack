@@ -13,6 +13,6 @@ export function useModuleRemoved(): (name: string) => void {
   const navigate = useNavigate();
   return (name) => {
     toast(t("removed", { name }), { variant: "success" });
-    void navigate({ to: MODULES_PATH });
+    void navigate({ to: MODULES_PATH, ignoreBlocker: true });
   };
 }

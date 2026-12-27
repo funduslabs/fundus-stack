@@ -96,11 +96,11 @@
     --fui-spectrum-4: #24603f;
     --fui-spectrum-5: #fa500f;
 
-    /* Status */
-    --fui-danger: #e51300;
-    --fui-danger-hover: light-dark(#ad0e00, #ff3a24);
-    --fui-danger-subtle: light-dark(#fff1f0, rgb(229 19 0 / 0.16));
-    --fui-danger-fg: light-dark(#ad0e00, #ff9d94);
+    /* Status. Danger is a warm red: near the orange accent, but darker, so the two are not mixed up. */
+    --fui-danger: #d62c12;
+    --fui-danger-hover: light-dark(#ae210b, #de3319);
+    --fui-danger-subtle: light-dark(#fff0ec, rgb(214 44 18 / 0.17));
+    --fui-danger-fg: light-dark(#a8200b, #ff9f8c);
     --fui-success: light-dark(#318e68, #44ba82);
     --fui-success-subtle: light-dark(#ddf8ee, rgb(68 186 130 / 0.14));
     --fui-success-fg: light-dark(#1b7250, #94eacc);

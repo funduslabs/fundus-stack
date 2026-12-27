@@ -1,4 +1,4 @@
-import type { Page } from "playwright/test";
+import type { Locator, Page } from "playwright/test";
 import { expect, openStory, storyArgCalls, test, updateStoryArgs } from "@fundusstack/module-sdk/playwright";
 
 /** Holds every CSS animation at its start, so a test sees both sides of a transition. */
@@ -158,7 +158,7 @@ test.describe("Pagination", () => {
     page
       .getByRole("navigation")
       .locator("li")
-      .filter({ hasNot: page.getByRole("button", { name: /(?:Previous|Next) page/u }) });
+      .filter({ hasNot: page.getByRole("button", { name: /(?:Previous|Next) Page/u }) });
 
   test("shows all pages when there are few", async ({ page }) => {
     await openStory(page, "navigation-pagination--few-pages");
@@ -173,8 +173,8 @@ test.describe("Pagination", () => {
   test("marks the current page and moves to its neighbours", async ({ page }) => {
     await openStory(page, "navigation-pagination--first-page");
     await expect(page.getByRole("button", { name: "Page 1" })).toHaveAttribute("aria-current", "page");
-    await expect(page.getByRole("button", { name: "Previous page" })).toBeDisabled();
-    await page.getByRole("button", { name: "Next page" }).click();
+    await expect(page.getByRole("button", { name: "Previous Page" })).toBeDisabled();
+    await page.getByRole("button", { name: "Next Page" }).click();
     await page.getByRole("button", { name: "Page 3" }).click();
     expect(await storyArgCalls(page, "onPageChange")).toEqual([[2], [3]]);
   });
@@ -375,7 +375,7 @@ test.describe("FeatureOffInDemo", () => {
     }) => {
       await openStory(page, `feedback-featureoffindemo--${name}`);
       await expect(page.getByText("“Import files” is not available in this demo")).toBeVisible();
-      const link = page.getByRole("link", { name: "Talk to us" });
+      const link = page.getByRole("link", { name: "Talk to Us" });
       await expect(link).toHaveAttribute("href", "https://example.com/contact");
       await expect(link).toHaveAttribute("rel", "noopener noreferrer");
     });
@@ -390,7 +390,7 @@ test.describe("FeatureOffInDemo", () => {
       for (const type of ["click", "auxclick"])
         document.addEventListener(type, (event) => event.preventDefault());
     });
-    const link = page.getByRole("link", { name: "Talk to us" });
+    const link = page.getByRole("link", { name: "Talk to Us" });
     await link.click();
     expect(await storyArgCalls(page, "onContact")).toHaveLength(1);
     await link.click({ button: "middle" });
@@ -424,9 +424,68 @@ test.describe("Logo", () => {
     await expect(page.getByRole("img", { name: "Kestrel Logistics" })).toHaveCSS("object-fit", "contain");
   });
 
+  test("has a light grey box, unless it brings its own background", async ({ page }) => {
+    const image = page.getByRole("img", { name: "Kestrel Logistics" });
+    await openStory(page, "components-logo--square");
+    await expect(image).toHaveCSS("background-color", "rgb(217, 216, 210)");
+    await openStory(page, "components-logo--with-own-background");
+    await expect(image).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  });
+
   test("falls back to the initials when it cannot be loaded", async ({ page }) => {
     await openStory(page, "components-logo--broken");
     await expect(page.locator("[data-initials=KL]")).toBeVisible();
     await expect(page.getByRole("img")).toHaveCount(0);
+  });
+});
+
+test.describe("FileDropzone", () => {
+  /** Drops a file on the element and says whether the browser would still open it. */
+  const drop = (target: Locator): Promise<boolean> =>
+    target.evaluate((element) => {
+      const dataTransfer = new DataTransfer();
+      dataTransfer.items.add(new File(["a"], "logo.png", { type: "image/png" }));
+      const event = new DragEvent("drop", { dataTransfer, bubbles: true, cancelable: true });
+      element.dispatchEvent(event);
+      return !event.defaultPrevented;
+    });
+
+  test("takes a dropped file and a chosen one", async ({ page }) => {
+    await openStory(page, "forms-filedropzone--takes-a-file");
+    expect(await drop(page.getByRole("button", { name: /Upload File/u }))).toBe(false);
+    await expect(page.getByText("logo.png")).toBeVisible();
+    await page
+      .getByLabel("File", { exact: true })
+      .setInputFiles({ name: "other.png", mimeType: "image/png", buffer: Buffer.from("b") });
+    await expect(page.getByText("other.png")).toBeVisible();
+  });
+
+  test("keeps the page when a file is dropped beside it", async ({ page }) => {
+    await openStory(page, "forms-filedropzone--takes-a-file");
+    expect(await drop(page.locator("body"))).toBe(false);
+    await expect(page.getByText("No file yet")).toBeVisible();
+  });
+});
+
+test.describe("SaveBar", () => {
+  test("is there while something is unsaved", async ({ page }) => {
+    await openStory(page, "layouts-savebar--on-a-page");
+    const save = page.getByRole("button", { name: "Save Changes" });
+    await expect(save).toHaveCount(0);
+    await page.getByRole("textbox", { name: "Name" }).fill("Acme");
+    await save.click();
+    await expect(save).toHaveCount(0);
+    await expect(page.getByRole("textbox", { name: "Name" })).toHaveValue("Acme");
+  });
+});
+
+test.describe("InfoPopover", () => {
+  test("opens by keyboard and closes with Escape", async ({ page }) => {
+    await openStory(page, "overlays-infopopover--default");
+    await page.getByRole("button", { name: "More Information" }).press("Enter");
+    const panel = page.getByRole("dialog", { name: "Managed by the operator" });
+    await expect(panel).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(panel).toBeHidden();
   });
 });

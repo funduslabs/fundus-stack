@@ -17,8 +17,8 @@ export function moduleChangesOf(
   const description = draft.description.trim();
   const url = draft.url.trim();
   return {
-    ...(name !== module.name ? { name } : {}),
+    ...(name !== (module.name ?? "") ? { name } : {}),
     ...(description !== (module.description ?? "") ? { description } : {}),
-    ...(url !== module.url ? { url } : {}),
+    ...(url !== (module.url ?? "") ? { url } : {}),
   };
 }

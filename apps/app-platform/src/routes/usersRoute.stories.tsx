@@ -20,7 +20,7 @@ export const UsersAsMember = at(users, { persona: MEMBER });
 export const InviteUser = at({
   path: "/organization/users?action=invite",
   heading: "Users",
-  dialog: "Invite a user",
+  dialog: "Invite a User",
 });
 
 /** The platform shows the viewer no users: the page says so instead of a list. */

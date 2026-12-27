@@ -40,7 +40,7 @@ function created(page: Page, path: string): Promise<Record<string, unknown>> {
 
 test("a secret source takes an address, which switches its client certificate on", async ({ page }) => {
   await openStory(page, "routes-secret-sources--create-secret-source-with-url-source");
-  const dialog = page.getByRole("dialog", { name: "New source" });
+  const dialog = page.getByRole("dialog", { name: "New Source" });
   const certificate = dialog.getByRole("switch", { name: "Client certificate (mTLS)" });
   await expect(certificate).not.toBeChecked();
   await dialog.getByLabel("Name").fill("Partner vault");
@@ -59,7 +59,7 @@ test("a secret source takes an address, which switches its client certificate on
   await chooseOrders(page, dialog);
 
   const attributes = created(page, "/secret-sources");
-  await dialog.getByRole("button", { name: "Register source" }).click();
+  await dialog.getByRole("button", { name: "Register Source" }).click();
   expect(await attributes).toMatchObject({ url: ORDERS, isMtlsEnabled: true });
   await expect(page.getByRole("heading", { level: 1, name: "Partner vault" })).toBeVisible();
   await page.getByRole("button", { name: "Edit" }).click();
@@ -70,7 +70,7 @@ test("a secret source takes an address, which switches its client certificate on
 
 test("a customer service takes an address and shows it again", async ({ page }) => {
   await openStory(page, "routes-customer-services--register-customer-service-with-url-source");
-  const dialog = page.getByRole("dialog", { name: "Register a customer service" });
+  const dialog = page.getByRole("dialog", { name: "Register a Customer Service" });
   await dialog.getByRole("textbox", { name: "Slug" }).fill("x-orders");
   await dialog.getByRole("textbox", { name: "Name" }).fill("Orders");
   await dialog.getByRole("textbox", { name: "Certificate authority of the server" }).fill(AUTHORITY);
@@ -90,7 +90,7 @@ test("a customer service takes an address and shows it again", async ({ page }) 
 
 test("a customer module takes an address and shows it again", async ({ page }) => {
   await openStory(page, "routes-modules--register-module-with-url-source");
-  const dialog = page.getByRole("dialog", { name: "Register a customer module" });
+  const dialog = page.getByRole("dialog", { name: "Register a Customer Module" });
   await dialog.getByRole("textbox", { name: "Slug" }).fill("x-invoices");
   await dialog.getByRole("textbox", { name: "Name" }).fill("Invoices");
   await chooseOrders(page, dialog);
@@ -107,17 +107,17 @@ test("a customer module takes an address and shows it again", async ({ page }) =
 
 test("a webhook takes an address", async ({ page }) => {
   await openStory(page, "routes-webhooks--create-webhook-with-url-source");
-  const dialog = page.getByRole("dialog", { name: "Add webhook" });
+  const dialog = page.getByRole("dialog", { name: "Add Webhook" });
   await dialog.getByRole("textbox", { name: "Event types" }).fill("mcp-gateway.*");
 
   // Without an address, the focus goes to the list.
   await dialog.getByRole("radio", { name: "Partner systems" }).click();
-  await dialog.getByRole("button", { name: "Create webhook" }).click();
+  await dialog.getByRole("button", { name: "Create Webhook" }).click();
   await expect(dialog.getByRole("combobox", { name: "Endpoint URL" })).toBeFocused();
 
   await chooseOrders(page, dialog);
   await expectSettledAccessible(page);
   const attributes = created(page, "/webhook-subscriptions");
-  await dialog.getByRole("button", { name: "Create webhook" }).click();
+  await dialog.getByRole("button", { name: "Create Webhook" }).click();
   expect(await attributes).toMatchObject({ url: ORDERS });
 });

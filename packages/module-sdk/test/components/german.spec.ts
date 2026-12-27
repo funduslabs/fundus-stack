@@ -42,7 +42,7 @@ test("the UiTranslationProvider falls back to English for a language the kit doe
 }) => {
   await openStory(page, "foundations-uitranslationprovider--french");
   await expect(page.getByText("1 attempt left", { exact: true })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Use another address" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Use Another Address" })).toBeVisible();
 });
 
 test("the DataTable speaks German", async ({ page }) => {

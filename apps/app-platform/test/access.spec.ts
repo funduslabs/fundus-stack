@@ -58,7 +58,7 @@ test("changed permissions update the navigation and the page in place, without s
 
   await changeAccess(page, { permissions: WITHOUT_NOTES });
   await becomeVisible(page);
-  await expect(page.getByRole("heading", { level: 1, name: "Page not found" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Page Not Found" })).toBeVisible();
   await expect(notebooksLink(page)).toHaveCount(0);
 
   // An access event checks at once.

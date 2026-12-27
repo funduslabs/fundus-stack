@@ -12,17 +12,17 @@ export default meta;
 const PATH = "/secrets/sources";
 
 /** One source that answers and one that does not. */
-export const SecretSources = at({ path: PATH, heading: "Secret sources" });
+export const SecretSources = at({ path: PATH, heading: "Secret Sources" });
 
 /** The form of a new source, as the command menu opens it. */
 export const CreateSecretSource = at({
   path: `${PATH}?action=create`,
-  heading: "Secret sources",
-  dialog: "New source",
+  heading: "Secret Sources",
+  dialog: "New Source",
 });
 
 /** Without `platform.manage_secrets` the page is not found. */
-export const SecretSourcesAsMember = at({ path: PATH, heading: "Page not found" }, { persona: MEMBER });
+export const SecretSourcesAsMember = at({ path: PATH, heading: "Page Not Found" }, { persona: MEMBER });
 
 /** The page in German. */
 export const SecretSourcesInGerman = at(
@@ -33,7 +33,7 @@ export const SecretSourcesInGerman = at(
 /** An organization without a source. */
 export const SecretSourcesEmpty: RouteStoryObj = {
   parameters: {
-    route: { path: PATH, heading: "Secret sources" } satisfies RouteParameter,
+    route: { path: PATH, heading: "Secret Sources" } satisfies RouteParameter,
     mockApi: {
       handlers: {
         platform: [
@@ -52,9 +52,9 @@ export const SecretSourcesEmpty: RouteStoryObj = {
 
 /** With a module that offers addresses for the URL. */
 export const CreateSecretSourceWithUrlSource = at(
-  { path: `${PATH}?action=create`, heading: "Secret sources", dialog: "New source" },
+  { path: `${PATH}?action=create`, heading: "Secret Sources", dialog: "New Source" },
   { modules: modulesWithUrlSource },
 );
 
 /** A demo: no source can be registered, also not through the address. */
-export const SecretSourcesInDemo = at({ path: `${PATH}?action=create`, heading: "Secret sources" }, IN_DEMO);
+export const SecretSourcesInDemo = at({ path: `${PATH}?action=create`, heading: "Secret Sources" }, IN_DEMO);

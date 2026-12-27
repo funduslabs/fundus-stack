@@ -14,7 +14,7 @@ function sourceRequests(page: Page): Request[] {
 
 test("the list shows status and the number of folders of each source", async ({ page }) => {
   await openStory(page, "routes-secret-sources--secret-sources");
-  const table = page.getByRole("table", { name: "Secret sources" });
+  const table = page.getByRole("table", { name: "Secret Sources" });
   const vault = table.getByRole("row").filter({ hasText: "ops-vault" });
   await expect(vault).toContainText("Connected");
   await expect(vault.getByRole("cell").last()).toHaveText("1");
@@ -27,14 +27,14 @@ test("the list shows status and the number of folders of each source", async ({ 
 
 test("a member neither sees nor opens the sources", async ({ page }) => {
   await openStory(page, "routes-secret-sources--secret-sources-as-member");
-  await expect(page.getByRole("heading", { level: 1, name: "Page not found" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Page Not Found" })).toBeVisible();
 });
 
 test("a new source is checked, registered and opened with its state", async ({ page }) => {
   const requests = sourceRequests(page);
   await openStory(page, "routes-secret-sources--create-secret-source");
-  const dialog = page.getByRole("dialog", { name: "New source" });
-  const submit = dialog.getByRole("button", { name: "Register source" });
+  const dialog = page.getByRole("dialog", { name: "New Source" });
+  const submit = dialog.getByRole("button", { name: "Register Source" });
   await submit.click();
   await expect(dialog.getByText("Enter a name.")).toBeVisible();
   await expect(dialog.getByText("Use lowercase letters", { exact: false })).toBeVisible();
@@ -47,7 +47,7 @@ test("a new source is checked, registered and opened with its state", async ({ p
   await dialog.getByLabel("Slug").fill("team-vault");
   await expect(dialog.getByText("Another secret source has this slug.")).toHaveCount(0);
   await dialog.getByRole("switch", { name: "Client certificate (mTLS)" }).click();
-  await expect(dialog.getByRole("link", { name: "Open the certificate authority" })).toHaveAttribute(
+  await expect(dialog.getByRole("link", { name: "Open the Certificate Authority" })).toHaveAttribute(
     "href",
     "/organization/certificate-authority",
   );
@@ -88,13 +88,13 @@ test("the page tests the connection and shows folders and the configuration", as
   await openStory(page, "routes-secret-source--secret-source");
   await expect(page.getByText("The source answers the platform.")).toBeVisible();
   await expect(page.getByText("contract version 1.0.0", { exact: false })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Configure connection" })).toHaveAttribute(
+  await expect(page.getByRole("link", { name: "Configure Connection" })).toHaveAttribute(
     "href",
     "https://vault.kestrel.example/ui",
   );
   await expect(page.getByRole("link", { name: "/payments/db" })).toBeVisible();
   const requests = sourceRequests(page);
-  await page.getByRole("button", { name: "Test connection" }).click();
+  await page.getByRole("button", { name: "Test Connection" }).click();
   await expect.poll(() => requests.filter((request) => request.url().endsWith("/test")).length).toBe(1);
 });
 
@@ -102,13 +102,13 @@ test("a source in use lists the consumers, one without folders goes", async ({ p
   await openStory(page, "routes-secret-source--secret-source");
   await page.getByRole("button", { name: "Delete" }).click();
   const dialog = page.getByRole("alertdialog", { name: "Remove Ops vault?" });
-  await dialog.getByRole("button", { name: "Remove source" }).click();
+  await dialog.getByRole("button", { name: "Remove Source" }).click();
   await expect(dialog.getByText("mcp_gateway/server:123")).toBeVisible();
 
   await openStory(page, "routes-secret-source--secret-source-unavailable");
   await page.getByRole("button", { name: "Delete" }).click();
-  await page.getByRole("alertdialog").getByRole("button", { name: "Remove source" }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "Secret sources" })).toBeVisible();
+  await page.getByRole("alertdialog").getByRole("button", { name: "Remove Source" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Secret Sources" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Ops vault" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Legacy vault" })).toHaveCount(0);
 });

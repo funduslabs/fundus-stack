@@ -3,9 +3,11 @@ import {
   defineModule,
   definePlugin,
   type IModule,
+  type IOrganizationPageProps,
   platformCommands,
   platformHomeWidgets,
   platformNavigationItems,
+  platformOrganizationPages,
   platformOrganizationSettingsSections,
   platformRoutes,
   platformTours,
@@ -26,26 +28,33 @@ import {
   DialogHeader,
   DialogTitle,
   FeatureOffInDemo,
+  Page,
+  PageHeader,
 } from "@fundusstack/module-sdk/components";
-import { useState } from "react";
+import { type ComponentType, useState } from "react";
 import type { IFederationRuntime } from "../../src/interfaces/IFederationRuntime.ts";
 import { connectorPages, mcpGatewayPages, MockListPage, mockRoutes, notesPages } from "./mockProducts.tsx";
+import { ConnectorSettings, GatewaySettings } from "./productSettings.tsx";
 
 /** The sample module's own texts, in every language. */
 const TEXTS = {
   en: {
     recent: "Recent notes",
-    retention: "Deleted notebooks are kept for 30 days.",
+    retention: "Deleted notebooks are kept for 30 days. Until then, their owner can restore them.",
     create: "Create notebook",
     createDescription: "The sample module opened this dialog for its command.",
-    importFiles: "Import files",
+    importDescription: "Bring notebooks of another tool into Notes, for the whole organization.",
+    importFiles: "Import Files",
     close: "Close",
   },
   de: {
     recent: "Neueste Notizen",
-    retention: "Gelöschte Notizbücher werden 30 Tage aufbewahrt.",
+    retention:
+      "Gelöschte Notizbücher werden 30 Tage aufbewahrt. So lange kann ihr Eigentümer sie wiederherstellen.",
     create: "Notizbuch anlegen",
     createDescription: "Das Beispielmodul hat diesen Dialog für seinen Befehl geöffnet.",
+    importDescription:
+      "Holen Sie Notizbücher aus einem anderen Werkzeug in Notizen, für die ganze Organisation.",
     importFiles: "Dateien importieren",
     close: "Schließen",
   },
@@ -98,7 +107,8 @@ function NotesSettings() {
   const importFiles = useFeature("import_files");
   return (
     <div className="flex flex-col items-start gap-4">
-      <p>{text.retention}</p>
+      <p className="text-fg-muted">{text.retention}</p>
+      <p className="text-fg-muted">{text.importDescription}</p>
       {importFiles.status === "off" ? (
         <FeatureOffInDemo
           variant="inline"
@@ -147,15 +157,35 @@ const notes = defineModule({
     }),
     definePlugin(platformHomeWidgets, { load: async () => RecentNotes }),
     definePlugin(platformOrganizationSettingsSections, {
-      meta: { title: { en: "Notes", de: "Notizen" } },
+      meta: {
+        title: { en: "Notes", de: "Notizen" },
+        description: {
+          en: "What happens to deleted notebooks, and how notebooks of other tools get into Notes.",
+          de: "Was mit gelöschten Notizbüchern geschieht und wie Notizbücher anderer Werkzeuge in Notizen kommen.",
+        },
+      },
       isEnabled: ({ permissions }) => permissions.has("platform.manage_organization"),
       load: async () => NotesSettings,
     }),
   ],
 });
 
-/** A mock product as a module: its pages, one navigation entry each. */
-function mockModule(slug: string, pages: typeof mcpGatewayPages, icons: readonly string[]): IModule {
+/** The section of a mock product in the organization settings, for administrators. */
+function settingsOf(name: string, description: { en: string; de: string }, Settings: ComponentType) {
+  return definePlugin(platformOrganizationSettingsSections, {
+    meta: { title: { en: name, de: name }, description },
+    isEnabled: ({ permissions }) => permissions.has("platform.manage_organization"),
+    load: async () => Settings,
+  });
+}
+
+/** A mock product as a module: its pages, one navigation entry each, and its organization settings. */
+function mockModule(
+  slug: string,
+  pages: typeof mcpGatewayPages,
+  icons: readonly string[],
+  settings: ReturnType<typeof settingsOf>,
+): IModule {
   return defineModule({
     slug,
     version: "1.0.0",
@@ -164,6 +194,7 @@ function mockModule(slug: string, pages: typeof mcpGatewayPages, icons: readonly
     plugins: [
       definePlugin(platformRoutes, { load: async () => mockRoutes(pages) }),
       ...pages.map((page, index) => entryOf(`/${page.path}`, page.title, icons[index] ?? "file")),
+      settings,
     ],
   });
 }
@@ -299,14 +330,79 @@ const guide = defineModule({
   ],
 });
 
+/** A page of `x-help` among the organization's pages: what the host tells it. */
+function HelpPage({ platformVersion, failedModules }: IOrganizationPageProps) {
+  return (
+    <Page>
+      <PageHeader title="Support" description={`Platform ${platformVersion}`} />
+      <p>Not loaded: {failedModules.join(", ")}</p>
+    </Page>
+  );
+}
+
+/** Who may see the pages of `x-help`. */
+const managesOrganization: IModule["isEnabled"] = ({ permissions }) =>
+  permissions.has("platform.manage_organization");
+
+/** A module with pages among the organization's pages; the host has a page of its own at the path of the last one. */
+const help = defineModule({
+  slug: "x-help",
+  version: "1.0.0",
+  platform: PLATFORM,
+  isEnabled: managesOrganization,
+  plugins: [
+    definePlugin(platformOrganizationPages, {
+      meta: {
+        label: { en: "Inventory", de: "Bestand" },
+        icon: "package",
+        path: "/inventory",
+        count: "products",
+      },
+      load: async () => () => <PageHeader title="Inventory" />,
+    }),
+    definePlugin(platformOrganizationPages, {
+      meta: { label: { en: "Support", de: "Hilfe" }, icon: "message-square", path: "/support" },
+      load: async () => HelpPage,
+    }),
+    definePlugin(platformOrganizationPages, {
+      meta: { label: { en: "Other users", de: "Andere Benutzer" }, icon: "users", path: "/users" },
+      load: async () => () => <PageHeader title="Other users" />,
+    }),
+  ],
+});
+
 /** What each remote's `./module` answers. */
 const exposed: Readonly<Record<string, () => Promise<unknown>>> = {
   "fundus_notes/module": async () => ({ default: notes }),
   "fundus_mcp_gateway/module": async () => ({
-    default: mockModule("mcp-gateway", mcpGatewayPages, ["server", "plug", "shield-check", "scroll-text"]),
+    default: mockModule(
+      "mcp-gateway",
+      mcpGatewayPages,
+      ["server", "plug", "shield-check", "scroll-text"],
+      settingsOf(
+        "Gateway",
+        {
+          en: "Which MCP servers agents may reach, and how long their calls stay on record.",
+          de: "Welche MCP-Server Agenten erreichen dürfen und wie lange ihre Aufrufe gespeichert bleiben.",
+        },
+        GatewaySettings,
+      ),
+    ),
   }),
   "fundus_connector/module": async () => ({
-    default: mockModule("connector", connectorPages, ["database", "history"]),
+    default: mockModule(
+      "connector",
+      connectorPages,
+      ["database", "history"],
+      settingsOf(
+        "Connector",
+        {
+          en: "How the connectors in your networks stay connected.",
+          de: "Wie die Connectors in Ihren Netzwerken verbunden bleiben.",
+        },
+        ConnectorSettings,
+      ),
+    ),
   }),
   "fundus_x_late/module": () =>
     new Promise((resolve) => setTimeout(() => resolve({ default: late }), LATE_MODULE_MS)),
@@ -318,6 +414,7 @@ const exposed: Readonly<Record<string, () => Promise<unknown>>> = {
   "fundus_x_banner_b/module": async () => ({ default: bannerModule("x-banner-b", "Banner of Banner B") }),
   "fundus_x_partners/module": async () => ({ default: partners }),
   "fundus_x_guide/module": async () => ({ default: guide }),
+  "fundus_x_help/module": async () => ({ default: help }),
   "fundus_x_stale/module": async () => ({ default: stale }),
   "fundus_x_outdated/module": async () => ({ default: outdated }),
   "fundus_x_duplicate/module": async () => ({ default: duplicate }),
@@ -342,7 +439,7 @@ const CHECK_REMOTE = /__check_[0-9a-f]+\//u;
  * `x-banner-b` (both want the one banner), `x-outdated` (a plugin for a
  * version of the banner that is not offered), `x-stale` (a file of its old
  * version is gone), `x-duplicate` (two pages at one address), `x-partners`
- * (a source of addresses for the URL fields), `x-guide` (a guided tour),
+ * (a source of addresses for the URL fields), `x-guide` (a guided tour), `x-help` (pages among the organization's),
  * `x-draft` (a local module with a new slug, a banner of `notes`), and for
  * the checks of the administration `x-invoices` (passes), `x-renamed` (its
  * configuration names another slug), `x-faulty` (defective) and

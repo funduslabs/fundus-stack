@@ -1,5 +1,19 @@
 # @fundusstack/service-platform
 
+## 0.86.0
+
+### Minor Changes
+
+- 2805952: `platform.modules` lists modules of the user interface that belong to no product. Every tenant has them.
+
+### Patch Changes
+
+- Updated dependencies [39fb2c2]
+- Updated dependencies [39fb2c2]
+- Updated dependencies [39fb2c2]
+  - @fundusstack/server-sdk@0.86.0
+  - @fundusstack/platform-sdk@0.86.0
+
 ## 0.85.0
 
 ### Patch Changes

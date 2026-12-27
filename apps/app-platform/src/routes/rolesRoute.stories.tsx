@@ -10,5 +10,5 @@ export const Roles = at({ path: "/organization/roles", heading: "Roles" });
 export const CreateRole = at({
   path: "/organization/roles?action=create",
   heading: "Roles",
-  dialog: "Create a role",
+  dialog: "Create a Role",
 });

@@ -5,5 +5,5 @@ export interface IChosenLogo {
   /** Whether it was drawn from an SVG. */
   readonly isFromSvg: boolean;
   /** The text that says why the file is not taken. */
-  readonly problem?: "logoTooLarge" | "logoUndrawable" | undefined;
+  readonly problem?: "logoWrongType" | "logoTooLarge" | "logoUndrawable" | undefined;
 }

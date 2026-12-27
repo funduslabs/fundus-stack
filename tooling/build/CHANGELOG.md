@@ -1,5 +1,27 @@
 # @fundusstack/build
 
+## 0.86.0
+
+### Patch Changes
+
+- Updated dependencies [d8381f7]
+- Updated dependencies [d8381f7]
+- Updated dependencies [d8381f7]
+- Updated dependencies [d8381f7]
+- Updated dependencies [d8381f7]
+- Updated dependencies [d8381f7]
+- Updated dependencies [39fb2c2]
+- Updated dependencies [d8381f7]
+- Updated dependencies [39fb2c2]
+- Updated dependencies [184b6f2]
+- Updated dependencies [39fb2c2]
+- Updated dependencies [d8381f7]
+- Updated dependencies [d8381f7]
+- Updated dependencies [d8381f7]
+- Updated dependencies [f0d4d88]
+  - @fundusstack/module-sdk@0.86.0
+  - @fundusstack/platform-sdk@0.86.0
+
 ## 0.85.0
 
 ### Patch Changes

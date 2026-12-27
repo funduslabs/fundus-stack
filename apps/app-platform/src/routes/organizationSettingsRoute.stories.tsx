@@ -1,14 +1,14 @@
 import type { Meta } from "@storybook/react-vite";
 import { userEvent, within } from "storybook/test";
 import { LOGOS } from "../../test/fixtures/logoFixtures.ts";
-import { ADMIN, MEMBER } from "../../test/fixtures/platformFixtures.ts";
+import { ADMIN, MEMBER, modulesWithOrganizationPages } from "../../test/fixtures/platformFixtures.ts";
 import { at, routeMeta, type RouteStoryObj } from "../../test/fixtures/routeStories.tsx";
 
 const meta = { ...routeMeta, title: "Routes/Organization settings" } satisfies Meta;
 
 export default meta;
 
-export const OrganizationSettings = at({ path: "/organization/settings", heading: "Organization settings" });
+export const OrganizationSettings = at({ path: "/organization/settings", heading: "Organization Settings" });
 
 export const OrganizationSettingsInGerman = at(
   { path: "/organization/settings", heading: "Organisationseinstellungen" },
@@ -17,7 +17,7 @@ export const OrganizationSettingsInGerman = at(
 
 /** A member without `platform.manage_organization` sees the settings read-only. */
 export const OrganizationSettingsAsMember = at(
-  { path: "/organization/settings", heading: "Organization settings" },
+  { path: "/organization/settings", heading: "Organization Settings" },
   { persona: MEMBER },
 );
 
@@ -29,7 +29,7 @@ export const OrganizationSettingsAsMemberInGerman = at(
 
 /** The admin turns on enforced single sign-on while no user is an emergency account: the page warns. */
 export const EnforceSingleSignOnWithoutEmergencyAccount: RouteStoryObj = {
-  ...at({ path: "/organization/settings", heading: "Organization settings" }),
+  ...at({ path: "/organization/settings", heading: "Organization Settings" }),
   play: async ({ canvasElement }) => {
     const page = within(canvasElement.ownerDocument.body);
     await userEvent.click(await page.findByRole("switch", { name: "Enforce single sign-on" }));
@@ -39,37 +39,13 @@ export const EnforceSingleSignOnWithoutEmergencyAccount: RouteStoryObj = {
 
 /** Single sign-on is enforced, with Ada as the emergency account. */
 export const OrganizationSettingsWithSingleSignOnEnforced = at(
-  { path: "/organization/settings", heading: "Organization settings" },
+  { path: "/organization/settings", heading: "Organization Settings" },
   { isSsoEnforced: true, breakGlassUserIds: [ADMIN.userId] },
-);
-
-/** A demo: the sample module shows "Talk to us" in place of its feature that is off. */
-export const OrganizationSettingsInDemo = at(
-  { path: "/organization/settings", heading: "Organization settings" },
-  {
-    demoMode: {
-      status: "active",
-      offFeatures: ["platform.import_files", "notes.import_files"],
-      contactUrl: "https://example.com/contact",
-    },
-  },
-);
-
-/** A demo in which another product's feature of the same name is off. */
-export const OrganizationSettingsInDemoOfOthers = at(
-  { path: "/organization/settings", heading: "Organization settings" },
-  { demoMode: { status: "active", offFeatures: ["mcp-gateway.import_files"] } },
-);
-
-/** The platform does not say whether the tenant is a demo: the console starts and shows every feature. */
-export const OrganizationSettingsWithUnknownDemoMode = at(
-  { path: "/organization/settings", heading: "Organization settings" },
-  { demoMode: { status: "unknown" } },
 );
 
 /** A wide logo: whole in the navigation and in the settings. */
 export const OrganizationSettingsWithWideLogo = at(
-  { path: "/organization/settings", heading: "Organization settings" },
+  { path: "/organization/settings", heading: "Organization Settings" },
   { logo: LOGOS.wide },
 );
 
@@ -81,25 +57,25 @@ export const OrganizationSettingsWithSquareLogoInGerman = at(
 
 /** A white logo: on a dark background in both themes. */
 export const OrganizationSettingsWithLightLogo = at(
-  { path: "/organization/settings", heading: "Organization settings" },
+  { path: "/organization/settings", heading: "Organization Settings" },
   { logo: LOGOS.light },
 );
 
 /** A member sees the logo, without the buttons to change it. */
 export const OrganizationSettingsWithLogoAsMember = at(
-  { path: "/organization/settings", heading: "Organization settings" },
+  { path: "/organization/settings", heading: "Organization Settings" },
   { logo: LOGOS.wide, persona: MEMBER },
 );
 
 /** The platform does not answer for the logo: the initials stand in for it. */
 export const OrganizationSettingsWithUnavailableLogo = at(
-  { path: "/organization/settings", heading: "Organization settings" },
+  { path: "/organization/settings", heading: "Organization Settings" },
   { logo: "unavailable" },
 );
 
 /** A chosen file, shown before it is saved. */
 export const ChosenLogo: RouteStoryObj = {
-  ...at({ path: "/organization/settings", heading: "Organization settings", dialog: "Use this logo?" }),
+  ...at({ path: "/organization/settings", heading: "Organization Settings", dialog: "Use this logo?" }),
   play: async ({ canvasElement }) => {
     const page = within(canvasElement.ownerDocument.body);
     const bytes = Uint8Array.from(atob(LOGOS.wide.image), (character) => character.charCodeAt(0));
@@ -111,7 +87,7 @@ export const ChosenLogo: RouteStoryObj = {
 
 /** A chosen SVG: the PNG the browser made of it, and that only this is uploaded. */
 export const ChosenSvgLogo: RouteStoryObj = {
-  ...at({ path: "/organization/settings", heading: "Organization settings", dialog: "Use this logo?" }),
+  ...at({ path: "/organization/settings", heading: "Organization Settings", dialog: "Use this logo?" }),
   play: async ({ canvasElement }) => {
     const page = within(canvasElement.ownerDocument.body);
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><path d="M8 56 32 8l24 48-24-16z" fill="#1f4b99"/></svg>`;
@@ -120,3 +96,9 @@ export const ChosenSvgLogo: RouteStoryObj = {
     await page.findByRole("dialog", { name: "Use this logo?" });
   },
 };
+
+/** A module offers a page with help, where the address of the organization leads. */
+export const WithPageForHelp = at(
+  { path: "/organization/settings", heading: "Organization Settings" },
+  { modules: modulesWithOrganizationPages },
+);

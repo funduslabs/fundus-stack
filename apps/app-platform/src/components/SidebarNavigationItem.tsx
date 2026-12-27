@@ -14,9 +14,24 @@ export function SidebarNavigationItem({
   icon,
   label,
   isActive,
+  count,
+  items,
+  isOpen = false,
 }: ISidebarNavigationItemProps): JSX.Element {
   return (
-    <SidebarItem asChild isActive={isActive} icon={<NavigationIcon name={icon} />}>
+    <SidebarItem
+      asChild
+      isActive={isActive}
+      icon={icon === undefined ? undefined : <NavigationIcon name={icon} />}
+      items={items}
+      isOpen={isOpen}
+      count={
+        // In the font of the label and closer to the edge than in the shared entry.
+        count === undefined ? undefined : (
+          <span className="-mr-0.5 text-base font-medium normal-nums">{count}</span>
+        )
+      }
+    >
       {/* Current only where the sidebar says so, not wherever the path is an ancestor of the page. */}
       <Link to={path} activeOptions={{ exact: true }}>
         {label}

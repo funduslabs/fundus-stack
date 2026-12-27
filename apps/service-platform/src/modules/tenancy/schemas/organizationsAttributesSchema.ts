@@ -13,6 +13,8 @@ export const organizationsAttributesSchema = z.object({
   slug: z.string().optional(),
   /** Host of the organization's origin. */
   host: z.string().optional(),
+  /** The domain the organization shares with others, when its address is directly below one of the installation; absent for an address of its own. */
+  baseDomain: z.string().optional(),
   /** Changed by operators only. */
   status: z.enum(["active", "suspended"]).optional(),
   /** Locale of mails and screens unless a user chooses another one. */

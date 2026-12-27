@@ -333,6 +333,10 @@ the request; each further one doubles, up to `maxChunkSize` (1000). Rows it
 leaves out are skipped the same way on every page, so the pages stay
 complete and stable.
 
+`createCollectionDocument` writes `total`, the number of resources of all pages,
+into `meta.page.total`. Count only when the request asks for it, and only what
+the caller may see.
+
 ### Streaming
 
 `limitIdleTime(stream, { idleTimeoutMs })` relays a byte stream (a proxied
@@ -1158,7 +1162,7 @@ const source = createSecretSourceClient({
   fetch: mtls ? createMtlsFetch(tenantIdentity)?.fetch : wayOutFetch, // optional
 });
 if (!source.isOk) return source; // invalid_config: an unusable URL
-const status = await source.value.status({ tenantId }); // "Test connection"
+const status = await source.value.status({ tenantId }); // "Test Connection"
 const page = await source.value.listSecretEntries({ path: "/payments", size: 50 }, { tenantId });
 const results = await source.value.resolve([{ path: "/payments/db", name: "DB_PASSWORD" }], { tenantId });
 // results.value: [{ path, name, value }] or [{ path, name, error }], in the order asked

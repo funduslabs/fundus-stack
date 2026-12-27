@@ -17,8 +17,8 @@ export function changesOf(
   const url = draft.url.trim();
   const certificateAuthority = draft.certificateAuthority.trim();
   return {
-    ...(name !== "" && name !== service.name ? { name } : {}),
-    ...(url !== service.url ? { url } : {}),
-    ...(certificateAuthority !== service.certificateAuthority?.trim() ? { certificateAuthority } : {}),
+    ...(name !== "" && name !== (service.name ?? "") ? { name } : {}),
+    ...(url !== (service.url ?? "") ? { url } : {}),
+    ...(certificateAuthority !== (service.certificateAuthority ?? "").trim() ? { certificateAuthority } : {}),
   };
 }

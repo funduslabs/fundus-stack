@@ -16,7 +16,7 @@ import { modulesOfTenant } from "./modulesOfTenant.ts";
 /**
  * Lists the modules of the tenant's user interface in one ordered list
  * (`modulesOfTenant`): those of the installation that are enabled for the
- * tenant, then the active customer modules in the order of registration.
+ * tenant and those without a product, then the active customer modules in the order of registration.
  * The default order and `sort=position` are this order. Needs
  * `platform.view_directory` (else `403`).
  *

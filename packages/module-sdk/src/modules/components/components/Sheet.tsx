@@ -26,7 +26,7 @@ export function Sheet(props: ComponentProps<typeof DialogPrimitive.Root>): JSX.E
  * @returns The trigger.
  */
 export function SheetTrigger(props: ComponentProps<typeof DialogPrimitive.Trigger>): JSX.Element {
-  return <DialogPrimitive.Trigger {...props} />;
+  return <DialogPrimitive.Trigger data-opens="modal" {...props} />;
 }
 
 /**

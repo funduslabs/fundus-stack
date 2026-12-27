@@ -78,7 +78,7 @@ image is `node /app/serve.mjs health`.
    `createModulePagesRoute`), its sidebar entries
    (`platform.navigation.items`), its commands
    (`platform.command-menu.commands`), its cards on the home page
-   (`platform.home.widgets`), its sections of the organization settings
+   (`platform.home.widgets`), its pages among the organization's (`platform.organization.pages`), its sections of the product settings
    (`platform.organization-settings.sections`), the addresses it offers
    in every `UrlField` (`platform.url-sources`) and its guided tours
    (`platform.tours`, see [Tours](#tours)). The host reads them with `usePlugin`; it reads
@@ -141,6 +141,10 @@ image is `node /app/serve.mjs health`.
      bar and the organization menu (`OrganizationLogo`), so a change shows at
      once; other open pages read it again when they get the focus. Without a
      logo, and when it cannot be read, the initials stand in for it.
+     The other settings are saved with the bar at the bottom
+     (`PageSaveBar`, the `SaveBar` of the module SDK), as on the pages of a
+     role, a customer service and a module: it is there while something is
+     unsaved, and leaving the page then asks whether to save (`useLeaveGuard`).
    - `/organization/service-accounts` (`platform.manage_service_accounts`
      in the sidebar): the service accounts with status, owner and expiry;
      creating one (owner, optional expiry).
@@ -166,7 +170,7 @@ image is `node /app/serve.mjs health`.
    (named after the `registry` module of `service-platform`, which holds the
    organisation's customer services and their certificate authority). Its
    texts are in its own locales (`useRegistryText`, keys prefixed by screen:
-   `products…`, `applications…`, `myApplications…`, `authority…`); every
+   `applications…`, `myApplications…`, `authority…`); every
    request runs in a query hook of its `hooks/` or of
    `@fundusstack/platform-sdk/react`. The permissions the navigation and the
    registry both check (`platform.manage_applications`,
@@ -174,13 +178,7 @@ image is `node /app/serve.mjs health`.
    Customer services show the state of the manifest the platform reads from
    them (`manifestState`, with `manifestReason` when it is invalid or cannot
    be fetched) in the list and in the "Manifest" section of their page; the
-   reason uses the same `StatusReason` line as the products overview.
-   - `/organization/products` (`platform.manage_organization` in the
-     sidebar): every product the installation offers, marked as enabled or not
-     enabled for the organisation, read-only. Organisations never enable or
-     disable a product: only operators do. For the owner and the admins a
-     product the platform keeps off shows the platform's reason, such as an
-     invalid manifest (`statusReason`).
+   reason uses the `StatusReason` line.
    - `/organization/applications` (`platform.manage_applications`): the
      OAuth applications (MCP clients) that registered themselves, with
      client id, redirect hosts, status, registration and last use, filtered
@@ -243,7 +241,7 @@ image is `node /app/serve.mjs health`.
      loaded, stays off. Its page shows the result of each step (loaded, the
      checks of the configuration, its plugins), the reason of a failure,
      and the plugins that would be ignored or lose a conflict with a module
-     on the page. "Switch on" runs the same checks first. The result is
+     on the page. "Switch On" runs the same checks first. The result is
      kept in this browser's query cache only and never sent to a service;
      stories and module tests pass the fake federation of
      `test/fixtures/sampleModules.tsx`, which serves a remote of a check
@@ -291,23 +289,23 @@ image is `node /app/serve.mjs health`.
      `@fundusstack/module-sdk/components`, and gives new ones with the `OrganizationPrincipalPicker`.
    - `/secrets?reference=<encoded secret:// reference>`: one secret of either store, looked up by path and
      name; `SecretField` links here. Its source with the time it was read, version, last change, "Used by",
-     "Replace value" and deletion. A revealed value lives only in the state of `useRevealedValue`: never in
+     "Replace Value" and deletion. A revealed value lives only in the state of `useRevealedValue`: never in
      the address, a cache or storage; it goes after 30 seconds, with the component and on `pagehide`. The
      mutations that carry a value have `gcTime: 0`.
-   - `/secrets?path=…`, menu "More actions": importing a `.env` file into the folder (right `write`), pasted or
+   - `/secrets?path=…`, menu "More Actions": importing a `.env` file into the folder (right `write`), pasted or
      read from a file in the browser, all of its secrets or none; the dialog then says which names were
      created, replaced and left alone. `?action=create` opens the form of a new secret with a choice of the
-     folder (command "New secret").
+     folder (command "New Secret").
    - `/secrets/sources` (`platform.manage_secrets`): the secret sources with their status and the number of
-     folders each backs, and registering one (also `?action=create`, command "New source"): slug, name, URL,
+     folders each backs, and registering one (also `?action=create`, command "New Source"): slug, name, URL,
      client certificate, with a note about the organisation's certificate authority, and the page where
      people configure it. A URL that leads to a source of addresses that asks for a client certificate switches
      it on and locks it (`useUrlSource`). The platform is asked for the status of a source (`POST /secret-sources/{id}/test`)
-     when a page shows it and with "Test connection", never in the background.
-   - `/secrets/sources/<id>`: one source with its connection, "Configure connection", the folders it backs,
+     when a page shows it and with "Test Connection", never in the background.
+   - `/secrets/sources/<id>`: one source with its connection, "Configure Connection", the folders it backs,
      changing everything but the slug, and removing it.
    - "Secrets" is in the main navigation for everybody, since rights are given per folder and the host
-     cannot know them without asking; "Secret sources" needs `platform.manage_secrets`.
+     cannot know them without asking; "Secret Sources" needs `platform.manage_secrets`.
    - Deleting a folder or secret that services still use is refused (`409` `secret_in_use`); the dialog lists
      the consumers from the `meta` of the error.
 
@@ -362,7 +360,7 @@ navigation, so the console starts afresh with the new session.
 Any other address without a session shows the sign-in, which returns to it:
 `startHost` gets that from `src/index.tsx` as a callback (`renderSignIn`), as
 shared code imports no domain.
-"My applications" (`/account/applications`, from the user menu, in the
+"My Applications" (`/account/applications`, from the user menu, in the
 registry domain) lists the applications the user allowed to act as them and
 revokes them.
 
@@ -403,11 +401,11 @@ user's unread notifications (`99+` above 99) and opens their list, in
 domain of the `notifications` module of `service-platform`). Title and body
 come from the platform in the user's language.
 
-- **List**: newest first, ten at a time, "Show older" reads the next page;
+- **List**: newest first, ten at a time, "Show Older" reads the next page;
   an unread one is marked and bold. Its title opens the page it is about
   (the notification's `link`, `/<slug>/…`), marks it as read and closes the
-  list. Loading, empty and error states (with "Try again") show in the list.
-- **Mark as read**: one by its button, or "Mark all as read" for the unread
+  list. Loading, empty and error states (with "Try Again") show in the list.
+- **Mark as read**: one by its button, or "Mark All as Read" for the unread
   ones counted (up to 100); each is read for its `ETag` and then changed
   (`GET`, `PATCH /auth/notifications/{id}`).
 - **Up to date**: `platform.notification.created` on the realtime channel
@@ -416,6 +414,12 @@ come from the platform in the user's language.
   page becomes visible.
 
 ## Organisation screens: teams, roles and permissions
+
+In the organisation's sidebar, users (active), teams, service accounts
+(active) and products (enabled) show how many there are (`count` of
+`HOST_NAVIGATION`, `NAVIGATION_COUNTS`): one small request each, kept for a
+minute and read again when the console changes the list. A number that cannot
+be read is left out, as is one from 10,000 on.
 
 Pages of the host below `/organization/` for admins of a self-hosted
 bundle: the teams in the directory domain

@@ -17,6 +17,10 @@ export const listTeamsQuerySchema = z.object({
    */
   "page[before]": z.string().optional(),
   /**
+   * `true` counts the resources of all pages into `meta.page.total`.
+   */
+  "page[total]": z.enum(["true", "false"]).optional(),
+  /**
    * Comma-separated values match any.
    */
   "filter[id]": z.string().optional(),

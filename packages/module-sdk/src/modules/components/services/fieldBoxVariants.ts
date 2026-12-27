@@ -12,6 +12,10 @@ export const fieldBoxVariants: (
     "transition-[border-color,box-shadow] duration-100 hover:border-border-strong",
     "focus-within:border-accent focus-within:inset-ring-1 focus-within:inset-ring-accent focus-within:outline-hidden",
     "has-[[aria-invalid=true]]:border-danger has-[[aria-invalid=true]]:focus-within:inset-ring-danger",
+    // Read-only: flat and grey like the page around it, but as readable as before, and still to focus and copy.
+    "has-[[readonly]]:bg-surface-sunken has-[[readonly]]:bg-none has-[[readonly]]:shadow-none has-[[readonly]]:not-focus-within:hover:border-border",
+    // Its focus shows in grey: the accent colour would promise that one can type.
+    "has-[[readonly]]:focus-within:border-fg-muted has-[[readonly]]:focus-within:inset-ring-0",
     "has-disabled:cursor-not-allowed has-disabled:border-border has-disabled:bg-surface-sunken has-disabled:bg-none has-disabled:text-fg-muted has-disabled:hover:border-border",
   ],
   {

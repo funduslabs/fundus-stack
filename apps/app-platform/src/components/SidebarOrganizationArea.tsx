@@ -1,8 +1,8 @@
 import { SidebarGroup } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import { useHost } from "../hooks/useHost.ts";
+import { useOrganizationNavigation } from "../hooks/useOrganizationNavigation.ts";
 import type { ISidebarOrganizationAreaProps } from "../interfaces/ISidebarOrganizationAreaProps.ts";
-import { hostNavigationOf } from "../services/hostNavigationOf.ts";
 import { sectionsOf } from "../services/sectionsOf.ts";
 import { SidebarBackItem } from "./SidebarBackItem.tsx";
 import { SidebarHostItem } from "./SidebarHostItem.tsx";
@@ -18,8 +18,10 @@ export function SidebarOrganizationArea({
   back,
   isInDrawer,
   currentPath,
+  isExpanded,
 }: ISidebarOrganizationAreaProps): JSX.Element {
-  const { i18n, session } = useHost();
+  const { i18n } = useHost();
+  const pages = useOrganizationNavigation();
   return (
     // The way back belongs to the organization's pages: closer to them and to the top.
     <div className="-mt-1 flex flex-col gap-2">
@@ -28,13 +30,13 @@ export function SidebarOrganizationArea({
           <SidebarBackItem path={back} />
         </SidebarGroup>
       )}
-      {sectionsOf(hostNavigationOf("organization", session.permissions)).map(({ section, entries }) => (
+      {sectionsOf(pages).map(({ section, entries }) => (
         <SidebarGroup
           key={section ?? "other"}
           label={i18n.t(section === undefined ? "shell.organization" : `shell.sections.${section}`)}
         >
           {entries.map((entry) => (
-            <SidebarHostItem key={entry.id} entry={entry} currentPath={currentPath} />
+            <SidebarHostItem key={entry.id} entry={entry} currentPath={currentPath} isExpanded={isExpanded} />
           ))}
         </SidebarGroup>
       ))}

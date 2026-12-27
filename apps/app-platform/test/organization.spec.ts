@@ -53,11 +53,10 @@ test.describe("users", () => {
       new RegExp(`/organization/users/${BOB}$`, "u"),
     );
     await expect(page.getByRole("heading", { level: 1, name: "Users" })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Invite user" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Invite User" })).toBeVisible();
     await expect(page.getByText("dave@kestrel.example")).toBeVisible();
-    expect(sent.find((request) => request.path.startsWith(`${API}/users?`))?.path).toContain(
-      "sort=displayName",
-    );
+    // Beside the count of the navigation, which reads one user.
+    expect(sent.some((request) => /\/users\?.*sort=displayName/u.test(request.path))).toBe(true);
     await expectSettledAccessible(page);
   });
 
@@ -69,7 +68,7 @@ test.describe("users", () => {
       /\/organization\/users\/01900000-0000-7616-8461-000000000000$/u,
     );
     await expect(page.getByRole("link", { name: "Bob", exact: true })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Invite user" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Invite User" })).toHaveCount(0);
     await expect(page.getByText("Pending invitations")).toHaveCount(0);
     expect(sent.some((request) => request.path.startsWith(`${API}/invitations`))).toBe(false);
   });
@@ -108,12 +107,12 @@ test.describe("users", () => {
   test("invites by email with an idempotency key and shows a refusal at the field", async ({ page }) => {
     const sent = recordRequests(page);
     await openStory(page, "routes-users--invite-user-refused-once");
-    await page.getByRole("button", { name: "Invite user" }).click();
-    const dialog = page.getByRole("dialog", { name: "Invite a user" });
+    await page.getByRole("button", { name: "Invite User" }).click();
+    const dialog = page.getByRole("dialog", { name: "Invite a User" });
     await dialog.getByRole("textbox", { name: /Email/u }).fill("carol@kestrel.example");
-    await dialog.getByRole("button", { name: "Send invitation" }).click();
+    await dialog.getByRole("button", { name: "Send Invitation" }).click();
     await expect(dialog.getByText("This address already has a pending invitation.")).toBeVisible();
-    await dialog.getByRole("button", { name: "Send invitation" }).click();
+    await dialog.getByRole("button", { name: "Send Invitation" }).click();
     await expect(dialog).toBeHidden();
     await expect(page.getByText("Invitation sent to carol@kestrel.example", { exact: true })).toBeVisible();
     const posts = sent.filter(
@@ -152,10 +151,10 @@ test.describe("users", () => {
 
   test("an admin invites someone and revokes the invitation", async ({ page }) => {
     await openStory(page, "routes-users--users");
-    await page.getByRole("button", { name: "Invite user" }).click();
-    const dialog = page.getByRole("dialog", { name: "Invite a user" });
+    await page.getByRole("button", { name: "Invite User" }).click();
+    const dialog = page.getByRole("dialog", { name: "Invite a User" });
     await dialog.getByRole("textbox", { name: /Email/u }).fill("carol@mail.test");
-    await dialog.getByRole("button", { name: "Send invitation" }).click();
+    await dialog.getByRole("button", { name: "Send Invitation" }).click();
     await expect(page.getByText("Invitation sent to carol@mail.test", { exact: true })).toBeVisible();
     await page.getByRole("button", { name: "Revoke the invitation to carol@mail.test" }).click();
     await page
@@ -219,10 +218,10 @@ test.describe("a user", () => {
     const sent = recordRequests(page);
     await openStory(page, "routes-user--user");
     await expect(page.getByText("Chrome on Windows")).toBeVisible();
-    await page.getByRole("button", { name: "Sign out everywhere" }).click();
+    await page.getByRole("button", { name: "Sign Out Everywhere" }).click();
     await page
       .getByRole("alertdialog", { name: "Sign out Bob everywhere?" })
-      .getByRole("button", { name: "Sign out everywhere" })
+      .getByRole("button", { name: "Sign Out Everywhere" })
       .click();
     await expect(page.getByText("Bob signed out everywhere", { exact: true })).toBeVisible();
     await expect(page.getByText("Not signed in anywhere.")).toBeVisible();
@@ -249,9 +248,9 @@ test.describe("a user", () => {
   test("deletes a user and goes back to the list", async ({ page }) => {
     const sent = recordRequests(page);
     await openStory(page, "routes-user--user");
-    await page.getByRole("button", { name: "Delete user" }).click();
+    await page.getByRole("button", { name: "Delete User" }).click();
     const confirm = page.getByRole("alertdialog", { name: "Delete Bob?" });
-    await confirm.getByRole("button", { name: "Delete user" }).click();
+    await confirm.getByRole("button", { name: "Delete User" }).click();
     await expect(page.getByRole("heading", { level: 1, name: "Users" })).toBeVisible();
     await expect(page.getByText("Bob deleted", { exact: true })).toBeVisible();
     expect(find(sent, "DELETE", `${API}/users/${BOB}`)?.headers["if-match"]).toBe('"1"');
@@ -264,7 +263,7 @@ test.describe("a user", () => {
     await expect(page.getByRole("heading", { level: 1, name: "Ada" })).toBeVisible();
     await expect(page.getByText("Loading…")).toHaveCount(0);
     await expect(page.getByRole("button", { name: "Deactivate" })).toHaveCount(0);
-    await expect(page.getByRole("button", { name: "Delete user" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Delete User" })).toHaveCount(0);
     await expect(page.getByRole("switch", { name: /Emergency account/u })).toBeDisabled();
     await expect(page.getByText("Sessions")).toHaveCount(0);
     await expect(page.getByText("Authenticator apps")).toHaveCount(0);
@@ -275,13 +274,13 @@ test.describe("a user", () => {
   test("requests nothing for an id that is not a user id", async ({ page }) => {
     const sent = recordRequests(page);
     await openStory(page, "routes-user--user-with-invalid-id");
-    await expect(page.getByRole("heading", { level: 1, name: "User not found" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "User Not Found" })).toBeVisible();
     expect(sent.some((request) => request.path.startsWith(`${API}/users/`))).toBe(false);
   });
 
   test("is not found when the platform does not show it", async ({ page }) => {
     await openStory(page, "routes-user--unknown-user");
-    await expect(page.getByRole("heading", { level: 1, name: "User not found" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "User Not Found" })).toBeVisible();
   });
 });
 
@@ -289,7 +288,7 @@ test.describe("pages of a collection", () => {
   test("reads the next page of the same collection and ignores a link elsewhere", async ({ page }) => {
     const sent = recordRequests(page);
     await openStory(page, "routes-users--invitations-in-pages");
-    await page.getByRole("button", { name: "Show more invitations" }).click();
+    await page.getByRole("button", { name: "Show More Invitations" }).click();
     await expect(page.getByText("sven.olsen@kestrel.example")).toBeVisible();
     await expect(page.getByText("dave@kestrel.example")).toBeVisible();
     const second = sent.find((request) => request.path.includes("page%5Bafter%5D=c1"));
@@ -297,7 +296,7 @@ test.describe("pages of a collection", () => {
     expect(second?.path.split("?")[0]).toBe(`${API}/invitations`);
     expect(second?.path).toContain("filter%5Bstatus%5D=pending");
     expect(second?.path).not.toContain("accepted");
-    await expect(page.getByRole("button", { name: "Show more invitations" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Show More Invitations" })).toHaveCount(0);
     expect(sent.some((request) => request.path.includes("c2"))).toBe(false);
   });
 });
@@ -310,7 +309,7 @@ test.describe("organization settings", () => {
     await page.getByRole("radio", { name: "German" }).click();
     await page.getByRole("switch", { name: /Require an authenticator app/u }).click();
     await expectSettledAccessible(page);
-    await page.getByRole("button", { name: "Save changes" }).click();
+    await page.getByRole("button", { name: "Save Changes" }).click();
     await expect(page.getByText("Settings saved", { exact: true })).toBeVisible();
     const patch = find(sent, "PATCH", API);
     expect(patch?.headers["if-match"]).toBe('"1"');
@@ -336,12 +335,12 @@ test.describe("organization settings", () => {
     await openStory(page, "routes-organization-settings--organization-settings");
     await page.getByRole("switch", { name: /Enforce single sign-on/u }).click();
     await expect(page.getByText("No emergency account yet")).toBeVisible();
-    await expect(page.getByRole("link", { name: "Go to users" })).toHaveAttribute(
+    await expect(page.getByRole("link", { name: "Go to Users" })).toHaveAttribute(
       "href",
       /\/organization\/users$/u,
     );
     await expectSettledAccessible(page);
-    await page.getByRole("button", { name: "Save changes" }).click();
+    await page.getByRole("button", { name: "Save Changes" }).click();
     await expect(
       page.getByText(
         "Single sign-on is enforced, so the organization needs at least one active emergency account.",
@@ -375,12 +374,12 @@ test.describe("organization settings", () => {
 
     await page
       .getByRole("navigation", { name: "Main" })
-      .getByRole("link", { name: "Organization settings" })
+      .getByRole("link", { name: "Organization Settings" })
       .click();
     await page.getByRole("switch", { name: /Enforce single sign-on/u }).click();
     await page.getByRole("switch", { name: /Create accounts at the first sign-in/u }).click();
     await expect(page.getByRole("switch", { name: /Create accounts at the first sign-in/u })).toBeChecked();
-    await page.getByRole("button", { name: "Save changes" }).click();
+    await page.getByRole("button", { name: "Save Changes" }).click();
     await expect(page.getByText("Settings saved", { exact: true })).toBeVisible();
     await expect(page.getByText("No emergency account yet")).toHaveCount(0);
     expect(find(sent, "PATCH", API)?.body).toMatchObject({
@@ -400,22 +399,26 @@ test.describe("organization settings", () => {
       page.getByText("Only administrators of the organization can change these settings."),
     ).toBeVisible();
     await expect(page.getByRole("textbox", { name: /Name/u })).toBeDisabled();
-    await expect(page.getByRole("button", { name: "Save changes" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Save Changes" })).toHaveCount(0);
     await expect(page.locator('a[href$="/organization/settings"]')).toHaveCount(0);
     await expect(page.getByRole("region", { name: "Notes" })).toHaveCount(0);
   });
 
-  test("shows the sections of modules below the settings, each under its title", async ({ page }) => {
-    await openStory(page, "routes-organization-settings--organization-settings");
+  test("shows the settings of products on their own page, each under its title", async ({ page }) => {
+    await openStory(page, "routes-product-settings--product-settings");
     const section = page.getByRole("region", { name: "Notes" });
     await expect(section.getByRole("heading", { level: 2, name: "Notes" })).toBeVisible();
-    await expect(section.getByText("Deleted notebooks are kept for 30 days.")).toBeVisible();
+    await expect(
+      section.getByText("Deleted notebooks are kept for 30 days.", { exact: false }),
+    ).toBeVisible();
   });
 
-  test("shows the sections of modules in German", async ({ page }) => {
-    await openStory(page, "routes-organization-settings--organization-settings-in-german");
+  test("shows the settings of products in German", async ({ page }) => {
+    await openStory(page, "routes-product-settings--product-settings-in-german");
     const section = page.getByRole("region", { name: "Notizen" });
-    await expect(section.getByText("Gelöschte Notizbücher werden 30 Tage aufbewahrt.")).toBeVisible();
+    await expect(
+      section.getByText("Gelöschte Notizbücher werden 30 Tage aufbewahrt.", { exact: false }),
+    ).toBeVisible();
   });
 
   test("is read-only without platform.manage_organization, in German", async ({ page }) => {
@@ -433,37 +436,37 @@ test.describe("navigation", () => {
     await openStory(page, "routes-users--users-as-member");
     const main = page.getByRole("navigation", { name: "Main" });
     await expect(main.getByRole("link", { name: "Users" })).toBeVisible();
-    await expect(page.getByRole("link", { name: "Organization settings" })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "Organization Settings" })).toHaveCount(0);
 
     await openStory(page, "routes-users--users");
     await expect(
-      page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Organization settings" }),
+      page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Organization Settings" }),
     ).toBeVisible();
   });
 });
 
 test.describe("a feature of a module that is off in demos", () => {
-  const story = (name: string) => `routes-organization-settings--${name}`;
+  const story = (name: string) => `routes-product-settings--${name}`;
 
   test("gives way to the shared element with the link of the installation", async ({ page }) => {
-    await openStory(page, story("organization-settings-in-demo"));
-    await expect(page.getByText("“Import files” is not available in this demo")).toBeVisible();
-    await expect(page.getByRole("link", { name: "Talk to us" })).toHaveAttribute(
+    await openStory(page, story("product-settings-in-demo"));
+    await expect(page.getByText("“Import Files” is not available in this demo")).toBeVisible();
+    await expect(page.getByRole("link", { name: "Talk to Us" })).toHaveAttribute(
       "href",
       "https://example.com/contact",
     );
-    await expect(page.getByRole("button", { name: "Import files" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Import Files" })).toHaveCount(0);
   });
 
   for (const [name, tenant] of [
-    ["organization-settings", "a tenant that is no demo"],
-    ["organization-settings-in-demo-of-others", "a demo in which only another product declares it"],
-    ["organization-settings-with-unknown-demo-mode", "a tenant whose mode the platform does not say"],
+    ["product-settings", "a tenant that is no demo"],
+    ["product-settings-in-demo-of-others", "a demo in which only another product declares it"],
+    ["product-settings-with-unknown-demo-mode", "a tenant whose mode the platform does not say"],
   ] as const) {
     test(`stays in ${tenant}`, async ({ page }) => {
       await openStory(page, story(name));
-      await expect(page.getByRole("button", { name: "Import files" })).toBeVisible();
-      await expect(page.getByRole("link", { name: "Talk to us" })).toHaveCount(0);
+      await expect(page.getByRole("button", { name: "Import Files" })).toBeVisible();
+      await expect(page.getByRole("link", { name: "Talk to Us" })).toHaveCount(0);
     });
   }
 });
@@ -480,10 +483,11 @@ test.describe("the logo", () => {
   test("is shown before it is saved, then in the navigation, and can be removed", async ({ page }) => {
     const sent = recordRequests(page);
     await openStory(page, "routes-organization-settings--organization-settings");
-    await expect(page.getByText("No logo yet. The navigation shows the initials.")).toBeVisible();
+    await expect(banner(page).locator("[data-initials=KL]")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Remove Logo" })).toHaveCount(0);
     await page.getByLabel("Logo file").setInputFiles(file("a logo"));
     const dialog = page.getByRole("dialog", { name: "Use this logo?" });
-    await dialog.getByRole("button", { name: "Save logo" }).click();
+    await dialog.getByRole("button", { name: "Save Logo" }).click();
     await expect(dialog).toBeHidden();
     await expect(toasts(page).getByText("Logo saved")).toBeVisible();
     await expect(banner(page).locator("[data-slot=logo] img")).toBeVisible();
@@ -493,9 +497,9 @@ test.describe("the logo", () => {
       data: { type: "logos", attributes: { image: btoa("a logo") } },
     });
 
-    await page.getByRole("button", { name: "Remove logo" }).click();
+    await page.getByRole("button", { name: "Remove Logo" }).click();
     const confirm = page.getByRole("alertdialog", { name: "Remove the logo?" });
-    await confirm.getByRole("button", { name: "Remove logo" }).click();
+    await confirm.getByRole("button", { name: "Remove Logo" }).click();
     await expect(toasts(page).getByText("Logo removed")).toBeVisible();
     await expect(banner(page).locator("[data-initials=KL]")).toBeVisible();
     const removal = sent.filter((request) => request.method === "PATCH")[1];
@@ -505,31 +509,48 @@ test.describe("the logo", () => {
 
   test("says in the dialog why the platform refuses a file, and keeps the old one", async ({ page }) => {
     await openStory(page, "routes-organization-settings--organization-settings-with-light-logo");
-    await page.getByLabel("Logo file").setInputFiles(file("refused"));
+    await page.getByRole("button", { name: "Change Logo" }).click();
+    await page
+      .getByRole("dialog", { name: "Change Logo" })
+      .getByLabel("Logo file")
+      .setInputFiles(file("refused"));
     const dialog = page.getByRole("dialog", { name: "Use this logo?" });
-    await dialog.getByRole("button", { name: "Save logo" }).click();
+    await dialog.getByRole("button", { name: "Save Logo" }).click();
     await expect(dialog.getByRole("alert")).toHaveText(/^This file is damaged\./u);
     await dialog.getByRole("button", { name: "Cancel" }).last().click();
-    await expect(banner(page).locator("[data-slot=logo] img")).toHaveAttribute("data-background", "dark");
+    await expect(banner(page).locator("[data-slot=logo] img")).toBeVisible();
   });
 
   test("names the wait of up to 10 minutes at the limit of the platform", async ({ page }) => {
     await openStory(page, "routes-organization-settings--organization-settings");
     await page.getByLabel("Logo file").setInputFiles(file("limited"));
     const dialog = page.getByRole("dialog", { name: "Use this logo?" });
-    await dialog.getByRole("button", { name: "Save logo" }).click();
+    await dialog.getByRole("button", { name: "Save Logo" }).click();
     await expect(dialog.getByRole("alert")).toHaveText(/in 10 minutes at the latest\.$/u);
   });
 
-  test("forgets what was wrong with a file when it is removed", async ({ page }) => {
+  test("says in the dialog what is wrong with a file, and forgets it when the dialog closes", async ({
+    page,
+  }) => {
     await openStory(page, "routes-organization-settings--organization-settings-with-wide-logo");
-    await page.getByLabel("Logo file").setInputFiles(file("x".repeat(1_048_577)));
-    await expect(page.getByRole("alert")).toHaveText(/^This file is larger than 1 MB\./u);
-    await page.getByRole("button", { name: "Remove logo" }).click();
-    const confirm = page.getByRole("alertdialog", { name: "Remove the logo?" });
-    await confirm.getByRole("button", { name: "Remove logo" }).click();
-    await expect(page.getByText("No logo yet. The navigation shows the initials.")).toBeVisible();
+    await page.getByRole("button", { name: "Change Logo" }).click();
+    const dialog = page.getByRole("dialog", { name: "Change Logo" });
+    await dialog.getByLabel("Logo file").setInputFiles(file("x".repeat(1_048_577)));
+    await expect(dialog.getByRole("alert")).toHaveText(/^This file is larger than 1 MB\./u);
+    await expectSettledAccessible(page);
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
     await expect(page.getByRole("alert")).toHaveCount(0);
+    await page.getByRole("button", { name: "Change Logo" }).click();
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByRole("alert")).toHaveCount(0);
+  });
+
+  test("takes no file of another type, as one dragged in could be", async ({ page }) => {
+    await openStory(page, "routes-organization-settings--organization-settings");
+    await page.getByLabel("Logo file").setInputFiles(file("%PDF", "logo.pdf"));
+    await expect(page.getByRole("alert")).toHaveText(/^This file type does not work as a logo\./u);
+    await expect(page.getByRole("dialog")).toHaveCount(0);
   });
 
   test("leaves the menu beside it its whole name on a phone", async ({ page }) => {
@@ -549,9 +570,7 @@ test.describe("the logo", () => {
       if (request.url().includes("outside.example")) outside.push(request.url());
     });
     await openStory(page, "routes-organization-settings--organization-settings");
-    await expect(
-      page.getByText(/An SVG becomes a PNG in your browser before it is uploaded\./u),
-    ).toBeVisible();
+    await expect(page.getByText(/An SVG is converted to a PNG\./u)).toBeVisible();
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 100" width="200" height="100" onload="window.logoRan = true">
       <script>window.logoRan = true</script>
       <image href="https://outside.example/logo.png" width="10" height="10"/>
@@ -559,10 +578,8 @@ test.describe("the logo", () => {
     </svg>`;
     await page.getByLabel("Logo file").setInputFiles(file(svg, "logo.svg"));
     const dialog = page.getByRole("dialog", { name: "Use this logo?" });
-    await expect(
-      dialog.getByText("Your browser turned the SVG into this PNG.", { exact: false }),
-    ).toBeVisible();
-    await dialog.getByRole("button", { name: "Save logo" }).click();
+    await expect(dialog.getByText("Your SVG was converted to a PNG.")).toBeVisible();
+    await dialog.getByRole("button", { name: "Save Logo" }).click();
     await expect(dialog).toBeHidden();
     const body = find(sent, "PATCH", `${API}/logo`)?.body as { data: { attributes: { image: string } } };
     const png = Buffer.from(body.data.attributes.image, "base64");
@@ -575,7 +592,7 @@ test.describe("the logo", () => {
   test("says so when the browser cannot draw an SVG", async ({ page }) => {
     await openStory(page, "routes-organization-settings--organization-settings");
     await page.getByLabel("Logo file").setInputFiles(file("<svg", "logo.svg"));
-    await expect(page.getByRole("alert")).toHaveText(/^Your browser cannot turn this file into an image\./u);
+    await expect(page.getByRole("alert")).toHaveText(/^This file could not be converted\./u);
     await expect(page.getByRole("dialog")).toHaveCount(0);
   });
 
@@ -601,7 +618,9 @@ test.describe("the logo", () => {
 
   test("is shown to a member without the buttons to change it", async ({ page }) => {
     await openStory(page, "routes-organization-settings--organization-settings-with-logo-as-member");
-    await expect(page.getByRole("main").getByRole("img", { name: "Kestrel Logistics" })).toBeVisible();
+    await expect(
+      page.getByRole("figure", { name: "Current Logo" }).locator("[data-slot=logo] img").first(),
+    ).toBeVisible();
     await expect(page.getByRole("button", { name: /logo/iu })).toHaveCount(0);
   });
 

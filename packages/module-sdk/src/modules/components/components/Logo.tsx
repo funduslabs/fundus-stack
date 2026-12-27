@@ -1,14 +1,16 @@
 import { Avatar as AvatarPrimitive } from "radix-ui";
-import type { JSX } from "react";
+import { type JSX, type SyntheticEvent, useState } from "react";
 import { LOGO_SIZES } from "../constants/LOGO_SIZES.ts";
 import type { ILogoProps } from "../interfaces/ILogoProps.ts";
 import { cn } from "../services/cn.ts";
+import { hasOwnBackground } from "../services/hasOwnBackground.ts";
 import { Avatar } from "./Avatar.tsx";
 
 /**
- * The logo of an organization, whole and in its own proportions, on the
- * background it can be seen on in both themes. Falls back to the initials of
- * a square `Avatar`.
+ * The logo of an organization, whole and in its own proportions. A
+ * transparent one is on a light grey box, the same in both themes; one that
+ * brings its own background has no box. Falls back to the initials of a
+ * square `Avatar`.
  *
  * @param props See {@link ILogoProps}.
  * @returns The logo, or the initials.
@@ -16,12 +18,15 @@ import { Avatar } from "./Avatar.tsx";
 export function Logo({
   name,
   src,
-  background = "light",
   size = "md",
   isDecorative = false,
   className,
   ...props
 }: ILogoProps): JSX.Element {
+  const [hasBox, setHasBox] = useState(false);
+  function handleLoad(event: SyntheticEvent<HTMLImageElement>): void {
+    setHasBox(!hasOwnBackground(event.currentTarget));
+  }
   return (
     <AvatarPrimitive.Root
       data-slot="logo"
@@ -33,12 +38,8 @@ export function Logo({
         <AvatarPrimitive.Image
           src={src}
           alt={isDecorative ? "" : name}
-          data-background={background}
-          className={cn(
-            "w-auto rounded-md border border-border object-contain p-px",
-            background === "dark" ? "bg-[#18181b]" : "bg-white",
-            LOGO_SIZES[size],
-          )}
+          className={cn("w-auto rounded-md object-contain", hasBox && "bg-[#d9d8d2] p-0.5", LOGO_SIZES[size])}
+          onLoad={handleLoad}
         />
       )}
       <AvatarPrimitive.Fallback className="inline-flex">

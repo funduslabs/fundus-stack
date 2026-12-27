@@ -6,6 +6,8 @@ export interface IOrganizationAttributes {
   readonly name: string;
   /** The host its members sign in at. */
   readonly host: string;
+  /** The domain it shares with others; absent for an address of its own. */
+  readonly baseDomain?: string;
   /** The language new members start with. */
   readonly defaultLocale: Language;
   /** The organisation's settings; a security setting left out is off. */

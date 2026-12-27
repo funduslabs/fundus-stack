@@ -39,7 +39,7 @@ const steps = (page: Page) => checks(page).getByRole("list", { name: "Steps of t
 /** Registers a customer module through the dialog of the story `RegisterModule`, confirming its risk. */
 async function register(page: Page, values: { slug: string; name: string; url: string }): Promise<void> {
   await openStory(page, "routes-modules--register-module");
-  const dialog = page.getByRole("dialog", { name: "Register a customer module" });
+  const dialog = page.getByRole("dialog", { name: "Register a Customer Module" });
   await fill(dialog, values);
   await dialog.getByRole("button", { name: "Register" }).click();
   await risk(page).getByRole("button", { name: "I understand, continue" }).click();
@@ -59,7 +59,7 @@ test("an admin registers a customer module after confirming its risk, and it is 
 }) => {
   const requests = recordRequests(page);
   await openStory(page, "routes-modules--register-module");
-  const dialog = page.getByRole("dialog", { name: "Register a customer module" });
+  const dialog = page.getByRole("dialog", { name: "Register a Customer Module" });
   await fill(dialog, {
     slug: "x-invoices",
     name: "Invoices",
@@ -86,7 +86,7 @@ test("an admin registers a customer module after confirming its risk, and it is 
     "Configuration, slug, platform version, extension points, plugins and isEnabled: passed",
     "Plugins for the extension points of the console and its modules: passed",
   ]);
-  await expect(page.getByRole("button", { name: "Switch off" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Switch Off" })).toBeVisible();
 
   // Registered switched off, then switched on with the version it was saved with; nothing else is sent.
   const sent = changesOf(requests);
@@ -129,7 +129,7 @@ test("a module whose configuration names another slug than its registration is s
     "Plugins for the extension points of the console and its modules: not run",
   ]);
   await expect(page.getByText("Off", { exact: true })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Switch on" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Switch On" })).toBeVisible();
   // Saved switched off, and never switched on.
   expect(sentChangesOf(requests).map(([method]) => method)).toEqual(["POST"]);
   expect(changesOf(requests)[0]?.postDataJSON()).toMatchObject({
@@ -184,7 +184,7 @@ test("a module that wants a place another module has passes, is switched on and 
 test("a slug without x- is refused at the slug, and nothing is sent", async ({ page }) => {
   const requests = recordRequests(page);
   await openStory(page, "routes-modules--register-module");
-  const dialog = page.getByRole("dialog", { name: "Register a customer module" });
+  const dialog = page.getByRole("dialog", { name: "Register a Customer Module" });
   await fill(dialog, { slug: "orders", name: "Orders", url: "https://orders.kestrel.example/module" });
   await dialog.getByRole("button", { name: "Register" }).click();
 
@@ -197,7 +197,7 @@ test("a slug without x- is refused at the slug, and nothing is sent", async ({ p
 
 test("a slug the organization has and a URL the platform refuses show at their fields", async ({ page }) => {
   await openStory(page, "routes-modules--register-module");
-  const dialog = page.getByRole("dialog", { name: "Register a customer module" });
+  const dialog = page.getByRole("dialog", { name: "Register a Customer Module" });
 
   await fill(dialog, { slug: "x-banner-a", name: "Another banner", url: "https://banner.kestrel.example" });
   await dialog.getByRole("button", { name: "Register" }).click();
@@ -223,7 +223,7 @@ test("lists every module in registration order with its source, version and stat
     .allInnerTexts();
   expect(names).toEqual([
     "Notes",
-    "MCP Gateway",
+    "Gateway",
     "Connector",
     "Legacy",
     "Banner A",
@@ -241,7 +241,7 @@ test("lists every module in registration order with its source, version and stat
   const archive = rows.filter({ hasText: "Archive" });
   await expect(archive.getByText("Customer")).toBeVisible();
   await expect(archive.getByText("Off", { exact: true })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Show the certificate authority" })).toHaveAttribute(
+  await expect(page.getByRole("link", { name: "Show the Certificate Authority" })).toHaveAttribute(
     "href",
     "/organization/certificate-authority",
   );
@@ -281,7 +281,7 @@ test("without the permission to manage modules the page is not found and shows n
 }) => {
   const requests = recordRequests(page);
   await openStory(page, "routes-modules--without-permission");
-  await expect(page.getByRole("heading", { level: 1, name: "Page not found" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Page Not Found" })).toBeVisible();
   await expect(warnings(page)).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Modules" })).toHaveCount(0);
   expect(requests.filter((request) => request.url().includes("/customer-modules"))).toEqual([]);
@@ -321,7 +321,7 @@ test("a new URL asks to confirm the risk and runs the checks again, a new name d
   await expect(
     checks(page).getByText("The checks passed: Banner Alpha is on from the next page load."),
   ).toBeVisible();
-  await expect(page.getByRole("button", { name: "Switch off" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Switch Off" })).toBeVisible();
   expect(sentChangesOf(requests).map(([, , attributes]) => attributes)).toEqual([
     { name: "Banner Alpha" },
     { url: "https://alpha.kestrel.example/module", status: "disabled" },
@@ -333,14 +333,14 @@ test("an admin switches a customer module off, on after its checks, and removes 
   await openStory(page, "routes-customer-module--customer-module");
   await expect(page.getByRole("heading", { level: 1, name: "Banner A" })).toBeVisible();
 
-  await page.getByRole("button", { name: "Switch off" }).click();
-  await expect(page.getByRole("button", { name: "Switch on" })).toBeVisible();
+  await page.getByRole("button", { name: "Switch Off" }).click();
+  await expect(page.getByRole("button", { name: "Switch On" })).toBeVisible();
   await expect(page.getByText("Off", { exact: true })).toBeVisible();
-  await page.getByRole("button", { name: "Switch on" }).click();
+  await page.getByRole("button", { name: "Switch On" }).click();
   await expect(
     checks(page).getByText("The checks passed: Banner A is on from the next page load."),
   ).toBeVisible();
-  await expect(page.getByRole("button", { name: "Switch off" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Switch Off" })).toBeVisible();
 
   await page.getByRole("button", { name: "Remove" }).click();
   const confirm = page.getByRole("alertdialog", { name: "Remove Banner A?" });

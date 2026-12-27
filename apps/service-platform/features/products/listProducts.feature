@@ -30,6 +30,8 @@ Feature: List the products of the installation
     And the response value "/data/5/attributes/localizedName" is "{\"en\":\"Notes\",\"de\":\"Notizen\"}"
     And the response has no value "/data/5/attributes/module"
     And the response has no value "/data/6/attributes/localizedName"
+    And the response value "/data/5/attributes/websiteUrl" is "https://example.com/products/notes"
+    And the response has no value "/data/8/attributes/websiteUrl"
     And the response value "/data/8/attributes/status" is "available"
     And the response value "/data/0/attributes/status" is "incompatible"
     And the response value "/data/1/attributes/name" is "copycat"

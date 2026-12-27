@@ -1,6 +1,6 @@
 import { PanelLeft } from "lucide-react";
 import { type ComponentProps, type JSX, useContext } from "react";
-import { useControllableOpen } from "../hooks/useControllableOpen.ts";
+import { useAppShellState } from "../hooks/useAppShellState.ts";
 import { useUiTranslation } from "../hooks/useUiTranslation.ts";
 import type { IAppShellMainProps } from "../interfaces/IAppShellMainProps.ts";
 import type { IAppShellNavigationButtonProps } from "../interfaces/IAppShellNavigationButtonProps.ts";
@@ -28,8 +28,8 @@ function AppShellNavigationButton({ shell }: IAppShellNavigationButtonProps): JS
   );
 }
 
-/** The content panel of an `AppShell`. */
-function AppShellMain({ hasSidebar, children }: IAppShellMainProps): JSX.Element {
+/** The content panel of an `AppShell`, with the place of a `SaveBar` below the scrolling area. */
+function AppShellMain({ hasSidebar, footerRef, children }: IAppShellMainProps): JSX.Element {
   return (
     <main className="flex min-w-0 flex-1 flex-col">
       <div
@@ -39,6 +39,7 @@ function AppShellMain({ hasSidebar, children }: IAppShellMainProps): JSX.Element
         )}
       >
         {children}
+        <div ref={footerRef} data-slot="app-shell-footer" className="shrink-0" />
       </div>
     </main>
   );
@@ -63,10 +64,8 @@ export function AppShell({
   children,
   ...props
 }: IAppShellProps): JSX.Element {
-  const hasSidebar = sidebar !== undefined && sidebar !== null && sidebar !== false;
-  const [isOpen, handleOpenChange] = useControllableOpen(isMobileNavOpen, onMobileNavOpenChange);
-
-  const shell = { setMobileNavOpen: handleOpenChange, hasTopBar: topBar !== undefined, hasSidebar };
+  const args = { sidebar, topBar, isMobileNavOpen, onMobileNavOpenChange };
+  const { shell, isOpen, setFooter } = useAppShellState(args);
   return (
     <AppShellContext.Provider value={shell}>
       <div
@@ -77,16 +76,18 @@ export function AppShell({
         {banner}
         {topBar}
         <div className="flex min-h-0 flex-1">
-          {hasSidebar && <div className="hidden w-64 shrink-0 md:flex">{sidebar}</div>}
-          {hasSidebar && (
+          {shell.hasSidebar && <div className="hidden w-64 shrink-0 md:flex">{sidebar}</div>}
+          {shell.hasSidebar && (
             <AppShellDrawer
               sidebar={sidebar}
               navigationTitle={navigationTitle}
               isOpen={isOpen}
-              onOpenChange={handleOpenChange}
+              onOpenChange={shell.setMobileNavOpen}
             />
           )}
-          <AppShellMain hasSidebar={hasSidebar}>{children}</AppShellMain>
+          <AppShellMain hasSidebar={shell.hasSidebar} footerRef={setFooter}>
+            {children}
+          </AppShellMain>
         </div>
       </div>
     </AppShellContext.Provider>

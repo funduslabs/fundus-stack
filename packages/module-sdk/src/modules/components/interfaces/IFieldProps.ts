@@ -6,6 +6,8 @@ export interface IFieldProps extends Omit<ComponentProps<"div">, "children"> {
   readonly label: ReactNode;
   /** Help text below the control. */
   readonly description?: ReactNode;
+  /** An `InfoPopover` beside the control (beside the label for `horizontal`), for what most people need not read. */
+  readonly info?: ReactNode;
   /** Validation message. Marks the control as invalid. */
   readonly error?: ReactNode;
   /** The control must be filled in; marks the label and the control. */

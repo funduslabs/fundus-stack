@@ -2,14 +2,14 @@ import { expect, openStory, test } from "@fundusstack/module-sdk/playwright";
 import type { Locator, Page } from "playwright/test";
 
 const ALL_ACTIONS = [
-  "Invite user",
-  "Create team",
-  "Create role",
-  "Create service account",
-  "Create webhook",
-  "Create identity provider",
-  "New secret",
-  "New source",
+  "Invite User",
+  "Create Team",
+  "Create Role",
+  "Create Service Account",
+  "Create Webhook",
+  "Create Identity Provider",
+  "New Secret",
+  "New Source",
   "Create notebookNotes",
 ];
 
@@ -22,7 +22,7 @@ async function boot(page: Page, id: string, heading: string): Promise<void> {
 /** Opens the command menu with Ctrl+K. */
 async function openWithKeyboard(page: Page): Promise<Locator> {
   await page.keyboard.press("Control+k");
-  const menu = page.getByRole("dialog", { name: "Command menu" });
+  const menu = page.getByRole("dialog", { name: "Command Menu" });
   await expect(menu).toBeVisible();
   return menu;
 }
@@ -39,36 +39,39 @@ test("the command menu opens from the header and with Ctrl+K, with actions, page
 }) => {
   await boot(page, "routes-home--home", "Welcome, Ada");
   await page.getByRole("button", { name: "Search or run a command" }).click();
-  await expect(page.getByRole("dialog", { name: "Command menu" })).toBeVisible();
+  await expect(page.getByRole("dialog", { name: "Command Menu" })).toBeVisible();
   await expect(optionsOf(page, "Actions")).toHaveText(ALL_ACTIONS);
   await expect(optionsOf(page, "Go to")).toHaveText([
     "Overview",
     "Secrets",
-    "Secret sources",
+    "Secret Sources",
     "NotebooksNotes",
     "Shared with meNotes",
     "TemplatesNotes",
-    "ServersMCP Gateway",
-    "ConnectionsMCP Gateway",
-    "PoliciesMCP Gateway",
-    "Audit logMCP Gateway",
+    "ServersGateway",
+    "ConnectionsGateway",
+    "PoliciesGateway",
+    "Audit logGateway",
     "SourcesConnector",
     "SyncsConnector",
     "UsersOrganization",
     "TeamsOrganization",
     "RolesOrganization",
     "PermissionsOrganization",
-    "Identity providersOrganization",
-    "Service accountsOrganization",
-    "Organization settingsOrganization",
-    "ProductsOrganization",
+    "Identity ProvidersOrganization",
+    "Service AccountsOrganization",
+    "Organization SettingsOrganization",
+    "Product SettingsOrganization",
     "ApplicationsOrganization",
-    "Customer servicesOrganization",
+    "Customer ServicesOrganization",
     "ModulesOrganization",
-    "Certificate authorityOrganization",
+    "Certificate AuthorityOrganization",
     "WebhooksOrganization",
+    "NotesProduct Settings",
+    "GatewayProduct Settings",
+    "ConnectorProduct Settings",
   ]);
-  await expect(optionsOf(page, "Account")).toHaveText(["Profile", "My applications", "Sign out"]);
+  await expect(optionsOf(page, "Account")).toHaveText(["Profile", "My Applications", "Sign Out"]);
   await page.keyboard.press("Control+k");
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await openWithKeyboard(page);
@@ -112,10 +115,10 @@ test("the command menu filters the actions and pages by what the user types", as
   await boot(page, "routes-home--home", "Welcome, Ada");
   await openWithKeyboard(page);
   await type(page, "team");
-  await expect(optionsOf(page, "Actions")).toHaveText(["Create team"]);
+  await expect(optionsOf(page, "Actions")).toHaveText(["Create Team"]);
   await expect(optionsOf(page, "Go to")).toHaveText(["TeamsOrganization"]);
   await type(page, "cre ser");
-  await expect(optionsOf(page, "Actions")).toHaveText(["Create service account"]);
+  await expect(optionsOf(page, "Actions")).toHaveText(["Create Service Account"]);
   await type(page, "new");
   await expect(optionsOf(page, "Actions")).toHaveText(ALL_ACTIONS);
 });
@@ -125,7 +128,7 @@ test("an action of the command menu opens the page and its dialog, once", async 
   await openWithKeyboard(page);
   await type(page, "invite");
   await page.getByRole("combobox").press("Enter");
-  const dialog = page.getByRole("dialog", { name: "Invite a user" });
+  const dialog = page.getByRole("dialog", { name: "Invite a User" });
   await expect(dialog).toBeVisible();
   await expect(page.getByRole("heading", { level: 1, name: "Users", includeHidden: true })).toBeAttached();
   await page.keyboard.press("Escape");

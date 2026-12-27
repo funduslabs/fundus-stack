@@ -19,6 +19,6 @@ export function useDeleteRole(name: string): UseMutationResult<void, Error, IRol
     changes: CHANGES.roles,
     write: deleteRole,
     success: () => t("rolesDeleted", { name }),
-    done: () => void navigate({ to: "/organization/roles" }),
+    done: () => void navigate({ to: "/organization/roles", ignoreBlocker: true }),
   });
 }

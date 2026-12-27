@@ -11,6 +11,8 @@ import { useEntitySearch } from "./useEntitySearch.ts";
 import { useHost } from "./useHost.ts";
 import { useModuleNavigation } from "./useModuleNavigation.ts";
 import { useOpenModules } from "./useOpenModules.ts";
+import { useOrganizationNavigation } from "./useOrganizationNavigation.ts";
+import { useProductSettingsPages } from "./useProductSettingsPages.ts";
 import { useTours } from "./useTours.ts";
 
 /**
@@ -31,6 +33,8 @@ export function useCommandGroups(search: string): ICommandGroups {
     modules: useOpenModules(),
     navigationOf: useModuleNavigation(),
     commands: usePlugin(platformCommands),
+    organizationPages: useOrganizationNavigation(),
+    productSettings: useProductSettingsPages(),
   };
   const go: IOpenPath = (path, params) => () =>
     void navigate({ to: path, ...(params === undefined ? {} : { search: params }) });

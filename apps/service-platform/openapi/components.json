@@ -232,6 +232,15 @@
           "default": 50
         }
       },
+      "PageTotal": {
+        "name": "page[total]",
+        "in": "query",
+        "schema": {
+          "type": "string",
+          "enum": ["true", "false"]
+        },
+        "description": "`true` counts the resources of all pages that match the filters and that the caller may see into `meta.page.total`. From 10,000 on there is no total."
+      },
       "RelationshipRelation": {
         "name": "filter[relation]",
         "in": "query",
@@ -3497,6 +3506,11 @@
             "properties": {
               "isRangeTruncated": {
                 "type": "boolean"
+              },
+              "total": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "The resources of all pages; only when `page[total]` asks for it."
               }
             }
           }
@@ -4212,6 +4226,11 @@
             "description": "The full address of the organization.",
             "readOnly": true
           },
+          "baseDomain": {
+            "type": "string",
+            "description": "The domain the organization shares with others, when its address is directly below one of the installation; absent for an address of its own.",
+            "readOnly": true
+          },
           "status": {
             "type": "string",
             "enum": ["active", "suspended"],
@@ -4735,6 +4754,12 @@
           "localizedName": {
             "$ref": "#/components/schemas/LocalizedText",
             "description": "The name in every language of the manifest; absent until a manifest was read.",
+            "readOnly": true
+          },
+          "websiteUrl": {
+            "type": "string",
+            "format": "uri",
+            "description": "The product's page on the public website, from its manifest; absent when it names none.",
             "readOnly": true
           },
           "declaredSecrets": {

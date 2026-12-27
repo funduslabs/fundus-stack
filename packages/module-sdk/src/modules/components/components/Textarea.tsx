@@ -34,6 +34,8 @@ export function Textarea({
         "transition-[border-color,box-shadow] duration-100 placeholder:text-fg-subtle hover:border-border-strong",
         "focus-visible:border-accent focus-visible:inset-ring-1 focus-visible:inset-ring-accent focus-visible:outline-hidden",
         "aria-invalid:border-danger aria-invalid:focus-visible:border-danger aria-invalid:focus-visible:inset-ring-danger",
+        "[&[readonly]]:bg-surface-sunken [&[readonly]]:bg-none [&[readonly]]:shadow-none [&[readonly]]:not-focus-visible:hover:border-border",
+        "[&[readonly]]:focus-visible:border-fg-muted [&[readonly]]:focus-visible:inset-ring-0",
         "disabled:cursor-not-allowed disabled:border-border disabled:bg-surface-sunken disabled:bg-none disabled:text-fg-muted disabled:hover:border-border",
         shouldAutoResize && "field-sizing-content resize-none",
         className,

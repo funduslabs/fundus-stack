@@ -18,6 +18,7 @@ import { mfaConfigSchema } from "./mfaConfigSchema.ts";
 import { valkeyConfigSchema } from "./valkeyConfigSchema.ts";
 import { webhooksConfigSchema } from "./webhooksConfigSchema.ts";
 import { internalSubscribersConfigSchema } from "./internalSubscribersConfigSchema.ts";
+import { modulesConfigSchema } from "./modulesConfigSchema.ts";
 import { productsConfigSchema } from "./productsConfigSchema.ts";
 import { licensingConfigSchema } from "./licensingConfigSchema.ts";
 import { signInConfigSchema } from "./signInConfigSchema.ts";
@@ -30,6 +31,7 @@ import { secretSourcesConfigSchema } from "./secretSourcesConfigSchema.ts";
 import { secretsConfigSchema } from "./secretsConfigSchema.ts";
 import { demosConfigSchema } from "./demosConfigSchema.ts";
 import { refineDemos } from "./refineDemos.ts";
+import { refineModules } from "./refineModules.ts";
 import { refineOperatorServices } from "./refineOperatorServices.ts";
 import { refineServiceAddresses } from "./refineServiceAddresses.ts";
 import { serviceAddressesConfigSchema } from "./serviceAddressesConfigSchema.ts";
@@ -153,6 +155,8 @@ const platformSettingsSchema = z.object({
    * which tenants have it enabled is data (`Product enablement`).
    */
   products: productsConfigSchema,
+  /** The modules of the user interface that belong to no product; every tenant has them (`Module federation`, Registration). */
+  modules: modulesConfigSchema,
   /** Removed: the private signing keys are encrypted with the data key of the installation. */
   signingKeys: z.never({ error: "platform.signingKeys is gone: set platform.keyManagement." }).optional(),
   /**
@@ -188,6 +192,7 @@ const platformSettingsSchema = z.object({
 export const platformConfigSchema = platformSettingsSchema.superRefine((config, context) => {
   refineInternalAddress(config, context);
   refineSetupAddress(config, context);
+  refineModules(config, context);
   refineOperatorServices(config, context);
   refineServiceAddresses(config, context);
   refineDemos(config, context);

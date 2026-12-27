@@ -7,8 +7,8 @@ test("a member sets up an authenticator app voluntarily and saves its recovery c
   await expect(page.getByText("No authenticator app yet.", { exact: false })).toBeVisible();
   await expectSettledAccessible(page);
 
-  await page.getByRole("button", { name: "Add authenticator app" }).click();
-  const dialog = page.getByRole("dialog", { name: "Add an authenticator app" });
+  await page.getByRole("button", { name: "Add Authenticator App" }).click();
+  const dialog = page.getByRole("dialog", { name: "Add an Authenticator App" });
   await dialog.getByRole("button", { name: "Continue" }).click();
   await expect(dialog.getByText("Enter a name.")).toBeVisible();
   await dialog.getByRole("textbox", { name: "Name" }).fill("Personal phone");
@@ -24,7 +24,7 @@ test("a member sets up an authenticator app voluntarily and saves its recovery c
   await code.fill("123456");
   await dialog.getByRole("button", { name: "Confirm" }).click();
 
-  const codes = page.getByRole("dialog", { name: "Save your recovery codes" });
+  const codes = page.getByRole("dialog", { name: "Save Your Recovery Codes" });
   await expect(codes.getByRole("list", { name: "Recovery codes" }).getByRole("listitem")).toHaveCount(10);
   await expect(codes.getByRole("button", { name: "Done" })).toBeDisabled();
   await codes.getByRole("checkbox", { name: "I have saved these codes" }).check();
@@ -39,15 +39,15 @@ test("a member sets up an authenticator app voluntarily and saves its recovery c
 
 test("leaving the setup before the first code removes the app that is not confirmed", async ({ page }) => {
   await openStory(page, "routes-profile--profile-as-member");
-  await page.getByRole("button", { name: "Add authenticator app" }).click();
-  const dialog = page.getByRole("dialog", { name: "Add an authenticator app" });
+  await page.getByRole("button", { name: "Add Authenticator App" }).click();
+  const dialog = page.getByRole("dialog", { name: "Add an Authenticator App" });
   await dialog.getByRole("textbox", { name: "Name" }).fill("Tablet");
   await dialog.getByRole("button", { name: "Continue" }).click();
   await expect(dialog.getByRole("img", { name: "QR code for your authenticator app" })).toBeVisible();
   await dialog.getByRole("button", { name: "Cancel" }).click();
   await expect(dialog).toBeHidden();
   await expect(page.getByText("No authenticator app yet.", { exact: false })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Add authenticator app" })).toBeEnabled();
+  await expect(page.getByRole("button", { name: "Add Authenticator App" })).toBeEnabled();
 });
 
 test("new recovery codes ask for a new proof of identity and are shown once", async ({ page }) => {
@@ -56,7 +56,7 @@ test("new recovery codes ask for a new proof of identity and are shown once", as
   await page.getByRole("button", { name: "New recovery codes for Work phone" }).click();
   await page
     .getByRole("alertdialog", { name: "Create new recovery codes for Work phone?" })
-    .getByRole("button", { name: "Create codes" })
+    .getByRole("button", { name: "Create Codes" })
     .click();
 
   const stepUp = page.getByRole("dialog", { name: "Confirm it is you" });
@@ -65,12 +65,12 @@ test("new recovery codes ask for a new proof of identity and are shown once", as
   await stepUp.getByRole("textbox", { name: "Code from the app" }).fill("000000");
   await stepUp.getByRole("button", { name: "Confirm" }).click();
   await expect(stepUp.getByText("That code is not right.", { exact: false })).toBeVisible();
-  await stepUp.getByRole("button", { name: "Use a recovery code instead" }).click();
+  await stepUp.getByRole("button", { name: "Use a Recovery Code Instead" }).click();
   await stepUp.getByRole("textbox", { name: "Recovery code" }).fill("story-03-code");
   await stepUp.getByRole("button", { name: "Confirm" }).click();
   await expect(stepUp).toBeHidden();
 
-  const codes = page.getByRole("dialog", { name: "Save your recovery codes" });
+  const codes = page.getByRole("dialog", { name: "Save Your Recovery Codes" });
   await expect(codes.getByRole("list", { name: "Recovery codes" }).getByRole("listitem")).toHaveCount(10);
   await codes.getByRole("checkbox", { name: "I have saved these codes" }).check();
   await codes.getByRole("button", { name: "Done" }).click();

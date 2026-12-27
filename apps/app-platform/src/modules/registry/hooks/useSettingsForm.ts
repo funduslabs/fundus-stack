@@ -1,16 +1,12 @@
 import { toast } from "@fundusstack/module-sdk/components";
-import { type FormEvent, useRef, useState } from "react";
-import { useHost } from "../../../hooks/useHost.ts";
-import type { ICustomerServiceFieldErrors } from "../interfaces/ICustomerServiceFieldErrors.ts";
-import type { ICustomerServiceForm } from "../interfaces/ICustomerServiceForm.ts";
+import type { FormEvent } from "react";
 import type { ICustomerServiceProps } from "../interfaces/ICustomerServiceProps.ts";
+import type { ICustomerServiceSettingsForm } from "../interfaces/ICustomerServiceSettingsForm.ts";
 import { changesOf } from "../services/changesOf.ts";
 import { draftErrorsOf } from "../services/draftErrorsOf.ts";
-import { draftOf } from "../services/draftOf.ts";
-import { saveFailureOf } from "../services/saveFailureOf.ts";
 import { hasFieldErrors } from "../services/hasFieldErrors.ts";
-import { useFocusFirstError } from "./useFocusFirstError.ts";
 import { useRegistryText } from "./useRegistryText.ts";
+import { useServiceFormState } from "./useServiceFormState.ts";
 import { useUpdateCustomerService } from "./useUpdateCustomerService.ts";
 
 /**
@@ -21,34 +17,30 @@ import { useUpdateCustomerService } from "./useUpdateCustomerService.ts";
  * @param props The service as read.
  * @returns The state of the form.
  */
-export function useSettingsForm({ service }: ICustomerServiceProps): ICustomerServiceForm {
+export function useSettingsForm({ service }: ICustomerServiceProps): ICustomerServiceSettingsForm {
   const t = useRegistryText();
-  const { i18n } = useHost();
   const update = useUpdateCustomerService();
-  const form = useRef<HTMLFormElement>(null);
-  const [draft, setDraft] = useState(() => draftOf(service));
-  const [errors, setErrors] = useState<ICustomerServiceFieldErrors>({});
-  const [failure, setFailure] = useState<string>();
-  useFocusFirstError(form, errors);
-  const reset = (): void => setDraft(draftOf(service));
-  const handleError = (error: Error): void => {
-    const { fields, failure: text } = saveFailureOf(error, t, i18n);
-    setErrors(fields ?? {});
-    setFailure(text);
+  const { showErrors, refuse, ...state } = useServiceFormState(service);
+  const changes = changesOf(service, state.draft);
+  const isChanged = Object.keys(changes).length > 0;
+  const save = async (): Promise<boolean> => {
+    const found = draftErrorsOf(state.draft, false, t);
+    showErrors(found);
+    if (hasFieldErrors(found) || update.isPending || !isChanged) return false;
+    return update.mutateAsync({ id: service.id, changes: { etag: service.etag, ...changes } }).then(
+      () => {
+        toast(t("saved"), { variant: "success" });
+        return true;
+      },
+      (error: Error) => {
+        refuse(error);
+        return false;
+      },
+    );
   };
   const handleSubmit = (event: FormEvent<HTMLFormElement>): void => {
     event.preventDefault();
-    const found = draftErrorsOf(draft, false, t);
-    setErrors(found);
-    setFailure(undefined);
-    const changes = changesOf(service, draft);
-    if (hasFieldErrors(found) || update.isPending || Object.keys(changes).length === 0) return;
-    update.mutate(
-      { id: service.id, changes: { etag: service.etag, ...changes } },
-      // The page renders the settings anew for the saved service's etag.
-      { onSuccess: () => toast(t("saved"), { variant: "success" }), onError: handleError },
-    );
+    void save();
   };
-  const isPending = update.isPending;
-  return { form, draft, errors, failure, isPending, handleChange: setDraft, handleSubmit, reset };
+  return { ...state, isChanged, isPending: update.isPending, save, handleSubmit };
 }

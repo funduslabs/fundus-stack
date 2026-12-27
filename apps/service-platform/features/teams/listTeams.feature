@@ -36,6 +36,19 @@ Feature: List teams
     When "bob" sends GET "{next}" to tenant "acme"
     Then the response lists the resources "{backend.id}" in this order
 
+  @operation:listTeams:200
+  Scenario: The teams of all pages are counted when the request asks for it
+    When "bob" sends GET "/api/platform/v1/organization/teams?page[size]=1&page[total]=true" to tenant "acme"
+    Then the response status is 200
+    And the response value "/meta/page/total" is "2"
+    And the response matches the documented schema
+
+  @operation:listTeams:400
+  Scenario: Only true and false ask for the total
+    When "bob" sends GET "/api/platform/v1/organization/teams?page[total]=yes" to tenant "acme"
+    Then the response status is 400
+    And the response is the error "invalid_request"
+
   @operation:listTeams:400
   Scenario: An unknown include is refused
     When "bob" sends GET "/api/platform/v1/organization/teams?include=owners" to tenant "acme"

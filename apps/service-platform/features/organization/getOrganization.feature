@@ -15,6 +15,7 @@ Feature: Get your organization
     And the response value "/data/id" is "{acme.id}"
     And the response value "/data/attributes/slug" is "{acme.slug}"
     And the response value "/data/attributes/host" is "{acme.host}"
+    And the response value "/data/attributes/baseDomain" is "platform.test:{servicePort}"
     And the response value "/data/attributes/status" is "active"
     And the response has the header "ETag"
     And the response matches the documented schema
