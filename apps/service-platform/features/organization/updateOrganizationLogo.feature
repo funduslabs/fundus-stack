@@ -198,6 +198,7 @@ Feature: Set, change or remove the logo of your organization
   Scenario: A conversion that does not start is no fault of the file
     Given conversions of logos are held
     When "alice" starts to upload a logo to "acme"
+    And the conversion is held
     And the conversion is killed
     Then the upload of "alice" is answered with 500
     When "alice" starts to upload a logo to "acme"

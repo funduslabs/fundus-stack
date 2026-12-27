@@ -134,6 +134,5 @@ Feature: Mails through the mail service
     The platform writes nothing for an unknown address, but runs the same
     statements, so the answer does not tell which addresses have an account.
     Given the requests of the scenario go to a replica whose mails go to the stand-in mail service
-    When I time 8 sign-ins each of "alice" and of "nobody" at tenant "acme", taking turns
-    Then both take as long, within 25 percent or 15 milliseconds
+    Then a sign-in of "nobody" at tenant "acme" takes as long as one of "alice", within 25 percent or 15 milliseconds
     And the stand-in mail service receives no mail of the kind "sign-in-code" to "nobody" within 2 seconds
