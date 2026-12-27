@@ -1,5 +1,11 @@
 # @fundusstack/platform-sdk
 
+## 0.88.0
+
+### Minor Changes
+
+- fbfe1a7: `platform.support.contactUrl` names where people ask for help: a `mailto:` address or a web page such as a Teams chat. `GET /organization` returns it as `supportUrl`.
+
 ## 0.87.0
 
 ### Minor Changes

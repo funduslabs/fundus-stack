@@ -9,6 +9,12 @@ export default meta;
 /** A module that fails to load, opened by its address: the page says so. */
 export const UnavailableModule = at({ path: "/legacy", heading: "Legacy is unavailable" });
 
+/** The same in an installation that offers help. */
+export const UnavailableModuleWithSupport = at(
+  { path: "/legacy", heading: "Legacy is unavailable" },
+  { supportUrl: "mailto:it-help@kestrel.example" },
+);
+
 /** A module that never answers, opened by its address: unavailable after 10 s. */
 export const ModuleNeverAnswersOpened = at(
   { path: "/x-silent", heading: "Silent is unavailable" },

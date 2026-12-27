@@ -35,6 +35,7 @@ is `@fundusstack/module-sdk` ([README](../packages/module-sdk/README.md)).
 | `platform.organization-settings.sections` | 1       | `component` | yes      | `title`, optional `description` (`en`, `de`) and `load` with a section of the product settings, without props      |
 | `platform.url-sources`                    | 1       | `value`     | yes      | `title` (`en`, `de`), optional `isClientCertificateRequired`, and `load` with a function that loads addresses      |
 | `platform.tours`                          | 1       | `meta`      | yes      | `title`, `description` (`en`, `de`), `path` below `/<slug>`, optional `action`: a guided tour                      |
+| `platform.support`                        | 1       | `component` | no       | `load` with the help of the installation, on the page `/support` and in a dialog                                   |
 
 - A module that has an enabled plugin of `platform.routes` is listed in the product switcher and on the home page,
   under the name of its registration. Its navigation items are its sidebar group and its pages in the command
@@ -48,8 +49,7 @@ is `@fundusstack/module-sdk` ([README](../packages/module-sdk/README.md)).
 - A page of `platform.organization.pages` is at `/organization<path>`, in the section "Platform" of the organization's
   sidebar and in the command menu. A page of the host at the same path wins, then the first module in the order of the
   list. The page gets `platformVersion` and `failedModules`, the slugs of the modules the console could not load. With
-  `count: "products"` its entry shows how many products are enabled. Without a plugin the section is hidden. A page at
-  `/organization/support` is also where the host sends people who need another address for their organization.
+  `count: "products"` its entry shows how many products are enabled. Without a plugin the section is hidden.
 - The page "Product Settings" shows the organization settings sections of all modules below each other, each under its
   `title` and `description`. The sidebar has a sub-item for each module that scrolls to its sections, and the address follows the module
   in view. Without a section the entry is hidden. A section that needs a permission sets `isEnabled`; the module's
@@ -64,6 +64,11 @@ is `@fundusstack/module-sdk` ([README](../packages/module-sdk/README.md)).
   the first tour, and lists every tour in the user menu and the command menu, for invited colleagues too. Without a plugin, for every
   other tenant and while the mode is unknown nothing of a tour is visible. A start opens `path`, with `?action=<action>` when there is
   one; the steps, continuing and starting again belong to the module ([Tours](../packages/module-sdk/README.md#tours)).
+- The plugin of `platform.support` is the help of the installation: the host shows it on the page `/support`, for every user, and in
+  a dialog above any other page, which the user menu, the command menu, every `SupportButton` and an address with
+  `?support=open` open. Without a plugin there is no page and no dialog: the menus and every `SupportButton` are the link
+  `platform.support.contactUrl` of the configuration, and without both there is no help
+  ([Support](../packages/module-sdk/README.md#support)).
 
 The host provides no plugins for extension points of other owners.
 

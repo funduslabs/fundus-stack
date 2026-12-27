@@ -1,6 +1,6 @@
 {
   "name": "@fundusstack/service-proxy",
-  "version": "0.87.0",
+  "version": "0.88.0",
   "private": true,
   "description": "The single entry point of the Fundus platform: forwards every request from outside to the service that serves it.",
   "license": "Apache-2.0",

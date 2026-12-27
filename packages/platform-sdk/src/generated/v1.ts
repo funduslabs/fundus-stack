@@ -4685,6 +4685,8 @@ export interface components {
           isJustInTimeProvisioningEnabled: boolean;
         };
       };
+      /** @description Where the members ask for help: a web page or a `mailto:` address, from the configuration of the installation; absent without one. */
+      readonly supportUrl?: string;
       /** @description Whether the organization is a demo, one with an end date. Set by operators when they create it. */
       readonly isDemo?: boolean;
       /** @description When the demo ends; absent unless `isDemo`. Changed by operators only. */

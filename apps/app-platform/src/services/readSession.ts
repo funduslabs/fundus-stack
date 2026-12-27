@@ -26,6 +26,7 @@ export async function readSession(fetch: PlatformFetch, browserLanguage: string)
     tenant: { id: organization.data.id, name: organization.data.attributes.name },
     permissions: (me.data.relationships?.effectivePermissions?.data ?? []).map((permission) => permission.id),
     language: languageOf(attributes.locale, browserLanguage),
+    supportUrl: organization.data.attributes.supportUrl,
   };
 }
 

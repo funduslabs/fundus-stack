@@ -2,19 +2,20 @@ import type { ICreatePlatformRuntimeArgs } from "../interfaces/ICreatePlatformRu
 import type { IPlatformRuntime } from "../interfaces/IPlatformRuntime.ts";
 import { createEventBus } from "./createEventBus.ts";
 import { createPreferencesStore } from "./createPreferencesStore.ts";
+import { createSupportStore } from "./createSupportStore.ts";
 
 /**
  * What every module of a page shares, created once by the host: the event
- * bus on the realtime channel, the language and theme of the user, and the
- * demo mode of the tenant.
+ * bus on the realtime channel, the language and theme of the user, the
+ * demo mode of the tenant, and the help of the installation.
  * Render `PlatformRuntimeProvider` with it above every module.
  *
  * ```tsx
  * const runtime = createPlatformRuntime({ server: createEventStream({ tenantId }), language: "de", theme: "light" });
  * runtime.preferences.set({ theme: "dark" }); // useTheme() renders again
  * ```
- * @param args The realtime channel, the language, the theme, the demo mode and where errors of handlers go.
- * @returns The event bus, the store of the language and theme, and the demo mode.
+ * @param args The realtime channel, the language, the theme, the demo mode, the contact link and where errors of handlers go.
+ * @returns The event bus, the store of the language and theme, the demo mode and the help.
  */
 export function createPlatformRuntime({
   server,
@@ -22,6 +23,7 @@ export function createPlatformRuntime({
   language,
   theme,
   demoMode = { status: "unknown" },
+  supportUrl,
 }: ICreatePlatformRuntimeArgs): IPlatformRuntime {
   return Object.freeze({
     bus: createEventBus({
@@ -30,5 +32,6 @@ export function createPlatformRuntime({
     }),
     preferences: createPreferencesStore({ language, theme }),
     demoMode,
+    support: createSupportStore(supportUrl),
   });
 }

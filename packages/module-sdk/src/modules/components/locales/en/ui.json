@@ -201,5 +201,8 @@
     "name": "Name",
     "add": "Add",
     "remove": "Remove {{name}}"
+  },
+  "supportButton": {
+    "label": "Contact Support"
   }
 }

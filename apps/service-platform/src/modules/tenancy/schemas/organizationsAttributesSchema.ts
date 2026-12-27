@@ -42,6 +42,8 @@ export const organizationsAttributesSchema = z.object({
         .optional(),
     })
     .optional(),
+  /** Where the members ask for help: a web page or a `mailto:` address of the installation; absent without one. Set in its configuration. */
+  supportUrl: z.string().optional(),
   /** Whether the organization is a demo, one with an end date; set by operators when they create it. */
   isDemo: z.boolean().optional(),
   /** When the demo ends; absent unless `isDemo`. Changed by operators only. */

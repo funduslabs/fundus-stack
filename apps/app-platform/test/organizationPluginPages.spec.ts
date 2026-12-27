@@ -10,9 +10,9 @@ test("the pages of a module are listed under Platform, one of them with its coun
   const sidebar = page.getByRole("navigation", { name: "Main" });
   await expect(sidebar.getByRole("list", { name: "Platform" }).getByRole("link")).toHaveText([
     "Inventory4",
-    "Support",
+    "Diagnostics",
   ]);
-  await expect(sidebar.locator('a[aria-current="page"]')).toHaveText(["Support"]);
+  await expect(sidebar.locator('a[aria-current="page"]')).toHaveText(["Diagnostics"]);
   await sidebar.getByRole("link", { name: "Inventory" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Inventory" })).toBeVisible();
   await expect(sidebar.locator('a[aria-current="page"]')).toHaveText(["Inventory4"]);
@@ -37,21 +37,5 @@ test("a page gets the version of the platform and the modules that did not load"
 
 test("they speak the language of the console", async ({ page }) => {
   await openStory(page, `${STORY}--organization-plugin-page-in-german`);
-  await expect(page.getByRole("link", { name: "Hilfe" })).toBeVisible();
-});
-
-test("without a page for help, the address of the organization names no contact", async ({ page }) => {
-  await openStory(page, "routes-organization-settings--organization-settings");
-  await page.getByRole("button", { name: "More Information" }).click();
-  await expect(
-    page.getByText("Only the operator of this installation can change the address."),
-  ).toBeVisible();
-  await expect(page.getByRole("link", { name: "Contact Us" })).toHaveCount(0);
-});
-
-test("with a page for help, the address of the organization leads there", async ({ page }) => {
-  await openStory(page, "routes-organization-settings--with-page-for-help");
-  await page.getByRole("button", { name: "More Information" }).click();
-  await page.getByRole("link", { name: "Contact Us" }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "Support" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Diagnose" })).toBeVisible();
 });

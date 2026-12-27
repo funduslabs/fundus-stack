@@ -8,6 +8,7 @@ import type { IOperationsContext } from "../interfaces/IOperationsContext.ts";
 import type { ITenant } from "../interfaces/ITenant.ts";
 import type { IRegisteredProduct } from "../interfaces/IRegisteredProduct.ts";
 import type { ITenantProduct } from "../interfaces/ITenantProduct.ts";
+import { findModuleService } from "./findModuleService.ts";
 import { findRegisteredProduct } from "./findRegisteredProduct.ts";
 import { readOperationsContext } from "./readOperationsContext.ts";
 import { admitCustomerService } from "./admitCustomerService.ts";
@@ -41,6 +42,9 @@ const ROUTE_PATH = /^\/api\/[a-z][a-z0-9-]*\/v1\/proxy\/([^/]*)(\/.*)?$/u;
  * (`404`, the same answer) and checks that the product is available (`503`).
  * It checks no permission: the product does that itself, and counts no rate
  * limit: `service-proxy` does that before it asks.
+ *
+ * The service of a module without a product (`findModuleService`) is admitted
+ * the same way for every tenant: nobody enables it.
  *
  * The answer names the product's address (`base`) and the path below it with
  * the query (`path`). Every other request, a request for a
@@ -90,17 +94,28 @@ async function admit(
   const route = slug.startsWith("x-") ? null : ROUTE_PATH.exec(context.url.pathname);
   const caller = await callerOf(context, receiverOf(slug, route));
   if (!caller.isOk) return caller;
-  const { tenant } = caller.value;
+  const path = `${input.rest}${context.url.search}`;
   if (slug.startsWith("x-")) {
-    return admitCustomerService(caller.value, { slug, path: `${input.rest}${context.url.search}` });
+    return admitCustomerService(caller.value, { slug, path });
   }
-  const product = await enabledProductOf(caller.value, { tenantId: tenant.id, product: slug });
+  const service = route === null ? findModuleService(slug) : undefined;
+  if (service !== undefined) return ok(Response.json({ base: service.origin, path }));
+  return admitProduct(caller.value, { slug, route, path });
+}
+
+/** The answer of the admission of a call to a product, or to one of its proxy routes, by a caller whose JWT checked out. */
+async function admitProduct(
+  context: IOperationsContext & { readonly tenant: ITenant; readonly principal: IPrincipal },
+  input: { readonly slug: string; readonly route: RegExpExecArray | null; readonly path: string },
+): Promise<IResult<Response, IRequestError>> {
+  const { slug, route, path } = input;
+  const product = await enabledProductOf(context, { tenantId: context.tenant.id, product: slug });
   // A product that is not enabled for the tenant answers exactly like one that does not exist.
   if (product === undefined) {
     return err({ code: "not_found", detail: `No operation has the path ${context.url.pathname}.` });
   }
   if (route !== null) {
-    return admitProxyRoute(caller.value, {
+    return admitProxyRoute(context, {
       route: { service: slug, target: route[1] ?? "" },
       path: `${route[2] ?? "/"}${context.url.search}`,
     });
@@ -108,7 +123,7 @@ async function admit(
   if (product.status !== "available") {
     return err({ code: "product_unavailable", detail: `${product.slug} cannot be reached right now.` });
   }
-  return ok(Response.json({ base: product.config.origin, path: `${input.rest}${context.url.search}` }));
+  return ok(Response.json({ base: product.config.origin, path }));
 }
 
 /** The receiver of the caller's JWT: the product, or `<slug>/<target>` for a proxy route of a service. */

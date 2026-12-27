@@ -234,5 +234,9 @@
     "later": "You can start the tour at any time from your account menu at the top right.",
     "start": "Show Me Around",
     "explore": "I’ll explore on my own"
+  },
+  "support": {
+    "title": "Support",
+    "keywords": "help contact question problem"
   }
 }

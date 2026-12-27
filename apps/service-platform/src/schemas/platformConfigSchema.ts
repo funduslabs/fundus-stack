@@ -6,6 +6,7 @@ import { reservedHostsSchema } from "./reservedHostsSchema.ts";
 import { refineInternalAddress } from "./refineInternalAddress.ts";
 import { refineSetupAddress } from "./refineSetupAddress.ts";
 import { setupConfigSchema } from "./setupConfigSchema.ts";
+import { supportConfigSchema } from "./supportConfigSchema.ts";
 import { databaseConfigSchema } from "./databaseConfigSchema.ts";
 import { spiceDbConfigSchema } from "./spiceDbConfigSchema.ts";
 import { outboxConfigSchema } from "./outboxConfigSchema.ts";
@@ -89,11 +90,10 @@ const platformSettingsSchema = z.object({
    */
   internalAddress: hostAddressSchema.optional(),
   /**
-   * The scheme of the tenants' public addresses and of the operator address:
-   * `https`, or `http` for a setup on the developer's machine. It makes every
-   * issuer, its metadata and the audiences of client assertions, whatever
-   * scheme the request came with: TLS usually ends at an Ingress or proxy
-   * before the service, and no forwarded header decides an issuer.
+   * The scheme of the tenants' public addresses and of the operator address: `https`, or `http`
+   * for a setup on the developer's machine. It makes every issuer, its metadata and the audiences
+   * of client assertions, whatever scheme the request came with: TLS usually ends at an Ingress or
+   * proxy before the service, and no forwarded header decides an issuer.
    */
   publicScheme: z.enum(["https", "http"]).default("https"),
   /** PostgreSQL: the service's schema `platform` and its two roles. */
@@ -127,6 +127,8 @@ const platformSettingsSchema = z.object({
   serviceAddresses: serviceAddressesConfigSchema,
   /** The demos: their domain, the products they have and the one service that creates, fills, hands over and deletes them. */
   demos: demosConfigSchema,
+  /** Where the people of the tenants get help: the contact link of the installation. */
+  support: supportConfigSchema,
   /** Outgoing mail: sign-in codes and invitations. */
   mail: mailConfigSchema,
   /** The privacy notice the mails and the sign-in link, and who is responsible in demos; neither without it. */
@@ -150,9 +152,8 @@ const platformSettingsSchema = z.object({
    */
   setup: setupConfigSchema.optional(),
   /**
-   * The products of the installation: where each is
-   * reached and its credential secret. Every product listed is installed;
-   * which tenants have it enabled is data (`Product enablement`).
+   * The products of the installation: where each is reached and its credential secret. Every
+   * product listed is installed; which tenants have it enabled is data (`Product enablement`).
    */
   products: productsConfigSchema,
   /** The modules of the user interface that belong to no product; every tenant has them (`Module federation`, Registration). */

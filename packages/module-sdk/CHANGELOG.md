@@ -1,5 +1,17 @@
 # @fundusstack/module-sdk
 
+## 0.88.0
+
+### Minor Changes
+
+- 88794b1: `SupportButton` and `useSupport` let every page offer help without knowing how the installation gives it: the page passes a subject and a message. A module provides the help with the new extension point `platform.support`.
+
+### Patch Changes
+
+- 88794b1: `DropdownMenuItem` with `asChild` renders its child, such as a link, instead of failing.
+- Updated dependencies [fbfe1a7]
+  - @fundusstack/platform-sdk@0.88.0
+
 ## 0.87.0
 
 ### Minor Changes

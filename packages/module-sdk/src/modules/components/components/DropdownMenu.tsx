@@ -1,5 +1,5 @@
 import { Check } from "lucide-react";
-import { DropdownMenu as MenuPrimitive } from "radix-ui";
+import { DropdownMenu as MenuPrimitive, Slot } from "radix-ui";
 import type { ComponentProps, JSX } from "react";
 import { MENU_CONTENT_CLASSES } from "../constants/MENU_CONTENT_CLASSES.ts";
 import { MENU_DANGER_ITEM_CLASSES } from "../constants/MENU_DANGER_ITEM_CLASSES.ts";
@@ -96,7 +96,8 @@ export function DropdownMenuContent({
 }
 
 /**
- * One action in the menu.
+ * One action in the menu. With `asChild` its only child is the item, e.g. an
+ * `<a>` for an address outside the console.
  *
  * @param props See {@link IDropdownMenuItemProps}.
  * @returns The item, with its shortcut on the right.
@@ -114,7 +115,7 @@ export function DropdownMenuItem({
       className={cn(MENU_ITEM_CLASSES, variant === "danger" && MENU_DANGER_ITEM_CLASSES, className)}
       {...props}
     >
-      {children}
+      <Slot.Slottable>{children}</Slot.Slottable>
       {shortcut && <span className={MENU_SHORTCUT_CLASSES}>{shortcut}</span>}
     </MenuPrimitive.Item>
   );

@@ -1,5 +1,18 @@
 # @fundusstack/service-platform
 
+## 0.88.0
+
+### Minor Changes
+
+- fbfe1a7: A module of `platform.modules` can have a service of its own: `origin` names it, and every tenant reaches it at `/api/<slug>/…`.
+- fbfe1a7: `platform.support.contactUrl` names where people ask for help: a `mailto:` address or a web page such as a Teams chat. `GET /organization` returns it as `supportUrl`.
+
+### Patch Changes
+
+- Updated dependencies [fbfe1a7]
+  - @fundusstack/platform-sdk@0.88.0
+  - @fundusstack/server-sdk@0.88.0
+
 ## 0.87.0
 
 ### Patch Changes

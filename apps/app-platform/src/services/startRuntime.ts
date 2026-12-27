@@ -25,6 +25,7 @@ export function startRuntime(
     language: initial.language,
     theme: "light",
     demoMode,
+    supportUrl: initial.supportUrl,
   });
   const preferences = createHostPreferences({
     userId: initial.principal.id,
