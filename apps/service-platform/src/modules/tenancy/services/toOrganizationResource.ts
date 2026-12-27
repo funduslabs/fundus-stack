@@ -1,5 +1,6 @@
 import type { IJsonApiResource } from "@fundusstack/server-sdk/http";
 import type { ITenant } from "../../../interfaces/ITenant.ts";
+import { baseDomainOf } from "./baseDomainOf.ts";
 import { demoAttributesOf } from "./demoAttributesOf.ts";
 
 /**
@@ -10,6 +11,7 @@ import { demoAttributesOf } from "./demoAttributesOf.ts";
  * @returns The JSON:API resource of the organization.
  */
 export function toOrganizationResource(tenant: ITenant): IJsonApiResource {
+  const baseDomain = baseDomainOf(tenant.host);
   return {
     type: "organizations",
     id: tenant.id,
@@ -17,6 +19,7 @@ export function toOrganizationResource(tenant: ITenant): IJsonApiResource {
       name: tenant.name,
       slug: tenant.slug,
       host: tenant.host,
+      ...(baseDomain === undefined ? {} : { baseDomain }),
       status: tenant.status,
       defaultLocale: tenant.defaultLocale,
       settings: tenant.settings,

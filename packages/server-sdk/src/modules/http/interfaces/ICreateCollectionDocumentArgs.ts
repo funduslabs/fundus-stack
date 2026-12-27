@@ -12,6 +12,8 @@ export interface ICreateCollectionDocumentArgs {
   readonly nextCursor?: string;
   /** Cursor of the first resource, when there is a previous page. */
   readonly previousCursor?: string;
+  /** How many resources all pages hold, for `meta.page.total`; no `meta` without it. */
+  readonly total?: number | undefined;
   /** Related resources requested with `include`. */
   readonly included?: readonly IJsonApiResource[];
 }

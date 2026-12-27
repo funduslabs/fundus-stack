@@ -11,4 +11,6 @@ export interface ICollectionDocument {
   readonly included?: readonly IJsonApiResource[];
   /** `self`, and `next`/`prev` (`null` at the ends). */
   readonly links: IListLinks;
+  /** How many resources all pages hold, when it was counted. */
+  readonly meta?: { readonly page: { readonly total: number } };
 }

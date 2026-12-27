@@ -1,14 +1,8 @@
 import type { IResult } from "@fundusstack/platform-sdk/core";
-import {
-  type IListPage,
-  parseFilters,
-  parseInclude,
-  readListPage,
-  type IRequestError,
-} from "@fundusstack/server-sdk/http";
+import { type IListPage, parseFilters, parseInclude, type IRequestError } from "@fundusstack/server-sdk/http";
 import type { IListTeamsQuery } from "../interfaces/IListTeamsQuery.ts";
 import { lookupListVisibility } from "../../../services/lookupListVisibility.ts";
-import { readVisibleRows } from "../../../services/readVisibleRows.ts";
+import { readVisibleListPage } from "../../../services/readVisibleListPage.ts";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
@@ -20,7 +14,7 @@ import { TEAM_INCLUDES } from "./TEAM_INCLUDES.ts";
 
 /**
  * Lists the teams of the organization the principal may see (`team#view`,
- * by `lookupListVisibility` and `readVisibleRows`), filtered, sorted and paged; by default
+ * by `lookupListVisibility` and `readVisibleListPage`), filtered, sorted and paged; by default
  * oldest first. `include` is checked and accepted; included resources
  * follow with the relationships' owners.
  *
@@ -43,20 +37,15 @@ export async function listTeams(
   return runTenantTransaction(context, {
     tenantId: tenant.value.id,
     work: (transaction) =>
-      readListPage({
+      readVisibleListPage(context, {
+        ...permission,
+        visibility: visibility.value,
         query,
         sortable: ["name", "createdAt"],
         defaultSort: [{ field: "createdAt", direction: "ascending" }],
         timestampFields: ["createdAt"],
-        readRows: (request) =>
-          readVisibleRows(context, {
-            ...permission,
-            visibility: visibility.value,
-            request,
-            readRows: (rowsRequest, visibleIds) =>
-              listTeamRows(transaction, { ...teamFiltersOf(filters, visibleIds), ...rowsRequest }),
-            valueOf: teamSortValueOf,
-          }),
+        readRows: (rowsRequest, visibleIds) =>
+          listTeamRows(transaction, { ...teamFiltersOf(filters, visibleIds), ...rowsRequest }),
         valueOf: teamSortValueOf,
       }),
   });

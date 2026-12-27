@@ -50,6 +50,16 @@ Feature: List users
     When "alice" sends GET "{prev}" to tenant "acme"
     Then the response lists the resources "{alice.id}" in this order
 
+  @operation:listUsers:200
+  Scenario: The users of all pages are counted when the request asks for it
+    When "alice" sends GET "/api/platform/v1/organization/users?page[size]=1&page[total]=true" to tenant "acme"
+    Then the response status is 200
+    And the response lists 1 resources
+    And the response value "/meta/page/total" is "2"
+    And the response matches the documented schema
+    When "alice" sends GET "/api/platform/v1/organization/users?filter[status]=deactivated&page[total]=true" to tenant "acme"
+    Then the response value "/meta/page/total" is "0"
+
   @operation:listUsers:400
   Scenario: A sort field the operation does not declare is rejected
     When "alice" sends GET "/api/platform/v1/organization/users?sort=status" to tenant "acme"

@@ -4438,6 +4438,8 @@ export interface components {
     ListMeta: {
       page?: {
         isRangeTruncated?: boolean;
+        /** @description The resources of all pages; only when `page[total]` asks for it. */
+        total?: number;
       };
     };
     LocalModules: {
@@ -4712,6 +4714,8 @@ export interface components {
       readonly slug?: string;
       /** @description The full address of the organization. */
       readonly host?: string;
+      /** @description The domain the organization shares with others, when its address is directly below one of the installation; absent for an address of its own. */
+      readonly baseDomain?: string;
       /**
        * @description Changed by operators only.
        * @enum {string}
@@ -4940,6 +4944,11 @@ export interface components {
       readonly isEnabled?: boolean;
       /** @description The name in every language of the manifest; absent until a manifest was read. */
       readonly localizedName?: components["schemas"]["LocalizedText"];
+      /**
+       * Format: uri
+       * @description The product's page on the public website, from its manifest; absent when it names none.
+       */
+      readonly websiteUrl?: string;
       /** @description The secrets the manifest of the service declares, for an admin to bind. */
       readonly declaredSecrets?: components["schemas"]["DeclaredSecret"][];
     };
@@ -6930,6 +6939,8 @@ export interface components {
     /** @description Cursor from `links.prev`. */
     PageBefore: string;
     PageSize: number;
+    /** @description `true` counts the resources of all pages that match the filters and that the caller may see into `meta.page.total`. From 10,000 on there is no total. */
+    PageTotal: "true" | "false";
     RelationshipRelation: string;
     RelationshipResourceId: string;
     RelationshipResourceType: string;
@@ -10798,6 +10809,8 @@ export interface operations {
         "page[after]"?: components["parameters"]["PageAfter"];
         /** @description Cursor from `links.prev`. */
         "page[before]"?: components["parameters"]["PageBefore"];
+        /** @description `true` counts the resources of all pages that match the filters and that the caller may see into `meta.page.total`. From 10,000 on there is no total. */
+        "page[total]"?: components["parameters"]["PageTotal"];
         /** @description Comma-separated values match any. */
         "filter[status]"?: string;
         /** @description Comma-separated values match any. */
@@ -11247,6 +11260,8 @@ export interface operations {
         "page[after]"?: components["parameters"]["PageAfter"];
         /** @description Cursor from `links.prev`. */
         "page[before]"?: components["parameters"]["PageBefore"];
+        /** @description `true` counts the resources of all pages that match the filters and that the caller may see into `meta.page.total`. From 10,000 on there is no total. */
+        "page[total]"?: components["parameters"]["PageTotal"];
         /** @description Comma-separated values match any. */
         "filter[id]"?: string;
         "filter[search]"?: string;
@@ -11651,6 +11666,8 @@ export interface operations {
         "page[after]"?: components["parameters"]["PageAfter"];
         /** @description Cursor from `links.prev`. */
         "page[before]"?: components["parameters"]["PageBefore"];
+        /** @description `true` counts the resources of all pages that match the filters and that the caller may see into `meta.page.total`. From 10,000 on there is no total. */
+        "page[total]"?: components["parameters"]["PageTotal"];
         /** @description Comma-separated values match any. */
         "filter[id]"?: string;
         /** @description Comma-separated values match any. */

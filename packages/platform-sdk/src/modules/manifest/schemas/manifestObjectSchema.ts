@@ -32,6 +32,7 @@ export const manifestObjectSchema: z.ZodObject<
         z.core.$catchall<z.ZodString>
       >
     >;
+    websiteUrl: z.ZodOptional<z.ZodURL>;
     requiredPlatformVersion: z.ZodString;
     permissions: z.ZodDefault<
       z.ZodArray<
@@ -96,6 +97,11 @@ export const manifestObjectSchema: z.ZodObject<
   name: localizedTextSchema(200),
   /** What the product does. */
   description: localizedTextSchema(1000).optional(),
+  /** The product's page on the public website, `https` only; the console links it. */
+  websiteUrl: z
+    .url({ protocol: /^https$/u })
+    .max(2048)
+    .optional(),
   /** Platform versions the product works with: `<major>.x` or `^<major>.<minor>`. */
   requiredPlatformVersion: versionRangeSchema,
   /** Tenant-wide permissions besides `<slug>.use`. */

@@ -36,7 +36,9 @@ Feature: Strategies of permission-filtered lists
     And "alice" reads every page of "/api/platform/v1/organization/service-accounts?filter[search]=robot&page[size]=2" in tenant "acme" as "bulkServiceAccounts"
     And "alice" reads every page of "/api/platform/v1/secret-folders?page[size]=2" in tenant "acme" as "bulkFolders"
     And "alice" reads every page of "/api/platform/v1/secrets?sort=-createdAt&page[size]=2" in tenant "acme" as "bulkSecrets"
-    Then the pages "lookupUsers" list 5 resources on 3 pages
+    And "alice" sends GET "/api/platform/v1/organization/users?page[size]=2&page[total]=true" to tenant "acme"
+    Then the response value "/meta/page/total" is "5"
+    And the pages "lookupUsers" list 5 resources on 3 pages
     And the pages "bulkUsers" are the pages "lookupUsers"
     And the pages "bulkUsersByEmail" are the pages "lookupUsersByEmail"
     And the pages "bulkTeams" are the pages "lookupTeams"
@@ -59,6 +61,8 @@ Feature: Strategies of permission-filtered lists
     And the service runs with the list lookup limit 0
     And "bob" reads every page of "/api/platform/v1/organization/users?page[size]=2" in tenant "acme" as "bulkUsers"
     And "bob" reads every page of "/api/platform/v1/organization/teams?page[size]=2" in tenant "acme" as "bulkTeams"
-    Then the pages "lookupUsers" list 1 resource on 1 page
+    And "bob" sends GET "/api/platform/v1/organization/users?page[size]=2&page[total]=true" to tenant "acme"
+    Then the response value "/meta/page/total" is "1"
+    And the pages "lookupUsers" list 1 resource on 1 page
     And the pages "bulkUsers" are the pages "lookupUsers"
     And the pages "bulkTeams" are the pages "lookupTeams"
