@@ -44,9 +44,9 @@ test.describe("SecretControl", () => {
     await openStory(page, "secrets-secretcontrol--default");
     const trigger = page.getByRole("button", { name: "Change" });
     await trigger.click();
-    await expect(page.getByRole("dialog", { name: "Choose secret" })).toBeVisible();
+    await expect(page.getByRole("dialog", { name: "Choose Secret" })).toBeVisible();
     await expect(page.getByRole("combobox")).toBeFocused();
-    await page.getByRole("option", { name: "Create new secret here" }).click();
+    await page.getByRole("option", { name: "Create New Secret Here" }).click();
     await expect(page.getByLabel("Name")).toBeFocused();
     await page.keyboard.press("Escape");
     await expect(page.getByRole("dialog")).toBeHidden();
@@ -55,7 +55,7 @@ test.describe("SecretControl", () => {
 
   test("reports the removal and keeps the focus", async ({ page }) => {
     await openStory(page, "secrets-secretcontrol--default");
-    await page.getByRole("button", { name: "Remove secret" }).click();
+    await page.getByRole("button", { name: "Remove Secret" }).click();
     expect(await storyArgCalls(page, "onRemove")).toEqual([[]]);
     await expect(page.getByRole("button", { name: "Change" })).toBeFocused();
   });
@@ -64,13 +64,13 @@ test.describe("SecretControl", () => {
     await openStory(page, "secrets-secretcontrol--in-field");
     const trigger = page.getByRole("button", { name: /^Password of the database.* Change$/u });
     await expect(trigger).toHaveAccessibleDescription("The gateway signs in with it.");
-    await expect(page.getByRole("button", { name: "Remove secret" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Remove Secret" })).toHaveCount(0);
   });
 
   test("cannot be changed while disabled", async ({ page }) => {
     await openStory(page, "secrets-secretcontrol--disabled");
     await expect(page.getByRole("button", { name: "Change" })).toBeDisabled();
-    await expect(page.getByRole("button", { name: "Remove secret" })).toBeDisabled();
+    await expect(page.getByRole("button", { name: "Remove Secret" })).toBeDisabled();
   });
 });
 
@@ -115,7 +115,7 @@ test.describe("SecretPicker", () => {
 
   test("goes up with the parent folder item too", async ({ page }) => {
     await openStory(page, "secrets-secretpicker--in-folder");
-    await page.getByRole("option", { name: /Parent folder/u }).click();
+    await page.getByRole("option", { name: /Parent Folder/u }).click();
     expect(await storyArgCalls(page, "onPathChange")).toEqual([["/payments"]]);
   });
 
@@ -137,7 +137,7 @@ test.describe("SecretPicker", () => {
 
   test("offers to create a secret in the open folder", async ({ page }) => {
     await openStory(page, "secrets-secretpicker--with-create");
-    await page.getByRole("option", { name: "Create new secret here" }).click();
+    await page.getByRole("option", { name: "Create New Secret Here" }).click();
     expect(await storyArgCalls(page, "onCreate")).toEqual([["/payments"]]);
   });
 
@@ -169,15 +169,15 @@ test.describe("SecretCreateForm", () => {
     await expect(page.getByLabel("Name")).toHaveValue("DATABASE_PASSWORD");
     const value = page.getByLabel(/^Value/u);
     await expect(value).toHaveCSS("-webkit-text-security", "disc");
-    await page.getByRole("button", { name: "Show value" }).click();
+    await page.getByRole("button", { name: "Show Value" }).click();
     await expect(value).toHaveCSS("-webkit-text-security", "none");
-    await page.getByRole("button", { name: "Hide value" }).click();
+    await page.getByRole("button", { name: "Hide Value" }).click();
     await expect(value).toHaveCSS("-webkit-text-security", "disc");
   });
 
   test("checks name and value before it submits them", async ({ page }) => {
     await openStory(page, "secrets-secretcreateform--empty");
-    await page.getByRole("button", { name: "Create secret" }).click();
+    await page.getByRole("button", { name: "Create Secret" }).click();
     await expect(page.getByText("Enter a name.")).toBeVisible();
     await expect(page.getByText("Enter a value.")).toBeVisible();
     await page.getByLabel("Name").fill("1st-key");
@@ -185,7 +185,7 @@ test.describe("SecretCreateForm", () => {
     expect(await storyArgCalls(page, "onSubmit")).toEqual([]);
     await page.getByLabel("Name").fill("API_KEY");
     await page.getByLabel(/^Value/u).fill("fake-value");
-    await page.getByRole("button", { name: "Create secret" }).click();
+    await page.getByRole("button", { name: "Create Secret" }).click();
     expect(await storyArgCalls(page, "onSubmit")).toEqual([[{ name: "API_KEY", value: "fake-value" }]]);
   });
 
@@ -197,18 +197,18 @@ test.describe("SecretCreateForm", () => {
     await expect(value).toHaveValue(KEY);
     await expect(value).toHaveAttribute("rows", "5");
     await expect(value).toHaveCSS("-webkit-text-security", "disc");
-    await page.getByRole("button", { name: "Create secret" }).click();
+    await page.getByRole("button", { name: "Create Secret" }).click();
     expect(await storyArgCalls(page, "onSubmit")).toEqual([[{ name: "DATABASE_PASSWORD", value: KEY }]]);
   });
 
   test("submits on Enter while the value is masked, and adds a line while it is shown", async ({ page }) => {
     await openStory(page, "secrets-secretcreateform--default");
     const value = page.getByLabel(/^Value/u);
-    await page.getByRole("button", { name: "Show value" }).click();
+    await page.getByRole("button", { name: "Show Value" }).click();
     await value.fill("one");
     await value.press("Enter");
     await expect(value).toHaveValue("one\n");
-    await page.getByRole("button", { name: "Hide value" }).click();
+    await page.getByRole("button", { name: "Hide Value" }).click();
     await value.press("Enter");
     expect(await storyArgCalls(page, "onSubmit")).toEqual([[{ name: "DATABASE_PASSWORD", value: "one\n" }]]);
   });
@@ -216,7 +216,7 @@ test.describe("SecretCreateForm", () => {
   test("rejects a value longer than 64 KiB", async ({ page }) => {
     await openStory(page, "secrets-secretcreateform--default");
     await page.getByLabel(/^Value/u).fill("x".repeat(65_537));
-    await page.getByRole("button", { name: "Create secret" }).click();
+    await page.getByRole("button", { name: "Create Secret" }).click();
     await expect(page.getByText("The value is longer than 64 KiB.")).toBeVisible();
     expect(await storyArgCalls(page, "onSubmit")).toEqual([]);
   });
@@ -231,13 +231,13 @@ test.describe("SecretCreateForm", () => {
 test.describe("SecretReplaceForm", () => {
   test("checks the new value on submit and reports it", async ({ page }) => {
     await openStory(page, "secrets-secretreplaceform--default");
-    await page.getByRole("button", { name: "Replace value" }).click();
+    await page.getByRole("button", { name: "Replace Value" }).click();
     await expect(page.getByText("Enter a value.")).toBeVisible();
     expect(await storyArgCalls(page, "onSubmit")).toEqual([]);
     const value = page.getByLabel("New value");
     await expect(value).toHaveCSS("-webkit-text-security", "disc");
     await value.fill("not-a-real-value");
-    await page.getByRole("button", { name: "Replace value" }).click();
+    await page.getByRole("button", { name: "Replace Value" }).click();
     expect(await storyArgCalls(page, "onSubmit")).toEqual([["not-a-real-value"]]);
   });
 
@@ -245,7 +245,7 @@ test.describe("SecretReplaceForm", () => {
     await openStory(page, "secrets-secretreplaceform--default");
     await page.getByLabel("New value").focus();
     await paste(page, KEY);
-    await page.getByRole("button", { name: "Replace value" }).click();
+    await page.getByRole("button", { name: "Replace Value" }).click();
     expect(await storyArgCalls(page, "onSubmit")).toEqual([[KEY]]);
   });
 

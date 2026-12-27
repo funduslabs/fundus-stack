@@ -13,10 +13,10 @@ Feature: The pages of the secrets in the console
     When "alice" opens "/secrets?path=/payments" of tenant "acme" in a real browser
     And "alice" signs in with the code from the email in the real browser
     Then the real browser shows the heading "Secrets"
-    When the user clicks the button "New secret" in the real browser
+    When the user clicks the button "New Secret" in the real browser
     And the user fills in "Name" with "API_KEY" in the real browser
     And the user fills in "Value" with "test-value-{scenario}" in the real browser
-    And the user clicks the button "Create secret" in the real browser
+    And the user clicks the button "Create Secret" in the real browser
     And the user clicks the link "API_KEY" in the real browser
     Then the real browser shows the heading "API_KEY"
     And the real browser does not show "test-value-{scenario}"
@@ -38,7 +38,7 @@ Feature: The pages of the secrets in the console
     Then the real browser shows the heading "API_KEY"
     And the real browser shows "notes/notebook:nb1"
     When the user clicks the button "Delete" in the real browser
-    And the user clicks the button "Delete secret" in the real browser
+    And the user clicks the button "Delete Secret" in the real browser
     Then the real browser shows "Services still use it"
 
   Scenario: An owner opens a path of a secret source as a folder
@@ -46,12 +46,12 @@ Feature: The pages of the secrets in the console
     And "alice" registered the secret source "vault" in "acme"
     When "alice" opens "/secrets" of tenant "acme" in a real browser
     And "alice" signs in with the code from the email in the real browser
-    And the user clicks the button "New folder" in the real browser
+    And the user clicks the button "New Folder" in the real browser
     And the user fills in "Name" with "vault" in the real browser
     And the user chooses "From source" in the real browser
     And the user chooses the option "The vault" of "Secret source" in the real browser
     And the user clicks the button "kv" in the real browser
-    And the user clicks the button "Create folder" in the real browser
+    And the user clicks the button "Create Folder" in the real browser
     Then the real browser shows "The secret source “The vault” holds what is in this folder"
     When the user clicks the link "db" in the real browser
     And the user clicks the link "DB_PASSWORD" in the real browser
@@ -61,21 +61,21 @@ Feature: The pages of the secrets in the console
   Scenario: An owner creates an ordinary folder and deletes it again
     When "alice" opens "/secrets" of tenant "acme" in a real browser
     And "alice" signs in with the code from the email in the real browser
-    And the user clicks the button "New folder" in the real browser
+    And the user clicks the button "New Folder" in the real browser
     And the user fills in "Name" with "mail" in the real browser
-    And the user clicks the button "Create folder" in the real browser
+    And the user clicks the button "Create Folder" in the real browser
     Then the real browser shows "The folder mail was created."
     And the real browser shows "This folder is empty"
-    When the user clicks the button "More actions" in the real browser
-    And the user clicks the menu item "Delete folder" in the real browser
-    And the user clicks the button "Delete folder" in the real browser
+    When the user clicks the button "More Actions" in the real browser
+    And the user clicks the menu item "Delete Folder" in the real browser
+    And the user clicks the button "Delete Folder" in the real browser
     Then the real browser shows "The folder /mail was deleted."
 
   Scenario: A key of several lines is stored, replaced and shown as it was pasted
     Given "alice" gave the user "alice" the right "reveal" on the folder "/payments" of "acme"
     When "alice" opens "/secrets?path=/payments" of tenant "acme" in a real browser
     And "alice" signs in with the code from the email in the real browser
-    And the user clicks the button "New secret" in the real browser
+    And the user clicks the button "New Secret" in the real browser
     And the user fills in "Name" with "TLS_KEY" in the real browser
     And the user pastes into "Value" in the real browser:
       """
@@ -84,7 +84,7 @@ Feature: The pages of the secrets in the console
         c2Vjb25kIGxpbmU
       -----END FAKE KEY-----
       """
-    And the user clicks the button "Create secret" in the real browser
+    And the user clicks the button "Create Secret" in the real browser
     And the user clicks the link "TLS_KEY" in the real browser
     And the user clicks the button "Reveal" in the real browser
     Then the real browser shows exactly the lines:
@@ -95,14 +95,14 @@ Feature: The pages of the secrets in the console
       -----END FAKE KEY-----
       """
     When the user clicks the button "Hide" in the real browser
-    And the user clicks the button "Replace value" in the real browser
+    And the user clicks the button "Replace Value" in the real browser
     And the user pastes into "New value" in the real browser:
       """
       -----BEGIN NEW FAKE KEY-----
       dGhpcmQgbGluZQ
       -----END NEW FAKE KEY-----
       """
-    And the user submits the open dialog with "Replace value" in the real browser
+    And the user submits the open dialog with "Replace Value" in the real browser
     Then the real browser shows "The value of TLS_KEY was replaced."
     When the user clicks the button "Reveal" in the real browser
     Then the real browser shows exactly the lines:
@@ -112,7 +112,7 @@ Feature: The pages of the secrets in the console
       -----END NEW FAKE KEY-----
       """
     When the user clicks the button "Delete" in the real browser
-    And the user clicks the button "Delete secret" in the real browser
+    And the user clicks the button "Delete Secret" in the real browser
     Then the real browser shows "TLS_KEY was deleted."
 
   Scenario: An owner gives a right on a folder and takes it away
@@ -121,10 +121,10 @@ Feature: The pages of the secrets in the console
     And "alice" signs in with the code from the email in the real browser
     And the user clicks the tab "Access" in the real browser
     Then the real browser shows "Nobody was given a right on this folder."
-    When the user clicks the button "Give access" in the real browser
+    When the user clicks the button "Give Access" in the real browser
     And the user chooses the option "Use" of "Right" in the real browser
     And the user clicks the checkbox "bob" in the real browser
-    And the user submits the open dialog with "Give access" in the real browser
+    And the user submits the open dialog with "Give Access" in the real browser
     Then the real browser shows "Access was given."
     When the user clicks the button "Remove bob" in the real browser
     Then the real browser shows "The access of bob was taken away."
@@ -134,7 +134,7 @@ Feature: The pages of the secrets in the console
     Given "alice" stored the secret "API_KEY" with the value "test-value" in the folder "/payments" of "acme"
     When "alice" opens "/secrets?path=/payments" of tenant "acme" in a real browser
     And "alice" signs in with the code from the email in the real browser
-    And the user clicks the button "More actions" in the real browser
+    And the user clicks the button "More Actions" in the real browser
     And the user clicks the menu item "Import .env" in the real browser
     And the user pastes into "Content" in the real browser:
       """
@@ -153,11 +153,11 @@ Feature: The pages of the secrets in the console
     Given a secret source runs
     When "alice" opens "/secrets/sources" of tenant "acme" in a real browser
     And "alice" signs in with the code from the email in the real browser
-    And the user clicks the button "New source" in the real browser
+    And the user clicks the button "New Source" in the real browser
     And the user fills in "Name" with "Ops vault" in the real browser
     And the user fills in "Slug" with "ops-vault" in the real browser
     And the user fills in "URL" with "{source.url}" in the real browser
-    And the user clicks the button "Register source" in the real browser
+    And the user clicks the button "Register Source" in the real browser
     Then the real browser shows the heading "Ops vault"
     And the real browser shows "Connected"
     When the user clicks the button "Edit" in the real browser
@@ -165,5 +165,5 @@ Feature: The pages of the secrets in the console
     And the user clicks the button "Save" in the real browser
     Then the real browser shows the heading "Team vault"
     When the user clicks the button "Delete" in the real browser
-    And the user clicks the button "Remove source" in the real browser
+    And the user clicks the button "Remove Source" in the real browser
     Then the real browser shows "Team vault was removed."

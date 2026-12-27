@@ -101,7 +101,7 @@ export const routes: ICreateModuleRoutes = (parentRoute) => [
 | `defineEvent(definition)`, `serverEvent<Data>(type)`, `on(event, load)`, `IEvent`, `IEventDirection`, `IServerEvent`, `IServerEventEnvelope`, `IBusEvent`, `IPayloadOf`, `IListenerHandler`  | Events: a browser event, an event type of the realtime channel, a listener of a module                                                                                                                                                                                                                                                         |
 | `usePublish()`, `useEvent(event, handler)`, `IPublish`, `IEventHandler`                                                                                                                      | Publish browser events as the calling module; receive events while mounted                                                                                                                                                                                                                                                                     |
 | `useLanguage()`, `useTheme()`, `ITheme`                                                                                                                                                      | The language and theme of the user, updated when they change                                                                                                                                                                                                                                                                                   |
-| `useFeature(name)`, `IFeature`                                                                                                                                                               | Whether a feature that is off in demos is available: `on`, `off` with the `contactUrl` for `FeatureOffInDemo` of `@fundusstack/module-sdk/components`, or `unknown`, see [the guide](../../.docs/demo-features.md); `off` also has `onContact` for `FeatureOffInDemo`, which reports a click on "Talk to us" if the installation wants to know |
+| `useFeature(name)`, `IFeature`                                                                                                                                                               | Whether a feature that is off in demos is available: `on`, `off` with the `contactUrl` for `FeatureOffInDemo` of `@fundusstack/module-sdk/components`, or `unknown`, see [the guide](../../.docs/demo-features.md); `off` also has `onContact` for `FeatureOffInDemo`, which reports a click on "Talk to Us" if the installation wants to know |
 | `useRequestedAction(action, onRequest)`                                                                                                                                                      | Answers a command of the command menu (`?action=<action>`) once                                                                                                                                                                                                                                                                                |
 | `SecretField`, `ISecretFieldProps`                                                                                                                                                           | The field for a reference to a secret of the platform, see [The secret field](#the-secret-field)                                                                                                                                                                                                                                               |
 | `UrlField`, `IUrlFieldProps`, `useUrlSource(url)`, `IUrlSourceSummary`                                                                                                                       | The field for the URL of a customer's system, see [The URL field](#the-url-field)                                                                                                                                                                                                                                                              |
@@ -560,10 +560,10 @@ import { Field } from "@fundusstack/module-sdk/components";
   reference can name shows as "Not bindable" and can be neither chosen nor
   opened. When the source does not answer or refuses the platform, the picker
   says so. The search covers the open level of a source, not the whole source.
-- "Create new secret here" shows only in a folder of the internal store the
+- "Create New Secret Here" shows only in a folder of the internal store the
   user may also `write` to. The new secret is selected at once. Its value goes to the platform and
   is not kept in the page.
-- In a demo, where the platform stores no secrets (`platform.store_secrets`), the explanation and "Talk to us"
+- In a demo, where the platform stores no secrets (`platform.store_secrets`), the explanation and "Talk to Us"
   stand in place of the form of a new secret. Existing ones can still be chosen.
 - The last five references a user chose are kept in this browser
   (`localStorage`, per tenant and user) and offered again while the user may
@@ -1069,8 +1069,8 @@ the value of a stored secret, and none of them calls a server.
   `missing`, `sourceUnavailable`, `noAccess` or `unknown` (with the last two
   only the path shows; `unknown` is for the time until the product knows).
 - `SecretControl` is the form control around them: the chosen `reference`, a
-  button ("Choose secret", "Change") that opens a popover with its children,
-  a picker or a form, and "Remove secret" (`onRemove`) unless it is required.
+  button ("Choose Secret", "Change") that opens a popover with its children,
+  a picker or a form, and "Remove Secret" (`onRemove`) unless it is required.
   It takes label, help text, `required` and `disabled` from a surrounding
   `Field`. `view` names what the popover shows, so the focus moves to the
   first input when a form replaces the picker.
@@ -1079,8 +1079,8 @@ the value of a stored secret, and none of them calls a server.
   empty, the secrets it found anywhere, which show as path and name; it
   filters nothing itself. `recent` secrets are on top while the search is
   empty. Enter opens a folder (`onPathChange`) or chooses a secret
-  (`onSelect`); Backspace in the empty search and "Parent folder" go up a
-  level. `canCreate` offers "Create new secret here" (`onCreate`), and
+  (`onSelect`); Backspace in the empty search and "Parent Folder" go up a
+  level. `canCreate` offers "Create New Secret Here" (`onCreate`), and
   `isLoading`, `isSourceUnavailable`, `isSourceRefused` and `error` say why the
   list is empty. A secret or folder
   with `isBindable: false` shows "Not bindable" and can be neither

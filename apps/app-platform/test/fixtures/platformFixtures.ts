@@ -1147,7 +1147,7 @@ export const certificateAuthority: Schema<"CertificateAuthorities"> = {
   },
 };
 
-/** An organization that is a demo: every feature of the platform that is off there, and where "Talk to us" leads, whose clicks the installation wants to know. */
+/** An organization that is a demo: every feature of the platform that is off there, and where "Talk to Us" leads, whose clicks the installation wants to know. */
 export const IN_DEMO: { readonly demoMode: IDemoModeState } = {
   demoMode: {
     status: "active",

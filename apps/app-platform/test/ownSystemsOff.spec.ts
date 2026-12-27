@@ -7,7 +7,7 @@ const CONTACT = "https://example.com/contact";
 /** The explanation of the feature and its link, once on the page. */
 async function expectExplained(page: Page, feature: string): Promise<void> {
   await expect(page.getByText(`“${feature}” is not available in this demo`)).toHaveCount(1);
-  await expect(page.getByRole("link", { name: "Talk to us" })).toHaveAttribute("href", CONTACT);
+  await expect(page.getByRole("link", { name: "Talk to Us" })).toHaveAttribute("href", CONTACT);
 }
 
 // The address of each story asks for the form (`?action=…`), as the command menu does.
@@ -36,7 +36,7 @@ for (const { id, feature, button } of [
   test(`${feature}: every other organization has "${button}"`, async ({ page }) => {
     await openStory(page, `routes-${id}`);
     await expect(page.getByRole("button", { name: button, exact: true })).toBeVisible();
-    await expect(page.getByRole("link", { name: "Talk to us" })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "Talk to Us" })).toHaveCount(0);
   });
 }
 
@@ -87,7 +87,7 @@ for (const { id, feature, off, stays } of [
     await openStory(page, `routes-${id}`);
     for (const name of off)
       await expect(page.getByRole("button", { name, exact: true }).first()).toBeVisible();
-    await expect(page.getByRole("link", { name: "Talk to us" })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "Talk to Us" })).toHaveCount(0);
   });
 }
 
@@ -121,7 +121,7 @@ test("folders, which hold no credential, can still be created in a demo", async 
 test("a member who could not store a secret anyway gets no explanation", async ({ page }) => {
   await openStory(page, "routes-secrets--secrets-in-demo-as-member");
   await expect(page.getByRole("link", { name: "payments" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Talk to us" })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Talk to Us" })).toHaveCount(0);
 });
 
 test("the explanation is in German for a German user", async ({ page }) => {
@@ -133,21 +133,21 @@ for (const { id, feature, how } of [
   { id: "customer-services--customer-services", feature: "platform.connect_customer_services", how: "" },
   { id: "webhooks--webhooks", feature: "platform.add_webhooks", how: ", also when the report fails" },
 ]) {
-  test(`"Talk to us" opens the contact and reports ${feature}${how}`, async ({ page, context }) => {
+  test(`"Talk to Us" opens the contact and reports ${feature}${how}`, async ({ page, context }) => {
     await context.route(CONTACT, (route) => route.fulfill({ contentType: "text/html", body: "Contact" }));
     await openStory(page, `routes-${id}-in-demo`);
     const opened = context.waitForEvent("page");
-    await page.getByRole("link", { name: "Talk to us" }).click();
+    await page.getByRole("link", { name: "Talk to Us" }).click();
     await expect(await opened).toHaveURL(CONTACT);
     await expect
       .poll(() => page.evaluate(() => Reflect.get(window, "storyDemoContacts") as unknown))
       .toEqual([feature]);
-    await expect(page.getByRole("link", { name: "Talk to us" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Talk to Us" })).toBeVisible();
     await expect(page.getByRole("status")).toHaveCount(0);
   });
 }
 
-test('"Talk to us" opens the contact and sends nothing unless the installation wants to know', async ({
+test('"Talk to Us" opens the contact and sends nothing unless the installation wants to know', async ({
   page,
   context,
 }) => {
@@ -158,7 +158,7 @@ test('"Talk to us" opens the contact and sends nothing unless the installation w
   await context.route(CONTACT, (route) => route.fulfill({ contentType: "text/html", body: "Contact" }));
   await openStory(page, "routes-webhooks--webhooks-in-demo-without-report");
   const opened = context.waitForEvent("page");
-  await page.getByRole("link", { name: "Talk to us" }).click();
+  await page.getByRole("link", { name: "Talk to Us" }).click();
   await expect(await opened).toHaveURL(CONTACT);
   expect(sent).toEqual([]);
 });

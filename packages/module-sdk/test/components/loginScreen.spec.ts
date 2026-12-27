@@ -42,7 +42,7 @@ test.describe("LoginScreen: email", () => {
 
   test("submits the email address, trimmed", async ({ page }) => {
     await openStory(page, story("sso-and-email-code"));
-    const submit = page.getByRole("button", { name: "Continue with email" });
+    const submit = page.getByRole("button", { name: "Continue with Email" });
     await expect(submit).toBeDisabled();
     await page.getByLabel("Email").fill(" ada@example.com ");
     await submit.click();
@@ -59,7 +59,7 @@ test.describe("LoginScreen: email", () => {
   test("hides the code form behind the emergency entry when SSO is enforced", async ({ page }) => {
     await openStory(page, story("sso-enforced"));
     await expect(page.getByLabel("Email")).toHaveCount(0);
-    await page.getByRole("button", { name: "Sign in with an emergency account" }).click();
+    await page.getByRole("button", { name: "Sign In with an Emergency Account" }).click();
     await expect(page.getByLabel("Email")).toBeFocused();
   });
 
@@ -95,7 +95,7 @@ test.describe("LoginScreen: email code", () => {
 
   test("sends a new code when it is available", async ({ page }) => {
     await openStory(page, story("email-code"));
-    await page.getByRole("button", { name: "Send a new code" }).click();
+    await page.getByRole("button", { name: "Send a New Code" }).click();
     expect(await storyArgCalls(page, "onResendCode")).toEqual([[]]);
   });
 
@@ -103,7 +103,7 @@ test.describe("LoginScreen: email code", () => {
     await openStory(page, story("email-code"));
     const input = page.getByLabel("Code from the email");
     await input.fill("123456");
-    await page.getByRole("button", { name: "Send a new code" }).click();
+    await page.getByRole("button", { name: "Send a New Code" }).click();
     await expect(input).toHaveValue("123456");
     await updateStoryArgs(page, { step: codeStep("2001-01-01T00:00:00Z") });
     await expect(input).toHaveValue("");
@@ -111,7 +111,7 @@ test.describe("LoginScreen: email code", () => {
 
   test("keeps the resend off for an unreadable timestamp", async ({ page }) => {
     await openStory(page, story("email-code-resend-unreadable"));
-    await expect(page.getByRole("button", { name: "Send a new code" })).toBeDisabled();
+    await expect(page.getByRole("button", { name: "Send a New Code" })).toBeDisabled();
   });
 
   test("does not submit while the submit is rate-limited", async ({ page }) => {
@@ -126,8 +126,8 @@ test.describe("LoginScreen: email code", () => {
     await openStory(page, story("email-code-resend-rate-limited"));
     await page.getByLabel("Code from the email").fill("123456");
     await expect(page.getByRole("button", { name: "Verify" })).toBeEnabled();
-    await expect(page.getByRole("button", { name: "Send a new code" })).toBeDisabled();
-    await expect(page.getByRole("button", { name: "Use another address" })).toBeEnabled();
+    await expect(page.getByRole("button", { name: "Send a New Code" })).toBeDisabled();
+    await expect(page.getByRole("button", { name: "Use Another Address" })).toBeEnabled();
   });
 
   test("counts down the resend, enables and announces it afterwards", async ({ page }) => {
@@ -135,7 +135,7 @@ test.describe("LoginScreen: email code", () => {
     await openStory(page, story("email-code-cooling-down"));
     await expect(page.getByRole("button", { name: "Send a new code in 45 s" })).toBeDisabled();
     await page.clock.runFor(45_000);
-    await expect(page.getByRole("button", { name: "Send a new code" })).toBeEnabled();
+    await expect(page.getByRole("button", { name: "Send a New Code" })).toBeEnabled();
     await expect(page.getByText("You can send a new code now.")).toBeAttached();
   });
 
@@ -156,16 +156,16 @@ test.describe("LoginScreen: email code", () => {
     await openStory(page, story("email-code"));
     const now = await page.evaluate(() => Date.now());
     await updateStoryArgs(page, { step: codeStep(new Date(now + 500).toISOString()) });
-    await expect(page.getByRole("button", { name: /^Send a new code in/u })).toBeDisabled();
+    await expect(page.getByRole("button", { name: /^Send a New Code in/u })).toBeDisabled();
     // The clock jumps past the time before the countdown's next tick, as after a suspended laptop.
     await page.clock.setSystemTime(new Date(now + 2000));
     await page.clock.runFor(1000);
-    await expect(page.getByRole("button", { name: "Send a new code" })).toBeEnabled();
+    await expect(page.getByRole("button", { name: "Send a New Code" })).toBeEnabled();
   });
 
   test("disables the resend for good once none is left", async ({ page }) => {
     await openStory(page, story("email-code-resend-exhausted"));
-    await expect(page.getByRole("button", { name: "Send a new code" })).toBeDisabled();
+    await expect(page.getByRole("button", { name: "Send a New Code" })).toBeDisabled();
     await expect(page.getByText(/No more codes can be sent/u)).toBeVisible();
   });
 
@@ -177,7 +177,7 @@ test.describe("LoginScreen: email code", () => {
 
   test("restarts with another address", async ({ page }) => {
     await openStory(page, story("email-code"));
-    await page.getByRole("button", { name: "Use another address" }).click();
+    await page.getByRole("button", { name: "Use Another Address" }).click();
     expect(await storyArgCalls(page, "onRestart")).toEqual([[]]);
   });
 
@@ -206,7 +206,7 @@ test.describe("LoginScreen: MFA", () => {
   for (const pasted of ["7KQ2M-XPA3D", "7kq2m-Xpa3d", "7kq2mxpa3d"])
     test(`submits the pasted recovery code ${pasted} as entered, accessibly`, async ({ page }) => {
       await openStory(page, story("mfa"));
-      await page.getByRole("button", { name: "Use a recovery code instead" }).click();
+      await page.getByRole("button", { name: "Use a Recovery Code Instead" }).click();
       const input = page.getByLabel("Recovery code");
       await expect(input).toBeFocused();
       await expect(input).not.toHaveAttribute("inputmode");
@@ -240,7 +240,7 @@ test.describe("LoginScreen: recovery codes", () => {
   test("continues only after the user confirmed saving the codes", async ({ page }) => {
     await openStory(page, story("recovery-codes"));
     await expect(page.getByRole("list", { name: "Recovery codes" })).toHaveText(RECOVERY_CODES.join(""));
-    await expect(page.getByRole("button", { name: "Use another address" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Use Another Address" })).toHaveCount(0);
     const next = page.getByRole("button", { name: "Continue" });
     await expect(next).toBeDisabled();
     await page.getByRole("checkbox", { name: "I have saved these codes" }).click();
@@ -258,7 +258,7 @@ test.describe("LoginScreen: recovery codes", () => {
   test("copies the codes", async ({ context, page }) => {
     await context.grantPermissions(["clipboard-read", "clipboard-write"]);
     await openStory(page, story("recovery-codes"));
-    await page.getByRole("button", { name: "Copy codes" }).click();
+    await page.getByRole("button", { name: "Copy Codes" }).click();
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(`${RECOVERY_CODES.join("\n")}\n`);
   });
 
@@ -267,7 +267,7 @@ test.describe("LoginScreen: recovery codes", () => {
       Clipboard.prototype.writeText = () => Promise.reject(new Error("denied"));
     });
     await openStory(page, story("recovery-codes"));
-    await page.getByRole("button", { name: "Copy codes" }).click();
+    await page.getByRole("button", { name: "Copy Codes" }).click();
     await expect(page.getByText("Could not copy. Select the text and copy it yourself.")).toBeVisible();
   });
 

@@ -29,11 +29,11 @@ test.describe("PrincipalPicker", () => {
 
   test("reads more, and tries again after a failure", async ({ page }) => {
     await openStory(page, "access-principalpicker--with-more");
-    await page.getByRole("button", { name: "Load more" }).click();
+    await page.getByRole("button", { name: "Load More" }).click();
     expect(await storyArgCalls(page, "onLoadMore")).toHaveLength(1);
     await openStory(page, "access-principalpicker--failed");
     await expect(page.getByText("You may not list users.")).toBeVisible();
-    await page.getByRole("button", { name: "Try again" }).click();
+    await page.getByRole("button", { name: "Try Again" }).click();
     expect(await storyArgCalls(page, "onRetry")).toHaveLength(1);
   });
 });

@@ -4,8 +4,8 @@
   },
   "appShell": {
     "navigation": "Navigation",
-    "openNavigation": "Open navigation",
-    "closeNavigation": "Close navigation"
+    "openNavigation": "Open Navigation",
+    "closeNavigation": "Close Navigation"
   },
   "avatarGroup": {
     "more": "+{{count}}"
@@ -19,7 +19,7 @@
     "empty": "No results"
   },
   "commandMenu": {
-    "title": "Command menu",
+    "title": "Command Menu",
     "placeholder": "Search or type a command…",
     "empty": "No results.",
     "searching": "Searching…",
@@ -44,7 +44,7 @@
   },
   "dataTableFilter": {
     "trigger": "Filter",
-    "clear": "Clear filters",
+    "clear": "Clear Filters",
     "remove": "Remove the filter {{group}}",
     "group": "{{group}}:"
   },
@@ -55,19 +55,19 @@
     "title": "Not available in this demo",
     "titleOf": "“{{feature}}” is not available in this demo",
     "description": "This demo contains only invented data, so this feature is switched off.",
-    "contact": "Talk to us"
+    "contact": "Talk to Us"
   },
   "field": {
     "required": "*"
   },
   "infoPopover": {
-    "label": "More information"
+    "label": "More Information"
   },
   "saveBar": { "message": "You have unsaved changes.", "discard": "Discard", "save": "Save Changes" },
   "pagination": {
     "navigation": "Pagination",
-    "previous": "Previous page",
-    "next": "Next page",
+    "previous": "Previous Page",
+    "next": "Next Page",
     "page": "Page {{page}}",
     "gap": "…"
   },
@@ -97,9 +97,9 @@
     "noAccess": "No access"
   },
   "secretControl": {
-    "choose": "Choose secret",
+    "choose": "Choose Secret",
     "change": "Change",
-    "remove": "Remove secret"
+    "remove": "Remove Secret"
   },
   "secretPicker": {
     "label": "Secrets",
@@ -108,9 +108,9 @@
     "folder": "In this folder",
     "results": "Results",
     "actions": "Actions",
-    "up": "Parent folder",
+    "up": "Parent Folder",
     "keyBackspace": "⌫",
-    "create": "Create new secret here",
+    "create": "Create New Secret Here",
     "notBindable": "Not bindable",
     "loading": "Loading…",
     "empty": "No secrets in this folder",
@@ -128,42 +128,42 @@
     "valueDescription": "Stored encrypted. Up to 64 KiB of text.",
     "valueMissing": "Enter a value.",
     "valueTooLong": "The value is longer than 64 KiB.",
-    "showValue": "Show value",
-    "hideValue": "Hide value",
+    "showValue": "Show Value",
+    "hideValue": "Hide Value",
     "cancel": "Cancel",
-    "submit": "Create secret"
+    "submit": "Create Secret"
   },
   "secretReplaceForm": {
     "value": "New value",
-    "submit": "Replace value"
+    "submit": "Replace Value"
   },
   "loginScreen": {
-    "title": "Sign in to {{productName}}",
+    "title": "Sign In to {{productName}}",
     "continueWith": "Continue with {{method}}",
     "divider": "or",
     "email": "Email",
-    "emailSubmit": "Continue with email",
-    "breakGlass": "Sign in with an emergency account",
-    "emailCodeTitle": "Check your email",
+    "emailSubmit": "Continue with Email",
+    "breakGlass": "Sign In with an Emergency Account",
+    "emailCodeTitle": "Check Your Email",
     "emailCodeSent": "If {{email}} can sign in here, we have sent it a 6-digit code.",
     "emailCode": "Code from the email",
     "verify": "Verify",
     "attemptsRemaining_one": "{{count}} attempt left",
     "attemptsRemaining_other": "{{count}} attempts left",
-    "resend": "Send a new code",
-    "resendIn": "Send a new code in {{seconds}} s",
+    "resend": "Send a New Code",
+    "resendIn": "Send a New Code in {{seconds}} s",
     "resendAvailable": "You can send a new code now.",
     "resendExhausted": "No more codes can be sent for this sign-in. Use another address to start again.",
     "codeMissing": "No email? Try again later, or use a browser you have signed in with before.",
-    "restart": "Use another address",
-    "mfaTitle": "Two-factor authentication",
+    "restart": "Use Another Address",
+    "mfaTitle": "Two-Factor Authentication",
     "mfaDescription": "Enter the 6-digit code from your authenticator app.",
     "authenticatorCode": "Authenticator code",
-    "useRecoveryCode": "Use a recovery code instead",
+    "useRecoveryCode": "Use a Recovery Code Instead",
     "recoveryCode": "Recovery code",
     "recoveryCodeDescription": "One of the codes you saved when you set up the app, like ABCDE-FGHIJ.",
-    "useAuthenticatorCode": "Use the authenticator app instead",
-    "enrollTitle": "Set up an authenticator app",
+    "useAuthenticatorCode": "Use the Authenticator App Instead",
+    "enrollTitle": "Set Up an Authenticator App",
     "enrollDescription": "Your account needs a second factor. Name the app so you can recognise it later.",
     "appName": "Name of the app",
     "appNameDescription": "For example “Phone” or “Work laptop”.",
@@ -171,13 +171,13 @@
     "scanDescription": "Scan the QR code with your authenticator app, then enter the code it shows.",
     "qrCode": "QR code for your authenticator app",
     "manualKey": "Or enter this key in the app",
-    "copyKey": "Copy key",
+    "copyKey": "Copy Key",
     "copied": "Copied",
     "copyFailed": "Could not copy. Select the text and copy it yourself.",
-    "recoveryCodesTitle": "Save your recovery codes",
+    "recoveryCodesTitle": "Save Your Recovery Codes",
     "recoveryCodesDescription": "Each code signs you in once if you lose your authenticator app. They are shown only now.",
     "recoveryCodesList": "Recovery codes",
-    "copyRecoveryCodes": "Copy codes",
+    "copyRecoveryCodes": "Copy Codes",
     "downloadRecoveryCodes": "Download",
     "recoveryCodesFileName": "recovery-codes.txt",
     "recoveryCodesSaved": "I have saved these codes",
@@ -187,15 +187,15 @@
     "kind": "Kind",
     "users": "Users",
     "teams": "Teams",
-    "service-accounts": "Service accounts",
+    "service-accounts": "Service Accounts",
     "search": "Search",
     "searchHint": "At least two characters.",
     "results": "Results",
     "none": "Nothing found",
     "loading": "Loading",
-    "loadMore": "Load more",
+    "loadMore": "Load More",
     "failed": "This could not be loaded",
-    "retry": "Try again"
+    "retry": "Try Again"
   },
   "assignmentEditor": {
     "name": "Name",

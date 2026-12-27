@@ -84,7 +84,7 @@ Feature: The host page on the tenant origin
   Scenario: The sign-in and the console run under the policy in a real browser
     Given an organization "globex" with the owner "gina"
     When "gina" opens "/" of tenant "globex" in a real browser
-    Then the real browser shows the heading "Sign in to Fundus"
+    Then the real browser shows the heading "Sign In to Fundus"
     When "gina" signs in with the code from the email in the real browser
     Then the real browser shows the heading "Welcome, gina"
     And the real browser reported no Content Security Policy violation

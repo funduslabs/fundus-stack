@@ -20,7 +20,7 @@ async function openPicker(page: Page, name: string): Promise<void> {
 /** Opens the form for a new secret in `/mcp`. */
 async function openForm(page: Page): Promise<void> {
   await openPicker(page, "empty");
-  await page.getByRole("option", { name: "Create new secret here" }).click();
+  await page.getByRole("option", { name: "Create New Secret Here" }).click();
   await expect(page.getByLabel("Name")).toHaveValue("NEW_TOKEN");
 }
 
@@ -69,10 +69,10 @@ test.describe("SecretField finds a secret", () => {
     await expect(options(page)).toHaveText([
       "GITHUB_TOKEN",
       "SLACK_BOT_TOKEN",
-      /^Parent folder/u,
-      "Create new secret here",
+      /^Parent Folder/u,
+      "Create New Secret Here",
     ]);
-    // The first secret is the one Enter chooses, not "Parent folder", which would be there before it.
+    // The first secret is the one Enter chooses, not "Parent Folder", which would be there before it.
     await expect(options(page).first()).toHaveAttribute("aria-selected", "true");
   });
 
@@ -82,15 +82,15 @@ test.describe("SecretField finds a secret", () => {
     await expect(options(page)).toHaveText(["archiveOld vault", "lockedLocked vault", "mcp", "payments"]);
     await page.getByRole("option", { name: "payments" }).click();
     // `/payments/legacy` may only be listed.
-    await expect(options(page)).toHaveText(["dbOps vault", /^Parent folder/u]);
+    await expect(options(page)).toHaveText(["dbOps vault", /^Parent Folder/u]);
     await page.getByRole("option", { name: /^db/u }).click();
-    // A source is read-only, so there is no "Create new secret here" in spite of the right to write.
+    // A source is read-only, so there is no "Create New Secret Here" in spite of the right to write.
     await expect(options(page)).toHaveText([
       "euOps vault",
       "team keysOps vaultNot bindable",
       "DATABASE_PASSWORDOps vault",
       "db-replicaOps vaultNot bindable",
-      /^Parent folder/u,
+      /^Parent Folder/u,
     ]);
     await page.getByRole("option", { name: /DATABASE_PASSWORD/u }).click();
     expect(await storyArgCalls(page, "onChange")).toEqual([["secret://payments/db/DATABASE_PASSWORD"]]);
@@ -100,7 +100,7 @@ test.describe("SecretField finds a secret", () => {
 
   test("opens the level of a secret inside a source, without a new secret there", async ({ page }) => {
     await openPicker(page, "in-source");
-    await expect(options(page)).toHaveText(["REPLICA_TOKENOps vault", /^Parent folder/u]);
+    await expect(options(page)).toHaveText(["REPLICA_TOKENOps vault", /^Parent Folder/u]);
   });
 
   test("searches every folder, but only for secrets the user may use", async ({ page }) => {
@@ -118,14 +118,14 @@ test.describe("SecretField finds a secret", () => {
   test("finds the secrets of the open folder by a single character", async ({ page }) => {
     await openPicker(page, "default");
     await page.keyboard.type("h");
-    await expect(options(page)).toHaveText(["/mcp/GITHUB_TOKEN", "Create new secret here"]);
+    await expect(options(page)).toHaveText(["/mcp/GITHUB_TOKEN", "Create New Secret Here"]);
   });
 
   test("goes into a source level by level and back", async ({ page }) => {
     await openStory(page, story("source-folder"));
     await page.getByRole("option", { name: /^eu/u }).click();
     await expect(page.getByText("/payments/db/eu", { exact: true })).toBeVisible();
-    await expect(options(page)).toHaveText(["REPLICA_TOKENOps vault", /^Parent folder/u]);
+    await expect(options(page)).toHaveText(["REPLICA_TOKENOps vault", /^Parent Folder/u]);
     await page.keyboard.press("Backspace");
     await expect(page.getByText("/payments/db", { exact: true })).toBeVisible();
     await page.getByRole("option", { name: /^eu/u }).click();
@@ -185,7 +185,7 @@ test.describe("SecretField creates a secret", () => {
   }) => {
     await openForm(page);
     await page.getByLabel(/^Value/u).fill("fake-value");
-    await page.getByRole("button", { name: "Create secret" }).click();
+    await page.getByRole("button", { name: "Create Secret" }).click();
     await expect(chips(page)).toHaveText("/mcp/NEW_TOKENInternal");
     await expect(page.getByRole("dialog")).toBeHidden();
     expect(await storyArgCalls(page, "onChange")).toEqual([["secret://mcp/NEW_TOKEN"]]);
@@ -196,7 +196,7 @@ test.describe("SecretField creates a secret", () => {
     await openForm(page);
     await page.getByLabel("Name").fill("GITHUB_TOKEN");
     await page.getByLabel(/^Value/u).fill("fake-value");
-    await page.getByRole("button", { name: "Create secret" }).click();
+    await page.getByRole("button", { name: "Create Secret" }).click();
     await expect(page.getByRole("alert")).toHaveText("The folder already has a secret GITHUB_TOKEN.");
     await page.getByRole("button", { name: "Cancel" }).click();
     await expect(page.getByRole("combobox")).toBeFocused();
@@ -208,11 +208,11 @@ test.describe("SecretField", () => {
   test("removes the secret unless it is required", async ({ page }) => {
     await openStory(page, story("required"));
     await expect(chips(page)).toBeVisible();
-    await expect(page.getByRole("button", { name: "Remove secret" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Remove Secret" })).toHaveCount(0);
     await openStory(page, story("default"));
-    await page.getByRole("button", { name: "Remove secret" }).click();
+    await page.getByRole("button", { name: "Remove Secret" }).click();
     expect(await storyArgCalls(page, "onChange")).toEqual([[null]]);
-    await expect(page.getByRole("button", { name: /Choose secret$/u })).toBeVisible();
+    await expect(page.getByRole("button", { name: /Choose Secret$/u })).toBeVisible();
   });
 
   test("cannot be changed while disabled", async ({ page }) => {
@@ -231,12 +231,12 @@ test("SecretField creates no secret in a demo, but explains it and links to the 
   page,
 }) => {
   await openPicker(page, "in-demo");
-  await page.getByRole("option", { name: "Create new secret here" }).click();
-  await expect(page.getByRole("link", { name: "Talk to us" })).toHaveAttribute(
+  await page.getByRole("option", { name: "Create New Secret Here" }).click();
+  await expect(page.getByRole("link", { name: "Talk to Us" })).toHaveAttribute(
     "href",
     "https://example.com/contact",
   );
   await expect(page.getByLabel("Name")).toHaveCount(0);
   await page.keyboard.press("Escape");
-  await expect(page.getByRole("link", { name: "Talk to us" })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Talk to Us" })).toHaveCount(0);
 });
