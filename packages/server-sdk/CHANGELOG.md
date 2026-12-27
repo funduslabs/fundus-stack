@@ -1,5 +1,12 @@
 # @fundusstack/server-sdk
 
+## 0.88.0
+
+### Patch Changes
+
+- Updated dependencies [fbfe1a7]
+  - @fundusstack/platform-sdk@0.88.0
+
 ## 0.87.0
 
 ### Minor Changes

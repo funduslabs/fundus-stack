@@ -1,5 +1,19 @@
 # @fundusstack/module-platform
 
+## 0.88.0
+
+### Minor Changes
+
+- 2ebb747: The user menu and the command menu have an entry "Support". With a module that provides the help it opens a dialog above the page, and there is a page `/support` and links with `?support=open`. Without one, the entry is the contact link of the installation.
+
+### Patch Changes
+
+- Updated dependencies [88794b1]
+- Updated dependencies [88794b1]
+- Updated dependencies [fbfe1a7]
+  - @fundusstack/module-sdk@0.88.0
+  - @fundusstack/platform-sdk@0.88.0
+
 ## 0.87.0
 
 ### Patch Changes
