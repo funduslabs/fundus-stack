@@ -29,6 +29,7 @@ export function toProductResource(
       status: product.status,
       ...(isAdministrator && product.reason !== undefined ? { statusReason: product.reason } : {}),
       isEnabled,
+      ...(manifest?.websiteUrl === undefined ? {} : { websiteUrl: manifest.websiteUrl }),
       ...oauthAttributesOf(product),
       declaredSecrets: declaredSecretsAttributeOf(manifest),
     },

@@ -96,6 +96,14 @@ describe("manifestSchema", () => {
     ]);
   });
 
+  it("takes the product's page on the public website, over https only", () => {
+    const websiteUrl = "https://example.com/products/notes";
+    expect(manifestSchema.parse({ ...minimal, websiteUrl }).websiteUrl).toBe(websiteUrl);
+    expect(problemsOf({ ...minimal, websiteUrl: "http://example.com" })).toEqual(["websiteUrl"]);
+    expect(problemsOf({ ...minimal, websiteUrl: "javascript:alert(1)" })).toEqual(["websiteUrl"]);
+    expect(problemsOf({ ...minimal, websiteUrl: "/products/notes" })).toEqual(["websiteUrl"]);
+  });
+
   it("marks a permission for services and people unless it is people-only", () => {
     const parsed = manifestSchema.parse({
       ...minimal,

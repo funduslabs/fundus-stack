@@ -333,6 +333,10 @@ the request; each further one doubles, up to `maxChunkSize` (1000). Rows it
 leaves out are skipped the same way on every page, so the pages stay
 complete and stable.
 
+`createCollectionDocument` writes `total`, the number of resources of all pages,
+into `meta.page.total`. Count only when the request asks for it, and only what
+the caller may see.
+
 ### Streaming
 
 `limitIdleTime(stream, { idleTimeoutMs })` relays a byte stream (a proxied

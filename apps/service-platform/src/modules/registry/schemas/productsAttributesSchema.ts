@@ -42,6 +42,12 @@ export const productsAttributesSchema = z.object({
    * Read-only: set by the server, ignored in requests.
    */
   localizedName: localizedTextSchema.optional(),
+  /**
+   * The product's page on the public website, from its manifest; absent when it names none.
+   *
+   * Read-only: set by the server, ignored in requests.
+   */
+  websiteUrl: z.url().optional(),
   /** The secrets the manifest of the service declares, for an admin to bind. */
   declaredSecrets: z.array(declaredSecretSchema).optional(),
 });

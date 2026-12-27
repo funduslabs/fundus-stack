@@ -32,6 +32,7 @@ export const stubManifests: Readonly<Record<string, unknown>> = {
     slug: "notes",
     name: { en: "Notes", de: "Notizen" },
     description: { en: "Shared notebooks.", de: "Geteilte Notizbücher." },
+    websiteUrl: "https://example.com/products/notes",
     permissions: [
       {
         name: "edit",

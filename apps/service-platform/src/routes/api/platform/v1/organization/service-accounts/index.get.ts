@@ -19,6 +19,7 @@ defineRouteMeta({
       { $ref: "#/components/parameters/PageSize" },
       { $ref: "#/components/parameters/PageAfter" },
       { $ref: "#/components/parameters/PageBefore" },
+      { $ref: "#/components/parameters/PageTotal" },
       {
         name: "filter[status]",
         in: "query",

@@ -1,7 +1,7 @@
 import type { IResult } from "@fundusstack/platform-sdk/core";
-import { type IListPage, parseFilters, readListPage, type IRequestError } from "@fundusstack/server-sdk/http";
+import { type IListPage, parseFilters, type IRequestError } from "@fundusstack/server-sdk/http";
 import { lookupListVisibility } from "../../../services/lookupListVisibility.ts";
-import { readVisibleRows } from "../../../services/readVisibleRows.ts";
+import { readVisibleListPage } from "../../../services/readVisibleListPage.ts";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
@@ -14,7 +14,7 @@ import { userFiltersOf } from "./userFiltersOf.ts";
 
 /**
  * Lists the users of the organization the principal may see (`user#view`,
- * by `lookupListVisibility` and `readVisibleRows`, then SQL with the filters;
+ * by `lookupListVisibility` and `readVisibleListPage`, then SQL with the filters;
  * `filter[role]` keeps users holding one of the roles directly), sorted
  * and paged like every list; by default oldest first.
  *
@@ -41,20 +41,15 @@ export async function listUsers(
       // Without a list of visible ids, the holders are the ids to read; the bulk check filters them.
       const narrowed = (visibleIds: readonly string[] | undefined) =>
         holders === undefined ? visibleIds : (visibleIds ?? [...holders]).filter((id) => holders.has(id));
-      return readListPage({
+      return readVisibleListPage(context, {
+        ...permission,
+        visibility: visibility.value,
         query,
         sortable: ["displayName", "email", "createdAt", "lastSignInAt"],
         defaultSort: [{ field: "createdAt", direction: "ascending" }],
         timestampFields: ["createdAt", "lastSignInAt"],
-        readRows: (request) =>
-          readVisibleRows(context, {
-            ...permission,
-            visibility: visibility.value,
-            request,
-            readRows: (rowsRequest, visibleIds) =>
-              listUserRows(transaction, { ...userFiltersOf(filters, narrowed(visibleIds)), ...rowsRequest }),
-            valueOf: userSortValueOf,
-          }),
+        readRows: (rowsRequest, visibleIds) =>
+          listUserRows(transaction, { ...userFiltersOf(filters, narrowed(visibleIds)), ...rowsRequest }),
         valueOf: userSortValueOf,
       });
     },

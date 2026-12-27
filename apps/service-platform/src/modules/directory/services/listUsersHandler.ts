@@ -30,7 +30,7 @@ export async function listUsersHandler(
   if (!include.isOk) return include;
   const page = await listUsers(context, input.query);
   if (!page.isOk) return page;
-  const { rows, nextCursor, previousCursor } = page.value;
+  const { rows, nextCursor, previousCursor, total } = page.value;
   const includes = await userIncludesOf(context, { users: rows, include: include.value });
   if (!includes.isOk) return includes;
   const { relationships, included } = includes.value;
@@ -51,6 +51,7 @@ export async function listUsersHandler(
       }),
       url: context.url,
       included,
+      total,
       ...(nextCursor === undefined ? {} : { nextCursor }),
       ...(previousCursor === undefined ? {} : { previousCursor }),
     }),

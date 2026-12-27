@@ -32,6 +32,7 @@ export async function listTeamsHandler(
         applySparseFieldsets({ resource: toTeamResource(context, team), fieldsets }),
       ),
       url: context.url,
+      total: page.value.total,
       ...(page.value.nextCursor === undefined ? {} : { nextCursor: page.value.nextCursor }),
       ...(page.value.previousCursor === undefined ? {} : { previousCursor: page.value.previousCursor }),
     }),

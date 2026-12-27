@@ -8,4 +8,6 @@ export interface IListPage<TRow> {
   readonly nextCursor?: string;
   /** Cursor for `page[before]`, when there is a previous page. */
   readonly previousCursor?: string;
+  /** How many rows all pages hold, when it was counted. */
+  readonly total?: number;
 }
