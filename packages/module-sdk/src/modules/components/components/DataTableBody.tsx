@@ -1,8 +1,9 @@
-import type { JSX } from "react";
+import { Fragment, type JSX } from "react";
 import { useUiTranslation } from "../hooks/useUiTranslation.ts";
 import type { IDataTableLoadingRowsProps } from "../interfaces/IDataTableLoadingRowsProps.ts";
 import type { IDataTableBodyProps } from "../interfaces/IDataTableBodyProps.ts";
 import { cn } from "../services/cn.ts";
+import { DataTableGap } from "./DataTableGap.tsx";
 import { DataTableRow } from "./DataTableRow.tsx";
 import { Skeleton } from "./Skeleton.tsx";
 import { TableBody, TableCell, TableRow } from "./Table.tsx";
@@ -63,8 +64,13 @@ export function DataTableBody<TRow>(props: IDataTableBodyProps<TRow>): JSX.Eleme
   }
   return (
     <TableBody>
-      {rows.map((row) => (
-        <DataTableRow key={props.getRowId(row)} {...props} row={row} />
+      {rows.map((row, index) => (
+        <Fragment key={props.getRowId(row)}>
+          <DataTableRow {...props} row={row} />
+          {index < rows.length - 1 && props.getHasGapBelow?.(row) && (
+            <DataTableGap columnCount={columnCount} />
+          )}
+        </Fragment>
       ))}
     </TableBody>
   );

@@ -31,7 +31,10 @@ export function DataTableToolbar({ children, search, className }: IDataTableTool
     <div
       ref={ref}
       data-slot="data-table-toolbar"
-      className={cn("sticky top-0 z-20 -mt-3 flex flex-wrap items-center gap-2 bg-surface py-3", className)}
+      className={cn(
+        "sticky top-(--page-back-bar-height,0px) z-20 -mt-3 flex flex-wrap items-center gap-2 bg-surface py-3",
+        className,
+      )}
     >
       {search}
       {children && <div className="ml-auto flex flex-wrap items-center gap-2">{children}</div>}

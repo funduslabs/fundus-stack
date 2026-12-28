@@ -14,11 +14,7 @@ export function ServerNameCell({ server, onNavigate }: IServerNameCellProps): JS
 
   return (
     <div className="flex flex-col">
-      <button
-        type="button"
-        className="self-start rounded-xs font-medium hover:underline focus-ring"
-        onClick={handleClick}
-      >
+      <button type="button" className="self-start rounded-xs font-medium focus-ring" onClick={handleClick}>
         {server.name}
       </button>
       <span className="font-mono text-xs text-fg-muted">{server.id}</span>

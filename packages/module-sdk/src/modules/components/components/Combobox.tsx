@@ -11,6 +11,7 @@ import type { IComboboxTriggerProps } from "../interfaces/IComboboxTriggerProps.
 import type { IComboboxProps } from "../interfaces/IComboboxProps.ts";
 import { cn } from "../services/cn.ts";
 import { fieldBoxVariants } from "../services/fieldBoxVariants.ts";
+import { keepScrollEvent } from "../services/keepScrollEvent.ts";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "./Command.tsx";
 
 /** One option in the list of a `Combobox`. */
@@ -128,6 +129,8 @@ export function Combobox(props: IComboboxProps): JSX.Element {
           align="start"
           sideOffset={4}
           collisionPadding={8}
+          onWheel={keepScrollEvent}
+          onTouchMove={keepScrollEvent}
           className={cn(
             MENU_CONTENT_CLASSES,
             "w-(--radix-popover-trigger-width) min-w-56 origin-(--radix-popover-content-transform-origin) p-0",

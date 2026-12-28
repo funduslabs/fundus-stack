@@ -37,6 +37,8 @@
     "failed": "Kopieren nicht möglich"
   },
   "dataTable": {
+    "actions": "Aktionen",
+    "rowActions": "Aktionen für {{row}}",
     "selectAll": "Alle Zeilen auswählen",
     "selectRow": "{{row}} auswählen",
     "sortBy": "Nach {{column}} sortieren",
@@ -75,11 +77,23 @@
     "page": "Seite {{page}}",
     "gap": "…"
   },
+  "safeDelete": {
+    "label": "Zum Bestätigen „{{word}}“ eingeben",
+    "cancel": "Abbrechen",
+    "delete": "Löschen"
+  },
+  "drawer": {
+    "back": "Zurück",
+    "resize": "Breite ändern"
+  },
   "sheet": {
     "close": "Schließen"
   },
   "sidebar": {
     "label": "Hauptnavigation"
+  },
+  "tagInput": {
+    "remove": "{{name}} entfernen"
   },
   "toaster": {
     "label": "Benachrichtigung",

@@ -1,5 +1,4 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Search } from "lucide-react";
 import { type JSX, useState } from "react";
 import { DataTableFilter } from "./DataTableFilter.tsx";
 import { DataTable } from "./DataTable.tsx";
@@ -59,7 +58,6 @@ export const Default: IStory = {
         search={
           <Input
             type="search"
-            leading={<Search />}
             aria-label="Search servers"
             placeholder="Search servers"
             className="w-full sm:w-sm"

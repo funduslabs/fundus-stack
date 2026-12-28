@@ -23,8 +23,8 @@ export function Table({ className, ...props }: ComponentProps<"table">): JSX.Ele
       data-slot="table-container"
       className={cn(
         "relative w-full overflow-x-auto md:overflow-x-visible",
-        // Its own frame, or none inside a card, whose frame it then uses.
-        "rounded-xl border border-border bg-surface [--table-radius:var(--radius-xl)]",
+        // Its own frame, with the corners of an input, or none inside a card, whose frame it then uses.
+        "rounded-md border border-border bg-surface [--table-radius:var(--radius-md)]",
         "in-data-[slot=card]:rounded-none in-data-[slot=card]:border-0 in-data-[slot=card]:bg-transparent in-data-[slot=card]:[--table-radius:calc(var(--radius-xl)-1px)]",
         // Rounds the bottom corners; leaves the header room to draw over the frame's border.
         "[clip-path:inset(-1px_-1px_0_-1px_round_0_0_var(--table-radius)_var(--table-radius))]",
@@ -52,9 +52,9 @@ export function TableHeader({ className, ...props }: ComponentProps<"thead">): J
       className={cn(
         // 1px lower than the toolbar's edge: the top border drawn below sits 1px above the header.
         // On narrow screens the box scrolls, not the page, so the toolbar is not above the header there.
-        "sticky top-px z-10 md:top-[calc(var(--data-table-toolbar-height,0px)+1px)]",
+        "sticky top-px z-10 md:top-[calc(var(--page-back-bar-height,0px)+var(--data-table-toolbar-height,0px)+1px)]",
         // The card's top edge, on the card's border: background, border and rounded corners.
-        "before:absolute before:-inset-x-px before:-top-px before:bottom-0 before:-z-10 before:rounded-t-xl before:border before:border-b-0 before:border-border before:bg-[color-mix(in_oklab,var(--color-surface-sunken)_70%,var(--color-surface))]",
+        "before:absolute before:-inset-x-px before:-top-px before:bottom-0 before:-z-10 before:rounded-t-md in-data-[slot=card]:before:rounded-t-xl before:border before:border-b-0 before:border-border before:bg-[color-mix(in_oklab,var(--color-surface-sunken)_70%,var(--color-surface))]",
         // Behind it, the page colour hides rows scrolling past the rounded corners.
         "after:absolute after:-inset-x-px after:-top-px after:-z-20 after:h-(--radius-xl) after:bg-surface",
         className,
@@ -171,7 +171,7 @@ export function TableCellText({
   className,
 }: ITableCellTextProps): JSX.Element {
   return (
-    <div data-slot="table-cell-text" className={cn("flex min-w-0 flex-col items-start", className)}>
+    <div data-slot="table-cell-text" className={cn("flex min-w-0 flex-col items-start gap-0.5", className)}>
       <span className={cn("max-w-full leading-tight font-medium", shouldTruncate && "truncate")}>
         {title}
       </span>

@@ -69,13 +69,14 @@ export function SheetContent({
   side = "right",
   closeLabel,
   isCloseHidden = false,
+  container,
   className,
   children,
   ...props
 }: ISheetContentProps): JSX.Element {
   const t = useUiTranslation();
   return (
-    <DialogPrimitive.Portal>
+    <DialogPrimitive.Portal container={container ?? null}>
       <DialogPrimitive.Overlay className={DIALOG_OVERLAY_CLASSES} />
       <DialogPrimitive.Content
         data-slot="sheet-content"

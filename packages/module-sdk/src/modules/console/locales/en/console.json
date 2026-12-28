@@ -93,8 +93,8 @@
       "acrossServers": "across 6 servers",
       "p95Latency": "p95 latency",
       "gatewayOverheadHint": "gateway overhead 9 ms",
-      "approvedFor": "Approved for {{who}}",
-      "deniedFor": "Denied for {{who}}",
+      "approvedFor": "Approved for “{{who}}”",
+      "deniedFor": "Denied for “{{who}}”",
       "accessValidity": "Valid for 8 hours. Justification: quarterly report.",
       "twoMinutesAgo": "2 min ago",
       "blockedCall": "“No write tools outside business hours” blocked a call",
@@ -158,7 +158,7 @@
       "block": "Block",
       "passUserIdentityToThe": "Pass user identity to the server",
       "sendsAnOnBehalfOf": "Sends an on-behalf-of token so the server can apply its own permissions.",
-      "restarted": "{{server}} restarted",
+      "restarted": "“{{server}}” restarted",
       "endpoint": "Endpoint",
       "transport": "Transport",
       "streamableHttp": "Streamable HTTP",
@@ -204,8 +204,8 @@
       "callsToday": "Calls today",
       "owner": "Owner",
       "lastSeen": "Last seen",
-      "disabled": "{{server}} disabled",
-      "removed": "{{server}} removed"
+      "disabled": "“{{server}}” disabled",
+      "removed": "“{{server}}” removed"
     },
     "settingsPage": {
       "settings": "Settings",

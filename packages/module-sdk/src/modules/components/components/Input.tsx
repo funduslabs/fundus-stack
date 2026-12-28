@@ -1,3 +1,4 @@
+import { Search } from "lucide-react";
 import type { JSX } from "react";
 import { useFieldControl } from "../hooks/useFieldControl.ts";
 import type { IInputProps } from "../interfaces/IInputProps.ts";
@@ -5,14 +6,15 @@ import { cn } from "../services/cn.ts";
 import { fieldBoxVariants } from "../services/fieldBoxVariants.ts";
 
 /**
- * Single-line text input. Use inside a `Field` for label and errors.
+ * Single-line text input; with `type="search"` it has the search icon. Use inside a `Field` for label and errors.
  *
  * @param props See {@link IInputProps}; inside a `Field`, id, description and state come from the field.
  * @returns The box with the input and its leading and trailing content.
  */
 export function Input({
   size,
-  leading,
+  type,
+  leading = type === "search" ? <Search aria-hidden="true" /> : undefined,
   trailing,
   className,
   inputClassName,
@@ -39,6 +41,7 @@ export function Input({
           "file:mr-2 file:cursor-pointer file:border-0 file:bg-transparent file:font-medium file:text-fg",
           inputClassName,
         )}
+        type={type}
         {...control}
         {...props}
       />

@@ -4,7 +4,15 @@ import type { IRowSelection } from "./IRowSelection.ts";
 /** Props of one row of a `DataTable`. */
 export interface IDataTableRowProps<TRow> extends Pick<
   IDataTableProps<TRow>,
-  "columns" | "getRowId" | "getRowLabel" | "onRowClick" | "selectedRowIds"
+  | "columns"
+  | "getRowId"
+  | "getRowLabel"
+  | "onRowClick"
+  | "openRowId"
+  | "getCanOpenRow"
+  | "getRowActions"
+  | "getHasGapBelow"
+  | "selectedRowIds"
 > {
   /** The row. */
   readonly row: TRow;

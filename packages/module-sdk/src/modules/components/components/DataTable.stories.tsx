@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Server } from "lucide-react";
+import { RotateCw, Server, Trash2 } from "lucide-react";
 import { type JSX, type ReactNode, useState } from "react";
 import { fn } from "storybook/test";
 import type { IDataTableColumn } from "../interfaces/IDataTableColumn.ts";
@@ -152,6 +152,28 @@ export const Empty: IStory = {
     />
   ),
 };
+
+/**
+ * With actions: the button at the end of a row and a right click on it open
+ * the same menu.
+ */
+export const WithRowActions: IStory = {
+  args: {
+    caption: "MCP servers",
+    columns: columns(),
+    rows: SERVERS,
+    getRowId: serverId,
+    getRowLabel: serverName,
+    onRowClick: fn(),
+    getRowActions: () => [
+      { id: "restart", label: "Restart", icon: <RotateCw />, onSelect: fn() },
+      { id: "delete", label: "Delete Server", icon: <Trash2 />, variant: "danger", onSelect: fn() },
+    ],
+  },
+};
+
+/** With the details of a row open beside the table, e.g. in a `Drawer`. */
+export const WithOpenRow: IStory = { args: { ...WithRowActions.args, openRowId: "srv_1" } };
 
 /**
  * Controlled by its host: sorting, selection and opening a row go to the

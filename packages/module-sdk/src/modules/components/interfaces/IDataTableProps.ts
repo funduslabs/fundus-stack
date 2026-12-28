@@ -1,5 +1,6 @@
 import { type ReactNode } from "react";
 import type { IDataTableColumn } from "./IDataTableColumn.ts";
+import type { IRowAction } from "./IRowAction.ts";
 import type { IDataTableSort } from "./IDataTableSort.ts";
 
 /** Props of {@link DataTable}. */
@@ -29,6 +30,21 @@ export interface IDataTableProps<TRow> {
    * link or button to the same place in a cell for keyboard users.
    */
   readonly onRowClick?: ((row: TRow) => void) | undefined;
+  /** The id of the row whose details are open beside the table, e.g. in a `Drawer`; the row is marked. */
+  readonly openRowId?: string | undefined;
+  /** Whether `onRowClick` opens this row, for tables where some rows lead nowhere. Every row by default. */
+  readonly getCanOpenRow?: ((row: TRow) => boolean) | undefined;
+  /**
+   * The actions of a row. Adds a last column with a button that opens them as a
+   * menu; a right click on the row opens the same menu. A row without
+   * actions has neither.
+   */
+  readonly getRowActions?: ((row: TRow) => readonly IRowAction[]) | undefined;
+  /**
+   * Whether a narrow gap follows this row, which makes the rows look like two
+   * tables under one header. The last row never has one.
+   */
+  readonly getHasGapBelow?: ((row: TRow) => boolean) | undefined;
   /** Shows placeholder rows instead of `rows`. */
   readonly isLoading?: boolean | undefined;
   /** How many placeholder rows to show while loading; 5 by default. */

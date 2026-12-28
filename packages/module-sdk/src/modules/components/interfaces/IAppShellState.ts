@@ -8,4 +8,6 @@ export interface IAppShellState {
   readonly isOpen: boolean;
   /** Receives the place below the scrolling area. */
   readonly setFooter: (footer: HTMLDivElement | null) => void;
+  /** Receives the area below the top bar. */
+  readonly setArea: (area: HTMLDivElement | null) => void;
 }

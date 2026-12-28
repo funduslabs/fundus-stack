@@ -10,4 +10,6 @@ export interface ISheetContentProps extends ComponentProps<typeof DialogPrimitiv
   readonly closeLabel?: string;
   /** Hides the close button in the corner, e.g. when the footer has its own. */
   readonly isCloseHidden?: boolean;
+  /** Where the sheet is rendered; the end of the page by default. */
+  readonly container?: HTMLElement | null | undefined;
 }
