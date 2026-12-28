@@ -1,5 +1,12 @@
 # @fundusstack/module-platform
 
+## 0.88.1
+
+### Patch Changes
+
+- @fundusstack/module-sdk@0.88.1
+  - @fundusstack/platform-sdk@0.88.1
+
 ## 0.88.0
 
 ### Minor Changes

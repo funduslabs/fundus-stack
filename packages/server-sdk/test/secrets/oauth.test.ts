@@ -387,15 +387,91 @@ describe("discoverOAuthTarget", () => {
     expect(target.resource).toBe(`${stub.base}/mcp?tenant=acme`);
   });
 
-  it("takes a configured issuer for a target without resource metadata, without a resource indicator", async () => {
-    const stub = stubAuthorizationServer();
+  it("takes a configured issuer, without a resource indicator, and the scopes of metadata that names it", async () => {
+    const stub = stubAuthorizationServer({ resourceMetadata: { resource: "https://other.example" } });
     const target = await oauthClient().discoverOAuthTarget({
       resource: `${stub.base}/mcp`,
       issuer: stub.base,
     });
     expect(target.resource).toBeUndefined();
     expect(target.issuer).toBe(stub.base);
+    expect(target.scopes).toEqual(["read", "write"]);
+    expect(stub.received.map((request) => request.path)).toEqual([
+      "/.well-known/oauth-protected-resource/mcp",
+      "/.well-known/oauth-authorization-server",
+    ]);
+  });
+
+  it("takes for a configured issuer the scopes of the challenge's resource_metadata, and lets the challenge's scope win", async () => {
+    const stub = stubAuthorizationServer({
+      answer: (request) =>
+        request.path === "/meta/prm"
+          ? {
+              status: 200,
+              body: {
+                resource: stub.base,
+                authorization_servers: [stub.base],
+                scopes_supported: ["chat:write"],
+              },
+            }
+          : undefined,
+    });
+    const challenge = `Bearer resource_metadata="${stub.base}/meta/prm"`;
+    const fromMetadata = await oauthClient().discoverOAuthTarget({
+      resource: `${stub.base}/mcp`,
+      issuer: stub.base,
+      wwwAuthenticate: challenge,
+    });
+    expect(fromMetadata.scopes).toEqual(["chat:write"]);
+    expect(stub.received[0]?.path).toBe("/meta/prm");
+    stub.received.length = 0;
+    const fromChallenge = await oauthClient().discoverOAuthTarget({
+      resource: `${stub.base}/mcp`,
+      issuer: stub.base,
+      wwwAuthenticate: `${challenge}, scope="files:read"`,
+    });
+    expect(fromChallenge.scopes).toEqual(["files:read"]);
     expect(stub.received.map((request) => request.path)).toEqual(["/.well-known/oauth-authorization-server"]);
+  });
+
+  it("takes no scopes for a configured issuer from metadata that names another issuer", async () => {
+    const stub = stubAuthorizationServer({
+      resourceMetadata: { authorization_servers: ["https://auth.other.example"] },
+    });
+    const target = await oauthClient().discoverOAuthTarget({
+      resource: `${stub.base}/mcp`,
+      issuer: stub.base,
+    });
+    expect(target.issuer).toBe(stub.base);
+    expect(target.scopes).toBeUndefined();
+  });
+
+  it("discovers a configured issuer without scopes when the resource's metadata is missing, broken or unreachable", async () => {
+    const answers: { status: number; body?: unknown }[] = [
+      { status: 404 },
+      { status: 503 },
+      { status: 200, body: { resource: "x" } },
+      { status: 200, body: "not metadata" },
+    ];
+    for (const answer of answers) {
+      const stub = stubAuthorizationServer({
+        answer: (request) => (request.path.includes("protected-resource") ? answer : undefined),
+      });
+      const target = await oauthClient().discoverOAuthTarget({
+        resource: `${stub.base}/mcp`,
+        issuer: stub.base,
+      });
+      expect(target.issuer).toBe(stub.base);
+      expect(target.scopes).toBeUndefined();
+      expect(target.authorizationEndpoint).toBe(`${stub.base}/authorize`);
+    }
+    const stub = stubAuthorizationServer();
+    const unreachable = await oauthClient().discoverOAuthTarget({
+      resource: `${stub.base}/mcp`,
+      issuer: stub.base,
+      wwwAuthenticate: `Bearer resource_metadata="http://127.0.0.1:1/prm"`,
+    });
+    expect(unreachable.scopes).toBeUndefined();
   });
 
   it("falls back to OpenID Connect Discovery", async () => {
