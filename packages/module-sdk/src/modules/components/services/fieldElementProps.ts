@@ -11,6 +11,7 @@ export function fieldElementProps(props: IFieldProps): Omit<ComponentProps<"div"
   const {
     label: _label,
     description: _description,
+    isDescriptionFirst: _isDescriptionFirst,
     info: _info,
     error: _error,
     required: _required,

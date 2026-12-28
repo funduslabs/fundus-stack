@@ -8,4 +8,6 @@ export interface IAppShellContextValue {
   readonly hasSidebar: boolean;
   /** The place below the scrolling area where a `SaveBar` appears; `null` until the shell is on the page. */
   readonly footer: HTMLElement | null;
+  /** The area below the top bar, where a `Drawer` opens; `null` until the shell is on the page. */
+  readonly area: HTMLElement | null;
 }

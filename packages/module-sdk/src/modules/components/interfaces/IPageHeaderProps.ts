@@ -1,4 +1,5 @@
-import type { ComponentProps, ReactElement, ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
+import type { IPageBackBarProps } from "./IPageBackBarProps.ts";
 
 /** Props of {@link PageHeader}. */
 export interface IPageHeaderProps extends Omit<ComponentProps<"div">, "title"> {
@@ -10,6 +11,6 @@ export interface IPageHeaderProps extends Omit<ComponentProps<"div">, "title"> {
   readonly actions?: ReactNode;
   /** Shown above the title, usually a `Breadcrumb`. */
   readonly breadcrumb?: ReactNode;
-  /** A back link above the breadcrumb, for pages below another one: the parent page's name and a link to it (e.g. a router link without children). */
-  readonly back?: { label: string; link: ReactElement };
+  /** The way back in a bar that stays at the top, for pages below another one: the parent page's name and a link to it. */
+  readonly back?: Omit<IPageBackBarProps, "title">;
 }

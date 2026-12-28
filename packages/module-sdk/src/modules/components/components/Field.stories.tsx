@@ -79,6 +79,16 @@ export const SettingRow: IStory = {
   },
 };
 
+/** The help text above the control: what somebody should know before they choose. */
+export const DescriptionFirst: IStory = {
+  args: {
+    label: "Approver",
+    description: "Receives every approval request for this server.",
+    isDescriptionFirst: true,
+    children: <Input />,
+  },
+};
+
 export const Group: IStory = {
   render: () => (
     <Fieldset legend="Notifications" description="Where approval requests are sent.">

@@ -28,32 +28,33 @@ function DataTableSortButton({ header, sorted, onClick }: IDataTableSortButtonPr
   );
 }
 
+/** What the header cell of a column shows: its header, as a sort button when the column can be sorted. */
+function DataTableColumnLabel<TRow>(props: IDataTableColumnHeadProps<TRow>): JSX.Element {
+  const { column, sort, onSortChange } = props;
+  function handleClick(): void {
+    onSortChange?.(nextSort(sort, column.id));
+  }
+  if (!column.isSortable || !onSortChange) return <>{column.header}</>;
+  const sorted = sort?.columnId === column.id ? sort.direction : undefined;
+  return <DataTableSortButton header={column.header} sorted={sorted} onClick={handleClick} />;
+}
+
 /**
  * The header cell of a column of a `DataTable`; a sortable column has a button that sorts by it.
  *
  * @param props See {@link IDataTableColumnHeadProps}.
  * @returns The header cell.
  */
-export function DataTableColumnHead<TRow>({
-  column,
-  sort,
-  onSortChange,
-}: IDataTableColumnHeadProps<TRow>): JSX.Element {
+export function DataTableColumnHead<TRow>(props: IDataTableColumnHeadProps<TRow>): JSX.Element {
+  const { column, sort } = props;
   const sorted = sort?.columnId === column.id ? sort.direction : undefined;
-  function handleClick(): void {
-    onSortChange?.(nextSort(sort, column.id));
-  }
   return (
     <TableHead
       style={column.width ? { width: column.width } : undefined}
       aria-sort={sorted ? (sorted === "asc" ? "ascending" : "descending") : undefined}
       className={cn(DATA_TABLE_ALIGN_CLASSES[column.align ?? "start"])}
     >
-      {column.isSortable && onSortChange ? (
-        <DataTableSortButton header={column.header} sorted={sorted} onClick={handleClick} />
-      ) : (
-        column.header
-      )}
+      <DataTableColumnLabel {...props} />
     </TableHead>
   );
 }

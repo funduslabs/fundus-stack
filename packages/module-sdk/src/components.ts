@@ -36,6 +36,8 @@ export { Checkbox } from "./modules/components/components/Checkbox.tsx";
 export { Code } from "./modules/components/components/Code.tsx";
 export { CodeBlock } from "./modules/components/components/CodeBlock.tsx";
 export { Combobox } from "./modules/components/components/Combobox.tsx";
+export { TagInput } from "./modules/components/components/TagInput.tsx";
+export { TagList } from "./modules/components/components/TagList.tsx";
 export {
   Command,
   CommandEmpty,
@@ -109,6 +111,9 @@ export { FileDropzone } from "./modules/components/components/FileDropzone.tsx";
 export { Field, Fieldset } from "./modules/components/components/Field.tsx";
 export { FlipText } from "./modules/components/components/FlipText.tsx";
 export { Heading } from "./modules/components/components/Heading.tsx";
+export { Expandable } from "./modules/components/components/Expandable.tsx";
+export { Highlight } from "./modules/components/components/Highlight.tsx";
+export { HoverPopover } from "./modules/components/components/HoverPopover.tsx";
 export { IconButton } from "./modules/components/components/IconButton.tsx";
 export { InfoPopover } from "./modules/components/components/InfoPopover.tsx";
 export { Input } from "./modules/components/components/Input.tsx";
@@ -129,6 +134,10 @@ export { Progress } from "./modules/components/components/Progress.tsx";
 export { QrCode } from "./modules/components/components/QrCode.tsx";
 export { RadioGroup, RadioGroupItem } from "./modules/components/components/RadioGroup.tsx";
 export { Readout } from "./modules/components/components/Readout.tsx";
+export { RowContextMenu } from "./modules/components/components/RowContextMenu.tsx";
+export { RowMenu } from "./modules/components/components/RowMenu.tsx";
+export { Drawer } from "./modules/components/components/Drawer.tsx";
+export { SafeDeleteDialog } from "./modules/components/components/SafeDeleteDialog.tsx";
 export { ScrollArea } from "./modules/components/components/ScrollArea.tsx";
 export { SegmentedControl, SegmentedControlItem } from "./modules/components/components/SegmentedControl.tsx";
 export {
@@ -172,6 +181,8 @@ export {
 export { Tabs, TabsContent, TabsList, TabsTrigger } from "./modules/components/components/Tabs.tsx";
 export { Text } from "./modules/components/components/Text.tsx";
 export { Textarea } from "./modules/components/components/Textarea.tsx";
+export { Tile } from "./modules/components/components/Tile.tsx";
+export { TileGrid } from "./modules/components/components/TileGrid.tsx";
 export { Timeline } from "./modules/components/components/Timeline.tsx";
 export { Toaster } from "./modules/components/components/Toast.tsx";
 export { Toggle, ToggleGroup, ToggleGroupItem } from "./modules/components/components/Toggle.tsx";
@@ -193,6 +204,8 @@ export type { ICheckboxProps } from "./modules/components/interfaces/ICheckboxPr
 export type { ICodeBlockProps } from "./modules/components/interfaces/ICodeBlockProps.ts";
 export type { IComboboxOption } from "./modules/components/interfaces/IComboboxOption.ts";
 export type { IComboboxProps } from "./modules/components/interfaces/IComboboxProps.ts";
+export type { ITagInputProps } from "./modules/components/interfaces/ITagInputProps.ts";
+export type { ITagListProps } from "./modules/components/interfaces/ITagListProps.ts";
 export type { ICommandDialogProps } from "./modules/components/interfaces/ICommandDialogProps.ts";
 export type { ICommandMenuGroup } from "./modules/components/interfaces/ICommandMenuGroup.ts";
 export type { ICommandMenuItem } from "./modules/components/interfaces/ICommandMenuItem.ts";
@@ -218,6 +231,9 @@ export type { IFieldProps } from "./modules/components/interfaces/IFieldProps.ts
 export type { IFieldsetProps } from "./modules/components/interfaces/IFieldsetProps.ts";
 export type { IFlipTextProps } from "./modules/components/interfaces/IFlipTextProps.ts";
 export type { IHeadingProps } from "./modules/components/interfaces/IHeadingProps.ts";
+export type { IExpandableProps } from "./modules/components/interfaces/IExpandableProps.ts";
+export type { IHighlightProps } from "./modules/components/interfaces/IHighlightProps.ts";
+export type { IHoverPopoverProps } from "./modules/components/interfaces/IHoverPopoverProps.ts";
 export type { IIconButtonProps } from "./modules/components/interfaces/IIconButtonProps.ts";
 export type { IInputProps } from "./modules/components/interfaces/IInputProps.ts";
 export type { IKbdShortcutProps } from "./modules/components/interfaces/IKbdShortcutProps.ts";
@@ -232,6 +248,11 @@ export type { IQrCodeProps } from "./modules/components/interfaces/IQrCodeProps.
 export type { IRadioGroupItemProps } from "./modules/components/interfaces/IRadioGroupItemProps.ts";
 export type { IRadioGroupProps } from "./modules/components/interfaces/IRadioGroupProps.ts";
 export type { IReadoutProps } from "./modules/components/interfaces/IReadoutProps.ts";
+export type { IRowAction } from "./modules/components/interfaces/IRowAction.ts";
+export type { IRowContextMenuProps } from "./modules/components/interfaces/IRowContextMenuProps.ts";
+export type { IRowMenuProps } from "./modules/components/interfaces/IRowMenuProps.ts";
+export type { IDrawerProps } from "./modules/components/interfaces/IDrawerProps.ts";
+export type { ISafeDeleteDialogProps } from "./modules/components/interfaces/ISafeDeleteDialogProps.ts";
 export type { ISegmentedControlProps } from "./modules/components/interfaces/ISegmentedControlProps.ts";
 export type { ISelectTriggerProps } from "./modules/components/interfaces/ISelectTriggerProps.ts";
 export type { ISeparatorProps } from "./modules/components/interfaces/ISeparatorProps.ts";
@@ -277,6 +298,7 @@ export {
 export { AppShellBanner } from "./modules/components/components/AppShellBanner.tsx";
 export { AppShellTopBarItem } from "./modules/components/components/AppShellTopBarItem.tsx";
 export { AuthLayout } from "./modules/components/components/AuthLayout.tsx";
+export { PageBackBar } from "./modules/components/components/PageBackBar.tsx";
 export { Page, PageHeader, PageSection } from "./modules/components/components/Page.tsx";
 export { SaveBar } from "./modules/components/components/SaveBar.tsx";
 export {
@@ -294,6 +316,7 @@ export type { IAppShellProps } from "./modules/components/interfaces/IAppShellPr
 export type { IAppShellTopBarItemProps } from "./modules/components/interfaces/IAppShellTopBarItemProps.ts";
 export type { IAppShellTopBarProps } from "./modules/components/interfaces/IAppShellTopBarProps.ts";
 export type { IAuthLayoutProps } from "./modules/components/interfaces/IAuthLayoutProps.ts";
+export type { IPageBackBarProps } from "./modules/components/interfaces/IPageBackBarProps.ts";
 export type { IPageHeaderProps } from "./modules/components/interfaces/IPageHeaderProps.ts";
 export type { IPageProps } from "./modules/components/interfaces/IPageProps.ts";
 export type { IPageSectionProps } from "./modules/components/interfaces/IPageSectionProps.ts";

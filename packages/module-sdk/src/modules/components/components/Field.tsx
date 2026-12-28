@@ -39,15 +39,33 @@ function FieldWithInfo({ info, className, children }: IFieldWithInfoProps): JSX.
   );
 }
 
-/** The help text and the error of a `Field`. */
+/** The help text of a `Field`. */
+function FieldDescription({ field, context }: IFieldPartsProps): JSX.Element | null {
+  if (!field.description) return null;
+  return (
+    <p id={context.descriptionId} className="text-sm text-fg-muted">
+      {field.description}
+    </p>
+  );
+}
+
+/** What stands above the control of a vertical `Field`: the label and, if it comes first, the help text. */
+function FieldHeading({ field, context }: IFieldPartsProps): JSX.Element {
+  if (!field.isDescriptionFirst) return <FieldLabel field={field} context={context} />;
+  return (
+    <div className="flex flex-col gap-0.5">
+      <FieldLabel field={field} context={context} />
+      <FieldDescription field={field} context={context} />
+    </div>
+  );
+}
+
+/** The help text, unless it stands above the control, and the error of a `Field`. */
 function FieldMessages({ field, context }: IFieldPartsProps): JSX.Element {
+  const isDescriptionAbove = field.isDescriptionFirst === true && field.orientation !== "horizontal";
   return (
     <>
-      {field.description && (
-        <p id={context.descriptionId} className="text-sm text-fg-muted">
-          {field.description}
-        </p>
-      )}
+      {!isDescriptionAbove && <FieldDescription field={field} context={context} />}
       {field.error && (
         <p id={context.errorId} className="text-sm font-medium text-danger-fg">
           {field.error}
@@ -77,8 +95,9 @@ export function Field(props: IFieldProps): JSX.Element {
       >
         {props.orientation === "horizontal" ? (
           <>
-            <div className="flex min-h-5 items-center">{props.children}</div>
-            <div className="flex min-w-0 flex-col gap-0.5 pt-px">
+            {/* As high as the first line of the label, so that a control of any height is centred on it. */}
+            <div className="flex h-5 shrink-0 items-center">{props.children}</div>
+            <div className="flex min-w-0 flex-col gap-0.5">
               <FieldWithInfo info={props.info}>
                 <FieldLabel {...parts} />
               </FieldWithInfo>
@@ -87,7 +106,7 @@ export function Field(props: IFieldProps): JSX.Element {
           </>
         ) : (
           <>
-            <FieldLabel {...parts} />
+            <FieldHeading {...parts} />
             <FieldWithInfo info={props.info} className="min-w-0 flex-1">
               {props.children}
             </FieldWithInfo>

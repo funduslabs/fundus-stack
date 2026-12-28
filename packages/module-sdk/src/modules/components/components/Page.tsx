@@ -1,10 +1,9 @@
-import { ArrowLeft } from "lucide-react";
-import { Slot } from "radix-ui";
-import type { JSX } from "react";
+import { type JSX, useRef } from "react";
 import type { IPageHeaderProps } from "../interfaces/IPageHeaderProps.ts";
 import type { IPageProps } from "../interfaces/IPageProps.ts";
 import type { IPageSectionProps } from "../interfaces/IPageSectionProps.ts";
 import { cn } from "../services/cn.ts";
+import { PageHeaderBackBar } from "./PageHeaderBackBar.tsx";
 
 /**
  * The padded content of a page inside `AppShellBody`, as wide as the window.
@@ -13,14 +12,26 @@ import { cn } from "../services/cn.ts";
  * @returns The page.
  */
 export function Page({ width: _width, className, ...props }: IPageProps): JSX.Element {
-  return <div data-slot="page" className={cn("w-full px-5 py-8 md:px-10 md:py-10", className)} {...props} />;
+  return (
+    <div
+      data-slot="page"
+      className={cn(
+        "w-full px-5 py-8 md:px-10 md:py-10",
+        // What else sticks to the top, e.g. the header of a table, stays below the bar with the way back.
+        "has-[>[data-slot=page-back-bar]]:[--page-back-bar-height:3rem]",
+        className,
+      )}
+      {...props}
+    />
+  );
 }
 
 /**
- * The title block of a page. Renders the page's `<h1>`.
+ * The title block of a page. Renders the page's `<h1>`, and for a page below another one the bar with the
+ * way back, which stays at the top while the page scrolls and names the page once the title is out of view. Then it is a direct child of `Page`.
  *
  * @param props See {@link IPageHeaderProps}.
- * @returns The header, with the back link, the breadcrumb, the title, the description and the actions.
+ * @returns The header, with the back bar, the breadcrumb, the title, the description and the actions.
  */
 export function PageHeader({
   title,
@@ -32,30 +43,29 @@ export function PageHeader({
   children,
   ...props
 }: IPageHeaderProps): JSX.Element {
+  const heading = useRef<HTMLHeadingElement>(null);
   return (
-    <div data-slot="page-header" className={cn("mb-8 flex flex-col gap-3", className)} {...props}>
-      {back && (
-        <Slot.Root
-          data-slot="page-header-back"
-          className="inline-flex w-fit items-center gap-1 rounded-xs text-sm text-fg-muted hover:text-fg focus-ring [&_svg]:size-4"
-        >
-          <ArrowLeft aria-hidden="true" />
-          <Slot.Slottable>{back.link}</Slot.Slottable>
-          {back.label}
-        </Slot.Root>
-      )}
-      {breadcrumb}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-        <div className="flex min-w-0 flex-col gap-1">
-          <h1 className="text-2xl font-display font-medium tracking-display text-balance text-fg">{title}</h1>
-          {description && <p className="max-w-2xl text-md text-fg-muted">{description}</p>}
+    <>
+      {back && <PageHeaderBackBar back={back} title={title} heading={heading} />}
+      <div data-slot="page-header" className={cn("mb-8 flex flex-col gap-3", className)} {...props}>
+        {breadcrumb}
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+          <div className="flex min-w-0 flex-col gap-1">
+            <h1
+              ref={heading}
+              className="text-2xl font-display font-medium tracking-display text-balance text-fg"
+            >
+              {title}
+            </h1>
+            {description && <p className="max-w-2xl text-md text-fg-muted">{description}</p>}
+          </div>
+          {actions && (
+            <div className="flex flex-wrap items-center gap-2 sm:shrink-0 sm:flex-nowrap">{actions}</div>
+          )}
         </div>
-        {actions && (
-          <div className="flex flex-wrap items-center gap-2 sm:shrink-0 sm:flex-nowrap">{actions}</div>
-        )}
+        {children}
       </div>
-      {children}
-    </div>
+    </>
   );
 }
 
