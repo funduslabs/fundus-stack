@@ -124,7 +124,7 @@ docker build -f apps/service-platform/Dockerfile -t service-platform .
 
 With `platform.http.tls` (`certificateFile`, `privateKeyFile`, `authorityFile`,
 `reloadInterval`; `tlsFilesSchema` of [`@fundusstack/server-sdk/mtls`](../../packages/server-sdk/README.md#mtls)) the
-platform connects inside the installation over mutual TLS only (note "API gateway", section mTLS):
+platform connects inside the installation over mutual TLS only (note "Proxy", section mTLS):
 
 - It serves only HTTPS, on `PORT`. The options of Nitro's server come from
   `src/config/serverOptionsOf.ts`, which `nitro.config.ts` hands over as the
@@ -387,7 +387,7 @@ code of the platform or the proxy names the service.
 ## Certificate authorities of addresses
 
 Built in `src/modules/registry/`, `src/services/lookupAddressAuthority.ts` and
-`src/services/addressAuthorityMiddleware.ts` (note "API gateway", Certificate authorities of customers). A service of
+`src/services/addressAuthorityMiddleware.ts` (note "Proxy", Certificate authorities of customers). A service of
 the installation registers the certificate authority of an `https` origin outside the installation; the way out and the
 module proxy then check the server certificate against it for the calls of this tenant to this origin.
 
