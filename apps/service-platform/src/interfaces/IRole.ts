@@ -1,3 +1,4 @@
+import type { IAssigneeCounts } from "./IAssigneeCounts.ts";
 import type { IRoleRow } from "./IRoleRow.ts";
 
 /**
@@ -7,4 +8,6 @@ import type { IRoleRow } from "./IRoleRow.ts";
 export interface IRole extends IRoleRow {
   /** Permission ids, sorted. */
   readonly permissionIds: readonly string[];
+  /** Who holds the role directly; only in the list of roles, and never for the built-in `member`. */
+  readonly assigneeCounts?: IAssigneeCounts;
 }

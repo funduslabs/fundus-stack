@@ -13,7 +13,7 @@ import type { IUpdateTeamRequest } from "../interfaces/IUpdateTeamRequest.ts";
  * `PATCH /organization/teams/{id}`: changes or moves a team.
  *
  * @param context - The request, with the caller and its tenant.
- * @param input - The id of the team, the change document and its expected version (`If-Match`).
+ * @param input - The id of the team, the change document, its expected version (`If-Match`) and the writes of access.
  * @returns The `200` answer with the changed team, or why it was not changed.
  */
 export async function updateTeamHandler(
@@ -21,6 +21,7 @@ export async function updateTeamHandler(
   input: IUpdateTeamRequest,
 ): Promise<IResult<IOperationResult, IRequestError>> {
   const team = await updateTeam(context, {
+    access: input.access,
     teamId: input.path.id,
     document: input.body,
     ifMatch: input.headers["if-match"],

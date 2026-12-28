@@ -11,7 +11,8 @@ import { readRequestContext } from "../../../../../../../../services/readRequest
 import { listTeamMembersHandler } from "../../../../../../../../modules/directory/services/listTeamMembersHandler.ts";
 import { listTeamMembersPathSchema } from "../../../../../../../../modules/directory/schemas/listTeamMembersPathSchema.ts";
 import { listTeamMembersQuerySchema } from "../../../../../../../../modules/directory/schemas/listTeamMembersQuerySchema.ts";
-import { toManySchema } from "../../../../../../../../schemas/toManySchema.ts";
+import { teamMemberLinkageListDocumentSchema } from "../../../../../../../../modules/directory/schemas/teamMemberLinkageListDocumentSchema.ts";
+import { ACCESS_OPERATIONS } from "../../../../../../../../modules/access/services/ACCESS_OPERATIONS.ts";
 
 defineRouteMeta({
   openAPI: {
@@ -28,7 +29,11 @@ defineRouteMeta({
     responses: {
       "200": {
         description: "OK",
-        content: { "application/vnd.api+json": { schema: { $ref: "#/components/schemas/ToMany" } } },
+        content: {
+          "application/vnd.api+json": {
+            schema: { $ref: "#/components/schemas/TeamMemberLinkageListDocument" },
+          },
+        },
       },
       "401": { $ref: "#/components/responses/Unauthorized" },
       "403": { $ref: "#/components/responses/Forbidden" },
@@ -47,7 +52,9 @@ export default defineHandler({
       operationId: "listTeamMembers",
       security: [["productJwt"]],
     }),
-    operationResponses({ "200": { contentType: JSON_API_MEDIA_TYPE, schema: toManySchema } }),
+    operationResponses({
+      "200": { contentType: JSON_API_MEDIA_TYPE, schema: teamMemberLinkageListDocumentSchema },
+    }),
   ],
   handler: async (event) => {
     const context = readRequestContext(event);
@@ -56,7 +63,11 @@ export default defineHandler({
     if (!path.isOk) throw toHttpError(path.error);
     const query = await readValidatedQuery(event, { schema: listTeamMembersQuerySchema });
     if (!query.isOk) throw toHttpError(query.error);
-    const result = await listTeamMembersHandler(context.value, { path: path.value, query: query.value });
+    const result = await listTeamMembersHandler(context.value, {
+      path: path.value,
+      query: query.value,
+      access: ACCESS_OPERATIONS,
+    });
     if (!result.isOk) throw toHttpError(result.error);
     return result.value;
   },

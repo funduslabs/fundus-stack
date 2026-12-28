@@ -21,7 +21,7 @@ import { loadManageableTeam } from "./loadManageableTeam.ts";
  * the caller (`reserveQueuedRelationships`).
  *
  * @param context - The context of the request.
- * @param input - The transaction, the team, the document and `If-Match`.
+ * @param input - The transaction, the team, the document, `If-Match` and the writes of access.
  * @returns The team as stored, or why the change is refused.
  */
 export async function applyTeamUpdate(
@@ -34,7 +34,12 @@ export async function applyTeamUpdate(
   const currentEtag = computeEtag(toTeamResource(context, team.value));
   const fresh = checkIfMatch({ ifMatch: input.ifMatch, currentEtag });
   if (!fresh.isOk) return fresh;
-  const changes = await checkTeamUpdate(context, { transaction, team: team.value, document: input.document });
+  const changes = await checkTeamUpdate(context, {
+    transaction,
+    team: team.value,
+    document: input.document,
+    access: input.access,
+  });
   if (!changes.isOk) return changes;
   if (Object.keys(changes.value).length === 0) return team;
   const updated = await updateTeamRow(transaction, { teamId: team.value.id, changes: changes.value });

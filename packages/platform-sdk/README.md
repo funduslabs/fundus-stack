@@ -227,16 +227,16 @@ deleting relationships and publishing events need the service's own JWT
 Read-only, except service accounts (below); further writes follow when a
 product module or the platform's own screens need them.
 
-| Call                                                          | Operation                                                                       |
-| ------------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| `users.list(input?)`, `.page(input?)`, `.get(id)`             | `GET /organization/users`, `/users/{id}`                                        |
-| `teams.list`, `.page`, `.get`                                 | `GET /organization/teams`, `/teams/{id}`                                        |
-| `teams.members(id)`, `.membersPage(id, input?)`               | `GET /organization/teams/{id}/relationships/members`: direct members            |
-| `serviceAccounts.list`, `.page`, `.get`                       | `GET /organization/service-accounts`, `/service-accounts/{id}`                  |
-| `applications.list`, `.page`, `.get`                          | `GET /organization/applications`, `/applications/{id}` (OAuth clients)          |
-| `permissions.list`, `.page`, `.get`                           | `GET /organization/permissions`, `/permissions/{id}`                            |
-| `permissions.assignees(id)`, `.assigneesPage(id, input?)`     | `GET /organization/permissions/{id}/relationships/assignees`                    |
-| `roles.list`, `.page`, `.get`, `.assignees`, `.assigneesPage` | `GET /organization/roles`, `/roles/{id}`, `/roles/{id}/relationships/assignees` |
+| Call                                                          | Operation                                                                                                           |
+| ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `users.list(input?)`, `.page(input?)`, `.get(id)`             | `GET /organization/users`, `/users/{id}`                                                                            |
+| `teams.list`, `.page`, `.get`                                 | `GET /organization/teams`, `/teams/{id}`                                                                            |
+| `teams.members(id)`, `.membersPage(id, input?)`               | `GET /organization/teams/{id}/relationships/members`: direct members, each with its `access`: roles and permissions |
+| `serviceAccounts.list`, `.page`, `.get`                       | `GET /organization/service-accounts`, `/service-accounts/{id}`                                                      |
+| `applications.list`, `.page`, `.get`                          | `GET /organization/applications`, `/applications/{id}` (OAuth clients)                                              |
+| `permissions.list`, `.page`, `.get`                           | `GET /organization/permissions`, `/permissions/{id}`                                                                |
+| `permissions.assignees(id)`, `.assigneesPage(id, input?)`     | `GET /organization/permissions/{id}/relationships/assignees`                                                        |
+| `roles.list`, `.page`, `.get`, `.assignees`, `.assigneesPage` | `GET /organization/roles`, `/roles/{id}`, `/roles/{id}/relationships/assignees`                                     |
 
 Lists take `{ filter, sort?, pageSize? }`: `filter` holds the API's
 `filter[…]` parameters by name, list values match any of them
@@ -246,7 +246,9 @@ reads one page and returns `{ items, after }`, the `after` to pass for the
 next one. Resources come back flat, `{ id, ...attributes }`, parsed with a
 zod schema of their attributes as the OpenAPI document describes them: an
 attribute of the wrong type is a malformed answer (`internal`, `502`), one
-the document does not name is dropped. Members and
+the document does not name is dropped. A team also has its `parentId`, a role
+its `permissionIds`; lists add the `counts` of a team and the `assigneeCounts`
+of a role. Members and
 assignees as `{ type, id }` (assignees with `shouldIncludeSubteams` and
 `assignedAt`). Ids must be platform ids (UUIDs, permissions
 `<slug>.<name>`), filter lists non-empty with values that are neither

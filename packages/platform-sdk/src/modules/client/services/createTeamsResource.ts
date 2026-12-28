@@ -6,9 +6,9 @@ import type { IRequestSettings } from "../../api/interfaces/IRequestSettings.ts"
 import { signalOption } from "../../api/services/signalOption.ts";
 import { listOperations } from "./listOperations.ts";
 import { readPages } from "./readPages.ts";
-import { readResource } from "./readResource.ts";
+import { readDocument } from "./readDocument.ts";
 import { readResourcePage } from "./readResourcePage.ts";
-import { toResource } from "./toResource.ts";
+import { toTeam } from "./toTeam.ts";
 import { requireId } from "./requireId.ts";
 import { toTeamMember } from "./toTeamMember.ts";
 import type { IPlatformApi } from "../interfaces/IPlatformApi.ts";
@@ -17,7 +17,6 @@ import type { IRelationshipPageRequest } from "../interfaces/IRelationshipPageRe
 import type { ITeam } from "../interfaces/ITeam.ts";
 import type { ITeamMember } from "../interfaces/ITeamMember.ts";
 import type { ITeamsResource } from "../interfaces/ITeamsResource.ts";
-import { teamSchema } from "../schemas/teamSchema.ts";
 
 /**
  * The teams of the organisation (`/organization/teams`) and their members, read-only.
@@ -39,7 +38,7 @@ export function createTeamsResource(api: IPlatformApi): ITeamsResource {
             ...signalOption(signal),
           }),
         operation,
-        (value) => toResource(value, { operation, type: "teams", schema: teamSchema }),
+        (value) => toTeam(value, operation),
       );
     }),
     get: (id, options) => getTeam(api, id, options),
@@ -56,15 +55,17 @@ async function getTeam(
 ): Promise<IResult<ITeam, IApiError>> {
   const checkedId = requireId(id, "team");
   if (!checkedId.isOk) return checkedId;
-  return readResource(
+  const operation = "GET /organization/teams/{id}";
+  const answer = await readDocument(
     () =>
       api.GET("/api/platform/v1/organization/teams/{id}", {
         params: { path: { id: checkedId.value } },
         headers: jsonApiAccept,
         ...signalOption(options?.signal),
       }),
-    { operation: "GET /organization/teams/{id}", type: "teams", schema: teamSchema },
+    operation,
   );
+  return answer.isOk ? toTeam(answer.value.data, operation) : answer;
 }
 
 /** One page of the direct members of a team. */

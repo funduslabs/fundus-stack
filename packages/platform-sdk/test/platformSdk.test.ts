@@ -1458,6 +1458,101 @@ describe("organization resources", () => {
     expect(read).toEqual(kinds.map(([type, id, attribute]) => ({ id, [attribute]: type })));
   });
 
+  it("gives a team its parent and its counts, and a role its permissions and assignees", async () => {
+    const counts = { members: 2, subteams: 1, roles: 1, permissions: 3 };
+    const assigneeCounts = { users: 1, teams: 2, serviceAccounts: 0 };
+    platform.answer(`${ORGANIZATION}/teams`, () => ({
+      status: 200,
+      body: {
+        data: [
+          {
+            ...resource("teams", "01900000-0003-7310-8000-000000000000", { name: "Platform", counts }),
+            relationships: { parent: { data: null } },
+          },
+          {
+            ...resource("teams", "01900000-0003-7320-8000-000000000000", { name: "Web" }),
+            relationships: {
+              parent: { data: { type: "teams", id: "01900000-0003-7310-8000-000000000000" } },
+            },
+          },
+        ],
+      },
+    }));
+    platform.answer(`${ORGANIZATION}/roles`, () => ({
+      status: 200,
+      body: {
+        data: [
+          {
+            ...resource("roles", "01900000-0002-7310-8000-000000000000", { name: "Auditor", assigneeCounts }),
+            relationships: { permissions: { data: [{ type: "permissions", id: "gateway.use" }] } },
+          },
+        ],
+      },
+    }));
+    const client = bearerClient();
+
+    expect(await collect(client.teams.list({ filter: { nameOrMember: "plat" } }))).toEqual([
+      { id: "01900000-0003-7310-8000-000000000000", name: "Platform", counts, parentId: null },
+      {
+        id: "01900000-0003-7320-8000-000000000000",
+        name: "Web",
+        parentId: "01900000-0003-7310-8000-000000000000",
+      },
+    ]);
+    expect(requestsTo(`${ORGANIZATION}/teams`)[0]?.url.searchParams.get("filter[nameOrMember]")).toBe("plat");
+    expect(await collect(client.roles.list())).toEqual([
+      {
+        id: "01900000-0002-7310-8000-000000000000",
+        name: "Auditor",
+        assigneeCounts,
+        permissionIds: ["gateway.use"],
+      },
+    ]);
+  });
+
+  it("gives a member of a team its access, and refuses a malformed one", async () => {
+    const access = {
+      roles: [
+        {
+          id: "01900000-0002-7310-8000-000000000000",
+          isDirect: false,
+          teamIds: ["01900000-0003-7310-8000-000000000000"],
+        },
+      ],
+      permissionIds: ["gateway.use"],
+    };
+    platform.answer(
+      `${ORGANIZATION}/teams/01900000-0003-7310-8000-000000000000/relationships/members`,
+      () => ({
+        status: 200,
+        body: { data: [{ type: "users", id: "01900000-0000-7310-8000-000000000000", meta: { access } }] },
+      }),
+    );
+    platform.answer(
+      `${ORGANIZATION}/teams/01900000-0003-7320-8000-000000000000/relationships/members`,
+      () => ({
+        status: 200,
+        body: {
+          data: [
+            {
+              type: "users",
+              id: "01900000-0000-7310-8000-000000000000",
+              meta: { access: { roles: "none" } },
+            },
+          ],
+        },
+      }),
+    );
+    const client = bearerClient();
+
+    expect(await collect(client.teams.members("01900000-0003-7310-8000-000000000000"))).toEqual([
+      { type: "users", id: "01900000-0000-7310-8000-000000000000", access },
+    ]);
+    expect(
+      await rejectionOf(collect(client.teams.members("01900000-0003-7320-8000-000000000000"))),
+    ).toMatchObject({ status: 502 });
+  });
+
   it("lists service accounts, applications, permissions and roles", async () => {
     for (const type of ["service-accounts", "applications", "permissions", "roles"]) {
       platform.answer(`${ORGANIZATION}/${type}`, () => ({

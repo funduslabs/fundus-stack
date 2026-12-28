@@ -1,12 +1,9 @@
-import { type IResult, ok } from "@fundusstack/platform-sdk/core";
+import type { IResult } from "@fundusstack/platform-sdk/core";
 import type { IRequestError } from "@fundusstack/server-sdk/http";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
-import type { IAssignment } from "../../../interfaces/IAssignment.ts";
 import type { IAssertTeamAccessHeldArgs } from "../../../interfaces/IAssertTeamAccessHeldArgs.ts";
-import { findRoleRows } from "../../../repositories/findRoleRows.ts";
-import { listSubjectAssignmentRows } from "../../../repositories/listSubjectAssignmentRows.ts";
-import { assertConferredHeld } from "./assertConferredHeld.ts";
-import { loadRoles } from "../../../services/loadRoles.ts";
+import { assertAssignmentsHeld } from "./assertAssignmentsHeld.ts";
+import { listTeamAssignmentRows } from "../../../repositories/listTeamAssignmentRows.ts";
 
 /**
  * Refuses with `403` `permission_not_held` unless the caller holds
@@ -23,31 +20,8 @@ export async function assertTeamAccessHeld(
   context: IRequestContext,
   input: IAssertTeamAccessHeldArgs,
 ): Promise<IResult<void, IRequestError>> {
-  const reaching = (row: IAssignment) => row.subjectId === input.teamId || row.shouldIncludeSubteams;
-  const assignments: IAssignment[] = [];
-  for (const teamId of new Set([input.teamId, ...input.ancestorIds])) {
-    for (const kind of ["role", "permission"] as const) {
-      const rows = await listSubjectAssignmentRows(input.transaction, {
-        kind,
-        subject: { type: "team", id: teamId },
-      });
-      assignments.push(...rows.filter(reaching));
-    }
-  }
-  const roleIds = assignments.filter((row) => row.kind === "role").map((row) => row.targetId);
-  const roles =
-    roleIds.length === 0
-      ? ok([])
-      : await loadRoles(context, {
-          transaction: input.transaction,
-          rows: await findRoleRows(input.transaction, { roleIds }),
-        });
-  if (!roles.isOk) return roles;
-  return assertConferredHeld(context, {
-    permissionIds: [
-      ...assignments.filter((row) => row.kind === "permission").map((row) => row.targetId),
-      ...roles.value.flatMap((role) => role.permissionIds),
-    ],
-    isOwner: roles.value.some((role) => role.builtIn === "owner"),
-  });
+  const { transaction, teamId } = input;
+  const given = await listTeamAssignmentRows(transaction, { teamIds: [teamId, ...input.ancestorIds] });
+  const assignments = given.filter((row) => row.subjectId === teamId || row.shouldIncludeSubteams);
+  return assertAssignmentsHeld(context, { transaction, assignments });
 }

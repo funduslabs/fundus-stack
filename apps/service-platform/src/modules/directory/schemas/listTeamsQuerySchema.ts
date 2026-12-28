@@ -26,6 +26,10 @@ export const listTeamsQuerySchema = z.object({
   "filter[id]": z.string().optional(),
   "filter[search]": z.string().min(2).optional(),
   /**
+   * Teams whose name contains the text, or that have a direct member (user or service account) whose name or email does.
+   */
+  "filter[nameOrMember]": z.string().min(2).optional(),
+  /**
    * Comma-separated, `-` for descending. Fields: `name`, `createdAt`.
    */
   sort: z.string().optional(),
