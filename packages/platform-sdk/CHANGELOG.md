@@ -1,5 +1,9 @@
 # @fundusstack/platform-sdk
 
+## 0.88.1
+
+No changes in this release.
+
 ## 0.88.0
 
 ### Minor Changes

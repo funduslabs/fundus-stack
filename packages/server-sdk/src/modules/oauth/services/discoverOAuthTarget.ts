@@ -10,6 +10,7 @@ import type { IResourceIssuer } from "../interfaces/IResourceIssuer.ts";
 import { parseBearerChallenge } from "./parseBearerChallenge.ts";
 import { protectedResourceMetadataSchema } from "../schemas/protectedResourceMetadataSchema.ts";
 import { safeUrlOf } from "./safeUrlOf.ts";
+import { scopesForIssuerOf } from "./scopesForIssuerOf.ts";
 import { wellKnownUrlsOf } from "./wellKnownUrlsOf.ts";
 
 /**
@@ -19,7 +20,9 @@ import { wellKnownUrlsOf } from "./wellKnownUrlsOf.ts";
  * (RFC 8414, OpenID Connect Discovery as fallback). The metadata must name
  * exactly the resource and the issuer it was fetched for, and the server must
  * offer the authorization code flow with S256 PKCE; otherwise
- * `oauth_discovery_failed` or `oauth_target_unsupported`.
+ * `oauth_discovery_failed` or `oauth_target_unsupported`. With a configured
+ * issuer, the resource's metadata only supplies its scopes, and discovery
+ * goes on without them when it cannot be read.
  *
  * @param context - The client's configuration with the URL policy and the way out.
  * @param input - The resource URL, the `WWW-Authenticate` header of its `401` answer if any, and an abort signal.
@@ -51,7 +54,9 @@ export async function discoverOAuthTarget(
 
 /**
  * The issuer the caller names, or else the one of the resource's metadata
- * from the challenge's `resource_metadata` or the well-known URL.
+ * from the challenge's `resource_metadata` or the well-known URL. The scopes
+ * are the challenge's, else those of the resource's metadata; for a
+ * configured issuer only if that metadata names it.
  */
 async function resourceIssuerOf(
   context: IOAuthContext,
@@ -60,12 +65,15 @@ async function resourceIssuerOf(
   const resourceUrl = checkOAuthUrl(context, input.resource, "resource");
   if (!resourceUrl.isOk) return resourceUrl;
   const challenge = input.wwwAuthenticate === undefined ? {} : parseBearerChallenge(input.wwwAuthenticate);
-  if (input.issuer !== undefined)
-    return ok({ issuer: input.issuer, resource: undefined, scopes: challenge.scopes });
   const urls =
     challenge.resourceMetadata === undefined
       ? wellKnownUrlsOf(resourceUrl.value, "oauth-protected-resource", "resource")
       : [challenge.resourceMetadata];
+  if (input.issuer !== undefined) {
+    const scopes =
+      challenge.scopes === undefined ? await scopesForIssuerOf(context, input, urls) : ok(challenge.scopes);
+    return scopes.isOk ? ok({ issuer: input.issuer, resource: undefined, scopes: scopes.value }) : scopes;
+  }
   const found = await issuerOfResource(context, input, urls);
   if (!found.isOk) return found;
   return ok({ ...found.value, scopes: challenge.scopes ?? found.value.scopes });

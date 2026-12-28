@@ -1257,7 +1257,12 @@ await oauth.revokeGrant({ target, client, grant, owner, associatedData });
   OpenID Connect Discovery as fallback) must name exactly the issuer it
   was fetched for and offer the code flow with `S256`. A target without
   resource metadata needs a configured `issuer`; no resource indicator
-  is sent to it then.
+  is sent to it then. The scopes are the challenge's `scope`, else the
+  resource metadata's `scopes_supported`; with a configured `issuer`, only
+  if that metadata names the issuer in `authorization_servers` (its
+  `resource` is not compared), and discovery goes on without scopes when
+  the metadata is missing or cannot be read. The authorization server's
+  `scopes_supported` is not used: it lists every scope of the server.
 - **Requests.** HTTPS only, no redirects, a timeout (`timeout`, default
   10 s), bodies up to 1 MiB. Loopback hosts are refused, but with
   `isLoopbackAllowed` (plain HTTP included), for tests. `isAllowedUrl` is

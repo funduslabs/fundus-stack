@@ -1,5 +1,13 @@
 # @fundusstack/testing-sdk
 
+## 0.88.1
+
+### Patch Changes
+
+- Updated dependencies [3212551]
+  - @fundusstack/server-sdk@0.88.1
+  - @fundusstack/platform-sdk@0.88.1
+
 ## 0.88.0
 
 ### Patch Changes
