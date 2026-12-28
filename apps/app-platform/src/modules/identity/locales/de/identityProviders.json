@@ -67,7 +67,7 @@
   "detailDisabled": "Der Identitätsanbieter ist deaktiviert und wird bei der Anmeldung nicht mehr angeboten.",
   "detailDelete": "Löschen",
   "detailDeleteTitle": "Diesen Identitätsanbieter löschen?",
-  "detailDeleteDescription": "Mitglieder können sich nicht mehr mit {{name}} anmelden. Das lässt sich nicht rückgängig machen.",
+  "detailDeleteDescription": "Mitglieder können sich nicht mehr mit „{{name}}“ anmelden. Das lässt sich nicht rückgängig machen.",
   "detailDeleteConfirm": "Identitätsanbieter löschen",
   "detailDeleted": "Der Identitätsanbieter wurde gelöscht.",
   "detailActionFailed": "Der Identitätsanbieter konnte nicht geändert werden.",

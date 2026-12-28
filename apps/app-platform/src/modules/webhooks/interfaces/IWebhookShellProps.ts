@@ -2,8 +2,6 @@ import type { ReactNode } from "react";
 
 /** Props of `WebhookShell`. */
 export interface IWebhookShellProps {
-  /** The last entry of the breadcrumb: the endpoint, or the id before it is known. */
-  readonly current: string | undefined;
   /** The heading of the page. */
   readonly title: ReactNode;
   /** The description below the heading. */

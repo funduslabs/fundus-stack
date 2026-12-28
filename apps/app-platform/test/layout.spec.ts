@@ -43,7 +43,6 @@ test("the top bar has an organization menu with the organization's pages and a p
     "Service Accounts",
     "Roles",
     "Permissions",
-    "Identity Providers",
     "Applications",
     "Customer Services",
     "Modules",
@@ -51,6 +50,7 @@ test("the top bar has an organization menu with the organization's pages and a p
     "Webhooks",
     "Organization Settings",
     "Product Settings",
+    "Identity Providers",
   ]);
   await page.keyboard.press("Escape");
   await expect((await openMenu(page, SWITCH_PRODUCT)).getByRole("menuitem")).toHaveText([
@@ -103,16 +103,20 @@ test("inside the organization the sidebar has a way back and only the organizati
     "Users51",
     "Teams13",
     "Service Accounts8",
-    "Roles",
+    "Roles12",
     "Permissions",
-    "Identity Providers",
     "Applications",
     "Customer Services",
     "Modules",
     "Certificate Authority",
     "Webhooks",
     "Organization Settings",
+    // Its sections, open while the page is.
+    "General",
+    "Custom Logo",
+    "Sign-in",
     "Product Settings",
+    "Identity Providers",
   ]);
   await expect(switcher(page)).toHaveText("Organization");
   const sections = await sidebar(page)

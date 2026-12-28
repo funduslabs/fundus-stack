@@ -1,20 +1,11 @@
-import {
-  Table,
-  TableBody,
-  TableCaption,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@fundusstack/module-sdk/components";
+import { DataTable } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
+import { ConfirmDialog } from "../../../components/ConfirmDialog.tsx";
 import { useHost } from "../../../hooks/useHost.ts";
 import { formatDateTime } from "../../../services/formatDateTime.ts";
 import type { IInvitationsTableProps } from "../interfaces/IInvitationsTableProps.ts";
-import { InvitationActions } from "./InvitationActions.tsx";
-import { useResendInvitation } from "../hooks/useResendInvitation.ts";
-import { useRevokeInvitation } from "../hooks/useRevokeInvitation.ts";
 import { useDirectoryText } from "../hooks/useDirectoryText.ts";
+import { useInvitationRowActions } from "../hooks/useInvitationRowActions.tsx";
 
 /**
  * The pending invitations with when each was sent and expires, and their
@@ -26,36 +17,37 @@ import { useDirectoryText } from "../hooks/useDirectoryText.ts";
 export function InvitationsTable({ rows }: IInvitationsTableProps): JSX.Element {
   const { i18n } = useHost();
   const t = useDirectoryText();
-  const emailOf = (id: string): string => rows.find((row) => row.id === id)?.attributes.email ?? "";
-  const resend = useResendInvitation(emailOf);
-  const revoke = useRevokeInvitation(emailOf);
+  const { getRowActions, confirmation, close } = useInvitationRowActions(rows);
   return (
-    <Table>
-      <TableCaption className="sr-only">{t("invitationsTitle")}</TableCaption>
-      <TableHeader>
-        <TableRow>
-          <TableHead>{t("invitationsEmail")}</TableHead>
-          <TableHead>{t("invitationsInvitedAt")}</TableHead>
-          <TableHead>{t("invitationsExpiresAt")}</TableHead>
-          <TableHead className="text-end">{i18n.t("common.actions")}</TableHead>
-        </TableRow>
-      </TableHeader>
-      <TableBody>
-        {rows.map((invitation) => (
-          <TableRow key={invitation.id}>
-            <TableCell className="font-medium">{invitation.attributes.email}</TableCell>
-            <TableCell className="text-fg-muted">
-              {formatDateTime(i18n.language, invitation.attributes.createdAt)}
-            </TableCell>
-            <TableCell className="text-fg-muted">
-              {formatDateTime(i18n.language, invitation.attributes.expiresAt)}
-            </TableCell>
-            <TableCell className="text-end">
-              <InvitationActions invitation={invitation} resend={resend} revoke={revoke} />
-            </TableCell>
-          </TableRow>
-        ))}
-      </TableBody>
-    </Table>
+    <>
+      <DataTable
+        caption={t("invitationsTitle")}
+        columns={[
+          {
+            id: "email",
+            header: t("invitationsEmail"),
+            className: "font-medium",
+            cell: ({ attributes }) => attributes.email,
+          },
+          {
+            id: "createdAt",
+            header: t("invitationsInvitedAt"),
+            className: "text-fg-muted",
+            cell: ({ attributes }) => formatDateTime(i18n.language, attributes.createdAt),
+          },
+          {
+            id: "expiresAt",
+            header: t("invitationsExpiresAt"),
+            className: "text-fg-muted",
+            cell: ({ attributes }) => formatDateTime(i18n.language, attributes.expiresAt),
+          },
+        ]}
+        rows={rows}
+        getRowId={(invitation) => invitation.id}
+        getRowLabel={({ attributes }) => attributes.email}
+        getRowActions={getRowActions}
+      />
+      <ConfirmDialog confirmation={confirmation} onClose={close} />
+    </>
   );
 }

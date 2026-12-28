@@ -122,7 +122,10 @@ image is `node /app/serve.mjs health`.
      admins also see the authenticator apps (admins reset one), browser
      sessions, and end them.
    - `/organization/settings` (`platform.manage_organization` in the
-     sidebar): name, default language, the logo, enforced single sign-on, accounts
+     sidebar), with the sections General, Custom Logo and Sign-in below it
+     (`/organization/settings/<section>`, `ORGANIZATION_SETTINGS_SECTIONS`;
+     the address scrolls to the section, an unknown one is not found):
+     name, default language, the logo, enforced single sign-on, accounts
      created at the first single sign-on (just-in-time provisioning) and
      whether an authenticator app is required; read-only for everyone else.
      Choosing to enforce single sign-on reads the active users and warns
@@ -431,15 +434,23 @@ module of `service-platform`). Its texts are in its own locales
 (the catalogue of roles and permissions, a subject's direct access, a
 role with its `ETag`, and one hook per change):
 
-| Path                                      | Shows                                                                             | Sidebar needs             |
-| ----------------------------------------- | --------------------------------------------------------------------------------- | ------------------------- |
-| `/organization/teams`                     | Teams as a tree (subteams on demand), search, create                              | `platform.view_directory` |
-| `/organization/teams/$teamId`             | Rename, delete, subteams, direct members, roles and permissions given to the team | (link from the list)      |
-| `/organization/roles`                     | Built-in roles (`owner`, `admin`, `member`) and custom roles, create              | `platform.view_access`    |
-| `/organization/roles/$roleId`             | Its permissions (whole set, never `owner`'s), rename and delete, who holds it     | (link from the list)      |
-| `/organization/permissions`               | The catalogue: the platform's and each product's permissions with their labels    | `platform.view_access`    |
-| `/organization/permissions/$permissionId` | Who holds it directly, give and take it                                           | (link from the list)      |
+| Path                                      | Shows                                                                                                   | Sidebar needs             |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------- | ------------------------- |
+| `/organization/teams`                     | Teams as a tree with their members on demand, search, create, move by dragging or with "Move to Team"   | `platform.view_directory` |
+| `/organization/teams/$teamId`             | Edit (name, parent team), delete, subteams, direct members, roles and permissions given to the team     | (row of the list)         |
+| `/organization/roles`                     | Built-in roles (`owner`, `admin`, `member`) and custom roles with their permissions and holders, create | `platform.view_access`    |
+| `/organization/roles/$roleId`             | Its permissions with a search (whole set, never `owner`'s), edit and delete, who holds it               | (row of the list)         |
+| `/organization/permissions`               | The catalogue: the platform's and each product's permissions with their labels                          | `platform.view_access`    |
+| `/organization/permissions/$permissionId` | Who holds it directly, give and take it                                                                 | (link from the list)      |
 
+- **The drawer.** A click on a team or a member in the tree opens it in the
+  `Drawer` of the module SDK; the address keeps it (`?open=teams:<id>`,
+  `?open=users:<id>`, and `from=teams:<id>` for the way back from a member to
+  the team). "Open Full Page" leads to the page of its own.
+- **Synced** teams and users come from a directory (`managedBy`): they are
+  marked and cannot be edited, moved or deleted here.
+- **Moving members** sends `POST /organization/teams/{id}/move-members`: all
+  of them change teams in one step, or nobody does.
 - **The API decides.** Controls are shown by the session's permissions
   (`platform.manage_teams`, `platform.manage_access`), only as a
   convenience. Refusals of the API (no escalation `permission_not_held`,
@@ -464,7 +475,6 @@ role with its `ETag`, and one hook per change):
   (`src/hooks/useOrganizationWrite.ts`), since the SDK reads only; after each change
   the queries it made stale are read again (`src/constants/CHANGES.ts`). Creating sends an
   `Idempotency-Key`, the same one for a retry of the same payload.
-- End-to-end: `apps/service-platform/features/flows/organizationAccessScreens.feature`.
 
 ## Tours
 

@@ -10,6 +10,12 @@ export default meta;
 
 export const OrganizationSettings = at({ path: "/organization/settings", heading: "Organization Settings" });
 
+/** Opened at its last section; the sidebar shows a sub-item for each. */
+export const OrganizationSettingsAtSignIn = at({
+  path: "/organization/settings/sign-in",
+  heading: "Organization Settings",
+});
+
 export const OrganizationSettingsInGerman = at(
   { path: "/organization/settings", heading: "Organisationseinstellungen" },
   { persona: { ...ADMIN, locale: "de" } },

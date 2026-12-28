@@ -1,4 +1,4 @@
-import type { IPermissionGroup } from "./IPermissionGroup.ts";
+import type { IPermissionGroup } from "../../../interfaces/IPermissionGroup.ts";
 
 /** Props of `PermissionGroupTable`. */
 export interface IPermissionGroupTableProps {

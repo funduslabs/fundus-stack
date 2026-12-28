@@ -79,7 +79,7 @@ test("an admin registers a customer module after confirming its risk, and it is 
   await confirmation.getByRole("button", { name: "I understand, continue" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Invoices" })).toBeVisible();
   await expect(
-    checks(page).getByText("The checks passed: Invoices is on from the next page load."),
+    checks(page).getByText("The checks passed: “Invoices” is on from the next page load."),
   ).toBeVisible();
   await expect(steps(page).getByRole("listitem")).toHaveText([
     "Loaded through the module proxy: passed",
@@ -121,7 +121,7 @@ test("a module whose configuration names another slug than its registration is s
   const requests = recordRequests(page);
   await register(page, { slug: "x-renamed", name: "Renamed", url: "https://renamed.kestrel.example" });
 
-  await expect(checks(page).getByText("The checks failed: Renamed stays off.")).toBeVisible();
+  await expect(checks(page).getByText("The checks failed: “Renamed” stays off.")).toBeVisible();
   await expect(checks(page).getByText(/x-renamed-elsewhere/u)).toBeVisible();
   await expect(steps(page).getByRole("listitem")).toHaveText([
     "Loaded through the module proxy: passed",
@@ -143,7 +143,7 @@ test("a defective module is saved and stays off, with the reason, and nothing ab
   const requests = recordRequests(page);
   await register(page, { slug: "x-faulty", name: "Faulty", url: "https://faulty.kestrel.example" });
 
-  await expect(checks(page).getByText("The checks failed: Faulty stays off.")).toBeVisible();
+  await expect(checks(page).getByText("The checks failed: “Faulty” stays off.")).toBeVisible();
   await expect(checks(page).getByText(/x-faulty is defective/u)).toBeVisible();
   await expect(page.getByText("Off", { exact: true })).toBeVisible();
   expect(sentChangesOf(requests).map(([method]) => method)).toEqual(["POST"]);
@@ -157,7 +157,7 @@ test("a module that cannot be loaded for its checks stays off", async ({ page })
   const requests = recordRequests(page);
   await register(page, { slug: "x-orders", name: "Orders", url: "https://orders.kestrel.example" });
 
-  await expect(checks(page).getByText("The checks failed: Orders stays off.")).toBeVisible();
+  await expect(checks(page).getByText("The checks failed: “Orders” stays off.")).toBeVisible();
   await expect(checks(page).getByText(/x-orders could not be loaded/u)).toBeVisible();
   await expect(steps(page).getByRole("listitem").first()).toHaveText(
     "Loaded through the module proxy: failed",
@@ -171,7 +171,7 @@ test("a module that wants a place another module has passes, is switched on and 
   await register(page, { slug: "x-banner-c", name: "Banner C", url: "https://banner-c.kestrel.example" });
 
   await expect(
-    checks(page).getByText("The checks passed: Banner C is on from the next page load."),
+    checks(page).getByText("The checks passed: “Banner C” is on from the next page load."),
   ).toBeVisible();
   const conflict = checks(page)
     .getByRole("listitem")
@@ -319,7 +319,7 @@ test("a new URL asks to confirm the risk and runs the checks again, a new name d
   await expect(risk(page)).toHaveCount(0);
   // The new URL is saved switched off, checked in this browser, then switched on again.
   await expect(
-    checks(page).getByText("The checks passed: Banner Alpha is on from the next page load."),
+    checks(page).getByText("The checks passed: “Banner Alpha” is on from the next page load."),
   ).toBeVisible();
   await expect(page.getByRole("button", { name: "Switch Off" })).toBeVisible();
   expect(sentChangesOf(requests).map(([, , attributes]) => attributes)).toEqual([
@@ -338,12 +338,12 @@ test("an admin switches a customer module off, on after its checks, and removes 
   await expect(page.getByText("Off", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Switch On" }).click();
   await expect(
-    checks(page).getByText("The checks passed: Banner A is on from the next page load."),
+    checks(page).getByText("The checks passed: “Banner A” is on from the next page load."),
   ).toBeVisible();
   await expect(page.getByRole("button", { name: "Switch Off" })).toBeVisible();
 
   await page.getByRole("button", { name: "Remove" }).click();
-  const confirm = page.getByRole("alertdialog", { name: "Remove Banner A?" });
+  const confirm = page.getByRole("alertdialog", { name: "Remove “Banner A”?" });
   await confirm.getByRole("button", { name: "Remove" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Modules" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Banner A" })).toHaveCount(0);

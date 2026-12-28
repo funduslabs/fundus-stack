@@ -3,36 +3,31 @@ import { platformQueryKey, usePlatformClient, valueOrThrow } from "@fundusstack/
 import { toast } from "@fundusstack/module-sdk/components";
 import { type UseMutationResult, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useWebhooksText } from "./useWebhooksText.ts";
-import type { IWebhookStatus } from "../interfaces/IWebhookStatus.ts";
+import type { IWebhookStatusChange } from "../interfaces/IWebhookStatusChange.ts";
 import { useRefreshWebhooks } from "./useRefreshWebhooks.ts";
 
 /**
  * Enables or disables a subscription with `If-Match` (`PATCH /webhook-subscriptions/{id}`)
  * and says so in a toast.
  *
- * @param subscription The subscription as read.
  * @param onError Reports a failure.
- * @returns The mutation.
+ * @returns The mutation, which takes the subscription as read and its new status.
  */
 export function useSetWebhookStatus(
-  subscription: IVersionedWebhookSubscription,
   onError: (error: Error) => void,
-): UseMutationResult<IVersionedWebhookSubscription, Error, IWebhookStatus> {
+): UseMutationResult<IVersionedWebhookSubscription, Error, IWebhookStatusChange> {
   const t = useWebhooksText();
   const { client, ...scope } = usePlatformClient();
   const queryClient = useQueryClient();
   const refresh = useRefreshWebhooks();
   return useMutation({
-    mutationFn: (status: IWebhookStatus) =>
+    mutationFn: ({ subscription, status }: IWebhookStatusChange) =>
       client.webhookSubscriptions
         .update(subscription.id, { etag: subscription.etag, status })
         .then(valueOrThrow),
     onSuccess: (updated) => {
       // The answer carries the new ETag; the next change needs it at once.
-      queryClient.setQueryData(
-        platformQueryKey(scope, "webhookSubscriptions", "get", subscription.id),
-        updated,
-      );
+      queryClient.setQueryData(platformQueryKey(scope, "webhookSubscriptions", "get", updated.id), updated);
       toast(t(updated.status === "active" ? "detailEnabled" : "detailDisabled"), {
         variant: "success",
       });

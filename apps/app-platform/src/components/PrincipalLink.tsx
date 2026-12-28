@@ -7,13 +7,16 @@ import { PRINCIPAL_PAGES } from "../constants/PRINCIPAL_PAGES.ts";
 /**
  * A user, team or service account by name, linking to its page.
  *
- * @param props The principal and its name.
+ * @param props The principal, its name and what a click does first.
  * @returns The link.
  */
-export function PrincipalLink({ principal, name }: IPrincipalLinkProps): JSX.Element {
+export function PrincipalLink({ principal, name, onClick }: IPrincipalLinkProps): JSX.Element {
   return (
     <Link asChild>
-      <RouterLink to={`${PRINCIPAL_PAGES[principal.type]}/${encodeURIComponent(principal.id)}`}>
+      <RouterLink
+        onClick={onClick}
+        to={`${PRINCIPAL_PAGES[principal.type]}/${encodeURIComponent(principal.id)}`}
+      >
         {name}
       </RouterLink>
     </Link>

@@ -6,7 +6,7 @@ import { useCan } from "../../../hooks/useCan.ts";
 import { AssignToDialog } from "./AssignToDialog.tsx";
 import { AssigneesList } from "./AssigneesList.tsx";
 import type { IAssigneesSectionProps } from "../interfaces/IAssigneesSectionProps.ts";
-import { useAssigneeColumns } from "../hooks/useAssigneeColumns.tsx";
+import { useAssigneesTable } from "../hooks/useAssigneesTable.ts";
 import { useAssignees } from "../hooks/useAssignees.ts";
 import { useAccessText } from "../hooks/useAccessText.ts";
 import { ACCESS_KIND_TEXTS } from "../constants/ACCESS_KIND_TEXTS.ts";
@@ -27,7 +27,7 @@ export function AssigneesSection({ kind, target, isAssignable }: IAssigneesSecti
   const query = useAssignees(kind, target.id);
   const assignees = query.data?.pages.flatMap((page) => page.items) ?? [];
   const canManage = isAssignable && can(PLATFORM_PERMISSIONS.manageAccess);
-  const columns = useAssigneeColumns({ kind, target, assignees, canManage });
+  const table = useAssigneesTable({ kind, target, assignees, canManage });
   function handleAssign(): void {
     setIsAssigning(true);
   }
@@ -42,7 +42,7 @@ export function AssigneesSection({ kind, target, isAssignable }: IAssigneesSecti
       description={t(ACCESS_KIND_TEXTS[kind].assignees)}
       actions={assignButton}
     >
-      <AssigneesList query={query} assignees={assignees} columns={columns} />
+      <AssigneesList query={query} table={table} />
       <AssignToDialog
         kind={kind}
         target={target}

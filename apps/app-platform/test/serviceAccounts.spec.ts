@@ -3,6 +3,7 @@ import type { Page, Request } from "playwright/test";
 import { ADMIN } from "./fixtures/platformFixtures.ts";
 import { expectSettledAccessible } from "./support/expectSettledAccessible.ts";
 import { toasts } from "./support/toasts.ts";
+import { chooseRowAction } from "./support/chooseRowAction.ts";
 
 const SERVICE_ACCOUNTS = "/api/platform/v1/organization/service-accounts";
 const CI = "01900000-0004-7636-8900-000000000000";
@@ -86,9 +87,12 @@ test("an admin creates a service account owned by them, opens it, and creates an
   await page.getByRole("button", { name: "Done" }).click();
   const credentials = page.getByRole("table", { name: "Client credentials of deploy pipeline" });
   await expect(credentials.getByRole("row", { name: /ci/u })).toBeVisible();
-  await page.getByRole("button", { name: "Revoke ci" }).click();
-  await page.getByRole("alertdialog", { name: "Revoke ci?" }).getByRole("button", { name: "Revoke" }).click();
-  await expect(toasts(page).getByText("ci was revoked.")).toBeVisible();
+  await chooseRowAction(page, "ci", "Revoke");
+  await page
+    .getByRole("alertdialog", { name: "Revoke “ci”?" })
+    .getByRole("button", { name: "Revoke" })
+    .click();
+  await expect(toasts(page).getByText("“ci” was revoked.")).toBeVisible();
   await expect(page.getByText("No client credentials")).toBeVisible();
 });
 
@@ -97,7 +101,7 @@ test("suspends the account with the ETag it was read with, and reactivates it", 
   await openStory(page, "routes-service-account--service-account");
   await page.getByRole("button", { name: "Suspend" }).click();
   await page
-    .getByRole("alertdialog", { name: "Suspend ci?" })
+    .getByRole("alertdialog", { name: "Suspend “ci”?" })
     .getByRole("button", { name: "Suspend" })
     .click();
   await expect(page.getByRole("button", { name: "Reactivate" })).toBeVisible();
@@ -110,7 +114,7 @@ test("suspends the account with the ETag it was read with, and reactivates it", 
   });
 
   await page.getByRole("button", { name: "Reactivate" }).click();
-  await expect(toasts(page).getByText("ci was reactivated.")).toBeVisible();
+  await expect(toasts(page).getByText("“ci” was reactivated.")).toBeVisible();
   await expect(page.getByRole("button", { name: "Suspend" })).toBeVisible();
   expect(changes.at(-1)?.headers()["if-match"]).toBe('"2"');
   expect(changes.at(-1)?.postDataJSON()).toEqual({
@@ -122,7 +126,7 @@ test("deletes the account and returns to the list", async ({ page }) => {
   await openStory(page, "routes-service-account--suspended-service-account");
   await page.getByRole("button", { name: "Delete" }).click();
   await page
-    .getByRole("alertdialog", { name: "Delete nightly?" })
+    .getByRole("alertdialog", { name: "Delete “nightly”?" })
     .getByRole("button", { name: "Delete" })
     .click();
 

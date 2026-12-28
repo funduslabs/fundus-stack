@@ -4,7 +4,6 @@ import { type JSX, useState } from "react";
 import { AccessList } from "./AccessList.tsx";
 import { AssignAccessDialog } from "./AssignAccessDialog.tsx";
 import type { IAccessTableProps } from "../interfaces/IAccessTableProps.ts";
-import { useAccessColumns } from "../hooks/useAccessColumns.tsx";
 import { useAccessText } from "../hooks/useAccessText.ts";
 import { ACCESS_KIND_TEXTS } from "../constants/ACCESS_KIND_TEXTS.ts";
 
@@ -15,16 +14,10 @@ import { ACCESS_KIND_TEXTS } from "../constants/ACCESS_KIND_TEXTS.ts";
  * @param props The kind, the subject, its rows and whether the user may change them.
  * @returns The section.
  */
-export function AccessTable({
-  kind,
-  subject,
-  subjectName,
-  access,
-  canManage,
-}: IAccessTableProps): JSX.Element {
+export function AccessTable(props: IAccessTableProps): JSX.Element {
+  const { kind, subject, subjectName, access, canManage } = props;
   const t = useAccessText();
   const [isAssigning, setIsAssigning] = useState(false);
-  const columns = useAccessColumns({ kind, subject, rows: access.rows, canManage });
   function handleAssign(): void {
     setIsAssigning(true);
   }
@@ -40,7 +33,7 @@ export function AccessTable({
       description={t(ACCESS_KIND_TEXTS[kind].description)}
       actions={assignButton}
     >
-      <AccessList kind={kind} subjectName={subjectName} access={access} columns={columns} />
+      <AccessList {...props} />
       <AssignAccessDialog
         subject={subject}
         subjectName={subjectName}

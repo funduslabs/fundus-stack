@@ -2,7 +2,7 @@ import type { IPermission } from "@fundusstack/platform-sdk";
 import { DataTable, PageSection } from "@fundusstack/module-sdk/components";
 import { useNavigate } from "@tanstack/react-router";
 import type { JSX } from "react";
-import { useNamespaceName } from "../hooks/useNamespaceName.ts";
+import { useNamespaceName } from "../../../hooks/useNamespaceName.ts";
 import type { IPermissionGroupTableProps } from "../interfaces/IPermissionGroupTableProps.ts";
 import { usePermissionColumns } from "../hooks/usePermissionColumns.tsx";
 

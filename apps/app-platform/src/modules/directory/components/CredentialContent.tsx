@@ -24,7 +24,8 @@ export function CredentialContent<TAttributes>(props: ICredentialContentProps<TA
       columns={props.columns}
       items={items}
       getCells={props.getCells}
-      getAction={props.getAction}
+      getRowLabel={props.getRowLabel}
+      getRowActions={props.getRowActions}
     />
   );
 }

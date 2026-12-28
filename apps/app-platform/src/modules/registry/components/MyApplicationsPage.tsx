@@ -1,9 +1,10 @@
 import { Alert, Button, DataTable, Page, PageHeader } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
+import { ConfirmDialog } from "../../../components/ConfirmDialog.tsx";
 import { MyApplicationsEmpty } from "./MyApplicationsEmpty.tsx";
 import { useMyApplicationColumns } from "../hooks/useMyApplicationColumns.tsx";
 import { useMyApplications } from "../hooks/useMyApplications.ts";
-import { useRevokeMyApplication } from "../hooks/useRevokeMyApplication.ts";
+import { useMyApplicationRowActions } from "../hooks/useMyApplicationRowActions.tsx";
 import { useRegistryText } from "../hooks/useRegistryText.ts";
 
 /**
@@ -18,8 +19,8 @@ import { useRegistryText } from "../hooks/useRegistryText.ts";
 export function MyApplicationsPage(): JSX.Element {
   const t = useRegistryText();
   const applications = useMyApplications();
-  const revoke = useRevokeMyApplication();
-  const columns = useMyApplicationColumns(revoke);
+  const columns = useMyApplicationColumns();
+  const { getRowActions, confirmation, close } = useMyApplicationRowActions();
   return (
     <Page>
       <PageHeader title={t("myApplicationsTitle")} />
@@ -34,6 +35,7 @@ export function MyApplicationsPage(): JSX.Element {
           rows={applications.data?.pages.flatMap((page) => page.data) ?? []}
           getRowId={(application) => application.id}
           getRowLabel={(application) => application.attributes.name}
+          getRowActions={getRowActions}
           isLoading={applications.isPending}
           emptyState={<MyApplicationsEmpty />}
         />
@@ -48,6 +50,7 @@ export function MyApplicationsPage(): JSX.Element {
           </Button>
         </div>
       )}
+      <ConfirmDialog confirmation={confirmation} onClose={close} />
     </Page>
   );
 }

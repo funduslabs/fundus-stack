@@ -1,6 +1,6 @@
 import { platformOrganizationSettingsSections, usePlugin } from "@fundusstack/module-sdk";
 import { PRODUCT_SETTINGS_PATH } from "../constants/PRODUCT_SETTINGS_PATH.ts";
-import type { IProductSettingsPage } from "../interfaces/IProductSettingsPage.ts";
+import type { ISettingsSubPage } from "../interfaces/ISettingsSubPage.ts";
 
 /**
  * The products with settings for the whole organization that the user may
@@ -9,7 +9,7 @@ import type { IProductSettingsPage } from "../interfaces/IProductSettingsPage.ts
  *
  * @returns The pages, in the order of the plugins.
  */
-export function useProductSettingsPages(): readonly IProductSettingsPage[] {
+export function useProductSettingsPages(): readonly ISettingsSubPage[] {
   const sections = usePlugin(platformOrganizationSettingsSections);
   const names = new Map(sections.map(({ module }) => [module.slug, module.name]));
   return [...names].map(([slug, name]) => ({ slug, name, path: `${PRODUCT_SETTINGS_PATH}/${slug}` }));

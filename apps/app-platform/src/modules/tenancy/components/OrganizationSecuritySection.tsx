@@ -1,9 +1,9 @@
-import { PageSection } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import { useTenancyText } from "../hooks/useTenancyText.ts";
 import type { IOrganizationSecuritySectionProps } from "../interfaces/IOrganizationSecuritySectionProps.ts";
 import { BreakGlassMissingAlert } from "./BreakGlassMissingAlert.tsx";
 import { SecuritySwitch } from "./SecuritySwitch.tsx";
+import { OrganizationSettingsSection } from "./OrganizationSettingsSection.tsx";
 
 /**
  * How members sign in: whether single sign-on is enforced, whether its
@@ -24,7 +24,7 @@ export function OrganizationSecuritySection({
 }: IOrganizationSecuritySectionProps): JSX.Element {
   const t = useTenancyText();
   return (
-    <PageSection layout="split" title={t("securityTitle")} description={t("securityDescription")}>
+    <OrganizationSettingsSection slug="sign-in" description={t("securityDescription")}>
       <div className="flex flex-col gap-5">
         <SecuritySwitch
           label={t("ssoEnforcedLabel")}
@@ -50,6 +50,6 @@ export function OrganizationSecuritySection({
           onChange={(isChecked) => onChange({ ...draft, isMfaRequired: isChecked })}
         />
       </div>
-    </PageSection>
+    </OrganizationSettingsSection>
   );
 }

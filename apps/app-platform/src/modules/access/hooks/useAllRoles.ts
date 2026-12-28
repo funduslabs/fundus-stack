@@ -1,8 +1,8 @@
 import type { IRole } from "@fundusstack/platform-sdk";
 import { platformQueryKey, usePlatformClient, valueOrThrow } from "@fundusstack/platform-sdk/react";
 import { type UseQueryResult, useQuery } from "@tanstack/react-query";
-import { CATALOGUE_PAGE_SIZE } from "../constants/CATALOGUE_PAGE_SIZE.ts";
-import { collectItems } from "../services/collectItems.ts";
+import { CATALOGUE_PAGE_SIZE } from "../../../constants/CATALOGUE_PAGE_SIZE.ts";
+import { collectItems } from "../../../services/collectItems.ts";
 import { roleRank } from "../services/roleRank.ts";
 
 /**

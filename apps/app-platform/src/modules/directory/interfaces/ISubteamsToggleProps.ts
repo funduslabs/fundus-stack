@@ -1,11 +1,13 @@
+import type { ITeam } from "@fundusstack/platform-sdk";
+
 /** Props of `SubteamsToggle` of `TeamList`. */
 export interface ISubteamsToggleProps {
-  /** The team's name. */
-  readonly name: string;
-  /** Whether its subteams show. */
+  /** The team. */
+  readonly team: ITeam;
+  /** Whether the members are below the team too. */
+  readonly hasMembers: boolean;
+  /** Whether what is below the team shows. */
   readonly isOpen: boolean;
-  /** The id of the element of its subteams. */
-  readonly controls: string;
-  /** Shows or hides the subteams. */
+  /** Shows or hides it. */
   readonly onToggle: () => void;
 }

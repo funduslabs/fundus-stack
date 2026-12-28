@@ -24,8 +24,8 @@ export function IdentityProviderActions({
 }: IIdentityProviderActionsProps): JSX.Element {
   const t = useIdentityProvidersText();
   const isOff = useIsFeatureOff(PLATFORM_FEATURES.connectIdentityProviders);
-  const setStatus = useSetIdentityProviderStatus(provider);
-  const remove = useDeleteIdentityProvider(provider);
+  const setStatus = useSetIdentityProviderStatus();
+  const remove = useDeleteIdentityProvider();
   const isActive = provider.status === "active";
   const isBusy = setStatus.isPending || remove.isPending;
   return (
@@ -37,7 +37,7 @@ export function IdentityProviderActions({
           isPending={setStatus.isPending}
           editButton={editButton}
           onEdit={onEdit}
-          onToggle={() => setStatus.mutate(isActive ? "disabled" : "active")}
+          onToggle={() => setStatus.mutate({ provider, status: isActive ? "disabled" : "active" })}
         />
       )}
       <ConfirmButton
@@ -47,7 +47,7 @@ export function IdentityProviderActions({
         title={t("detailDeleteTitle")}
         description={t("detailDeleteDescription", { name: provider.name ?? "" })}
         confirm={t("detailDeleteConfirm")}
-        onConfirm={() => remove.mutate()}
+        onConfirm={() => remove.mutate(provider)}
       >
         <Trash2 aria-hidden />
         {t("detailDelete")}

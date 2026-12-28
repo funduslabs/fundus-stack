@@ -1,6 +1,7 @@
 import type { IHostNavigationEntry } from "../interfaces/IHostNavigationEntry.ts";
 import { CERTIFICATE_AUTHORITY_PATH } from "./CERTIFICATE_AUTHORITY_PATH.ts";
 import { IDENTITY_PROVIDERS_PATH } from "./IDENTITY_PROVIDERS_PATH.ts";
+import { ORGANIZATION_SETTINGS_PATH } from "./ORGANIZATION_SETTINGS_PATH.ts";
 import { PRODUCT_SETTINGS_PATH } from "./PRODUCT_SETTINGS_PATH.ts";
 import { SECRET_SOURCES_PATH } from "./SECRET_SOURCES_PATH.ts";
 import { SECRETS_PATH } from "./SECRETS_PATH.ts";
@@ -52,6 +53,7 @@ export const HOST_NAVIGATION = [
     path: "/organization/roles",
     icon: "shield",
     label: "orgAccess.roles.title",
+    count: "roles",
     permission: "platform.view_access",
   },
   {
@@ -62,15 +64,6 @@ export const HOST_NAVIGATION = [
     icon: "key",
     label: "orgAccess.permissions.title",
     permission: "platform.view_access",
-  },
-  {
-    id: "identity-providers",
-    group: "organization",
-    section: "access",
-    path: IDENTITY_PROVIDERS_PATH,
-    icon: "lock",
-    label: "identityProviders.title",
-    permission: "platform.manage_identity_providers",
   },
   {
     id: "service-accounts",
@@ -86,9 +79,10 @@ export const HOST_NAVIGATION = [
     id: "organization-settings",
     group: "organization",
     section: "settings",
-    path: "/organization/settings",
+    path: ORGANIZATION_SETTINGS_PATH,
     icon: "building",
     label: "organization.title",
+    children: "organizationSettings",
     permission: "platform.manage_organization",
   },
   // For whom each product decides: a section that needs a permission sets `isEnabled`.
@@ -100,6 +94,15 @@ export const HOST_NAVIGATION = [
     icon: "settings",
     label: "shell.productSettings",
     children: "productSettings",
+  },
+  {
+    id: "identity-providers",
+    group: "organization",
+    section: "settings",
+    path: IDENTITY_PROVIDERS_PATH,
+    icon: "lock",
+    label: "identityProviders.title",
+    permission: "platform.manage_identity_providers",
   },
   {
     id: "applications",

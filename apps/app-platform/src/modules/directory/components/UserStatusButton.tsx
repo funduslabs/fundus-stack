@@ -18,11 +18,12 @@ export function UserStatusButton({
   setStatus,
 }: IUserStatusButtonProps): JSX.Element {
   const t = useDirectoryText();
+  const version = { id: document.data.id, name, etag: document.etag };
   function handleDeactivate(): void {
-    setStatus.mutate({ status: "deactivated", etag: document.etag });
+    setStatus.mutate({ ...version, status: "deactivated" });
   }
   function handleReactivate(): void {
-    setStatus.mutate({ status: "active", etag: document.etag });
+    setStatus.mutate({ ...version, status: "active" });
   }
   if (document.data.attributes.status === "deactivated") {
     return (

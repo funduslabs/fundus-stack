@@ -1,9 +1,9 @@
-import { Badge, PageHeader } from "@fundusstack/module-sdk/components";
+import { PageHeader } from "@fundusstack/module-sdk/components";
 import { Link as RouterLink } from "@tanstack/react-router";
 import type { JSX } from "react";
 import type { ITeamHeaderProps } from "../interfaces/ITeamHeaderProps.ts";
+import { SyncedBadge } from "./SyncedBadge.tsx";
 import { TeamActions } from "./TeamActions.tsx";
-import { TeamBreadcrumb } from "./TeamBreadcrumb.tsx";
 import { teamPathOf } from "../services/teamPathOf.ts";
 import { useTeamParent } from "../hooks/useTeamParent.ts";
 import { useDirectoryText } from "../hooks/useDirectoryText.ts";
@@ -26,12 +26,11 @@ export function TeamHeader({ team, canManage, onEdit }: ITeamHeaderProps): JSX.E
         label: parent?.name ?? t("teamsTitle"),
         link: <RouterLink to={parent === undefined ? "/organization/teams" : teamPathOf(parent.id)} />,
       }}
-      breadcrumb={<TeamBreadcrumb name={name} parent={parent} />}
       title={name}
       description={resource.attributes.description ?? ""}
       actions={canManage && <TeamActions team={team} canManage={canManage} onEdit={onEdit} />}
     >
-      {resource.attributes.managedBy != null && <Badge tone="info">{t("teamsManaged")}</Badge>}
+      {resource.attributes.managedBy != null && <SyncedBadge type="teams" />}
     </PageHeader>
   );
 }

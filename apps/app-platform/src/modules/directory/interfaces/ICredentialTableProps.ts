@@ -4,7 +4,7 @@ import type { ICredentialSectionProps } from "./ICredentialSectionProps.ts";
 /** Props of `CredentialTable`. */
 export interface ICredentialTableProps<TAttributes> extends Pick<
   ICredentialSectionProps<TAttributes>,
-  "title" | "columns" | "getCells" | "getAction"
+  "title" | "columns" | "getCells" | "getRowLabel" | "getRowActions"
 > {
   /** The credentials of every page read so far. */
   readonly items: readonly IResourceObject<TAttributes>[];

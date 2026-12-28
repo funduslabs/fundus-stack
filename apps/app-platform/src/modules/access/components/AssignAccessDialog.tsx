@@ -28,7 +28,7 @@ export function AssignAccessDialog(props: IAssignAccessDialogProps): JSX.Element
   const returnFocus = useDialogReturnFocus();
   return (
     <Dialog open={props.open} onOpenChange={props.onOpenChange}>
-      <DialogContent {...returnFocus} size="lg" closeLabel={i18n.t("orgAccess.close")}>
+      <DialogContent {...returnFocus} size="xl" closeLabel={i18n.t("orgAccess.close")}>
         <DialogHeader>
           <DialogTitle>
             {t(ACCESS_KIND_TEXTS[props.kind].assignTitle, { name: props.subjectName })}

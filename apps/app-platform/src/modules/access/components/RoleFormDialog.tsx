@@ -30,7 +30,7 @@ export function RoleFormDialog(props: IRoleFormDialogProps): JSX.Element {
     <Dialog open={props.open} onOpenChange={props.onOpenChange}>
       <DialogContent
         {...returnFocus}
-        size={props.mode === "create" ? "lg" : "md"}
+        size={props.mode === "create" ? "xl" : "md"}
         closeLabel={i18n.t("orgAccess.close")}
       >
         <DialogHeader>

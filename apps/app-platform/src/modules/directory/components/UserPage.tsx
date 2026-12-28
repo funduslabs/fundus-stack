@@ -18,6 +18,6 @@ export function UserPage(): JSX.Element {
   const { userId = "" } = useParams({ strict: false });
   const user = useUserDocument(userId);
   if (user.isError) return <UserReadError error={user.error} />;
-  if (user.isPending) return <UserLoading name={userId} />;
+  if (user.isPending) return <UserLoading />;
   return <UserDetails userId={userId} document={user.data} />;
 }

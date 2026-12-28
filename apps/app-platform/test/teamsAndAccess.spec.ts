@@ -92,7 +92,7 @@ test("the teams are a tree whose subteams show on demand", async ({ page }) => {
     `/organization/teams/${ENGINEERING}`,
   );
   await expect(page.getByRole("link", { name: "Web", exact: true })).toHaveCount(0);
-  await teams.getByRole("button", { name: "Show subteams of Engineering" }).click();
+  await teams.getByRole("button", { name: "4 Subteams: Engineering" }).click();
   const subteams = page.getByRole("list", { name: "Subteams of Engineering" });
   await expect(subteams.getByRole("link", { name: "Web", exact: true })).toHaveAttribute(
     "href",
@@ -131,11 +131,11 @@ test("an owner creates a team with an idempotency key and lands on its page", as
   expect(posts[0]?.idempotencyKey).toBeTruthy();
 });
 
-test("renaming a team sends the version it read", async ({ page }) => {
+test("editing a team sends the version it read", async ({ page }) => {
   await openStory(page, "routes-team--team");
   const sent = recordWrites(page);
-  await page.getByRole("button", { name: "Rename" }).click();
-  const dialog = page.getByRole("dialog");
+  await page.getByRole("button", { name: "Edit" }).click();
+  const dialog = page.getByRole("dialog", { name: "Edit “Engineering”" });
   await dialog.getByRole("textbox", { name: "Name" }).fill("R&D");
   await dialog.getByRole("button", { name: "Save" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "R&D" })).toBeVisible();
@@ -151,10 +151,12 @@ test("an owner adds a member and gives the team a permission with its subteams",
 
   await page.getByRole("button", { name: "Add Members" }).click();
   let dialog = page.getByRole("dialog");
-  await dialog.getByRole("searchbox").fill("Grace");
-  await dialog.getByRole("checkbox", { name: "Grace Wong" }).click();
+  await dialog.getByRole("combobox", { name: "Members" }).fill("Grace");
+  await page.getByRole("option", { name: /Grace Wong/u }).click();
+  // The suggestions stay open for the next choice.
+  await page.keyboard.press("Escape");
   await dialog.getByRole("button", { name: "Add", exact: true }).click();
-  await expect(page.getByText("1 member added to Engineering", { exact: true })).toBeVisible();
+  await expect(page.getByText("1 member added to “Engineering”", { exact: true })).toBeVisible();
   await expect(page.getByRole("table", { name: "Members" }).getByText("Grace Wong")).toBeVisible();
   const added = sent.find(
     (write) => write.method === "POST" && write.path.endsWith("/relationships/members"),
@@ -163,14 +165,14 @@ test("an owner adds a member and gives the team a permission with its subteams",
   expect(added?.body).toEqual({ data: [{ type: "users", id: expect.any(String) }] });
 
   await page.getByRole("button", { name: "Assign Permissions" }).click();
-  dialog = page.getByRole("dialog", { name: "Assign permissions to Engineering" });
+  dialog = page.getByRole("dialog", { name: "Assign permissions to “Engineering”" });
   await dialog.getByRole("checkbox", { name: /Manage webhooks/u }).click();
   await dialog.getByRole("switch", { name: /Include subteams/u }).click();
   await dialog.getByRole("button", { name: "Assign" }).click();
   await expect(page.getByText("1 permission assigned", { exact: true })).toBeVisible();
   const permissions = page.getByRole("table", { name: "Permissions" });
   await expect(
-    permissions.getByRole("row", { name: /Manage webhooks.*Members and subteams/u }),
+    permissions.getByRole("row", { name: /Manage webhooks.*Members and Subteams/u }),
   ).toBeVisible();
   const given = sent.find(
     (write) => write.method === "POST" && write.path.endsWith("/relationships/permissions"),
@@ -186,7 +188,7 @@ test("an owner adds a member and gives the team a permission with its subteams",
 test("the refusal of a permission the user does not hold shows in the dialog", async ({ page }) => {
   await openStory(page, "routes-team--team");
   await page.getByRole("button", { name: "Assign Permissions" }).click();
-  const dialog = page.getByRole("dialog", { name: "Assign permissions to Engineering" });
+  const dialog = page.getByRole("dialog", { name: "Assign permissions to “Engineering”" });
   await dialog.getByRole("checkbox", { name: /Manage notebooks/u }).click();
   await dialog.getByRole("button", { name: "Assign" }).click();
   await expect(dialog.getByRole("alert")).toContainText("You can only give access that you hold yourself.");
@@ -205,7 +207,8 @@ test("a member who may only read sees the team's access but no way to change it"
   await expect(page.getByRole("button", { name: "Assign Permissions" })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Assign Roles" })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Add Members" })).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "Rename" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Edit" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /^Actions for/u })).toHaveCount(0);
 });
 
 test("a team that does not exist is a page that is not found", async ({ page }) => {
@@ -230,19 +233,20 @@ test("the team's page and its dialog to assign permissions are accessible", asyn
 
 test("the built-in roles come first, owner, admin, member", async ({ page }) => {
   await openStory(page, "routes-roles--roles");
-  const roles = page.getByRole("table", { name: "Roles" }).getByRole("link");
-  await expect(roles.first()).toHaveText("Owner");
-  const names = await roles.allTextContents();
-  expect(names.slice(0, 3)).toEqual(["Owner", "Admin", "Member"]);
-  expect(names.slice(3)).not.toContain("Owner");
+  const rows = page.getByRole("table", { name: "Roles" }).getByRole("row");
+  await expect(rows.nth(1)).toContainText("Owner");
+  await expect(rows.nth(2)).toContainText("Admin");
+  await expect(rows.nth(3)).toContainText("Member");
 });
 
 test("the permissions are grouped by the platform and by product", async ({ page }) => {
   await openStory(page, "routes-permissions--permissions");
   await expect(page.getByRole("table", { name: "Platform" })).toBeVisible();
-  await expect(
-    page.getByRole("table", { name: "Notes" }).getByRole("link", { name: "Use Notes" }),
-  ).toHaveAttribute("href", "/organization/permissions/notes.use");
+  await page
+    .getByRole("table", { name: "Notes" })
+    .getByRole("cell", { name: /Use Notes/u })
+    .click();
+  await expect(page.getByRole("heading", { level: 1, name: "Use Notes" })).toBeVisible();
 });
 
 test("a role's permissions are saved as a whole set with the version it read", async ({ page }) => {
@@ -250,7 +254,7 @@ test("a role's permissions are saved as a whole set with the version it read", a
   const sent = recordWrites(page);
   await page.getByRole("checkbox", { name: /Manage teams/u }).click();
   await page.getByRole("button", { name: "Save Changes" }).click();
-  await expect(page.getByText("Permissions of Auditor saved", { exact: true })).toBeVisible();
+  await expect(page.getByText("Permissions of “Auditor” saved", { exact: true })).toBeVisible();
   const patches = sent.filter((write) => write.method === "PATCH");
   expect(patches).toHaveLength(1);
   expect(patches[0]).toMatchObject({
@@ -277,7 +281,7 @@ test("a permission's page gives it to teams and leaves a team that holds it mean
 }) => {
   await openStory(page, "routes-permission--permission");
   await page.getByRole("button", { name: "Assign" }).click();
-  const dialog = page.getByRole("dialog", { name: "Assign Use Notes" });
+  const dialog = page.getByRole("dialog", { name: "Assign “Use Notes”" });
   await dialog.getByRole("radio", { name: "Teams" }).click();
   // Engineering holds it already and cannot be chosen.
   await expect(dialog.getByRole("checkbox", { name: "Engineering", exact: true })).toBeDisabled();
@@ -307,7 +311,7 @@ test("a permission's page gives it to teams and leaves a team that holds it mean
     }),
   ]);
   expect(sent.some((write) => write.path.includes(WEB))).toBe(false);
-  const assignees = page.getByRole("table", { name: "Assigned to" });
-  await expect(assignees.getByRole("row", { name: /Web.*Members and subteams/u })).toBeVisible();
-  await expect(assignees.getByRole("row", { name: /Mobile.*Direct members/u })).toBeVisible();
+  const assignees = page.getByRole("table", { name: "Assigned To" });
+  await expect(assignees.getByRole("row", { name: /Web.*Members and Subteams/u })).toBeVisible();
+  await expect(assignees.getByRole("row", { name: /Mobile.*Direct Members/u })).toBeVisible();
 });

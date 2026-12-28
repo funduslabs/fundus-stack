@@ -5,10 +5,10 @@ import type { IUpdateTeamArgs } from "../interfaces/IUpdateTeamArgs.ts";
 import { ifMatchOf } from "../../../services/ifMatchOf.ts";
 
 /**
- * Renames a team and changes its description (`PATCH /teams/{id}` with `If-Match`).
+ * Changes a team's name, description and parent (`PATCH /teams/{id}` with `If-Match`).
  *
  * @param fetch The platform API with the session of the page.
- * @param input The team as read and its new name and description.
+ * @param input The team as read and what its form holds.
  */
 export async function updateTeam(fetch: PlatformFetch, input: IUpdateTeamArgs): Promise<void> {
   await sendJsonApi(fetch, {
@@ -16,7 +16,17 @@ export async function updateTeam(fetch: PlatformFetch, input: IUpdateTeamArgs): 
     path: `/teams/${segment(input.id)}`,
     ...ifMatchOf(input),
     body: {
-      data: { type: "teams", id: input.id, attributes: { name: input.name, description: input.description } },
+      data: {
+        type: "teams",
+        id: input.id,
+        attributes: { name: input.name, description: input.description },
+        ...(input.isMoved && { relationships: { parent: { data: parentLinkageOf(input.parentId) } } }),
+      },
     },
   });
+}
+
+/** The linkage of a parent; `null` moves the team to the top level. */
+function parentLinkageOf(parentId: string | undefined): { type: string; id: string } | null {
+  return parentId === undefined ? null : { type: "teams", id: parentId };
 }

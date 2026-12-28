@@ -104,7 +104,7 @@ test("an admin disables a customer service and removes it", async ({ page }) => 
   await expect(page.getByText("Disabled", { exact: true })).toBeVisible();
 
   await page.getByRole("button", { name: "Remove" }).click();
-  const confirm = page.getByRole("alertdialog", { name: "Remove Invoices?" });
+  const confirm = page.getByRole("alertdialog", { name: "Remove “Invoices”?" });
   await confirm.getByRole("button", { name: "Remove" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Customer Services" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Invoices" })).toHaveCount(0);

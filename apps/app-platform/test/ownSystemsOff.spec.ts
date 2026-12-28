@@ -44,7 +44,7 @@ for (const { id, feature, off, stays } of [
   {
     id: "webhook--webhook",
     feature: "Webhooks",
-    off: ["Disable", "Rotate Secret", /^Redeliver/u],
+    off: ["Disable", "Rotate Secret", /^Actions for/u],
     stays: "Delete",
   },
   {

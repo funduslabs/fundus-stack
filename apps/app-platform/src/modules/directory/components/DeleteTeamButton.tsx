@@ -1,56 +1,40 @@
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-  Button,
-} from "@fundusstack/module-sdk/components";
+import { Button } from "@fundusstack/module-sdk/components";
+import { useNavigate } from "@tanstack/react-router";
 import { Trash2 } from "lucide-react";
-import type { JSX } from "react";
-import { useHost } from "../../../hooks/useHost.ts";
-import { useWriteErrorToast } from "../../../hooks/useWriteErrorToast.ts";
+import { type JSX, useState } from "react";
 import type { IDeleteTeamButtonProps } from "../interfaces/IDeleteTeamButtonProps.ts";
-import { useDeleteTeam } from "../hooks/useDeleteTeam.ts";
 import { useDirectoryText } from "../hooks/useDirectoryText.ts";
+import { DeleteTeamDialog } from "./DeleteTeamDialog.tsx";
 
 /**
- * Deletes a team after asking; a refusal shows in a toast.
+ * Deletes a team after asking, and goes back to the teams unless told otherwise.
  *
- * @param props The team as read and its name.
+ * @param props The team as read, its name and what follows.
  * @returns The button with its question.
  */
-export function DeleteTeamButton({ version, name }: IDeleteTeamButtonProps): JSX.Element {
-  const { i18n } = useHost();
+export function DeleteTeamButton({ version, name, onDeleted }: IDeleteTeamButtonProps): JSX.Element {
   const t = useDirectoryText();
-  const remove = useDeleteTeam(name);
-  const onError = useWriteErrorToast();
-  function handleConfirm(): void {
-    remove.mutate(version, { onError });
+  const navigate = useNavigate();
+  const [isAsking, setIsAsking] = useState(false);
+  function handleClick(): void {
+    setIsAsking(true);
+  }
+  function handleDeleted(): void {
+    if (onDeleted === undefined) void navigate({ to: "/organization/teams" });
+    else onDeleted();
   }
   return (
-    <AlertDialog>
-      <AlertDialogTrigger asChild>
-        <Button variant="danger">
-          <Trash2 /> {t("teamsDelete")}
-        </Button>
-      </AlertDialogTrigger>
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>{t("teamsDeleteTitle", { name })}</AlertDialogTitle>
-          <AlertDialogDescription>{t("teamsDeleteDescription")}</AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel>{i18n.t("orgAccess.cancel")}</AlertDialogCancel>
-          <AlertDialogAction variant="danger" onClick={handleConfirm}>
-            {i18n.t("orgAccess.delete")}
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+    <>
+      <Button variant="danger" onClick={handleClick}>
+        <Trash2 /> {t("teamsDelete")}
+      </Button>
+      <DeleteTeamDialog
+        version={version}
+        name={name}
+        open={isAsking}
+        onOpenChange={setIsAsking}
+        onDeleted={handleDeleted}
+      />
+    </>
   );
 }

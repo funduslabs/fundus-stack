@@ -13,10 +13,10 @@ import { TeamForm } from "./TeamForm.tsx";
 import { useDirectoryText } from "../hooks/useDirectoryText.ts";
 
 /**
- * Creates a team (top-level or a subteam) and opens it, or renames a team
- * and changes its description.
+ * Creates a team (top-level or a subteam) and opens it, or changes its
+ * name, description and parent.
  *
- * @param props The team to create or to rename, and whether the dialog is open.
+ * @param props The team to create or to edit, and whether the dialog is open.
  * @returns The dialog.
  */
 export function TeamFormDialog(props: ITeamFormDialogProps): JSX.Element {
@@ -25,7 +25,7 @@ export function TeamFormDialog(props: ITeamFormDialogProps): JSX.Element {
   const returnFocus = useDialogReturnFocus();
   const createTitle =
     props.mode === "create" && props.parent !== undefined
-      ? t("teamsCreateSubteamTitle", { name: props.parent.name })
+      ? t("teamsCreateSubteamTitle")
       : t("teamsCreateTitle");
   return (
     <Dialog open={props.open} onOpenChange={props.onOpenChange}>

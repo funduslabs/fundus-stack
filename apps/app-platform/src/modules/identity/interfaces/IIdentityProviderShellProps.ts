@@ -2,8 +2,6 @@ import type { ReactNode } from "react";
 
 /** Props of `IdentityProviderShell`. */
 export interface IIdentityProviderShellProps {
-  /** The last entry of the breadcrumb: the name, or the id before it is known. */
-  readonly current: string;
   /** The heading of the page. */
   readonly title: ReactNode;
   /** The description below the heading. */

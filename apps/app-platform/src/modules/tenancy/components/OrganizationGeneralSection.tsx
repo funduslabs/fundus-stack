@@ -1,10 +1,11 @@
 import type { Language } from "@fundusstack/module-sdk";
-import { Field, Input, PageSection } from "@fundusstack/module-sdk/components";
+import { Field, Input } from "@fundusstack/module-sdk/components";
 import type { ChangeEvent, JSX } from "react";
 import { useTenancyText } from "../hooks/useTenancyText.ts";
 import type { IOrganizationGeneralSectionProps } from "../interfaces/IOrganizationGeneralSectionProps.ts";
 import { OrganizationAddressField } from "./OrganizationAddressField.tsx";
 import { OrganizationLocaleField } from "./OrganizationLocaleField.tsx";
+import { OrganizationSettingsSection } from "./OrganizationSettingsSection.tsx";
 
 /**
  * The organisation's name, its address, which only the operator changes,
@@ -23,7 +24,7 @@ export function OrganizationGeneralSection(props: IOrganizationGeneralSectionPro
     onChange({ ...draft, defaultLocale: language });
   }
   return (
-    <PageSection layout="split" title={t("generalTitle")} description={t("generalDescription")}>
+    <OrganizationSettingsSection slug="general" description={t("generalDescription")}>
       <div className="flex flex-col gap-5">
         <Field
           label={t("nameLabel")}
@@ -40,6 +41,6 @@ export function OrganizationGeneralSection(props: IOrganizationGeneralSectionPro
           onChange={handleLocaleChange}
         />
       </div>
-    </PageSection>
+    </OrganizationSettingsSection>
   );
 }

@@ -5,7 +5,6 @@ import { useHolds } from "../../../hooks/useHolds.ts";
 import type { IServiceAccountDetailsProps } from "../interfaces/IServiceAccountDetailsProps.ts";
 import { MANAGE_SERVICE_ACCOUNTS } from "../constants/MANAGE_SERVICE_ACCOUNTS.ts";
 import { ServiceAccountActions } from "./ServiceAccountActions.tsx";
-import { ServiceAccountBreadcrumb } from "./ServiceAccountBreadcrumb.tsx";
 import { ServiceAccountConfirmDialog } from "./ServiceAccountConfirmDialog.tsx";
 import { ServiceAccountCredentials } from "./ServiceAccountCredentials.tsx";
 import { ServiceAccountOverview } from "./ServiceAccountOverview.tsx";
@@ -31,7 +30,6 @@ export function ServiceAccountDetails({
     <Page>
       <PageHeader
         back={{ label: t("serviceAccountsTitle"), link: <Link to="/organization/service-accounts" /> }}
-        breadcrumb={<ServiceAccountBreadcrumb name={serviceAccount.name} />}
         title={serviceAccount.name}
         description={serviceAccount.description === "" ? undefined : serviceAccount.description}
         actions={

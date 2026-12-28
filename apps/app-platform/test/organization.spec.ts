@@ -2,6 +2,7 @@ import { expect, openStory, test } from "@fundusstack/module-sdk/playwright";
 import type { Page, Request } from "playwright/test";
 import { expectSettledAccessible } from "./support/expectSettledAccessible.ts";
 import { toasts } from "./support/toasts.ts";
+import { chooseRowAction } from "./support/chooseRowAction.ts";
 
 /**
  * The organisation's own screens: the users with their invitations, one
@@ -134,7 +135,7 @@ test.describe("users", () => {
   test("revokes an invitation with the ETag of the invitation", async ({ page }) => {
     const sent = recordRequests(page);
     await openStory(page, "routes-users--users");
-    await page.getByRole("button", { name: "Revoke the invitation to dave@kestrel.example" }).click();
+    await chooseRowAction(page, "dave@kestrel.example", "Revoke");
     const confirm = page.getByRole("alertdialog", { name: "Revoke this invitation?" });
     await confirm.getByRole("button", { name: "Revoke" }).click();
     await expect(page.getByText("Invitation to dave@kestrel.example revoked", { exact: true })).toBeVisible();
@@ -156,7 +157,7 @@ test.describe("users", () => {
     await dialog.getByRole("textbox", { name: /Email/u }).fill("carol@mail.test");
     await dialog.getByRole("button", { name: "Send Invitation" }).click();
     await expect(page.getByText("Invitation sent to carol@mail.test", { exact: true })).toBeVisible();
-    await page.getByRole("button", { name: "Revoke the invitation to carol@mail.test" }).click();
+    await chooseRowAction(page, "carol@mail.test", "Revoke");
     await page
       .getByRole("alertdialog", { name: "Revoke this invitation?" })
       .getByRole("button", { name: "Revoke" })
@@ -178,16 +179,16 @@ test.describe("a user", () => {
     await expectSettledAccessible(page);
 
     await page.getByRole("button", { name: "Deactivate" }).click();
-    const confirm = page.getByRole("alertdialog", { name: "Deactivate Bob?" });
+    const confirm = page.getByRole("alertdialog", { name: "Deactivate “Bob”?" });
     await confirm.getByRole("button", { name: "Deactivate" }).click();
-    await expect(page.getByText("Bob deactivated", { exact: true })).toBeVisible();
+    await expect(page.getByText("“Bob” deactivated", { exact: true })).toBeVisible();
     await expect(page.getByText("Deactivated", { exact: true }).first()).toBeVisible();
     const patch = find(sent, "PATCH", `${API}/users/${BOB}`);
     expect(patch?.headers["if-match"]).toBe('"1"');
     expect(patch?.body).toEqual({ data: { type: "users", id: BOB, attributes: { status: "deactivated" } } });
 
     await page.getByRole("button", { name: "Reactivate" }).click();
-    await expect(page.getByText("Bob reactivated", { exact: true })).toBeVisible();
+    await expect(page.getByText("“Bob” reactivated", { exact: true })).toBeVisible();
     await expect(page.getByText("Active", { exact: true }).first()).toBeVisible();
     const patches = sent.filter((request) => request.method === "PATCH");
     // The reactivation sends the ETag of the deactivated user.
@@ -220,10 +221,10 @@ test.describe("a user", () => {
     await expect(page.getByText("Chrome on Windows")).toBeVisible();
     await page.getByRole("button", { name: "Sign Out Everywhere" }).click();
     await page
-      .getByRole("alertdialog", { name: "Sign out Bob everywhere?" })
+      .getByRole("alertdialog", { name: "Sign out “Bob” everywhere?" })
       .getByRole("button", { name: "Sign Out Everywhere" })
       .click();
-    await expect(page.getByText("Bob signed out everywhere", { exact: true })).toBeVisible();
+    await expect(page.getByText("“Bob” signed out everywhere", { exact: true })).toBeVisible();
     await expect(page.getByText("Not signed in anywhere.")).toBeVisible();
     expect(find(sent, "DELETE", `${API}/users/${BOB}/sessions`)).toBeDefined();
   });
@@ -231,12 +232,12 @@ test.describe("a user", () => {
   test("resets the authenticator app of a user who lost it", async ({ page }) => {
     const sent = recordRequests(page);
     await openStory(page, "routes-user--user-with-authenticator-app");
-    await page.getByRole("button", { name: "Reset the authenticator app Pixel 8" }).click();
+    await chooseRowAction(page, "Pixel 8", "Reset");
     await page
-      .getByRole("alertdialog", { name: "Reset the authenticator app of Amara Okafor?" })
+      .getByRole("alertdialog", { name: "Reset the authenticator app of “Amara Okafor”?" })
       .getByRole("button", { name: "Reset" })
       .click();
-    await expect(page.getByText("Authenticator app of Amara Okafor reset", { exact: true })).toBeVisible();
+    await expect(page.getByText("Authenticator app of “Amara Okafor” reset", { exact: true })).toBeVisible();
     await expect(page.getByText("No authenticator app set up.")).toBeVisible();
     expect(
       sent.some(
@@ -249,10 +250,10 @@ test.describe("a user", () => {
     const sent = recordRequests(page);
     await openStory(page, "routes-user--user");
     await page.getByRole("button", { name: "Delete User" }).click();
-    const confirm = page.getByRole("alertdialog", { name: "Delete Bob?" });
+    const confirm = page.getByRole("alertdialog", { name: "Delete “Bob”?" });
     await confirm.getByRole("button", { name: "Delete User" }).click();
     await expect(page.getByRole("heading", { level: 1, name: "Users" })).toBeVisible();
-    await expect(page.getByText("Bob deleted", { exact: true })).toBeVisible();
+    await expect(page.getByText("“Bob” deleted", { exact: true })).toBeVisible();
     expect(find(sent, "DELETE", `${API}/users/${BOB}`)?.headers["if-match"]).toBe('"1"');
     await expect(page.getByRole("link", { name: "Bob", exact: true })).toHaveCount(0);
   });
@@ -366,7 +367,7 @@ test.describe("organization settings", () => {
     const sent = recordRequests(page);
     await openStory(page, "routes-user--user");
     await page.getByRole("switch", { name: /Emergency account/u }).click();
-    await expect(page.getByText("Bob is now an emergency account", { exact: true })).toBeVisible();
+    await expect(page.getByText("“Bob” is now an emergency account", { exact: true })).toBeVisible();
     expect(find(sent, "PATCH", `${API}/users/${BOB}`)?.body).toEqual({
       data: { type: "users", id: BOB, attributes: { isBreakGlass: true } },
     });
