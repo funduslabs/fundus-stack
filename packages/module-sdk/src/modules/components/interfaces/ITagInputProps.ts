@@ -12,6 +12,8 @@ export interface ITagInputProps {
   readonly placeholder?: string;
   /** Shown when nothing matches the text; "No results" in the page's language by default. */
   readonly emptyText?: string;
+  /** Where the suggestions open if there is room; `top` keeps the buttons below the field in reach. */
+  readonly popupSide?: "top" | "bottom";
   /** Disables the field and the buttons of the tags. */
   readonly disabled?: boolean;
   /** Id of the text field, e.g. for a `<label>`; a `Field` sets it. */
