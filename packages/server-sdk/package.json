@@ -1,6 +1,6 @@
 {
   "name": "@fundusstack/server-sdk",
-  "version": "0.88.0",
+  "version": "0.88.1",
   "description": "What a Fundus service runs on: the HTTP layer, configuration, events and webhooks, SpiceDB, secrets, mail, mutual TLS, static files, approvals and pseudonyms. For Node.js, never for a browser.",
   "license": "Apache-2.0",
   "repository": {

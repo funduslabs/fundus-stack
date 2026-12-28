@@ -1,6 +1,6 @@
 {
   "name": "@fundusstack/ext-service-smtp-mail",
-  "version": "0.88.0",
+  "version": "0.88.1",
   "private": true,
   "description": "The SMTP mail service: an open-source extension that takes the system mails of the platform by the contract of @fundusstack/server-sdk/mail and hands them to a mail server over SMTP.",
   "license": "Apache-2.0",
