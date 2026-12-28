@@ -125,6 +125,8 @@ test("a drag that is not confirmed moves nothing", async ({ page }) => {
 });
 
 test("a member dropped on another team moves there in one request", async ({ page }) => {
+  // Both rows in view: Playwright scrolls to the target after it pressed the mouse, and then no drag starts.
+  await page.setViewportSize({ width: 1280, height: 1400 });
   const members = await openMembersOfEngineering(page);
   await row(members, "Bob").dragTo(row(tree(page), "Operations"));
   const dialog = page.getByRole("dialog", { name: "Move “Bob”" });
