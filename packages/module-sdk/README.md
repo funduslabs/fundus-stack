@@ -25,13 +25,7 @@ Everything a module needs is in this package; no repository of the
 platform and no tenant is needed to develop one. A customer module's slug
 starts with `x-`.
 
-The packages are restricted on npm: reading them needs a token of the npm
-organisation `fundusstack`, which Fundus gives you. In `.npmrc`:
-
-```ini
-@fundusstack:registry=https://registry.npmjs.org/
-//registry.npmjs.org/:_authToken=${NODE_AUTH_TOKEN}
-```
+The packages are public on npm, so installing them needs no token:
 
 ```bash
 pnpm add @fundusstack/module-sdk react @tanstack/react-router @tanstack/react-query
