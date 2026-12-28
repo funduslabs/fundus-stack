@@ -18,6 +18,7 @@ export function toRoleResource(_context: IRequestContext, role: IRole): IJsonApi
       name: role.name,
       description: role.description,
       builtIn: role.builtIn,
+      ...(role.assigneeCounts === undefined ? {} : { assigneeCounts: role.assigneeCounts }),
       createdAt: role.createdAt.toISOString(),
       updatedAt: role.updatedAt.toISOString(),
     },

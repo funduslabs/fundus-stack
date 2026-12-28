@@ -51,6 +51,21 @@ Feature: List roles
     And the response has no value "/data/0/attributes/builtIn"
     And the response matches the documented schema
 
+  @operation:listRoles:200
+  Scenario: Each role counts who holds it directly
+    Given "alice" created the role "Auditors" with the permissions "platform.view_access" in "acme"
+    And "alice" created the team "platform" in "acme"
+    And "alice" added "bob" to the team "platform" in "acme"
+    And "alice" gave the role "Auditors" to the team "platform" in "acme"
+    And "alice" gave the role "Auditors" to "alice" in "acme"
+    When "alice" sends GET "/api/platform/v1/organization/roles" to tenant "acme"
+    Then the response value "/data/0/attributes/assigneeCounts/users" is "1"
+    And the response has no value "/data/2/attributes/assigneeCounts"
+    And the response value "/data/3/attributes/assigneeCounts/users" is "1"
+    And the response value "/data/3/attributes/assigneeCounts/teams" is "1"
+    And the response value "/data/3/attributes/assigneeCounts/serviceAccounts" is "0"
+    And the response matches the documented schema
+
   @operation:listRoles:403
   Scenario: A member without platform.view_access is refused
     When "bob" sends GET "/api/platform/v1/organization/roles" to tenant "acme"

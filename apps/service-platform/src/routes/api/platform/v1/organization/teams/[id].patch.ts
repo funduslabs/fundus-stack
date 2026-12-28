@@ -15,6 +15,7 @@ import { teamsUpdateDocumentSchema } from "../../../../../../modules/directory/s
 import { updateTeamHandler } from "../../../../../../modules/directory/services/updateTeamHandler.ts";
 import { updateTeamHeadersSchema } from "../../../../../../modules/directory/schemas/updateTeamHeadersSchema.ts";
 import { updateTeamPathSchema } from "../../../../../../modules/directory/schemas/updateTeamPathSchema.ts";
+import { ACCESS_OPERATIONS } from "../../../../../../modules/access/services/ACCESS_OPERATIONS.ts";
 import { emptyQuerySchema } from "../../../../../../schemas/emptyQuerySchema.ts";
 
 defineRouteMeta({
@@ -23,7 +24,7 @@ defineRouteMeta({
     tags: ["teams"],
     summary: "Update a team",
     description:
-      "Changing `relationships.parent` moves the team with its subteams; a parent that is the team itself or one of its subteams is a 409 `team_cycle`. A team with `managedBy` set is maintained by that connector: changing `name`, `description` or `externalId` is 409 `managed_externally`; `parent` stays editable, since identity providers have flat groups. Admins release a team with `managedBy: null`; setting a connector is reserved for the connector itself (403).",
+      "Changing `relationships.parent` moves the team with its subteams; a parent that is the team itself or one of its subteams is a 409 `team_cycle`. The caller must hold every permission the team newly inherits there (roles and permissions given with `shouldIncludeSubteams` to the new parent and the teams above it), and be an owner if that includes the owner role: 403 `permission_not_held` (no escalation). A team with `managedBy` set is maintained by that connector: changing `name`, `description` or `externalId` is 409 `managed_externally`; `parent` stays editable, since identity providers have flat groups. Admins release a team with `managedBy: null`; setting a connector is reserved for the connector itself (403).",
     servers: [{ url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } }],
     parameters: [{ $ref: "#/components/parameters/Id" }, { $ref: "#/components/parameters/IfMatch" }],
     requestBody: {
@@ -82,6 +83,7 @@ export default defineHandler({
       path: path.value,
       headers: headers.value,
       body: body.value,
+      access: ACCESS_OPERATIONS,
     });
     if (!result.isOk) throw toHttpError(result.error);
     return result.value;

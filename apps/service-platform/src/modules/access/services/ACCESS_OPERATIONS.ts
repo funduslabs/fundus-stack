@@ -1,6 +1,8 @@
 import type { IAccessOperations } from "../../../interfaces/IAccessOperations.ts";
+import { assertInheritedAccessHeld } from "./assertInheritedAccessHeld.ts";
 import { assertTeamAccessHeld } from "./assertTeamAccessHeld.ts";
 import { checkInvitationRoles } from "./checkInvitationRoles.ts";
+import { countTeamAccess } from "./countTeamAccess.ts";
 import { createBuiltInRoles } from "./createBuiltInRoles.ts";
 import { deleteCustomerServiceAccess } from "./deleteCustomerServiceAccess.ts";
 import { deleteProductAccess } from "./deleteProductAccess.ts";
@@ -12,6 +14,7 @@ import { giveAssignments } from "./giveAssignments.ts";
 import { changeCustomerServicePermissions } from "./changeCustomerServicePermissions.ts";
 import { giveInvitedRoles } from "./giveInvitedRoles.ts";
 import { removeSubjectAssignments } from "./removeSubjectAssignments.ts";
+import { listPrincipalAccess } from "./listPrincipalAccess.ts";
 import { restoreOwnership } from "./restoreOwnership.ts";
 import { restoreRolePermissions } from "./restoreRolePermissions.ts";
 import { transferOwnership } from "./transferOwnership.ts";
@@ -30,6 +33,9 @@ export const ACCESS_OPERATIONS: IAccessOperations = {
   checkInvitationRoles,
   giveInvitedRoles,
   assertTeamAccessHeld,
+  assertInheritedAccessHeld,
+  countTeamAccess,
+  listPrincipalAccess,
   createBuiltInRoles,
   deleteTenantRelationships,
   deleteProductAccess,

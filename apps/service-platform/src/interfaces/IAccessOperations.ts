@@ -2,6 +2,10 @@ import type { IResult } from "@fundusstack/platform-sdk/core";
 import type { IRequestError } from "@fundusstack/server-sdk/http";
 import type { IRequestContext } from "./IRequestContext.ts";
 import type { IBuiltInRoles } from "./IBuiltInRoles.ts";
+import type { ICountTeamAccessArgs } from "./ICountTeamAccessArgs.ts";
+import type { IListPrincipalAccessArgs } from "./IListPrincipalAccessArgs.ts";
+import type { IPrincipalAccess } from "./IPrincipalAccess.ts";
+import type { ITeamAccessCounts } from "./ITeamAccessCounts.ts";
 import type { ICreateBuiltInRolesArgs } from "./ICreateBuiltInRolesArgs.ts";
 import type { IDeleteProductAccessArgs } from "./IDeleteProductAccessArgs.ts";
 import type { IDeleteTenantRelationshipsArgs } from "./IDeleteTenantRelationshipsArgs.ts";
@@ -12,6 +16,7 @@ import type { ICheckInvitationRolesArgs } from "./ICheckInvitationRolesArgs.ts";
 import type { IGiveInvitedRolesArgs } from "./IGiveInvitedRolesArgs.ts";
 import type { IRemoveSubjectAssignmentsArgs } from "./IRemoveSubjectAssignmentsArgs.ts";
 import type { ITakenAssignments } from "./ITakenAssignments.ts";
+import type { IAssertInheritedAccessHeldArgs } from "./IAssertInheritedAccessHeldArgs.ts";
 import type { IAssertTeamAccessHeldArgs } from "./IAssertTeamAccessHeldArgs.ts";
 import type { IEndAdministrationArgs } from "./IEndAdministrationArgs.ts";
 import type { IRestoreOwnershipArgs } from "./IRestoreOwnershipArgs.ts";
@@ -72,6 +77,21 @@ export interface IAccessOperations {
     context: IRequestContext,
     input: IAssertTeamAccessHeldArgs,
   ) => Promise<IResult<void, IRequestError>>;
+  /** Refuses to move a team below teams that pass on access the caller does not hold. */
+  readonly assertInheritedAccessHeld: (
+    context: IRequestContext,
+    input: IAssertInheritedAccessHeldArgs,
+  ) => Promise<IResult<void, IRequestError>>;
+  /** Counts the roles and permissions teams confer, by team id; none for a caller who may not see access. */
+  readonly countTeamAccess: (
+    context: IRequestContext,
+    input: ICountTeamAccessArgs,
+  ) => Promise<IResult<ReadonlyMap<string, ITeamAccessCounts>, IRequestError>>;
+  /** Lists what users and service accounts are given, by id; none for a caller who may not see access. */
+  readonly listPrincipalAccess: (
+    context: IRequestContext,
+    input: IListPrincipalAccessArgs,
+  ) => Promise<IResult<ReadonlyMap<string, IPrincipalAccess>, IRequestError>>;
   /** Creates the built-in roles of a new tenant. */
   readonly createBuiltInRoles: (
     input: ICreateBuiltInRolesArgs,

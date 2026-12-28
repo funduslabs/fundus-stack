@@ -19,5 +19,6 @@ export function teamFiltersOf(
     externalIds: filters["externalId"] ?? [],
     managedBy: filters["managedBy"] ?? [],
     ...(filters["search"] === undefined ? {} : { search: filters["search"].join(",") }),
+    ...(filters["nameOrMember"] === undefined ? {} : { nameOrMember: filters["nameOrMember"].join(",") }),
   };
 }

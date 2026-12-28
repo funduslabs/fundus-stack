@@ -1986,9 +1986,29 @@ export interface paths {
     head?: never;
     /**
      * Update a team
-     * @description Changing `relationships.parent` moves the team with its subteams; a parent that is the team itself or one of its subteams is a 409 `team_cycle`. A team with `managedBy` set is maintained by that connector: changing `name`, `description` or `externalId` is 409 `managed_externally`; `parent` stays editable, since identity providers have flat groups. Admins release a team with `managedBy: null`; setting a connector is reserved for the connector itself (403).
+     * @description Changing `relationships.parent` moves the team with its subteams; a parent that is the team itself or one of its subteams is a 409 `team_cycle`. The caller must hold every permission the team newly inherits there (roles and permissions given with `shouldIncludeSubteams` to the new parent and the teams above it), and be an owner if that includes the owner role: 403 `permission_not_held` (no escalation). A team with `managedBy` set is maintained by that connector: changing `name`, `description` or `externalId` is 409 `managed_externally`; `parent` stays editable, since identity providers have flat groups. Admins release a team with `managedBy: null`; setting a connector is reserved for the connector itself (403).
      */
     patch: operations["updateTeam"];
+    trace?: never;
+  };
+  "/api/platform/v1/organization/teams/{id}/move-members": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Move members to another team
+     * @description Takes direct members out of this team and puts them into the team of `relationships.target`, all or none. The caller must hold every permission that team confers on its members (its own roles and permissions and those of the teams above it given with `shouldIncludeSubteams`), and be an owner if that includes the owner role: 403 `permission_not_held` (no escalation). A target that does not exist or is this team, and an entry that is not a direct member of this team, are 422; a member who is in the target already only leaves this team. Returns the team the members left. Emits one `platform.team.member_removed` per member and one `platform.team.member_added` per member new to the target.
+     */
+    post: operations["moveMembersTeam"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
     trace?: never;
   };
   "/api/platform/v1/organization/teams/{id}/relationships/members": {
@@ -5141,6 +5161,12 @@ export interface components {
        * @enum {string|null}
        */
       readonly builtIn?: "owner" | "admin" | "member" | null;
+      /** @description How many principals hold the role directly; users who hold it through a team are not counted. Only in the list of roles, and absent for the built-in `member`, which every active user holds. */
+      readonly assigneeCounts?: {
+        users: number;
+        teams: number;
+        serviceAccounts: number;
+      };
       readonly createdAt?: components["schemas"]["Timestamp"];
       readonly updatedAt?: components["schemas"]["Timestamp"];
     };
@@ -6052,6 +6078,30 @@ export interface components {
       type: "teams";
       id: components["schemas"]["Id"];
     };
+    TeamMemberIdentifier: {
+      /** @enum {unknown} */
+      type: "users" | "service-accounts";
+      id: components["schemas"]["Id"];
+      meta?: {
+        /** @description What the member is given directly, by its teams and by the teams above them; without the built-in `member`. Only for callers with `platform.view_access`. */
+        access?: {
+          /** @description The roles, each once. */
+          roles: {
+            id: components["schemas"]["Id"];
+            /** @description Whether the role is given to the member itself. */
+            isDirect: boolean;
+            /** @description Ids of the teams that pass the role on. */
+            teamIds: components["schemas"]["Id"][];
+          }[];
+          /** @description Ids of the permissions given without a role. */
+          permissionIds: string[];
+        };
+      };
+    };
+    TeamMemberLinkageListDocument: {
+      data: components["schemas"]["TeamMemberIdentifier"][];
+      links?: components["schemas"]["ListLinks"];
+    };
     Teams: {
       /** @constant */
       type: "teams";
@@ -6084,6 +6134,13 @@ export interface components {
        * @example 019a2f64-7c1e-7b3a-9f2d-5c8e1a4b6d71
        */
       readonly managedBy?: string | null;
+      /** @description What the team holds, in numbers: direct members (users and service accounts), direct subteams the caller may see, and the roles and permissions it confers on its members, those inherited from the teams above it included. `roles` and `permissions` are absent without `platform.view_access`. Only in the list of teams. */
+      readonly counts?: {
+        members: number;
+        subteams: number;
+        roles?: number;
+        permissions?: number;
+      };
       readonly createdAt?: components["schemas"]["Timestamp"];
       readonly updatedAt?: components["schemas"]["Timestamp"];
     };
@@ -6110,6 +6167,31 @@ export interface components {
       included?: Record<string, unknown>[];
       links?: components["schemas"]["ListLinks"];
       meta?: components["schemas"]["ListMeta"];
+    };
+    TeamsMoveMembersDocument: {
+      data: {
+        /** @constant */
+        type: "teams";
+        id: components["schemas"]["Id"];
+        relationships: {
+          /** @description The team the members move to. */
+          target: {
+            data: {
+              /** @constant */
+              type: "teams";
+              id: components["schemas"]["Id"];
+            };
+          };
+          /** @description The members that move; each is a direct member of the team of the path. */
+          members: {
+            data: {
+              /** @enum {unknown} */
+              type: "users" | "service-accounts";
+              id: components["schemas"]["Id"];
+            }[];
+          };
+        };
+      };
     };
     TeamsUpdateDocument: {
       data: {
@@ -11111,6 +11193,8 @@ export interface operations {
         /** @description Comma-separated values match any. */
         "filter[id]"?: string;
         "filter[search]"?: string;
+        /** @description Teams whose name contains the text, or that have a direct member (user or service account) whose name or email does. */
+        "filter[nameOrMember]"?: string;
         /** @description Comma-separated, `-` for descending. Fields: `name`, `createdAt`. */
         sort?: string;
         /** @description Subteams of these teams (comma-separated ids); `null` for top-level teams. */
@@ -11270,6 +11354,38 @@ export interface operations {
       429: components["responses"]["TooManyRequests"];
     };
   };
+  moveMembersTeam: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components["parameters"]["Id"];
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/vnd.api+json": components["schemas"]["TeamsMoveMembersDocument"];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          ETag: components["headers"]["ETag"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/vnd.api+json": components["schemas"]["TeamsDocument"];
+        };
+      };
+      401: components["responses"]["Unauthorized"];
+      403: components["responses"]["Forbidden"];
+      404: components["responses"]["NotFound"];
+      422: components["responses"]["Unprocessable"];
+      429: components["responses"]["TooManyRequests"];
+    };
+  };
   listTeamMembers: {
     parameters: {
       query?: {
@@ -11293,7 +11409,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          "application/vnd.api+json": components["schemas"]["ToMany"];
+          "application/vnd.api+json": components["schemas"]["TeamMemberLinkageListDocument"];
         };
       };
       401: components["responses"]["Unauthorized"];

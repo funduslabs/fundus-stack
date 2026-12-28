@@ -9589,6 +9589,15 @@
             }
           },
           {
+            "name": "filter[nameOrMember]",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "minLength": 2
+            },
+            "description": "Teams whose name contains the text, or that have a direct member (user or service account) whose name or email does."
+          },
+          {
             "name": "sort",
             "in": "query",
             "schema": {
@@ -9934,7 +9943,7 @@
         },
         "operationId": "updateTeam",
         "summary": "Update a team",
-        "description": "Changing `relationships.parent` moves the team with its subteams; a parent that is the team itself or one of its subteams is a 409 `team_cycle`. A team with `managedBy` set is maintained by that connector: changing `name`, `description` or `externalId` is 409 `managed_externally`; `parent` stays editable, since identity providers have flat groups. Admins release a team with `managedBy: null`; setting a connector is reserved for the connector itself (403).",
+        "description": "Changing `relationships.parent` moves the team with its subteams; a parent that is the team itself or one of its subteams is a 409 `team_cycle`. The caller must hold every permission the team newly inherits there (roles and permissions given with `shouldIncludeSubteams` to the new parent and the teams above it), and be an owner if that includes the owner role: 403 `permission_not_held` (no escalation). A team with `managedBy` set is maintained by that connector: changing `name`, `description` or `externalId` is 409 `managed_externally`; `parent` stays editable, since identity providers have flat groups. Admins release a team with `managedBy: null`; setting a connector is reserved for the connector itself (403).",
         "servers": [
           {
             "url": "https://{tenantHost}",
@@ -9962,6 +9971,78 @@
         ],
         "x-fundus-permission": "platform.manage_teams",
         "x-fundus-events": ["platform.team.updated"]
+      }
+    },
+    "/api/platform/v1/organization/teams/{id}/move-members": {
+      "post": {
+        "tags": ["teams"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/vnd.api+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TeamsDocument"
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/Unprocessable"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        },
+        "operationId": "moveMembersTeam",
+        "summary": "Move members to another team",
+        "description": "Takes direct members out of this team and puts them into the team of `relationships.target`, all or none. The caller must hold every permission that team confers on its members (its own roles and permissions and those of the teams above it given with `shouldIncludeSubteams`), and be an owner if that includes the owner role: 403 `permission_not_held` (no escalation). A target that does not exist or is this team, and an entry that is not a direct member of this team, are 422; a member who is in the target already only leaves this team. Returns the team the members left. Emits one `platform.team.member_removed` per member and one `platform.team.member_added` per member new to the target.",
+        "servers": [
+          {
+            "url": "https://{tenantHost}",
+            "variables": {
+              "tenantHost": {
+                "default": "acme.example.com"
+              }
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/vnd.api+json": {
+              "schema": {
+                "$ref": "#/components/schemas/TeamsMoveMembersDocument"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "productJwt": []
+          }
+        ],
+        "x-fundus-permission": "platform.manage_teams",
+        "x-fundus-events": ["platform.team.member_removed", "platform.team.member_added"]
       }
     },
     "/api/platform/v1/organization/teams/{id}/relationships/members": {
@@ -10042,7 +10123,7 @@
             "content": {
               "application/vnd.api+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ToMany"
+                  "$ref": "#/components/schemas/TeamMemberLinkageListDocument"
                 }
               }
             }
@@ -21809,6 +21890,26 @@
             "description": "`owner` holds every permission and cannot be changed. `admin` and `member` can change their permissions but not their name. `member` is held by every active user. Null: a custom role.",
             "readOnly": true
           },
+          "assigneeCounts": {
+            "type": "object",
+            "required": ["users", "teams", "serviceAccounts"],
+            "properties": {
+              "users": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "teams": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "serviceAccounts": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "description": "How many principals hold the role directly; users who hold it through a team are not counted. Only in the list of roles, and absent for the built-in `member`, which every active user holds.",
+            "readOnly": true
+          },
           "createdAt": {
             "$ref": "#/components/schemas/Timestamp",
             "readOnly": true
@@ -24075,6 +24176,76 @@
           }
         }
       },
+      "TeamMemberIdentifier": {
+        "type": "object",
+        "required": ["type", "id"],
+        "properties": {
+          "type": {
+            "enum": ["users", "service-accounts"]
+          },
+          "id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "meta": {
+            "type": "object",
+            "properties": {
+              "access": {
+                "type": "object",
+                "required": ["roles", "permissionIds"],
+                "description": "What the member is given directly, by its teams and by the teams above them; without the built-in `member`. Only for callers with `platform.view_access`.",
+                "properties": {
+                  "roles": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "required": ["id", "isDirect", "teamIds"],
+                      "properties": {
+                        "id": {
+                          "$ref": "#/components/schemas/Id"
+                        },
+                        "isDirect": {
+                          "type": "boolean",
+                          "description": "Whether the role is given to the member itself."
+                        },
+                        "teamIds": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/Id"
+                          },
+                          "description": "Ids of the teams that pass the role on."
+                        }
+                      }
+                    },
+                    "description": "The roles, each once."
+                  },
+                  "permissionIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Ids of the permissions given without a role."
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "TeamMemberLinkageListDocument": {
+        "type": "object",
+        "required": ["data"],
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TeamMemberIdentifier"
+            }
+          },
+          "links": {
+            "$ref": "#/components/schemas/ListLinks"
+          }
+        }
+      },
       "Teams": {
         "type": "object",
         "required": ["type", "id", "attributes"],
@@ -24145,6 +24316,30 @@
             "type": ["string", "null"],
             "description": "`null`, or the id of the connector (SCIM, Fundus Cloud) that maintains this team. Fields it maintains are locked (409 `managed_externally`); admins can only set it to `null` to release the team.",
             "examples": [null, "019a2f64-7c1e-7b3a-9f2d-5c8e1a4b6d71"],
+            "readOnly": true
+          },
+          "counts": {
+            "type": "object",
+            "required": ["members", "subteams"],
+            "properties": {
+              "members": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "subteams": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "roles": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "permissions": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "description": "What the team holds, in numbers: direct members (users and service accounts), direct subteams the caller may see, and the roles and permissions it confers on its members, those inherited from the teams above it included. `roles` and `permissions` are absent without `platform.view_access`. Only in the list of teams.",
             "readOnly": true
           },
           "createdAt": {
@@ -24235,6 +24430,73 @@
           },
           "meta": {
             "$ref": "#/components/schemas/ListMeta"
+          }
+        }
+      },
+      "TeamsMoveMembersDocument": {
+        "type": "object",
+        "required": ["data"],
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": ["type", "id", "relationships"],
+            "properties": {
+              "type": {
+                "const": "teams"
+              },
+              "id": {
+                "$ref": "#/components/schemas/Id"
+              },
+              "relationships": {
+                "type": "object",
+                "required": ["target", "members"],
+                "properties": {
+                  "target": {
+                    "type": "object",
+                    "description": "The team the members move to.",
+                    "required": ["data"],
+                    "properties": {
+                      "data": {
+                        "type": "object",
+                        "required": ["type", "id"],
+                        "properties": {
+                          "type": {
+                            "const": "teams"
+                          },
+                          "id": {
+                            "$ref": "#/components/schemas/Id"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "members": {
+                    "type": "object",
+                    "description": "The members that move; each is a direct member of the team of the path.",
+                    "required": ["data"],
+                    "properties": {
+                      "data": {
+                        "type": "array",
+                        "minItems": 1,
+                        "maxItems": 200,
+                        "items": {
+                          "type": "object",
+                          "required": ["type", "id"],
+                          "properties": {
+                            "type": {
+                              "enum": ["users", "service-accounts"]
+                            },
+                            "id": {
+                              "$ref": "#/components/schemas/Id"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       },

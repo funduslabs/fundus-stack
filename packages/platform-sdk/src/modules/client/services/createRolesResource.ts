@@ -6,9 +6,9 @@ import type { IRequestSettings } from "../../api/interfaces/IRequestSettings.ts"
 import { signalOption } from "../../api/services/signalOption.ts";
 import { listOperations } from "./listOperations.ts";
 import { readPages } from "./readPages.ts";
-import { readResource } from "./readResource.ts";
+import { readDocument } from "./readDocument.ts";
 import { readResourcePage } from "./readResourcePage.ts";
-import { toResource } from "./toResource.ts";
+import { toRole } from "./toRole.ts";
 import { requireId } from "./requireId.ts";
 import { toAssignee } from "./toAssignee.ts";
 import type { IAssignee } from "../interfaces/IAssignee.ts";
@@ -17,7 +17,6 @@ import type { IPlatformPage } from "../interfaces/IPlatformPage.ts";
 import type { IRelationshipPageRequest } from "../interfaces/IRelationshipPageRequest.ts";
 import type { IRole } from "../interfaces/IRole.ts";
 import type { IRolesResource } from "../interfaces/IRolesResource.ts";
-import { roleSchema } from "../schemas/roleSchema.ts";
 
 /**
  * The roles of the organisation (`/organization/roles`) and their assignees, read-only.
@@ -39,7 +38,7 @@ export function createRolesResource(api: IPlatformApi): IRolesResource {
             ...signalOption(signal),
           }),
         operation,
-        (value) => toResource(value, { operation, type: "roles", schema: roleSchema }),
+        (value) => toRole(value, operation),
       );
     }),
     get: (id, options) => getRole(api, id, options),
@@ -56,15 +55,17 @@ async function getRole(
 ): Promise<IResult<IRole, IApiError>> {
   const checkedId = requireId(id, "role");
   if (!checkedId.isOk) return checkedId;
-  return readResource(
+  const operation = "GET /organization/roles/{id}";
+  const answer = await readDocument(
     () =>
       api.GET("/api/platform/v1/organization/roles/{id}", {
         params: { path: { id: checkedId.value } },
         headers: jsonApiAccept,
         ...signalOption(options?.signal),
       }),
-    { operation: "GET /organization/roles/{id}", type: "roles", schema: roleSchema },
+    operation,
   );
+  return answer.isOk ? toRole(answer.value.data, operation) : answer;
 }
 
 /** One page of the direct assignees of a role. */

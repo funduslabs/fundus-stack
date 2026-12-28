@@ -110,6 +110,8 @@ export type { ICreateServiceCredentialsArgs } from "./modules/client/interfaces/
 export type { ITeam } from "./modules/client/interfaces/ITeam.ts";
 export type { ITeamFilter } from "./modules/client/interfaces/ITeamFilter.ts";
 export type { ITeamMember } from "./modules/client/interfaces/ITeamMember.ts";
+export type { ITeamMemberAccess } from "./modules/client/interfaces/ITeamMemberAccess.ts";
+export type { ITeamMemberRole } from "./modules/client/interfaces/ITeamMemberRole.ts";
 export type { ITeamsResource } from "./modules/client/interfaces/ITeamsResource.ts";
 export type { IUpdateRelationshipsArgs } from "./modules/client/interfaces/IUpdateRelationshipsArgs.ts";
 export type { IUpdateCustomerServiceArgs } from "./modules/client/interfaces/IUpdateCustomerServiceArgs.ts";

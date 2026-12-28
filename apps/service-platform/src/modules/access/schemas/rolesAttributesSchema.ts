@@ -14,6 +14,18 @@ export const rolesAttributesSchema = z.object({
    */
   builtIn: z.union([z.literal("owner"), z.literal("admin"), z.literal("member"), z.null()]).optional(),
   /**
+   * How many principals hold the role directly; users who hold it through a team are not counted. Only in the list of roles, and absent for the built-in `member`, which every active user holds.
+   *
+   * Read-only: set by the server, ignored in requests.
+   */
+  assigneeCounts: z
+    .object({
+      users: z.number().int().min(0),
+      teams: z.number().int().min(0),
+      serviceAccounts: z.number().int().min(0),
+    })
+    .optional(),
+  /**
    * Read-only: set by the server, ignored in requests.
    */
   createdAt: timestampSchema.optional(),

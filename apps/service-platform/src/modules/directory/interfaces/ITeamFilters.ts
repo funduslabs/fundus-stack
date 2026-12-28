@@ -18,4 +18,6 @@ export interface ITeamFilters {
   readonly managedBy: readonly string[];
   /** `filter[search]`: text in the name. */
   readonly search?: string;
+  /** `filter[nameOrMember]`: text in the name, or in the name or email of a direct member. */
+  readonly nameOrMember?: string;
 }

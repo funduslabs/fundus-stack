@@ -10,12 +10,13 @@ import { applyTeamUpdate } from "./applyTeamUpdate.ts";
 
 /**
  * Changes a team or moves it to another parent (`platform.team.updated`). A parent
- * inside the team is `409` `team_cycle`, an unknown one `422`; fields the
+ * inside the team is `409` `team_cycle`, an unknown one `422`, one that passes on
+ * access the caller does not hold `403` `permission_not_held`; fields the
  * team's connector maintains are `409` `managed_externally`. A refusal
  * rolls the transaction back.
  *
  * @param context - The context of the request.
- * @param input - The team, the document and `If-Match`.
+ * @param input - The team, the document, `If-Match` and the writes of access.
  * @returns The team as stored, or why the change is refused.
  */
 export async function updateTeam(

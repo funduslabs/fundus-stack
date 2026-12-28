@@ -20,6 +20,7 @@ export function toTeamResource(_context: IRequestContext, team: ITeam): IJsonApi
       description: team.description,
       externalId: team.externalId,
       managedBy: team.managedBy,
+      ...(team.counts === undefined ? {} : { counts: team.counts }),
       createdAt: team.createdAt.toISOString(),
       updatedAt: team.updatedAt.toISOString(),
     },

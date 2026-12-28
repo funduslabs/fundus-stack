@@ -3,6 +3,7 @@ import { defineHandler, defineRouteMeta } from "nitro";
 import { operationMiddleware } from "../../../../../../services/operationMiddleware.ts";
 import { operationResponses } from "../../../../../../services/operationResponses.ts";
 import { readRequestContext } from "../../../../../../services/readRequestContext.ts";
+import { ACCESS_OPERATIONS } from "../../../../../../modules/access/services/ACCESS_OPERATIONS.ts";
 import { listTeamsHandler } from "../../../../../../modules/directory/services/listTeamsHandler.ts";
 import { listTeamsQuerySchema } from "../../../../../../modules/directory/schemas/listTeamsQuerySchema.ts";
 import { teamsListDocumentSchema } from "../../../../../../modules/directory/schemas/teamsListDocumentSchema.ts";
@@ -25,6 +26,13 @@ defineRouteMeta({
         description: "Comma-separated values match any.",
       },
       { name: "filter[search]", in: "query", schema: { type: "string", minLength: 2 } },
+      {
+        name: "filter[nameOrMember]",
+        in: "query",
+        schema: { type: "string", minLength: 2 },
+        description:
+          "Teams whose name contains the text, or that have a direct member (user or service account) whose name or email does.",
+      },
       {
         name: "sort",
         in: "query",
@@ -87,7 +95,7 @@ export default defineHandler({
     if (!context.isOk) throw toHttpError(context.error);
     const query = await readValidatedQuery(event, { schema: listTeamsQuerySchema });
     if (!query.isOk) throw toHttpError(query.error);
-    const result = await listTeamsHandler(context.value, { query: query.value });
+    const result = await listTeamsHandler(context.value, { query: query.value, access: ACCESS_OPERATIONS });
     if (!result.isOk) throw toHttpError(result.error);
     return result.value;
   },

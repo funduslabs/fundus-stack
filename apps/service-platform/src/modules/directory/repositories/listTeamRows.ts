@@ -4,6 +4,7 @@ import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.
 import type { ITeam } from "../interfaces/ITeam.ts";
 import type { ITeamListQuery } from "../interfaces/ITeamListQuery.ts";
 import { directoryTeam } from "../tables/directoryTeam.ts";
+import { teamNameOrMemberCondition } from "./teamNameOrMemberCondition.ts";
 import { teamSortColumns } from "./teamSortColumns.ts";
 
 /** Sort fields whose cursor values are timestamps. */
@@ -27,7 +28,7 @@ export async function listTeamRows(transaction: ITenantTransaction, input: ITeam
       and(
         eq(directoryTeam.tenantId, transaction.tenantId),
         input.visibleIds === undefined ? undefined : inArray(directoryTeam.id, [...input.visibleIds]),
-        ...filterConditions(input),
+        ...filterConditions(transaction, input),
         after,
       ),
     )
@@ -36,15 +37,22 @@ export async function listTeamRows(transaction: ITenantTransaction, input: ITeam
 }
 
 /** The conditions of the `filter[…]` parameters. */
-function filterConditions(input: ITeamListQuery): (SQL | undefined)[] {
-  const pattern = input.search === undefined ? undefined : `%${input.search.replace(/[\\%_]/gu, "\\$&")}%`;
+function filterConditions(transaction: ITenantTransaction, input: ITeamListQuery): (SQL | undefined)[] {
   return [
     input.ids.length > 0 ? inArray(directoryTeam.id, [...input.ids]) : undefined,
     input.externalIds.length > 0 ? inArray(directoryTeam.externalId, [...input.externalIds]) : undefined,
     nullableCondition(directoryTeam.parentId, input.parents),
     nullableCondition(directoryTeam.managedBy, input.managedBy),
-    pattern === undefined ? undefined : ilike(directoryTeam.name, pattern),
+    input.search === undefined ? undefined : ilike(directoryTeam.name, patternOf(input.search)),
+    input.nameOrMember === undefined
+      ? undefined
+      : teamNameOrMemberCondition(transaction, patternOf(input.nameOrMember)),
   ];
+}
+
+/** The `ilike` pattern of a text anywhere in a value. */
+function patternOf(text: string): string {
+  return `%${text.replace(/[\\%_]/gu, "\\$&")}%`;
 }
 
 /** A filter on a nullable column: the values, and `null` for rows without one. */
