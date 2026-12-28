@@ -421,6 +421,12 @@ export function platformHandlers(options: PlatformHandlersOptions = {}): Request
   const roles = new Store(copyOf(fixtures.roles), "rol");
   const permissions = new Store(copyOf(fixtures.permissions), "permission");
   const serviceAccounts = new Store(copyOf(fixtures.serviceAccounts), "01900000-0004-7000-8001-");
+  /** A deleted user or service account leaves their teams. */
+  function dropDeletedMembers(): void {
+    for (const [team, linkage] of Object.entries(members)) {
+      members[team] = linkage.filter(({ id }) => (users.find(id) ?? serviceAccounts.find(id)) !== undefined);
+    }
+  }
   const products = copyOf(fixtures.products);
   const applications = new Store(copyOf(fixtures.applications), "app");
   const subscriptions = new Store(copyOf(fixtures.webhookSubscriptions), "01900000-000f-7000-8001-");
@@ -483,6 +489,43 @@ export function platformHandlers(options: PlatformHandlersOptions = {}): Request
         ...subject,
         meta: { shouldIncludeSubteams: shouldIncludeSubteams === true },
       }));
+  const linkedIds = (resource: Resource | undefined, name: string): string[] =>
+    [(resource?.relationships?.[name]?.data ?? []) as Linkage | Linkage[]].flat().map((entry) => entry.id);
+  /** A team and the teams above it. */
+  const lineOf = (id: string | undefined): string[] =>
+    id === undefined ? [] : [id, ...lineOf(linkedIds(teams.find(id), "parent")[0])];
+  /** What a member is given directly, by its teams and by the teams above them. */
+  const accessOf = (memberId: string) => {
+    const own = Object.keys(members).filter((id) => members[id]?.some((member) => member.id === memberId));
+    const line = own.flatMap(lineOf);
+    const given = assignments.filter(
+      ({ subject, shouldIncludeSubteams }) =>
+        subject.id === memberId ||
+        own.includes(subject.id) ||
+        (shouldIncludeSubteams === true && line.includes(subject.id)),
+    );
+    const idsOf = (kind: Assignment["kind"]) => [
+      ...new Set(given.filter((entry) => entry.kind === kind).map((entry) => entry.id)),
+    ];
+    const teamIdsOf = (roleId: string) =>
+      given
+        .filter(({ kind, id, subject }) => kind === "roles" && id === roleId && subject.type === "teams")
+        .map(({ subject }) => subject.id);
+    const isDirect = (roleId: string) =>
+      given.some(({ kind, id, subject }) => kind === "roles" && id === roleId && subject.id === memberId);
+    return {
+      roles: idsOf("roles").map((id) => ({ id, isDirect: isDirect(id), teamIds: teamIdsOf(id) })),
+      permissionIds: idsOf("permissions"),
+    };
+  };
+  /** Whether the persona holds a role or permission, as the platform demands of who gives it. */
+  const isHeld = ({ kind, id }: Assignment): boolean => {
+    if (kind === "permissions") return access.permissions.includes(id);
+    const role = roles.find(id);
+    if (role?.attributes?.["builtIn"] === "owner")
+      return assigneesOf("roles", id).some((assignee) => assignee.id === access.userId);
+    return linkedIds(role, "permissions").every((permission) => access.permissions.includes(permission));
+  };
   return [
     // The session and the screens before the console.
     storyAccessHandler(access, channels),
@@ -654,10 +697,15 @@ export function platformHandlers(options: PlatformHandlersOptions = {}): Request
 
     // Teams, roles, permissions and who holds them.
     http.get(`${ORGANIZATION}/teams/:id/relationships/members`, ({ params }) => {
+      dropDeletedMembers();
       // A team created in the story has no members yet.
       const id = String(params["id"]);
       const linkage = members[id] ?? (teams.find(id) === undefined ? undefined : []);
-      return linkage === undefined ? notFound() : document({ data: linkage, links: { next: null } });
+      if (linkage === undefined) return notFound();
+      if (!access.permissions.includes("platform.view_access"))
+        return document({ data: linkage, links: { next: null } });
+      const data = linkage.map((member) => ({ ...member, meta: { access: accessOf(member.id) } }));
+      return document({ data, links: { next: null } });
     }),
     http.post(`${ORGANIZATION}/teams/:id/relationships/members`, async ({ request, params }) => {
       const linkage = (members[String(params["id"])] ??= []);
@@ -672,6 +720,34 @@ export function platformHandlers(options: PlatformHandlersOptions = {}): Request
         (member) => !removed.has(member.id),
       );
       return noContent();
+    }),
+    // All or none, and nobody moves a member to where they get what the viewer does not hold.
+    http.post(`${ORGANIZATION}/teams/:id/move-members`, async ({ request, params }) => {
+      const id = String(params["id"]);
+      const team = teams.find(id);
+      if (team === undefined) return notFound();
+      const { target, members: moved } = (await bodyOf(request)).data.relationships;
+      const targetId = String(target.data.id);
+      const ids = new Set((moved.data as Linkage[]).map((member) => member.id));
+      const leaving = (members[id] ?? []).filter((member) => ids.has(member.id));
+      if (teams.find(targetId) === undefined || targetId === id || leaving.length !== ids.size) {
+        return refuse(422, "validation_failed", "Only direct members move, and to another team.");
+      }
+      const line = lineOf(targetId);
+      const isRefused = assignments.some(
+        (given) =>
+          (given.subject.id === targetId ||
+            (given.shouldIncludeSubteams === true && line.includes(given.subject.id))) &&
+          !isHeld(given),
+      );
+      if (isRefused) return refuse(403, "permission_not_held", "You do not hold what the team gives.");
+      const present = new Set((members[targetId] ?? []).map((member) => member.id));
+      members[id] = (members[id] ?? []).filter((member) => !ids.has(member.id));
+      members[targetId] = [
+        ...(members[targetId] ?? []),
+        ...leaving.filter((member) => !present.has(member.id)),
+      ];
+      return document({ data: team });
     }),
     http.get(`${ORGANIZATION}/:type/:id/relationships/:kind`, ({ params }) => {
       const { type, id, kind } = params as { type: string; id: string; kind: string };
@@ -695,6 +771,13 @@ export function platformHandlers(options: PlatformHandlersOptions = {}): Request
       for (const entry of ((await bodyOf(request)).data ?? []) as Linkage[]) {
         if (kind === "permissions" && !access.permissions.includes(entry.id)) {
           return refuse(403, "permission_not_held", `You do not hold ${entry.id}.`);
+        }
+        if (
+          kind === "roles" &&
+          roles.find(entry.id)?.attributes?.["builtIn"] === "owner" &&
+          !assigneesOf("roles", entry.id).some((assignee) => assignee.id === access.userId)
+        ) {
+          return refuse(403, "permission_not_held", "Only owners give or take the owner role.");
         }
         const index = assignments.findIndex(
           (assignment) =>
@@ -720,7 +803,75 @@ export function platformHandlers(options: PlatformHandlersOptions = {}): Request
       }
       return noContent();
     }),
+    // Nobody moves a team to where it inherits what they do not hold; any other change goes to the collection.
+    http.patch(`${ORGANIZATION}/teams/:id`, async ({ request, params }) => {
+      const parent = (await bodyOf(request.clone())).data?.relationships?.parent?.data;
+      const current = lineOf(String(params["id"]));
+      const added = lineOf(parent?.id).filter((id) => !current.includes(id));
+      const isRefused = assignments.some(
+        (given) => given.shouldIncludeSubteams === true && added.includes(given.subject.id) && !isHeld(given),
+      );
+      return isRefused ? refuse(403, "permission_not_held", "You do not hold what it inherits.") : undefined;
+    }),
+    // The list counts what each team holds; roles and permissions only for who may see access.
+    http.get(`${ORGANIZATION}/teams`, ({ request }) => {
+      dropDeletedMembers();
+      const wanted = new URL(request.url).searchParams.get("filter[nameOrMember]")?.toLowerCase() ?? "";
+      const isWanted = (resource: Resource | undefined): boolean =>
+        resource !== undefined && searchTextOf(resource).toLowerCase().includes(wanted);
+      const found = teams.items.filter(
+        (team) =>
+          isWanted(team) ||
+          members[team.id]?.some(({ id }) => isWanted(users.find(id) ?? serviceAccounts.find(id))),
+      );
+      return list(
+        found.map((team) => {
+          const line = lineOf(team.id);
+          const given = assignments.filter(
+            ({ subject, shouldIncludeSubteams }) =>
+              subject.id === team.id || (shouldIncludeSubteams === true && line.includes(subject.id)),
+          );
+          const idsOf = (kind: Assignment["kind"]) =>
+            given.filter((entry) => entry.kind === kind).map((entry) => entry.id);
+          const roleIds = new Set(idsOf("roles"));
+          const conferred = [...roleIds].flatMap((id) => linkedIds(roles.find(id), "permissions"));
+          const counts = {
+            members: members[team.id]?.length ?? 0,
+            subteams: teams.items.filter((other) => linkedIds(other, "parent")[0] === team.id).length,
+            ...(access.permissions.includes("platform.view_access") && {
+              roles: roleIds.size,
+              permissions: new Set([...idsOf("permissions"), ...conferred]).size,
+            }),
+          };
+          return { ...team, attributes: { ...team.attributes, counts } };
+        }),
+        request,
+      );
+    }),
     ...collection(`${ORGANIZATION}/teams`, teams),
+    // The list counts who holds each role directly; everybody holds the built-in `member`.
+    http.get(`${ORGANIZATION}/roles`, ({ request }) =>
+      list(
+        roles.items.map((role) => {
+          if (role.attributes?.["builtIn"] === "member") return role;
+          const held = assigneesOf("roles", role.id);
+          const countOf = (type: string) => held.filter((assignee) => assignee.type === type).length;
+          const assigneeCounts = {
+            users: countOf("users"),
+            teams: countOf("teams"),
+            serviceAccounts: countOf("service-accounts"),
+          };
+          return { ...role, attributes: { ...role.attributes, assigneeCounts } };
+        }),
+        request,
+      ),
+    ),
+    // Names of roles are unique, as the platform demands.
+    http.post(`${ORGANIZATION}/roles`, async ({ request }) => {
+      const name = (await bodyOf(request.clone())).data?.attributes?.name;
+      if (!roles.items.some((role) => role.attributes?.["name"] === name)) return undefined;
+      return refuse(409, "role_name_taken", "Another role has this name.");
+    }),
     ...collection(`${ORGANIZATION}/roles`, roles),
     ...collection(`${ORGANIZATION}/permissions`, permissions),
 

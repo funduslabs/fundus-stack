@@ -141,7 +141,7 @@ test.describe("creating", () => {
     await expect(dialog.getByRole("alert")).toHaveText("The folder already has something with this name.");
     await dialog.getByLabel("Name").fill("STRIPE_RESTRICTED_KEY");
     await dialog.getByRole("button", { name: "Create Secret" }).click();
-    await expect(toasts(page).getByText("STRIPE_RESTRICTED_KEY was created.")).toBeVisible();
+    await expect(toasts(page).getByText("“STRIPE_RESTRICTED_KEY” was created.")).toBeVisible();
     await expect(dialog).toBeHidden();
     await expect(page.getByRole("button", { name: "New Secret" })).toBeFocused();
     await expect(page.getByRole("link", { name: "STRIPE_RESTRICTED_KEY" })).toBeVisible();
@@ -210,7 +210,7 @@ test.describe("deleting", () => {
   test("a folder in use lists the consumers and offers no way on", async ({ page }) => {
     await openStory(page, "routes-secrets--source-folder");
     await askToDeleteFolder(page);
-    const dialog = page.getByRole("alertdialog", { name: "Delete the folder /payments/db?" });
+    const dialog = page.getByRole("alertdialog", { name: "Delete the folder “/payments/db”?" });
     await dialog.getByRole("button", { name: "Delete Folder" }).click();
     await expect(dialog.getByText("Services still use it")).toBeVisible();
     await expect(dialog.getByText("gateway/server:123", { exact: false })).toBeVisible();
@@ -231,7 +231,7 @@ test.describe("deleting", () => {
   test("a secret in use lists the consumers, one without any goes", async ({ page }) => {
     await openStory(page, "routes-secrets--secret");
     await page.getByRole("button", { name: "Delete" }).click();
-    const dialog = page.getByRole("alertdialog", { name: "Delete STRIPE_API_KEY?" });
+    const dialog = page.getByRole("alertdialog", { name: "Delete “STRIPE_API_KEY”?" });
     await dialog.getByRole("button", { name: "Delete Secret" }).click();
     await expect(dialog.getByRole("listitem")).toHaveCount(2);
     await expect(dialog.getByRole("link", { name: "ci" })).toBeVisible();
@@ -289,10 +289,10 @@ test.describe("a secret", () => {
     const requests = platformRequests(page);
     await openStory(page, "routes-secrets--secret");
     await page.getByRole("button", { name: "Replace Value" }).click();
-    const dialog = page.getByRole("dialog", { name: "Replace the value of STRIPE_API_KEY" });
+    const dialog = page.getByRole("dialog", { name: "Replace the value of “STRIPE_API_KEY”" });
     await dialog.getByLabel("New value").fill("story-replaced-value");
     await dialog.getByRole("button", { name: "Replace Value" }).click();
-    await expect(toasts(page).getByText("The value of STRIPE_API_KEY was replaced.")).toBeVisible();
+    await expect(toasts(page).getByText("The value of “STRIPE_API_KEY” was replaced.")).toBeVisible();
     const patch = requests.find((request) => request.method() === "PATCH");
     expect(patch?.headers()["if-match"]).toBeTruthy();
     expect(await keptByPage(page)).not.toContain("story-replaced-value");
@@ -304,7 +304,7 @@ test.describe("a secret", () => {
     const requests = platformRequests(page);
     await openStory(page, "routes-secrets--secret");
     await page.getByRole("button", { name: "Replace Value" }).click();
-    const dialog = page.getByRole("dialog", { name: "Replace the value of STRIPE_API_KEY" });
+    const dialog = page.getByRole("dialog", { name: "Replace the value of “STRIPE_API_KEY”" });
     await dialog.getByLabel("New value").focus();
     await paste(page, KEY);
     await dialog.getByRole("button", { name: "Replace Value" }).click();
@@ -353,7 +353,7 @@ test.describe("the Access tab", () => {
     const requests = platformRequests(page);
     await openStory(page, "routes-secrets--folder-access");
     await page.getByRole("button", { name: "Give Access" }).click();
-    const dialog = page.getByRole("dialog", { name: "Give access to /payments" });
+    const dialog = page.getByRole("dialog", { name: "Give access to “/payments”" });
     await expect(dialog.getByRole("radio", { name: "Service Accounts" })).toBeVisible();
     await dialog.getByRole("combobox", { name: "Right" }).click();
     await page.getByRole("option", { name: "Reveal" }).click();
@@ -412,7 +412,7 @@ test.describe("importing a .env file", () => {
     await openStory(page, "routes-secrets--folder");
     await page.getByRole("button", { name: "More Actions" }).click();
     await page.getByRole("menuitem", { name: "Import .env" }).click();
-    const dialog = page.getByRole("dialog", { name: "Import a .env file into /payments" });
+    const dialog = page.getByRole("dialog", { name: "Import a .env file into “/payments”" });
     await dialog.getByRole("button", { name: "Import", exact: true }).click();
     await expect(dialog.getByText("Paste the content or choose a file.")).toBeVisible();
     await dialog.getByRole("textbox", { name: "Content" }).fill("lower=story-imported");

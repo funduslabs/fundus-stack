@@ -10,6 +10,6 @@ export interface IConfirmation {
   readonly confirm: string;
   /** Whether the change cannot be undone, so the action is shown as dangerous. */
   readonly isDanger?: boolean;
-  /** The change; the dialog stays open while it runs and closes afterwards. */
-  readonly run: () => Promise<void>;
+  /** The change; the dialog stays open while a promise it returns is pending, else it closes at once. */
+  readonly run: () => Promise<void> | void;
 }

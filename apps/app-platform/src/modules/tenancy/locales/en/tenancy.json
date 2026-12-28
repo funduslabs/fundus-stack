@@ -1,7 +1,6 @@
 {
   "title": "Organization Settings",
   "readOnly": "Only administrators of the organization can change these settings.",
-  "generalTitle": "General",
   "generalDescription": "How your organization appears to its members, and the language new members start with.",
   "nameLabel": "Name",
   "nameRequired": "Enter a name.",
@@ -19,7 +18,6 @@
   "productSettingsDescription": "Settings of your products that apply to the whole organization.",
   "productSettingsEmpty": "No product has settings for the organization",
   "productSettingsLoading": "Loading the settings",
-  "logoTitle": "Custom Logo",
   "logoDescription": "The navigation shows it next to the name of your organization. An SVG is converted to a PNG.",
   "logoMissing": "No logo yet. The navigation shows the initials.",
   "logoFile": "Logo file",
@@ -44,7 +42,6 @@
   "logoSave": "Save Logo",
   "logoSaved": "Logo saved",
   "logoRemoved": "Logo removed",
-  "securityTitle": "Sign-in",
   "securityDescription": "How members sign in. The authenticator app applies to everyone who signs in with an email code.",
   "mfaRequiredLabel": "Require an authenticator app",
   "mfaRequiredDescription": "Users without one set it up at their next sign-in. Single sign-on leaves this to the identity provider.",

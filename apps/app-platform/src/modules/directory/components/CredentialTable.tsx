@@ -1,20 +1,12 @@
-import {
-  Table,
-  TableBody,
-  TableCaption,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@fundusstack/module-sdk/components";
+import { DataTable } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
-import { useHost } from "../../../hooks/useHost.ts";
+import type { IResourceObject } from "../../../interfaces/IResourceObject.ts";
 import type { ICredentialTableProps } from "../interfaces/ICredentialTableProps.ts";
 
 /**
- * The credentials of one kind as a table, with an action per row when the viewer may act.
+ * The credentials of one kind as a table, with a menu per row when the viewer may act.
  *
- * @param props The credentials, the columns and how to show a row.
+ * @param props The credentials, the columns, how to show a row and its menu.
  * @returns The table.
  */
 export function CredentialTable<TAttributes>({
@@ -22,32 +14,22 @@ export function CredentialTable<TAttributes>({
   columns,
   items,
   getCells,
-  getAction,
+  getRowLabel,
+  getRowActions,
 }: ICredentialTableProps<TAttributes>): JSX.Element {
-  const { i18n } = useHost();
   return (
-    <Table>
-      <TableCaption className="sr-only">{title}</TableCaption>
-      <TableHeader>
-        <TableRow>
-          {columns.map((column) => (
-            <TableHead key={column}>{column}</TableHead>
-          ))}
-          {getAction && <TableHead className="text-end">{i18n.t("common.actions")}</TableHead>}
-        </TableRow>
-      </TableHeader>
-      <TableBody>
-        {items.map((item) => (
-          <TableRow key={item.id}>
-            {getCells(item).map((cell, index) => (
-              <TableCell key={columns[index]} className={index === 0 ? "font-medium" : "text-fg-muted"}>
-                {cell}
-              </TableCell>
-            ))}
-            {getAction && <TableCell className="text-end">{getAction(item)}</TableCell>}
-          </TableRow>
-        ))}
-      </TableBody>
-    </Table>
+    <DataTable
+      caption={title}
+      columns={columns.map((header, index) => ({
+        id: header,
+        header,
+        className: index === 0 ? "font-medium" : "text-fg-muted",
+        cell: (item: IResourceObject<TAttributes>) => getCells(item)[index],
+      }))}
+      rows={items}
+      getRowId={(item) => item.id}
+      getRowLabel={getRowLabel}
+      getRowActions={getRowActions}
+    />
   );
 }

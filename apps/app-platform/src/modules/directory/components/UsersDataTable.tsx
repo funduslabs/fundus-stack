@@ -3,8 +3,10 @@ import { DataTable, EmptyState } from "@fundusstack/module-sdk/components";
 import { useNavigate } from "@tanstack/react-router";
 import { Users } from "lucide-react";
 import type { JSX } from "react";
+import { ConfirmDialog } from "../../../components/ConfirmDialog.tsx";
 import type { IUserListProps } from "../interfaces/IUserListProps.ts";
 import { useUserColumns } from "../hooks/useUserColumns.tsx";
+import { useUserRowActions } from "../hooks/useUserRowActions.tsx";
 import { useDirectoryText } from "../hooks/useDirectoryText.ts";
 
 /**
@@ -17,21 +19,26 @@ export function UsersDataTable({ list }: IUserListProps): JSX.Element {
   const t = useDirectoryText();
   const navigate = useNavigate();
   const columns = useUserColumns();
+  const { getRowActions, confirmation, close } = useUserRowActions();
   function handleRowClick(user: IUser): void {
     void navigate({ to: `/organization/users/${user.id}` });
   }
   return (
-    <DataTable
-      caption={t("usersTitle")}
-      columns={columns}
-      rows={list.rows}
-      getRowId={(user) => user.id}
-      onRowClick={handleRowClick}
-      getRowLabel={(user) => user.displayName ?? user.id}
-      sort={list.sort}
-      onSortChange={list.handleSortChange}
-      isLoading={list.users.isPending}
-      emptyState={<EmptyState icon={<Users />} title={t("usersEmpty")} description={t("usersEmptyHint")} />}
-    />
+    <>
+      <DataTable
+        caption={t("usersTitle")}
+        columns={columns}
+        rows={list.rows}
+        getRowId={(user) => user.id}
+        onRowClick={handleRowClick}
+        getRowActions={getRowActions}
+        getRowLabel={(user) => user.displayName ?? user.id}
+        sort={list.sort}
+        onSortChange={list.handleSortChange}
+        isLoading={list.users.isPending}
+        emptyState={<EmptyState icon={<Users />} title={t("usersEmpty")} description={t("usersEmptyHint")} />}
+      />
+      <ConfirmDialog confirmation={confirmation} onClose={close} />
+    </>
   );
 }

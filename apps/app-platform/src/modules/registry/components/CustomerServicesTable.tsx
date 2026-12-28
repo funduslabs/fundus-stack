@@ -1,13 +1,14 @@
 import { useCustomerServices } from "@fundusstack/platform-sdk/react";
-import { Alert, Button, DataTable, EmptyState } from "@fundusstack/module-sdk/components";
+import { Button, DataTable, EmptyState } from "@fundusstack/module-sdk/components";
 import { useNavigate } from "@tanstack/react-router";
 import { Server } from "lucide-react";
 import type { JSX } from "react";
-import { errorText } from "../../../services/errorText.ts";
-import { useHost } from "../../../hooks/useHost.ts";
+import { ConfirmDialog } from "../../../components/ConfirmDialog.tsx";
 import { useCustomerServiceColumns } from "../hooks/useCustomerServiceColumns.tsx";
+import { useCustomerServiceRowActions } from "../hooks/useCustomerServiceRowActions.tsx";
 import { useRegistryText } from "../hooks/useRegistryText.ts";
 import { customerServicePathOf } from "../services/customerServicePathOf.ts";
+import { RegistryLoadFailed } from "./RegistryLoadFailed.tsx";
 
 /**
  * The customer services of the organization, page by page, each name a
@@ -17,20 +18,17 @@ import { customerServicePathOf } from "../services/customerServicePathOf.ts";
  */
 export function CustomerServicesTable(): JSX.Element {
   const t = useRegistryText();
-  const { i18n } = useHost();
   const navigate = useNavigate();
   const services = useCustomerServices();
   const columns = useCustomerServiceColumns();
+  const { getRowActions, confirmation, close } = useCustomerServiceRowActions();
   if (services.isError) {
-    const retry = (
-      <Button size="sm" onClick={() => void services.refetch()}>
-        {t("retry")}
-      </Button>
-    );
     return (
-      <Alert tone="danger" title={t("loadFailed")} actions={retry}>
-        {errorText(i18n, services.error)}
-      </Alert>
+      <RegistryLoadFailed
+        title={t("loadFailed")}
+        error={services.error}
+        onRetry={() => void services.refetch()}
+      />
     );
   }
   return (
@@ -41,6 +39,7 @@ export function CustomerServicesTable(): JSX.Element {
         rows={services.data?.pages.flatMap((page) => page.items) ?? []}
         getRowId={(row) => row.id}
         getRowLabel={(row) => row.name ?? row.slug ?? row.id}
+        getRowActions={getRowActions}
         onRowClick={(row) => void navigate({ to: customerServicePathOf(row.id) })}
         isLoading={services.isPending}
         emptyState={<EmptyState icon={<Server />} title={t("empty")} description={t("emptyDescription")} />}
@@ -52,6 +51,7 @@ export function CustomerServicesTable(): JSX.Element {
           </Button>
         </div>
       )}
+      <ConfirmDialog confirmation={confirmation} onClose={close} />
     </>
   );
 }

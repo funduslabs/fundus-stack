@@ -7,7 +7,7 @@ import { ApplicationsLoadFailed } from "./ApplicationsLoadFailed.tsx";
 import { ApplicationsMore } from "./ApplicationsMore.tsx";
 import { ApplicationsToolbar } from "./ApplicationsToolbar.tsx";
 import { useApplicationColumns } from "../hooks/useApplicationColumns.tsx";
-import { useApplicationConfirmation } from "../hooks/useApplicationConfirmation.ts";
+import { useApplicationRowActions } from "../hooks/useApplicationRowActions.tsx";
 import { useApplicationFilters } from "../hooks/useApplicationFilters.ts";
 import { useRegistryText } from "../hooks/useRegistryText.ts";
 
@@ -21,8 +21,8 @@ export function ApplicationsTable(): JSX.Element {
   const t = useRegistryText();
   const filters = useApplicationFilters();
   const applications = useApplications(filters.list.input);
-  const { confirmation, ask, close } = useApplicationConfirmation();
-  const columns = useApplicationColumns((application) => void ask(application));
+  const { getRowActions, confirmation, close } = useApplicationRowActions();
+  const columns = useApplicationColumns();
   // Without any page; a failed further page keeps the rows it has (below).
   if (applications.isError && applications.data === undefined)
     return <ApplicationsLoadFailed onRetry={() => void applications.refetch()} />;
@@ -41,18 +41,14 @@ export function ApplicationsTable(): JSX.Element {
           rows={applications.data?.pages.flatMap((page) => page.items) ?? []}
           getRowId={(application) => application.id}
           getRowLabel={(application) => application.clientName ?? application.id}
+          getRowActions={getRowActions}
           sort={filters.sort}
           onSortChange={filters.setSort}
           isLoading={applications.isPending}
           emptyState={<ApplicationsEmpty isFiltered={filters.list.isFiltered} />}
         />
       </Card>
-      <ApplicationsMore
-        hasNextPage={applications.hasNextPage}
-        isFetchingNextPage={applications.isFetchingNextPage}
-        isFetchNextPageError={applications.isFetchNextPageError}
-        onFetchNextPage={() => void applications.fetchNextPage()}
-      />
+      <ApplicationsMore {...applications} onFetchNextPage={() => void applications.fetchNextPage()} />
       <ConfirmDialog confirmation={confirmation} onClose={close} />
     </>
   );

@@ -87,6 +87,7 @@
       "product_not_enabled": "Dieses Produkt ist für die Organisation nicht aktiviert.",
       "managed_externally": "Ein verbundenes Verzeichnis verwaltet das; ändere es dort.",
       "built_in_role": "Eingebaute Rollen lassen sich so nicht ändern.",
+      "role_name_taken": "Eine Rolle mit diesem Namen gibt es schon.",
       "precondition_failed": "Jemand anderes hat das inzwischen geändert. Lade die Seite neu und versuch es noch einmal.",
       "team_has_subteams": "Lösche oder verschiebe zuerst die Unterteams dieses Teams.",
       "team_cycle": "Ein Team kann nicht unter einem seiner eigenen Unterteams stehen.",
@@ -106,7 +107,12 @@
       "title": "Rollen"
     },
     "permissions": {
-      "title": "Berechtigungen"
+      "title": "Berechtigungen",
+      "all": "Alle",
+      "every": "Alle Berechtigungen",
+      "count_one": "{{count}} Berechtigung",
+      "count_other": "{{count}} Berechtigungen",
+      "platform": "Plattform"
     },
     "assignees": {
       "type": "Art"
@@ -174,7 +180,12 @@
     "title": "Benutzer"
   },
   "organization": {
-    "title": "Organisationseinstellungen"
+    "title": "Organisationseinstellungen",
+    "sections": {
+      "general": "Allgemein",
+      "logo": "Eigenes Logo",
+      "sign-in": "Anmeldung"
+    }
   },
   "serviceAccounts": {
     "title": "Dienstkonten"

@@ -4,7 +4,7 @@ import { hostNavigationOf } from "../services/hostNavigationOf.ts";
 import { useHost } from "./useHost.ts";
 import { useModuleNavigation } from "./useModuleNavigation.ts";
 import { useOrganizationNavigation } from "./useOrganizationNavigation.ts";
-import { useProductSettingsPages } from "./useProductSettingsPages.ts";
+import { useSettingsSubPages } from "./useSettingsSubPages.ts";
 
 /**
  * The path of the sidebar's current entry: only the most specific one, even
@@ -20,11 +20,13 @@ export function useCurrentSidebarPath(
 ): string | undefined {
   const { permissions } = useHost().session;
   const navigationOf = useModuleNavigation();
-  const productSettings = useProductSettingsPages();
+  const settings = useSettingsSubPages();
   const organization = useOrganizationNavigation();
   const pages = products === undefined ? organization : hostNavigationOf("main", permissions);
   const below =
-    products === undefined ? productSettings : products.flatMap((product) => navigationOf(product.slug));
+    products === undefined
+      ? [...settings.organizationSettings, ...settings.productSettings]
+      : products.flatMap((product) => navigationOf(product.slug));
   return currentPathOf(
     pathname,
     [...pages, ...below].map(({ path }) => path),

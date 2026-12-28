@@ -13,26 +13,25 @@ import { useDirectoryText } from "./useDirectoryText.ts";
  * Deactivates or reactivates a user (`PATCH /organization/users/{id}` with
  * `If-Match`), so a change made meanwhile is not overwritten.
  *
- * @param userId The user's id.
- * @param name The user's name, for the toast.
- * @returns The mutation.
+ * @returns The mutation, which takes the user as shown and the new status.
  */
-export function useSetUserStatus(
-  userId: string,
-  name: string,
-): UseMutationResult<IReadDocument<unknown> | undefined, Error, IUserStatusChange> {
+export function useSetUserStatus(): UseMutationResult<
+  IReadDocument<unknown> | undefined,
+  Error,
+  IUserStatusChange
+> {
   const { i18n, fetch } = useHost();
   const t = useDirectoryText();
   const refresh = useRefreshUsers();
   return useMutation({
-    mutationFn: ({ status, etag }: IUserStatusChange) =>
+    mutationFn: ({ id, status, etag }: IUserStatusChange) =>
       writeDocument(fetch, {
         method: "PATCH",
-        path: `${USERS_API_PATH}/${userId}`,
-        body: { data: { type: "users", id: userId, attributes: { status } } },
+        path: `${USERS_API_PATH}/${id}`,
+        body: { data: { type: "users", id, attributes: { status } } },
         etag,
       }),
-    onSuccess: (_, { status }) =>
+    onSuccess: (_, { name, status }) =>
       toast(t(status === "active" ? "userReactivated" : "userDeactivated", { name }), {
         variant: "success",
       }),

@@ -1,13 +1,14 @@
-import { Alert, Button, DataTable, EmptyState } from "@fundusstack/module-sdk/components";
+import { DataTable, EmptyState } from "@fundusstack/module-sdk/components";
 import { useNavigate } from "@tanstack/react-router";
 import { Puzzle } from "lucide-react";
 import type { JSX } from "react";
-import { errorText } from "../../../services/errorText.ts";
-import { useHost } from "../../../hooks/useHost.ts";
+import { ConfirmDialog } from "../../../components/ConfirmDialog.tsx";
 import { useModuleColumns } from "../hooks/useModuleColumns.tsx";
+import { useModuleRowActions } from "../hooks/useModuleRowActions.tsx";
 import { useRegistryText } from "../hooks/useRegistryText.ts";
 import type { IModulesTableProps } from "../interfaces/IModulesTableProps.ts";
 import { customerModulePathOf } from "../services/customerModulePathOf.ts";
+import { RegistryLoadFailed } from "./RegistryLoadFailed.tsx";
 
 /**
  * Every module of the organization in registration order, which decides
@@ -19,36 +20,35 @@ import { customerModulePathOf } from "../services/customerModulePathOf.ts";
  */
 export function ModulesTable(props: IModulesTableProps): JSX.Element {
   const t = useRegistryText();
-  const { i18n } = useHost();
   const navigate = useNavigate();
   const columns = useModuleColumns();
-  if (props.error !== null) {
-    const retry = (
-      <Button size="sm" onClick={props.onRetry}>
-        {t("retry")}
-      </Button>
-    );
-    return (
-      <Alert tone="danger" title={t("modulesLoadFailed")} actions={retry}>
-        {errorText(i18n, props.error)}
-      </Alert>
-    );
-  }
+  const { getRowActions, confirmation, close } = useModuleRowActions();
+  if (props.error !== null)
+    return <RegistryLoadFailed title={t("modulesLoadFailed")} error={props.error} onRetry={props.onRetry} />;
   return (
-    <DataTable
-      caption={t("modulesList")}
-      columns={columns}
-      rows={props.rows ?? []}
-      getRowId={(row) => row.slug}
-      getRowLabel={(row) => row.name}
-      onRowClick={(row) => {
-        if (row.customerModule !== undefined)
-          void navigate({ to: customerModulePathOf(row.customerModule.id) });
-      }}
-      isLoading={props.rows === undefined}
-      emptyState={
-        <EmptyState icon={<Puzzle />} title={t("modulesEmpty")} description={t("modulesEmptyDescription")} />
-      }
-    />
+    <>
+      <DataTable
+        caption={t("modulesList")}
+        columns={columns}
+        rows={props.rows ?? []}
+        getRowId={(row) => row.slug}
+        getRowLabel={(row) => row.name}
+        getRowActions={getRowActions}
+        getCanOpenRow={(row) => row.customerModule !== undefined}
+        onRowClick={(row) => {
+          if (row.customerModule !== undefined)
+            void navigate({ to: customerModulePathOf(row.customerModule.id) });
+        }}
+        isLoading={props.rows === undefined}
+        emptyState={
+          <EmptyState
+            icon={<Puzzle />}
+            title={t("modulesEmpty")}
+            description={t("modulesEmptyDescription")}
+          />
+        }
+      />
+      <ConfirmDialog confirmation={confirmation} onClose={close} />
+    </>
   );
 }

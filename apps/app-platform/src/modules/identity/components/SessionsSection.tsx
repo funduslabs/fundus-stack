@@ -1,10 +1,13 @@
 import { Alert, DataTable, PageSection } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
+import { ConfirmDialog } from "../../../components/ConfirmDialog.tsx";
 import { errorText } from "../../../services/errorText.ts";
+import { formatDateTime } from "../../../services/formatDateTime.ts";
 import { useHost } from "../../../hooks/useHost.ts";
 import { useIdentityText } from "../hooks/useIdentityText.ts";
 import { useOwnSessions } from "../hooks/useOwnSessions.ts";
 import { useSessionColumns } from "../hooks/useSessionColumns.tsx";
+import { useSessionRowActions } from "../hooks/useSessionRowActions.tsx";
 
 /**
  * The browsers the user is signed in with, the most recently active first;
@@ -17,6 +20,7 @@ export function SessionsSection(): JSX.Element {
   const { i18n } = useHost();
   const sessions = useOwnSessions();
   const columns = useSessionColumns();
+  const { getRowActions, confirmation, close } = useSessionRowActions();
   return (
     <PageSection title={t("sessionsTitle")} description={t("sessionsDescription")}>
       {sessions.isError ? (
@@ -26,11 +30,14 @@ export function SessionsSection(): JSX.Element {
           columns={columns}
           rows={sessions.data ?? []}
           getRowId={(session) => session.id}
+          getRowLabel={(session) => formatDateTime(i18n.language, session.lastActiveAt)}
+          getRowActions={getRowActions}
           caption={t("sessionsTitle")}
           isLoading={sessions.isPending}
           emptyState={t("sessionsEmpty")}
         />
       )}
+      <ConfirmDialog confirmation={confirmation} onClose={close} />
     </PageSection>
   );
 }

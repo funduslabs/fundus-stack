@@ -1,8 +1,9 @@
-import type { IServiceAccount, IServiceAccountChanges } from "@fundusstack/platform-sdk";
+import type { IServiceAccount } from "@fundusstack/platform-sdk";
 import type { UseMutationResult } from "@tanstack/react-query";
 import type { MouseEvent, RefObject } from "react";
 import type { IReturnFocus } from "../../../interfaces/IReturnFocus.ts";
 import type { IServiceAccountConfirmation } from "./IServiceAccountConfirmation.ts";
+import type { IServiceAccountUpdateArgs } from "./IServiceAccountUpdateArgs.ts";
 
 /** The changes of a service account's page and the question before suspending or deleting. */
 export interface IServiceAccountActions {
@@ -13,9 +14,9 @@ export interface IServiceAccountActions {
   /** Puts focus back on the button that asked. */
   readonly returnFocus: IReturnFocus;
   /** Suspends or reactivates the account. */
-  readonly update: UseMutationResult<IServiceAccount, Error, IServiceAccountChanges>;
+  readonly update: UseMutationResult<IServiceAccount, Error, IServiceAccountUpdateArgs>;
   /** Deletes the account. */
-  readonly remove: UseMutationResult<void, Error, void>;
+  readonly remove: UseMutationResult<void, Error, IServiceAccount>;
   /** Asks before suspending. */
   readonly handleSuspend: (event: MouseEvent<HTMLButtonElement>) => void;
   /** Reactivates the account. */

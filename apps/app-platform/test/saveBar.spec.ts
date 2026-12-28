@@ -94,8 +94,10 @@ test("a deleted role is left without a question about its changes", async ({ pag
   await openStory(page, "routes-role--role");
   await page.getByRole("checkbox", { name: /Manage teams/u }).click();
   await expect(save(page)).toBeVisible();
-  await page.getByRole("button", { name: "Delete Role" }).click();
-  await page.getByRole("alertdialog").getByRole("button", { name: "Delete", exact: true }).click();
+  await page.getByRole("button", { name: "Delete" }).click();
+  const confirm = page.getByRole("alertdialog", { name: "Delete “Auditor”?" });
+  await confirm.getByRole("textbox").fill("Auditor");
+  await confirm.getByRole("button", { name: "Delete" }).click();
   await expect(title(page, "Roles")).toBeVisible();
   await expect(question(page)).toHaveCount(0);
 });

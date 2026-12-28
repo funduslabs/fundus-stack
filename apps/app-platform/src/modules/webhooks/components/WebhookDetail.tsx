@@ -22,16 +22,10 @@ export function WebhookDetail({ subscriptionId }: IWebhookDetailProps): JSX.Elem
   const rotateButton = useRef<HTMLButtonElement>(null);
   let content: JSX.Element;
   if (subscription.isError) {
-    content = (
-      <WebhookFailure
-        subscriptionId={subscriptionId}
-        error={subscription.error}
-        onRetry={() => void subscription.refetch()}
-      />
-    );
+    content = <WebhookFailure error={subscription.error} onRetry={() => void subscription.refetch()} />;
   } else if (subscription.data === undefined) {
     content = (
-      <WebhookShell current={subscriptionId} title={<Skeleton className="h-7 w-80" />} isBusy>
+      <WebhookShell title={<Skeleton className="h-7 w-80" />} isBusy>
         <Skeleton className="h-40 w-full" />
       </WebhookShell>
     );

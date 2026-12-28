@@ -21,7 +21,7 @@ export function hostNavigationOf(
   return entries.filter(
     (entry) =>
       entry.group === group &&
-      (entry.children === undefined || hasProductSettings) &&
+      (entry.children !== "productSettings" || hasProductSettings) &&
       (entry.permission === undefined || permissions.includes(entry.permission)) &&
       (entry.anyPermission === undefined || entry.anyPermission.some((id) => permissions.includes(id))),
   );

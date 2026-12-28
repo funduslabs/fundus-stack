@@ -1,7 +1,6 @@
 {
   "title": "Organisationseinstellungen",
   "readOnly": "Nur Administratoren der Organisation können diese Einstellungen ändern.",
-  "generalTitle": "Allgemein",
   "generalDescription": "Wie Ihre Organisation ihren Mitgliedern angezeigt wird und in welcher Sprache neue Mitglieder starten.",
   "nameLabel": "Name",
   "nameRequired": "Geben Sie einen Namen ein.",
@@ -19,7 +18,6 @@
   "productSettingsDescription": "Einstellungen Ihrer Produkte, die für die ganze Organisation gelten.",
   "productSettingsEmpty": "Kein Produkt hat Einstellungen für die Organisation",
   "productSettingsLoading": "Einstellungen werden geladen",
-  "logoTitle": "Eigenes Logo",
   "logoDescription": "Die Navigation zeigt es neben dem Namen Ihrer Organisation. Ein SVG wird in ein PNG umgewandelt.",
   "logoMissing": "Noch kein Logo. Die Navigation zeigt die Initialen.",
   "logoFile": "Logodatei",
@@ -44,7 +42,6 @@
   "logoSave": "Logo speichern",
   "logoSaved": "Logo gespeichert",
   "logoRemoved": "Logo entfernt",
-  "securityTitle": "Anmeldung",
   "securityDescription": "Wie sich Mitglieder anmelden. Die Authenticator-App gilt für alle, die sich mit einem E-Mail-Code anmelden.",
   "mfaRequiredLabel": "Authenticator-App verlangen",
   "mfaRequiredDescription": "Wer noch keine hat, richtet sie bei der nächsten Anmeldung ein. Bei Single Sign-on entscheidet der Identitätsanbieter.",

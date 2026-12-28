@@ -1,40 +1,49 @@
 import { Alert, DialogBody, Field, Input, Textarea } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import { useHost } from "../../../hooks/useHost.ts";
-import { describeWriteError } from "../../../services/describeWriteError.ts";
+import { useDirectoryText } from "../hooks/useDirectoryText.ts";
+import { useTeamErrorText } from "../hooks/useTeamErrorText.ts";
 import type { ITeamFormFieldsProps } from "../interfaces/ITeamFormFieldsProps.ts";
 import { MAX_TEAM_DESCRIPTION_LENGTH } from "../constants/MAX_TEAM_DESCRIPTION_LENGTH.ts";
 import { MAX_TEAM_NAME_LENGTH } from "../constants/MAX_TEAM_NAME_LENGTH.ts";
 
 /**
- * The name and description of a team, with the platform's refusal below them.
+ * The parent, name and description of a team and further fields, with the platform's refusal below them.
  *
- * @param props The values, the refusal and what changes them.
+ * @param props The values, the further fields, the refusal and what changes them.
  * @returns The body of the dialog.
  */
 export function TeamFormFields({
   name,
   description,
+  isManaged,
   error,
   onNameChange,
   onDescriptionChange,
+  parentField,
+  children,
 }: ITeamFormFieldsProps): JSX.Element {
   const { i18n } = useHost();
+  const t = useDirectoryText();
+  const errorTextOf = useTeamErrorText();
   return (
     <DialogBody className="flex flex-col gap-5">
-      <Field label={i18n.t("orgAccess.name")} required>
+      {isManaged && <Alert tone="info">{t("teamsManagedForm")}</Alert>}
+      {parentField}
+      <Field label={i18n.t("orgAccess.name")} required disabled={isManaged}>
         <Input value={name} maxLength={MAX_TEAM_NAME_LENGTH} onChange={onNameChange} />
       </Field>
-      <Field label={i18n.t("orgAccess.description")}>
+      <Field label={i18n.t("orgAccess.description")} disabled={isManaged}>
         <Textarea
           value={description}
           maxLength={MAX_TEAM_DESCRIPTION_LENGTH}
           onChange={onDescriptionChange}
         />
       </Field>
+      {children}
       {error !== null && (
         <Alert tone="danger" role="alert" title={i18n.t("orgAccess.notSaved")}>
-          {describeWriteError(i18n, error)}
+          {errorTextOf(error)}
         </Alert>
       )}
     </DialogBody>

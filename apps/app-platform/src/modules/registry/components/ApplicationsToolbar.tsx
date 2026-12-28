@@ -1,5 +1,4 @@
 import { DataTableFilter, DataTableToolbar, Input } from "@fundusstack/module-sdk/components";
-import { Search } from "lucide-react";
 import type { JSX } from "react";
 import { APPLICATION_STATUS_TEXTS } from "../constants/APPLICATION_STATUS_TEXTS.ts";
 import { APPLICATION_STATUSES } from "../constants/APPLICATION_STATUSES.ts";
@@ -23,7 +22,6 @@ export function ApplicationsToolbar({
   const searchInput = (
     <Input
       type="search"
-      leading={<Search />}
       placeholder={t("applicationsSearch")}
       // Focus goes here when a change removed the row whose button opened a question.
       data-return-focus

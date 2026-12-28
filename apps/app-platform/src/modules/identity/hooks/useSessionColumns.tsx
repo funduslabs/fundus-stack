@@ -1,13 +1,12 @@
 import { Badge, type IDataTableColumn } from "@fundusstack/module-sdk/components";
 import { useHost } from "../../../hooks/useHost.ts";
 import { formatDateTime } from "../../../services/formatDateTime.ts";
-import { EndSessionButton } from "../components/EndSessionButton.tsx";
 import type { IOwnSession } from "../interfaces/IOwnSession.ts";
 import { useIdentityText } from "./useIdentityText.ts";
 
 /**
- * The columns of the user's sessions: sign-in, last activity, address,
- * browser, and signing out every session but this one.
+ * The columns of the user's sessions: sign-in, last activity, address
+ * and browser.
  *
  * @returns The columns.
  */
@@ -39,12 +38,6 @@ export function useSessionColumns(): readonly IDataTableColumn<IOwnSession>[] {
           {session.userAgent ?? "–"}
         </span>
       ),
-    },
-    {
-      id: "actions",
-      header: <span className="sr-only">{t("actions")}</span>,
-      align: "end",
-      cell: (session) => (session.isCurrent ? null : <EndSessionButton session={session} />),
     },
   ];
 }

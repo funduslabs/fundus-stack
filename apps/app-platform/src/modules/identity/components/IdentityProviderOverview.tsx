@@ -42,12 +42,7 @@ export function IdentityProviderOverview({ provider }: IIdentityProviderOverview
     </div>
   );
   return (
-    <IdentityProviderShell
-      current={provider.name ?? provider.id}
-      title={provider.name}
-      description={provider.issuer}
-      actions={actions}
-    >
+    <IdentityProviderShell title={provider.name} description={provider.issuer} actions={actions}>
       <FeatureOffNotice feature={PLATFORM_FEATURES.connectIdentityProviders} />
       <IdentityProviderSummary provider={provider} />
       <IdentityProviderTestResult test={test} />

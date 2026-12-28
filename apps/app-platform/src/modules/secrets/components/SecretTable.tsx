@@ -39,6 +39,7 @@ export function SecretTable(props: ISecretTableProps): JSX.Element {
           rows={rows}
           getRowId={(row) => row.id}
           getRowLabel={(row) => row.name}
+          getCanOpenRow={(row) => rowSearchOf(row) !== undefined}
           onRowClick={handleRowClick}
           isLoading={secrets.isPending}
           emptyState={emptyState}

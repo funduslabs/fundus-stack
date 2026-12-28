@@ -1,5 +1,4 @@
 import { DataTableToolbar, Input } from "@fundusstack/module-sdk/components";
-import { Search } from "lucide-react";
 import type { ChangeEvent, JSX } from "react";
 import { useSecretsText } from "../hooks/useSecretsText.ts";
 import type { ISecretSearchProps } from "../interfaces/ISecretSearchProps.ts";
@@ -18,7 +17,6 @@ export function SecretSearch({ value, onChange }: ISecretSearchProps): JSX.Eleme
   const search = (
     <Input
       type="search"
-      leading={<Search />}
       className="w-full sm:w-sm"
       aria-label={t("search")}
       placeholder={t("searchPlaceholder")}

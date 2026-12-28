@@ -1,11 +1,10 @@
 import type { ILocalModule } from "@fundusstack/platform-sdk";
 import { Badge, Code, type IDataTableColumn } from "@fundusstack/module-sdk/components";
-import { LocalModuleActions } from "../components/LocalModuleActions.tsx";
 import { useRegistryText } from "./useRegistryText.ts";
 
 /**
- * The columns of the user's local modules: the slug, the address, whether
- * it is on, and the buttons to switch it or remove it.
+ * The columns of the user's local modules: the slug, the address and
+ * whether it is on.
  *
  * @returns The columns.
  */
@@ -27,11 +26,6 @@ export function useLocalModuleColumns(): IDataTableColumn<ILocalModule>[] {
             {t("modulesStateActive")}
           </Badge>
         ),
-    },
-    {
-      id: "actions",
-      header: <span className="sr-only">{t("localModulesColumnActions")}</span>,
-      cell: (module) => <LocalModuleActions module={module} />,
     },
   ];
 }

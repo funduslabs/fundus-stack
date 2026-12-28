@@ -6,4 +6,6 @@ export interface IDeleteTeamButtonProps {
   readonly version: ITeamVersion;
   /** The team's name. */
   readonly name: string;
+  /** Called once the team is deleted, instead of going back to the teams. */
+  readonly onDeleted?: (() => void) | undefined;
 }

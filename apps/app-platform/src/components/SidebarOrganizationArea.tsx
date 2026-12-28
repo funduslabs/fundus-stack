@@ -18,7 +18,7 @@ export function SidebarOrganizationArea({
   back,
   isInDrawer,
   currentPath,
-  isExpanded,
+  expandedPaths,
 }: ISidebarOrganizationAreaProps): JSX.Element {
   const { i18n } = useHost();
   const pages = useOrganizationNavigation();
@@ -36,7 +36,12 @@ export function SidebarOrganizationArea({
           label={i18n.t(section === undefined ? "shell.organization" : `shell.sections.${section}`)}
         >
           {entries.map((entry) => (
-            <SidebarHostItem key={entry.id} entry={entry} currentPath={currentPath} isExpanded={isExpanded} />
+            <SidebarHostItem
+              key={entry.id}
+              entry={entry}
+              currentPath={currentPath}
+              isExpanded={expandedPaths.includes(entry.path)}
+            />
           ))}
         </SidebarGroup>
       ))}

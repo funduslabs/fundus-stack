@@ -1,4 +1,5 @@
 import { createRoute } from "@tanstack/react-router";
+import { TeamAccessSection } from "../modules/access/components/TeamAccessSection.tsx";
 import { TeamsPage } from "../modules/directory/components/TeamsPage.tsx";
 import { shellRoute } from "./shellRoute.tsx";
 
@@ -6,5 +7,5 @@ import { shellRoute } from "./shellRoute.tsx";
 export const teamsRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: "/organization/teams",
-  component: TeamsPage,
+  component: () => <TeamsPage getAccessSection={(team) => <TeamAccessSection team={team} />} />,
 });

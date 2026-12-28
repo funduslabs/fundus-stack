@@ -4,7 +4,7 @@ import { useNavigationCount } from "../hooks/useNavigationCount.ts";
 import type { ISidebarHostItemProps } from "../interfaces/ISidebarHostItemProps.ts";
 import { navigationLabelOf } from "../services/navigationLabelOf.ts";
 import { SidebarNavigationItem } from "./SidebarNavigationItem.tsx";
-import { SidebarProductSettings } from "./SidebarProductSettings.tsx";
+import { SidebarSettingsItems } from "./SidebarSettingsItems.tsx";
 
 /**
  * A page of the platform in the sidebar, with the number of what it lists
@@ -27,7 +27,7 @@ export function SidebarHostItem({
       label={navigationLabelOf(entry, i18n)}
       isActive={entry.path === currentPath}
       count={count}
-      items={entry.children === undefined ? undefined : <SidebarProductSettings currentPath={currentPath} />}
+      items={entry.children && <SidebarSettingsItems of={entry.children} currentPath={currentPath} />}
       isOpen={isExpanded}
     />
   );

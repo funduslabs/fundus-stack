@@ -16,21 +16,65 @@ export interface Persona {
   readonly theme?: "system" | "light" | "dark";
 }
 
-/** The platform's own permissions (`platform.*`), with their catalogue labels. */
+/** The platform's own permissions (`platform.*`), with the labels and descriptions of the catalogue. */
 const PLATFORM_PERMISSIONS = [
-  ["platform.view_directory", "View the directory"],
-  ["platform.manage_organization", "Manage the organization"],
-  ["platform.manage_users", "Manage users"],
-  ["platform.manage_teams", "Manage teams"],
-  ["platform.view_access", "View access"],
-  ["platform.manage_access", "Manage access"],
-  ["platform.manage_service_accounts", "Manage service accounts"],
-  ["platform.manage_applications", "Manage applications"],
-  ["platform.manage_webhooks", "Manage webhooks"],
-  ["platform.manage_identity_providers", "Manage identity providers"],
-  ["platform.manage_modules", "Manage modules"],
-  ["platform.manage_services", "Manage services"],
-  ["platform.manage_secrets", "Manage secrets"],
+  [
+    "platform.view_directory",
+    "View the directory",
+    "See the organization, its users and teams, its products and the permission catalogue.",
+  ],
+  [
+    "platform.manage_organization",
+    "Manage the organization",
+    "Change the organization's name, locale and settings.",
+  ],
+  [
+    "platform.manage_users",
+    "Manage users",
+    "Invite, change, deactivate users and reset their authenticator apps.",
+  ],
+  ["platform.manage_teams", "Manage teams", "Create, change and delete teams and their members."],
+  [
+    "platform.view_access",
+    "View access",
+    "See roles, permission assignments and the relationships of the organization.",
+  ],
+  [
+    "platform.manage_access",
+    "Manage access",
+    "Create and change roles and give roles and permissions one holds.",
+  ],
+  [
+    "platform.manage_service_accounts",
+    "Manage service accounts",
+    "Create, change and delete service accounts and their tokens.",
+  ],
+  [
+    "platform.manage_applications",
+    "Manage applications",
+    "Block and unblock the OAuth applications of the organization.",
+  ],
+  [
+    "platform.manage_webhooks",
+    "Manage webhooks",
+    "Manage the organization's webhook subscriptions and deliveries.",
+  ],
+  [
+    "platform.manage_identity_providers",
+    "Manage identity providers",
+    "Add, change and remove the identity providers users sign in with (single sign-on).",
+  ],
+  [
+    "platform.manage_modules",
+    "Manage modules",
+    "Register, change and remove modules, which run code in the platform's user interface.",
+  ],
+  ["platform.manage_services", "Manage services", "Register and manage customer services."],
+  [
+    "platform.manage_secrets",
+    "Manage secrets",
+    "Manage every folder of the secret store, its secrets and rights. Seeing values needs the right to reveal them.",
+  ],
 ] as const;
 
 /** The owner of the organization: every `platform.*` permission and every product. */
@@ -350,7 +394,12 @@ export const teams: Schema<"Teams">[] = [
         "Pipelines, warehouse and analytics",
         "01900000-0003-7656-8e67-000000000000",
       ],
-      ["01900000-0003-76d6-8f62-696c65000000", "Mobile", "", "01900000-0003-7656-8e67-000000000000"],
+      [
+        "01900000-0003-76d6-8f62-696c65000000",
+        "Mobile",
+        "The apps for iOS and Android",
+        "01900000-0003-7656-8e67-000000000000",
+      ],
       [
         "01900000-0003-7736-8563-757269747900",
         "Security",
@@ -363,7 +412,7 @@ export const teams: Schema<"Teams">[] = [
         "Watches alerts around the clock",
         "01900000-0003-7736-8563-757269747900",
       ],
-      ["01900000-0003-7736-816c-657300000000", "Sales", "", null],
+      ["01900000-0003-7736-816c-657300000000", "Sales", "New customers and renewals", null],
       [
         "01900000-0003-7736-816c-65738790847e",
         "Sales DACH",
@@ -371,7 +420,7 @@ export const teams: Schema<"Teams">[] = [
         "01900000-0003-7736-816c-657300000000",
       ],
       ["01900000-0003-7737-8570-706f72740000", "Customer support", "First and second level support", null],
-      ["01900000-0003-7666-896e-616e63650000", "Finance", "", null],
+      ["01900000-0003-7666-896e-616e63650000", "Finance", "Accounting, controlling and purchasing", null],
       ["01900000-0003-7706-856f-706c65000000", "People", "Hiring and onboarding", null],
     ] as const
   ).map(([id, name, description, parent]): Schema<"Teams"> => ({
@@ -420,6 +469,39 @@ export const teamMembers: Record<string, { type: "users" | "service-accounts"; i
   ),
 };
 
+/** What each role is for; `Contractor` has no description, as a role may. */
+const ROLE_DESCRIPTIONS: Readonly<Record<string, string>> = {
+  Owner: "Holds every permission.",
+  Admin: "Administers the organization.",
+  Member: "Held by every active user.",
+  Auditor: "Reads who may do what, for internal and external audits.",
+  Helpdesk: "Invites colleagues and resets their authenticator apps.",
+  "Security officer": "Reviews access and forwards events to the security tools.",
+  Integrations: "Connects other systems through service accounts, applications and webhooks.",
+  "Notes editor": "Creates and shares notebooks for the whole organization.",
+  Onboarding: "Prepares accounts and teams before the first day of a new colleague.",
+  "Works council": "Sees the directory and the permission catalogue, without changing anything.",
+  "Data protection coordinator for Germany, Austria and Switzerland":
+    "Answers requests for information, keeps the records of processing and checks each quarter who still needs access to personal data.",
+};
+
+/** How many days ago the custom roles were last edited; the others never were. */
+const ROLE_EDITED_DAYS_AGO: Readonly<Record<string, number>> = {
+  Auditor: 3,
+  Helpdesk: 0.1,
+  "Security officer": 16,
+  Integrations: 1,
+  "Notes editor": 33,
+  Onboarding: 0.02,
+  "Works council": 8,
+};
+
+/** When a role was last edited. */
+function roleEditedAt(name: string): string {
+  const days = ROLE_EDITED_DAYS_AGO[name];
+  return days === undefined ? CREATED : new Date(Date.now() - days * 86_400_000).toISOString();
+}
+
 function role(
   id: string,
   name: string,
@@ -429,7 +511,13 @@ function role(
   return {
     type: "roles",
     id,
-    attributes: { name, description: "", builtIn, createdAt: CREATED, updatedAt: CREATED },
+    attributes: {
+      name,
+      description: ROLE_DESCRIPTIONS[name] ?? "",
+      builtIn,
+      createdAt: CREATED,
+      updatedAt: roleEditedAt(name),
+    },
     relationships: {
       permissions: { data: permissions.map((permission) => ({ type: "permissions", id: permission })) },
     },
@@ -437,12 +525,17 @@ function role(
 }
 
 export const roles: Schema<"Roles">[] = [
-  role("01900000-0002-76f7-876e-657200000000", "Owner", "owner", []),
-  role("01900000-0002-7616-846d-696e00000000", "Admin", "admin", [
-    "platform.view_directory",
-    "platform.manage_users",
-    "platform.manage_teams",
+  role("01900000-0002-76f7-876e-657200000000", "Owner", "owner", [
+    ...PLATFORM_PERMISSIONS.map(([id]) => id),
+    "notes.use",
+    "notes.manage_notebooks",
   ]),
+  role(
+    "01900000-0002-7616-846d-696e00000000",
+    "Admin",
+    "admin",
+    PLATFORM_PERMISSIONS.map(([id]) => id),
+  ),
   role("01900000-0002-76d6-856d-626572000000", "Member", "member", ["platform.view_directory"]),
   role("01900000-0002-7617-8564-69746f720000", "Auditor", null, [
     "platform.view_directory",
@@ -464,13 +557,25 @@ export const roles: Schema<"Roles">[] = [
     "platform.manage_webhooks",
   ]),
   role("01900000-0002-76e6-8f74-6573ceaca33f", "Notes editor", null, ["notes.use", "notes.manage_notebooks"]),
+  role(testId(0x02, 0), "Onboarding", null, [
+    "platform.view_directory",
+    "platform.manage_users",
+    "platform.manage_teams",
+  ]),
+  role(testId(0x02, 1), "Works council", null, ["platform.view_directory"]),
+  role(testId(0x02, 2), "Data protection coordinator for Germany, Austria and Switzerland", null, [
+    "platform.view_directory",
+    "platform.view_access",
+  ]),
+  // Nobody holds it.
+  role(testId(0x02, 3), "Contractor", null, ["notes.use"]),
 ];
 
 export const permissions: Schema<"Permissions">[] = [
-  ...PLATFORM_PERMISSIONS.map(([id, name]): Schema<"Permissions"> => ({
+  ...PLATFORM_PERMISSIONS.map(([id, name, description]): Schema<"Permissions"> => ({
     type: "permissions",
     id,
-    attributes: { name, description: "", namespace: "platform" },
+    attributes: { name, description, namespace: "platform" },
   })),
   {
     type: "permissions",
@@ -481,7 +586,11 @@ export const permissions: Schema<"Permissions">[] = [
   {
     type: "permissions",
     id: "notes.manage_notebooks",
-    attributes: { name: "Manage notebooks", description: "", namespace: "notes" },
+    attributes: {
+      name: "Manage notebooks",
+      description: "Create, share and delete notebooks.",
+      namespace: "notes",
+    },
     relationships: { product: { data: { type: "products", id: "notes" } } },
   },
 ];
@@ -492,6 +601,16 @@ export interface Assignment {
   readonly kind: "roles" | "permissions";
   readonly id: string;
   readonly shouldIncludeSubteams?: boolean;
+}
+
+/** The direct assignments of one role, by the kind of who holds it. */
+function holdersOf(
+  id: string,
+  holders: Partial<Record<Assignment["subject"]["type"], readonly string[]>>,
+): Assignment[] {
+  return (["users", "teams", "service-accounts"] as const).flatMap((type) =>
+    (holders[type] ?? []).map((subject) => ({ subject: { type, id: subject }, kind: "roles", id }) as const),
+  );
 }
 
 export const assignments: Assignment[] = [
@@ -543,11 +662,74 @@ export const assignments: Assignment[] = [
     id: "notes.use",
     shouldIncludeSubteams: true,
   },
-  ...Array.from({ length: 12 }, (_, n): Assignment => ({
-    subject: { type: "users", id: member(n * 4) },
-    kind: "roles",
-    id: n % 3 === 0 ? "01900000-0002-76e6-8f74-6573ceaca33f" : "01900000-0002-76d6-856d-626572000000",
-  })),
+  // Every mix the list of roles shows: users, teams and service accounts, one or many, alone or together.
+  // Owner
+  ...holdersOf("01900000-0002-76f7-876e-657200000000", {
+    users: [member(3)],
+  }),
+  // Admin
+  ...holdersOf("01900000-0002-7616-846d-696e00000000", {
+    users: [member(8), member(12)],
+  }),
+  // Auditor
+  ...holdersOf("01900000-0002-7617-8564-69746f720000", {
+    users: [member(5), member(19), member(33)],
+    "service-accounts": ["01900000-0004-7736-8965-6d0000000000"],
+  }),
+  // Helpdesk
+  ...holdersOf("01900000-0002-7686-856c-706465736b00", {
+    users: [
+      member(1),
+      member(4),
+      member(9),
+      member(14),
+      member(20),
+      member(24),
+      member(28),
+      member(31),
+      member(36),
+      member(40),
+      member(44),
+      member(48),
+    ],
+    "service-accounts": ["01900000-0004-7636-8861-74626f740000"],
+  }),
+  // Security officer
+  ...holdersOf("01900000-0002-7736-8563-757269747900", {
+    users: [member(17)],
+    teams: ["01900000-0003-7736-8f63-000000000000"],
+  }),
+  // Integrations
+  ...holdersOf("01900000-0002-7696-8e74-6567a2e1a877", {
+    "service-accounts": [
+      "01900000-0004-7687-825f-73796e630000",
+      "01900000-0004-76d6-8f6e-6974c1ab9924",
+      "01900000-0004-7726-8570-6f7274696e67",
+      "01900000-0004-7746-8572-7261666f726d",
+    ],
+  }),
+  // Notes editor
+  ...holdersOf("01900000-0002-76e6-8f74-6573ceaca33f", {
+    users: [member(0), member(12), member(24), member(36)],
+    teams: [
+      "01900000-0003-7646-8174-610000000000",
+      "01900000-0003-7736-816c-65738790847e",
+      "01900000-0003-7706-856f-706c65000000",
+    ],
+    "service-accounts": ["01900000-0004-7626-8163-6b7570000000"],
+  }),
+  // Onboarding
+  ...holdersOf(testId(0x02, 0), {
+    teams: ["01900000-0003-7706-856f-706c65000000"],
+  }),
+  // Works council
+  ...holdersOf(testId(0x02, 1), {
+    users: [member(22), member(29), member(41)],
+  }),
+  // Data protection
+  ...holdersOf(testId(0x02, 2), {
+    users: [member(26)],
+  }),
 ];
 
 export const serviceAccounts: Schema<"ServiceAccounts">[] = [
@@ -569,7 +751,7 @@ export const serviceAccounts: Schema<"ServiceAccounts">[] = [
     id: "01900000-0004-76e6-8967-68746c790000",
     attributes: {
       name: "nightly",
-      description: "",
+      description: "Cleans up test data every night",
       status: "suspended",
       expiresAt: "2027-06-30T00:00:00Z",
       createdAt: CREATED,

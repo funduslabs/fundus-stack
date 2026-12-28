@@ -1,7 +1,9 @@
-/** The name and description of a team as the form edits them. */
+/** A team as its form edits it. */
 export interface ITeamInput {
   /** The name, trimmed. */
   readonly name: string;
   /** The description, trimmed. */
   readonly description: string;
+  /** The team it goes below; none for a top-level team. */
+  readonly parentId?: string | undefined;
 }

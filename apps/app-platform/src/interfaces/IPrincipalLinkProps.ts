@@ -1,4 +1,5 @@
 import type { IPrincipalReference } from "@fundusstack/module-sdk/components";
+import type { MouseEventHandler } from "react";
 
 /** Props of `PrincipalLink`. */
 export interface IPrincipalLinkProps {
@@ -6,4 +7,6 @@ export interface IPrincipalLinkProps {
   readonly principal: IPrincipalReference;
   /** Its name. */
   readonly name: string;
+  /** Called on a click; prevent its default to do something else than open the page. */
+  readonly onClick?: MouseEventHandler<HTMLAnchorElement> | undefined;
 }

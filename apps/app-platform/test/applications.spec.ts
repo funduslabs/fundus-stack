@@ -2,6 +2,7 @@ import { expect, openStory, test } from "@fundusstack/module-sdk/playwright";
 import type { Page, Request } from "playwright/test";
 import { expectSettledAccessible } from "./support/expectSettledAccessible.ts";
 import { toasts } from "./support/toasts.ts";
+import { chooseRowAction } from "./support/chooseRowAction.ts";
 
 const ORGANIZATION = "/api/platform/v1/organization";
 const CLAUDE_DESKTOP = "01900000-0011-7636-8c61-756465000000";
@@ -61,15 +62,14 @@ test.describe("applications", () => {
     await expect(claude.getByText("Active", { exact: true })).toBeVisible();
     await expectSettledAccessible(page);
 
-    await claude.getByRole("button", { name: "Block Claude Desktop" }).click();
-    const block = page.getByRole("alertdialog", { name: "Block Claude Desktop?" });
+    await chooseRowAction(page, "Claude Desktop", "Block");
+    const block = page.getByRole("alertdialog", { name: "Block “Claude Desktop”?" });
     await expect(block.getByText(/all its tokens are revoked at once/u)).toBeVisible();
     // Registration is open: the client id and redirect hosts tell look-alikes apart.
     await expect(block.getByText(`Client ID: ${CLAUDE_DESKTOP}`)).toBeVisible();
     await expect(block.getByText("Redirects to 127.0.0.1:33418, claude.example.com")).toBeVisible();
     await block.getByRole("button", { name: "Block" }).click();
     await expect(claude.getByText("Blocked", { exact: true })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Unblock Claude Desktop" })).toBeVisible();
     const [patch, ...more] = changesOf(requests);
     expect(more).toEqual([]);
     expect(patch?.method()).toBe("PATCH");
@@ -79,12 +79,11 @@ test.describe("applications", () => {
       data: { type: "applications", id: CLAUDE_DESKTOP, attributes: { status: "blocked" } },
     });
 
-    await page.getByRole("button", { name: "Unblock Claude Desktop" }).click();
+    await chooseRowAction(page, "Claude Desktop", "Unblock");
     await page
-      .getByRole("alertdialog", { name: "Unblock Claude Desktop?" })
+      .getByRole("alertdialog", { name: "Unblock “Claude Desktop”?" })
       .getByRole("button", { name: "Unblock" })
       .click();
-    await expect(page.getByRole("button", { name: "Block Claude Desktop" })).toBeVisible();
     await expect(claude.getByText("Active", { exact: true })).toBeVisible();
     expect(changesOf(requests).at(-1)?.postDataJSON()).toEqual({
       data: { type: "applications", id: CLAUDE_DESKTOP, attributes: { status: "active" } },
@@ -123,8 +122,8 @@ test.describe("applications", () => {
     const requests = recordRequests(page);
     await openStory(page, "routes-applications--applications-answering-late");
     // The read of Claude Desktop waits; that of Cursor answers first.
-    await page.getByRole("button", { name: "Block Claude Desktop" }).click();
-    await page.getByRole("button", { name: "Block Cursor" }).click();
+    await chooseRowAction(page, "Claude Desktop", "Block");
+    await chooseRowAction(page, "Cursor", "Block");
     const dialog = page.getByRole("alertdialog");
     await expect(dialog.getByText("Client ID: 01900000-0011-7637-8572-736f72000000")).toBeVisible();
     const late = page.waitForResponse((response) =>
@@ -139,7 +138,7 @@ test.describe("applications", () => {
     await expect(dialog).toHaveCount(1);
     await expect(dialog.getByText("Client ID: 01900000-0011-7637-8572-736f72000000")).toBeVisible();
     await dialog.getByRole("button", { name: "Block" }).click();
-    await expect(page.getByRole("button", { name: "Unblock Cursor" })).toBeVisible();
+    await expect(row(page, "Cursor").getByText("Blocked", { exact: true })).toBeVisible();
     expect(changesOf(requests).map((request) => new URL(request.url()).pathname)).toEqual([
       `${ORGANIZATION}/applications/01900000-0011-7637-8572-736f72000000`,
     ]);
@@ -149,19 +148,19 @@ test.describe("applications", () => {
     page,
   }) => {
     await openStory(page, "routes-applications--applications-in-use");
-    await page.getByRole("button", { name: "Block Claude Desktop" }).click();
-    let dialog = page.getByRole("alertdialog", { name: "Block Claude Desktop?" });
+    await chooseRowAction(page, "Claude Desktop", "Block");
+    let dialog = page.getByRole("alertdialog", { name: "Block “Claude Desktop”?" });
     await expect(dialog).toBeVisible();
     // The application is in use meanwhile: a new last use and `ETag`.
     await controlApplications(page, {
       change: { id: CLAUDE_DESKTOP, attributes: { lastUsedAt: "2026-12-02T08:00:00Z" } },
     });
     await dialog.getByRole("button", { name: "Block" }).click();
-    await expect(toasts(page).getByText("Claude Desktop is blocked.")).toBeVisible();
+    await expect(toasts(page).getByText("“Claude Desktop” is blocked.")).toBeVisible();
     await expect(row(page, "Claude Desktop").getByText("Blocked", { exact: true })).toBeVisible();
 
-    await page.getByRole("button", { name: "Unblock Claude Desktop" }).click();
-    dialog = page.getByRole("alertdialog", { name: "Unblock Claude Desktop?" });
+    await chooseRowAction(page, "Claude Desktop", "Unblock");
+    dialog = page.getByRole("alertdialog", { name: "Unblock “Claude Desktop”?" });
     await expect(dialog).toBeVisible();
     // Now where it redirects changed: the question no longer describes it.
     await controlApplications(page, {
@@ -180,15 +179,14 @@ test.describe("applications", () => {
   }) => {
     await openStory(page, "routes-applications--native-application");
     await pickFilter(page, "Active");
-    const block = page.getByRole("button", { name: "Block Claude Desktop" });
-    await expect(block).toBeVisible();
+    const claude = row(page, "Claude Desktop");
+    await expect(claude).toBeVisible();
     await expect(page.getByText("Redirects to com.example.app:", { exact: true })).toBeVisible();
-    await block.focus();
-    await block.click();
+    await chooseRowAction(page, "Claude Desktop", "Block");
     await page.getByRole("alertdialog").getByRole("button", { name: "Block" }).click();
     await expect(page.getByRole("alertdialog")).toHaveCount(0);
     // Blocked, it is no longer among the active ones.
-    await expect(block).toHaveCount(0);
+    await expect(claude).toHaveCount(0);
     await expect(page.getByRole("searchbox", { name: "Search by name" })).toBeFocused();
   });
 
@@ -205,7 +203,7 @@ test.describe("applications", () => {
     const requests = recordRequests(page);
     await openStory(page, "routes-applications--applications-as-member");
     await expect(page.getByText("You may not manage applications")).toBeVisible();
-    await expect(page.getByRole("button", { name: /^Block/u })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: /^Actions for/u })).toHaveCount(0);
     await expect(
       page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Applications" }),
     ).toHaveCount(0);

@@ -63,7 +63,7 @@ test("a secret source takes an address, which switches its client certificate on
   expect(await attributes).toMatchObject({ url: ORDERS, isMtlsEnabled: true });
   await expect(page.getByRole("heading", { level: 1, name: "Partner vault" })).toBeVisible();
   await page.getByRole("button", { name: "Edit" }).click();
-  const edit = page.getByRole("dialog", { name: "Edit Partner vault" });
+  const edit = page.getByRole("dialog", { name: "Edit “Partner vault”" });
   await expectRecognised(edit);
   await expect(edit.getByRole("switch", { name: "Client certificate (mTLS)" })).toBeDisabled();
 });

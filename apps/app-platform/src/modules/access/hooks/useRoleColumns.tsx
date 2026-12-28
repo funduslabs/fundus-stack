@@ -1,35 +1,48 @@
 import type { IRole } from "@fundusstack/platform-sdk";
-import { type IDataTableColumn, Link, TableCellText } from "@fundusstack/module-sdk/components";
-import { Link as RouterLink } from "@tanstack/react-router";
+import type { IDataTableColumn } from "@fundusstack/module-sdk/components";
+import { TimeAgo } from "../../../components/TimeAgo.tsx";
 import { useHost } from "../../../hooks/useHost.ts";
-import { RoleKindBadge } from "../components/RoleKindBadge.tsx";
+import { RoleAssignees } from "../components/RoleAssignees.tsx";
+import { RoleName } from "../components/RoleName.tsx";
+import { RolePermissionCount } from "../components/RolePermissionCount.tsx";
 import { useAccessText } from "./useAccessText.ts";
 
 /**
- * The columns of the roles table: name with description (linking to the role) and kind.
+ * The columns of the roles table: name with description (linking to the role), its permissions, who holds it
+ * and when its name, description or permissions last changed.
+ * The other columns have fixed widths, so the columns stay in place while the user searches.
  *
+ * @param search The searched text, marked in the name and the description.
  * @returns The columns.
  */
-export function useRoleColumns(): IDataTableColumn<IRole>[] {
+export function useRoleColumns(search: string): IDataTableColumn<IRole>[] {
   const { i18n } = useHost();
   const t = useAccessText();
   return [
     {
       id: "name",
       header: i18n.t("orgAccess.name"),
-      cell: (role) => (
-        <TableCellText
-          title={
-            <Link asChild>
-              <RouterLink to={`/organization/roles/${encodeURIComponent(role.id)}`}>
-                {role.name ?? role.id}
-              </RouterLink>
-            </Link>
-          }
-          description={role.description}
-        />
-      ),
+      // Takes all the width the other columns leave; longer texts are cut off instead of widening it.
+      className: "max-w-64 md:max-w-0",
+      cell: (role) => <RoleName role={role} search={search} />,
     },
-    { id: "kind", header: t("rolesKind"), cell: (role) => <RoleKindBadge role={role} /> },
+    {
+      id: "permissions",
+      header: t("rolesPermissions"),
+      width: "8rem",
+      cell: (role) => <RolePermissionCount role={role} />,
+    },
+    {
+      id: "assignees",
+      header: t("rolesAssignees"),
+      width: "13rem",
+      cell: (role) => <RoleAssignees role={role} />,
+    },
+    {
+      id: "edited",
+      header: t("rolesEdited"),
+      width: "8.5rem",
+      cell: (role) => <TimeAgo timestamp={role.updatedAt} />,
+    },
   ];
 }

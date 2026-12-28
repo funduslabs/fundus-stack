@@ -1,5 +1,5 @@
 import type { IUser } from "@fundusstack/platform-sdk";
-import { type IDataTableColumn, TableCellText } from "@fundusstack/module-sdk/components";
+import { type IDataTableColumn, Link as UiLink, TableCellText } from "@fundusstack/module-sdk/components";
 import { Link } from "@tanstack/react-router";
 import { useHost } from "../../../hooks/useHost.ts";
 import { formatDateTime } from "../../../services/formatDateTime.ts";
@@ -25,9 +25,9 @@ export function useUserColumns(): IDataTableColumn<IUser>[] {
       cell: (user) => (
         <TableCellText
           title={
-            <Link to={`/organization/users/${user.id}`} className="rounded-xs hover:underline focus-ring">
-              {user.displayName}
-            </Link>
+            <UiLink asChild>
+              <Link to={`/organization/users/${user.id}`}>{user.displayName}</Link>
+            </UiLink>
           }
           description={user.email}
         />

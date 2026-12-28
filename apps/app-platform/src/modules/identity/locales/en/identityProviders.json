@@ -67,7 +67,7 @@
   "detailDisabled": "The identity provider is disabled. It is no longer offered at sign-in.",
   "detailDelete": "Delete",
   "detailDeleteTitle": "Delete this identity provider?",
-  "detailDeleteDescription": "Members can no longer sign in with {{name}}. This cannot be undone.",
+  "detailDeleteDescription": "Members can no longer sign in with “{{name}}”. This cannot be undone.",
   "detailDeleteConfirm": "Delete Identity Provider",
   "detailDeleted": "The identity provider was deleted.",
   "detailActionFailed": "The identity provider could not be changed.",

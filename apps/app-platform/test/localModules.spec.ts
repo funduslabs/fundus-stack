@@ -1,6 +1,7 @@
 import { expect, openStory, test } from "@fundusstack/module-sdk/playwright";
 import type { Page, Request } from "playwright/test";
 import { expectSettledAccessible } from "./support/expectSettledAccessible.ts";
+import { chooseRowAction } from "./support/chooseRowAction.ts";
 
 const LOCAL_MODULES = "/api/platform/v1/auth/local-modules";
 
@@ -172,9 +173,9 @@ test("a slug the user has gets the new address and is switched on; rows switch a
   await section.getByRole("button", { name: "Run Locally" }).click();
   await expect.poll(() => reloadsOf(page)).toBe(1);
 
-  await section.getByRole("button", { name: "Switch off notes" }).click();
+  await chooseRowAction(page, "notes", "Switch Off");
   await expect.poll(() => reloadsOf(page)).toBe(2);
-  await section.getByRole("button", { name: "Remove x-draft" }).click();
+  await chooseRowAction(page, "x-draft", "Remove");
   await expect.poll(() => reloadsOf(page)).toBe(3);
 
   expect(

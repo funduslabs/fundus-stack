@@ -1,5 +1,6 @@
 import { expect, expectAccessible, openStory, test } from "@fundusstack/module-sdk/playwright";
 import type { Page, Request } from "playwright/test";
+import { chooseRowAction } from "./support/chooseRowAction.ts";
 
 /** A public EC key (P-256) as a JWK, and the private member that must not go with it. */
 const PUBLIC_KEY = {
@@ -79,9 +80,9 @@ test("an admin creates a client secret, sees it once, registers a public key and
   await expect(page.locator("input[readonly]")).toHaveCount(0);
 
   // Two credentials are open: revoke the old one before registering a key.
-  await page.getByRole("button", { name: "Revoke deploy" }).click();
+  await chooseRowAction(page, "deploy", "Revoke");
   await page
-    .getByRole("alertdialog", { name: "Revoke deploy?" })
+    .getByRole("alertdialog", { name: "Revoke “deploy”?" })
     .getByRole("button", { name: "Revoke" })
     .click();
   await expect(credentials.getByRole("row", { name: /deploy/u })).toHaveCount(0);
@@ -111,9 +112,9 @@ test("an admin creates a client secret, sees it once, registers a public key and
   });
 
   for (const name of ["pipeline", "ci-key"]) {
-    await page.getByRole("button", { name: `Revoke ${name}` }).click();
+    await chooseRowAction(page, name, "Revoke");
     await page
-      .getByRole("alertdialog", { name: `Revoke ${name}?` })
+      .getByRole("alertdialog", { name: `Revoke “${name}”?` })
       .getByRole("button", { name: "Revoke" })
       .click();
     await expect(credentials.getByRole("row", { name: new RegExp(name, "u") })).toHaveCount(0);
@@ -151,9 +152,9 @@ test("focus returns to the button that opened a dialog, or to Create secret once
     .getByRole("button", { name: "Done" })
     .click();
   for (const name of ["deploy", "pipeline"]) {
-    await page.getByRole("button", { name: `Revoke ${name}` }).click();
+    await chooseRowAction(page, name, "Revoke");
     await page
-      .getByRole("alertdialog", { name: `Revoke ${name}?` })
+      .getByRole("alertdialog", { name: `Revoke “${name}”?` })
       .getByRole("button", { name: "Revoke" })
       .click();
   }

@@ -1,4 +1,5 @@
 import { expect, openStory, test } from "@fundusstack/module-sdk/playwright";
+import { chooseRowAction } from "./support/chooseRowAction.ts";
 import { expectSettledAccessible } from "./support/expectSettledAccessible.ts";
 
 test("a member sets up an authenticator app voluntarily and saves its recovery codes", async ({ page }) => {
@@ -53,9 +54,9 @@ test("leaving the setup before the first code removes the app that is not confir
 test("new recovery codes ask for a new proof of identity and are shown once", async ({ page }) => {
   await openStory(page, "routes-profile--profile");
   await expect(page.getByRole("heading", { level: 1, name: "Profile" })).toBeVisible();
-  await page.getByRole("button", { name: "New recovery codes for Work phone" }).click();
+  await chooseRowAction(page, "Work phone", "New Recovery Codes");
   await page
-    .getByRole("alertdialog", { name: "Create new recovery codes for Work phone?" })
+    .getByRole("alertdialog", { name: "Create new recovery codes for “Work phone”?" })
     .getByRole("button", { name: "Create Codes" })
     .click();
 
