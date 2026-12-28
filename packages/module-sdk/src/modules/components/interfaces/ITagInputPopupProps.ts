@@ -3,7 +3,7 @@ import type { ITagInputProps } from "./ITagInputProps.ts";
 import type { ITagInputState } from "./ITagInputState.ts";
 
 /** Props of the popover with the suggestions of a `TagInput`. */
-export interface ITagInputPopupProps extends Pick<ITagInputProps, "emptyText" | "aria-label"> {
+export interface ITagInputPopupProps extends Pick<ITagInputProps, "emptyText" | "popupSide" | "aria-label"> {
   /** The text and the suggestions. */
   readonly state: ITagInputState;
   /** The id of the list. */

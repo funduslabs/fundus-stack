@@ -153,8 +153,8 @@ test("an owner adds a member and gives the team a permission with its subteams",
   let dialog = page.getByRole("dialog");
   await dialog.getByRole("combobox", { name: "Members" }).fill("Grace");
   await page.getByRole("option", { name: /Grace Wong/u }).click();
-  // The suggestions stay open for the next choice.
-  await page.keyboard.press("Escape");
+  // The suggestions stay open for the next choice and leave the button free.
+  await expect(page.getByRole("listbox", { name: "Members" })).toBeVisible();
   await dialog.getByRole("button", { name: "Add", exact: true }).click();
   await expect(page.getByText("1 member added to “Engineering”", { exact: true })).toBeVisible();
   await expect(page.getByRole("table", { name: "Members" }).getByText("Grace Wong")).toBeVisible();

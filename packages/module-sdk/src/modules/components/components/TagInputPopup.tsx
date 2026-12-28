@@ -13,12 +13,19 @@ function keepFocus(event: Event | MouseEvent): void {
 }
 
 /**
- * The suggestions of a `TagInput` in a popover below its box.
+ * The suggestions of a `TagInput` in a popover below or above its box.
  *
  * @param props See {@link ITagInputPopupProps}.
  * @returns The popover.
  */
-export function TagInputPopup({ state, listId, box, emptyText, ...props }: ITagInputPopupProps): JSX.Element {
+export function TagInputPopup({
+  state,
+  listId,
+  box,
+  emptyText,
+  popupSide = "bottom",
+  ...props
+}: ITagInputPopupProps): JSX.Element {
   const field = useContext(FieldContext);
   const ariaLabel = props["aria-label"];
   function handleInteractOutside(event: CustomEvent & { readonly target: EventTarget | null }): void {
@@ -28,6 +35,7 @@ export function TagInputPopup({ state, listId, box, emptyText, ...props }: ITagI
     <PopoverPrimitive.Portal>
       <PopoverPrimitive.Content
         role="presentation"
+        side={popupSide}
         align="start"
         sideOffset={4}
         collisionPadding={8}

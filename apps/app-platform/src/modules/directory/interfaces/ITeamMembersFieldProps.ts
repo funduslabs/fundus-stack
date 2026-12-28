@@ -6,4 +6,6 @@ export interface ITeamMembersFieldProps extends ITeamChoiceFieldProps {
   readonly description?: string;
   /** Who is a member already and cannot be chosen, by `principalKey`. */
   readonly excluded?: ReadonlySet<string>;
+  /** Where the suggestions open; below the field by default. */
+  readonly popupSide?: "top" | "bottom";
 }

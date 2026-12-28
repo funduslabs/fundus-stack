@@ -9,7 +9,8 @@ import { teamMemberOf } from "../services/teamMemberOf.ts";
 import { TeamMembersField } from "./TeamMembersField.tsx";
 
 /**
- * Chooses users and service accounts and adds them to a team.
+ * Chooses users and service accounts and adds them to a team. The suggestions stay open for the next choice, so
+ * they open above the field, where they do not cover the button.
  *
  * @param props The team, its members and how to close the dialog.
  * @returns The form.
@@ -30,6 +31,7 @@ export function AddTeamMembersForm({ team, members, onDone }: IAddTeamMembersFor
           values={memberKeys}
           onValuesChange={setMemberKeys}
           excluded={new Set(members.map(principalKey))}
+          popupSide="top"
         />
         {write.error !== null && (
           <Alert tone="danger" role="alert" title={i18n.t("orgAccess.notSaved")}>

@@ -11,7 +11,7 @@ import type { ITeamMembersFieldProps } from "../interfaces/ITeamMembersFieldProp
  * @returns The field, a text field that suggests them and shows the chosen ones as tags.
  */
 export function TeamMembersField(props: ITeamMembersFieldProps): JSX.Element {
-  const { values, onValuesChange, description, excluded } = props;
+  const { values, onValuesChange, description, excluded, popupSide = "bottom" } = props;
   const t = useDirectoryText();
   const options = useTeamMemberOptions();
   return (
@@ -21,6 +21,7 @@ export function TeamMembersField(props: ITeamMembersFieldProps): JSX.Element {
         values={values}
         onValuesChange={onValuesChange}
         placeholder={t("teamsFormMembersPlaceholder")}
+        popupSide={popupSide}
       />
     </Field>
   );
