@@ -151,7 +151,7 @@ and expired; the service README lists them.
 
 ## Mutual TLS
 
-The proxy reaches the platform and app-platform over mutual TLS only, as in every installation (note "API gateway", section mTLS):
+The proxy reaches the platform and app-platform over mutual TLS only, as in every installation (note "Proxy", section mTLS):
 the platform serves only HTTPS inside, answers no request without a client certificate of the internal authority but its
 health checks, and the proxy refuses every plain `http:` address. `./generate-env.sh` runs
 [`./generate-certificates.sh`](./generate-certificates.sh), which writes to `certificates/` (ignored by git):

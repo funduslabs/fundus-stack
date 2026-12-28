@@ -4,7 +4,7 @@ Entry point for anyone, human or coding agent, who works in this repository.
 
 ## What this is
 
-`fundusstack` is the stack repository of Fundus. It holds the **platform**, the core every Fundus product runs
+`fundus-stack` is the stack repository of Fundus. It holds the **platform**, the core every Fundus product runs
 on (the host `app-platform` and the service `service-platform`), and the **shared packages** that products
 build on: errors, configuration, logging, IDs, events, identity, authorisation, secrets, the module SDK and
 the UI building blocks. Products live in their own repositories (`fundus-<slug>`) and use the published
@@ -12,17 +12,19 @@ versions of these packages. Overview: [README.md](./README.md).
 
 ## Layout
 
-| Path                                 | Contents                                                                            |
-| ------------------------------------ | ----------------------------------------------------------------------------------- |
-| `apps/app-platform`                  | The Module Federation host that loads the module of every product                   |
-| `apps/service-platform`              | The platform service: its features, migrations and OpenAPI document                 |
-| `packages/`                          | The four shared packages, each with a README that lists its paths and exports       |
-| `tooling/`                           | Development packages used only here: `build`                                        |
-| `deploy/`                            | `compose/`: the platform for local development; `charts/`: its Helm chart           |
-| `scripts/`                           | Scripts of the root `package.json` and the CI workflows                             |
-| `.docs/`                             | Documentation for those who build on the platform, e.g. the host's extension points |
-| `.agents/skills/`                    | Agent skills; `.claude/skills` is a symbolic link to it                             |
-| `.changeset/`, `.github/`, `.husky/` | Pending changesets, CI workflows, Git hooks                                         |
+| Path                                 | Contents                                                                                                                                                                                      |
+| ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `apps/app-platform`                  | The Module Federation host that loads the module of every product                                                                                                                             |
+| `apps/service-platform`              | The platform service: its features, migrations and OpenAPI document                                                                                                                           |
+| `apps/service-proxy`                 | The entry point of every request: routing, CORS, rate limits and the way out                                                                                                                  |
+| `extensions/`                        | Open-source extensions of the platform: `service-smtp-mail`, the SMTP mail service                                                                                                            |
+| `packages/`                          | The four shared packages, each with a README that lists its paths and exports                                                                                                                 |
+| `tooling/`                           | Development packages used only here: `build`                                                                                                                                                  |
+| `deploy/`                            | `compose/`: the platform for local development; `charts/`: the umbrella chart `fundus-platform` and the charts of `app-platform`, `service-platform`, `service-proxy` and `service-smtp-mail` |
+| `scripts/`                           | Scripts of the root `package.json` and the CI workflows                                                                                                                                       |
+| `.docs/`                             | Documentation for those who build on the platform, e.g. the host's extension points                                                                                                           |
+| `.agents/skills/`                    | Agent skills; `.claude/skills` is a symbolic link to it                                                                                                                                       |
+| `.changeset/`, `.github/`, `.husky/` | Pending changesets, CI workflows, Git hooks                                                                                                                                                   |
 
 ## Commands
 
@@ -82,7 +84,7 @@ A failed publication or scan opens an issue for the owners in `.github/CODEOWNER
 The binding rules for development (layout, version control, CI, dependencies, testing, code style, HTTP
 APIs, security, observability, documentation) and the architecture of the platform are in the
 documentation vault of the internal `workspace` repository, not here. In a `workspace` checkout this
-repository is `repositories/fundusstack`: start at the `AGENTS.md` of the checkout's root, read the
+repository is `repositories/fundus-stack`: start at the `AGENTS.md` of the checkout's root, read the
 architecture overview of the platform and the policy chapter that covers your change before you make it.
 
 The code does not yet match that architecture everywhere. Where a README here describes the code as it is

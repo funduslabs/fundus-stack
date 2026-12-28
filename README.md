@@ -59,8 +59,7 @@ another mail service replaces it by configuration alone ([`deploy/compose`](./de
 
 Every package has a README that lists its exports. The packages are published
 to npm under the scope `@fundusstack` (`https://registry.npmjs.org/`) with
-restricted access: to install them, be a member of the npm organisation
-`fundusstack` and run `npm login`, or give CI a read token for the scope.
+public access: installing them needs no login and no token.
 
 How a product switches some of its features off in demos, with an example from the declaration to the interface:
 [Features that are off in demos](./.docs/demo-features.md).
