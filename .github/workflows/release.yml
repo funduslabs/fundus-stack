@@ -354,6 +354,27 @@ jobs:
           node scripts/releaseNotes.ts > "$RUNNER_TEMP/notes.md"
           gh release create "$TAG" --target "$GITHUB_SHA" --title "$TAG" --notes-file "$RUNNER_TEMP/notes.md"
 
+  # Production runs Fundus Cloud, which raises its platform to this release by itself and tests it first (raise.yml of
+  # fundus-cloud).
+  production:
+    needs: github-release
+    if: vars.DEVELOPMENT_APP_CLIENT_ID != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        id: app
+        with:
+          client-id: ${{ vars.DEVELOPMENT_APP_CLIENT_ID }}
+          private-key: ${{ secrets.DEVELOPMENT_APP_PRIVATE_KEY }}
+          owner: funduslabs
+          repositories: fundus-cloud
+          permission-contents: write
+      - name: Tell Fundus Cloud
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+        run: gh api repos/funduslabs/fundus-cloud/dispatches -f event_type=product-released
+
   # next gets the new version and the hotfixes (scripts/mergeBack.sh).
   merge-back:
     needs: github-release
@@ -410,7 +431,7 @@ jobs:
         run: scripts/reportIssue.sh close "$TITLE"
 
   report:
-    needs: [version, test, packages, image, chart, github-release, merge-back]
+    needs: [version, test, packages, image, chart, github-release, production, merge-back]
     if: always()
     runs-on: ubuntu-24.04
     permissions:
