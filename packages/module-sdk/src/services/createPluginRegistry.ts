@@ -84,11 +84,18 @@ async function registerModule(
   // The user changed while the module was checked: run isEnabled again for the new one.
   const context = internals.currentContext();
   store.update(checkedFor === context ? next : reevaluateModules(next, context));
-  store.update(applyOwnerChecks(store.get(), await checkOwners(store.get())));
+  await updateOwnerChecks(store);
   if (args.bus !== undefined) {
     startListeners({ bus: args.bus, module: checked.value.module, platform: registration.platform, store });
   }
   return ok(checked.value.module);
+}
+
+/** Checks the plugins against the owners known now, and keeps every module that registers meanwhile. */
+async function updateOwnerChecks(store: IRegistryStore): Promise<void> {
+  const results = await checkOwners(store.get());
+  // Read after the wait: the state from before it lacks those modules.
+  store.update(applyOwnerChecks(store.get(), results));
 }
 
 /** Records `problem` as a defective module of the registry; returns it. */

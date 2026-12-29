@@ -33,14 +33,14 @@ export function ModuleRiskDialog({ form }: IModuleRiskDialogProps): JSX.Element 
     <AlertDialog open={isConfirmingRisk} onOpenChange={(isOpen) => !isOpen && !isPending && cancelRisk()}>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>{t("modulesRiskTitle")}</AlertDialogTitle>
-          <AlertDialogDescription>{t("modulesRiskSession")}</AlertDialogDescription>
+          <AlertDialogTitle>{t.fixed("modulesRiskTitle")}</AlertDialogTitle>
+          <AlertDialogDescription>{t.fixed("modulesRiskSession")}</AlertDialogDescription>
         </AlertDialogHeader>
-        <p className="text-base">{t("modulesRiskCode")}</p>
+        <p className="text-base">{t.fixed("modulesRiskCode")}</p>
         <AlertDialogFooter>
-          <AlertDialogCancel disabled={isPending}>{t("cancel")}</AlertDialogCancel>
+          <AlertDialogCancel disabled={isPending}>{t.fixed("cancel")}</AlertDialogCancel>
           <AlertDialogAction variant="danger" disabled={isPending} onClick={handleConfirm}>
-            {t("modulesRiskConfirm")}
+            {t.fixed("modulesRiskConfirm")}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

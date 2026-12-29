@@ -1,6 +1,6 @@
 # service-proxy
 
-The single entry point of an installation (policy § 9.1, § 9.5; note "API gateway" in the vault). Every request
+The single entry point of an installation (policy § 9.1, § 9.5; note "Proxy" in the vault). Every request
 from outside passes it, and `service-platform` is reachable from it alone. It is a Nitro service of our own, not an
 off-the-shelf reverse proxy. The image is `ghcr.io/funduslabs/service-proxy`, published for every version of this package, and its chart is [`deploy/charts/service-proxy`](../../deploy/charts/service-proxy/README.md), installed through the platform chart `fundus-platform`.
 
@@ -377,7 +377,7 @@ A server outside the installation often has a certificate of a private authority
 that authority for the `https` origin of the server with `service-platform`
 (`/api/platform/v1/address-certificate-authorities`), and the [way out](#way-out) and the [module proxy](#module-proxy)
 then check the server's certificate against it, and against no other authority (`src/transport/createAddressAuthorities.ts`;
-note "API gateway", Certificate authorities of customers):
+note "Proxy", Certificate authorities of customers):
 
 - **What it counts for.** Calls of the tenant it was registered in, by whichever service, to exactly the scheme, host and
   port. Another port, another host, another tenant and the address a redirect names get nothing from it. A call that
@@ -396,7 +396,7 @@ note "API gateway", Certificate authorities of customers):
 
 ## Rate limits
 
-The proxy counts every request it forwards to a service (note "API gateway", Responsibilities): an operation of the
+The proxy counts every request it forwards to a service (note "Proxy", Responsibilities): an operation of the
 platform, a call to a product, a customer service or a proxy route. It does not count its own `/health/*` and
 `/version`, the host page, the files of modules and requests it refuses before it knows the service (an unknown host,
 a suspended tenant); what it refuses at the [address of a service](#refused-requests) counts. It counts per window of `durations.rateLimitWindow` (1 minute):

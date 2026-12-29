@@ -4,7 +4,6 @@ import type { JSX } from "react";
 import { PLATFORM_PERMISSIONS } from "../../../constants/PLATFORM_PERMISSIONS.ts";
 import { useCan } from "../../../hooks/useCan.ts";
 import { useHost } from "../../../hooks/useHost.ts";
-import { AccessBreadcrumb } from "./AccessBreadcrumb.tsx";
 import { AssigneesSection } from "./AssigneesSection.tsx";
 import type { IRoleProps } from "../interfaces/IRoleProps.ts";
 import { RoleActions } from "./RoleActions.tsx";
@@ -30,7 +29,6 @@ export function RoleDetails({ role }: IRoleProps): JSX.Element {
     <Page>
       <PageHeader
         back={{ label: title, link: <RouterLink to="/organization/roles" /> }}
-        breadcrumb={<AccessBreadcrumb to="/organization/roles" title={title} name={name} />}
         title={name}
         description={description}
         actions={

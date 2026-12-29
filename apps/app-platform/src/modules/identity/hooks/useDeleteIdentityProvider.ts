@@ -11,22 +11,19 @@ import { useIdentityProvidersText } from "./useIdentityProvidersText.ts";
  * Deletes a provider with `If-Match` (`DELETE /identity-providers/{id}`),
  * says so in a toast and goes back to the list.
  *
- * @param provider The provider as read.
- * @returns The mutation.
+ * @returns The mutation, which takes the provider as read.
  */
-export function useDeleteIdentityProvider(
-  provider: IVersionedIdentityProvider,
-): UseMutationResult<void, Error, void> {
+export function useDeleteIdentityProvider(): UseMutationResult<void, Error, IVersionedIdentityProvider> {
   const t = useIdentityProvidersText();
   const { client, ...scope } = usePlatformClient();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const onError = useIdentityProviderFailure();
   return useMutation({
-    mutationFn: () =>
+    mutationFn: (provider: IVersionedIdentityProvider) =>
       client.identityProviders.delete(provider.id, { etag: provider.etag }).then(valueOrThrow),
-    onSuccess: () => {
-      toast(t("detailDeleted"), { variant: "success" });
+    onSuccess: (_, provider) => {
+      toast(t.fixed("detailDeleted"), { variant: "success" });
       queryClient.removeQueries({
         queryKey: platformQueryKey(scope, "identityProviders", "get", provider.id),
       });

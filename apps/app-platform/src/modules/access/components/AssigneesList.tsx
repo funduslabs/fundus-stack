@@ -2,18 +2,20 @@ import { Button, DataTable } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import { InlineReadError } from "../../../components/InlineReadError.tsx";
 import { useHost } from "../../../hooks/useHost.ts";
+import { useOpenPrincipal } from "../../../hooks/useOpenPrincipal.ts";
 import type { IAssigneesListProps } from "../interfaces/IAssigneesListProps.ts";
 import { useAccessText } from "../hooks/useAccessText.ts";
 
 /**
  * The assignees read so far, with a button that reads the next page.
  *
- * @param props The query, the assignees and the columns.
+ * @param props The query, and the rows with their columns and menu.
  * @returns The table, or the read error.
  */
-export function AssigneesList({ query, assignees, columns }: IAssigneesListProps): JSX.Element {
+export function AssigneesList({ query, table }: IAssigneesListProps): JSX.Element {
   const { i18n } = useHost();
   const t = useAccessText();
+  const handleRowClick = useOpenPrincipal();
   function handleRetry(): void {
     void query.refetch();
   }
@@ -27,16 +29,16 @@ export function AssigneesList({ query, assignees, columns }: IAssigneesListProps
       ) : (
         <DataTable
           caption={t("assigneesTitle")}
-          columns={columns}
-          rows={assignees}
+          {...table}
           getRowId={(assignee) => `${assignee.type}:${assignee.id}`}
+          onRowClick={handleRowClick}
           isLoading={query.isPending}
-          emptyState={t("assigneesEmpty")}
+          emptyState={t.fixed("assigneesEmpty")}
         />
       )}
       {query.hasNextPage && (
         <Button variant="ghost" isLoading={query.isFetchingNextPage} onClick={handleLoadMore}>
-          {i18n.t("orgAccess.loadMore")}
+          {i18n.fixed("orgAccess.loadMore")}
         </Button>
       )}
     </>

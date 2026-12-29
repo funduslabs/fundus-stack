@@ -1,6 +1,8 @@
 import { Check, ChevronDown, ChevronsUpDown, ChevronUp } from "lucide-react";
 import { Select as SelectPrimitive } from "radix-ui";
 import type { ComponentProps, JSX } from "react";
+import { MaskedText } from "../../recording/components/MaskedText.tsx";
+import { useNeverRecordMark } from "../../recording/hooks/useNeverRecordMark.ts";
 import { MENU_CONTENT_CLASSES } from "../constants/MENU_CONTENT_CLASSES.ts";
 import { MENU_ITEM_CLASSES } from "../constants/MENU_ITEM_CLASSES.ts";
 import { MENU_LABEL_CLASSES } from "../constants/MENU_LABEL_CLASSES.ts";
@@ -97,9 +99,11 @@ export function SelectContent({
   sideOffset = 4,
   ...props
 }: ComponentProps<typeof SelectPrimitive.Content>): JSX.Element {
+  const neverRecordMark = useNeverRecordMark();
   return (
     <SelectPrimitive.Portal>
       <SelectPrimitive.Content
+        {...neverRecordMark}
         data-slot="select-content"
         position={position}
         sideOffset={sideOffset}
@@ -140,7 +144,10 @@ export function SelectItem({
       className={cn(MENU_ITEM_CLASSES, "pr-8", className)}
       {...props}
     >
-      <SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>
+      {/* The trigger shows a copy of the chosen option, and recordings show no choice. */}
+      <SelectPrimitive.ItemText>
+        <MaskedText>{children}</MaskedText>
+      </SelectPrimitive.ItemText>
       <SelectPrimitive.ItemIndicator className="absolute right-2 flex items-center">
         <Check className="size-4 text-fg" />
       </SelectPrimitive.ItemIndicator>

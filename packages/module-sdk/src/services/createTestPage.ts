@@ -6,6 +6,8 @@ import type { IServerEventEnvelope } from "../interfaces/IServerEventEnvelope.ts
 import type { ITestPlatformContext } from "../interfaces/ITestPlatformContext.ts";
 import type { ITestPublishedEvent } from "../interfaces/ITestPublishedEvent.ts";
 import type { PlatformToast } from "../interfaces/Platform.ts";
+import { SDK_VERSION } from "../constants/SDK_VERSION.ts";
+import { createUsageStore } from "../modules/usage/services/createUsageStore.ts";
 import { createEventBus } from "./createEventBus.ts";
 import { createPreferencesStore } from "./createPreferencesStore.ts";
 import { createSupportStore } from "./createSupportStore.ts";
@@ -30,12 +32,7 @@ export function createTestPage(
   const errors: unknown[] = [];
   const published: ITestPublishedEvent[] = [];
   const bus = createTestBus({ servers, errors, published });
-  const runtime = Object.freeze<IPlatformRuntime>({
-    bus,
-    preferences: createPreferencesStore({ language, theme: args.theme ?? "light" }),
-    demoMode: args.demoMode ?? { status: "inactive" },
-    support: createSupportStore(args.supportUrl),
-  });
+  const runtime = createTestRuntime(args, { bus, language, errors });
   const requests: Request[] = [];
   const fetch = createPlatformFetch({ language, send: recordingSend(requests, args.fetch) });
   const toasts: PlatformToast[] = [];
@@ -54,6 +51,25 @@ export function createTestPage(
     toasts,
     granted,
   };
+}
+
+/** The runtime of the test page, with its receiver of usage events. */
+function createTestRuntime(
+  args: ICreateTestPlatformArgs,
+  { bus, language, errors }: Pick<ITestPlatformContext, "bus" | "language" | "errors">,
+): IPlatformRuntime {
+  const usage = createUsageStore({
+    version: args.platformVersion ?? SDK_VERSION,
+    onError: (error) => void errors.push(error),
+  });
+  if (args.usageReceiver !== undefined) usage.addReceiver(args.usageReceiver);
+  return Object.freeze<IPlatformRuntime>({
+    bus,
+    preferences: createPreferencesStore({ language, theme: args.theme ?? "light" }),
+    demoMode: args.demoMode ?? { status: "inactive" },
+    support: createSupportStore(args.supportUrl),
+    usage,
+  });
 }
 
 /** A real event bus whose server events the test emits, which records published events and errors of handlers. */

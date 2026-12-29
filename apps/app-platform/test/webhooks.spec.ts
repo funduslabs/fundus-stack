@@ -123,9 +123,10 @@ test("a subscription shows its delivery log and delivers an event again", async 
   await expect(log.getByText("Redelivery")).toHaveCount(0);
 
   await log
-    .getByRole("button", { name: /^Redeliver notes\.notebook\.created/u })
+    .getByRole("button", { name: /^Actions for notes\.notebook\.created/u })
     .first()
     .click();
+  await page.getByRole("menuitem", { name: "Redeliver", exact: true }).click();
 
   await expect(toasts(page).getByText("The event is delivered again.")).toBeVisible();
   const redelivery = log.getByRole("row").filter({ hasText: "Redelivery" });
@@ -155,9 +156,10 @@ test("a redelivery refused because the subscription was disabled meanwhile reads
   const before = reads();
 
   await log
-    .getByRole("button", { name: /^Erneut zustellen/u })
+    .getByRole("button", { name: /^Aktionen für notes\.notebook\.created/u })
     .first()
     .click();
+  await page.getByRole("menuitem", { name: "Erneut zustellen", exact: true }).click();
 
   await expect.poll(reads).toBeGreaterThan(before);
 });
@@ -168,7 +170,9 @@ test("a subscription that disabled itself says so and is enabled with its ETag",
   await expect(page.getByText("Deliveries stopped after repeated failures", { exact: false })).toBeVisible();
   await expect(page.getByText("Disabled after failures").first()).toBeVisible();
   const log = page.getByRole("table", { name: "Deliveries of this webhook" });
-  await expect(log.getByRole("button", { name: /^Redeliver/u })).toBeDisabled();
+  await log.getByRole("button", { name: /^Actions for/u }).click();
+  await expect(page.getByRole("menuitem", { name: "Redeliver" })).toBeDisabled();
+  await page.keyboard.press("Escape");
 
   await page.getByRole("button", { name: "Enable" }).click();
 

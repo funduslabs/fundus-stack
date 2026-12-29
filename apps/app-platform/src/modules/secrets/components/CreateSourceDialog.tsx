@@ -20,8 +20,8 @@ export function CreateSourceDialog({ isShown, onOpenChange }: ICreateSourceDialo
       size="lg"
       isShown={isShown}
       onOpenChange={onOpenChange}
-      title={t("sourceCreate")}
-      description={t("sourceCreateDescription")}
+      title={t.fixed("sourceCreate")}
+      description={t.fixed("sourceCreateDescription")}
     >
       <CreateSourceForm onDone={handleDone} />
     </FormDialog>

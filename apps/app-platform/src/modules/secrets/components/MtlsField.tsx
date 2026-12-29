@@ -21,17 +21,17 @@ export function MtlsField({ form }: IMtlsFieldProps): JSX.Element {
     <div className="flex flex-col gap-3">
       <Field
         orientation="horizontal"
-        label={t("sourceMtls")}
-        description={t(form.isMtlsRequired ? "sourceMtlsLocked" : "sourceMtlsHint")}
+        label={t.fixed("sourceMtls")}
+        description={t.fixed(form.isMtlsRequired ? "sourceMtlsLocked" : "sourceMtlsHint")}
         disabled={form.isMtlsRequired}
       >
         <Switch checked={form.draft.isMtlsEnabled} onCheckedChange={handleCheckedChange} />
       </Field>
       {form.draft.isMtlsEnabled && (
-        <Alert title={t("sourceMtlsNote")}>
-          {t("sourceMtlsNoteDescription")}{" "}
+        <Alert title={t.fixed("sourceMtlsNote")}>
+          {t.fixed("sourceMtlsNoteDescription")}{" "}
           <Link asChild>
-            <RouterLink to={CERTIFICATE_AUTHORITY_PATH}>{t("sourceMtlsNoteLink")}</RouterLink>
+            <RouterLink to={CERTIFICATE_AUTHORITY_PATH}>{t.fixed("sourceMtlsNoteLink")}</RouterLink>
           </Link>
         </Alert>
       )}

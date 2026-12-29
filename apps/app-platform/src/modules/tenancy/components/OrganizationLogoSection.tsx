@@ -1,4 +1,4 @@
-import { PageSection, Text } from "@fundusstack/module-sdk/components";
+import { Text } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import { OrganizationLogo } from "../../../components/OrganizationLogo.tsx";
 import { useOrganizationLogo } from "../../../hooks/useOrganizationLogo.ts";
@@ -6,6 +6,7 @@ import { useTenancyText } from "../hooks/useTenancyText.ts";
 import type { IOrganizationLogoSectionProps } from "../interfaces/IOrganizationLogoSectionProps.ts";
 import { CurrentLogo } from "./CurrentLogo.tsx";
 import { LogoChooser } from "./LogoChooser.tsx";
+import { OrganizationSettingsSection } from "./OrganizationSettingsSection.tsx";
 
 /**
  * The organisation's logo as the navigation shows it, and for who may change
@@ -21,17 +22,17 @@ export function OrganizationLogoSection({ canEdit }: IOrganizationLogoSectionPro
   const hasLogo = typeof logo.data?.data.attributes.image === "string";
   const canUpload = canEdit && logo.isSuccess;
   return (
-    <PageSection layout="split" title={t("logoTitle")} description={t("logoDescription")}>
+    <OrganizationSettingsSection slug="logo" description={t.fixed("logoDescription")}>
       <div className="flex flex-col items-start gap-4">
         {canUpload && <LogoChooser hasLogo={hasLogo} />}
         {!canUpload && hasLogo && <CurrentLogo />}
         {!canUpload && !hasLogo && (
           <div className="flex min-h-10 max-w-full flex-wrap items-center gap-3">
             <OrganizationLogo size="xl" />
-            {logo.isSuccess && <Text tone="muted">{t("logoMissing")}</Text>}
+            {logo.isSuccess && <Text tone="muted">{t.fixed("logoMissing")}</Text>}
           </div>
         )}
       </div>
-    </PageSection>
+    </OrganizationSettingsSection>
   );
 }

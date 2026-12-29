@@ -27,12 +27,12 @@ export function InviteUserForm({ form }: IInviteUserFormProps): JSX.Element {
   return (
     <form onSubmit={form.handleSubmit} noValidate>
       <DialogHeader>
-        <DialogTitle>{t("invitationsInviteTitle")}</DialogTitle>
-        <DialogDescription>{t("invitationsInviteDescription")}</DialogDescription>
+        <DialogTitle>{t.fixed("invitationsInviteTitle")}</DialogTitle>
+        <DialogDescription>{t.fixed("invitationsInviteDescription")}</DialogDescription>
       </DialogHeader>
       <DialogBody>
         <Field
-          label={t("invitationsEmail")}
+          label={t.fixed("invitationsEmail")}
           required
           error={invite.isError ? errorText(i18n, invite.error) : undefined}
         >
@@ -47,10 +47,10 @@ export function InviteUserForm({ form }: IInviteUserFormProps): JSX.Element {
       </DialogBody>
       <DialogFooter>
         <Button type="button" variant="ghost" disabled={invite.isPending} onClick={form.handleCancel}>
-          {i18n.t("common.cancel")}
+          {i18n.fixed("common.cancel")}
         </Button>
         <Button type="submit" variant="primary" disabled={invite.isPending || form.email.trim() === ""}>
-          {t("invitationsSend")}
+          {t.fixed("invitationsSend")}
         </Button>
       </DialogFooter>
     </form>

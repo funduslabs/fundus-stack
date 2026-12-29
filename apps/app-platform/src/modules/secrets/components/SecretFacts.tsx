@@ -24,34 +24,35 @@ export function SecretFacts({ detail, retrievedAt }: ISecretOverviewProps): JSX.
   const t = useSecretsText();
   const formatTime = useFormatTime();
   const { sourceName, description, version, createdAt, updatedAt } = detail.secret.attributes;
+  const { path } = detail;
   const source =
     sourceName === undefined
-      ? t("internal")
+      ? t.fixed("internal")
       : t("detailRetrieved", { source: sourceName, time: formatTime(retrievedAt) });
   const items: (IDescriptionListItem | undefined)[] = [
-    { key: "reference", term: t("detailReference"), details: <ReferenceText detail={detail} /> },
-    {
-      key: "folder",
-      term: t("detailFolder"),
-      details: <FolderLink path={detail.path}>{detail.path}</FolderLink>,
-    },
-    { key: "source", term: t("detailSource"), details: source },
+    { key: "reference", term: t.fixed("detailReference"), details: <ReferenceText detail={detail} /> },
+    { key: "folder", term: t.fixed("detailFolder"), details: <FolderLink path={path}>{path}</FolderLink> },
+    { key: "source", term: t.fixed("detailSource"), details: source },
     description === undefined || description === ""
       ? undefined
-      : { key: "description", term: t("detailDescription"), details: description },
+      : { key: "description", term: t.fixed("detailDescription"), details: description },
     version === undefined
       ? undefined
-      : { key: "version", term: t("detailVersion"), details: <span className="font-mono">{version}</span> },
+      : {
+          key: "version",
+          term: t.fixed("detailVersion"),
+          details: <span className="font-mono">{version}</span>,
+        },
     updatedAt === undefined
       ? undefined
-      : { key: "updated", term: t("detailUpdated"), details: <SecretChange secret={detail.secret} /> },
+      : { key: "updated", term: t.fixed("detailUpdated"), details: <SecretChange secret={detail.secret} /> },
     createdAt === undefined
       ? undefined
-      : { key: "created", term: t("detailCreated"), details: formatTime(createdAt) },
+      : { key: "created", term: t.fixed("detailCreated"), details: formatTime(createdAt) },
   ];
   return (
     <Card>
-      <CardHeader titleAs="h2" title={t("detailOverview")} />
+      <CardHeader titleAs="h2" title={t.fixed("detailOverview")} />
       <CardContent>
         <DescriptionList items={items.filter((item) => item !== undefined)} />
       </CardContent>

@@ -81,7 +81,10 @@ image is `node /app/serve.mjs health`.
    (`platform.home.widgets`), its pages among the organization's (`platform.organization.pages`), the help (`platform.support`), its sections of the product settings
    (`platform.organization-settings.sections`), the addresses it offers
    in every `UrlField` (`platform.url-sources`) and its guided tours
-   (`platform.tours`, see [Tours](#tours)). The host reads them with `usePlugin`; it reads
+   (`platform.tours`, see [Tours](#tours)) and its receivers of usage events
+   (`platform.usage-receivers`, see [Usage events](#usage-events)), its questions after the sign-in
+   (`platform.sign-in-questions`, see [Questions of modules](#questions-of-modules)) and its sections of the profile
+   (`platform.account.sections`, see [Profile](#profile)). The host reads them with `usePlugin`; it reads
    nothing about navigation, commands or slots from a service manifest. A
    module with an enabled plugin of `platform.routes` is listed in the
    product switcher and on the home page. A `component` plugin loads lazily
@@ -122,7 +125,10 @@ image is `node /app/serve.mjs health`.
      admins also see the authenticator apps (admins reset one), browser
      sessions, and end them.
    - `/organization/settings` (`platform.manage_organization` in the
-     sidebar): name, default language, the logo, enforced single sign-on, accounts
+     sidebar), with the sections General, Custom Logo and Sign-in below it
+     (`/organization/settings/<section>`, `ORGANIZATION_SETTINGS_SECTIONS`;
+     the address scrolls to the section, an unknown one is not found):
+     name, default language, the logo, enforced single sign-on, accounts
      created at the first single sign-on (just-in-time provisioning) and
      whether an authenticator app is required; read-only for everyone else.
      Choosing to enforce single sign-on reads the active users and warns
@@ -392,6 +398,9 @@ the user's own page, in [`src/modules/identity/`](./src/modules/identity/)
   sign-on a note says that the identity provider asks for the second factor.
 - **Sessions**: the user's browsers, the most recently active first; any
   but the current one can be signed out.
+- **Sections of modules**: the plugins of `platform.account.sections`
+  (`AccountPluginSections`), each under its title: what a person decides
+  only for themselves.
 
 ## Notifications
 
@@ -431,15 +440,23 @@ module of `service-platform`). Its texts are in its own locales
 (the catalogue of roles and permissions, a subject's direct access, a
 role with its `ETag`, and one hook per change):
 
-| Path                                      | Shows                                                                             | Sidebar needs             |
-| ----------------------------------------- | --------------------------------------------------------------------------------- | ------------------------- |
-| `/organization/teams`                     | Teams as a tree (subteams on demand), search, create                              | `platform.view_directory` |
-| `/organization/teams/$teamId`             | Rename, delete, subteams, direct members, roles and permissions given to the team | (link from the list)      |
-| `/organization/roles`                     | Built-in roles (`owner`, `admin`, `member`) and custom roles, create              | `platform.view_access`    |
-| `/organization/roles/$roleId`             | Its permissions (whole set, never `owner`'s), rename and delete, who holds it     | (link from the list)      |
-| `/organization/permissions`               | The catalogue: the platform's and each product's permissions with their labels    | `platform.view_access`    |
-| `/organization/permissions/$permissionId` | Who holds it directly, give and take it                                           | (link from the list)      |
+| Path                                      | Shows                                                                                                   | Sidebar needs             |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------- | ------------------------- |
+| `/organization/teams`                     | Teams as a tree with their members on demand, search, create, move by dragging or with "Move to Team"   | `platform.view_directory` |
+| `/organization/teams/$teamId`             | Edit (name, parent team), delete, subteams, direct members, roles and permissions given to the team     | (row of the list)         |
+| `/organization/roles`                     | Built-in roles (`owner`, `admin`, `member`) and custom roles with their permissions and holders, create | `platform.view_access`    |
+| `/organization/roles/$roleId`             | Its permissions with a search (whole set, never `owner`'s), edit and delete, who holds it               | (row of the list)         |
+| `/organization/permissions`               | The catalogue: the platform's and each product's permissions with their labels                          | `platform.view_access`    |
+| `/organization/permissions/$permissionId` | Who holds it directly, give and take it                                                                 | (link from the list)      |
 
+- **The drawer.** A click on a team or a member in the tree opens it in the
+  `Drawer` of the module SDK; the address keeps it (`?open=teams:<id>`,
+  `?open=users:<id>`, and `from=teams:<id>` for the way back from a member to
+  the team). "Open Full Page" leads to the page of its own.
+- **Synced** teams and users come from a directory (`managedBy`): they are
+  marked and cannot be edited, moved or deleted here.
+- **Moving members** sends `POST /organization/teams/{id}/move-members`: all
+  of them change teams in one step, or nobody does.
 - **The API decides.** Controls are shown by the session's permissions
   (`platform.manage_teams`, `platform.manage_access`), only as a
   convenience. Refusals of the API (no escalation `permission_not_held`,
@@ -464,7 +481,6 @@ role with its `ETag`, and one hook per change):
   (`src/hooks/useOrganizationWrite.ts`), since the SDK reads only; after each change
   the queries it made stale are read again (`src/constants/CHANGES.ts`). Creating sends an
   `Idempotency-Key`, the same one for a retry of the same payload.
-- End-to-end: `apps/service-platform/features/flows/organizationAccessScreens.feature`.
 
 ## Tours
 
@@ -491,6 +507,38 @@ organization and every `SupportButton` of a module open the dialog, or the conta
 `?support=open` (`supportSubject`, `supportMessage`) opens the dialog above its page, only with a plugin; `useRequestedSupport` removes
 the parameters. How pages and modules use it:
 [Support](../../packages/module-sdk/README.md#support).
+
+## Questions of modules
+
+`SignInQuestions` in the `Shell` renders the plugins of `platform.sign-in-questions`
+([Questions after the sign-in](../../packages/module-sdk/README.md#questions-after-the-sign-in)) before the rest of the console, so the
+Tab key reaches a question first.
+
+- `QuestionQueueProvider` shows one question at a time. The question for a tour (`TourOfferDialog`) comes first, also before one that
+  shows already, because it covers the page.
+- A plugin that loads or failed has no place of its own here: inside `QuietPluginsContext`, `PluginLoading` and `PluginFailed` render nothing.
+
+The stories are `SignInQuestion…` of the shell, the module tests `test/questions.spec.ts`.
+
+## Usage events
+
+The host reports what the plugins of `platform.usage-receivers` receive
+([Usage events](../../packages/module-sdk/README.md#usage-events)); without one, nothing is collected.
+
+- **Pages.** `src/services/watchUsagePages.ts` listens to the router: a page is announced before it is rendered and counts as
+  viewed once it is on the screen. Only the pattern of its route is reported (`routePatternOf`): `/organization/users/$userId` is
+  `/organization/users/{userId}`. Another query is no new page, and the screen of a module that still loads is none.
+- **Flows.** The dialogs and forms that create, invite, assign or register something use `useUsageFlow`, each with the name in
+  the [list of the host](../../.docs/host-extension-points-and-events.md#extension-points-the-host-owns).
+- **Errors.** A page that crashes shows the error in its own place, so the sidebar and the top bar stay, and is reported
+  (`defaultOnCatch` in `createHostRouter`), as is a plugin that crashes.
+
+- **Recordings.** `isRecordablePage` decides whether the screen may be recorded on a page (`isRecordable` of the announcement):
+  not for a route with `NEVER_RECORDED_PAGE` (secrets and their sources, identity providers, the certificate authority, a
+  customer service, support, and the pages of modules at `/organization/<page>`), an address no page has, or a module that does
+  not set the marks or that a customer registered. `Shell` marks the content of such a page as never recorded as well.
+
+The story is `WithUsageReceiver` of the module pages, the module tests `test/usage.spec.ts`.
 
 ## Command menu
 
@@ -531,6 +579,12 @@ the host's texts, and the tenant-wide permission that shows it). Pages read
 the session with `useHost()` and the platform API with the hooks of
 `@fundusstack/platform-sdk/react`, add their texts to `src/locales/{en,de}/host.json` and are
 built from `@fundusstack/module-sdk/components` only. A page path must not be a module slug.
+
+Show a text of the translations with `t.fixed("key")` (`i18n.fixed` of `useHost()`) wherever a component takes a `ReactNode`, so
+that it stays readable in a recording; everything else is masked. A page or dialog with a secret, token, code, private key or
+certificate is never recorded: `staticData: NEVER_RECORDED_PAGE` of its route, `NeverRecord` around the dialog
+([Marks for recordings](../../packages/module-sdk/README.md#marks-for-recordings)). `test/stories.spec.ts` checks every story; add the
+names of new mock data to `test/fixtures/apiValues.ts`.
 
 A screen that connects a system of the customer or stores a credential offers nothing of it in a demo, where the platform
 refuses it: `useIsFeatureOff(PLATFORM_FEATURES.…)` hides the buttons, forms and the dialog of `?action=…`, and
@@ -640,7 +694,8 @@ root route.
   `test/fixtures/sampleModules.tsx` serves module configurations from
   memory, the sample module `notes` (pages, navigation, a command, a home
   widget and an extension point for one banner) and the mock products
-  `gateway` and `connector`; `x-guide` offers a tour (`modulesWithTour`); `legacy` fails to load, and `reports` is
+  `gateway` and `connector`; `x-guide` offers a tour (`modulesWithTour`); `x-usage` receives the usage events and `crashing` has a page and a
+  home widget that crash; `x-survey`, `x-greeting` and `x-unwell` (`questionModules.tsx`, `modulesWithQuestions`) ask something after the sign-in, the last one in vain; `legacy` fails to load, and `reports` is
   a product not enabled for the organization (only the products overview
   shows it). The stories of module loading add the modules of the module
   tests to the list (`platformHandlers({ modules })`).

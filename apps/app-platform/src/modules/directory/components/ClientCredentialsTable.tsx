@@ -6,6 +6,7 @@ import { useHost } from "../../../hooks/useHost.ts";
 import { errorText } from "../../../services/errorText.ts";
 import type { IClientCredentialsTableProps } from "../interfaces/IClientCredentialsTableProps.ts";
 import { useClientCredentialColumns } from "../hooks/useClientCredentialColumns.tsx";
+import { useClientCredentialRowActions } from "../hooks/useClientCredentialRowActions.tsx";
 import { useDirectoryText } from "../hooks/useDirectoryText.ts";
 
 /**
@@ -23,7 +24,8 @@ export function ClientCredentialsTable({
   const { i18n } = useHost();
   const t = useDirectoryText();
   const credentials = useServiceAccountCredentials(serviceAccount.id);
-  const columns = useClientCredentialColumns(canManage, onRevoke);
+  const columns = useClientCredentialColumns();
+  const getRowActions = useClientCredentialRowActions(canManage, onRevoke);
   function handleMore(): void {
     void credentials.fetchNextPage();
   }
@@ -35,23 +37,35 @@ export function ClientCredentialsTable({
         columns={columns}
         rows={credentials.data?.pages.flatMap((page) => page.items) ?? []}
         getRowId={(credential) => credential.id}
+        getRowLabel={(credential) => credential.name ?? credential.id}
+        getRowActions={getRowActions}
         isLoading={credentials.isPending}
         loadingRowCount={2}
-        emptyState={
-          <EmptyState
-            icon={<KeyRound />}
-            title={t("serviceAccountsCredentialsEmpty")}
-            description={t("serviceAccountsCredentialsEmptyDescription")}
-          />
-        }
+        emptyState={<CredentialsEmpty />}
       />
       {credentials.hasNextPage && (
         <div className="flex justify-center border-t border-border-subtle p-3">
           <Button size="sm" variant="ghost" disabled={credentials.isFetchingNextPage} onClick={handleMore}>
-            {i18n.t("common.loadMore")}
+            {i18n.fixed("common.loadMore")}
           </Button>
         </div>
       )}
     </Card>
+  );
+}
+
+/**
+ * What the table says without a credential.
+ *
+ * @returns The empty state.
+ */
+function CredentialsEmpty(): JSX.Element {
+  const t = useDirectoryText();
+  return (
+    <EmptyState
+      icon={<KeyRound />}
+      title={t.fixed("serviceAccountsCredentialsEmpty")}
+      description={t.fixed("serviceAccountsCredentialsEmptyDescription")}
+    />
   );
 }

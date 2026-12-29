@@ -10,6 +10,6 @@ export interface ICreatePlatformRuntimeArgs extends IPreferences {
   readonly demoMode?: IDemoModeState;
   /** The contact link of the installation, a web page or a `mailto:` address; none by default. */
   readonly supportUrl?: string | undefined;
-  /** Gets every error of a handler or a listener's `load`; `reportError` of the page by default. */
+  /** Gets every error of a handler, a listener's `load` or a receiver of usage events; `reportError` of the page by default. */
   readonly onError?: (error: unknown) => void;
 }

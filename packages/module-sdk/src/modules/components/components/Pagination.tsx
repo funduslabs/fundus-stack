@@ -57,7 +57,7 @@ function PaginationItem({ item, page, onPageChange }: IPaginationItemProps): JSX
   if (typeof item !== "number") {
     return (
       <li aria-hidden="true" className="flex w-8 justify-center text-sm text-fg-subtle">
-        {t("pagination.gap")}
+        {t.fixed("pagination.gap")}
       </li>
     );
   }

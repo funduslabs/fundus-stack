@@ -2,8 +2,8 @@ import { Page, PageHeader, Spinner } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import { ReadFailure } from "../../../components/ReadFailure.tsx";
 import { useHost } from "../../../hooks/useHost.ts";
-import { groupPermissions } from "../services/groupPermissions.ts";
-import { useAllPermissions } from "../hooks/useAllPermissions.ts";
+import { groupPermissions } from "../../../services/groupPermissions.ts";
+import { useAllPermissions } from "../../../hooks/useAllPermissions.ts";
 import { PermissionGroupTable } from "./PermissionGroupTable.tsx";
 
 /**
@@ -18,7 +18,7 @@ export function PermissionsPage(): JSX.Element {
   const permissions = useAllPermissions();
   return (
     <Page>
-      <PageHeader title={i18n.t("orgAccess.permissions.title")} />
+      <PageHeader title={i18n.fixed("orgAccess.permissions.title")} />
       {permissions.isError ? (
         <ReadFailure error={permissions.error} />
       ) : permissions.data === undefined ? (

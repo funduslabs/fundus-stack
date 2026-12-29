@@ -16,25 +16,25 @@ export function CustomerServiceManifestBadge({ state }: ICustomerServiceManifest
     case "valid":
       return (
         <Badge tone="success" hasDot>
-          {t("manifestValid")}
+          {t.fixed("manifestValid")}
         </Badge>
       );
     case "invalid":
       return (
         <Badge tone="danger" hasDot>
-          {t("manifestInvalid")}
+          {t.fixed("manifestInvalid")}
         </Badge>
       );
     case "unreachable":
       return (
         <Badge tone="warning" hasDot>
-          {t("manifestUnreachable")}
+          {t.fixed("manifestUnreachable")}
         </Badge>
       );
     default:
       return (
         <Badge tone="neutral" hasDot>
-          {t("manifestPending")}
+          {t.fixed("manifestPending")}
         </Badge>
       );
   }

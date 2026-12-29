@@ -3,15 +3,10 @@ import type { IRequestError } from "@fundusstack/server-sdk/http";
 import { runTenantTransaction } from "../../../repositories/runTenantTransaction.ts";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { applyQueuedRelationships } from "../../../repositories/applyQueuedRelationships.ts";
-import { emitEvent } from "../../../repositories/emitEvent.ts";
-import { enqueueRelationshipWrite } from "../../../repositories/enqueueRelationshipWrite.ts";
-import { reserveQueuedRelationships } from "../../../repositories/reserveQueuedRelationships.ts";
-import { principalActorOf } from "../../../services/principalActorOf.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import type { IRemoveTeamMembersArgs } from "../interfaces/IRemoveTeamMembersArgs.ts";
 import { toTeamMemberReference } from "./toTeamMemberReference.ts";
-import { toTeamMembershipUpdate } from "./toTeamMembershipUpdate.ts";
-import { deleteTeamMembers } from "../repositories/deleteTeamMembers.ts";
+import { dropTeamMembers } from "./dropTeamMembers.ts";
 import { loadManageableTeam } from "./loadManageableTeam.ts";
 
 /**
@@ -39,20 +34,7 @@ export async function removeTeamMembers(
       const members = (input.document.data ?? [])
         .map((identifier) => toTeamMemberReference(identifier))
         .filter((reference) => reference !== undefined);
-      const removed = await deleteTeamMembers(transaction, { teamId, members });
-      if (removed.length === 0) return ok(undefined);
-      await enqueueRelationshipWrite(transaction, {
-        resource: { type: "team", id: teamId },
-        updates: removed.map((member) => toTeamMembershipUpdate({ operation: "delete", teamId, member })),
-      });
-      await reserveQueuedRelationships(transaction);
-      for (const member of removed) {
-        await emitEvent(transaction, {
-          type: "platform.team.member_removed",
-          actor: principalActorOf(context),
-          data: { teamId, memberType: member.memberType, memberId: member.memberId },
-        });
-      }
+      await dropTeamMembers(context, transaction, { teamId, members });
       return ok(undefined);
     },
   });

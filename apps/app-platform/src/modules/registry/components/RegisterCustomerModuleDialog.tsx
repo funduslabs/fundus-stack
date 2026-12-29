@@ -27,7 +27,7 @@ import { RegisterFooter } from "./RegisterFooter.tsx";
 export function RegisterCustomerModuleDialog(props: IRegisterCustomerServiceDialogProps): JSX.Element {
   const t = useRegistryText();
   const navigate = useNavigate();
-  const state = useRegisterModuleForm((id) => void navigate({ to: customerModulePathOf(id) }));
+  const state = useRegisterModuleForm(props.open, (id) => void navigate({ to: customerModulePathOf(id) }));
   const handleOpenChange = (open: boolean): void => {
     if (open || state.isPending) return;
     state.reset();
@@ -44,11 +44,11 @@ export function RegisterCustomerModuleDialog(props: IRegisterCustomerServiceDial
       >
         <form ref={state.form} noValidate onSubmit={state.handleSubmit} className="flex min-h-0 flex-col">
           <DialogHeader>
-            <DialogTitle>{t("modulesFormTitle")}</DialogTitle>
-            <DialogDescription>{t("modulesFormDescription")}</DialogDescription>
+            <DialogTitle>{t.fixed("modulesFormTitle")}</DialogTitle>
+            <DialogDescription>{t.fixed("modulesFormDescription")}</DialogDescription>
           </DialogHeader>
           <DialogBody className="flex flex-col gap-4">
-            <FormFailure title={t("modulesFailed")} failure={state.failure} />
+            <FormFailure title={t.fixed("modulesFailed")} failure={state.failure} />
             <CustomerModuleFields
               draft={state.draft}
               errors={state.errors}

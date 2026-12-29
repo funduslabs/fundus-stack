@@ -19,7 +19,7 @@ export function CustomerServiceSettings(props: ICustomerServiceProps): JSX.Eleme
   const state = useSettingsForm(props);
   const formId = useId();
   return (
-    <PageSection title={t("settingsTitle")} description={t("settingsDescription")}>
+    <PageSection title={t.fixed("settingsTitle")} description={t.fixed("settingsDescription")}>
       <form
         id={formId}
         ref={state.form}
@@ -27,7 +27,7 @@ export function CustomerServiceSettings(props: ICustomerServiceProps): JSX.Eleme
         onSubmit={state.handleSubmit}
         className="flex max-w-2xl flex-col gap-4"
       >
-        <FormFailure title={t("saveFailed")} failure={state.failure} />
+        <FormFailure title={t.fixed("saveFailed")} failure={state.failure} />
         <CustomerServiceFields
           draft={state.draft}
           errors={state.errors}

@@ -25,17 +25,17 @@ export function RoleFormDialog(props: IRoleFormDialogProps): JSX.Element {
   const t = useAccessText();
   const returnFocus = useDialogReturnFocus();
   const title =
-    props.mode === "edit" ? t("rolesEditTitle", { name: props.role.name }) : t("rolesCreateTitle");
+    props.mode === "edit" ? t("rolesEditTitle", { name: props.role.name }) : t.fixed("rolesCreateTitle");
   return (
     <Dialog open={props.open} onOpenChange={props.onOpenChange}>
       <DialogContent
         {...returnFocus}
-        size={props.mode === "create" ? "lg" : "md"}
+        size={props.mode === "create" ? "xl" : "md"}
         closeLabel={i18n.t("orgAccess.close")}
       >
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
-          <DialogDescription>{t("rolesFormDescription")}</DialogDescription>
+          <DialogDescription>{t.fixed("rolesFormDescription")}</DialogDescription>
         </DialogHeader>
         {props.open && <RoleForm {...props} />}
       </DialogContent>

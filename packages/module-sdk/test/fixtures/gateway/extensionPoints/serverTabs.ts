@@ -1,5 +1,5 @@
 // The extension point of the vault note "Module SDK", as in
-// packages/gateway-contracts/src/extensionPoints/serverTabs.ts.
+// packages/gateway-sdk/src/modules/extensionPoints/extensionPoints/serverTabs.ts.
 import { defineExtensionPoint, localizedText, type, type IType } from "@fundusstack/module-sdk";
 import { z } from "zod";
 

@@ -16,7 +16,10 @@ export function RecoveryCodeInput({ value, onChange, isPending }: IRecoveryCodeI
     onChange(event.target.value);
   }
   return (
-    <Field label={t("loginScreen.recoveryCode")} description={t("loginScreen.recoveryCodeDescription")}>
+    <Field
+      label={t.fixed("loginScreen.recoveryCode")}
+      description={t.fixed("loginScreen.recoveryCodeDescription")}
+    >
       <Input
         name="recovery-code"
         autoComplete="off"

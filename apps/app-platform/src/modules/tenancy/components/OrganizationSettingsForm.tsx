@@ -4,10 +4,8 @@ import { useTenancyText } from "../hooks/useTenancyText.ts";
 import { PLATFORM_PERMISSIONS } from "../../../constants/PLATFORM_PERMISSIONS.ts";
 import { useHost } from "../../../hooks/useHost.ts";
 import type { IOrganizationSettingsFormProps } from "../interfaces/IOrganizationSettingsFormProps.ts";
-import { OrganizationGeneralSection } from "./OrganizationGeneralSection.tsx";
-import { OrganizationLogoSection } from "./OrganizationLogoSection.tsx";
 import { OrganizationSaveBar } from "./OrganizationSaveBar.tsx";
-import { OrganizationSecuritySection } from "./OrganizationSecuritySection.tsx";
+import { OrganizationSettingsSections } from "./OrganizationSettingsSections.tsx";
 import { useOrganizationSettingsForm } from "../hooks/useOrganizationSettingsForm.ts";
 
 /**
@@ -27,25 +25,10 @@ export function OrganizationSettingsForm({ organization }: IOrganizationSettings
     <form id={formId} onSubmit={form.submit} noValidate>
       {!canEdit && (
         <Alert tone="info" className="mb-6">
-          {t("readOnly")}
+          {t.fixed("readOnly")}
         </Alert>
       )}
-      <OrganizationGeneralSection
-        draft={form.draft}
-        host={organization.data.attributes.host}
-        baseDomain={organization.data.attributes.baseDomain}
-        isNameMissing={form.isNameMissing}
-        canEdit={canEdit}
-        onChange={form.change}
-      />
-      <OrganizationLogoSection canEdit={canEdit} />
-      <OrganizationSecuritySection
-        draft={form.draft}
-        canEdit={canEdit}
-        isBreakGlassMissing={form.isBreakGlassMissing}
-        ssoRefusal={form.ssoRefusal}
-        onChange={form.change}
-      />
+      <OrganizationSettingsSections organization={organization} form={form} canEdit={canEdit} />
       {canEdit && <OrganizationSaveBar form={form} formId={formId} />}
     </form>
   );

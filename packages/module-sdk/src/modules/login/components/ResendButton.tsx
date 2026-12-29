@@ -27,13 +27,13 @@ export function ResendButton({
   return (
     <>
       <Button className="w-full" disabled={!isAvailable} onClick={handleClick}>
-        {resendIn ? t("loginScreen.resendIn", { seconds: resendIn }) : t("loginScreen.resend")}
+        {resendIn ? t("loginScreen.resendIn", { seconds: resendIn }) : t.fixed("loginScreen.resend")}
       </Button>
       {resendIn === null && (
-        <p className="text-center text-sm text-fg-muted">{t("loginScreen.resendExhausted")}</p>
+        <p className="text-center text-sm text-fg-muted">{t.fixed("loginScreen.resendExhausted")}</p>
       )}
       <output aria-live="polite" className="sr-only">
-        {isCoolingDown && isAvailable ? t("loginScreen.resendAvailable") : ""}
+        {isCoolingDown && isAvailable ? t.fixed("loginScreen.resendAvailable") : ""}
       </output>
     </>
   );

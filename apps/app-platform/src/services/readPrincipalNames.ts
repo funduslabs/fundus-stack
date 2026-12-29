@@ -4,6 +4,7 @@ import { valueOrThrow } from "@fundusstack/platform-sdk/react";
 import { IDS_PER_REQUEST } from "../constants/IDS_PER_REQUEST.ts";
 import type { IWantedPrincipals } from "../interfaces/IWantedPrincipals.ts";
 import { chunksOf } from "./chunksOf.ts";
+import { readUsersByIds } from "./readUsersByIds.ts";
 
 /**
  * The names of the wanted principals, chunk by chunk, for the `queryFn` of
@@ -18,12 +19,8 @@ export async function readPrincipalNames(
   wanted: IWantedPrincipals,
 ): Promise<Map<string, string>> {
   const names = new Map<string, string>();
-  for (const ids of chunksOf(wanted.users)) {
-    const page = await client.users
-      .page({ filter: { id: ids }, pageSize: IDS_PER_REQUEST })
-      .then(valueOrThrow);
-    for (const user of page.items) names.set(user.id, user.displayName ?? user.email ?? user.id);
-  }
+  for (const user of await readUsersByIds(client, wanted.users))
+    names.set(user.id, user.displayName ?? user.email ?? user.id);
   for (const ids of chunksOf(wanted.teams)) {
     const page = await client.teams
       .page({ filter: { id: ids }, pageSize: IDS_PER_REQUEST })

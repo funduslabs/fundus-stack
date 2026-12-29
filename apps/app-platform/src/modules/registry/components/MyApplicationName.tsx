@@ -16,7 +16,7 @@ export function MyApplicationName({ attributes }: IMyApplicationCellProps): JSX.
     <span className="flex flex-wrap items-center gap-2 font-medium">
       {attributes.name}
       {attributes.applicationStatus === "blocked" && (
-        <Badge tone="warning">{t("myApplicationsBlocked")}</Badge>
+        <Badge tone="warning">{t.fixed("myApplicationsBlocked")}</Badge>
       )}
     </span>
   );

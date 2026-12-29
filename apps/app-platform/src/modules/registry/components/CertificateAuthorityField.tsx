@@ -13,8 +13,8 @@ export function CertificateAuthorityField({ draft, error, onChange }: IDraftFiel
   const t = useRegistryText();
   return (
     <Field
-      label={t("certificateAuthority")}
-      description={t("certificateAuthorityDescription")}
+      label={t.fixed("certificateAuthority")}
+      description={t.fixed("certificateAuthorityDescription")}
       error={error}
       required
     >

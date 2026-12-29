@@ -1,3 +1,4 @@
+import { useUsageFlow } from "@fundusstack/module-sdk";
 import type { FormEvent } from "react";
 import { EMPTY_MODULE_DRAFT } from "../constants/EMPTY_MODULE_DRAFT.ts";
 import type { ICustomerModuleForm } from "../interfaces/ICustomerModuleForm.ts";
@@ -14,16 +15,22 @@ import { useRegisterCustomerModule } from "./useRegisterCustomerModule.ts";
  * registered switched off, then the host's checks run in this browser and
  * switch it on once it passed (`useCheckCustomerModule`).
  *
+ * @param isOpen Whether the form is open.
  * @param onRegistered Called with the id of the registered module.
  * @returns The state of the form.
  */
-export function useRegisterModuleForm(onRegistered: (id: string) => void): ICustomerModuleForm {
-  const register = useRegisterCustomerModule();
+export function useRegisterModuleForm(
+  isOpen: boolean,
+  onRegistered: (id: string) => void,
+): ICustomerModuleForm {
+  const flow = useUsageFlow({ flow: "register_customer_module", isOpen });
+  const register = useRegisterCustomerModule(flow);
   const checkAndSwitchOn = useCheckCustomerModule();
   const state = useModuleFormState(() => EMPTY_MODULE_DRAFT);
   const handleSubmit = (event: FormEvent<HTMLFormElement>): void => {
     event.preventDefault();
-    if (state.check(true) && !register.isPending) state.setIsConfirmingRisk(true);
+    if (!state.check(true)) flow.fail();
+    else if (!register.isPending) state.setIsConfirmingRisk(true);
   };
   const confirmRisk = (): void =>
     register.mutate(toCreateModuleInput(state.draft), {

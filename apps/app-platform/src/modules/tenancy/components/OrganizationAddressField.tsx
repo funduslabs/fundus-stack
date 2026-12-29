@@ -27,7 +27,11 @@ export function OrganizationAddressField({ host, baseDomain }: IOrganizationAddr
     </span>
   );
   return (
-    <Field label={t("addressLabel")} description={t("addressDescription")} info={<OrganizationAddressInfo />}>
+    <Field
+      label={t.fixed("addressLabel")}
+      description={t.fixed("addressDescription")}
+      info={<OrganizationAddressInfo />}
+    >
       <Input value={own} trailing={trailing} readOnly />
     </Field>
   );

@@ -20,7 +20,7 @@ export function CodeMissingNote(): JSX.Element {
   }, []);
   return (
     <output className="block text-center text-sm text-fg-muted empty:hidden">
-      {isShown ? t("loginScreen.codeMissing") : ""}
+      {isShown ? t.fixed("loginScreen.codeMissing") : ""}
     </output>
   );
 }

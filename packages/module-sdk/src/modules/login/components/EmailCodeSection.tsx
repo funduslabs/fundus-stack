@@ -27,13 +27,13 @@ export function EmailCodeSection(props: IEmailCodeSectionProps): JSX.Element {
         disabled={props.isPending}
         onClick={handleBreakGlassClick}
       >
-        {t("loginScreen.breakGlass")}
+        {t.fixed("loginScreen.breakGlass")}
       </Button>
     );
   }
   return (
     <>
-      {hasSso && <Separator label={t("loginScreen.divider")} />}
+      {hasSso && <Separator label={t.fixed("loginScreen.divider")} />}
       <EmailForm {...props} shouldFocus={isBreakGlassOpen} />
     </>
   );

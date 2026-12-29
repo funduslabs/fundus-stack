@@ -11,15 +11,23 @@ import { useUpdateServiceAccount } from "./useUpdateServiceAccount.ts";
  * the last after a question.
  *
  * @param serviceAccount The account as shown.
+ * @param onDeleted Runs once the account is deleted, instead of going back to the list.
  * @returns The changes and the question.
  */
-export function useServiceAccountActions(serviceAccount: IServiceAccount): IServiceAccountActions {
+export function useServiceAccountActions(
+  serviceAccount: IServiceAccount,
+  onDeleted?: () => void,
+): IServiceAccountActions {
   const [confirming, setConfirming] = useState<IServiceAccountConfirmation>(null);
   // "Suspend" becomes "Reactivate"; focus goes to whichever is shown.
   const statusButton = useRef<HTMLButtonElement>(null);
   const returnFocus = useReturnFocus(statusButton);
-  const update = useUpdateServiceAccount(serviceAccount, () => setConfirming(null));
-  const remove = useDeleteServiceAccount(serviceAccount, () => setConfirming(null));
+  function handleDeleted(): void {
+    setConfirming(null);
+    onDeleted?.();
+  }
+  const update = useUpdateServiceAccount(() => setConfirming(null));
+  const remove = useDeleteServiceAccount(() => setConfirming(null), onDeleted && handleDeleted);
   return {
     confirming,
     statusButton,
@@ -30,7 +38,7 @@ export function useServiceAccountActions(serviceAccount: IServiceAccount): IServ
       returnFocus.remember(event.currentTarget);
       setConfirming("suspend");
     },
-    handleReactivate: () => update.mutate({ status: "active" }),
+    handleReactivate: () => update.mutate({ serviceAccount, changes: { status: "active" } }),
     handleDelete: (event) => {
       returnFocus.remember(event.currentTarget);
       setConfirming("delete");
@@ -41,8 +49,8 @@ export function useServiceAccountActions(serviceAccount: IServiceAccount): IServ
     handleConfirm: (event) => {
       // Stays open until the platform answered.
       event.preventDefault();
-      if (confirming === "delete") remove.mutate();
-      else update.mutate({ status: "suspended" });
+      if (confirming === "delete") remove.mutate(serviceAccount);
+      else update.mutate({ serviceAccount, changes: { status: "suspended" } });
     },
   };
 }

@@ -16,7 +16,7 @@ export function RestartButton({ isPending, onRestart }: IRestartButtonProps): JS
   }
   return (
     <Button variant="ghost" className="self-center" disabled={isPending} onClick={handleClick}>
-      {t("loginScreen.restart")}
+      {t.fixed("loginScreen.restart")}
     </Button>
   );
 }

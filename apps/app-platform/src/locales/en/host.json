@@ -87,6 +87,7 @@
       "product_not_enabled": "This product is not enabled for the organization.",
       "managed_externally": "A connected directory manages this; change it there.",
       "built_in_role": "Built-in roles cannot be changed this way.",
+      "role_name_taken": "A role with this name already exists.",
       "precondition_failed": "Someone else changed this in the meantime. Reload the page and try again.",
       "team_has_subteams": "Delete or move the subteams of this team first.",
       "team_cycle": "A team cannot be placed below one of its own subteams.",
@@ -106,7 +107,12 @@
       "title": "Roles"
     },
     "permissions": {
-      "title": "Permissions"
+      "title": "Permissions",
+      "all": "All",
+      "every": "All Permissions",
+      "count_one": "{{count}} Permission",
+      "count_other": "{{count}} Permissions",
+      "platform": "Platform"
     },
     "assignees": {
       "type": "Kind"
@@ -114,7 +120,7 @@
     "picker": {
       "users": "Users",
       "teams": "Teams",
-      "service-accounts": "Service accounts"
+      "service-accounts": "Service Accounts"
     }
   },
   "notFound": {
@@ -174,7 +180,12 @@
     "title": "Users"
   },
   "organization": {
-    "title": "Organization Settings"
+    "title": "Organization Settings",
+    "sections": {
+      "general": "General",
+      "logo": "Custom Logo",
+      "sign-in": "Sign-in"
+    }
   },
   "serviceAccounts": {
     "title": "Service Accounts"

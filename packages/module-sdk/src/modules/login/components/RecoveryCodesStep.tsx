@@ -36,7 +36,7 @@ export function RecoveryCodesStep(props: IRecoveryCodesStepProps): JSX.Element {
         ))}
       </ol>
       <RecoveryCodesActions text={`${recoveryCodes.join("\n")}\n`} isPending={isPending} />
-      <Field label={t("loginScreen.recoveryCodesSaved")} orientation="horizontal">
+      <Field label={t.fixed("loginScreen.recoveryCodesSaved")} orientation="horizontal">
         <Checkbox checked={isSaved} disabled={isPending} onCheckedChange={handleCheckedChange} />
       </Field>
       <Button
@@ -47,7 +47,7 @@ export function RecoveryCodesStep(props: IRecoveryCodesStepProps): JSX.Element {
         isLoading={isPending}
         onClick={handleContinueClick}
       >
-        {t("loginScreen.continue")}
+        {t.fixed("loginScreen.continue")}
       </Button>
     </>
   );

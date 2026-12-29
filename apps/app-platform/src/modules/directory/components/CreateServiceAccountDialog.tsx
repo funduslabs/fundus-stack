@@ -27,7 +27,7 @@ export function CreateServiceAccountDialog({
 }: ICreateServiceAccountDialogProps): JSX.Element {
   const { i18n } = useHost();
   const t = useDirectoryText();
-  const form = useServiceAccountForm(() => onOpenChange(false));
+  const form = useServiceAccountForm(open, () => onOpenChange(false));
   function handleOpenChange(next: boolean): void {
     if (!next) form.create.reset();
     onOpenChange(next);
@@ -40,8 +40,8 @@ export function CreateServiceAccountDialog({
       <DialogContent closeLabel={i18n.t("common.close")} onCloseAutoFocus={onCloseAutoFocus}>
         <form className="contents" onSubmit={form.handleSubmit}>
           <DialogHeader>
-            <DialogTitle>{t("serviceAccountsCreate")}</DialogTitle>
-            <DialogDescription>{t("serviceAccountsFormIntro")}</DialogDescription>
+            <DialogTitle>{t.fixed("serviceAccountsCreate")}</DialogTitle>
+            <DialogDescription>{t.fixed("serviceAccountsFormIntro")}</DialogDescription>
           </DialogHeader>
           <ServiceAccountFields form={form} />
           <CreateServiceAccountFooter form={form} onCancel={handleCancel} />

@@ -13,13 +13,13 @@ import { useDirectoryText } from "../hooks/useDirectoryText.ts";
  * @param props The user as read, its name and whether it is the viewer.
  * @returns The buttons.
  */
-export function UserActions({ userId, document, name, isSelf }: IUserActionsProps): JSX.Element {
+export function UserActions({ userId, document, name, isSelf, onDeleted }: IUserActionsProps): JSX.Element {
   const t = useDirectoryText();
-  const setStatus = useSetUserStatus(userId, name);
-  const remove = useDeleteUser(userId, name);
+  const setStatus = useSetUserStatus();
+  const remove = useDeleteUser(onDeleted);
   const isBusy = setStatus.isPending || remove.isPending;
   function handleDelete(): void {
-    remove.mutate(document.etag);
+    remove.mutate({ id: userId, name, etag: document.etag });
   }
   return (
     <div className="flex gap-2">
@@ -35,11 +35,11 @@ export function UserActions({ userId, document, name, isSelf }: IUserActionsProp
         tone="danger"
         disabled={isBusy || isSelf}
         title={t("userDeleteTitle", { name })}
-        description={t("userDeleteDescription")}
-        confirm={t("userDelete")}
+        description={t.fixed("userDeleteDescription")}
+        confirm={t.fixed("userDelete")}
         onConfirm={handleDelete}
       >
-        {t("userDelete")}
+        {t.fixed("userDelete")}
       </ConfirmButton>
     </div>
   );

@@ -365,8 +365,7 @@ Ingress controller, so rate limits and logs see the client. The platform trusts 
 
 ## Mutual TLS
 
-With `global.fundus.mtls.enabled` (the default) the services of the installation connect over mutual TLS only (note
-"API gateway", section mTLS, in the vault). The platform serves only HTTPS and answers no request without a client
+With `global.fundus.mtls.enabled` (the default) the services of the installation connect over mutual TLS only (note "Proxy", section mTLS, in the vault). The platform serves only HTTPS and answers no request without a client
 certificate of the internal authority but its health checks (its probes switch to `scheme: HTTPS` and need no
 certificate); so does `app-platform`. The proxy reaches the platform, `app-platform` and the products over mutual
 TLS, and serves its way out with it. It

@@ -1,6 +1,7 @@
 import { platformOrganizationSettingsSections, usePlugin } from "@fundusstack/module-sdk";
 import type { JSX } from "react";
-import { useProductSettingsScroll } from "../hooks/useProductSettingsScroll.ts";
+import { PRODUCT_SETTINGS_PATH } from "../../../constants/PRODUCT_SETTINGS_PATH.ts";
+import { useSettingsScroll } from "../hooks/useSettingsScroll.ts";
 import type { IProductSettingsListProps } from "../interfaces/IProductSettingsListProps.ts";
 import { ProductSettingsSection } from "./ProductSettingsSection.tsx";
 
@@ -13,7 +14,7 @@ import { ProductSettingsSection } from "./ProductSettingsSection.tsx";
  */
 export function ProductSettingsList({ products, slug }: IProductSettingsListProps): JSX.Element {
   const sections = usePlugin(platformOrganizationSettingsSections);
-  const list = useProductSettingsScroll(slug);
+  const list = useSettingsScroll(PRODUCT_SETTINGS_PATH, slug);
   return (
     <div ref={list} data-extension-point={platformOrganizationSettingsSections.id}>
       {products.flatMap((product) =>

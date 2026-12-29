@@ -3,8 +3,8 @@ import type { INavigationCountSource } from "../interfaces/INavigationCountSourc
 
 /**
  * What the sidebar counts: active users, every team, active service
- * accounts and the products enabled for the organization, which are few
- * enough to count on one page.
+ * accounts, every role and the products enabled for the organization. Roles
+ * and products are few enough to count on one page.
  */
 export const NAVIGATION_COUNTS = {
   users: {
@@ -18,6 +18,10 @@ export const NAVIGATION_COUNTS = {
   serviceAccounts: {
     key: ["serviceAccounts", "list", "total"],
     path: "/api/platform/v1/organization/service-accounts?filter[status]=active&page[size]=1&page[total]=true",
+  },
+  roles: {
+    key: ["roles", "total"],
+    path: "/api/platform/v1/organization/roles?fields[roles]=name&page[size]=200",
   },
   products: {
     key: ["products", "total"],

@@ -64,12 +64,12 @@ Feature: The pages of the secrets in the console
     And the user clicks the button "New Folder" in the real browser
     And the user fills in "Name" with "mail" in the real browser
     And the user clicks the button "Create Folder" in the real browser
-    Then the real browser shows "The folder mail was created."
+    Then the real browser shows "The folder “mail” was created."
     And the real browser shows "This folder is empty"
     When the user clicks the button "More Actions" in the real browser
     And the user clicks the menu item "Delete Folder" in the real browser
     And the user clicks the button "Delete Folder" in the real browser
-    Then the real browser shows "The folder /mail was deleted."
+    Then the real browser shows "The folder “/mail” was deleted."
 
   Scenario: A key of several lines is stored, replaced and shown as it was pasted
     Given "alice" gave the user "alice" the right "reveal" on the folder "/payments" of "acme"
@@ -103,7 +103,7 @@ Feature: The pages of the secrets in the console
       -----END NEW FAKE KEY-----
       """
     And the user submits the open dialog with "Replace Value" in the real browser
-    Then the real browser shows "The value of TLS_KEY was replaced."
+    Then the real browser shows "The value of “TLS_KEY” was replaced."
     When the user clicks the button "Reveal" in the real browser
     Then the real browser shows exactly the lines:
       """
@@ -113,7 +113,7 @@ Feature: The pages of the secrets in the console
       """
     When the user clicks the button "Delete" in the real browser
     And the user clicks the button "Delete Secret" in the real browser
-    Then the real browser shows "TLS_KEY was deleted."
+    Then the real browser shows "“TLS_KEY” was deleted."
 
   Scenario: An owner gives a right on a folder and takes it away
     Given the organization "acme" has the member "bob"
@@ -127,7 +127,7 @@ Feature: The pages of the secrets in the console
     And the user submits the open dialog with "Give Access" in the real browser
     Then the real browser shows "Access was given."
     When the user clicks the button "Remove bob" in the real browser
-    Then the real browser shows "The access of bob was taken away."
+    Then the real browser shows "The access of “bob” was taken away."
     And the real browser shows "Nobody was given a right on this folder."
 
   Scenario: An owner imports a .env file and replaces what the folder has
@@ -166,4 +166,4 @@ Feature: The pages of the secrets in the console
     Then the real browser shows the heading "Team vault"
     When the user clicks the button "Delete" in the real browser
     And the user clicks the button "Remove Source" in the real browser
-    Then the real browser shows "Team vault was removed."
+    Then the real browser shows "“Team vault” was removed."

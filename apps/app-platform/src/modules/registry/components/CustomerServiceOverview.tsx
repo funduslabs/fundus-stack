@@ -17,14 +17,14 @@ export function CustomerServiceOverview({ service }: ICustomerServiceProps): JSX
   const t = useRegistryText();
   const { language } = useHost().i18n;
   return (
-    <PageSection title={t("overviewTitle")}>
+    <PageSection title={t.fixed("overviewTitle")}>
       <DescriptionList
         items={[
-          { term: t("columnSlug"), details: <Code>{service.slug}</Code> },
-          { term: t("proxyAddress"), details: <Code>{`/api/${service.slug ?? ""}`}</Code> },
-          { term: t("columnStatus"), details: <CustomerServiceStatusBadge status={service.status} /> },
-          { term: t("registeredAt"), details: formatDateTime(language, service.createdAt) },
-          { term: t("changedAt"), details: formatDateTime(language, service.updatedAt) },
+          { term: t.fixed("columnSlug"), details: <Code>{service.slug}</Code> },
+          { term: t.fixed("proxyAddress"), details: <Code>{`/api/${service.slug ?? ""}`}</Code> },
+          { term: t.fixed("columnStatus"), details: <CustomerServiceStatusBadge status={service.status} /> },
+          { term: t.fixed("registeredAt"), details: formatDateTime(language, service.createdAt) },
+          { term: t.fixed("changedAt"), details: formatDateTime(language, service.updatedAt) },
         ]}
       />
     </PageSection>

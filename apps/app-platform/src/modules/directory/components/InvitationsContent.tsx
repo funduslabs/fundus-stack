@@ -21,7 +21,7 @@ export function InvitationsContent({ invitations, rows }: IInvitationsContentPro
   if (rows.length === 0) {
     return (
       <p className="text-fg-muted">
-        {invitations.isPending ? i18n.t("common.loading") : t("invitationsNone")}
+        {invitations.isPending ? i18n.fixed("common.loading") : t.fixed("invitationsNone")}
       </p>
     );
   }

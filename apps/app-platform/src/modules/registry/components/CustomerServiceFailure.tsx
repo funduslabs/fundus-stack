@@ -20,15 +20,15 @@ export function CustomerServiceFailure({ error, onRetry }: ICustomerServiceFailu
   const { i18n } = useHost();
   const retry = (
     <Button size="sm" onClick={onRetry}>
-      {t("retry")}
+      {t.fixed("retry")}
     </Button>
   );
   return (
-    <CustomerServiceShell title={t("title")}>
+    <CustomerServiceShell title={t.fixed("title")}>
       {isHidden(error) ? (
-        <EmptyState icon={<Server />} title={t("notFound")} />
+        <EmptyState icon={<Server />} title={t.fixed("notFound")} />
       ) : (
-        <Alert tone="danger" title={t("loadFailed")} actions={retry}>
+        <Alert tone="danger" title={t.fixed("loadFailed")} actions={retry}>
           {errorText(i18n, error)}
         </Alert>
       )}

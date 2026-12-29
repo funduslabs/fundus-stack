@@ -23,8 +23,8 @@ export function HomePage(): JSX.Element {
       {modules.length === 0 ? (
         <EmptyState
           icon={<Boxes />}
-          title={i18n.t("home.noProducts")}
-          description={i18n.t("home.noProductsDescription")}
+          title={i18n.fixed("home.noProducts")}
+          description={i18n.fixed("home.noProductsDescription")}
         />
       ) : (
         <HomeModuleList modules={modules} />

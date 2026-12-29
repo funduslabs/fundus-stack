@@ -4,6 +4,9 @@ import { useLocalModuleForm } from "../hooks/useLocalModuleForm.ts";
 import { useRegistryText } from "../hooks/useRegistryText.ts";
 import type { ILocalModuleFormProps } from "../interfaces/ILocalModuleFormProps.ts";
 
+/** The look and behaviour of a field that takes a slug or an address. */
+const ADDRESS_INPUT = { className: "font-mono", autoComplete: "off", spellCheck: false } as const;
+
 /**
  * Runs a module from the user's machine: a slug and the address of its
  * development server. A slug of a registered module replaces it, a new
@@ -22,32 +25,33 @@ export function LocalModuleForm({ modules }: ILocalModuleFormProps): JSX.Element
       onSubmit={handleSubmit}
       className="grid gap-4 sm:grid-cols-[1fr_1.5fr_auto] sm:items-start"
     >
-      <Field label={t("slug")} description={t("localModulesSlugDescription")} error={errors.slug} required>
+      <Field
+        label={t.fixed("slug")}
+        description={t.fixed("localModulesSlugDescription")}
+        error={errors.slug}
+        required
+      >
         <Input
-          className="font-mono"
-          autoComplete="off"
-          spellCheck={false}
+          {...ADDRESS_INPUT}
           value={draft.slug}
           onChange={(event) => setDraft({ ...draft, slug: event.target.value })}
         />
       </Field>
       <Field
-        label={t("localModulesUrl")}
-        description={t("localModulesUrlDescription")}
+        label={t.fixed("localModulesUrl")}
+        description={t.fixed("localModulesUrlDescription")}
         error={errors.url}
         required
       >
         <Input
-          className="font-mono"
-          autoComplete="off"
-          spellCheck={false}
+          {...ADDRESS_INPUT}
           placeholder="http://localhost:3001"
           value={draft.url}
           onChange={(event) => setDraft({ ...draft, url: event.target.value })}
         />
       </Field>
       <Button type="submit" variant="primary" className="sm:mt-6" isLoading={isPending}>
-        {t("localModulesRun")}
+        {t.fixed("localModulesRun")}
       </Button>
     </form>
   );

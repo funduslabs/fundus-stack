@@ -1,3 +1,4 @@
+import { NeverRecord } from "@fundusstack/module-sdk";
 import { usePlatformRuntime, useSupportTarget } from "@fundusstack/module-sdk/host";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@fundusstack/module-sdk/components";
 import { useLocation } from "@tanstack/react-router";
@@ -32,15 +33,17 @@ export function SupportDialog(): JSX.Element {
     if (!isOpen) support.close();
   };
   return (
-    <Dialog open={request !== undefined && hasModule} onOpenChange={handleOpenChange}>
-      <DialogContent size="lg" aria-describedby={undefined} onInteractOutside={keepOpen} {...returnFocus}>
-        <DialogHeader>
-          <DialogTitle>{i18n.t("support.title")}</DialogTitle>
-        </DialogHeader>
-        {request !== undefined && (
-          <SupportContent variant="dialog" request={request} onClose={support.close} path={path} />
-        )}
-      </DialogContent>
-    </Dialog>
+    <NeverRecord>
+      <Dialog open={request !== undefined && hasModule} onOpenChange={handleOpenChange}>
+        <DialogContent size="lg" aria-describedby={undefined} onInteractOutside={keepOpen} {...returnFocus}>
+          <DialogHeader>
+            <DialogTitle>{i18n.fixed("support.title")}</DialogTitle>
+          </DialogHeader>
+          {request !== undefined && (
+            <SupportContent variant="dialog" request={request} onClose={support.close} path={path} />
+          )}
+        </DialogContent>
+      </Dialog>
+    </NeverRecord>
   );
 }

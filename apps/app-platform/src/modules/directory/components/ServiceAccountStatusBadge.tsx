@@ -17,7 +17,7 @@ export function ServiceAccountStatusBadge({ serviceAccount }: IServiceAccountPro
   const status = serviceAccountStatus(serviceAccount);
   return (
     <Badge tone={SERVICE_ACCOUNT_STATUS_TONES[status]} hasDot>
-      {t(SERVICE_ACCOUNT_STATUS_TEXTS[status])}
+      {t.fixed(SERVICE_ACCOUNT_STATUS_TEXTS[status])}
     </Badge>
   );
 }

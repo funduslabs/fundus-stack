@@ -11,9 +11,12 @@ import type { IStartupErrorPageProps } from "../interfaces/IStartupErrorPageProp
  */
 export function StartupErrorPage({ i18n, onRetry }: IStartupErrorPageProps): JSX.Element {
   return (
-    <AuthLayout title={i18n.t("startup.failedTitle")} description={i18n.t("startup.failedDescription")}>
+    <AuthLayout
+      title={i18n.fixed("startup.failedTitle")}
+      description={i18n.fixed("startup.failedDescription")}
+    >
       <Button variant="primary" className="w-full" onClick={onRetry}>
-        {i18n.t("startup.retry")}
+        {i18n.fixed("startup.retry")}
       </Button>
     </AuthLayout>
   );

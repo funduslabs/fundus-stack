@@ -4,7 +4,7 @@ import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import type { ICheckTeamUpdateArgs } from "../interfaces/ICheckTeamUpdateArgs.ts";
 import type { ITeamChanges } from "../interfaces/ITeamChanges.ts";
 import { findTeamByExternalId } from "../repositories/findTeamByExternalId.ts";
-import { checkTeamParent } from "./checkTeamParent.ts";
+import { checkTeamMove } from "./checkTeamMove.ts";
 import { externalIdTakenError } from "./externalIdTakenError.ts";
 import { lockedTeamFieldOf } from "./lockedTeamFieldOf.ts";
 import { managedExternallyError } from "./managedExternallyError.ts";
@@ -15,10 +15,12 @@ import { teamChangesOf } from "./teamChangesOf.ts";
  * The changes a team document makes to a team, refused where the rules
  * forbid them: a field the team's connector maintains (`409`
  * `managed_externally`), a taken `externalId` (`409`), a parent that is no
- * team or does not exist (`422`) or lies inside the team (`409` `team_cycle`).
+ * team or does not exist (`422`) or lies inside the team (`409` `team_cycle`),
+ * or a move below teams that pass on access the caller does not hold
+ * (`403` `permission_not_held`).
  *
  * @param context - The context of the request.
- * @param input - The transaction, the locked team and the document.
+ * @param input - The transaction, the locked team, the document and the writes of access.
  * @returns The changes, or why they are refused.
  */
 export async function checkTeamUpdate(
@@ -37,6 +39,11 @@ export async function checkTeamUpdate(
     if (holder !== undefined) return err(externalIdTakenError("team"));
   }
   if (changes.parentId === undefined) return ok(changes);
-  const parent = await checkTeamParent(context, { transaction, teamId: team.id, parentId: changes.parentId });
-  return parent.isOk ? ok(changes) : parent;
+  const move = await checkTeamMove(context, {
+    transaction,
+    teamId: team.id,
+    parentId: changes.parentId,
+    access: input.access,
+  });
+  return move.isOk ? ok(changes) : move;
 }

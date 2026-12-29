@@ -26,17 +26,17 @@ export function SourceConnection({ detail }: ISourceDetailProps): JSX.Element {
   }
   const button = (
     <Button isLoading={isFetching} onClick={handleTest}>
-      <PlugZap aria-hidden /> {t("sourceTest")}
+      <PlugZap aria-hidden /> {t.fixed("sourceTest")}
     </Button>
   );
   return (
     <Card>
-      <CardHeader titleAs="h2" title={t("sourceConnection")} actions={button} />
+      <CardHeader titleAs="h2" title={t.fixed("sourceConnection")} actions={button} />
       <CardContent className="flex flex-col items-start gap-3">
         <output>
           <SourceStatus sourceId={id} />
         </output>
-        {data !== undefined && <Text>{t(`sourceStateHint_${data.status}`)}</Text>}
+        {data !== undefined && <Text>{t.fixed(`sourceStateHint_${data.status}`)}</Text>}
         {data !== undefined && (
           <Text size="sm" tone="muted">
             {t("sourceTestedAt", { time: formatTime(dataUpdatedAt) })}

@@ -73,7 +73,7 @@ test("a new source is checked, registered and opened with its state", async ({ p
 test("a URL the platform refuses is named at its field", async ({ page }) => {
   await openStory(page, "routes-secret-source--secret-source");
   await page.getByRole("button", { name: "Edit" }).click();
-  const dialog = page.getByRole("dialog", { name: "Edit Ops vault" });
+  const dialog = page.getByRole("dialog", { name: "Edit “Ops vault”" });
   await expect(dialog.getByLabel("Slug")).toBeDisabled();
   await dialog.getByLabel("URL", { exact: false }).first().fill("http://vault.internal");
   await dialog.getByRole("button", { name: "Save" }).click();
@@ -101,7 +101,7 @@ test("the page tests the connection and shows folders and the configuration", as
 test("a source in use lists the consumers, one without folders goes", async ({ page }) => {
   await openStory(page, "routes-secret-source--secret-source");
   await page.getByRole("button", { name: "Delete" }).click();
-  const dialog = page.getByRole("alertdialog", { name: "Remove Ops vault?" });
+  const dialog = page.getByRole("alertdialog", { name: "Remove “Ops vault”?" });
   await dialog.getByRole("button", { name: "Remove Source" }).click();
   await expect(dialog.getByText("gateway/server:123")).toBeVisible();
 

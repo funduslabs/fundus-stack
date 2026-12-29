@@ -1,6 +1,7 @@
 import { ChevronRight } from "lucide-react";
 import { ContextMenu as MenuPrimitive } from "radix-ui";
 import type { ComponentProps, JSX } from "react";
+import { useNeverRecordMark } from "../../recording/hooks/useNeverRecordMark.ts";
 import { MENU_CONTENT_CLASSES } from "../constants/MENU_CONTENT_CLASSES.ts";
 import { MENU_ITEM_CLASSES } from "../constants/MENU_ITEM_CLASSES.ts";
 import { cn } from "../services/cn.ts";
@@ -47,9 +48,14 @@ export function ContextMenuSubContent({
   className,
   ...props
 }: ComponentProps<typeof MenuPrimitive.SubContent>): JSX.Element {
+  const neverRecordMark = useNeverRecordMark();
   return (
     <MenuPrimitive.Portal>
-      <MenuPrimitive.SubContent className={cn(MENU_CONTENT_CLASSES, className)} {...props} />
+      <MenuPrimitive.SubContent
+        {...neverRecordMark}
+        className={cn(MENU_CONTENT_CLASSES, className)}
+        {...props}
+      />
     </MenuPrimitive.Portal>
   );
 }

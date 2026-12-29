@@ -25,7 +25,7 @@ export function WebhookOverview({
   onSecret,
 }: IWebhookOverviewProps): JSX.Element {
   const change = useWebhookChange(subscription);
-  const setStatus = useSetWebhookStatus(subscription, change.handleFailure);
+  const setStatus = useSetWebhookStatus(change.handleFailure);
   const confirmation = useWebhookConfirmation({ subscription, onSecret, onError: change.handleFailure });
   const isActive = subscription.status === "active";
   const actions = (
@@ -34,13 +34,12 @@ export function WebhookOverview({
       isRefreshing={change.isRefreshing}
       isTogglePending={setStatus.isPending}
       rotateButton={rotateButton}
-      onToggle={() => setStatus.mutate(isActive ? "disabled" : "active")}
+      onToggle={() => setStatus.mutate({ subscription, status: isActive ? "disabled" : "active" })}
       onAsk={confirmation.ask}
     />
   );
   return (
     <WebhookShell
-      current={subscription.url ?? subscription.id}
       title={<span className="break-all">{subscription.url}</span>}
       description={subscription.description}
       actions={actions}

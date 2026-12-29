@@ -26,14 +26,14 @@ export function CustomerServiceFields({
   return (
     <>
       {isNew && <SlugField draft={draft} error={errors.slug} onChange={onChange} />}
-      <Field label={t("name")} description={t("nameDescription")}>
+      <Field label={t.fixed("name")} description={t.fixed("nameDescription")}>
         <Input
           maxLength={100}
           value={draft.name}
           onChange={(event) => onChange({ ...draft, name: event.target.value })}
         />
       </Field>
-      <Field label={t("url")} description={t("urlDescription")} error={errors.url} required>
+      <Field label={t.fixed("url")} description={t.fixed("urlDescription")} error={errors.url} required>
         <UrlField value={draft.url} onChange={handleUrlChange} />
       </Field>
       <CertificateAuthorityField draft={draft} error={errors.certificateAuthority} onChange={onChange} />

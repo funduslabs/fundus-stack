@@ -19,15 +19,15 @@ export function SourceInputs({ form, isExisting }: ISourceInputsProps): JSX.Elem
       <SourceInput
         form={form}
         field="name"
-        label={t("sourceName")}
-        description={t("sourceNameHint")}
+        label={t.fixed("sourceName")}
+        description={t.fixed("sourceNameHint")}
         required
       />
       <SourceInput
         form={form}
         field="slug"
-        label={t("sourceSlug")}
-        description={t(isExisting ? "sourceSlugFixed" : "sourceSlugHint")}
+        label={t.fixed("sourceSlug")}
+        description={t.fixed(isExisting ? "sourceSlugFixed" : "sourceSlugHint")}
         required={!isExisting}
         disabled={isExisting}
       />
@@ -36,8 +36,8 @@ export function SourceInputs({ form, isExisting }: ISourceInputsProps): JSX.Elem
       <SourceInput
         form={form}
         field="configurationUrl"
-        label={t("sourceConfigurationUrl")}
-        description={t("sourceConfigurationUrlHint")}
+        label={t.fixed("sourceConfigurationUrl")}
+        description={t.fixed("sourceConfigurationUrlHint")}
       />
     </>
   );

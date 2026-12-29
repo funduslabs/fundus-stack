@@ -16,8 +16,8 @@ export function ApplicationsEmpty({ isFiltered }: IApplicationsEmptyProps): JSX.
   return (
     <EmptyState
       icon={<AppWindow />}
-      title={t(isFiltered ? "applicationsNoMatch" : "applicationsEmpty")}
-      description={isFiltered ? undefined : t("applicationsEmptyDescription")}
+      title={t.fixed(isFiltered ? "applicationsNoMatch" : "applicationsEmpty")}
+      description={isFiltered ? undefined : t.fixed("applicationsEmptyDescription")}
     />
   );
 }

@@ -5,6 +5,7 @@ import { useCan } from "../../../hooks/useCan.ts";
 import { useHost } from "../../../hooks/useHost.ts";
 import { errorText } from "../../../services/errorText.ts";
 import { useLocalModuleColumns } from "../hooks/useLocalModuleColumns.tsx";
+import { useLocalModuleRowActions } from "../hooks/useLocalModuleRowActions.tsx";
 import { useOwnLocalModules } from "../hooks/useOwnLocalModules.ts";
 import { useRegistryText } from "../hooks/useRegistryText.ts";
 import { LocalModuleForm } from "./LocalModuleForm.tsx";
@@ -25,9 +26,10 @@ export function LocalModulesSection(): JSX.Element | null {
   const isDeveloper = can(PLATFORM_PERMISSIONS.developModules);
   const modules = useOwnLocalModules(isDeveloper);
   const columns = useLocalModuleColumns();
+  const getRowActions = useLocalModuleRowActions(modules.data ?? []);
   if (!isDeveloper) return null;
   return (
-    <PageSection title={t("localModulesTitle")} description={t("localModulesDescription")}>
+    <PageSection title={t.fixed("localModulesTitle")} description={t.fixed("localModulesDescription")}>
       <div className="flex flex-col gap-4">
         <LocalModuleForm modules={modules.data ?? []} />
         {modules.isError ? (
@@ -37,9 +39,11 @@ export function LocalModulesSection(): JSX.Element | null {
             columns={columns}
             rows={modules.data ?? []}
             getRowId={(module) => module.id}
+            getRowLabel={(module) => module.slug ?? module.id}
+            getRowActions={getRowActions}
             caption={t("localModulesTitle")}
             isLoading={modules.isPending}
-            emptyState={t("localModulesEmpty")}
+            emptyState={t.fixed("localModulesEmpty")}
           />
         )}
         <LocalModulesHelp />

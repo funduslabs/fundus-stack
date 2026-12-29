@@ -50,15 +50,15 @@ export function IdentityProviderTestResult({ test }: IIdentityProviderTestResult
   const result = test.isPending ? undefined : test.data;
   return (
     <Card aria-busy={test.isPending}>
-      <CardHeader titleAs="h2" title={t("testTitle")} description={t("testDescription")} />
+      <CardHeader titleAs="h2" title={t.fixed("testTitle")} description={t.fixed("testDescription")} />
       <CardContent className="flex flex-col gap-4">
         {result === undefined ? (
-          <Alert tone="info" title={t("testRunning")} />
+          <Alert tone="info" title={t.fixed("testRunning")} />
         ) : (
           <>
             <Alert
               tone={result.isPassed ? "success" : "danger"}
-              title={t(result.isPassed ? "testPassed" : "testFailed")}
+              title={t.fixed(result.isPassed ? "testPassed" : "testFailed")}
             />
             <DescriptionList
               aria-label={t("testChecks")}
@@ -78,14 +78,14 @@ export function IdentityProviderTestResult({ test }: IIdentityProviderTestResult
 /** Whether a check passed, failed or was not checked, and why. */
 function CheckOutcome({ check }: { readonly check: ICheck }): JSX.Element {
   const t = useIdentityProvidersText();
-  if (check.isPassed) return <Badge tone="success">{t("checkPassed")}</Badge>;
+  if (check.isPassed) return <Badge tone="success">{t.fixed("checkPassed")}</Badge>;
   const isSkipped = check.reason === "not_checked";
   return (
     <div className="flex flex-col items-start gap-1">
       <Badge tone={isSkipped ? "neutral" : "danger"}>
-        {t(isSkipped ? "checkNotChecked" : "checkFailed")}
+        {t.fixed(isSkipped ? "checkNotChecked" : "checkFailed")}
       </Badge>
-      {check.reason !== null && <span>{t(REASON_TEXTS[check.reason])}</span>}
+      {check.reason !== null && <span>{t.fixed(REASON_TEXTS[check.reason])}</span>}
     </div>
   );
 }

@@ -15,7 +15,7 @@ export function LoadMoreButton({ query, onLoadMore }: ILoadMoreButtonProps): JSX
   return (
     <div>
       <Button type="button" isLoading={query.isFetchingNextPage} onClick={onLoadMore}>
-        {t("loadMore")}
+        {t.fixed("loadMore")}
       </Button>
     </div>
   );

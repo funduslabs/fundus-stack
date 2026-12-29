@@ -13,11 +13,11 @@ export function IdentityProviderStatusBadge({ provider }: IIdentityProviderProps
   const t = useIdentityProvidersText();
   return provider.status === "active" ? (
     <Badge tone="success" hasDot>
-      {t("statusActive")}
+      {t.fixed("statusActive")}
     </Badge>
   ) : (
     <Badge tone="neutral" hasDot>
-      {t("statusDisabled")}
+      {t.fixed("statusDisabled")}
     </Badge>
   );
 }

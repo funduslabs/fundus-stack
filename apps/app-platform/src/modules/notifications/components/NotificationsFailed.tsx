@@ -16,7 +16,7 @@ export function NotificationsFailed({ error, onRetry }: INotificationsFailedProp
   const { i18n } = useHost();
   const retry = (
     <Button variant="secondary" size="sm" onClick={onRetry}>
-      {t("retry")}
+      {t.fixed("retry")}
     </Button>
   );
   return (

@@ -24,7 +24,7 @@ export function CurrentLogo({ onChange }: ICurrentLogoProps): JSX.Element {
       {onChange !== undefined && (
         <div className="flex flex-wrap gap-2">
           <Button size="sm" onClick={onChange}>
-            <ImageUp aria-hidden /> {t("logoChange")}
+            <ImageUp aria-hidden /> {t.fixed("logoChange")}
           </Button>
           <RemoveLogoButton />
         </div>

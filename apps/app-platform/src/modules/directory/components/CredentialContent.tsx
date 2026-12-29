@@ -16,7 +16,7 @@ export function CredentialContent<TAttributes>(props: ICredentialContentProps<TA
   const { query, items } = props;
   if (query.isError && items.length === 0) return <Alert tone="danger">{errorText(i18n, query.error)}</Alert>;
   if (items.length === 0) {
-    return <p className="text-fg-muted">{query.isPending ? i18n.t("common.loading") : props.empty}</p>;
+    return <p className="text-fg-muted">{query.isPending ? i18n.fixed("common.loading") : props.empty}</p>;
   }
   return (
     <CredentialTable
@@ -24,7 +24,8 @@ export function CredentialContent<TAttributes>(props: ICredentialContentProps<TA
       columns={props.columns}
       items={items}
       getCells={props.getCells}
-      getAction={props.getAction}
+      getRowLabel={props.getRowLabel}
+      getRowActions={props.getRowActions}
     />
   );
 }

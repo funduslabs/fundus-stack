@@ -25,7 +25,7 @@ export function SecretControlTrigger({ ref, field, hasReference }: ISecretContro
         aria-labelledby={field.labelId === undefined ? undefined : `${field.labelId} ${id}`}
         aria-describedby={field["aria-describedby"]}
       >
-        {hasReference ? t("secretControl.change") : t("secretControl.choose")}
+        {hasReference ? t.fixed("secretControl.change") : t.fixed("secretControl.choose")}
       </Button>
     </PopoverTrigger>
   );

@@ -1,5 +1,4 @@
 import { DataTableFilter, DataTableToolbar, Input } from "@fundusstack/module-sdk/components";
-import { Search } from "lucide-react";
 import type { JSX } from "react";
 import type { IUserListProps } from "../interfaces/IUserListProps.ts";
 import { USER_STATUSES } from "../constants/USER_STATUSES.ts";
@@ -17,7 +16,6 @@ export function UsersToolbar({ list }: IUserListProps): JSX.Element {
   const search = (
     <Input
       type="search"
-      leading={<Search />}
       placeholder={t("usersSearch")}
       aria-label={t("usersSearch")}
       className="w-full sm:w-sm"

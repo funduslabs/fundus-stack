@@ -14,18 +14,18 @@ export function WebhookStatusBadge({ subscription }: IWebhookStatusBadgeProps): 
   if (subscription.status === "active") {
     return (
       <Badge tone="success" hasDot>
-        {t("statusActive")}
+        {t.fixed("statusActive")}
       </Badge>
     );
   }
   return subscription.disabledReason === "consecutive_failures" ? (
     // Shakes: the platform switched it off, and only an admin can switch it on again.
     <Badge tone="danger" hasDot isAnimated>
-      {t("statusDisabledAfterFailures")}
+      {t.fixed("statusDisabledAfterFailures")}
     </Badge>
   ) : (
     <Badge tone="neutral" hasDot>
-      {t("statusDisabled")}
+      {t.fixed("statusDisabled")}
     </Badge>
   );
 }

@@ -12,7 +12,7 @@ import type { IStartupLoadingPageProps } from "../interfaces/IStartupLoadingPage
 export function StartupLoadingPage({ i18n }: IStartupLoadingPageProps): JSX.Element {
   return (
     <main className="flex min-h-dvh items-center justify-center bg-surface text-3xl text-fg-muted">
-      <h1 className="sr-only">{i18n.t("startup.loadingTitle")}</h1>
+      <h1 className="sr-only">{i18n.fixed("startup.loadingTitle")}</h1>
       <Spinner label={i18n.t("common.loading")} />
     </main>
   );

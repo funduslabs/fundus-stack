@@ -1,5 +1,6 @@
-import { type Language, SUPPORTED_LANGUAGES } from "@fundusstack/module-sdk";
+import { createFixedText, type Language, SUPPORTED_LANGUAGES } from "@fundusstack/module-sdk";
 import { createInstance } from "i18next";
+import type { IDirectoryTextKey } from "../interfaces/IDirectoryTextKey.ts";
 import type { IDirectoryTranslate } from "../interfaces/IDirectoryTranslate.ts";
 import de from "../locales/de/directory.json";
 import en from "../locales/en/directory.json";
@@ -30,5 +31,11 @@ export function createDirectoryTranslate(language: Language): IDirectoryTranslat
     returnNull: false,
   });
   const t = instance.getFixedT(language, NAMESPACE);
-  return (key, values = {}) => t(key, values);
+  const translate = (
+    key: IDirectoryTextKey,
+    values: Readonly<Record<string, string | number | null | undefined>> = {},
+  ): string => t(key, values);
+  return Object.assign(translate, {
+    fixed: createFixedText<IDirectoryTextKey>((key, options) => t(key, options)),
+  });
 }

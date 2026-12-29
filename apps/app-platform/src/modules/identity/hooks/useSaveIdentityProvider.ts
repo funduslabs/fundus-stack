@@ -10,11 +10,12 @@ import { identityProviderChangesOf } from "../services/identityProviderChangesOf
  * `If-Match` (`PATCH /identity-providers/{id}`), and keeps the answer, which
  * never holds the secret, as the provider's current state.
  *
- * @param args The provider to change, if any, what gets the saved one and what gets a refusal.
+ * @param args The provider to change, if any, what reports a new one, what gets the saved one and what gets a refusal.
  * @returns The mutation; its variables hold the typed secret, so it leaves the cache once the form is gone.
  */
 export function useSaveIdentityProvider({
   provider,
+  flow,
   onSaved,
   onError,
 }: IUseSaveIdentityProviderArgs): UseMutationResult<
@@ -26,14 +27,14 @@ export function useSaveIdentityProvider({
   const queryClient = useQueryClient();
   return useMutation({
     gcTime: 0,
-    mutationFn: async (draft: IIdentityProviderDraft) => {
+    mutationFn: flow.track(async (draft: IIdentityProviderDraft) => {
       const changes = identityProviderChangesOf(draft);
       return valueOrThrow(
         provider === undefined
           ? await client.identityProviders.create({ ...changes, clientSecret: draft.clientSecret })
           : await client.identityProviders.update(provider.id, { ...changes, etag: provider.etag }),
       );
-    },
+    }),
     onSuccess: (saved) => {
       queryClient.setQueryData(platformQueryKey(scope, "identityProviders", "get", saved.id), saved);
       void queryClient.invalidateQueries({ queryKey: platformQueryKey(scope, "identityProviders", "list") });

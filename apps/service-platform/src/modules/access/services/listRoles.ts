@@ -6,14 +6,15 @@ import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
 import { requestTenantOf } from "../../../services/requestTenantOf.ts";
 import type { IListRolesQuery } from "../interfaces/IListRolesQuery.ts";
 import type { IRole } from "../../../interfaces/IRole.ts";
+import { addAssigneeCounts } from "./addAssigneeCounts.ts";
 import { roleSortValueOf } from "./roleSortValueOf.ts";
 import { listRoleRows } from "../repositories/listRoleRows.ts";
 import { loadRoles } from "../../../services/loadRoles.ts";
 import { tenantCatalogPermissions } from "../../../services/tenantCatalogPermissions.ts";
 
 /**
- * Lists the roles of the organization with their permissions, filtered,
- * sorted and paged; by default oldest first, so the built-in roles lead.
+ * Lists the roles of the organization with their permissions and how many
+ * hold them directly, filtered, sorted and paged; by default oldest first, so the built-in roles lead.
  * Needs
  * `platform.view_access` (`403`).
  *
@@ -56,7 +57,8 @@ export async function listRoles(
       });
       if (!page.isOk) return page;
       const roles = await loadRoles(context, { transaction, rows: page.value.rows });
-      return roles.isOk ? ok({ ...page.value, rows: roles.value }) : roles;
+      if (!roles.isOk) return roles;
+      return ok({ ...page.value, rows: await addAssigneeCounts(transaction, roles.value) });
     },
   });
 }

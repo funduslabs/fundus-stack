@@ -32,23 +32,23 @@ export function useServiceAccountOverviewItems(serviceAccount: IServiceAccount):
   return [
     {
       key: "status",
-      term: t("serviceAccountsColumnsStatus"),
+      term: t.fixed("serviceAccountsColumnsStatus"),
       details: <ServiceAccountStatusBadge serviceAccount={serviceAccount} />,
     },
-    { key: "id", term: t("serviceAccountsDetailId"), details: clientId },
+    { key: "id", term: t.fixed("serviceAccountsDetailId"), details: clientId },
     {
       key: "owner",
-      term: t("serviceAccountsColumnsOwner"),
+      term: t.fixed("serviceAccountsColumnsOwner"),
       details: owner.data?.displayName ?? serviceAccount.ownerId ?? "",
     },
     {
       key: "expiresAt",
-      term: t("serviceAccountsColumnsExpires"),
+      term: t.fixed("serviceAccountsColumnsExpires"),
       details: formatDate(i18n, serviceAccount.expiresAt, t("serviceAccountsNever")),
     },
     {
       key: "createdAt",
-      term: t("serviceAccountsColumnsCreated"),
+      term: t.fixed("serviceAccountsColumnsCreated"),
       details: formatDate(i18n, serviceAccount.createdAt, ""),
     },
   ];

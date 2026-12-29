@@ -13,7 +13,7 @@ export function SecretCreateFolder({ path }: ISecretCreateFolderProps): JSX.Elem
   if (path === undefined) return null;
   return (
     <p className="text-sm text-fg-muted">
-      {t("secretCreateForm.folder")} <span className="font-mono text-fg">{path}</span>
+      {t.fixed("secretCreateForm.folder")} <span className="font-mono text-fg">{path}</span>
     </p>
   );
 }

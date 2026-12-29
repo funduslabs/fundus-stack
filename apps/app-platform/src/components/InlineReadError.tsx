@@ -15,10 +15,10 @@ export function InlineReadError({ error, onRetry }: IInlineReadErrorProps): JSX.
   return (
     <Alert
       tone="danger"
-      title={i18n.t("orgAccess.readFailed")}
+      title={i18n.fixed("orgAccess.readFailed")}
       actions={
         <Button size="sm" onClick={onRetry}>
-          {i18n.t("orgAccess.retry")}
+          {i18n.fixed("orgAccess.retry")}
         </Button>
       }
     >

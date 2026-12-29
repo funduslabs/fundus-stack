@@ -37,6 +37,8 @@
     "failed": "Could not copy"
   },
   "dataTable": {
+    "actions": "Actions",
+    "rowActions": "Actions for {{row}}",
     "selectAll": "Select all rows",
     "selectRow": "Select {{row}}",
     "sortBy": "Sort by {{column}}",
@@ -71,11 +73,23 @@
     "page": "Page {{page}}",
     "gap": "…"
   },
+  "safeDelete": {
+    "label": "Type “{{word}}” to confirm",
+    "cancel": "Cancel",
+    "delete": "Delete"
+  },
+  "drawer": {
+    "back": "Back",
+    "resize": "Change Width"
+  },
   "sheet": {
     "close": "Close"
   },
   "sidebar": {
     "label": "Main"
+  },
+  "tagInput": {
+    "remove": "Remove {{name}}"
   },
   "toaster": {
     "label": "Notification",

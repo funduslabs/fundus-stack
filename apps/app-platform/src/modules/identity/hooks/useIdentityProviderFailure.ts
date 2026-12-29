@@ -19,7 +19,7 @@ export function useIdentityProviderFailure(): (error: Error) => void {
   const queryClient = useQueryClient();
   const { client: _client, ...scope } = usePlatformClient();
   return (error) => {
-    toast(t("detailActionFailed"), { description: errorText(i18n, error), variant: "error" });
+    toast(t.fixed("detailActionFailed"), { description: errorText(i18n, error), variant: "error" });
     void queryClient.invalidateQueries({ queryKey: platformQueryKey(scope, "identityProviders") });
   };
 }

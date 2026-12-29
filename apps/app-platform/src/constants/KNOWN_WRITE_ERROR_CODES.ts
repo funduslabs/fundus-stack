@@ -4,6 +4,7 @@ export const KNOWN_WRITE_ERROR_CODES = [
   "product_not_enabled",
   "managed_externally",
   "built_in_role",
+  "role_name_taken",
   "precondition_failed",
   "team_has_subteams",
   "team_cycle",

@@ -21,7 +21,7 @@ export interface IClientCredentialDialogs {
   /** Closes the dialog that creates a credential. */
   readonly handleCreateClose: () => void;
   /** Asks before revoking a credential. */
-  readonly handleRevoke: (credential: IServiceAccountCredential, opener: HTMLElement) => void;
+  readonly handleRevoke: (credential: IServiceAccountCredential) => void;
   /** Closes the question. */
   readonly handleRevokeOpenChange: (open: boolean) => void;
   /** Revokes the credential asked about; the question stays open until the platform answered. */

@@ -24,7 +24,7 @@ export function RightField({ value, onChange }: IRightFieldProps): JSX.Element {
     if (right !== undefined) onChange(right);
   }
   return (
-    <Field label={t("accessRight")} description={t(`right_${value}_description`)}>
+    <Field label={t.fixed("accessRight")} description={t.fixed(`right_${value}_description`)}>
       <Select value={value} onValueChange={handleValueChange}>
         <SelectTrigger>
           <SelectValue />
@@ -32,7 +32,7 @@ export function RightField({ value, onChange }: IRightFieldProps): JSX.Element {
         <SelectContent>
           {SECRET_RIGHTS.map((right) => (
             <SelectItem key={right} value={right}>
-              {t(`right_${right}`)}
+              {t.fixed(`right_${right}`)}
             </SelectItem>
           ))}
         </SelectContent>

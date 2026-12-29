@@ -15,8 +15,8 @@ export function LogoFileStep(props: ILogoDropzoneProps): JSX.Element {
   return (
     <>
       <DialogHeader>
-        <DialogTitle>{t("logoChange")}</DialogTitle>
-        <DialogDescription>{t("logoChangeDescription")}</DialogDescription>
+        <DialogTitle>{t.fixed("logoChange")}</DialogTitle>
+        <DialogDescription>{t.fixed("logoChangeDescription")}</DialogDescription>
       </DialogHeader>
       <DialogBody className="flex flex-col gap-4 pb-6">
         <LogoDropzone {...props} />

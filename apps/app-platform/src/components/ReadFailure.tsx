@@ -17,7 +17,7 @@ export function ReadFailure({ error }: IReadFailureProps): JSX.Element {
   if (error instanceof FundusError && error.code === "not_found") return <NotFoundPage />;
   return (
     <Page>
-      <Alert tone="danger" role="alert" title={i18n.t("orgAccess.readFailed")}>
+      <Alert tone="danger" role="alert" title={i18n.fixed("orgAccess.readFailed")}>
         {error?.message}
       </Alert>
     </Page>

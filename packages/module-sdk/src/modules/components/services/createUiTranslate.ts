@@ -1,4 +1,6 @@
 import { createInstance } from "i18next";
+import { createFixedText } from "../../recording/services/createFixedText.tsx";
+import type { IUiTextKey } from "../interfaces/IUiTextKey.ts";
 import type { IUiTranslate } from "../interfaces/IUiTranslate.ts";
 import de from "../locales/de/ui.json";
 import en from "../locales/en/ui.json";
@@ -30,5 +32,7 @@ export function createUiTranslate(language: string): IUiTranslate {
     returnNull: false,
   });
   const t = instance.getFixedT(language, NAMESPACE);
-  return (key, values = {}) => t(key, values);
+  const translate = (key: IUiTextKey, values: Readonly<Record<string, string | number>> = {}): string =>
+    t(key, values);
+  return Object.assign(translate, { fixed: createFixedText<IUiTextKey>((key, options) => t(key, options)) });
 }

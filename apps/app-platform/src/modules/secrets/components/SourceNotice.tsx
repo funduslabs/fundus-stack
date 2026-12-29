@@ -15,7 +15,7 @@ export function SourceNotice({ open }: IOpenFolderProps): JSX.Element | null {
   if (open.entryPath === undefined) return null;
   return (
     <Alert title={t("sourceNotice", { source: open.folder?.attributes.sourceName ?? "" })}>
-      {t("sourceNoticeDescription")}
+      {t.fixed("sourceNoticeDescription")}
     </Alert>
   );
 }

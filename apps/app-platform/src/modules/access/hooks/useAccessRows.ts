@@ -1,13 +1,13 @@
 import type { IPrincipalReference } from "@fundusstack/module-sdk/components";
-import { useAllPermissions } from "./useAllPermissions.ts";
+import { useAllPermissions } from "../../../hooks/useAllPermissions.ts";
 import { useAllRoles } from "./useAllRoles.ts";
 import { useDirectAccess } from "./useDirectAccess.ts";
 import type { IAccessKind } from "../interfaces/IAccessKind.ts";
 import type { IAccessRows } from "../interfaces/IAccessRows.ts";
 import { accessRowOf } from "../services/accessRowOf.ts";
 import { accessRowsOf } from "../services/accessRowsOf.ts";
-import { namespaceOf } from "../services/namespaceOf.ts";
-import { useNamespaceName } from "./useNamespaceName.ts";
+import { namespaceOf } from "../../../services/namespaceOf.ts";
+import { useNamespaceName } from "../../../hooks/useNamespaceName.ts";
 
 /**
  * The roles and permissions given to a subject directly (not through its

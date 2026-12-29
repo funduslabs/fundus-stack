@@ -19,7 +19,7 @@ export function useSourceColumns(): IDataTableColumn<ISecretSourceResource>[] {
   return [
     {
       id: "name",
-      header: t("columnsName"),
+      header: t.fixed("columnsName"),
       cell: ({ id, attributes }) => (
         <TableCellText
           title={
@@ -33,13 +33,13 @@ export function useSourceColumns(): IDataTableColumn<ISecretSourceResource>[] {
     },
     {
       id: "url",
-      header: t("sourceUrl"),
+      header: t.fixed("sourceUrl"),
       cell: ({ attributes }) => <TableCellText shouldTruncate title={attributes.url} />,
     },
-    { id: "status", header: t("sourceStatus"), cell: ({ id }) => <SourceStatus sourceId={id} /> },
+    { id: "status", header: t.fixed("sourceStatus"), cell: ({ id }) => <SourceStatus sourceId={id} /> },
     {
       id: "folders",
-      header: t("sourceFolders"),
+      header: t.fixed("sourceFolders"),
       align: "end",
       cell: ({ id }) => (folders.data === undefined ? "–" : foldersOfSource(folders.data, id).length),
     },

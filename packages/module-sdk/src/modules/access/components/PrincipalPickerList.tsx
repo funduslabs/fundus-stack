@@ -22,9 +22,10 @@ export function PrincipalPickerList(props: IPrincipalPickerListProps): JSX.Eleme
   }
   if (error !== undefined) return <PrincipalPickerError error={error} onRetry={onRetry} />;
   if (props.isLoading === true) return <Spinner label={t("principalPicker.loading")} />;
-  if (candidates.length === 0) return <p className="text-base text-fg-muted">{t("principalPicker.none")}</p>;
+  if (candidates.length === 0)
+    return <p className="text-base text-fg-muted">{t.fixed("principalPicker.none")}</p>;
   return (
-    <Fieldset legend={<span className="sr-only">{t("principalPicker.results")}</span>}>
+    <Fieldset legend={<span className="sr-only">{t.fixed("principalPicker.results")}</span>}>
       <ul className="flex max-h-80 flex-col gap-3 overflow-y-auto">
         {candidates.map((candidate) => (
           <PrincipalPickerItem
@@ -43,7 +44,7 @@ export function PrincipalPickerList(props: IPrincipalPickerListProps): JSX.Eleme
           isLoading={props.isLoadingMore ?? false}
           onClick={handleLoadMore}
         >
-          {t("principalPicker.loadMore")}
+          {t.fixed("principalPicker.loadMore")}
         </Button>
       )}
     </Fieldset>

@@ -12,8 +12,8 @@ import { SecretShell } from "./SecretShell.tsx";
 export function MissingSecret(): JSX.Element {
   const t = useSecretsText();
   return (
-    <SecretShell path="/" title={t("title")}>
-      <EmptyState icon={<LockKeyhole />} title={t("detailMissing")} />
+    <SecretShell path="/" title={t.fixed("title")}>
+      <EmptyState icon={<LockKeyhole />} title={t.fixed("detailMissing")} />
     </SecretShell>
   );
 }

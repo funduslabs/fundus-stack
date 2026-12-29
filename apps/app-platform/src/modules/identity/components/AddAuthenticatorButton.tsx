@@ -22,7 +22,7 @@ export function AddAuthenticatorButton({ disabled }: IAddAuthenticatorButtonProp
   return (
     <>
       <Button variant="primary" size="sm" disabled={disabled} onClick={handleClick}>
-        {t("addApp")}
+        {t.fixed("addApp")}
       </Button>
       <AddAuthenticatorDialog open={isAdding} onOpenChange={handleOpenChange} />
     </>

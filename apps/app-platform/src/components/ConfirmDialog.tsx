@@ -12,7 +12,7 @@ import { ConfirmDialogDetails } from "./ConfirmDialogDetails.tsx";
 import { ConfirmDialogFooter } from "./ConfirmDialogFooter.tsx";
 
 /**
- * Asks before a change of an application (`AlertDialog` of
+ * Asks before a change of a row (`AlertDialog` of
  * `@fundusstack/module-sdk/components`). Open while `confirmation` is set; `onClose` clears it.
  * The confirm button cannot be pressed twice; closing gives focus back.
  *
@@ -27,7 +27,7 @@ export function ConfirmDialog({ confirmation, onClose }: IConfirmDialogProps): J
   function handleConfirm(): void {
     if (confirmation === undefined || isRunning) return;
     setIsRunning(true);
-    void confirmation.run().finally(() => {
+    void Promise.resolve(confirmation.run()).finally(() => {
       setIsRunning(false);
       onClose();
     });

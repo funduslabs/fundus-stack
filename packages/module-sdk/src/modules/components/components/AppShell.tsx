@@ -65,7 +65,7 @@ export function AppShell({
   ...props
 }: IAppShellProps): JSX.Element {
   const args = { sidebar, topBar, isMobileNavOpen, onMobileNavOpenChange };
-  const { shell, isOpen, setFooter } = useAppShellState(args);
+  const { shell, isOpen, setFooter, setArea } = useAppShellState(args);
   return (
     <AppShellContext.Provider value={shell}>
       <div
@@ -75,7 +75,7 @@ export function AppShell({
       >
         {banner}
         {topBar}
-        <div className="flex min-h-0 flex-1">
+        <div ref={setArea} className="relative flex min-h-0 flex-1 overflow-clip">
           {shell.hasSidebar && <div className="hidden w-64 shrink-0 md:flex">{sidebar}</div>}
           {shell.hasSidebar && (
             <AppShellDrawer
@@ -160,6 +160,14 @@ export function AppShellTopBar({
  */
 export function AppShellBody({ className, ...props }: ComponentProps<"div">): JSX.Element {
   return (
-    <div data-slot="app-shell-body" className={cn("min-h-0 flex-1 overflow-y-auto", className)} {...props} />
+    <div
+      data-slot="app-shell-body"
+      className={cn(
+        // What gets the focus must not end up behind the bar that stays at the top.
+        "min-h-0 flex-1 overflow-y-auto has-data-[slot=page-back-bar]:scroll-pt-14",
+        className,
+      )}
+      {...props}
+    />
   );
 }

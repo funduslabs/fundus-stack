@@ -1,5 +1,6 @@
-import { type Language, SUPPORTED_LANGUAGES } from "@fundusstack/module-sdk";
+import { createFixedText, type Language, SUPPORTED_LANGUAGES } from "@fundusstack/module-sdk";
 import { createInstance } from "i18next";
+import type { IIdentityProvidersTextKey } from "../interfaces/IIdentityProvidersTextKey.ts";
 import type { IIdentityProvidersTranslate } from "../interfaces/IIdentityProvidersTranslate.ts";
 import de from "../locales/de/identityProviders.json";
 import en from "../locales/en/identityProviders.json";
@@ -30,5 +31,11 @@ export function createIdentityProvidersTranslate(language: Language): IIdentityP
     returnNull: false,
   });
   const t = instance.getFixedT(language, NAMESPACE);
-  return (key, values = {}) => t(key, values);
+  const translate = (
+    key: IIdentityProvidersTextKey,
+    values: Readonly<Record<string, string | number>> = {},
+  ): string => t(key, values);
+  return Object.assign(translate, {
+    fixed: createFixedText<IIdentityProvidersTextKey>((key, options) => t(key, options)),
+  });
 }

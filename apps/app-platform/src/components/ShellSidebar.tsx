@@ -7,10 +7,9 @@ import {
 import { useLocation } from "@tanstack/react-router";
 import type { JSX } from "react";
 import { ORGANIZATION_PATH } from "../constants/ORGANIZATION_PATH.ts";
-import { PRODUCT_SETTINGS_PATH } from "../constants/PRODUCT_SETTINGS_PATH.ts";
 import { useCurrentSidebarPath } from "../hooks/useCurrentSidebarPath.ts";
+import { useExpandedSettings } from "../hooks/useExpandedSettings.ts";
 import { useFocusedProduct } from "../hooks/useFocusedProduct.ts";
-import { useHasBeen } from "../hooks/useHasBeen.ts";
 import { useHost } from "../hooks/useHost.ts";
 import { useLastPathOutsideOrganization } from "../hooks/useLastPathOutsideOrganization.ts";
 import { useOpenModules } from "../hooks/useOpenModules.ts";
@@ -37,7 +36,7 @@ export function ShellSidebar(): JSX.Element {
   // The mobile drawer has a title and a close button instead of the way back.
   const isInDrawer = useInAppShellDrawer();
   // Once opened, the sub-items stay, also on other pages; kept here, they outlast the organization's area.
-  const isExpanded = useHasBeen(isActivePath(pathname, PRODUCT_SETTINGS_PATH));
+  const expandedPaths = useExpandedSettings(pathname);
   const products = current === undefined ? open : [current];
   const currentPath = useCurrentSidebarPath(pathname, isOrganization ? undefined : products);
   return (
@@ -50,7 +49,7 @@ export function ShellSidebar(): JSX.Element {
               back={back}
               isInDrawer={isInDrawer}
               currentPath={currentPath}
-              isExpanded={isExpanded}
+              expandedPaths={expandedPaths}
             />
           ) : (
             <SidebarProducts focused={current} products={products} currentPath={currentPath} />

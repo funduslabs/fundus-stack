@@ -17,7 +17,7 @@ export function SignInStalled({ language, flow }: ISignInStalledProps): JSX.Elem
     void flow.handleRetry();
   }
   return (
-    <AuthLayout title={t("signInLoading")}>
+    <AuthLayout title={t.fixed("signInLoading")}>
       <div className="flex flex-col gap-4">
         <Alert tone="danger" role="alert">
           {flow.error}
@@ -30,7 +30,7 @@ export function SignInStalled({ language, flow }: ISignInStalledProps): JSX.Elem
           disabled={flow.disabledActions.includes("submit")}
           onClick={handleRetry}
         >
-          {t("signInRetry")}
+          {t.fixed("signInRetry")}
         </Button>
       </div>
     </AuthLayout>

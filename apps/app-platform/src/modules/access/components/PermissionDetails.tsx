@@ -4,10 +4,9 @@ import type { JSX } from "react";
 import { PLATFORM_PERMISSIONS } from "../../../constants/PLATFORM_PERMISSIONS.ts";
 import { useCan } from "../../../hooks/useCan.ts";
 import { useHost } from "../../../hooks/useHost.ts";
-import { AccessBreadcrumb } from "./AccessBreadcrumb.tsx";
 import { AssigneesSection } from "./AssigneesSection.tsx";
-import { namespaceOf } from "../services/namespaceOf.ts";
-import { useNamespaceName } from "../hooks/useNamespaceName.ts";
+import { namespaceOf } from "../../../services/namespaceOf.ts";
+import { useNamespaceName } from "../../../hooks/useNamespaceName.ts";
 import type { IPermissionDetailsProps } from "../interfaces/IPermissionDetailsProps.ts";
 import { useAccessText } from "../hooks/useAccessText.ts";
 
@@ -28,16 +27,15 @@ export function PermissionDetails({ permission }: IPermissionDetailsProps): JSX.
     <Page>
       <PageHeader
         back={{ label: title, link: <RouterLink to="/organization/permissions" /> }}
-        breadcrumb={<AccessBreadcrumb to="/organization/permissions" title={title} name={name} />}
         title={name}
         description={permission.description}
       />
-      <PageSection title={t("permissionsDetails")}>
+      <PageSection title={t.fixed("permissionsDetails")}>
         <DescriptionList
           items={[
-            { term: t("id"), details: <Code>{permission.id}</Code> },
+            { term: t.fixed("id"), details: <Code>{permission.id}</Code> },
             {
-              term: t("permissionsNamespace"),
+              term: t.fixed("permissionsNamespace"),
               details: namespaceName(namespaceOf(permission)),
             },
           ]}

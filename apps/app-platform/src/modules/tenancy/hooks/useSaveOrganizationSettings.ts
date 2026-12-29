@@ -39,7 +39,7 @@ export function useSaveOrganizationSettings(
         etag: organization.etag,
       }),
     onSuccess: (saved) => {
-      toast(t("saved"), { variant: "success" });
+      toast(t.fixed("saved"), { variant: "success" });
       if (saved !== undefined) queryClient.setQueryData(key("organization"), saved);
     },
     onError: async (error) => {

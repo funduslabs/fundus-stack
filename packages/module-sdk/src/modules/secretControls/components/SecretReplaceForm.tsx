@@ -37,10 +37,10 @@ export function SecretReplaceForm(props: ISecretReplaceFormProps): JSX.Element {
       className={cn("flex flex-col gap-4", props.className)}
     >
       <Field
-        label={t("secretReplaceForm.value")}
-        description={t("secretCreateForm.valueDescription")}
+        label={t.fixed("secretReplaceForm.value")}
+        description={t.fixed("secretCreateForm.valueDescription")}
         required
-        {...(problem && { error: t(problem) })}
+        {...(problem && { error: t.fixed(problem) })}
       >
         <SecretValueInput value={value} onChange={handleValueChange} disabled={isSubmitting} />
       </Field>

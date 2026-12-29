@@ -9,4 +9,6 @@ export interface IUseSourceFormArgs<TResult> {
   readonly save: UseMutationResult<TResult, Error, ISourceDraft>;
   /** Called with the result once it is saved. */
   readonly onSaved: (result: TResult) => void;
+  /** Called when the check of the form refuses what was entered. */
+  readonly onRefused?: () => void;
 }

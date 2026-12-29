@@ -4,58 +4,41 @@ import { useWebhooksText } from "./useWebhooksText.ts";
 import { DeliveryEvent } from "../components/DeliveryEvent.tsx";
 import { DeliveryResponse } from "../components/DeliveryResponse.tsx";
 import { DeliveryStatus } from "../components/DeliveryStatus.tsx";
-import type { IRedelivery } from "../interfaces/IRedelivery.ts";
-import { RedeliverButton } from "../components/RedeliverButton.tsx";
 import type { IWebhooksTranslate } from "../interfaces/IWebhooksTranslate.ts";
 import { useFormatTime } from "./useFormatTime.ts";
-import { PLATFORM_FEATURES } from "../../../constants/PLATFORM_FEATURES.ts";
-import { useIsFeatureOff } from "../../../hooks/useIsFeatureOff.ts";
 
 /**
  * The columns of the delivery log: event, state, attempts, response, last
- * attempt, creation and, unless webhooks are off, the redelivery of each delivery.
+ * attempt and creation.
  *
- * @param isActive Whether the subscription is active; only an active one redelivers.
- * @param redelivery The deliveries being redelivered, and what redelivers one.
  * @returns The columns.
  */
-export function useDeliveryColumns(
-  isActive: boolean,
-  redelivery: IRedelivery,
-): IDataTableColumn<IWebhookDelivery>[] {
+export function useDeliveryColumns(): IDataTableColumn<IWebhookDelivery>[] {
   const t = useWebhooksText();
   const formatTime = useFormatTime();
-  const isOff = useIsFeatureOff(PLATFORM_FEATURES.addWebhooks);
-  const actions: IDataTableColumn<IWebhookDelivery> = {
-    id: "actions",
-    header: <span className="sr-only">{t("columnsActions")}</span>,
-    align: "end",
-    cell: (row) => <RedeliverButton delivery={row} isActive={isActive} redelivery={redelivery} />,
-  };
   return [
     {
       id: "event",
-      header: t("columnsEvent"),
+      header: t.fixed("columnsEvent"),
       cell: (row) => <DeliveryEvent delivery={row} />,
     },
     {
       id: "status",
-      header: t("columnsStatus"),
+      header: t.fixed("columnsStatus"),
       cell: (row) => <DeliveryStatus delivery={row} />,
     },
     {
       id: "attempts",
-      header: t("columnsAttempts"),
+      header: t.fixed("columnsAttempts"),
       align: "end",
       cell: (row) => row.attempts ?? 0,
     },
     {
       id: "response",
-      header: t("columnsResponse"),
+      header: t.fixed("columnsResponse"),
       cell: (row) => <DeliveryResponse delivery={row} />,
     },
     ...timeColumns(t, formatTime),
-    ...(isOff ? [] : [actions]),
   ];
 }
 
@@ -73,9 +56,9 @@ function timeColumns(
   return [
     {
       id: "lastAttempt",
-      header: t("columnsLastAttempt"),
+      header: t.fixed("columnsLastAttempt"),
       cell: (row) => formatTime(row.lastAttemptAt),
     },
-    { id: "created", header: t("columnsCreated"), cell: (row) => formatTime(row.createdAt) },
+    { id: "created", header: t.fixed("columnsCreated"), cell: (row) => formatTime(row.createdAt) },
   ];
 }

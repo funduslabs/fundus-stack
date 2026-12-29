@@ -28,12 +28,12 @@ export function SourceList(): JSX.Element {
     <Page>
       <PageHeader
         back={{ label: t("title"), link: <Link to={SECRETS_PATH} /> }}
-        title={t("sourcesTitle")}
-        description={t("sourcesDescription")}
+        title={t.fixed("sourcesTitle")}
+        description={t.fixed("sourcesDescription")}
         actions={
           !isOff && (
             <Button variant="primary" onClick={handleCreate}>
-              <Plus aria-hidden /> {t("sourceCreate")}
+              <Plus aria-hidden /> {t.fixed("sourceCreate")}
             </Button>
           )
         }

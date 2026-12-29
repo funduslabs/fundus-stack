@@ -21,7 +21,7 @@ export function ServiceAccountsList(): JSX.Element {
   }
   if (accounts.isError) {
     return (
-      <Alert tone="danger" actions={<Button onClick={handleRetry}>{i18n.t("common.retry")}</Button>}>
+      <Alert tone="danger" actions={<Button onClick={handleRetry}>{i18n.fixed("common.retry")}</Button>}>
         {errorText(i18n, accounts.error)}
       </Alert>
     );
@@ -32,7 +32,7 @@ export function ServiceAccountsList(): JSX.Element {
       {accounts.hasNextPage && (
         <div className="flex justify-center border-t border-border-subtle p-3">
           <Button size="sm" variant="ghost" disabled={accounts.isFetchingNextPage} onClick={handleMore}>
-            {i18n.t("common.loadMore")}
+            {i18n.fixed("common.loadMore")}
           </Button>
         </div>
       )}

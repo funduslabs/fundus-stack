@@ -21,7 +21,7 @@ export function RecoveryCodesActions({ text, isPending }: IRecoveryCodesActionsP
     <div className="flex items-center justify-center gap-2">
       <Button size="sm" onClick={handleDownloadClick} disabled={isPending}>
         <Download aria-hidden="true" />
-        {t("loginScreen.downloadRecoveryCodes")}
+        {t.fixed("loginScreen.downloadRecoveryCodes")}
       </Button>
       <CopyButton
         value={text}

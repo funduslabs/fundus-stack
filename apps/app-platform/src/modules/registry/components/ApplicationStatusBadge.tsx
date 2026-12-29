@@ -13,11 +13,11 @@ export function ApplicationStatusBadge({ status }: IApplicationStatusBadgeProps)
   const t = useRegistryText();
   return status === "blocked" ? (
     <Badge tone="danger" hasDot>
-      {t("applicationsBlocked")}
+      {t.fixed("applicationsBlocked")}
     </Badge>
   ) : (
     <Badge tone="success" hasDot>
-      {t("applicationsActive")}
+      {t.fixed("applicationsActive")}
     </Badge>
   );
 }

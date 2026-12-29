@@ -1,3 +1,4 @@
+import { NeverRecord } from "@fundusstack/module-sdk";
 import {
   Dialog,
   DialogContent,
@@ -26,14 +27,16 @@ export function StepUpDialog({ open, onSettled }: IStepUpDialogProps): JSX.Eleme
     if (!isOpen) onSettled(false);
   }
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent size="sm" closeLabel={i18n.t("common.close")}>
-        <DialogHeader>
-          <DialogTitle>{t("stepUpTitle")}</DialogTitle>
-          <DialogDescription>{t("stepUpDescription")}</DialogDescription>
-        </DialogHeader>
-        <StepUpForm onSettled={onSettled} />
-      </DialogContent>
-    </Dialog>
+    <NeverRecord>
+      <Dialog open={open} onOpenChange={handleOpenChange}>
+        <DialogContent size="sm" closeLabel={i18n.t("common.close")}>
+          <DialogHeader>
+            <DialogTitle>{t.fixed("stepUpTitle")}</DialogTitle>
+            <DialogDescription>{t.fixed("stepUpDescription")}</DialogDescription>
+          </DialogHeader>
+          <StepUpForm onSettled={onSettled} />
+        </DialogContent>
+      </Dialog>
+    </NeverRecord>
   );
 }

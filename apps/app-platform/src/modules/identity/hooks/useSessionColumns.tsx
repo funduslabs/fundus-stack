@@ -1,13 +1,12 @@
 import { Badge, type IDataTableColumn } from "@fundusstack/module-sdk/components";
 import { useHost } from "../../../hooks/useHost.ts";
 import { formatDateTime } from "../../../services/formatDateTime.ts";
-import { EndSessionButton } from "../components/EndSessionButton.tsx";
 import type { IOwnSession } from "../interfaces/IOwnSession.ts";
 import { useIdentityText } from "./useIdentityText.ts";
 
 /**
- * The columns of the user's sessions: sign-in, last activity, address,
- * browser, and signing out every session but this one.
+ * The columns of the user's sessions: sign-in, last activity, address
+ * and browser.
  *
  * @returns The columns.
  */
@@ -17,34 +16,28 @@ export function useSessionColumns(): readonly IDataTableColumn<IOwnSession>[] {
   return [
     {
       id: "method",
-      header: t("sessionMethod"),
+      header: t.fixed("sessionMethod"),
       cell: (session) => (
         <span className="flex items-center gap-2 font-medium">
-          {t(session.method === "sso" ? "methodSso" : "methodEmailCode")}
-          {session.isCurrent && <Badge tone="data">{t("currentSession")}</Badge>}
+          {t.fixed(session.method === "sso" ? "methodSso" : "methodEmailCode")}
+          {session.isCurrent && <Badge tone="data">{t.fixed("currentSession")}</Badge>}
         </span>
       ),
     },
     {
       id: "lastActiveAt",
-      header: t("sessionLastActive"),
+      header: t.fixed("sessionLastActive"),
       cell: (session) => formatDateTime(i18n.language, session.lastActiveAt),
     },
-    { id: "ipAddress", header: t("sessionAddress"), cell: (session) => session.ipAddress ?? "–" },
+    { id: "ipAddress", header: t.fixed("sessionAddress"), cell: (session) => session.ipAddress ?? "–" },
     {
       id: "userAgent",
-      header: t("sessionDevice"),
+      header: t.fixed("sessionDevice"),
       cell: (session) => (
         <span className="block max-w-64 truncate" title={session.userAgent ?? undefined}>
           {session.userAgent ?? "–"}
         </span>
       ),
-    },
-    {
-      id: "actions",
-      header: <span className="sr-only">{t("actions")}</span>,
-      align: "end",
-      cell: (session) => (session.isCurrent ? null : <EndSessionButton session={session} />),
     },
   ];
 }

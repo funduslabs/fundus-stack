@@ -55,6 +55,30 @@ Feature: Update a team
     And the response is the error "team_cycle"
     And the response matches the documented schema
 
+  @operation:updateTeam:403 @operation:updateTeam:200
+  Scenario: Nobody moves a team to where it inherits more than they hold
+    Given the organization "acme" has the admin "carol"
+    And "alice" created the team "web" in "acme"
+    And "alice" gave the role "owner" to the team "platform" with its subteams in "acme"
+    And "alice" sends GET "/api/platform/v1/organization/teams/{web.id}" to tenant "acme"
+    And I remember the response header "ETag" as "webEtag"
+    And the request header "If-Match" is "{webEtag}"
+    And the request body is:
+      """
+      { "data": { "type": "teams", "id": "{web.id}", "attributes": {}, "relationships": { "parent": { "data": { "type": "teams", "id": "{platform.id}" } } } } }
+      """
+    When "carol" sends PATCH "/api/platform/v1/organization/teams/{web.id}" to tenant "acme"
+    Then the response status is 403
+    And the response is the error "permission_not_held"
+    And the response matches the documented schema
+    Given the request header "If-Match" is "{webEtag}"
+    And the request body is:
+      """
+      { "data": { "type": "teams", "id": "{web.id}", "attributes": {}, "relationships": { "parent": { "data": { "type": "teams", "id": "{platform.id}" } } } } }
+      """
+    When "alice" sends PATCH "/api/platform/v1/organization/teams/{web.id}" to tenant "acme"
+    Then the response status is 200
+
   @operation:updateTeam:422
   Scenario: An unknown parent is refused
     Given the request header "If-Match" is "{etag}"

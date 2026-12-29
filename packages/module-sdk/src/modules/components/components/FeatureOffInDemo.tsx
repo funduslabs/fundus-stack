@@ -23,14 +23,14 @@ export function FeatureOffInDemo({
 }: IFeatureOffInDemoProps): JSX.Element {
   const t = useUiTranslation();
   const title =
-    feature === undefined ? t("featureOffInDemo.title") : t("featureOffInDemo.titleOf", { feature });
+    feature === undefined ? t.fixed("featureOffInDemo.title") : t("featureOffInDemo.titleOf", { feature });
   const contact = contactUrl !== undefined && (
     <DemoContactLink url={contactUrl} onOpen={onContact} size={variant === "page" ? "md" : "sm"} />
   );
   if (variant === "inline") {
     return (
       <Alert title={title} actions={contact} {...props}>
-        {t("featureOffInDemo.description")}
+        {t.fixed("featureOffInDemo.description")}
       </Alert>
     );
   }
@@ -38,7 +38,7 @@ export function FeatureOffInDemo({
     <EmptyState
       icon={<FlaskConical />}
       title={title}
-      description={t("featureOffInDemo.description")}
+      description={t.fixed("featureOffInDemo.description")}
       actions={contact}
       {...props}
     />

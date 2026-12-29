@@ -1,3 +1,4 @@
+import { NeverRecord } from "@fundusstack/module-sdk";
 import { Dialog, DialogContent, toast } from "@fundusstack/module-sdk/components";
 import { type JSX, useState } from "react";
 import { useHost } from "../../../hooks/useHost.ts";
@@ -42,14 +43,16 @@ export function AddAuthenticatorDialog({ open, onOpenChange }: IAddAuthenticator
     else handleClose();
   }
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent closeLabel={i18n.t("common.close")}>
-        {factor === undefined && <AddNameStep onAdded={handleAdded} />}
-        {factor !== undefined && codes === undefined && (
-          <AddScanStep factor={factor} onConfirmed={handleConfirmed} />
-        )}
-        {codes !== undefined && <RecoveryCodesStep codes={codes} onDone={handleClose} />}
-      </DialogContent>
-    </Dialog>
+    <NeverRecord>
+      <Dialog open={open} onOpenChange={handleOpenChange}>
+        <DialogContent closeLabel={i18n.t("common.close")}>
+          {factor === undefined && <AddNameStep onAdded={handleAdded} />}
+          {factor !== undefined && codes === undefined && (
+            <AddScanStep factor={factor} onConfirmed={handleConfirmed} />
+          )}
+          {codes !== undefined && <RecoveryCodesStep codes={codes} onDone={handleClose} />}
+        </DialogContent>
+      </Dialog>
+    </NeverRecord>
   );
 }

@@ -1,3 +1,4 @@
+import { useUsageFlow } from "@fundusstack/module-sdk";
 import type { IVersionedIdentityProvider } from "@fundusstack/platform-sdk";
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import { useHost } from "../../../hooks/useHost.ts";
@@ -38,7 +39,8 @@ export function useIdentityProviderForm(
     if (refusal === undefined) setFailure(errorText(i18n, error));
     else setErrors(refusal);
   };
-  const save = useSaveIdentityProvider({ provider, onSaved, onError: handleError });
+  const flow = useUsageFlow({ flow: "add_identity_provider", isOpen: provider === undefined });
+  const save = useSaveIdentityProvider({ provider, flow, onSaved, onError: handleError });
   const handleSubmit = (event: FormEvent<HTMLFormElement>): void => {
     event.preventDefault();
     if (save.isPending) return;
@@ -46,6 +48,7 @@ export function useIdentityProviderForm(
     setFailure(undefined);
     setErrors(found);
     if (Object.keys(found).length === 0) save.mutate(draft);
+    else flow.fail();
   };
   const handleChange = (changed: IIdentityProviderDraft): void => setDraft(changed);
   return { draft, errors, failure, isPending: save.isPending, formRef, handleChange, handleSubmit };

@@ -31,15 +31,15 @@ export function useWebhookConfirmation({
     close();
     onError(error);
   };
-  const rotate = useRotateSecret({ subscription, onRotated: handleRotated, onError: handleRotateFailed });
-  const remove = useDeleteWebhook({ subscription, onSettled: close, onError });
+  const rotate = useRotateSecret({ onRotated: handleRotated, onError: handleRotateFailed });
+  const remove = useDeleteWebhook({ onSettled: close, onError });
   const ask = (kind: IWebhookConfirm, opener: HTMLElement): void => {
     returnFocus.remember(opener);
     setConfirm(kind);
   };
   const run = (): void => {
-    if (confirm === "delete") remove.mutate();
-    else rotate.mutate();
+    if (confirm === "delete") remove.mutate(subscription);
+    else rotate.mutate(subscription);
   };
   const isPending = rotate.isPending || remove.isPending;
   return { confirm, isPending, ask, close, run, onCloseAutoFocus: returnFocus.onCloseAutoFocus };

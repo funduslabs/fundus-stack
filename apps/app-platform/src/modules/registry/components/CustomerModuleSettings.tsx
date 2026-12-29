@@ -20,7 +20,7 @@ export function CustomerModuleSettings(props: ICustomerModuleProps): JSX.Element
   const state = useModuleSettingsForm(props);
   const formId = useId();
   return (
-    <PageSection title={t("settingsTitle")} description={t("modulesSettingsDescription")}>
+    <PageSection title={t.fixed("settingsTitle")} description={t.fixed("modulesSettingsDescription")}>
       <form
         id={formId}
         ref={state.form}
@@ -28,7 +28,7 @@ export function CustomerModuleSettings(props: ICustomerModuleProps): JSX.Element
         onSubmit={state.handleSubmit}
         className="flex max-w-2xl flex-col gap-4"
       >
-        <FormFailure title={t("saveFailed")} failure={state.failure} />
+        <FormFailure title={t.fixed("saveFailed")} failure={state.failure} />
         <CustomerModuleFields
           draft={state.draft}
           errors={state.errors}

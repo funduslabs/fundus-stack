@@ -1,3 +1,4 @@
+import type { IAccessOperations } from "../../../interfaces/IAccessOperations.ts";
 import type { ITenantTransaction } from "../../../interfaces/ITenantTransaction.ts";
 import type { ITeam } from "./ITeam.ts";
 import type { ITeamsUpdateDocument } from "./ITeamsUpdateDocument.ts";
@@ -12,4 +13,6 @@ export interface ICheckTeamUpdateArgs {
   readonly team: ITeam;
   /** The validated request document. */
   readonly document: ITeamsUpdateDocument;
+  /** The writes of access that the change runs in its transaction. */
+  readonly access: IAccessOperations;
 }

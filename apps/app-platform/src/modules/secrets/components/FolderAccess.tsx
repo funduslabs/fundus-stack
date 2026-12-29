@@ -39,7 +39,7 @@ export function FolderAccess({ folder }: IFolderAccessProps): JSX.Element {
       <AssignmentEditor
         title={t("accessTitle")}
         headingLevel={2}
-        description={t("accessDescription")}
+        description={t.fixed("accessDescription")}
         empty={t("accessEmpty")}
         items={items}
         columns={columns}
@@ -48,7 +48,7 @@ export function FolderAccess({ folder }: IFolderAccessProps): JSX.Element {
         onRemove={take.remove}
         actions={
           <Button onClick={handleGive}>
-            <Plus aria-hidden /> {t("accessGive")}
+            <Plus aria-hidden /> {t.fixed("accessGive")}
           </Button>
         }
       />

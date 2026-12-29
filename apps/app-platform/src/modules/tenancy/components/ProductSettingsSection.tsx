@@ -1,7 +1,7 @@
 import { PageSection } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import { useHost } from "../../../hooks/useHost.ts";
-import { PRODUCT_SECTION_CLASSES } from "../constants/PRODUCT_SECTION_CLASSES.ts";
+import { SETTINGS_SECTION_CLASSES } from "../constants/SETTINGS_SECTION_CLASSES.ts";
 import type { IProductSettingsSectionProps } from "../interfaces/IProductSettingsSectionProps.ts";
 
 /**
@@ -20,8 +20,8 @@ export function ProductSettingsSection({ section }: IProductSettingsSectionProps
       title={title}
       description={section.meta.description?.[language]}
       aria-label={title}
-      data-product-settings={section.module.slug}
-      className={PRODUCT_SECTION_CLASSES}
+      data-settings-section={section.module.slug}
+      className={SETTINGS_SECTION_CLASSES}
     >
       <section.Component />
     </PageSection>

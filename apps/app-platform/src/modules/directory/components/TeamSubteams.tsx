@@ -21,7 +21,7 @@ export function TeamSubteams({ team }: ITeamSubteamsProps): JSX.Element {
   }
   if (subteams.isPending) return <Spinner label={i18n.t("orgAccess.loading")} />;
   const items = subteams.data?.pages.flatMap((page) => page.items) ?? [];
-  if (items.length === 0) return <p className="text-base text-fg-muted">{t("teamsNoSubteams")}</p>;
+  if (items.length === 0) return <p className="text-base text-fg-muted">{t.fixed("teamsNoSubteams")}</p>;
   return (
     <TeamList
       teams={items}

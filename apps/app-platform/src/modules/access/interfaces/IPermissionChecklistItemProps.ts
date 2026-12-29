@@ -4,6 +4,8 @@ import type { IPermission } from "@fundusstack/platform-sdk";
 export interface IPermissionChecklistItemProps {
   /** The permission. */
   readonly permission: IPermission;
+  /** The search whose matches are marked; empty for none. */
+  readonly search: string;
   /** The ids checked. */
   readonly selected: ReadonlySet<string>;
   /** Changes the ids checked. */

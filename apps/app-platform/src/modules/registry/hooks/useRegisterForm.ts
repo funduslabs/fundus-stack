@@ -1,3 +1,4 @@
+import { useUsageFlow } from "@fundusstack/module-sdk";
 import { type FormEvent, useRef, useState } from "react";
 import { errorText } from "../../../services/errorText.ts";
 import { useHost } from "../../../hooks/useHost.ts";
@@ -16,13 +17,15 @@ import { useRegistryText } from "./useRegistryText.ts";
  * The form that registers a customer service: checks what it can before it
  * sends, and shows the platform's refusals at their fields.
  *
+ * @param isOpen Whether the form is open.
  * @param onRegistered Called with the id of the registered service.
  * @returns The state of the form.
  */
-export function useRegisterForm(onRegistered: (id: string) => void): ICustomerServiceForm {
+export function useRegisterForm(isOpen: boolean, onRegistered: (id: string) => void): ICustomerServiceForm {
   const t = useRegistryText();
   const { i18n } = useHost();
-  const register = useRegisterCustomerService();
+  const flow = useUsageFlow({ flow: "register_customer_service", isOpen });
+  const register = useRegisterCustomerService(flow);
   const form = useRef<HTMLFormElement>(null);
   const [draft, setDraft] = useState(EMPTY_DRAFT);
   const [errors, setErrors] = useState<ICustomerServiceFieldErrors>({});
@@ -38,7 +41,8 @@ export function useRegisterForm(onRegistered: (id: string) => void): ICustomerSe
     const found = draftErrorsOf(draft, true, t);
     setErrors(found);
     setFailure(undefined);
-    if (hasFieldErrors(found) || register.isPending) return;
+    if (register.isPending) return;
+    if (hasFieldErrors(found)) return flow.fail();
     register.mutate(toCreateInput(draft), {
       onSuccess: (created) => onRegistered(created.id),
       onError: (error) => {
@@ -48,14 +52,6 @@ export function useRegisterForm(onRegistered: (id: string) => void): ICustomerSe
       },
     });
   };
-  return {
-    form,
-    draft,
-    errors,
-    failure,
-    isPending: register.isPending,
-    handleChange: setDraft,
-    handleSubmit,
-    reset,
-  };
+  const { isPending } = register;
+  return { form, draft, errors, failure, isPending, handleChange: setDraft, handleSubmit, reset };
 }

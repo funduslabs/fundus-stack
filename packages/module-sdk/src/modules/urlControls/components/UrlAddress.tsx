@@ -34,7 +34,7 @@ export function UrlAddress({ value, manageHref, disabled }: IUrlAddressProps): J
             rel="noreferrer"
             className="inline-flex items-center gap-1 text-sm"
           >
-            {t("urlControl.manage")}
+            {t.fixed("urlControl.manage")}
             <ExternalLink aria-hidden="true" className="size-3.5" />
           </Link>
         )

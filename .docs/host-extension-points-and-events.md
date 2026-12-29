@@ -36,6 +36,9 @@ is `@fundusstack/module-sdk` ([README](../packages/module-sdk/README.md)).
 | `platform.url-sources`                    | 1       | `value`     | yes      | `title` (`en`, `de`), optional `isClientCertificateRequired`, and `load` with a function that loads addresses      |
 | `platform.tours`                          | 1       | `meta`      | yes      | `title`, `description` (`en`, `de`), `path` below `/<slug>`, optional `action`: a guided tour                      |
 | `platform.support`                        | 1       | `component` | no       | `load` with the help of the installation, on the page `/support` and in a dialog                                   |
+| `platform.usage-receivers`                | 1       | `value`     | yes      | `load` with a receiver of the usage events: views of pages, flows and errors of the interface                      |
+| `platform.sign-in-questions`              | 1       | `component` | yes      | `load` with a component that shows a `SignInQuestion` while it has something to ask, without props                 |
+| `platform.account.sections`               | 1       | `component` | yes      | `title`, optional `description` (`en`, `de`) and `load` with a section of the profile, without props               |
 
 - A module that has an enabled plugin of `platform.routes` is listed in the product switcher and on the home page,
   under the name of its registration. Its navigation items are its sidebar group and its pages in the command
@@ -69,6 +72,19 @@ is `@fundusstack/module-sdk` ([README](../packages/module-sdk/README.md)).
   `?support=open` open. Without a plugin there is no page and no dialog: the menus and every `SupportButton` are the link
   `platform.support.contactUrl` of the configuration, and without both there is no help
   ([Support](../packages/module-sdk/README.md#support)).
+- The receivers of `platform.usage-receivers` get the usage events of the console. The host reports every page (`page_viewed`, with
+  the pattern of its route), every page and plugin that crashes (`interface_error`, without the message) and how these flows of its own
+  start and end: `invite_user`, `create_team`, `create_role`, `assign_access`, `add_identity_provider`, `create_service_account`,
+  `create_webhook`, `create_secret`, `add_secret_source`, `register_customer_service` and `register_customer_module`. Modules add
+  their flows. Without a receiver nothing is collected ([Usage events](../packages/module-sdk/README.md#usage-events)). A module that
+  may listen only after a person agreed loads a function that connects its receiver then.
+- The plugins of `platform.sign-in-questions` ask the person who signed in something, on every page of the console, in a dialog that
+  leaves the page usable. One question shows at a time, in the order in which they are ready; the question for a tour comes before all of them.
+  Whether to ask is up to the plugin, which renders nothing otherwise. Closing the dialog is no answer: the plugin may ask again at the next page
+  load. A plugin that loads, is slow or fails is not visible and holds up neither the console nor another question
+  ([Questions after the sign-in](../packages/module-sdk/README.md#questions-after-the-sign-in)).
+- The page "Profile" (`/account/profile`) shows the sections of `platform.account.sections` below those of the host, each under its
+  `title` and `description`: what a person decides only for themselves. A section that fails says so in its own place.
 
 The host provides no plugins for extension points of other owners.
 

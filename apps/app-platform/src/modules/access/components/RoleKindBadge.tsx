@@ -12,8 +12,8 @@ import { useAccessText } from "../hooks/useAccessText.ts";
 export function RoleKindBadge({ role }: IRoleKindBadgeProps): JSX.Element {
   const t = useAccessText();
   return role.builtIn == null ? (
-    <Badge>{t("rolesCustom")}</Badge>
+    <Badge>{t.fixed("rolesCustom")}</Badge>
   ) : (
-    <Badge tone="data">{t("rolesBuiltIn")}</Badge>
+    <Badge tone="data">{t.fixed("rolesBuiltIn")}</Badge>
   );
 }

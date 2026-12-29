@@ -29,8 +29,9 @@ export function useClientCredentialDialogs(serviceAccount: IServiceAccount): ICl
       setCreating(kind);
     },
     handleCreateClose: () => setCreating(null),
-    handleRevoke: (credential, opener) => {
-      returnFocus.remember(opener);
+    handleRevoke: (credential) => {
+      // The menu of the row gave focus back to its button before it asks.
+      if (document.activeElement instanceof HTMLElement) returnFocus.remember(document.activeElement);
       setRevoking(credential);
     },
     handleRevokeOpenChange: (open) => {

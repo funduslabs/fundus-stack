@@ -31,8 +31,8 @@ export function DeleteSecretDialog({ detail, isShown, onOpenChange }: ISecretDia
       isShown={isShown}
       onOpenChange={onOpenChange}
       title={t("deleteSecretTitle", { name })}
-      description={t("deleteSecretDescription")}
-      confirm={t("deleteSecretConfirm")}
+      description={t.fixed("deleteSecretDescription")}
+      confirm={t.fixed("deleteSecretConfirm")}
       deletion={useDeleteSecret(detail)}
       onDeleted={handleDeleted}
     />

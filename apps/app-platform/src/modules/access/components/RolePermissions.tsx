@@ -35,10 +35,10 @@ export function RolePermissions({ role, isEditable }: IRolePermissionsProps): JS
   const isOwner = resource.attributes.builtIn === "owner";
   return (
     <PageSection
-      title={t("rolesPermissions")}
-      description={t(isOwner ? "rolesOwnerPermissions" : "rolesPermissionsDescription")}
+      title={t.fixed("rolesPermissions")}
+      description={t.fixed(isOwner ? "rolesOwnerPermissions" : "rolesPermissionsDescription")}
     >
-      <WriteRefusal title={i18n.t("orgAccess.notSaved")} error={save.error} className="mb-5" />
+      <WriteRefusal title={i18n.fixed("orgAccess.notSaved")} error={save.error} className="mb-5" />
       {/* Locked while saving: the draft's version moves on with the save. */}
       <RolePermissionsChecklist draft={draft} disabled={!isEditable || save.isPending} />
       {isEditable && (

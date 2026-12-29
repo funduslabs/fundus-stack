@@ -40,7 +40,7 @@ export function AssignToForm({ kind, target, assigned, onOpenChange }: IAssignTo
         {isChoosingTeams && (
           <SubteamsSwitch checked={isIncludingSubteams} onCheckedChange={setIsIncludingSubteams} />
         )}
-        <WriteRefusal title={t("grantsAssignRefused")} error={write.error} />
+        <WriteRefusal title={t.fixed("grantsAssignRefused")} error={write.error} />
       </DialogBody>
       <AssignFooter isPending={write.isPending} isEmpty={selected.size === 0} onCancel={handleCancel} />
     </form>

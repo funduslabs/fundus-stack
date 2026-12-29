@@ -19,15 +19,15 @@ export function CustomerModuleOverview({ module }: ICustomerModuleProps): JSX.El
   const { i18n, modules } = useHost();
   const { state, reason } = customerModuleStateOf(module, modules);
   return (
-    <PageSection title={t("overviewTitle")}>
+    <PageSection title={t.fixed("overviewTitle")}>
       <DescriptionList
         items={[
-          { term: t("columnSlug"), details: <Code>{module.slug}</Code> },
-          { term: t("modulesAddress"), details: <Code>{`/${module.slug ?? ""}`}</Code> },
-          { term: t("columnStatus"), details: <ModuleStateBadge state={state} /> },
-          ...(reason === undefined ? [] : [{ term: t("statusReason"), details: reason }]),
-          { term: t("registeredAt"), details: formatDateTime(i18n.language, module.createdAt) },
-          { term: t("changedAt"), details: formatDateTime(i18n.language, module.updatedAt) },
+          { term: t.fixed("columnSlug"), details: <Code>{module.slug}</Code> },
+          { term: t.fixed("modulesAddress"), details: <Code>{`/${module.slug ?? ""}`}</Code> },
+          { term: t.fixed("columnStatus"), details: <ModuleStateBadge state={state} /> },
+          ...(reason === undefined ? [] : [{ term: t.fixed("statusReason"), details: reason }]),
+          { term: t.fixed("registeredAt"), details: formatDateTime(i18n.language, module.createdAt) },
+          { term: t.fixed("changedAt"), details: formatDateTime(i18n.language, module.updatedAt) },
         ]}
       />
     </PageSection>

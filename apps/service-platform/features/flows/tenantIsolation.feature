@@ -168,6 +168,30 @@ Feature: Organizations stay apart
       | POST   |
       | DELETE |
 
+  @operation:moveMembersTeam:404
+  Scenario: Moving members out of another organization's team is not found
+    Given "alice" created the team "aliceTeam" in "acme"
+    And the request body is:
+      """
+      { "data": { "type": "teams", "id": "{garyTeam.id}", "relationships": { "target": { "data": { "type": "teams", "id": "{aliceTeam.id}" } }, "members": { "data": [ { "type": "users", "id": "{gary.id}" } ] } } } }
+      """
+    When "alice" sends POST "/api/platform/v1/organization/teams/{garyTeam.id}/move-members" to tenant "acme"
+    Then the resource of the other organization is not found
+    And the response is the error "not_found"
+
+  @operation:moveMembersTeam:422
+  Scenario: Members cannot be moved to a team of another organization
+    Given "alice" created the team "aliceTeam" in "acme"
+    And "alice" added "alice" to the team "aliceTeam" in "acme"
+    And the request body is:
+      """
+      { "data": { "type": "teams", "id": "{aliceTeam.id}", "relationships": { "target": { "data": { "type": "teams", "id": "{garyTeam.id}" } }, "members": { "data": [ { "type": "users", "id": "{alice.id}" } ] } } } }
+      """
+    When "alice" sends POST "/api/platform/v1/organization/teams/{aliceTeam.id}/move-members" to tenant "acme"
+    Then the response status is 422
+    And the error source pointer is "/data/relationships/target/data"
+    And the organization "acme" lists the relationship "team:{aliceTeam.id}#member@user:{alice.id}"
+
   @operation:addServiceAccountPermissions:404 @operation:addTeamPermissions:404 @operation:deleteServiceAccountPermissions:404 @operation:deleteServiceAccountRoles:404 @operation:deleteTeamPermissions:404 @operation:deleteUserPermissions:404 @operation:deleteUserRoles:404
   Scenario Outline: Giving or taking access in another organization is not found
     Given the request body is:

@@ -37,7 +37,11 @@ export function SourcesTable(): JSX.Element {
       isLoading={sources.isPending}
       loadingRowCount={3}
       emptyState={
-        <EmptyState icon={<Vault />} title={t("sourcesEmpty")} description={t("sourcesEmptyDescription")} />
+        <EmptyState
+          icon={<Vault />}
+          title={t.fixed("sourcesEmpty")}
+          description={t.fixed("sourcesEmptyDescription")}
+        />
       }
     />
   );

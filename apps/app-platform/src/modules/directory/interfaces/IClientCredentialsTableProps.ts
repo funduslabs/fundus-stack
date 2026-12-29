@@ -4,5 +4,5 @@ import type { IServiceAccountCredentialsProps } from "./IServiceAccountCredentia
 /** Props of `ClientCredentialsTable`. */
 export interface IClientCredentialsTableProps extends IServiceAccountCredentialsProps {
   /** Asks before revoking a credential. */
-  readonly onRevoke: (credential: IServiceAccountCredential, opener: HTMLElement) => void;
+  readonly onRevoke: (credential: IServiceAccountCredential) => void;
 }

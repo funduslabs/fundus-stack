@@ -25,13 +25,7 @@ Everything a module needs is in this package; no repository of the
 platform and no tenant is needed to develop one. A customer module's slug
 starts with `x-`.
 
-The packages are restricted on npm: reading them needs a token of the npm
-organisation `fundusstack`, which Fundus gives you. In `.npmrc`:
-
-```ini
-@fundusstack:registry=https://registry.npmjs.org/
-//registry.npmjs.org/:_authToken=${NODE_AUTH_TOKEN}
-```
+The packages are public on npm, so installing them needs no token:
 
 ```bash
 pnpm add @fundusstack/module-sdk react @tanstack/react-router @tanstack/react-query
@@ -88,49 +82,55 @@ export const routes: ICreateModuleRoutes = (parentRoute) => [
 
 `@fundusstack/module-sdk` (modules and the host):
 
-| Export                                                                                                                                                                                                                                       | Purpose                                                                                                                                                                                                                                                                                                                                        |
-| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `defineModule(module)`, `IModule`, `IModuleListener`                                                                                                                                                                                         | The module configuration, the default export of a module's `./module`                                                                                                                                                                                                                                                                          |
-| `defineExtensionPoint(definition)`, `IExtensionPoint`, `IExtensionPointKind`                                                                                                                                                                 | An extension point of kind `component`, `value` or `meta`                                                                                                                                                                                                                                                                                      |
-| `definePlugin(extensionPoint, plugin)`, `IPlugin`, `IPluginInput`                                                                                                                                                                            | A plugin, typed from its extension point                                                                                                                                                                                                                                                                                                       |
-| `usePlugin(extensionPoint)`, `IUsedPlugin`, `IUsePluginResult`, `IPluginModule`                                                                                                                                                              | The enabled plugins of an extension point                                                                                                                                                                                                                                                                                                      |
-| `localizedText`, `type<T>()`, `IType`, `IStandardSchema`                                                                                                                                                                                     | Helpers of extension points: a text in every language, a type for TypeScript only, the Standard Schema type                                                                                                                                                                                                                                    |
-| `platformRoutes`, `platformNavigationItems`, `platformCommands`, `platformHomeWidgets`, `platformOrganizationPages`, `platformOrganizationSettingsSections`, `platformUrlSources`, `platformTours`, `platformSupport`, `ICreateModuleRoutes` | The extension points of the host                                                                                                                                                                                                                                                                                                               |
-| `IIsEnabled`, `IIsEnabledContext`, `IMetaInputOf`, `IMetaOutputOf`, `IPropsOf`, `IValueOf`                                                                                                                                                   | Types of `isEnabled` and of extension points                                                                                                                                                                                                                                                                                                   |
-| `usePlatform()`                                                                                                                                                                                                                              | The platform object in components                                                                                                                                                                                                                                                                                                              |
-| `defineEvent(definition)`, `serverEvent<Data>(type)`, `on(event, load)`, `IEvent`, `IEventDirection`, `IServerEvent`, `IServerEventEnvelope`, `IBusEvent`, `IPayloadOf`, `IListenerHandler`                                                  | Events: a browser event, an event type of the realtime channel, a listener of a module                                                                                                                                                                                                                                                         |
-| `usePublish()`, `useEvent(event, handler)`, `IPublish`, `IEventHandler`                                                                                                                                                                      | Publish browser events as the calling module; receive events while mounted                                                                                                                                                                                                                                                                     |
-| `useLanguage()`, `useTheme()`, `ITheme`                                                                                                                                                                                                      | The language and theme of the user, updated when they change                                                                                                                                                                                                                                                                                   |
-| `useFeature(name)`, `IFeature`                                                                                                                                                                                                               | Whether a feature that is off in demos is available: `on`, `off` with the `contactUrl` for `FeatureOffInDemo` of `@fundusstack/module-sdk/components`, or `unknown`, see [the guide](../../.docs/demo-features.md); `off` also has `onContact` for `FeatureOffInDemo`, which reports a click on "Talk to Us" if the installation wants to know |
-| `useRequestedAction(action, onRequest)`                                                                                                                                                                                                      | Answers a command of the command menu (`?action=<action>`) once                                                                                                                                                                                                                                                                                |
-| `SecretField`, `ISecretFieldProps`                                                                                                                                                                                                           | The field for a reference to a secret of the platform, see [The secret field](#the-secret-field)                                                                                                                                                                                                                                               |
-| `SupportButton`, `ISupportButtonProps`, `useSupport()`, `ISupport`, `ISupportRequest`, `ISupportPluginProps`                                                                                                                                 | The button to the help of the installation, and the types of a plugin that provides it, see [Support](#support)                                                                                                                                                                                                                                |
-| `UrlField`, `IUrlFieldProps`, `useUrlSource(url)`, `IUrlSourceSummary`                                                                                                                                                                       | The field for the URL of a customer's system, see [The URL field](#the-url-field)                                                                                                                                                                                                                                                              |
-| `ILoadUrlSource`, `ILoadUrlSourceArgs`, `IUrlSourceContent`                                                                                                                                                                                  | Types of a plugin of `platformUrlSources`                                                                                                                                                                                                                                                                                                      |
-| `SUPPORTED_LANGUAGES`, `isLanguage`, `Language`                                                                                                                                                                                              | `en` and `de`                                                                                                                                                                                                                                                                                                                                  |
-| `ModuleRouterContext`, `ModuleParentRoute`                                                                                                                                                                                                   | `context.platform` and `context.queryClient` in loaders; the route the pages get                                                                                                                                                                                                                                                               |
-| `Platform`, `PlatformPrincipal`, `PlatformTenant`, `PlatformModule`, `PlatformPermissions`, `PlatformFetch`, `PlatformNotifications`, `PlatformToast`, `ToastTone`                                                                           | Types of the platform object                                                                                                                                                                                                                                                                                                                   |
+| Export                                                                                                                                                                                                                                                                                                                       | Purpose                                                                                                                                                                                                                                                                                                                                        |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `defineModule(module)`, `IModule`, `IModuleListener`                                                                                                                                                                                                                                                                         | The module configuration, the default export of a module's `./module`                                                                                                                                                                                                                                                                          |
+| `defineExtensionPoint(definition)`, `IExtensionPoint`, `IExtensionPointKind`                                                                                                                                                                                                                                                 | An extension point of kind `component`, `value` or `meta`                                                                                                                                                                                                                                                                                      |
+| `definePlugin(extensionPoint, plugin)`, `IPlugin`, `IPluginInput`                                                                                                                                                                                                                                                            | A plugin, typed from its extension point                                                                                                                                                                                                                                                                                                       |
+| `usePlugin(extensionPoint)`, `IUsedPlugin`, `IUsePluginResult`, `IPluginModule`                                                                                                                                                                                                                                              | The enabled plugins of an extension point                                                                                                                                                                                                                                                                                                      |
+| `localizedText`, `type<T>()`, `IType`, `IStandardSchema`                                                                                                                                                                                                                                                                     | Helpers of extension points: a text in every language, a type for TypeScript only, the Standard Schema type                                                                                                                                                                                                                                    |
+| `platformRoutes`, `platformNavigationItems`, `platformCommands`, `platformHomeWidgets`, `platformOrganizationPages`, `platformOrganizationSettingsSections`, `platformUrlSources`, `platformTours`, `platformSupport`, `platformUsageReceivers`, `platformSignInQuestions`, `platformAccountSections`, `ICreateModuleRoutes` | The extension points of the host                                                                                                                                                                                                                                                                                                               |
+| `IIsEnabled`, `IIsEnabledContext`, `IMetaInputOf`, `IMetaOutputOf`, `IPropsOf`, `IValueOf`                                                                                                                                                                                                                                   | Types of `isEnabled` and of extension points                                                                                                                                                                                                                                                                                                   |
+| `usePlatform()`                                                                                                                                                                                                                                                                                                              | The platform object in components                                                                                                                                                                                                                                                                                                              |
+| `defineEvent(definition)`, `serverEvent<Data>(type)`, `on(event, load)`, `IEvent`, `IEventDirection`, `IServerEvent`, `IServerEventEnvelope`, `IBusEvent`, `IPayloadOf`, `IListenerHandler`                                                                                                                                  | Events: a browser event, an event type of the realtime channel, a listener of a module                                                                                                                                                                                                                                                         |
+| `usePublish()`, `useEvent(event, handler)`, `IPublish`, `IEventHandler`                                                                                                                                                                                                                                                      | Publish browser events as the calling module; receive events while mounted                                                                                                                                                                                                                                                                     |
+| `useLanguage()`, `useTheme()`, `ITheme`                                                                                                                                                                                                                                                                                      | The language and theme of the user, updated when they change                                                                                                                                                                                                                                                                                   |
+| `useFeature(name)`, `IFeature`                                                                                                                                                                                                                                                                                               | Whether a feature that is off in demos is available: `on`, `off` with the `contactUrl` for `FeatureOffInDemo` of `@fundusstack/module-sdk/components`, or `unknown`, see [the guide](../../.docs/demo-features.md); `off` also has `onContact` for `FeatureOffInDemo`, which reports a click on "Talk to Us" if the installation wants to know |
+| `useRequestedAction(action, onRequest)`                                                                                                                                                                                                                                                                                      | Answers a command of the command menu (`?action=<action>`) once                                                                                                                                                                                                                                                                                |
+| `SecretField`, `ISecretFieldProps`                                                                                                                                                                                                                                                                                           | The field for a reference to a secret of the platform, see [The secret field](#the-secret-field)                                                                                                                                                                                                                                               |
+| `SupportButton`, `ISupportButtonProps`, `useSupport()`, `ISupport`, `ISupportRequest`, `ISupportPluginProps`                                                                                                                                                                                                                 | The button to the help of the installation, and the types of a plugin that provides it, see [Support](#support)                                                                                                                                                                                                                                |
+| `useUsageFlow(args)`, `useUsage()`, `IUsageFlow`, `IUseUsageFlowArgs`, `IUsage`, `IUsageAction`, `IUsageReceiver`, `IConnectUsageReceiver`, `IUsageEvent`, `IUsagePage`                                                                                                                                                      | Reports flows and errors, and the types of a plugin that receives them, see [Usage events](#usage-events)                                                                                                                                                                                                                                      |
+| `SignInQuestion`, `ISignInQuestionProps`                                                                                                                                                                                                                                                                                     | A question to the person who signed in, see [Questions after the sign-in](#questions-after-the-sign-in)                                                                                                                                                                                                                                        |
+| `createFixedText(read)`, `IFixedText`, `IReadTemplate`, `NeverRecord`, `INeverRecordProps`, `NEVER_RECORDED_PAGE`, `RECORDING_SELECTORS`                                                                                                                                                                                     | What a recording of the screen may show, see [Marks for recordings](#marks-for-recordings)                                                                                                                                                                                                                                                     |
+| `UrlField`, `IUrlFieldProps`, `useUrlSource(url)`, `IUrlSourceSummary`                                                                                                                                                                                                                                                       | The field for the URL of a customer's system, see [The URL field](#the-url-field)                                                                                                                                                                                                                                                              |
+| `ILoadUrlSource`, `ILoadUrlSourceArgs`, `IUrlSourceContent`                                                                                                                                                                                                                                                                  | Types of a plugin of `platformUrlSources`                                                                                                                                                                                                                                                                                                      |
+| `SUPPORTED_LANGUAGES`, `isLanguage`, `Language`                                                                                                                                                                                                                                                                              | `en` and `de`                                                                                                                                                                                                                                                                                                                                  |
+| `ModuleRouterContext`, `ModuleParentRoute`                                                                                                                                                                                                                                                                                   | `context.platform` and `context.queryClient` in loaders; the route the pages get                                                                                                                                                                                                                                                               |
+| `Platform`, `PlatformPrincipal`, `PlatformTenant`, `PlatformModule`, `PlatformPermissions`, `PlatformFetch`, `PlatformNotifications`, `PlatformToast`, `ToastTone`                                                                                                                                                           | Types of the platform object                                                                                                                                                                                                                                                                                                                   |
 
 `@fundusstack/module-sdk/host` (only the host `app-platform`):
 
-| Export                                                                                                                                                                                | Purpose                                                            |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
-| `createPluginRegistry(args)`, `ICreatePluginRegistryArgs`, `IPluginRegistry`, `IPluginRegistryContext`, `IRegisterModuleArgs`, `IPluginSource`, `IResolvedPlugin`, `IPluginFallbacks` | Checks modules, keeps their plugins and runs `isEnabled` again     |
-| `IPluginProblem`, `IPluginProblemKind`                                                                                                                                                | The result of a failed check, with its reason                      |
-| `PluginRegistryProvider`, `IPluginRegistryProviderProps`                                                                                                                              | Gives `usePlugin` the registry                                     |
-| `PLATFORM_EXTENSION_POINTS`                                                                                                                                                           | The extension points of the host, the default of the registry      |
-| `SDK_VERSION`                                                                                                                                                                         | The version of this SDK: the platform version of the host          |
-| `createModulePagesRoute(args)`, `ICreateModulePagesRouteArgs`                                                                                                                         | The `/<slug>` route with the pages of a module                     |
-| `createPlatform`, `CreatePlatformInput`                                                                                                                                               | The platform object of one module, with copied or live permissions |
-| `createPlatformRuntime`, `ICreatePlatformRuntimeArgs`, `IPlatformRuntime`, `PlatformRuntimeProvider`, `IPlatformRuntimeProviderProps`                                                 | The event bus, language and theme every module of the page shares  |
-| `useSupportTarget()`, `ISupportTarget`, `ISupportStore`, `limitedSupportRequest(request)`, `SUPPORT_PAGE_PATH`                                                                        | What the host needs for its page and dialog with the help          |
-| `usePlatformRuntime()`                                                                                                                                                                | What the page shares with its modules, such as the demo mode       |
-| `createEventBus`, `ICreateEventBusArgs`, `IEventBus`, `IListenArgs`, `IServerEventSource`                                                                                             | The event bus on its own                                           |
-| `createPreferencesStore`, `IPreferences`, `IPreferencesStore`                                                                                                                         | The language and theme on their own                                |
-| `createEventStream`, `CreateEventStreamOptions`, `PlatformEventStream`, `PlatformEventHandler`                                                                                        | The realtime channel of the page                                   |
-| `createPlatformFetch`, `CreatePlatformFetchOptions`                                                                                                                                   | The `fetch` of a platform object                                   |
-| `isOwnOriginPath`                                                                                                                                                                     | Whether a path stays on the page's own origin (return targets)     |
-| `PlatformProvider`, `PlatformProviderProps`                                                                                                                                           | Gives components their platform object                             |
+| Export                                                                                                                                                                                | Purpose                                                                                                                          |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `createPluginRegistry(args)`, `ICreatePluginRegistryArgs`, `IPluginRegistry`, `IPluginRegistryContext`, `IRegisterModuleArgs`, `IPluginSource`, `IResolvedPlugin`, `IPluginFallbacks` | Checks modules, keeps their plugins and runs `isEnabled` again                                                                   |
+| `IPluginProblem`, `IPluginProblemKind`                                                                                                                                                | The result of a failed check, with its reason                                                                                    |
+| `PluginRegistryProvider`, `IPluginRegistryProviderProps`                                                                                                                              | Gives `usePlugin` the registry                                                                                                   |
+| `PLATFORM_EXTENSION_POINTS`                                                                                                                                                           | The extension points of the host, the default of the registry                                                                    |
+| `SDK_VERSION`                                                                                                                                                                         | The version of this SDK: the platform version of the host                                                                        |
+| `createModulePagesRoute(args)`, `ICreateModulePagesRouteArgs`                                                                                                                         | The `/<slug>` route with the pages of a module                                                                                   |
+| `createPlatform`, `CreatePlatformInput`                                                                                                                                               | The platform object of one module, with copied or live permissions                                                               |
+| `createPlatformRuntime`, `ICreatePlatformRuntimeArgs`, `IPlatformRuntime`, `PlatformRuntimeProvider`, `IPlatformRuntimeProviderProps`                                                 | The event bus, language and theme every module of the page shares                                                                |
+| `useSupportTarget()`, `ISupportTarget`, `ISupportStore`, `limitedSupportRequest(request)`, `SUPPORT_PAGE_PATH`                                                                        | What the host needs for its page and dialog with the help                                                                        |
+| `connectUsageReceivers(args)`, `IConnectUsageReceiversArgs`, `IUsageStore`, `IUsageRoute`                                                                                             | Gives the plugins of `platform.usage-receivers` the [usage events](#usage-events)                                                |
+| `QuestionQueueProvider`, `IQuestionQueueProviderProps`, `useQuestionTurn(args?)`                                                                                                      | Shows the [questions after the sign-in](#questions-after-the-sign-in) one after the other; a question of the host can come first |
+| `hasRecordingMarks(module)`                                                                                                                                                           | Whether a module says that it sets the [marks for recordings](#marks-for-recordings); never for one of a customer                |
+| `usePlatformRuntime()`                                                                                                                                                                | What the page shares with its modules, such as the demo mode                                                                     |
+| `createEventBus`, `ICreateEventBusArgs`, `IEventBus`, `IListenArgs`, `IServerEventSource`                                                                                             | The event bus on its own                                                                                                         |
+| `createPreferencesStore`, `IPreferences`, `IPreferencesStore`                                                                                                                         | The language and theme on their own                                                                                              |
+| `createEventStream`, `CreateEventStreamOptions`, `PlatformEventStream`, `PlatformEventHandler`                                                                                        | The realtime channel of the page                                                                                                 |
+| `createPlatformFetch`, `CreatePlatformFetchOptions`                                                                                                                                   | The `fetch` of a platform object                                                                                                 |
+| `isOwnOriginPath`                                                                                                                                                                     | Whether a path stays on the page's own origin (return targets)                                                                   |
+| `PlatformProvider`, `PlatformProviderProps`                                                                                                                                           | Gives components their platform object                                                                                           |
 
 `@fundusstack/module-sdk/build` (the build of every module, in Node.js):
 
@@ -144,6 +144,7 @@ export const routes: ICreateModuleRoutes = (parentRoute) => [
 | Export                                                                                                                                 | Purpose                                                                                               |
 | -------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
 | `createTestPlatform(args)`, `ICreateTestPlatformArgs`, `ITestPlatform`, `ITestEvent`, `ITestPublishedEvent`, `ITestModuleRegistration` | A fake platform: user, tenant, changing permissions, event bus, plugins, recorded toasts and requests |
+| `createFakeUsageReceiver()`, `IFakeUsageReceiver`                                                                                      | A receiver that keeps the [usage events](#usage-events)                                               |
 | `TestPlatformProvider`, `ITestPlatformProviderProps`                                                                                   | Renders module components without the host                                                            |
 | `ModuleRouteStory`, `createModulePagesRouter(args)`, `ICreateModulePagesRouterArgs`, `IModulePagesRouter`                              | A page of a module configuration below `/<slug>`, as a story or a router for tests                    |
 | `uncoveredRoutes(router, paths)`                                                                                                       | The pages of a router that no story opens: `[]` once every page has a story                           |
@@ -166,12 +167,13 @@ export const routes: ICreateModuleRoutes = (parentRoute) => [
 
 `@fundusstack/module-sdk/playwright` (module tests, in Node.js):
 
-| Export                                                                        | Purpose                                                                        |
-| ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| `defineModuleTestConfig(args)`, `IDefineModuleTestConfigArgs`, `MODULE_TESTS` | Playwright config: `test/**/*.spec.ts` in Chromium against the built Storybook |
-| `test`, `expect`, `openStory(page, id)`                                       | A module test: open a story; errors and unmocked requests fail                 |
-| `expectAccessible(page, options)`, `IExpectAccessibleOptions`                 | Check the open story with axe-core for WCAG 2.2 AA                             |
-| `updateStoryArgs(page, args)`, `storyArgCalls(page, name)`                    | Rerender the open story with new args; read the calls of an arg of `fn()`      |
+| Export                                                                        | Purpose                                                                                                    |
+| ----------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `defineModuleTestConfig(args)`, `IDefineModuleTestConfigArgs`, `MODULE_TESTS` | Playwright config: `test/**/*.spec.ts` in Chromium against the built Storybook                             |
+| `test`, `expect`, `openStory(page, id)`                                       | A module test: open a story; errors and unmocked requests fail                                             |
+| `expectAccessible(page, options)`, `IExpectAccessibleOptions`                 | Check the open story with axe-core for WCAG 2.2 AA                                                         |
+| `expectRecordingMarks(page, args)`, `IExpectRecordingMarksArgs`               | Check that a recording leaves only fixed texts readable, see [Marks for recordings](#marks-for-recordings) |
+| `updateStoryArgs(page, args)`, `storyArgCalls(page, name)`                    | Rerender the open story with new args; read the calls of an arg of `fn()`                                  |
 
 `msw`, `vite`, `vitest`, `playwright` and `axe-core` are optional peer
 dependencies: install the ones of the entries you use. A module that
@@ -197,7 +199,7 @@ import {
   platformRoutes,
 } from "@fundusstack/module-sdk";
 import { handoffOpened } from "@fundusstack/handoff-contracts";
-import { serverTabs } from "@fundusstack/gateway-contracts";
+import { serverTabs } from "@fundusstack/gateway-sdk/extension-points";
 
 export default defineModule({
   slug: "gateway",
@@ -225,6 +227,9 @@ export default defineModule({
   `{ principal, tenant, permissions }`, runs again when the permissions
   change and only hides the user interface. `false` is normal; an exception
   makes the module defective.
+- `hasRecordingMarks: true` says that the module sets the
+  [marks for recordings](#marks-for-recordings). Without it, nothing of the
+  module is ever recorded.
 - `listeners` takes the listeners of `on`: they receive their event from
   startup on, also while none of the module's pages is open (see
   [Events](#events)).
@@ -232,7 +237,7 @@ export default defineModule({
 ### Extension points and plugins
 
 ```ts
-// packages/gateway-contracts/src/extensionPoints/serverTabs.ts
+// packages/gateway-sdk/src/modules/extensionPoints/extensionPoints/serverTabs.ts
 import { defineExtensionPoint, localizedText, type } from "@fundusstack/module-sdk";
 import { z } from "zod";
 
@@ -273,17 +278,20 @@ registration order.
 
 The extension points of the host:
 
-| Export                                 | Id                                        | Kind        | A plugin provides                                                                                                              |
-| -------------------------------------- | ----------------------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| `platformRoutes`                       | `platform.routes`                         | `value`     | `load` with `(parentRoute) => routes`, mounted below `/<slug>`                                                                 |
-| `platformNavigationItems`              | `platform.navigation.items`               | `meta`      | `{ label, icon, path }`, `path` relative to `/<slug>`                                                                          |
-| `platformCommands`                     | `platform.command-menu.commands`          | `meta`      | `{ label, icon, path, action?, keywords? }` for the command menu                                                               |
-| `platformHomeWidgets`                  | `platform.home.widgets`                   | `component` | `load` with a card on the home page, without props                                                                             |
-| `platformOrganizationPages`            | `platform.organization.pages`             | `component` | `{ label, icon, path, count? }` and `load` with a page at `/organization<path>`, which gets `IOrganizationPageProps`           |
-| `platformOrganizationSettingsSections` | `platform.organization-settings.sections` | `component` | `{ title, description? }` and `load` with a section of the product settings, without props                                     |
-| `platformUrlSources`                   | `platform.url-sources`                    | `value`     | `{ title, isClientCertificateRequired? }` and `load` with a function that loads addresses, see [The URL field](#the-url-field) |
-| `platformTours`                        | `platform.tours`                          | `meta`      | `{ title, description, path, action? }` of a guided tour, see [Tours](#tours)                                                  |
-| `platformSupport`                      | `platform.support`                        | `component` | `load` with the help of the installation, which gets `ISupportPluginProps`; the first module wins, see [Support](#support)     |
+| Export                                 | Id                                        | Kind        | A plugin provides                                                                                                                                      |
+| -------------------------------------- | ----------------------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `platformRoutes`                       | `platform.routes`                         | `value`     | `load` with `(parentRoute) => routes`, mounted below `/<slug>`                                                                                         |
+| `platformNavigationItems`              | `platform.navigation.items`               | `meta`      | `{ label, icon, path }`, `path` relative to `/<slug>`                                                                                                  |
+| `platformCommands`                     | `platform.command-menu.commands`          | `meta`      | `{ label, icon, path, action?, keywords? }` for the command menu                                                                                       |
+| `platformHomeWidgets`                  | `platform.home.widgets`                   | `component` | `load` with a card on the home page, without props                                                                                                     |
+| `platformOrganizationPages`            | `platform.organization.pages`             | `component` | `{ label, icon, path, count? }` and `load` with a page at `/organization<path>`, which gets `IOrganizationPageProps`                                   |
+| `platformOrganizationSettingsSections` | `platform.organization-settings.sections` | `component` | `{ title, description? }` and `load` with a section of the product settings, without props                                                             |
+| `platformUrlSources`                   | `platform.url-sources`                    | `value`     | `{ title, isClientCertificateRequired? }` and `load` with a function that loads addresses, see [The URL field](#the-url-field)                         |
+| `platformTours`                        | `platform.tours`                          | `meta`      | `{ title, description, path, action? }` of a guided tour, see [Tours](#tours)                                                                          |
+| `platformSupport`                      | `platform.support`                        | `component` | `load` with the help of the installation, which gets `ISupportPluginProps`; the first module wins, see [Support](#support)                             |
+| `platformUsageReceivers`               | `platform.usage-receivers`                | `value`     | `load` with an `IUsageReceiver` or an `IConnectUsageReceiver`, see [Usage events](#usage-events)                                                       |
+| `platformSignInQuestions`              | `platform.sign-in-questions`              | `component` | `load` with a component that renders a `SignInQuestion` while it has something to ask, see [Questions after the sign-in](#questions-after-the-sign-in) |
+| `platformAccountSections`              | `platform.account.sections`               | `component` | `{ title, description? }` and `load` with a section of the page "Profile" (`/account/profile`), without props                                          |
 
 The pages of `platformRoutes` are created below the route the host passes:
 
@@ -709,6 +717,234 @@ the dialog was opened on.
 In tests and stories, `createTestPlatform({ supportUrl })` sets the contact link, and
 `test.runtime.support.get()` is the request whose dialog is open.
 
+## Questions after the sign-in
+
+A module that has to ask each person something, such as for a consent, has a plugin of `platformSignInQuestions`. The host
+renders it on every page of the console, once per page load, and the plugin decides whether to ask: it renders a
+`SignInQuestion` while an answer is missing, and `null` otherwise.
+
+```tsx
+definePlugin(platformSignInQuestions, {
+  load: () => import("./components/NewsQuestion.tsx").then((file) => file.NewsQuestion),
+});
+
+export function NewsQuestion() {
+  const { data, answer } = useNewsChoice(); // from the service of the module
+  if (data?.isAsked !== true) return null; // still loading, failed, or answered
+  return (
+    <SignInQuestion title={fixed("news.question")}>
+      <DialogBody>{fixed("news.text")}</DialogBody>
+      <DialogFooter>
+        <Button onClick={() => answer("no")}>{fixed("news.no")}</Button>
+        <Button onClick={() => answer("yes")}>{fixed("news.yes")}</Button>
+      </DialogFooter>
+    </SignInQuestion>
+  );
+}
+```
+
+- **The page stays usable.** The question is a dialog in the corner of the window, at the bottom edge of a phone, without a backdrop
+  or a focus trap. It covers at most two thirds of the height; a longer `DialogBody` scrolls. Without a button inside, give a long one `tabIndex={0}`, so that a keyboard can scroll it. Put several questions with answers
+  of their own into one body.
+- **One at a time.** The questions of several modules show one after the other, in the order in which they are ready; modules that
+  are ready at the same moment follow the order of the plugins. The next one comes when the plugin stops rendering
+  its `SignInQuestion`, or the person closes it.
+- **Closing is no answer.** With the button or Escape the question goes until the next page load. Never count it as a yes or a no.
+- **Whether to ask** is remembered by the service of the module, since modules never read browser storage. So nobody who answered is asked again
+  in another browser.
+- **Nobody waits for it.** While the plugin loads or asks its service, nothing shows. Neither does anything after it failed or crashed; the
+  error is reported as a [usage event](#usage-events).
+- **Keyboard and screen readers.** The question takes the focus when it appears, unless the person is using something else: then
+  a screen reader announces its title. It is the first thing the Tab key reaches on the page. After it, the focus returns to where it was.
+- Use the [marks for recordings](#marks-for-recordings) for its texts.
+
+What a person decided they change on their own page, with a plugin of `platformAccountSections`:
+
+```tsx
+definePlugin(platformAccountSections, {
+  meta: { title: { en: "News", de: "Neuigkeiten" } },
+  load: () => import("./components/NewsSection.tsx").then((file) => file.NewsSection),
+});
+```
+
+The section stands on the page "Profile", `/account/profile`, which every user has and only for themselves. A section that fails says so in its own
+place. Settings for the whole organization belong to `platformOrganizationSettingsSections`.
+
+## Usage events
+
+The console can tell a module of the installation how it is used: which pages are viewed, how the important flows end and
+which errors the interface had. Without such a module nothing is collected, and every function below does nothing. The
+host reports the pages and every plugin and page that crashes; a module adds its own flows. No event says who the person
+is, and none has an address, an ID, a query, a title, a text somebody entered or the message of an error.
+
+A form or dialog reports its flow with `useUsageFlow`:
+
+```tsx
+import { useUsageFlow } from "@fundusstack/module-sdk";
+
+const flow = useUsageFlow({ flow: "register_server", isOpen });
+const create = useMutation({ mutationFn: flow.track(createServer) });
+const submit = handleSubmit(
+  (values) => create.mutate(values),
+  () => flow.fail(),
+);
+```
+
+- The flow starts when the form opens (without `isOpen`, when it mounts), succeeds when the promise of `track` resolves
+  and is cancelled when the form closes before that. When it closes while the change is still sent, the flow waits for the answer.
+- A refusal is `flow_failed` with the `code` of the error, `unknown` for an error without one and `validation_failed` for
+  `flow.fail()`. The flow goes on after it, so one flow can fail several times.
+- Where `track` does not fit, `flow.succeed()` ends the flow. A `SecretCreateForm` tells of a refusal with `onRefused`.
+- Give only the flows that say whether the product works for people a name, not every button.
+
+`useUsage()` is for everything else: `reportAction` for an action outside of a form, `reportError` for an error the module
+caught itself.
+
+```tsx
+const { reportAction, reportError } = useUsage();
+reportAction({ name: "flow_started", flow: "approve_server" });
+reportError(error); // its name, its code and its stack trace without the message
+```
+
+The name of a flow is snake_case and written in the code. TypeScript refuses a `string` that is only known at runtime, and
+the SDK drops a name that is not snake_case, so no text of a person gets into an event.
+
+### The events
+
+Every event has a `name`, the `time`, the `version` of the platform and its `properties`:
+
+| Name                               | Properties                                                                |
+| ---------------------------------- | ------------------------------------------------------------------------- |
+| `page_viewed`                      | `product`, `route`                                                        |
+| `flow_started`                     | `product`, `flow`                                                         |
+| `flow_succeeded`, `flow_cancelled` | `product`, `flow`, `duration_ms`                                          |
+| `flow_failed`                      | `product`, `flow`, `error_code`                                           |
+| `interface_error`                  | `product`, `route`, `error_name`, `stack`, and `error_code` if it has one |
+
+- `product` is the slug of the module, or `platform` for the host.
+- `route` is the pattern of the route, such as `/gateway/servers/{serverId}`, and ends with `{path}` for an address no page has.
+- A module that a customer registered (`x-…`) is always `customer_module`: its pages have no route, its flows are not
+  reported, and an error says nothing more, since these names are the customer's.
+- `stack` has a line `at <function> (<file>:<line>:<column>)` per frame of our own files, without host, query and message.
+
+### Receiving the events
+
+A module receives them with a plugin of `platformUsageReceivers`. Several can, and each gets every event:
+
+```tsx
+definePlugin(platformUsageReceivers, {
+  load: () => import("./services/usageReceiver.ts").then((file) => file.usageReceiver),
+});
+
+export const usageReceiver: IUsageReceiver = {
+  onPageAnnounced: ({ isRecordable }) => (isRecordable ? recording.start() : recording.stop()),
+  onEvent: (event) => queue.add(event),
+};
+```
+
+- `onPageAnnounced` is called before the page is rendered, and the navigation waits for it, so it returns at once. A receiver that
+  arrives later gets the current page first. `isRecordable` is `false` for a page that is never recorded, for an address
+  no page has, and for the pages of a module that does not set the [marks](#marks-for-recordings) or that a customer registered.
+  The first page of a module can be announced twice: before the module arrived, never recordable, and after it.
+- `onEvent` is called after the code that caused the event. A receiver that throws or rejects disturbs neither the
+  console nor the other receivers; its error is reported to the browser (`reportError`).
+- Only events from its arrival on reach a receiver, and the view of the page that is open then. None after its plugin is no longer enabled.
+- Whether the person agreed, and where the events go, is up to the module.
+
+A module that may listen only after a person agreed loads a function instead. It gets `connect`, which adds a receiver and
+returns the function that removes it:
+
+```tsx
+definePlugin(platformUsageReceivers, {
+  load: () => import("./services/connectReceiver.ts").then((file) => file.connectReceiver),
+});
+
+export const connectReceiver: IConnectUsageReceiver = (connect) => {
+  let disconnect: (() => void) | undefined;
+  choices.subscribe(async ({ isAllowed }) => {
+    if (!isAllowed) return disconnect?.();
+    const { usageReceiver } = await import("./usageReceiver.ts"); // loaded only after the yes
+    if (choices.current().isAllowed) disconnect = connect(usageReceiver);
+  });
+};
+```
+
+- Until it connects a receiver, nothing is built or kept for the module. A receiver gets the page that is open when it connects,
+  also when it connects again after it was removed.
+- The function is called once, and again when the plugin was switched off and on. A plugin that is switched off gets nothing any more,
+  and `connect` does nothing.
+- `choices` stands for a store of the module: its [question](#questions-after-the-sign-in) and its section in the profile write to it.
+
+In tests and stories, `createFakeUsageReceiver()` keeps the `events` and `pages` it gets:
+
+```tsx
+const receiver = createFakeUsageReceiver();
+const test = createTestPlatform({ module: { slug: "gateway" }, usageReceiver: receiver });
+// Render with <TestPlatformProvider platform={test}>, then:
+await expect.poll(() => receiver.events.map(({ name }) => name)).toEqual(["flow_started", "flow_succeeded"]);
+```
+
+## Marks for recordings
+
+An installation can have a module that records the screen of people who agreed. Every text, input, attribute and picture
+is masked in such a recording. Two marks change that, and a forgotten one hides too much, never too little:
+
+| Mark         | Effect                                           | For                                                                                                                |
+| ------------ | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------ |
+| Fixed text   | The text stays readable                          | Texts of our own translations without an inserted value                                                            |
+| Never record | An empty box stands in place of the part or page | Everything that shows or takes a password, secret, token, code or private key, or shows a certificate; the sign-in |
+
+**Fixed texts** come from `createFixedText`. It takes the key of a text and never the text, so a value of the API cannot
+get the mark: TypeScript refuses it, and a key without a text stays masked. So does a text with a placeholder, because it
+contains a value. Add it to the translation helper of the module once and use it wherever a component takes a `ReactNode`:
+
+```tsx
+import { createFixedText } from "@fundusstack/module-sdk";
+
+const fixed = createFixedText<ITextKey>((key, options) => i18n.t(key, options));
+
+<Button>{fixed("server.delete")}</Button>; // readable
+<p>{t("server.deleteNamed", { name })}</p>; // masked, as every text without the mark
+```
+
+- A place that needs a string (`aria-label`, `placeholder`, a toast) keeps `t`: it is masked anyway.
+- The components of `@fundusstack/module-sdk/components` mark their own texts (`useUiTranslation().fixed`).
+- The options of a `Select` are always masked, since they show what a person chose.
+- Labels of the navigation come from the module configuration and stay masked.
+
+**Never record** is `NeverRecord` around a part, or `NEVER_RECORDED_PAGE` for a page and the pages below it:
+
+```tsx
+<NeverRecord>
+  <TokenDialog />
+</NeverRecord>;
+
+createRoute({
+  getParentRoute: () => parentRoute,
+  path: "tokens",
+  component: TokensPage,
+  staticData: NEVER_RECORDED_PAGE,
+});
+```
+
+It also covers the dialogs, menus and tooltips the part opens, which render at the end of the page. Sign-in screens
+(`AuthLayout`) and the dialog that creates a secret have it already. Its element has no box of its own (`display: contents`).
+
+**The module says so.** With `hasRecordingMarks: true` in `defineModule`, its pages become recordable and its plugins are no
+longer hidden. Set it once every part with a secret has the mark. A module a customer registered (`x-…`) never counts.
+
+**The check.** `expectRecordingMarks` fails when something else than a text of the translations is readable, or when a known
+value of the mocked API is. Run it on every story:
+
+```ts
+await expectRecordingMarks(page, { translations: [en, de], values: ["Ada Lovelace", "Payroll server"] });
+```
+
+In this repository, the lint rule `fundus/recording-marks` also refuses the attribute of the marks outside the SDK.
+
+A module that records the screen finds the marks with `RECORDING_SELECTORS`. A text is fixed only if its own element
+matches `fixedText`, not one further up.
+
 ## The host
 
 `@fundusstack/module-sdk/host` is for `app-platform` only. The host checks
@@ -825,6 +1061,8 @@ runtime.preferences.set({ theme: "dark" }); // every useTheme() renders again
   registered module receive their events while the module is enabled. The
   host publishes its own events as `platform`
   (`runtime.bus.publish("platform", event, payload)`).
+- `connectUsageReceivers({ plugins: registry, usage: runtime.usage })` gives every enabled receiver the
+  usage events. The host tells `runtime.usage` which page comes next (`announcePage`) and which is shown (`showPage`).
 - `createEventStream` keeps one `EventSource` on
   `GET /api/platform/v1/events?types=…` for the types all receivers
   subscribed to, reopens it when that set changes, drops events of any
@@ -906,11 +1144,11 @@ Missing faces fall back to Inter and then the system font.
 | Area         | Exports                                                                                                                                                                                                                                                                                                                                                                                               |
 | ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Basics       | `Button`, `IconButton`, `Badge`, `Avatar`, `AvatarGroup`, `Logo` (whole, in its own proportions, with the initials as fallback), `Kbd`, `KbdShortcut`, `Spinner`, `Separator`, `Skeleton`, `Heading`, `Text`, `Code`, `Link`, `CopyButton`, `CodeBlock`, `Toggle`, `ToggleGroup`, `QrCode`, `NavigationIcon` (the icon set `NAVIGATION_ICONS` that manifests name, checked by `isNavigationIconName`) |
-| Forms        | `Field`, `Fieldset`, `Label`, `Input`, `Textarea`, `Checkbox`, `RadioGroup`, `Switch`, `Select`, `Slider`, `SegmentedControl`, `Combobox`, `FileDropzone`, `useFieldControl`                                                                                                                                                                                                                          |
-| Overlays     | `Tooltip`, `InfoPopover`, `Popover`, `DropdownMenu`, `ContextMenu`, `Dialog`, `AlertDialog`, `Sheet`, `Command`, `CommandDialog`, `CommandMenu`, `CommandMenuTrigger`, `Toaster`, `toast`, `toastPromise`, `dismissToast`                                                                                                                                                                             |
+| Forms        | `Field`, `Fieldset`, `Label`, `Input`, `Textarea`, `Checkbox`, `RadioGroup`, `Switch`, `Select`, `Slider`, `SegmentedControl`, `Combobox`, `TagInput` (several choices as tags, in a field to type in), `TagList` (the same tags, read-only), `Tile` and `TileGrid` (choices as boxes in two columns), `FileDropzone`, `useFieldControl`                                                              |
+| Overlays     | `Tooltip`, `InfoPopover`, `HoverPopover` (details of a tag or count on hover), `Popover`, `DropdownMenu`, `ContextMenu`, `Dialog`, `AlertDialog`, `SafeDeleteDialog` (asks to type a word before it deletes), `Sheet`, `Drawer` (details beside a list that stays usable), `Command`, `CommandDialog`, `CommandMenu`, `CommandMenuTrigger`, `Toaster`, `toast`, `toastPromise`, `dismissToast`        |
 | Navigation   | `Tabs`, `Accordion`, `Breadcrumb`, `Pagination`                                                                                                                                                                                                                                                                                                                                                       |
-| Data display | `Card`, `Table`, `DataTable`, `EmptyState`, `Alert`, `FeatureOffInDemo`, `Progress`, `ScrollArea`, `DescriptionList`, `Timeline`, `StatusIndicator`, `Readout`                                                                                                                                                                                                                                        |
-| Layouts      | `AppShell`, `AppShellBanner`, `AppShellTopBar`, `AppShellHeader`, `AppShellBody`, `Sidebar` (+ `SidebarHeader`, `SidebarContent`, `SidebarGroup`, `SidebarItem`, `SidebarFooter`), `Page`, `PageHeader`, `PageSection`, `SaveBar` (unsaved changes of a page), `AuthLayout`                                                                                                                           |
+| Data display | `Card`, `Table`, `DataTable`, `RowMenu` and `RowContextMenu` (the actions of a row outside a `DataTable`), `Expandable`, `Highlight` (marks what a search found), `EmptyState`, `Alert`, `FeatureOffInDemo`, `Progress`, `ScrollArea`, `DescriptionList`, `Timeline`, `StatusIndicator`, `Readout`                                                                                                    |
+| Layouts      | `AppShell`, `AppShellBanner`, `AppShellTopBar`, `AppShellHeader`, `AppShellBody`, `Sidebar` (+ `SidebarHeader`, `SidebarContent`, `SidebarGroup`, `SidebarItem`, `SidebarFooter`), `Page`, `PageHeader`, `PageBackBar`, `PageSection`, `SaveBar` (unsaved changes of a page), `AuthLayout`                                                                                                            |
 | Screens      | `LoginScreen`                                                                                                                                                                                                                                                                                                                                                                                         |
 | URLs         | `UrlControl`                                                                                                                                                                                                                                                                                                                                                                                          |
 | Secrets      | `SecretReference`, `SecretControl`, `SecretPicker`, `SecretCreateForm`, `SecretReplaceForm`                                                                                                                                                                                                                                                                                                           |
@@ -938,6 +1176,18 @@ Compound components export their parts:
 | `Table`            | `TableHeader`, `TableBody`, `TableFooter`, `TableRow`, `TableHead`, `TableCell`, `TableCellText`, `TableCaption`                                                                                                                                                                          |
 | `Tabs`             | `TabsList`, `TabsTrigger`, `TabsContent`                                                                                                                                                                                                                                                  |
 | `ToggleGroup`      | `ToggleGroupItem`                                                                                                                                                                                                                                                                         |
+
+Rows, their actions and their details:
+
+- **A row opens as a whole.** `onRowClick` of `DataTable` makes the row clickable; `getCanOpenRow` leaves out rows that lead
+  nowhere. Keep a link or button to the same place in a cell for the keyboard. `openRowId` marks the row whose details
+  are open beside the table.
+- **Actions of a row** come from `getRowActions` as `IRowAction`s: a menu at the end of the row, and the same menu on a
+  right click. `getHasGapBelow` sets rows apart, so that they look like two tables under one header.
+- **`Drawer`** shows the details of an entry beside its list. It opens below the top bar of `AppShell`; its left edge
+  changes the width by mouse, with the arrow keys, and back with a double click. A page keeps the width with `width` and
+  `onWidthChange`, and makes room with `--drawer-width`.
+- **`PageHeader`** takes `back` on a page below another one: a bar with the way to the parent page that stays at the top.
 
 Every interface and type is named `I<Name>` (policy 07 § 7.6): components with props of their own export
 them as `I<Name>Props` (`IButtonProps`, `IDialogContentProps`, …). Further types: `IComboboxOption`,
@@ -1272,7 +1522,7 @@ that renders a component (policy 06 § 6.4):
 ```tsx
 // src/module.stories.tsx
 import { ModuleRouteStory, PluginStory } from "@fundusstack/module-sdk/fakes";
-import { serverTabs } from "@fundusstack/gateway-contracts";
+import { serverTabs } from "@fundusstack/gateway-sdk/extension-points";
 import module from "./module.ts";
 
 export const Approvals: Story = {
@@ -1398,6 +1648,8 @@ test("the invoices page lists the invoices", async ({ page }) => {
   colour contrast included (`region` is off, as a story shows part of a
   page); `{ scope: "component" }` also leaves out the rules only a whole
   page meets.
+- `expectRecordingMarks` checks the
+  [marks for recordings](#marks-for-recordings).
 - `updateStoryArgs` rerenders the open story with new args, as Storybook's
   controls do; `storyArgCalls` returns the calls of an arg of `fn()` from
   `storybook/test` since the last render.

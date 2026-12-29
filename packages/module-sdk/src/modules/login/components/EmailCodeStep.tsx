@@ -41,7 +41,7 @@ export function EmailCodeStep(props: IEmailCodeStepProps): JSX.Element {
           isPending={isPending}
         />
         <SubmitButton isDisabled={!SIX_DIGITS.test(code) || isBlocked} isPending={isPending}>
-          {t("loginScreen.verify")}
+          {t.fixed("loginScreen.verify")}
         </SubmitButton>
       </form>
       <ResendButton key={step.resendAvailableAt} {...props} resendAvailableAt={step.resendAvailableAt} />

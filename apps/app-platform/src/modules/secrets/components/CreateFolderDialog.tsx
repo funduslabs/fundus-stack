@@ -21,7 +21,7 @@ export function CreateFolderDialog({ open, isShown, onOpenChange }: IFolderDialo
       size="lg"
       isShown={isShown}
       onOpenChange={onOpenChange}
-      title={t("createFolder")}
+      title={t.fixed("createFolder")}
       description={t("createFolderDescription", { path: open.path })}
     >
       <CreateFolderForm open={open} onDone={handleDone} />

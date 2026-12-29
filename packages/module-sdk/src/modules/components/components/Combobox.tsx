@@ -1,6 +1,7 @@
 import { Check, ChevronsUpDown } from "lucide-react";
 import { Popover as PopoverPrimitive } from "radix-ui";
 import { type JSX, useState } from "react";
+import { useNeverRecordMark } from "../../recording/hooks/useNeverRecordMark.ts";
 import { COMBOBOX_TRIGGER_CLASSES } from "../constants/COMBOBOX_TRIGGER_CLASSES.ts";
 import { MENU_CONTENT_CLASSES } from "../constants/MENU_CONTENT_CLASSES.ts";
 import { useFieldControl } from "../hooks/useFieldControl.ts";
@@ -11,6 +12,7 @@ import type { IComboboxTriggerProps } from "../interfaces/IComboboxTriggerProps.
 import type { IComboboxProps } from "../interfaces/IComboboxProps.ts";
 import { cn } from "../services/cn.ts";
 import { fieldBoxVariants } from "../services/fieldBoxVariants.ts";
+import { keepScrollEvent } from "../services/keepScrollEvent.ts";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "./Command.tsx";
 
 /** One option in the list of a `Combobox`. */
@@ -49,7 +51,7 @@ function ComboboxList({
     <Command>
       <CommandInput placeholder={searchPlaceholder ?? t("combobox.search")} />
       <CommandList className="max-h-64">
-        <CommandEmpty>{emptyText ?? t("combobox.empty")}</CommandEmpty>
+        <CommandEmpty>{emptyText ?? t.fixed("combobox.empty")}</CommandEmpty>
         <CommandGroup>
           {options.map((option) => (
             <ComboboxItem
@@ -95,7 +97,7 @@ function ComboboxTrigger(props: IComboboxTriggerProps): JSX.Element {
     >
       <span className={cn("flex min-w-0 items-center gap-2 truncate", !selected && "text-fg-muted")}>
         {selected?.icon}
-        {selected?.label ?? placeholder ?? t("combobox.placeholder")}
+        {selected?.label ?? placeholder ?? t.fixed("combobox.placeholder")}
       </span>
       <ChevronsUpDown className="shrink-0 text-fg-subtle" aria-hidden="true" />
     </PopoverPrimitive.Trigger>
@@ -109,6 +111,7 @@ function ComboboxTrigger(props: IComboboxTriggerProps): JSX.Element {
  * @returns The button and, while open, the searchable list in a popover.
  */
 export function Combobox(props: IComboboxProps): JSX.Element {
+  const neverRecordMark = useNeverRecordMark();
   const { value, onValueChange, placeholder, isClearable = false, "aria-label": ariaLabel } = props;
   const t = useUiTranslation();
   const [isOpen, setIsOpen] = useState(false);
@@ -124,10 +127,13 @@ export function Combobox(props: IComboboxProps): JSX.Element {
       <ComboboxTrigger {...props} isOpen={isOpen} />
       <PopoverPrimitive.Portal>
         <PopoverPrimitive.Content
+          {...neverRecordMark}
           aria-label={ariaLabel ?? placeholder ?? t("combobox.placeholder")}
           align="start"
           sideOffset={4}
           collisionPadding={8}
+          onWheel={keepScrollEvent}
+          onTouchMove={keepScrollEvent}
           className={cn(
             MENU_CONTENT_CLASSES,
             "w-(--radix-popover-trigger-width) min-w-56 origin-(--radix-popover-content-transform-origin) p-0",

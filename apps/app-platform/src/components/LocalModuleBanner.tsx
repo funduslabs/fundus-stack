@@ -22,11 +22,11 @@ export function LocalModuleBanner(): JSX.Element | null {
           isLoading={switchOff.isPending}
           onClick={() => switchOff.mutate()}
         >
-          {i18n.t("localModules.switchOff")}
+          {i18n.fixed("localModules.switchOff")}
         </Button>
       }
     >
-      {i18n.t("localModules.banner")}{" "}
+      {i18n.fixed("localModules.banner")}{" "}
       {localModules.map(({ id, slug, url }, index) => (
         <Fragment key={id}>
           {index > 0 && ", "}

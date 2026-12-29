@@ -16,7 +16,7 @@ export function useIdentityProviderColumns(): IDataTableColumn<IIdentityProvider
   return [
     {
       id: "name",
-      header: t("columnsName"),
+      header: t.fixed("columnsName"),
       cell: (row) => (
         <TableCellText
           shouldTruncate
@@ -31,12 +31,12 @@ export function useIdentityProviderColumns(): IDataTableColumn<IIdentityProvider
     },
     {
       id: "clientId",
-      header: t("columnsClientId"),
+      header: t.fixed("columnsClientId"),
       cell: (row) => <span className="break-all font-mono text-sm">{row.clientId}</span>,
     },
     {
       id: "status",
-      header: t("columnsStatus"),
+      header: t.fixed("columnsStatus"),
       cell: (row) => <IdentityProviderStatusBadge provider={row} />,
     },
   ];

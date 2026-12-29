@@ -1,6 +1,7 @@
 import { expect, openStory, test } from "@fundusstack/module-sdk/playwright";
 import type { Page } from "playwright/test";
 import { expectSettledAccessible } from "./support/expectSettledAccessible.ts";
+import { chooseRowAction } from "./support/chooseRowAction.ts";
 
 /** The sign-in of the stories (`test/fixtures/authPageHandlers.ts`). */
 const SIGN_IN_ID = "01900000-0005-7737-846f-727900000000";
@@ -544,7 +545,7 @@ test("my applications lists the applications the user allowed and revokes one", 
   await expect(table.getByText("Acts as you in Notes")).toBeVisible();
   await expectSettledAccessible(page);
 
-  await page.getByRole("button", { name: "Revoke Claude Desktop" }).click();
+  await chooseRowAction(page, "Claude Desktop", "Revoke");
   await page.getByRole("alertdialog").getByRole("button", { name: "Revoke" }).click();
   await expect(page.getByText("No applications yet")).toBeVisible();
   expect(sent).toContain(`GET ${applications}?page[size]=100&sort=-authorizedAt`);

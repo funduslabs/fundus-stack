@@ -24,19 +24,19 @@ export function IdentityProviderDetail({ identityProviderId }: IIdentityProvider
   if (provider.data !== undefined) return <IdentityProviderOverview provider={provider.data} />;
   if (!provider.isError) {
     return (
-      <IdentityProviderShell current={identityProviderId} title={<Skeleton className="h-7 w-80" />} isBusy>
+      <IdentityProviderShell title={<Skeleton className="h-7 w-80" />} isBusy>
         <Skeleton className="h-40 w-full" />
       </IdentityProviderShell>
     );
   }
   const isMissing = provider.error instanceof FundusError && provider.error.code === "not_found";
-  const retry = <Button onClick={() => void provider.refetch()}>{i18n.t("common.retry")}</Button>;
+  const retry = <Button onClick={() => void provider.refetch()}>{i18n.fixed("common.retry")}</Button>;
   return (
-    <IdentityProviderShell current={identityProviderId} title={t("title")}>
+    <IdentityProviderShell title={t.fixed("title")}>
       {isMissing ? (
-        <EmptyState icon={<Lock />} title={t("detailNotFound")} />
+        <EmptyState icon={<Lock />} title={t.fixed("detailNotFound")} />
       ) : (
-        <Alert tone="danger" title={t("loadFailed")} actions={retry}>
+        <Alert tone="danger" title={t.fixed("loadFailed")} actions={retry}>
           {errorText(i18n, provider.error)}
         </Alert>
       )}

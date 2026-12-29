@@ -24,8 +24,8 @@ export function IdentityProviderActions({
 }: IIdentityProviderActionsProps): JSX.Element {
   const t = useIdentityProvidersText();
   const isOff = useIsFeatureOff(PLATFORM_FEATURES.connectIdentityProviders);
-  const setStatus = useSetIdentityProviderStatus(provider);
-  const remove = useDeleteIdentityProvider(provider);
+  const setStatus = useSetIdentityProviderStatus();
+  const remove = useDeleteIdentityProvider();
   const isActive = provider.status === "active";
   const isBusy = setStatus.isPending || remove.isPending;
   return (
@@ -37,20 +37,20 @@ export function IdentityProviderActions({
           isPending={setStatus.isPending}
           editButton={editButton}
           onEdit={onEdit}
-          onToggle={() => setStatus.mutate(isActive ? "disabled" : "active")}
+          onToggle={() => setStatus.mutate({ provider, status: isActive ? "disabled" : "active" })}
         />
       )}
       <ConfirmButton
         variant="danger"
         tone="danger"
         disabled={isBusy}
-        title={t("detailDeleteTitle")}
+        title={t.fixed("detailDeleteTitle")}
         description={t("detailDeleteDescription", { name: provider.name ?? "" })}
-        confirm={t("detailDeleteConfirm")}
-        onConfirm={() => remove.mutate()}
+        confirm={t.fixed("detailDeleteConfirm")}
+        onConfirm={() => remove.mutate(provider)}
       >
         <Trash2 aria-hidden />
-        {t("detailDelete")}
+        {t.fixed("detailDelete")}
       </ConfirmButton>
     </div>
   );
@@ -71,11 +71,11 @@ function ChangeButtons(
     <>
       <Button ref={props.editButton} disabled={isBusy} onClick={props.onEdit}>
         <Pencil aria-hidden />
-        {t("detailEdit")}
+        {t.fixed("detailEdit")}
       </Button>
       <Button isLoading={props.isPending} disabled={isBusy} onClick={props.onToggle}>
         {isActive ? <Pause aria-hidden /> : <Play aria-hidden />}
-        {t(isActive ? "detailDisable" : "detailEnable")}
+        {t.fixed(isActive ? "detailDisable" : "detailEnable")}
       </Button>
     </>
   );

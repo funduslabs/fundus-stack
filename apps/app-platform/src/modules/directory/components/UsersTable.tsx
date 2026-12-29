@@ -37,7 +37,7 @@ export function UsersTable({ list }: IUserListProps): JSX.Element {
       {users.hasNextPage && (
         <div className="flex justify-center border-t border-border-subtle px-5 py-3">
           <Button size="sm" variant="ghost" disabled={users.isFetchingNextPage} onClick={handleMore}>
-            {t("usersMore")}
+            {t.fixed("usersMore")}
           </Button>
         </div>
       )}

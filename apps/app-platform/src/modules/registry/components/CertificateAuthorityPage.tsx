@@ -20,15 +20,15 @@ export function CertificateAuthorityPage(): JSX.Element {
   const authority = useCertificateAuthority();
   return (
     <Page>
-      <PageHeader title={t("authorityPageTitle")} description={t("authorityPageDescription")} />
+      <PageHeader title={t.fixed("authorityPageTitle")} description={t.fixed("authorityPageDescription")} />
       <TrustSection />
       {authority.isError ? (
         <Alert
           tone="danger"
-          title={t("authorityLoadFailed")}
+          title={t.fixed("authorityLoadFailed")}
           actions={
             <Button size="sm" onClick={() => void authority.refetch()}>
-              {t("retry")}
+              {t.fixed("retry")}
             </Button>
           }
         >

@@ -29,7 +29,7 @@ export function AssignToDialog(props: IAssignToDialogProps): JSX.Element {
       <DialogContent {...returnFocus} size="lg" closeLabel={i18n.t("orgAccess.close")}>
         <DialogHeader>
           <DialogTitle>{t("assigneesAssignTitle", { name: props.target.name })}</DialogTitle>
-          <DialogDescription>{t("grantsAssignDescription")}</DialogDescription>
+          <DialogDescription>{t.fixed("grantsAssignDescription")}</DialogDescription>
         </DialogHeader>
         {props.open && <AssignToForm {...props} />}
       </DialogContent>

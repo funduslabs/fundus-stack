@@ -22,7 +22,7 @@ export function WebhookActions(props: IWebhookActionsProps): JSX.Element {
         <>
           <Button isLoading={props.isTogglePending} disabled={props.isRefreshing} onClick={props.onToggle}>
             {props.isActive ? <Pause aria-hidden /> : <Play aria-hidden />}
-            {t(props.isActive ? "detailDisable" : "detailEnable")}
+            {t.fixed(props.isActive ? "detailDisable" : "detailEnable")}
           </Button>
           <Button
             ref={props.rotateButton}
@@ -30,7 +30,7 @@ export function WebhookActions(props: IWebhookActionsProps): JSX.Element {
             onClick={(event) => props.onAsk("rotate", event.currentTarget)}
           >
             <KeyRound aria-hidden />
-            {t("detailRotate")}
+            {t.fixed("detailRotate")}
           </Button>
         </>
       )}
@@ -40,7 +40,7 @@ export function WebhookActions(props: IWebhookActionsProps): JSX.Element {
         onClick={(event) => props.onAsk("delete", event.currentTarget)}
       >
         <Trash2 aria-hidden />
-        {t("detailDelete")}
+        {t.fixed("detailDelete")}
       </Button>
     </div>
   );

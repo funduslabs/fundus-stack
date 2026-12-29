@@ -1,4 +1,5 @@
 import { DialogBody, SecretCreateForm } from "@fundusstack/module-sdk/components";
+import { useUsageFlow } from "@fundusstack/module-sdk";
 import type { JSX } from "react";
 import { useNewSecretForm } from "../hooks/useNewSecretForm.ts";
 import { useSecretsErrorText } from "../hooks/useSecretsErrorText.ts";
@@ -20,7 +21,8 @@ export function CreateSecretDialog(props: ICreateSecretDialogProps): JSX.Element
   function handleDone(): void {
     onOpenChange(false);
   }
-  const form = useNewSecretForm(open, handleDone);
+  const flow = useUsageFlow({ flow: "create_secret", isOpen: isShown });
+  const form = useNewSecretForm(open, handleDone, flow);
   function handleClose(): void {
     if (form.isPending) return;
     form.reset();
@@ -30,8 +32,8 @@ export function CreateSecretDialog(props: ICreateSecretDialogProps): JSX.Element
     <FormDialog
       isShown={isShown}
       onOpenChange={handleClose}
-      title={t("createSecret")}
-      description={t("createSecretDescription")}
+      title={t.fixed("createSecret")}
+      description={t.fixed("createSecretDescription")}
     >
       <DialogBody className="flex flex-col gap-4 pb-6">
         {isChoosingFolder && (
@@ -40,6 +42,7 @@ export function CreateSecretDialog(props: ICreateSecretDialogProps): JSX.Element
         <SecretCreateForm
           {...(!isChoosingFolder && { path: form.path })}
           onSubmit={form.submit}
+          onRefused={flow.fail}
           onCancel={handleClose}
           isSubmitting={form.isPending}
           {...(form.error !== null && { error: describe(form.error) })}

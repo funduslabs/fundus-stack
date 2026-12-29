@@ -55,3 +55,9 @@ export const ModuleWithBrokenPages = at(
   { path: "/notes/notebooks", heading: "Notebooks" },
   { modules: [...modules, moduleOf("x-duplicate", "Duplicate", 4)] },
 );
+
+/** An installation with a receiver of usage events, and a product whose pages crash. */
+export const WithUsageReceiver = at(
+  { path: "/notes/notebooks", heading: "Notebooks" },
+  { modules: [...modules, moduleOf("x-usage", "Usage", 4), moduleOf("crashing", "Crashing", 5)] },
+);

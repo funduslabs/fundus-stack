@@ -34,7 +34,7 @@ export function UrlAddressPicker(props: IUrlAddressPickerProps): JSX.Element {
       {value !== "" && <UrlAddress value={value} manageHref={manageHref} disabled={props.disabled} />}
       {problem !== undefined && (
         <Alert id={problemId} tone="warning">
-          {t(`urlControl.${problem}`)}
+          {t.fixed(`urlControl.${problem}`)}
         </Alert>
       )}
     </>

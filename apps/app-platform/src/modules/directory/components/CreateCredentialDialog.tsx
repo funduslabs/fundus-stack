@@ -1,3 +1,4 @@
+import { NeverRecord } from "@fundusstack/module-sdk";
 import { Dialog, DialogContent } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import { useHost } from "../../../hooks/useHost.ts";
@@ -26,14 +27,16 @@ export function CreateCredentialDialog({
     if (!open) issue.handleClose();
   }
   return (
-    <Dialog open onOpenChange={handleOpenChange}>
-      <DialogContent closeLabel={i18n.t("common.close")} onCloseAutoFocus={onCloseAutoFocus}>
-        {issue.created === undefined ? (
-          <ClientCredentialForm serviceAccount={args.serviceAccount} kind={args.kind} issue={issue} />
-        ) : (
-          <ClientSecret created={issue.created} issue={issue} />
-        )}
-      </DialogContent>
-    </Dialog>
+    <NeverRecord>
+      <Dialog open onOpenChange={handleOpenChange}>
+        <DialogContent closeLabel={i18n.t("common.close")} onCloseAutoFocus={onCloseAutoFocus}>
+          {issue.created === undefined ? (
+            <ClientCredentialForm serviceAccount={args.serviceAccount} kind={args.kind} issue={issue} />
+          ) : (
+            <ClientSecret created={issue.created} issue={issue} />
+          )}
+        </DialogContent>
+      </Dialog>
+    </NeverRecord>
   );
 }

@@ -46,12 +46,16 @@ function Modules(): JSX.Element {
   const register = !isOff && (
     <Button ref={registerButton} variant="primary" onClick={() => setIsRegistering(true)}>
       <Plus aria-hidden />
-      {t("modulesRegister")}
+      {t.fixed("modulesRegister")}
     </Button>
   );
   return (
     <Page>
-      <PageHeader title={t("modulesTitle")} description={t("modulesPageDescription")} actions={register} />
+      <PageHeader
+        title={t.fixed("modulesTitle")}
+        description={t.fixed("modulesPageDescription")}
+        actions={register}
+      />
       <FeatureOffNotice feature={PLATFORM_FEATURES.addCustomerModules} />
       <ModuleWarnings warnings={moduleWarningsOf(problems, modules)} />
       <ModuleTrustNotice />

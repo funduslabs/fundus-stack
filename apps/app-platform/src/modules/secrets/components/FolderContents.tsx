@@ -30,8 +30,8 @@ export function FolderContents({ open }: IOpenFolderProps): JSX.Element {
       emptyState={
         <EmptyState
           icon={<FolderOpen />}
-          title={t("folderEmpty")}
-          description={t(canCreate ? "folderEmptyDescription" : "folderEmptyReadOnly")}
+          title={t.fixed("folderEmpty")}
+          description={t.fixed(canCreate ? "folderEmptyDescription" : "folderEmptyReadOnly")}
         />
       }
     />

@@ -15,7 +15,7 @@ export function StatusReason({ reason }: IStatusReasonProps): JSX.Element {
   const { i18n } = useHost();
   return (
     <span className="block">
-      {t("statusReason")} <span lang={i18n.language === "en" ? undefined : "en"}>{reason}</span>
+      {t.fixed("statusReason")} <span lang={i18n.language === "en" ? undefined : "en"}>{reason}</span>
     </span>
   );
 }

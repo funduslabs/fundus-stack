@@ -26,7 +26,7 @@ import { useCreateWebhookForm } from "../hooks/useCreateWebhookForm.ts";
  */
 export function CreateWebhookDialog(props: ICreateWebhookDialogProps): JSX.Element {
   const t = useWebhooksText();
-  const form = useCreateWebhookForm(props.onCreated);
+  const form = useCreateWebhookForm(props.open, props.onCreated);
   const handleOpenChange = (open: boolean): void => {
     if (open || form.isPending) return;
     form.reset();
@@ -40,12 +40,12 @@ export function CreateWebhookDialog(props: ICreateWebhookDialogProps): JSX.Eleme
       >
         <form noValidate onSubmit={form.handleSubmit} className="flex min-h-0 flex-col">
           <DialogHeader>
-            <DialogTitle>{t("formTitle")}</DialogTitle>
-            <DialogDescription>{t("formDescription")}</DialogDescription>
+            <DialogTitle>{t.fixed("formTitle")}</DialogTitle>
+            <DialogDescription>{t.fixed("formDescription")}</DialogDescription>
           </DialogHeader>
           <DialogBody className="flex flex-col gap-4">
             {form.failure !== undefined && (
-              <Alert tone="danger" role="alert" title={t("formFailed")}>
+              <Alert tone="danger" role="alert" title={t.fixed("formFailed")}>
                 {form.failure}
               </Alert>
             )}

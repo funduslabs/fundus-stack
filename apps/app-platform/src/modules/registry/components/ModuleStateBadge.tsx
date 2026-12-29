@@ -25,7 +25,7 @@ export function ModuleStateBadge({ state }: IModuleStateBadgeProps): JSX.Element
   const { tone, text } = BADGES[state];
   return (
     <Badge tone={tone} hasDot>
-      {t(text)}
+      {t.fixed(text)}
     </Badge>
   );
 }

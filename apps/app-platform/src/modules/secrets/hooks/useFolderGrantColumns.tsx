@@ -14,24 +14,26 @@ export function useFolderGrantColumns(): NonNullable<IAssignmentEditorProps<IFol
   return [
     {
       id: "kind",
-      header: t("accessKind"),
+      header: t.fixed("accessKind"),
       cell: ({ grant }) => (
         <>
-          {t(`kind_${grant.principal.type}`)}
-          {grant.isIncludingSubteams && <span className="text-fg-muted"> {t("accessWithSubteams")}</span>}
+          {t.fixed(`kind_${grant.principal.type}`)}
+          {grant.isIncludingSubteams && (
+            <span className="text-fg-muted"> {t.fixed("accessWithSubteams")}</span>
+          )}
         </>
       ),
     },
     {
       id: "right",
-      header: t("accessRight"),
-      cell: ({ grant }) => <Badge>{t(`right_${grant.right}`)}</Badge>,
+      header: t.fixed("accessRight"),
+      cell: ({ grant }) => <Badge>{t.fixed(`right_${grant.right}`)}</Badge>,
     },
     {
       id: "givenOn",
-      header: t("accessGivenOn"),
+      header: t.fixed("accessGivenOn"),
       cell: ({ canRemove, grant }) =>
-        canRemove === true ? t("accessHere") : <FolderLink path={grant.path}>{grant.path}</FolderLink>,
+        canRemove === true ? t.fixed("accessHere") : <FolderLink path={grant.path}>{grant.path}</FolderLink>,
     },
   ];
 }

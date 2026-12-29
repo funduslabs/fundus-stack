@@ -32,10 +32,10 @@ export function AddTeamMembersDialog({
   }
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent {...returnFocus} size="lg" closeLabel={i18n.t("orgAccess.close")}>
+      <DialogContent {...returnFocus} closeLabel={i18n.t("orgAccess.close")}>
         <DialogHeader>
           <DialogTitle>{t("membersAddTitle", { name: team.name })}</DialogTitle>
-          <DialogDescription>{t("membersAddDescription")}</DialogDescription>
+          <DialogDescription>{t.fixed("membersAddDescription")}</DialogDescription>
         </DialogHeader>
         {open && <AddTeamMembersForm team={team} members={members} onDone={handleDone} />}
       </DialogContent>
