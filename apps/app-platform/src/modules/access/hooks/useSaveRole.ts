@@ -1,3 +1,4 @@
+import { type PlatformFetch, useUsageFlow } from "@fundusstack/module-sdk";
 import type { UseMutationResult } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { CHANGES } from "../../../constants/CHANGES.ts";
@@ -27,9 +28,10 @@ export function useSaveRole(
   const t = useAccessText();
   const navigate = useNavigate();
   const idempotencyKey = useIdempotencyKey();
+  const flow = useUsageFlow({ flow: "create_role", isOpen: props.mode === "create" });
   return useOrganizationWrite({
     changes: CHANGES.roles,
-    write: async (fetch, input: IRoleInput) => {
+    write: flow.track(async (fetch: PlatformFetch, input: IRoleInput) => {
       if (props.mode === "edit") {
         await updateRole(fetch, { id: props.role.id, etag, ...input });
         return props.role.id;
@@ -39,7 +41,7 @@ export function useSaveRole(
       const created = await createRole(fetch, { ...input, permissionIds, idempotencyKey: key });
       if (!created.isOk) throw created.error;
       return created.value;
-    },
+    }),
     success: (input) =>
       t(props.mode === "edit" ? "rolesSaved" : "rolesCreated", {
         name: input.name,

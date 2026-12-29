@@ -17,7 +17,7 @@ import { useSecretsText } from "./useSecretsText.ts";
  * @returns The state of the form.
  */
 export function useSourceForm<TResult>(args: IUseSourceFormArgs<TResult>): ISourceForm {
-  const { initial, save, onSaved } = args;
+  const { initial, save, onSaved, onRefused } = args;
   const t = useSecretsText();
   const describe = useSecretsErrorText();
   const [entered, setEntered] = useState<ISourceDraft>(initial);
@@ -34,7 +34,8 @@ export function useSourceForm<TResult>(args: IUseSourceFormArgs<TResult>): ISour
   const handleSubmit = (event: FormEvent<HTMLFormElement>): void => {
     event.preventDefault();
     setHasSubmitted(true);
-    if (Object.keys(found).length > 0 || save.isPending) return;
+    if (save.isPending) return;
+    if (Object.keys(found).length > 0) return onRefused?.();
     save.mutate(draft, { onSuccess: onSaved });
   };
   const isFieldAtFault = sourceRefusalOf(save.error, t) !== undefined;

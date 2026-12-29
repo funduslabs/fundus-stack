@@ -1,3 +1,4 @@
+import { useUsageFlow } from "@fundusstack/module-sdk";
 import { toast } from "@fundusstack/module-sdk/components";
 import type { UseMutationResult } from "@tanstack/react-query";
 import { CHANGES } from "../../../constants/CHANGES.ts";
@@ -20,9 +21,10 @@ export function useAssignAccess(
   onOpenChange: (open: boolean) => void,
 ): UseMutationResult<number, Error, IAccessInput> {
   const t = useAccessText();
+  const flow = useUsageFlow({ flow: "assign_access" });
   return useOrganizationWrite({
     changes: CHANGES.access,
-    write: assignMissingAccess,
+    write: flow.track(assignMissingAccess),
     done: (count) => {
       toast(t(ACCESS_KIND_TEXTS[kind].assigned, { count }), { variant: "success" });
       onOpenChange(false);

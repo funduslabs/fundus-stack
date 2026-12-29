@@ -1,3 +1,4 @@
+import { type PlatformFetch, useUsageFlow } from "@fundusstack/module-sdk";
 import type { UseMutationResult } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { CHANGES } from "../../../constants/CHANGES.ts";
@@ -32,9 +33,10 @@ export function useSaveTeam(
   const navigate = useNavigate();
   const showRefusals = useTeamRefusalToasts();
   const idempotencyKey = useIdempotencyKey();
+  const flow = useUsageFlow({ flow: "create_team", isOpen: props.mode === "create" });
   return useOrganizationWrite({
     changes: CHANGES.teams,
-    write: async (fetch, { team, additions }: ITeamSubmission) => {
+    write: flow.track(async (fetch: PlatformFetch, { team, additions }: ITeamSubmission) => {
       if (props.mode === "edit") {
         const isMoved = team.parentId !== props.parent?.id;
         await updateTeam(fetch, { id: props.team.id, etag, ...team, isMoved });
@@ -46,7 +48,7 @@ export function useSaveTeam(
       });
       if (!created.isOk) throw created.error;
       return { id: created.value, refusals: await fillNewTeam(fetch, created.value, additions) };
-    },
+    }),
     success: ({ team }) =>
       t(props.mode === "edit" ? "teamsSaved" : "teamsCreated", {
         name: team.name,

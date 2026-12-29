@@ -1,3 +1,4 @@
+import { type PlatformFetch, useUsageFlow } from "@fundusstack/module-sdk";
 import { type IPrincipalReference, toast } from "@fundusstack/module-sdk/components";
 import type { UseMutationResult } from "@tanstack/react-query";
 import { CHANGES } from "../../../constants/CHANGES.ts";
@@ -23,9 +24,12 @@ export function useAssignTo(
   onOpenChange: (open: boolean) => void,
 ): UseMutationResult<readonly IPrincipalReference[], Error, IAssignToInput> {
   const t = useAccessText();
+  const flow = useUsageFlow({ flow: "assign_access" });
   return useOrganizationWrite({
     changes: CHANGES.access,
-    write: (fetch, input: IAssignToInput) => assignTo(fetch, { ...input, kind, targetId: target.id }),
+    write: flow.track((fetch: PlatformFetch, input: IAssignToInput) =>
+      assignTo(fetch, { ...input, kind, targetId: target.id }),
+    ),
     done: (given, { principals }) => {
       const held = principals.length - given.length;
       toast(t("assigneesAssigned", { name: target.name, count: given.length }), {

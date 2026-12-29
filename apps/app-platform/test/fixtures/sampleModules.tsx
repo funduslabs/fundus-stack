@@ -14,13 +14,16 @@ import {
   platformSupport,
   platformTours,
   platformUrlSources,
+  platformUsageReceivers,
   type,
   useFeature,
   useLanguage,
   usePlugin,
   useRequestedAction,
 } from "@fundusstack/module-sdk";
+import { createFakeUsageReceiver } from "@fundusstack/module-sdk/fakes";
 import { SDK_VERSION } from "@fundusstack/module-sdk/host";
+import { createRoute } from "@tanstack/react-router";
 import {
   Alert,
   Button,
@@ -412,6 +415,42 @@ const help = defineModule({
   ],
 });
 
+/** A module that receives the usage events and keeps them on the page (`storyUsage`). */
+const usage = defineModule({
+  slug: "x-usage",
+  version: "1.0.0",
+  platform: PLATFORM,
+  plugins: [
+    definePlugin(platformUsageReceivers, {
+      load: async () => {
+        const receiver = createFakeUsageReceiver();
+        Reflect.set(window, "storyUsage", receiver);
+        return receiver;
+      },
+    }),
+  ],
+});
+
+/** A page of `crashing` that crashes with a message nobody may report. */
+function CrashingPage(): never {
+  throw new TypeError("Ada Lovelace has no items");
+}
+
+/** A product whose page for one item and whose home widget crash. */
+const crashing = defineModule({
+  slug: "crashing",
+  version: "1.0.0",
+  platform: PLATFORM,
+  plugins: [
+    definePlugin(platformRoutes, {
+      load: async () => (parentRoute) => [
+        createRoute({ getParentRoute: () => parentRoute, path: "items/$itemId", component: CrashingPage }),
+      ],
+    }),
+    definePlugin(platformHomeWidgets, { load: async () => CrashingPage }),
+  ],
+});
+
 /** What each remote's `./module` answers. */
 const exposed: Readonly<Record<string, () => Promise<unknown>>> = {
   "fundus_notes/module": async () => ({ default: notes }),
@@ -455,6 +494,8 @@ const exposed: Readonly<Record<string, () => Promise<unknown>>> = {
   "fundus_x_banner_b/module": async () => ({ default: bannerModule("x-banner-b", "Banner of Banner B") }),
   "fundus_x_partners/module": async () => ({ default: partners }),
   "fundus_x_guide/module": async () => ({ default: guide }),
+  "fundus_x_usage/module": async () => ({ default: usage }),
+  "fundus_crashing/module": async () => ({ default: crashing }),
   "fundus_x_support/module": async () => ({ default: support }),
   "fundus_x_help/module": async () => ({ default: help }),
   "fundus_x_stale/module": async () => ({ default: stale }),
@@ -482,7 +523,8 @@ const CHECK_REMOTE = /__check_[0-9a-f]+\//u;
  * version of the banner that is not offered), `x-stale` (a file of its old
  * version is gone), `x-duplicate` (two pages at one address), `x-partners`
  * (a source of addresses for the URL fields), `x-guide` (a guided tour), `x-help` (pages among the organization's),
- * `x-support` (the help of the installation),
+ * `x-support` (the help of the installation), `x-usage` (a receiver of usage events),
+ * `crashing` (a page and a home widget that crash),
  * `x-draft` (a local module with a new slug, a banner of `notes`), and for
  * the checks of the administration `x-invoices` (passes), `x-renamed` (its
  * configuration names another slug), `x-faulty` (defective) and

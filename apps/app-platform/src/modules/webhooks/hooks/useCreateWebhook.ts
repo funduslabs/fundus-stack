@@ -11,24 +11,28 @@ import { useRefreshWebhooks } from "./useRefreshWebhooks.ts";
  * `onCreated`, never as its result, so it does not stay in the mutation
  * cache.
  *
- * @param args What gets the created subscription, and what gets a refusal.
+ * @param args What reports the creation, what gets the created subscription, and what gets a refusal.
  * @returns The mutation; it settles once `onCreated` has the subscription.
  */
 export function useCreateWebhook({
+  flow,
   onCreated,
   onError,
 }: IUseCreateWebhookArgs): UseMutationResult<void, Error, ICreateWebhookInput> {
   const { client } = usePlatformClient();
   const refresh = useRefreshWebhooks();
+  const create = flow.track(async (input: ICreateWebhookInput) =>
+    valueOrThrow(
+      await client.webhookSubscriptions.create({
+        url: input.url,
+        eventTypes: [...input.eventTypes],
+        ...(input.description === "" ? {} : { description: input.description }),
+      }),
+    ),
+  );
   return useMutation({
     mutationFn: async (input: ICreateWebhookInput) => {
-      const created = valueOrThrow(
-        await client.webhookSubscriptions.create({
-          url: input.url,
-          eventTypes: [...input.eventTypes],
-          ...(input.description === "" ? {} : { description: input.description }),
-        }),
-      );
+      const created = await create(input);
       void refresh();
       onCreated(created);
     },

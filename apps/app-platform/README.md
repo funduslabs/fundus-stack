@@ -81,7 +81,8 @@ image is `node /app/serve.mjs health`.
    (`platform.home.widgets`), its pages among the organization's (`platform.organization.pages`), the help (`platform.support`), its sections of the product settings
    (`platform.organization-settings.sections`), the addresses it offers
    in every `UrlField` (`platform.url-sources`) and its guided tours
-   (`platform.tours`, see [Tours](#tours)). The host reads them with `usePlugin`; it reads
+   (`platform.tours`, see [Tours](#tours)) and its receivers of usage events
+   (`platform.usage-receivers`, see [Usage events](#usage-events)). The host reads them with `usePlugin`; it reads
    nothing about navigation, commands or slots from a service manifest. A
    module with an enabled plugin of `platform.routes` is listed in the
    product switcher and on the home page. A `component` plugin loads lazily
@@ -502,6 +503,21 @@ organization and every `SupportButton` of a module open the dialog, or the conta
 the parameters. How pages and modules use it:
 [Support](../../packages/module-sdk/README.md#support).
 
+## Usage events
+
+The host reports what the plugins of `platform.usage-receivers` receive
+([Usage events](../../packages/module-sdk/README.md#usage-events)); without one, nothing is collected.
+
+- **Pages.** `src/services/watchUsagePages.ts` listens to the router: a page is announced before it is rendered and counts as
+  viewed once it is on the screen. Only the pattern of its route is reported (`routePatternOf`): `/organization/users/$userId` is
+  `/organization/users/{userId}`. Another query is no new page, and the screen of a module that still loads is none.
+- **Flows.** The dialogs and forms that create, invite, assign or register something use `useUsageFlow`, each with the name in
+  the [list of the host](../../.docs/host-extension-points-and-events.md#extension-points-the-host-owns).
+- **Errors.** A page that crashes shows the error in its own place, so the sidebar and the top bar stay, and is reported
+  (`defaultOnCatch` in `createHostRouter`), as is a plugin that crashes.
+
+The story is `WithUsageReceiver` of the module pages, the module tests `test/usage.spec.ts`.
+
 ## Command menu
 
 The search in the middle of the top bar, or ⌘K or Ctrl+K anywhere in the console,
@@ -650,7 +666,8 @@ root route.
   `test/fixtures/sampleModules.tsx` serves module configurations from
   memory, the sample module `notes` (pages, navigation, a command, a home
   widget and an extension point for one banner) and the mock products
-  `gateway` and `connector`; `x-guide` offers a tour (`modulesWithTour`); `legacy` fails to load, and `reports` is
+  `gateway` and `connector`; `x-guide` offers a tour (`modulesWithTour`); `x-usage` receives the usage events and `crashing` has a page and a
+  home widget that crash; `legacy` fails to load, and `reports` is
   a product not enabled for the organization (only the products overview
   shows it). The stories of module loading add the modules of the module
   tests to the list (`platformHandlers({ modules })`).

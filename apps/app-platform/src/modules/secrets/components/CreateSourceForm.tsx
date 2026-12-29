@@ -1,3 +1,4 @@
+import { useUsageFlow } from "@fundusstack/module-sdk";
 import { toast } from "@fundusstack/module-sdk/components";
 import { useNavigate } from "@tanstack/react-router";
 import type { JSX } from "react";
@@ -18,12 +19,18 @@ import { SourceForm } from "./SourceForm.tsx";
 export function CreateSourceForm({ onDone }: ICreateSourceFormProps): JSX.Element {
   const t = useSecretsText();
   const navigate = useNavigate();
-  const save = useCreateSource();
+  const flow = useUsageFlow({ flow: "add_secret_source" });
+  const save = useCreateSource(flow);
   function handleSaved(id: string): void {
     toast(t("sourceCreated"), { variant: "success" });
     onDone();
     void navigate({ to: sourcePathOf(id) });
   }
-  const form = useSourceForm({ initial: EMPTY_SOURCE_DRAFT, save, onSaved: handleSaved });
+  const form = useSourceForm({
+    initial: EMPTY_SOURCE_DRAFT,
+    save,
+    onSaved: handleSaved,
+    onRefused: flow.fail,
+  });
   return <SourceForm form={form} isExisting={false} onCancel={onDone} />;
 }
