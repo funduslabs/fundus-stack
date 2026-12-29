@@ -669,6 +669,19 @@ member and service of a tenant whether features are off (`isDemoModeActive`: a d
 transaction of its change: `403` `feature_off_in_demo`. How a product uses it:
 [Features that are off in demos](../../.docs/demo-features.md).
 
+**Age and people of a demo.** The same answer says when the demo was handed over (`handedOverAt`) and how many real people ever
+got an account in it (`peopleCount`), for a service that treats a demo differently after a time or a number of people. The
+platform itself does nothing with them.
+
+- `tenancy_tenant.handed_over_at` is set once, with the phase `handed_over`. A demo an operator created counts from its creation,
+  since nobody hands it over. No new end date, reactivation or repeated hand-over changes it, and the trigger
+  `tenancy_tenant_demo_history` refuses every other way.
+- `tenancy_tenant.people_count` rises with every account of a real person (`insertUser`: an accepted invitation, a user an admin
+  creates, the owner of the hand-over, a first single sign-on), whoever is deleted later. Invented people (`isInventedPerson`)
+  do not count. It is only a number, so somebody who is deleted and comes back counts again: too many rather than an identifier that
+  outlives the deletion. The row of the demo is locked first (`lockHandedOverDemo`), so people who join at the same moment all count.
+- Both are absent from the answer when they are not known: for a demo that was handed over before migration 0057, for good.
+
 Off are all ways to connect a system of one's own or to store a credential, for the owner too:
 
 | Feature                      | Operations                                                                                                              |

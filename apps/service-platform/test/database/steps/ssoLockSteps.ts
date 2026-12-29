@@ -3,10 +3,9 @@
  * identity provider is held until both wait, so they always overlap.
  */
 import { useDatabase } from "@fundusstack/testing-sdk/environment";
-import { waitUntil } from "@fundusstack/testing-sdk/steps";
 import { ok } from "node:assert/strict";
 import { Then, When } from "@cucumber/cucumber";
-import type { Sql } from "postgres";
+import { awaitWaiting } from "../../support/database/awaitWaiting.ts";
 import { superuserUrl } from "../../support/database/superuserUrl.ts";
 import { callAsClient } from "../../support/http/callAsClient.ts";
 import type { PlatformWorld } from "../../support/interfaces/PlatformWorld.ts";
@@ -15,18 +14,6 @@ import { requireTenant } from "../../support/requireTenant.ts";
 
 /** What became of the two changes of a scenario. */
 const outcomes = new WeakMap<PlatformWorld, readonly PromiseSettledResult<unknown>[]>();
-
-/** Waits until this many connections to the database wait for a lock. */
-async function awaitWaiting(sql: Sql, count: number): Promise<void> {
-  await waitUntil(
-    async () => {
-      const rows = await sql`select 1 from pg_stat_activity
-        where datname = current_database() and wait_event_type = 'Lock'`;
-      return rows.length >= count ? true : undefined;
-    },
-    { timeoutMs: 10_000, intervalMs: 50, description: `${count} changes to wait for a lock` },
-  );
-}
 
 When(
   "{string} disables the identity provider {string} of {string} and, while that waits, enforces single sign-on",

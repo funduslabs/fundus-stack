@@ -12,6 +12,7 @@ import type { IUser } from "../../../interfaces/IUser.ts";
 import { toNewUserRelationships } from "./toNewUserRelationships.ts";
 import { findInvitationByTokenHash } from "../repositories/findInvitationByTokenHash.ts";
 import { insertUser } from "../repositories/insertUser.ts";
+import { lockHandedOverDemo } from "../repositories/lockHandedOverDemo.ts";
 import { markInvitationAccepted } from "../repositories/markInvitationAccepted.ts";
 import { joinInvitedTeams } from "./joinInvitedTeams.ts";
 import { deleteMailsOfTopic } from "../../../repositories/deleteMailsOfTopic.ts";
@@ -37,11 +38,13 @@ export async function acceptInvitationToken(
   input: IAcceptInvitationTokenArgs,
 ): Promise<IResult<IUser | undefined, IRequestError>> {
   const { transaction } = input;
+  const demo = await lockHandedOverDemo(transaction);
   const invitation = await findInvitationByTokenHash(transaction, { tokenHash: hashToken(input.token) });
   if (invitation === undefined || !isAcceptable(invitation)) return ok(undefined);
   const { tenant } = context;
   if (tenant === undefined || isInventedPerson(tenant, invitation.email)) return ok(undefined);
   const user = await insertUser(transaction, {
+    demo,
     id: createUuidV7(),
     email: invitation.email,
     displayName: input.displayName,

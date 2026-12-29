@@ -179,6 +179,22 @@ caller's JWT, and nothing else in the request has a say:
 | `offFeatures`       | `<slug>.<name>` of every feature that the platform and the installed products declare; empty unless `isActive` |
 | `contactUrl`        | `platform.demos.contactUrl` of the configuration; absent without it or unless `isActive`                       |
 | `isContactReported` | `true` if `platform.demos.shouldReportContact` is and the mode is active; else absent                          |
+| `handedOverAt`      | When the demo was handed over; one an operator created counts from its creation. Never changes                 |
+| `peopleCount`       | How many real people ever got an account in the demo, deleted ones included, invented ones not. Never falls    |
+
+`handedOverAt` and `peopleCount` are for a service that treats a demo differently after a time or a number of people. Read them
+with `demoMode.get()` of the platform client. Both are absent unless `isActive`, and when the platform does not know them: for a
+demo older than these attributes, or a platform that does not have them yet. **Absent means unknown, not zero**, so decide what is
+safe then. `handedOverAt` is also absent in the seconds between the end of the filling and the hand-over. Somebody who is deleted
+and comes back counts again, because the platform keeps only a number. In tests:
+
+```gherkin
+Given the organization "acme" is a demo that was handed over 28 days ago and has had 10 people
+Given the organization "acme" is a demo
+Given the platform does not say whether the organization "acme" is a demo
+```
+
+After the second step the platform knows neither value. In code: `setDemoMode({ tenantId, mode: "active", handedOverAt, peopleCount })`.
 
 The features come from the manifests of the products of the installation. Customer services and customer modules cannot
 declare any.

@@ -17,6 +17,7 @@ import type { IUser } from "../../../interfaces/IUser.ts";
 import { toNewUserRelationships } from "./toNewUserRelationships.ts";
 import { findUserByExternalId } from "../repositories/findUserByExternalId.ts";
 import { insertUser } from "../repositories/insertUser.ts";
+import { lockHandedOverDemo } from "../repositories/lockHandedOverDemo.ts";
 import { alreadyMemberError } from "./alreadyMemberError.ts";
 import { countInvitationMail } from "./countInvitationMail.ts";
 import { externalIdTakenError } from "./externalIdTakenError.ts";
@@ -104,6 +105,7 @@ async function storeUser(
     readonly welcome: Omit<IQueueWelcomeMailArgs, "user"> | undefined;
   },
 ): Promise<IResult<IUser, IRequestError>> {
+  const demo = await lockHandedOverDemo(transaction);
   const { attributes, relationships } = input.document.data;
   const teams = (relationships?.teams?.data ?? []).map((team) => team.id);
   const possible = await assertNewUserPossible(transaction, attributes);
@@ -112,6 +114,7 @@ async function storeUser(
   if (!known.isOk) return known;
   const user = await insertUser(transaction, {
     ...attributes,
+    demo,
     id: createUuidV7(),
     email: attributes.email.toLowerCase(),
   });

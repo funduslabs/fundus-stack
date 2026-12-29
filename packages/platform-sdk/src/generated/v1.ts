@@ -1515,7 +1515,7 @@ export interface paths {
     };
     /**
      * Get the demo mode of your organization
-     * @description Whether features are switched off because the organization is a demo, which ones and where to ask about them. A service refuses these features itself and asks for the state on every use; the user interface shows something else in their place. Only the tenant of the credential decides: no parameter or header changes the answer.
+     * @description Whether features are switched off because the organization is a demo, which ones and where to ask about them, and, for a demo, when it was handed over and how many people have had an account in it. A service refuses these features itself and asks for the state on every use; the user interface shows something else in their place. Only the tenant of the credential decides: no parameter or header changes the answer.
      */
     get: operations["getDemoMode"];
     put?: never;
@@ -3828,6 +3828,13 @@ export interface components {
       readonly contactUrl?: string;
       /** @description Whether the user interface reports a click on the link to `contactUrl` (`createDemoContactRequest`). `true` or absent. */
       readonly isContactReported?: boolean;
+      /**
+       * Format: date-time
+       * @description When the demo was handed over to its owner; a demo an operator created counts from its creation. Never changes, whatever happens to the end date or the status of the demo. Absent when it is not known, before the hand-over, and when `isActive` is `false`.
+       */
+      readonly handedOverAt?: string;
+      /** @description How many real people have ever got an account in the demo. Never falls: deleted people stay counted, and somebody who is deleted and comes back counts again. Invented people do not count. Absent when it is not known, and when `isActive` is `false`. */
+      readonly peopleCount?: number;
     };
     DemoModesDocument: {
       data: components["schemas"]["DemoModes"];
