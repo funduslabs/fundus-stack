@@ -9,6 +9,7 @@ import type { ITestEvent } from "../interfaces/ITestEvent.ts";
 import type { ITestPlatform } from "../interfaces/ITestPlatform.ts";
 import type { ITestPlatformContext } from "../interfaces/ITestPlatformContext.ts";
 import type { Platform, PlatformModule } from "../interfaces/Platform.ts";
+import { connectUsageReceivers } from "../modules/usage/services/connectUsageReceivers.ts";
 import { createTestPage } from "./createTestPage.ts";
 import { fieldOfModule } from "./fieldOfModule.ts";
 import { createPluginRegistry } from "./createPluginRegistry.ts";
@@ -89,6 +90,11 @@ function createTestPlatformContext(
     context: { principal, tenant, permissions },
     extensionPoints: [...PLATFORM_EXTENSION_POINTS, ...(args.extensionPoints ?? [])],
     bus,
+  });
+  connectUsageReceivers({
+    plugins: registry,
+    usage: page.runtime.usage,
+    onError: (error) => void page.errors.push(error),
   });
   const platforms = new Map<string, Platform>([[platform.module.slug, platform]]);
   return { ...page, platform, platforms, platformVersion, registry, listeners: new Set() };

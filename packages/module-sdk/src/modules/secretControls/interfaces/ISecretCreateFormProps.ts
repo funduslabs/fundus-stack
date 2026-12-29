@@ -8,6 +8,8 @@ export interface ISecretCreateFormProps {
   readonly suggestedName?: string;
   /** Called with the name and value once both are valid and the user submits. */
   readonly onSubmit: (secret: ISecretDraft) => void;
+  /** Called when the user submits a name or value that is not valid. */
+  readonly onRefused?: () => void;
   /** Shows a "Cancel" button that calls it. */
   readonly onCancel?: () => void;
   /** The secret is being created; shows a spinner on the submit button and disables the form. */

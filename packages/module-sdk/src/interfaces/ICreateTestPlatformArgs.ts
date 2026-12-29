@@ -2,6 +2,7 @@ import type { Language } from "../languages.ts";
 import type { IDemoModeState } from "./IDemoModeState.ts";
 import type { IExtensionPoint } from "./IExtensionPoint.ts";
 import type { ITheme } from "./ITheme.ts";
+import type { IUsageReceiver } from "../modules/usage/interfaces/IUsageReceiver.ts";
 import type { PlatformModule, PlatformPrincipal, PlatformTenant } from "./Platform.ts";
 
 /** The arguments of `createTestPlatform`. */
@@ -35,6 +36,11 @@ export interface ICreateTestPlatformArgs {
    * the global `fetch`, for MSW.
    */
   readonly fetch?: (request: Request) => Response | Promise<Response>;
+  /**
+   * Gets the usage events, for example `createFakeUsageReceiver()`; none by
+   * default. Plugins of `platformUsageReceivers` of registered modules get them too.
+   */
+  readonly usageReceiver?: IUsageReceiver;
   /** The version of the fake platform, checked against the `platform` range of every registered module; the module SDK's by default. */
   readonly platformVersion?: string;
   /**

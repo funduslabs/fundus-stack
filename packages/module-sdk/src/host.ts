@@ -48,3 +48,7 @@ export { type CreatePlatformInput, createPlatform } from "./host/createPlatform.
 export { type CreatePlatformFetchOptions, createPlatformFetch } from "./host/createPlatformFetch.ts";
 export { isOwnOriginPath } from "./isOwnOriginPath.ts";
 export { PlatformProvider, type PlatformProviderProps } from "./PlatformContext.tsx";
+export { connectUsageReceivers } from "./modules/usage/services/connectUsageReceivers.ts";
+export type { IConnectUsageReceiversArgs } from "./modules/usage/interfaces/IConnectUsageReceiversArgs.ts";
+export type { IUsageRoute } from "./modules/usage/interfaces/IUsageRoute.ts";
+export type { IUsageStore } from "./modules/usage/interfaces/IUsageStore.ts";
