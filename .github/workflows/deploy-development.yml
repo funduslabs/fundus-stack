@@ -47,7 +47,7 @@ jobs:
           GH_TOKEN: ${{ steps.app.outputs.token }}
           OWN_TOKEN: ${{ github.token }}
         run: |
-          file=repos/funduslabs/fundus-cloud/contents/deploy/environments/development/branches/fundus-stack
+          file="repos/funduslabs/fundus-cloud/contents/deploy/environments/development/branches/fundus-stack?ref=next"
           chosen=next
           if content=$(gh api "$file" -H "Accept: application/vnd.github.raw" 2> error.log); then
             chosen=$content
@@ -164,6 +164,8 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           repository: funduslabs/fundus-cloud
+          # Argo CD reads what development runs from this branch.
+          ref: next
           token: ${{ steps.app.outputs.token }}
           persist-credentials: false
           path: fundus-cloud
