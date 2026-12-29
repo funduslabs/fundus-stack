@@ -914,6 +914,14 @@ export const modulesWithTour: Schema<"Modules">[] = [
   moduleOf("x-guide", "Guide", modules.length),
 ];
 
+/** The modules of a tenant with two that ask the person something after the sign-in, and one before them that fails to. */
+export const modulesWithQuestions: Schema<"Modules">[] = [
+  ...modules,
+  moduleOf("x-unwell", "Unwell", modules.length),
+  moduleOf("x-survey", "Survey", modules.length + 1),
+  moduleOf("x-greeting", "Greeting", modules.length + 2),
+];
+
 /** The modules of a tenant with one that has pages among the organization's pages. */
 export const modulesWithOrganizationPages: Schema<"Modules">[] = [
   ...modules,

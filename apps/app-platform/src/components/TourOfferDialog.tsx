@@ -1,3 +1,4 @@
+import { useQuestionTurn } from "@fundusstack/module-sdk/host";
 import {
   Button,
   Card,
@@ -22,13 +23,15 @@ function focusDialog(event: Event): void {
 }
 
 /**
- * The question whether somebody wants a tour or explores on their own.
+ * The question whether somebody wants a tour or explores on their own. It
+ * covers the page, so a question of a module waits until it is answered.
  *
  * @param props See {@link ITourOfferDialogProps}.
  * @returns The open dialog.
  */
 export function TourOfferDialog({ tour, onAnswer }: ITourOfferDialogProps): JSX.Element {
   const { i18n } = useHost();
+  useQuestionTurn({ isFirst: true });
   const handleOpenChange = (isOpen: boolean): void => {
     if (!isOpen) onAnswer("exploration");
   };

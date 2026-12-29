@@ -82,7 +82,9 @@ image is `node /app/serve.mjs health`.
    (`platform.organization-settings.sections`), the addresses it offers
    in every `UrlField` (`platform.url-sources`) and its guided tours
    (`platform.tours`, see [Tours](#tours)) and its receivers of usage events
-   (`platform.usage-receivers`, see [Usage events](#usage-events)). The host reads them with `usePlugin`; it reads
+   (`platform.usage-receivers`, see [Usage events](#usage-events)), its questions after the sign-in
+   (`platform.sign-in-questions`, see [Questions of modules](#questions-of-modules)) and its sections of the profile
+   (`platform.account.sections`, see [Profile](#profile)). The host reads them with `usePlugin`; it reads
    nothing about navigation, commands or slots from a service manifest. A
    module with an enabled plugin of `platform.routes` is listed in the
    product switcher and on the home page. A `component` plugin loads lazily
@@ -396,6 +398,9 @@ the user's own page, in [`src/modules/identity/`](./src/modules/identity/)
   sign-on a note says that the identity provider asks for the second factor.
 - **Sessions**: the user's browsers, the most recently active first; any
   but the current one can be signed out.
+- **Sections of modules**: the plugins of `platform.account.sections`
+  (`AccountPluginSections`), each under its title: what a person decides
+  only for themselves.
 
 ## Notifications
 
@@ -502,6 +507,18 @@ organization and every `SupportButton` of a module open the dialog, or the conta
 `?support=open` (`supportSubject`, `supportMessage`) opens the dialog above its page, only with a plugin; `useRequestedSupport` removes
 the parameters. How pages and modules use it:
 [Support](../../packages/module-sdk/README.md#support).
+
+## Questions of modules
+
+`SignInQuestions` in the `Shell` renders the plugins of `platform.sign-in-questions`
+([Questions after the sign-in](../../packages/module-sdk/README.md#questions-after-the-sign-in)) before the rest of the console, so the
+Tab key reaches a question first.
+
+- `QuestionQueueProvider` shows one question at a time. The question for a tour (`TourOfferDialog`) comes first, also before one that
+  shows already, because it covers the page.
+- A plugin that loads or failed has no place of its own here: inside `QuietPluginsContext`, `PluginLoading` and `PluginFailed` render nothing.
+
+The stories are `SignInQuestion…` of the shell, the module tests `test/questions.spec.ts`.
 
 ## Usage events
 
@@ -678,7 +695,7 @@ root route.
   memory, the sample module `notes` (pages, navigation, a command, a home
   widget and an extension point for one banner) and the mock products
   `gateway` and `connector`; `x-guide` offers a tour (`modulesWithTour`); `x-usage` receives the usage events and `crashing` has a page and a
-  home widget that crash; `legacy` fails to load, and `reports` is
+  home widget that crash; `x-survey`, `x-greeting` and `x-unwell` (`questionModules.tsx`, `modulesWithQuestions`) ask something after the sign-in, the last one in vain; `legacy` fails to load, and `reports` is
   a product not enabled for the organization (only the products overview
   shows it). The stories of module loading add the modules of the module
   tests to the list (`platformHandlers({ modules })`).

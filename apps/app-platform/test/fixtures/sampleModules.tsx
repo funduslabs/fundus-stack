@@ -44,6 +44,7 @@ import {
 import { type ComponentType, useState } from "react";
 import type { IFederationRuntime } from "../../src/interfaces/IFederationRuntime.ts";
 import { connectorPages, gatewayPages, MockListPage, mockRoutes, notesPages } from "./mockProducts.tsx";
+import { greetingModule, surveyModule, unwellModule } from "./questionModules.tsx";
 import { ConnectorSettings, GatewaySettings } from "./productSettings.tsx";
 
 /** The sample module's own texts, in every language. */
@@ -499,6 +500,9 @@ const exposed: Readonly<Record<string, () => Promise<unknown>>> = {
   "fundus_crashing/module": async () => ({ default: crashing }),
   "fundus_x_support/module": async () => ({ default: support }),
   "fundus_x_help/module": async () => ({ default: help }),
+  "fundus_x_survey/module": async () => ({ default: surveyModule(PLATFORM) }),
+  "fundus_x_greeting/module": async () => ({ default: greetingModule(PLATFORM) }),
+  "fundus_x_unwell/module": async () => ({ default: unwellModule(PLATFORM) }),
   "fundus_x_stale/module": async () => ({ default: stale }),
   "fundus_x_outdated/module": async () => ({ default: outdated }),
   "fundus_x_duplicate/module": async () => ({ default: duplicate }),
@@ -525,6 +529,8 @@ const CHECK_REMOTE = /__check_[0-9a-f]+\//u;
  * version is gone), `x-duplicate` (two pages at one address), `x-partners`
  * (a source of addresses for the URL fields), `x-guide` (a guided tour), `x-help` (pages among the organization's),
  * `x-support` (the help of the installation), `x-usage` (a receiver of usage events),
+ * `x-survey` and `x-greeting` (questions after the sign-in, the first also with a section in the profile and a receiver that
+ * follows the answer), `x-unwell` (the same, but nothing of it works),
  * `crashing` (a page and a home widget that crash),
  * `x-draft` (a local module with a new slug, a banner of `notes`), and for
  * the checks of the administration `x-invoices` (passes), `x-renamed` (its
