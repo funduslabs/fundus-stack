@@ -1,5 +1,10 @@
 import type { Meta } from "@storybook/react-vite";
-import { ADMIN, MEMBER } from "../../test/fixtures/platformFixtures.ts";
+import {
+  ADMIN,
+  MEMBER,
+  modulesWithQuestions,
+  modulesWithTour,
+} from "../../test/fixtures/platformFixtures.ts";
 import {
   at,
   openCommandMenu,
@@ -57,3 +62,34 @@ export const CommandMenuInGerman: RouteStoryObj = {
   ...at({ path: "/", heading: "Willkommen, Ada" }, { persona: { ...ADMIN, locale: "de" } }),
   play: openCommandMenu("ad", "Benutzer"),
 };
+
+/**
+ * A module asks the person something after the sign-in. The page behind it
+ * stays usable, a second question waits, and a module whose question fails
+ * is not noticed.
+ */
+export const SignInQuestion = at(
+  { path: "/organization/users", heading: "Users", dialog: "May we ask you two things?" },
+  { modules: modulesWithQuestions },
+);
+
+export const SignInQuestionInGerman = at(
+  { path: "/organization/users", heading: "Benutzer", dialog: "Dürfen wir Sie zwei Dinge fragen?" },
+  { modules: modulesWithQuestions, persona: { ...ADMIN, locale: "de" } },
+);
+
+/** In a demo the question of the tour comes first, and the one of the module after it. */
+export const SignInQuestionAfterTour = at(
+  { path: "/", heading: "Welcome, Ada", dialog: "How would you like to start?" },
+  {
+    modules: [...modulesWithTour, ...modulesWithQuestions.slice(-2)],
+    demoMode: { status: "active", offFeatures: [] },
+    tourChoice: "asked",
+  },
+);
+
+/** The questions of a module that are missing, never arrive, crash or have nothing to ask: nothing shows. */
+export const SignInQuestionsFailing = at(
+  { path: "/", heading: "Welcome, Ada" },
+  { modules: modulesWithQuestions.slice(0, -2) },
+);

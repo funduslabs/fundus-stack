@@ -1,5 +1,11 @@
 import type { Meta } from "@storybook/react-vite";
-import { ADMIN, DEVELOPER, localModuleOf, MEMBER } from "../../test/fixtures/platformFixtures.ts";
+import {
+  ADMIN,
+  DEVELOPER,
+  localModuleOf,
+  MEMBER,
+  modulesWithQuestions,
+} from "../../test/fixtures/platformFixtures.ts";
 import { at, routeMeta } from "../../test/fixtures/routeStories.tsx";
 
 const meta = { ...routeMeta, title: "Routes/Profile" } satisfies Meta;
@@ -41,4 +47,15 @@ export const ProfileWithLocalModules = at(
       localModuleOf(4, "x-foreign", "http://localhost.example.com:5173"),
     ],
   },
+);
+
+/** Sections of modules with what the person decides for themselves; the one of `x-unwell` failed in its own place. */
+export const ProfileWithModuleSections = at(
+  { path: "/account/profile", heading: "Profile" },
+  { persona: MEMBER, modules: modulesWithQuestions },
+);
+
+export const ProfileWithModuleSectionsInGerman = at(
+  { path: "/account/profile", heading: "Profil" },
+  { persona: { ...MEMBER, locale: "de" }, modules: modulesWithQuestions },
 );
