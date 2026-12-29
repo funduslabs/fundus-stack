@@ -61,6 +61,29 @@ const navigationModule = (slug: string, orders: readonly number[]) =>
   });
 
 describe("plugins and extension points", () => {
+  it("keeps every module when some register while the plugins of others are checked", async () => {
+    // The host's definition of `notes.tabs` takes a moment to check a plugin.
+    const meta = label.refine(() => new Promise<boolean>((resolve) => setTimeout(() => resolve(true), 20)));
+    const slowTabs = defineExtensionPoint({ ...tabsV1, meta });
+    const registry = createPluginRegistry({
+      platformVersion: "3.2.1",
+      context: { ...USER, permissions: [] },
+      extensionPoints: [slowTabs],
+    });
+    const add = (slug: string, position: number) => {
+      const plugins = [definePlugin(tabsV1, { meta: text(slug) })];
+      return register(registry, defineModule({ slug, version: "1.0.0", platform: "^3", plugins }), {
+        position,
+      });
+    };
+    const first = add("x-first", 0);
+    const second = add("x-second", 1);
+    await first;
+    await Promise.all([second, add("x-third", 2)]);
+    const slugs = registry.resolve(tabsV1).map(({ module }) => module.slug);
+    expect(slugs).toEqual(["x-first", "x-second", "x-third"]);
+  });
+
   it("the host offers platform.routes, platform.navigation.items, the command menu, the home widgets, the organization pages, the organization settings sections, the URL sources, the tours and the help", () => {
     expect(PLATFORM_EXTENSION_POINTS.map(({ id, kind, isMultiple }) => ({ id, kind, isMultiple }))).toEqual([
       { id: "platform.routes", kind: "value", isMultiple: true },
