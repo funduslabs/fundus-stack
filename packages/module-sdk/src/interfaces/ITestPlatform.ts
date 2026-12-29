@@ -57,6 +57,6 @@ export interface ITestPlatform {
   readonly toasts: readonly PlatformToast[];
   /** Every request a module sent through `platform.fetch`. */
   readonly requests: readonly Request[];
-  /** Every error of an event handler or a listener's `load`, which the host would log. */
+  /** Every error of an event handler, a listener's `load` or a receiver of usage events, which the host would log. */
   readonly errors: readonly unknown[];
 }

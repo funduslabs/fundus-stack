@@ -84,7 +84,7 @@ describe("plugins and extension points", () => {
     expect(slugs).toEqual(["x-first", "x-second", "x-third"]);
   });
 
-  it("the host offers platform.routes, platform.navigation.items, the command menu, the home widgets, the organization pages, the organization settings sections, the URL sources, the tours and the help", () => {
+  it("the host offers platform.routes, platform.navigation.items, the command menu, the home widgets, the organization pages, the organization settings sections, the URL sources, the tours, the help and the receivers of usage events", () => {
     expect(PLATFORM_EXTENSION_POINTS.map(({ id, kind, isMultiple }) => ({ id, kind, isMultiple }))).toEqual([
       { id: "platform.routes", kind: "value", isMultiple: true },
       { id: "platform.navigation.items", kind: "meta", isMultiple: true },
@@ -95,6 +95,7 @@ describe("plugins and extension points", () => {
       { id: "platform.url-sources", kind: "value", isMultiple: true },
       { id: "platform.tours", kind: "meta", isMultiple: true },
       { id: "platform.support", kind: "component", isMultiple: false },
+      { id: "platform.usage-receivers", kind: "value", isMultiple: true },
     ]);
   });
 

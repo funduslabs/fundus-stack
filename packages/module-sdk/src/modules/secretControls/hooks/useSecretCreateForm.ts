@@ -13,6 +13,7 @@ export function useSecretCreateForm({
   suggestedName,
   isSubmitting = false,
   onSubmit,
+  onRefused,
 }: ISecretCreateFormProps): ISecretCreateFormState {
   const [name, setName] = useState(suggestedName ?? "");
   const [value, setValue] = useState("");
@@ -29,7 +30,9 @@ export function useSecretCreateForm({
     event.stopPropagation();
     setHasSubmitted(true);
     const isValid = Object.keys(secretDraftErrors({ name, value })).length === 0;
-    if (isValid && !isSubmitting) onSubmit({ name, value });
+    if (isSubmitting) return;
+    if (isValid) onSubmit({ name, value });
+    else onRefused?.();
   }
   const errors = hasSubmitted ? secretDraftErrors({ name, value }) : {};
   return { name, value, errors, handleNameChange, handleValueChange, handleSubmit };

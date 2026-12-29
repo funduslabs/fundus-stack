@@ -23,3 +23,5 @@ export type { IMockApi } from "./modules/mockApi/interfaces/IMockApi.ts";
 export type { IMockApiHandlers } from "./modules/mockApi/interfaces/IMockApiHandlers.ts";
 export type { IMockApiParameter } from "./modules/mockApi/interfaces/IMockApiParameter.ts";
 export type { IMockApiLoaderContext } from "./modules/mockApi/interfaces/IMockApiLoaderContext.ts";
+export { createFakeUsageReceiver } from "./modules/usage/services/createFakeUsageReceiver.ts";
+export type { IFakeUsageReceiver } from "./modules/usage/interfaces/IFakeUsageReceiver.ts";

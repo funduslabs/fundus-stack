@@ -1,9 +1,10 @@
 import { FundusError } from "@fundusstack/platform-sdk/core";
-import { type ComponentType, lazy, type ReactNode, Suspense } from "react";
+import { type ComponentType, lazy, type ReactNode, Suspense, useContext } from "react";
 import { PluginErrorBoundary } from "../components/PluginErrorBoundary.tsx";
 import type { IPluginFallbacks } from "../interfaces/IPluginFallbacks.ts";
 import type { Platform } from "../interfaces/Platform.ts";
 import { PlatformProvider } from "../PlatformContext.tsx";
+import { PlatformRuntimeContext } from "../providers/PlatformRuntimeContext.ts";
 import { isComponent } from "./isComponent.ts";
 
 /** The arguments of `createPluginComponent`. */
@@ -19,7 +20,7 @@ export interface ICreatePluginComponentArgs {
 /**
  * The `Component` of a `component` plugin: loads the plugin's component on
  * first render, shows a loading state until then, keeps an error to its own
- * place and renders it in the platform context of its module.
+ * place, reports it as a usage event and renders it in the platform context of its module.
  * @param args The `load` of the plugin, the module's platform object and the fallbacks.
  * @returns A component that takes the props of the extension point.
  */
@@ -37,8 +38,12 @@ export function createPluginComponent({
     return { default: component };
   });
   return function PluginComponent(props: object): ReactNode {
+    const usage = useContext(PlatformRuntimeContext)?.usage;
     return (
-      <PluginErrorBoundary fallback={<Failed />}>
+      <PluginErrorBoundary
+        fallback={<Failed />}
+        onError={(error) => usage?.reportError(platform.module.slug, error)}
+      >
         <PlatformProvider platform={platform}>
           <Suspense fallback={<Loading />}>
             <Loaded {...props} />

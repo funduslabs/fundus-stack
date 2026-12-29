@@ -4,6 +4,8 @@ import { Component, type ReactNode } from "react";
 export interface IPluginErrorBoundaryProps {
   /** What is shown instead of a plugin that crashed. */
   readonly fallback: ReactNode;
+  /** Gets the error of the crash. */
+  readonly onError?: (error: unknown) => void;
   /** The plugin. */
   readonly children?: ReactNode;
 }
@@ -24,6 +26,10 @@ export class PluginErrorBoundary extends Component<IPluginErrorBoundaryProps, IP
    */
   static getDerivedStateFromError(): IPluginErrorBoundaryState {
     return { hasFailed: true };
+  }
+
+  override componentDidCatch(error: unknown): void {
+    this.props.onError?.(error);
   }
 
   override render(): ReactNode {

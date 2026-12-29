@@ -36,6 +36,7 @@ is `@fundusstack/module-sdk` ([README](../packages/module-sdk/README.md)).
 | `platform.url-sources`                    | 1       | `value`     | yes      | `title` (`en`, `de`), optional `isClientCertificateRequired`, and `load` with a function that loads addresses      |
 | `platform.tours`                          | 1       | `meta`      | yes      | `title`, `description` (`en`, `de`), `path` below `/<slug>`, optional `action`: a guided tour                      |
 | `platform.support`                        | 1       | `component` | no       | `load` with the help of the installation, on the page `/support` and in a dialog                                   |
+| `platform.usage-receivers`                | 1       | `value`     | yes      | `load` with a receiver of the usage events: views of pages, flows and errors of the interface                      |
 
 - A module that has an enabled plugin of `platform.routes` is listed in the product switcher and on the home page,
   under the name of its registration. Its navigation items are its sidebar group and its pages in the command
@@ -69,6 +70,11 @@ is `@fundusstack/module-sdk` ([README](../packages/module-sdk/README.md)).
   `?support=open` open. Without a plugin there is no page and no dialog: the menus and every `SupportButton` are the link
   `platform.support.contactUrl` of the configuration, and without both there is no help
   ([Support](../packages/module-sdk/README.md#support)).
+- The receivers of `platform.usage-receivers` get the usage events of the console. The host reports every page (`page_viewed`, with
+  the pattern of its route), every page and plugin that crashes (`interface_error`, without the message) and how these flows of its own
+  start and end: `invite_user`, `create_team`, `create_role`, `assign_access`, `add_identity_provider`, `create_service_account`,
+  `create_webhook`, `create_secret`, `add_secret_source`, `register_customer_service` and `register_customer_module`. Modules add
+  their flows. Without a receiver nothing is collected ([Usage events](../packages/module-sdk/README.md#usage-events)).
 
 The host provides no plugins for extension points of other owners.
 

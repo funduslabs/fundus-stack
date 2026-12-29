@@ -7,6 +7,7 @@ import { platformRoutes } from "../extensionPoints/platformRoutes.ts";
 import { platformSupport } from "../extensionPoints/platformSupport.ts";
 import { platformTours } from "../extensionPoints/platformTours.ts";
 import { platformUrlSources } from "../extensionPoints/platformUrlSources.ts";
+import { platformUsageReceivers } from "../extensionPoints/platformUsageReceivers.ts";
 
 /** The extension points the host offers. */
 export const PLATFORM_EXTENSION_POINTS: readonly [
@@ -19,6 +20,7 @@ export const PLATFORM_EXTENSION_POINTS: readonly [
   typeof platformUrlSources,
   typeof platformTours,
   typeof platformSupport,
+  typeof platformUsageReceivers,
 ] = [
   platformRoutes,
   platformNavigationItems,
@@ -29,4 +31,5 @@ export const PLATFORM_EXTENSION_POINTS: readonly [
   platformUrlSources,
   platformTours,
   platformSupport,
+  platformUsageReceivers,
 ] as const;
