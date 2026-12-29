@@ -88,11 +88,12 @@ async function addOrganization(state: IFakePlatformState, isEnabled: boolean): P
   return { tenantId };
 }
 
-/** Sets what the fake platform says about the demo mode of an organisation. */
+/** Sets all the fake platform says about the demo mode of an organisation; what the input leaves out is unknown. */
 function setDemoMode(state: IFakePlatformState, input: ISetDemoModeArgs): void {
   const tenant = state.tenants.get(input.tenantId);
   if (tenant === undefined) throw new Error(`No organization ${input.tenantId}.`);
-  state.tenants.set(input.tenantId, { ...tenant, demoMode: input.mode });
+  const { mode: demoMode, handedOverAt, peopleCount } = input;
+  state.tenants.set(input.tenantId, { ...tenant, demoMode, handedOverAt, peopleCount });
 }
 
 /** Disables the product for an organisation and opens its deletion of one stage. */
