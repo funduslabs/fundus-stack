@@ -20,6 +20,8 @@ export function tenantColumns(): Pick<
   | "phase"
   | "closedAt"
   | "exampleOwnerId"
+  | "handedOverAt"
+  | "peopleCount"
   | "createdAt"
   | "updatedAt"
 > {
@@ -37,6 +39,8 @@ export function tenantColumns(): Pick<
     phase: tenancyTenant.phase,
     closedAt: tenancyTenant.closedAt,
     exampleOwnerId: tenancyTenant.exampleOwnerId,
+    handedOverAt: tenancyTenant.handedOverAt,
+    peopleCount: tenancyTenant.peopleCount,
     createdAt: tenancyTenant.createdAt,
     updatedAt: tenancyTenant.updatedAt,
   };

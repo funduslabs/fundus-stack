@@ -1,5 +1,19 @@
 # @fundusstack/service-platform
 
+## 0.90.0
+
+### Minor Changes
+
+- 90fbf23: `GET /api/platform/v1/organization/demo-mode` and `demoMode.get()` say when a demo was handed over (`handedOverAt`) and how many real
+  people ever got an account in it (`peopleCount`). The time never changes and the number never falls. Both are absent when they are not
+  known, as for every demo that was handed over before this version.
+
+### Patch Changes
+
+- Updated dependencies [90fbf23]
+  - @fundusstack/platform-sdk@0.90.0
+  - @fundusstack/server-sdk@0.90.0
+
 ## 0.89.0
 
 ### Minor Changes

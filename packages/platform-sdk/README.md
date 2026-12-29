@@ -613,6 +613,11 @@ It asks `demoMode.get()` (`GET /organization/demo-mode`) on every use, keeps no 
 - `demo_mode_unknown` (`503`), with the `retryAfter` of the platform, when there is no answer within 5 seconds, an error,
   a `404` or an answer it cannot read.
 
+`demoMode.get()` also says when a demo was handed over (`handedOverAt`, never changes) and how many real people have ever got an
+account in it (`peopleCount`, never falls), for a service that treats a demo differently after a time or a number of people. Both
+are absent when the platform does not know them, for example for a demo older than these members: treat that as unknown,
+not as zero.
+
 A name that is not declared does not compile. The whole way from the declaration to the interface:
 [Features that are off in demos](../../.docs/demo-features.md).
 

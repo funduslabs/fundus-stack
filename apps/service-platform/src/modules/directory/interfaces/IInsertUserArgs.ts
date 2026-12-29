@@ -1,7 +1,11 @@
+import type { ITenant } from "../../../interfaces/ITenant.ts";
+
 /**
  * A new user.
  */
 export interface IInsertUserArgs {
+  /** The demo that gets the user, as `lockHandedOverDemo` locked it at the start of the transaction; `undefined` for every other tenant. */
+  readonly demo: ITenant | undefined;
   /** Id. */
   readonly id: string;
   /** Mail address, lower case. */

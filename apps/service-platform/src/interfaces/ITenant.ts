@@ -32,6 +32,10 @@ export interface ITenant {
   readonly closedAt: Date | null;
   /** The invented owner of a demo until it is handed over. */
   readonly exampleOwnerId: string | null;
+  /** When a demo was handed over, for one of an operator when it was created; never changes. Null before, when it is not known, and for every other tenant. */
+  readonly handedOverAt: Date | null;
+  /** How many real people ever got an account in a demo, deleted ones included; never falls. Null when it is not known, and for every other tenant. */
+  readonly peopleCount: number | null;
   /** When the tenant was created. */
   readonly createdAt: Date;
   /** When the tenant last changed. */

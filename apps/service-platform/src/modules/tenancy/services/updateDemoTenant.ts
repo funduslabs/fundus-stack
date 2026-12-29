@@ -29,7 +29,7 @@ const CLOSING_REASON = "demo_filling_ended";
 /** What a new phase changes in the row besides the phase. */
 const PHASE_COLUMNS: Readonly<Record<NonNullable<ITenantChanges["phase"]>, () => ITenantChanges>> = {
   closing: () => ({ closedAt: databaseClock() }),
-  handed_over: () => ({ exampleOwnerId: null }),
+  handed_over: () => ({ exampleOwnerId: null, handedOverAt: databaseClock() }),
 } as const;
 
 /**

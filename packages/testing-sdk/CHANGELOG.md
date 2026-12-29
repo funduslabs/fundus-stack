@@ -1,5 +1,18 @@
 # @fundusstack/testing-sdk
 
+## 0.90.0
+
+### Minor Changes
+
+- cd2082c: `setDemoMode` of the fake platform takes `handedOverAt` and `peopleCount`, and the step `the organization "acme" is a demo that was
+  handed over 28 days ago and has had 10 people` sets them. Without them the platform does not know them.
+
+### Patch Changes
+
+- Updated dependencies [90fbf23]
+  - @fundusstack/platform-sdk@0.90.0
+  - @fundusstack/server-sdk@0.90.0
+
 ## 0.89.0
 
 ### Patch Changes

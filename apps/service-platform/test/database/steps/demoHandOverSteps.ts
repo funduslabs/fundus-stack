@@ -64,7 +64,7 @@ Given("the database says that {string} is no demo", async function (this: Platfo
     sql.begin(async (transaction) => {
       // The trigger that keeps the mark is off for this transaction only.
       await transaction`set local session_replication_role = replica`;
-      await transaction`update platform.tenancy_tenant set is_demo = false, expires_at = null, closed_at = null where id = ${id}`;
+      await transaction`update platform.tenancy_tenant set is_demo = false, expires_at = null, closed_at = null, handed_over_at = null, people_count = null where id = ${id}`;
     }),
   );
 });
@@ -76,7 +76,7 @@ Given(
     await useDatabase(superuserUrl(this), (sql) =>
       sql.begin(async (transaction) => {
         await transaction`set local session_replication_role = replica`;
-        await transaction`update platform.tenancy_tenant set is_demo = true, expires_at = now() + interval '14 days', closed_at = now() where id = ${id}`;
+        await transaction`update platform.tenancy_tenant set is_demo = true, expires_at = now() + interval '14 days', closed_at = now(), handed_over_at = now(), people_count = 1 where id = ${id}`;
       }),
     );
   },

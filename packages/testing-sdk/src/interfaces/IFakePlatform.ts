@@ -38,8 +38,9 @@ export interface IFakePlatform {
   readonly setProductEnabled: (tenantId: string, isEnabled: boolean) => Promise<void>;
   /**
    * Makes an organisation a demo, in which the features of `demoFeatures` are
-   * off, or lets the platform fail to say whether it is one. A new
-   * organisation is no demo.
+   * off, or lets the platform fail to say whether it is one. For a demo it
+   * says when it was handed over and how many people it has had only when the
+   * input names them. A new organisation is no demo.
    */
   readonly setDemoMode: (input: ISetDemoModeArgs) => void;
   /**
