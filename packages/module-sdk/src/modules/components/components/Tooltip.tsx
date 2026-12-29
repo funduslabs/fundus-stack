@@ -1,5 +1,6 @@
 import { Tooltip as TooltipPrimitive } from "radix-ui";
 import { type JSX, useContext } from "react";
+import { useNeverRecordMark } from "../../recording/hooks/useNeverRecordMark.ts";
 import type { ITooltipProps } from "../interfaces/ITooltipProps.ts";
 import type { ITooltipProviderProps } from "../interfaces/ITooltipProviderProps.ts";
 import { TooltipProviderContext } from "../providers/TooltipProviderContext.ts";
@@ -39,12 +40,14 @@ export function Tooltip({
   className,
   ...rootProps
 }: ITooltipProps): JSX.Element {
+  const neverRecordMark = useNeverRecordMark();
   const hasProvider = useContext(TooltipProviderContext);
   const tooltip = (
     <TooltipPrimitive.Root {...rootProps}>
       <TooltipPrimitive.Trigger asChild>{children}</TooltipPrimitive.Trigger>
       <TooltipPrimitive.Portal>
         <TooltipPrimitive.Content
+          {...neverRecordMark}
           data-theme="dark"
           side={side}
           align={align}

@@ -29,18 +29,18 @@ export function SecretPickerActions({
     onCreate?.(path);
   }
   return (
-    <CommandGroup heading={t("secretPicker.actions")}>
+    <CommandGroup heading={t.fixed("secretPicker.actions")}>
       {canGoUp && (
         <CommandItem value="action:up" onSelect={handleUp}>
           <CornerLeftUp aria-hidden="true" />
-          <span className="flex-1">{t("secretPicker.up")}</span>
-          <Kbd aria-hidden="true">{t("secretPicker.keyBackspace")}</Kbd>
+          <span className="flex-1">{t.fixed("secretPicker.up")}</span>
+          <Kbd aria-hidden="true">{t.fixed("secretPicker.keyBackspace")}</Kbd>
         </CommandItem>
       )}
       {canCreate && (
         <CommandItem value="action:create" onSelect={handleCreate}>
           <Plus aria-hidden="true" />
-          <span className="flex-1">{t("secretPicker.create")}</span>
+          <span className="flex-1">{t.fixed("secretPicker.create")}</span>
         </CommandItem>
       )}
     </CommandGroup>

@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { expectAccessible, openStory, test } from "@fundusstack/module-sdk/playwright";
+import { expectAccessible, expectRecordingMarks, openStory, test } from "@fundusstack/module-sdk/playwright";
 
 /** An entry of the built Storybook's index: a story or a docs page. */
 interface IIndexEntry {
@@ -29,4 +29,6 @@ for (const story of stories)
   test(`${story.id} renders accessibly`, async ({ page }) => {
     await openStory(page, story.id);
     await expectAccessible(page, { scope: isPage(story) ? "page" : "component" });
+    // Only the texts of the components themselves are readable in a recording.
+    await expectRecordingMarks(page, { translations: [], values: [] });
   });

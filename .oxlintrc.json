@@ -28,6 +28,7 @@
         "typescript/no-extraneous-class": "error",
         "no-var": "error",
         "fundus/module-state": "error",
+        "fundus/recording-marks": "error",
         "typescript/no-floating-promises": "error",
         "import/no-default-export": "error",
         "typescript/consistent-type-definitions": ["error", "interface"],

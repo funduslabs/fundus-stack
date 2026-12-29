@@ -1,5 +1,6 @@
 import { AlertDialog as AlertDialogPrimitive } from "radix-ui";
 import type { ComponentProps, JSX } from "react";
+import { useNeverRecordMark } from "../../recording/hooks/useNeverRecordMark.ts";
 import { DIALOG_OVERLAY_CLASSES } from "../constants/DIALOG_OVERLAY_CLASSES.ts";
 import type { IAlertDialogActionProps } from "../interfaces/IAlertDialogActionProps.ts";
 import { buttonVariants } from "../services/buttonVariants.ts";
@@ -36,10 +37,12 @@ export function AlertDialogContent({
   className,
   ...props
 }: ComponentProps<typeof AlertDialogPrimitive.Content>): JSX.Element {
+  const neverRecordMark = useNeverRecordMark();
   return (
     <AlertDialogPrimitive.Portal>
       <AlertDialogPrimitive.Overlay className={DIALOG_OVERLAY_CLASSES} />
       <AlertDialogPrimitive.Content
+        {...neverRecordMark}
         data-slot="alert-dialog-content"
         className={cn(
           "fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 flex-col overflow-y-auto",

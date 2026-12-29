@@ -100,6 +100,7 @@ export const routes: ICreateModuleRoutes = (parentRoute) => [
 | `SecretField`, `ISecretFieldProps`                                                                                                                                                                                                                                     | The field for a reference to a secret of the platform, see [The secret field](#the-secret-field)                                                                                                                                                                                                                                               |
 | `SupportButton`, `ISupportButtonProps`, `useSupport()`, `ISupport`, `ISupportRequest`, `ISupportPluginProps`                                                                                                                                                           | The button to the help of the installation, and the types of a plugin that provides it, see [Support](#support)                                                                                                                                                                                                                                |
 | `useUsageFlow(args)`, `useUsage()`, `IUsageFlow`, `IUseUsageFlowArgs`, `IUsage`, `IUsageAction`, `IUsageReceiver`, `IUsageEvent`, `IUsagePage`                                                                                                                         | Reports flows and errors, and the types of a plugin that receives them, see [Usage events](#usage-events)                                                                                                                                                                                                                                      |
+| `createFixedText(read)`, `IFixedText`, `IReadTemplate`, `NeverRecord`, `INeverRecordProps`, `NEVER_RECORDED_PAGE`, `RECORDING_SELECTORS`                                                                                                                               | What a recording of the screen may show, see [Marks for recordings](#marks-for-recordings)                                                                                                                                                                                                                                                     |
 | `UrlField`, `IUrlFieldProps`, `useUrlSource(url)`, `IUrlSourceSummary`                                                                                                                                                                                                 | The field for the URL of a customer's system, see [The URL field](#the-url-field)                                                                                                                                                                                                                                                              |
 | `ILoadUrlSource`, `ILoadUrlSourceArgs`, `IUrlSourceContent`                                                                                                                                                                                                            | Types of a plugin of `platformUrlSources`                                                                                                                                                                                                                                                                                                      |
 | `SUPPORTED_LANGUAGES`, `isLanguage`, `Language`                                                                                                                                                                                                                        | `en` and `de`                                                                                                                                                                                                                                                                                                                                  |
@@ -108,25 +109,26 @@ export const routes: ICreateModuleRoutes = (parentRoute) => [
 
 `@fundusstack/module-sdk/host` (only the host `app-platform`):
 
-| Export                                                                                                                                                                                | Purpose                                                                           |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| `createPluginRegistry(args)`, `ICreatePluginRegistryArgs`, `IPluginRegistry`, `IPluginRegistryContext`, `IRegisterModuleArgs`, `IPluginSource`, `IResolvedPlugin`, `IPluginFallbacks` | Checks modules, keeps their plugins and runs `isEnabled` again                    |
-| `IPluginProblem`, `IPluginProblemKind`                                                                                                                                                | The result of a failed check, with its reason                                     |
-| `PluginRegistryProvider`, `IPluginRegistryProviderProps`                                                                                                                              | Gives `usePlugin` the registry                                                    |
-| `PLATFORM_EXTENSION_POINTS`                                                                                                                                                           | The extension points of the host, the default of the registry                     |
-| `SDK_VERSION`                                                                                                                                                                         | The version of this SDK: the platform version of the host                         |
-| `createModulePagesRoute(args)`, `ICreateModulePagesRouteArgs`                                                                                                                         | The `/<slug>` route with the pages of a module                                    |
-| `createPlatform`, `CreatePlatformInput`                                                                                                                                               | The platform object of one module, with copied or live permissions                |
-| `createPlatformRuntime`, `ICreatePlatformRuntimeArgs`, `IPlatformRuntime`, `PlatformRuntimeProvider`, `IPlatformRuntimeProviderProps`                                                 | The event bus, language and theme every module of the page shares                 |
-| `useSupportTarget()`, `ISupportTarget`, `ISupportStore`, `limitedSupportRequest(request)`, `SUPPORT_PAGE_PATH`                                                                        | What the host needs for its page and dialog with the help                         |
-| `connectUsageReceivers(args)`, `IConnectUsageReceiversArgs`, `IUsageStore`, `IUsageRoute`                                                                                             | Gives the plugins of `platform.usage-receivers` the [usage events](#usage-events) |
-| `usePlatformRuntime()`                                                                                                                                                                | What the page shares with its modules, such as the demo mode                      |
-| `createEventBus`, `ICreateEventBusArgs`, `IEventBus`, `IListenArgs`, `IServerEventSource`                                                                                             | The event bus on its own                                                          |
-| `createPreferencesStore`, `IPreferences`, `IPreferencesStore`                                                                                                                         | The language and theme on their own                                               |
-| `createEventStream`, `CreateEventStreamOptions`, `PlatformEventStream`, `PlatformEventHandler`                                                                                        | The realtime channel of the page                                                  |
-| `createPlatformFetch`, `CreatePlatformFetchOptions`                                                                                                                                   | The `fetch` of a platform object                                                  |
-| `isOwnOriginPath`                                                                                                                                                                     | Whether a path stays on the page's own origin (return targets)                    |
-| `PlatformProvider`, `PlatformProviderProps`                                                                                                                                           | Gives components their platform object                                            |
+| Export                                                                                                                                                                                | Purpose                                                                                                           |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `createPluginRegistry(args)`, `ICreatePluginRegistryArgs`, `IPluginRegistry`, `IPluginRegistryContext`, `IRegisterModuleArgs`, `IPluginSource`, `IResolvedPlugin`, `IPluginFallbacks` | Checks modules, keeps their plugins and runs `isEnabled` again                                                    |
+| `IPluginProblem`, `IPluginProblemKind`                                                                                                                                                | The result of a failed check, with its reason                                                                     |
+| `PluginRegistryProvider`, `IPluginRegistryProviderProps`                                                                                                                              | Gives `usePlugin` the registry                                                                                    |
+| `PLATFORM_EXTENSION_POINTS`                                                                                                                                                           | The extension points of the host, the default of the registry                                                     |
+| `SDK_VERSION`                                                                                                                                                                         | The version of this SDK: the platform version of the host                                                         |
+| `createModulePagesRoute(args)`, `ICreateModulePagesRouteArgs`                                                                                                                         | The `/<slug>` route with the pages of a module                                                                    |
+| `createPlatform`, `CreatePlatformInput`                                                                                                                                               | The platform object of one module, with copied or live permissions                                                |
+| `createPlatformRuntime`, `ICreatePlatformRuntimeArgs`, `IPlatformRuntime`, `PlatformRuntimeProvider`, `IPlatformRuntimeProviderProps`                                                 | The event bus, language and theme every module of the page shares                                                 |
+| `useSupportTarget()`, `ISupportTarget`, `ISupportStore`, `limitedSupportRequest(request)`, `SUPPORT_PAGE_PATH`                                                                        | What the host needs for its page and dialog with the help                                                         |
+| `connectUsageReceivers(args)`, `IConnectUsageReceiversArgs`, `IUsageStore`, `IUsageRoute`                                                                                             | Gives the plugins of `platform.usage-receivers` the [usage events](#usage-events)                                 |
+| `hasRecordingMarks(module)`                                                                                                                                                           | Whether a module says that it sets the [marks for recordings](#marks-for-recordings); never for one of a customer |
+| `usePlatformRuntime()`                                                                                                                                                                | What the page shares with its modules, such as the demo mode                                                      |
+| `createEventBus`, `ICreateEventBusArgs`, `IEventBus`, `IListenArgs`, `IServerEventSource`                                                                                             | The event bus on its own                                                                                          |
+| `createPreferencesStore`, `IPreferences`, `IPreferencesStore`                                                                                                                         | The language and theme on their own                                                                               |
+| `createEventStream`, `CreateEventStreamOptions`, `PlatformEventStream`, `PlatformEventHandler`                                                                                        | The realtime channel of the page                                                                                  |
+| `createPlatformFetch`, `CreatePlatformFetchOptions`                                                                                                                                   | The `fetch` of a platform object                                                                                  |
+| `isOwnOriginPath`                                                                                                                                                                     | Whether a path stays on the page's own origin (return targets)                                                    |
+| `PlatformProvider`, `PlatformProviderProps`                                                                                                                                           | Gives components their platform object                                                                            |
 
 `@fundusstack/module-sdk/build` (the build of every module, in Node.js):
 
@@ -163,12 +165,13 @@ export const routes: ICreateModuleRoutes = (parentRoute) => [
 
 `@fundusstack/module-sdk/playwright` (module tests, in Node.js):
 
-| Export                                                                        | Purpose                                                                        |
-| ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| `defineModuleTestConfig(args)`, `IDefineModuleTestConfigArgs`, `MODULE_TESTS` | Playwright config: `test/**/*.spec.ts` in Chromium against the built Storybook |
-| `test`, `expect`, `openStory(page, id)`                                       | A module test: open a story; errors and unmocked requests fail                 |
-| `expectAccessible(page, options)`, `IExpectAccessibleOptions`                 | Check the open story with axe-core for WCAG 2.2 AA                             |
-| `updateStoryArgs(page, args)`, `storyArgCalls(page, name)`                    | Rerender the open story with new args; read the calls of an arg of `fn()`      |
+| Export                                                                        | Purpose                                                                                                    |
+| ----------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `defineModuleTestConfig(args)`, `IDefineModuleTestConfigArgs`, `MODULE_TESTS` | Playwright config: `test/**/*.spec.ts` in Chromium against the built Storybook                             |
+| `test`, `expect`, `openStory(page, id)`                                       | A module test: open a story; errors and unmocked requests fail                                             |
+| `expectAccessible(page, options)`, `IExpectAccessibleOptions`                 | Check the open story with axe-core for WCAG 2.2 AA                                                         |
+| `expectRecordingMarks(page, args)`, `IExpectRecordingMarksArgs`               | Check that a recording leaves only fixed texts readable, see [Marks for recordings](#marks-for-recordings) |
+| `updateStoryArgs(page, args)`, `storyArgCalls(page, name)`                    | Rerender the open story with new args; read the calls of an arg of `fn()`                                  |
 
 `msw`, `vite`, `vitest`, `playwright` and `axe-core` are optional peer
 dependencies: install the ones of the entries you use. A module that
@@ -222,6 +225,9 @@ export default defineModule({
   `{ principal, tenant, permissions }`, runs again when the permissions
   change and only hides the user interface. `false` is normal; an exception
   makes the module defective.
+- `hasRecordingMarks: true` says that the module sets the
+  [marks for recordings](#marks-for-recordings). Without it, nothing of the
+  module is ever recorded.
 - `listeners` takes the listeners of `on`: they receive their event from
   startup on, also while none of the module's pages is open (see
   [Events](#events)).
@@ -762,6 +768,7 @@ Every event has a `name`, the `time`, the `version` of the platform and its `pro
 - `route` is the pattern of the route, such as `/gateway/servers/{serverId}`, and ends with `{path}` for an address no page has.
 - A module that a customer registered (`x-…`) is always `customer_module`: its pages have no route, its flows are not
   reported, and an error says nothing more, since these names are the customer's.
+- `stack` has a line `at <function> (<file>:<line>:<column>)` per frame of our own files, without host, query and message.
 
 ### Receiving the events
 
@@ -779,8 +786,9 @@ export const usageReceiver: IUsageReceiver = {
 ```
 
 - `onPageAnnounced` is called before the page is rendered, and the navigation waits for it, so it returns at once. A receiver that
-  arrives later gets the current page first. `isRecordable` is `false` for every page until pages say that their personal
-  data is marked.
+  arrives later gets the current page first. `isRecordable` is `false` for a page that is never recorded, for an address
+  no page has, and for the pages of a module that does not set the [marks](#marks-for-recordings) or that a customer registered.
+  The first page of a module can be announced twice: before the module arrived, never recordable, and after it.
 - `onEvent` is called after the code that caused the event. A receiver that throws or rejects disturbs neither the
   console nor the other receivers; its error is reported to the browser (`reportError`).
 - Only events from its arrival on reach a receiver, and the view of the page that is open then. None after its plugin is no longer enabled.
@@ -794,6 +802,67 @@ const test = createTestPlatform({ module: { slug: "gateway" }, usageReceiver: re
 // Render with <TestPlatformProvider platform={test}>, then:
 await expect.poll(() => receiver.events.map(({ name }) => name)).toEqual(["flow_started", "flow_succeeded"]);
 ```
+
+## Marks for recordings
+
+An installation can have a module that records the screen of people who agreed. Every text, input, attribute and picture
+is masked in such a recording. Two marks change that, and a forgotten one hides too much, never too little:
+
+| Mark         | Effect                                           | For                                                                                                                |
+| ------------ | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------ |
+| Fixed text   | The text stays readable                          | Texts of our own translations without an inserted value                                                            |
+| Never record | An empty box stands in place of the part or page | Everything that shows or takes a password, secret, token, code or private key, or shows a certificate; the sign-in |
+
+**Fixed texts** come from `createFixedText`. It takes the key of a text and never the text, so a value of the API cannot
+get the mark: TypeScript refuses it, and a key without a text stays masked. So does a text with a placeholder, because it
+contains a value. Add it to the translation helper of the module once and use it wherever a component takes a `ReactNode`:
+
+```tsx
+import { createFixedText } from "@fundusstack/module-sdk";
+
+const fixed = createFixedText<ITextKey>((key, options) => i18n.t(key, options));
+
+<Button>{fixed("server.delete")}</Button>; // readable
+<p>{t("server.deleteNamed", { name })}</p>; // masked, as every text without the mark
+```
+
+- A place that needs a string (`aria-label`, `placeholder`, a toast) keeps `t`: it is masked anyway.
+- The components of `@fundusstack/module-sdk/components` mark their own texts (`useUiTranslation().fixed`).
+- The options of a `Select` are always masked, since they show what a person chose.
+- Labels of the navigation come from the module configuration and stay masked.
+
+**Never record** is `NeverRecord` around a part, or `NEVER_RECORDED_PAGE` for a page and the pages below it:
+
+```tsx
+<NeverRecord>
+  <TokenDialog />
+</NeverRecord>;
+
+createRoute({
+  getParentRoute: () => parentRoute,
+  path: "tokens",
+  component: TokensPage,
+  staticData: NEVER_RECORDED_PAGE,
+});
+```
+
+It also covers the dialogs, menus and tooltips the part opens, which render at the end of the page. Sign-in screens
+(`AuthLayout`) and the dialog that creates a secret have it already. Its element has no box of its own (`display: contents`).
+
+**The module says so.** With `hasRecordingMarks: true` in `defineModule`, its pages become recordable and its plugins are no
+longer hidden. Set it once every part with a secret has the mark. A module a customer registered (`x-…`) never counts.
+
+**The check.** `expectRecordingMarks` fails when something else than a text of the translations is readable, or when a known
+value of the mocked API is. Run it on every story:
+
+```ts
+await expectRecordingMarks(page, { translations: [en, de], values: ["Ada Lovelace", "Payroll server"] });
+```
+
+In this repository, the lint rule `fundus/recording-marks` also refuses the attribute of the marks outside the SDK.
+
+A module that records the screen finds the marks with `RECORDING_SELECTORS`. A text is fixed only if its own element
+matches `fixedText`, not one further up.
 
 ## The host
 
@@ -1498,6 +1567,8 @@ test("the invoices page lists the invoices", async ({ page }) => {
   colour contrast included (`region` is off, as a story shows part of a
   page); `{ scope: "component" }` also leaves out the rules only a whole
   page meets.
+- `expectRecordingMarks` checks the
+  [marks for recordings](#marks-for-recordings).
 - `updateStoryArgs` rerenders the open story with new args, as Storybook's
   controls do; `storyArgCalls` returns the calls of an arg of `fn()` from
   `storybook/test` since the last render.

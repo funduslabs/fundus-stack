@@ -12,6 +12,8 @@
 // fundus/file-layout and fundus/one-export: the folders and files of § 7.2 to § 7.4, in oxlintLayout.ts.
 // fundus/module-state: module-level let, var and const of § 7.12 (1) and (2), in oxlintModuleState.ts.
 // fundus/names and fundus/types: the names of § 7.6 (1) and (3) and the types of § 7.7 (1) and (3), in oxlintNames.ts.
+// fundus/recording-marks: only the SDK's module `recording` sets the marks for recordings of the screen, which
+// takes the text of a fixed text from the translations by its key.
 // fundus/jsdoc: the documentation comments of § 7.13, in oxlintJsdoc.ts.
 
 import { existsSync, readdirSync, readFileSync } from "node:fs";
@@ -300,6 +302,31 @@ const noForeignTable = {
   },
 };
 
+/** The module that owns the marks for recordings of the screen. */
+const RECORDING_MODULE = /\/packages\/module-sdk\/src\/modules\/recording\//;
+/** The attribute of the marks and the component that sets the one for fixed texts. */
+const RECORDING_MARK = /data-recording|\/FixedText\.tsx$/;
+
+const recordingMarks = {
+  create(context: Context) {
+    if (RECORDING_MODULE.test(context.filename.replaceAll("\\", "/"))) return {};
+    const check = (node: Node, text: unknown) => {
+      if (typeof text !== "string" || !RECORDING_MARK.test(text)) return;
+      const message =
+        "Only createFixedText and NeverRecord of @fundusstack/module-sdk set a mark for recordings, so that no value of the API becomes readable.";
+      context.report({ node, message });
+    };
+    return {
+      JSXIdentifier: (node: Node) => check(node, node["name"]),
+      Literal: (node: Node) => check(node, node["value"]),
+      TemplateElement: (node: Node) => {
+        const value = node["value"];
+        check(node, typeof value === "object" && value !== null && "raw" in value ? value.raw : undefined);
+      },
+    };
+  },
+};
+
 export default {
   meta: { name: "fundus" },
   rules: {
@@ -310,6 +337,7 @@ export default {
     "file-layout": fileLayout,
     "one-export": oneExport,
     "module-state": moduleState,
+    "recording-marks": recordingMarks,
     names,
     types,
     jsdoc,

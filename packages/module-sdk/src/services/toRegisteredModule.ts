@@ -1,6 +1,7 @@
 import type { IRegisteredModule } from "../interfaces/IRegisteredModule.ts";
 import type { IResolvedPlugin } from "../interfaces/IResolvedPlugin.ts";
 import type { IToRegisteredModuleArgs } from "../interfaces/IToRegisteredModuleArgs.ts";
+import { hasRecordingMarks } from "../modules/recording/services/hasRecordingMarks.ts";
 import { createPluginComponent } from "./createPluginComponent.tsx";
 
 /**
@@ -16,6 +17,7 @@ export function toRegisteredModule({
 }: IToRegisteredModuleArgs): IRegisteredModule {
   const { module, metas, flags } = checked;
   const { slug, name, position, platform } = registration;
+  const isMarked = hasRecordingMarks(module);
   const plugins = (module.plugins ?? []).map((plugin, index) => {
     const { kind } = plugin.extensionPoint;
     const load = plugin.load ?? (() => Promise.resolve(undefined));
@@ -23,7 +25,9 @@ export function toRegisteredModule({
       key: `${slug}:${index}`,
       module: Object.freeze({ slug, name }),
       meta: metas[index],
-      ...(kind === "component" ? { Component: createPluginComponent({ load, platform, fallbacks }) } : {}),
+      ...(kind === "component"
+        ? { Component: createPluginComponent({ load, platform, hasRecordingMarks: isMarked, fallbacks }) }
+        : {}),
       ...(kind === "value" ? { load: () => load() } : {}),
     });
     return { plugin, isEnabled: flags.plugins[index] === true, resolved };

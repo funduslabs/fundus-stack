@@ -29,7 +29,7 @@ export function AssignmentTable<TItem extends IAssignedItem>({
       <TableCaption className="sr-only">{title}</TableCaption>
       <TableHeader>
         <TableRow>
-          <TableHead>{t("assignmentEditor.name")}</TableHead>
+          <TableHead>{t.fixed("assignmentEditor.name")}</TableHead>
           {row.columns.map((column) => (
             <TableHead key={column.id}>{column.header}</TableHead>
           ))}

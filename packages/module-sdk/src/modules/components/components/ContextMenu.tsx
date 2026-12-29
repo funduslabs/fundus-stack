@@ -1,6 +1,7 @@
 import { Check } from "lucide-react";
 import { ContextMenu as MenuPrimitive } from "radix-ui";
 import type { ComponentProps, JSX } from "react";
+import { useNeverRecordMark } from "../../recording/hooks/useNeverRecordMark.ts";
 import { MENU_CONTENT_CLASSES } from "../constants/MENU_CONTENT_CLASSES.ts";
 import { MENU_DANGER_ITEM_CLASSES } from "../constants/MENU_DANGER_ITEM_CLASSES.ts";
 import { MENU_ITEM_CLASSES } from "../constants/MENU_ITEM_CLASSES.ts";
@@ -62,9 +63,11 @@ export function ContextMenuContent({
   collisionPadding = 8,
   ...props
 }: ComponentProps<typeof MenuPrimitive.Content>): JSX.Element {
+  const neverRecordMark = useNeverRecordMark();
   return (
     <MenuPrimitive.Portal>
       <MenuPrimitive.Content
+        {...neverRecordMark}
         data-slot="context-menu-content"
         collisionPadding={collisionPadding}
         className={cn(

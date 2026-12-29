@@ -1,6 +1,7 @@
 import { X } from "lucide-react";
 import { Dialog as DialogPrimitive } from "radix-ui";
 import type { ComponentProps, JSX } from "react";
+import { useNeverRecordMark } from "../../recording/hooks/useNeverRecordMark.ts";
 import { DIALOG_OVERLAY_CLASSES } from "../constants/DIALOG_OVERLAY_CLASSES.ts";
 import { DIALOG_SIZES } from "../constants/DIALOG_SIZES.ts";
 import { useUiTranslation } from "../hooks/useUiTranslation.ts";
@@ -53,11 +54,13 @@ export function DialogContent({
   children,
   ...props
 }: IDialogContentProps): JSX.Element {
+  const neverRecordMark = useNeverRecordMark();
   const t = useUiTranslation();
   return (
     <DialogPrimitive.Portal>
       <DialogPrimitive.Overlay className={DIALOG_OVERLAY_CLASSES} />
       <DialogPrimitive.Content
+        {...neverRecordMark}
         data-slot="dialog-content"
         className={cn(
           "fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 flex-col",

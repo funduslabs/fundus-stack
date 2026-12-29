@@ -1,3 +1,4 @@
+import type { IFixedText } from "../../recording/interfaces/IFixedText.ts";
 import type { IUiTextKey } from "./IUiTextKey.ts";
 
 /** Returns a text of the UI kit in the current language. */
@@ -8,4 +9,6 @@ export interface IUiTranslate {
    * @returns The text, in English when the language has none.
    */
   (key: IUiTextKey, values?: Readonly<Record<string, string | number>>): string;
+  /** The text of a key marked as fixed, to show it readable in recordings of the screen. */
+  readonly fixed: IFixedText<IUiTextKey>;
 }

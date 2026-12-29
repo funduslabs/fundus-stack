@@ -33,7 +33,7 @@ export function AssignmentForm(props: IAssignmentFormProps): JSX.Element {
         {...(placeholder !== undefined && { placeholder })}
       />
       <Button type="submit" size="sm" disabled={selected === null || isBusy}>
-        <Plus /> {t("assignmentEditor.add")}
+        <Plus /> {t.fixed("assignmentEditor.add")}
       </Button>
     </form>
   );

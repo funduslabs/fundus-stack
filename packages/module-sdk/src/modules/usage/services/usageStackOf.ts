@@ -1,8 +1,8 @@
 /** A frame of Chromium: `at name (file:line:column)` or `at file:line:column`. */
-const CHROMIUM_FRAME = /^\s*at (?:(.*?) \()?(\S+?):(\d+):\d+\)?$/u;
+const CHROMIUM_FRAME = /^\s*at (?:(.*?) \()?(\S+?):(\d+):(\d+)\)?$/u;
 
 /** A frame of Firefox and Safari: `name@file:line:column`. */
-const OTHER_FRAME = /^([^@]*)@(\S+?):(\d+):\d+$/u;
+const OTHER_FRAME = /^([^@]*)@(\S+?):(\d+):(\d+)$/u;
 
 /** A name of a function, not a computed one that may contain data. */
 const FUNCTION = /^(?:async )?(?:new )?[\w$.<>/]{1,100}$/u;
@@ -17,7 +17,7 @@ const CUSTOMER_FILE = /^\/_modules\/x-/u;
 const MAX_FRAMES = 50;
 
 /**
- * The stack trace of an error with only function, file and line. The
+ * The stack trace of an error with only function, file, line and column. The
  * message, the host and the query of every file, and frames outside the code
  * of the console and its products are left out.
  *
@@ -40,9 +40,12 @@ function withoutMessage(stack: string, message: string): string {
 
 /** A line of a stack as it is reported, or `undefined` for one that is not. */
 function frameOf(line: string): string | undefined {
-  const [, name = "", address = "", row = ""] = CHROMIUM_FRAME.exec(line) ?? OTHER_FRAME.exec(line) ?? [];
+  const [, name = "", address = "", row = "", column = ""] =
+    CHROMIUM_FRAME.exec(line) ?? OTHER_FRAME.exec(line) ?? [];
   const file = fileOf(address);
-  return file === undefined ? undefined : `at ${FUNCTION.test(name) ? name : "<anonymous>"} (${file}:${row})`;
+  return file === undefined
+    ? undefined
+    : `at ${FUNCTION.test(name) ? name : "<anonymous>"} (${file}:${row}:${column})`;
 }
 
 /** The path of a file with code of the console or a product, or `undefined` for any other address. */

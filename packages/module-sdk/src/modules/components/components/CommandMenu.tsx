@@ -51,7 +51,7 @@ function CommandMenuResults({ groups, isEmpty, onChoose }: ICommandMenuResultsPr
       </CommandList>
       {/* Outside the list: a listbox may only contain options. */}
       {isEmpty && (
-        <p className="px-4 pt-6 pb-8 text-center text-base text-fg-muted">{t("commandMenu.empty")}</p>
+        <p className="px-4 pt-6 pb-8 text-center text-base text-fg-muted">{t.fixed("commandMenu.empty")}</p>
       )}
     </>
   );
@@ -63,22 +63,22 @@ function CommandMenuFooter({ isLoading, isEmpty }: ICommandMenuFooterProps): JSX
   return (
     <>
       <span className="hidden items-center gap-1 sm:flex">
-        <Kbd>{t("commandMenu.keyUp")}</Kbd>
-        <Kbd>{t("commandMenu.keyDown")}</Kbd> {t("commandMenu.navigate")}
+        <Kbd>{t.fixed("commandMenu.keyUp")}</Kbd>
+        <Kbd>{t.fixed("commandMenu.keyDown")}</Kbd> {t.fixed("commandMenu.navigate")}
       </span>
       <span className="hidden items-center gap-1 sm:flex">
-        <Kbd>{t("commandMenu.keyEnter")}</Kbd> {t("commandMenu.select")}
+        <Kbd>{t.fixed("commandMenu.keyEnter")}</Kbd> {t.fixed("commandMenu.select")}
       </span>
       <output className="ml-auto flex items-center gap-1.5">
         {isLoading && (
           <>
-            <Spinner /> {t("commandMenu.searching")}
+            <Spinner /> {t.fixed("commandMenu.searching")}
           </>
         )}
-        {isEmpty && <span className="sr-only">{t("commandMenu.empty")}</span>}
+        {isEmpty && <span className="sr-only">{t.fixed("commandMenu.empty")}</span>}
       </output>
       <span className="flex items-center gap-1">
-        <Kbd>{t("commandMenu.keyEscape")}</Kbd> {t("commandMenu.close")}
+        <Kbd>{t.fixed("commandMenu.keyEscape")}</Kbd> {t.fixed("commandMenu.close")}
       </span>
     </>
   );

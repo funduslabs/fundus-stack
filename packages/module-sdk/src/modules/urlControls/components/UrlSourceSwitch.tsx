@@ -34,7 +34,7 @@ export function UrlSourceSwitch(props: IUrlSourceSwitchProps): JSX.Element {
           {title}
         </SegmentedControlItem>
       ))}
-      <SegmentedControlItem value={CUSTOM}>{t("urlControl.custom")}</SegmentedControlItem>
+      <SegmentedControlItem value={CUSTOM}>{t.fixed("urlControl.custom")}</SegmentedControlItem>
     </SegmentedControl>
   );
 }

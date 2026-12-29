@@ -13,7 +13,7 @@ export function ManualKey({ manualKey }: IManualKeyProps): JSX.Element {
   const t = useUiTranslation();
   return (
     <div className="flex flex-col items-center gap-1 text-center">
-      <p className="text-sm text-fg-muted">{t("loginScreen.manualKey")}</p>
+      <p className="text-sm text-fg-muted">{t.fixed("loginScreen.manualKey")}</p>
       <div className="flex items-center gap-1">
         <code className="font-mono text-base break-all text-fg">{manualKey}</code>
         <CopyButton

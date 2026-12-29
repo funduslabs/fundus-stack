@@ -17,11 +17,11 @@ export function PrincipalPickerError({ error, onRetry }: IPrincipalPickerErrorPr
   }
   const retry = onRetry && (
     <Button type="button" size="sm" onClick={handleRetry}>
-      {t("principalPicker.retry")}
+      {t.fixed("principalPicker.retry")}
     </Button>
   );
   return (
-    <Alert tone="danger" title={t("principalPicker.failed")} actions={retry}>
+    <Alert tone="danger" title={t.fixed("principalPicker.failed")} actions={retry}>
       {error}
     </Alert>
   );

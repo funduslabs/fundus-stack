@@ -24,7 +24,7 @@ export function MfaNameStep({ isPending, disabledActions, onMfaEnroll }: IMfaNam
   }
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-3">
-      <Field label={t("loginScreen.appName")} description={t("loginScreen.appNameDescription")}>
+      <Field label={t.fixed("loginScreen.appName")} description={t.fixed("loginScreen.appNameDescription")}>
         <Input
           name="mfa-name"
           autoComplete="off"
@@ -38,7 +38,7 @@ export function MfaNameStep({ isPending, disabledActions, onMfaEnroll }: IMfaNam
         />
       </Field>
       <SubmitButton isDisabled={name.trim() === "" || isBlocked} isPending={isPending}>
-        {t("loginScreen.enrollSubmit")}
+        {t.fixed("loginScreen.enrollSubmit")}
       </SubmitButton>
     </form>
   );

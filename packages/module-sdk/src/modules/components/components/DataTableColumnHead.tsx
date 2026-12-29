@@ -1,5 +1,6 @@
 import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
 import type { JSX } from "react";
+import { plainTextOf } from "../../recording/services/plainTextOf.ts";
 import { DATA_TABLE_ALIGN_CLASSES } from "../constants/DATA_TABLE_ALIGN_CLASSES.ts";
 import { useUiTranslation } from "../hooks/useUiTranslation.ts";
 import type { IDataTableSortButtonProps } from "../interfaces/IDataTableSortButtonProps.ts";
@@ -11,12 +12,13 @@ import { TableHead } from "./Table.tsx";
 /** The button in the header of a sortable column, with an arrow for the direction. */
 function DataTableSortButton({ header, sorted, onClick }: IDataTableSortButtonProps): JSX.Element {
   const t = useUiTranslation();
+  const column = plainTextOf(header);
   const SortIcon = sorted === "asc" ? ArrowUp : sorted === "desc" ? ArrowDown : ArrowUpDown;
   return (
     <button
       type="button"
       onClick={onClick}
-      aria-label={typeof header === "string" ? t("dataTable.sortBy", { column: header }) : undefined}
+      aria-label={column === undefined ? undefined : t("dataTable.sortBy", { column })}
       className={cn(
         "-mx-1.5 inline-flex h-7 items-center gap-1.5 rounded-md px-1.5 hover:bg-hover hover:text-fg focus-ring",
         sorted && "text-fg",

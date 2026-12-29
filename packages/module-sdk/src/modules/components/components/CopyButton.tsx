@@ -37,7 +37,7 @@ export function CopyButton({
         {...props}
       />
       <output className={state === "failed" ? "text-sm text-danger-fg" : "sr-only"}>
-        {isCopied ? copiedText : state === "failed" ? (failedLabel ?? t("copyButton.failed")) : ""}
+        {isCopied ? copiedText : state === "failed" ? (failedLabel ?? t.fixed("copyButton.failed")) : ""}
       </output>
     </>
   );

@@ -1,6 +1,7 @@
 import { X } from "lucide-react";
 import { Dialog as DialogPrimitive } from "radix-ui";
 import type { ComponentProps, JSX } from "react";
+import { useNeverRecordMark } from "../../recording/hooks/useNeverRecordMark.ts";
 import { DIALOG_OVERLAY_CLASSES } from "../constants/DIALOG_OVERLAY_CLASSES.ts";
 import { SHEET_SIDES } from "../constants/SHEET_SIDES.ts";
 import { useUiTranslation } from "../hooks/useUiTranslation.ts";
@@ -74,11 +75,13 @@ export function SheetContent({
   children,
   ...props
 }: ISheetContentProps): JSX.Element {
+  const neverRecordMark = useNeverRecordMark();
   const t = useUiTranslation();
   return (
     <DialogPrimitive.Portal container={container ?? null}>
       <DialogPrimitive.Overlay className={DIALOG_OVERLAY_CLASSES} />
       <DialogPrimitive.Content
+        {...neverRecordMark}
         data-slot="sheet-content"
         className={cn(
           "fixed z-50 flex flex-col border-border bg-surface text-fg shadow-dialog outline-none",

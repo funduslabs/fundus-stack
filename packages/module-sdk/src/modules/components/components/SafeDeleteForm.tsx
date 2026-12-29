@@ -47,9 +47,9 @@ export function SafeDeleteForm(props: ISafeDeleteFormProps): JSX.Element {
         </Field>
       )}
       <AlertDialogFooter>
-        <AlertDialogCancel>{t("safeDelete.cancel")}</AlertDialogCancel>
+        <AlertDialogCancel>{t.fixed("safeDelete.cancel")}</AlertDialogCancel>
         <Button type="submit" variant="danger" disabled={!isConfirmed}>
-          {props.confirmLabel ?? t("safeDelete.delete")}
+          {props.confirmLabel ?? t.fixed("safeDelete.delete")}
         </Button>
       </AlertDialogFooter>
     </form>

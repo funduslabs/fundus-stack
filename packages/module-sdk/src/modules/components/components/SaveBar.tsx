@@ -1,5 +1,6 @@
 import { type JSX, useContext } from "react";
 import { createPortal } from "react-dom";
+import { useNeverRecordMark } from "../../recording/hooks/useNeverRecordMark.ts";
 import { useUiTranslation } from "../hooks/useUiTranslation.ts";
 import type { ISaveBarProps } from "../interfaces/ISaveBarProps.ts";
 import { AppShellContext } from "../providers/AppShellContext.ts";
@@ -18,8 +19,10 @@ export function SaveBar(props: ISaveBarProps): JSX.Element | null {
   const { isOpen, isSaving = false, isSaveDisabled = false, form, onSave, onDiscard, children } = props;
   const t = useUiTranslation();
   const shell = useContext(AppShellContext);
+  const neverRecordMark = useNeverRecordMark();
   const bar = (
     <div
+      {...neverRecordMark}
       data-slot="save-bar"
       data-state={isOpen ? "open" : "closed"}
       inert={!isOpen}
@@ -27,10 +30,12 @@ export function SaveBar(props: ISaveBarProps): JSX.Element | null {
     >
       <div className="min-h-0 overflow-hidden">
         <div className="rule-t flex flex-wrap items-center justify-between gap-x-4 gap-y-2 bg-surface px-5 py-3 md:px-10">
-          <output className="text-base text-fg-muted">{isOpen && (children ?? t("saveBar.message"))}</output>
+          <output className="text-base text-fg-muted">
+            {isOpen && (children ?? t.fixed("saveBar.message"))}
+          </output>
           <div className="ml-auto flex items-center gap-2">
             <Button disabled={isSaving} onClick={onDiscard}>
-              {t("saveBar.discard")}
+              {t.fixed("saveBar.discard")}
             </Button>
             <Button
               type={form === undefined ? "button" : "submit"}
@@ -41,13 +46,12 @@ export function SaveBar(props: ISaveBarProps): JSX.Element | null {
               isLoading={isSaving}
               onClick={onSave}
             >
-              {t("saveBar.save")}
+              {t.fixed("saveBar.save")}
             </Button>
           </div>
         </div>
       </div>
     </div>
   );
-  if (shell === null) return bar;
-  return shell.footer && createPortal(bar, shell.footer);
+  return shell === null ? bar : shell.footer && createPortal(bar, shell.footer);
 }

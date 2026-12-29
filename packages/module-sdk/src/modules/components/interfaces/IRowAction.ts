@@ -5,7 +5,7 @@ export interface IRowAction {
   /** Identifies the action among those of the row. */
   readonly id: string;
   /** What the action does, e.g. "Rename". */
-  readonly label: string;
+  readonly label: ReactNode;
   /** The icon before the label. */
   readonly icon?: ReactNode;
   /** `danger` for actions that delete or take away; a line sets them apart from the others. */

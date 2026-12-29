@@ -87,7 +87,7 @@ function DataTableFilterMenu({ groups, count }: IDataTableFilterMenuProps): JSX.
       {count > 0 && (
         <>
           <DropdownMenuSeparator />
-          <DropdownMenuItem onSelect={handleClearSelect}>{t("dataTableFilter.clear")}</DropdownMenuItem>
+          <DropdownMenuItem onSelect={handleClearSelect}>{t.fixed("dataTableFilter.clear")}</DropdownMenuItem>
         </>
       )}
     </DropdownMenuContent>
@@ -116,7 +116,7 @@ export function DataTableFilter({ groups, className }: IDataTableFilterProps): J
         <DropdownMenuTrigger asChild>
           <Button variant="secondary">
             <ListFilter aria-hidden="true" />
-            {t("dataTableFilter.trigger")}
+            {t.fixed("dataTableFilter.trigger")}
             {/* The chips name the filters; the count only repeats them for the eye. */}
             {count > 0 && (
               <span

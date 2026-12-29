@@ -178,10 +178,10 @@ describe("an error of the interface", () => {
       error_name: "FundusError",
       error_code: "unauthenticated",
       stack: [
-        "at async load (/static/js/index.4f2a.js:12)",
-        "at Object.<anonymous> (/_modules/gateway/static/js/1.js:3)",
-        "at <anonymous> (/static/js/2.js:5)",
-        "at <anonymous> (/static/js/3.js:7)",
+        "at async load (/static/js/index.4f2a.js:12:34)",
+        "at Object.<anonymous> (/_modules/gateway/static/js/1.js:3:4)",
+        "at <anonymous> (/static/js/2.js:5:6)",
+        "at <anonymous> (/static/js/3.js:7:8)",
       ].join("\n"),
     });
   });
@@ -194,7 +194,7 @@ describe("an error of the interface", () => {
     expect(await onlyPropertiesOf(receiver)).toEqual({
       product: "platform",
       error_name: "TypeError",
-      stack: "at render (/static/js/1.js:3)\nat <anonymous> (/static/js/2.js:5)",
+      stack: "at render (/static/js/1.js:3:4)\nat <anonymous> (/static/js/2.js:5:6)",
     });
   });
 

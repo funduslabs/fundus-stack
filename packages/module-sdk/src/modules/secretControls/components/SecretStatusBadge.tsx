@@ -16,7 +16,7 @@ export function SecretStatusBadge({ status }: ISecretStatusBadgeProps): JSX.Elem
   const badge = SECRET_STATUS_BADGES[status];
   return (
     <Badge tone={badge.tone} hasDot>
-      {t(badge.text)}
+      {t.fixed(badge.text)}
     </Badge>
   );
 }

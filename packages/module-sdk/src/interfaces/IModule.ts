@@ -20,6 +20,13 @@ export interface IModule {
   readonly platform?: string;
   /** Whether the module is active for the current user; active for everyone without it. */
   readonly isEnabled?: IIsEnabled;
+  /**
+   * Whether every page and plugin of the module follows the marks for
+   * recordings of the screen (`createFixedText`, `NeverRecord`,
+   * `NEVER_RECORDED_PAGE`). Without it, or for a customer module, none of its
+   * pages is recorded and its plugins are left out of recordings.
+   */
+  readonly hasRecordingMarks?: boolean;
   /** The extension points this module offers. */
   readonly extensionPoints?: readonly IExtensionPoint[];
   /** The plugins this module provides. */

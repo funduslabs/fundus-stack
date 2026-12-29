@@ -32,7 +32,7 @@ export function EmailForm({
   }
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-3">
-      <Field label={t("loginScreen.email")}>
+      <Field label={t.fixed("loginScreen.email")}>
         <Input
           ref={emailInput}
           type="email"
@@ -47,7 +47,7 @@ export function EmailForm({
         />
       </Field>
       <SubmitButton isDisabled={email.trim() === "" || isBlocked} isPending={isPending}>
-        {t("loginScreen.emailSubmit")}
+        {t.fixed("loginScreen.emailSubmit")}
       </SubmitButton>
     </form>
   );

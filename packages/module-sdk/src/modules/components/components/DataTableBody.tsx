@@ -56,7 +56,7 @@ export function DataTableBody<TRow>(props: IDataTableBodyProps<TRow>): JSX.Eleme
       <TableBody>
         <TableRow>
           <TableCell colSpan={columnCount} className="h-auto py-10 text-center text-fg-muted">
-            {props.emptyState ?? t("dataTable.empty")}
+            {props.emptyState ?? t.fixed("dataTable.empty")}
           </TableCell>
         </TableRow>
       </TableBody>

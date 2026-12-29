@@ -13,7 +13,9 @@ export function TagInputList(props: ITagInputListProps): JSX.Element {
   const { id, matches, activeIndex, setActiveIndex, choose, emptyText } = props;
   const t = useUiTranslation();
   if (matches.length === 0) {
-    return <output className="block px-2.5 py-2 text-fg-muted">{emptyText ?? t("combobox.empty")}</output>;
+    return (
+      <output className="block px-2.5 py-2 text-fg-muted">{emptyText ?? t.fixed("combobox.empty")}</output>
+    );
   }
   return (
     <div

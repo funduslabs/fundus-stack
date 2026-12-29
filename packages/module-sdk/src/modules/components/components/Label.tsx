@@ -25,7 +25,7 @@ export function Label({ required = false, className, children, ...props }: ILabe
       {children}
       {required && (
         <span aria-hidden="true" className="text-danger-fg">
-          {t("field.required")}
+          {t.fixed("field.required")}
         </span>
       )}
     </LabelPrimitive.Root>
