@@ -2,6 +2,7 @@ import { FundusError } from "@fundusstack/platform-sdk/core";
 import {
   defineModule,
   definePlugin,
+  type IConnectUsageReceiver,
   type IUsageReceiver,
   platformUsageReceivers,
 } from "@fundusstack/module-sdk";
@@ -212,7 +213,7 @@ describe("an error of the interface", () => {
 
 describe("a plugin of platformUsageReceivers", () => {
   /** A module with a receiver for users with a permission. */
-  const moduleWith = (load: () => Promise<IUsageReceiver>) =>
+  const moduleWith = (load: () => Promise<IUsageReceiver | IConnectUsageReceiver>) =>
     defineModule({
       slug: "notes",
       version: "1.0.0",
@@ -255,6 +256,51 @@ describe("a plugin of platformUsageReceivers", () => {
     test.runtime.usage.showPage(SERVER);
     await delivered();
     expect(receiver.events).toEqual([]);
+  });
+
+  it("connects a receiver only when it wants to, which then gets the open page and nothing from before", async () => {
+    const receiver = createFakeUsageReceiver();
+    const test = createTestPlatform({ permissions: ["notes.use"] });
+    const { usage } = test.runtime;
+    let connect: Parameters<IConnectUsageReceiver>[0] | undefined;
+    await test.register(moduleWith(async () => (given) => void (connect = given)));
+    await expect.poll(() => connect).toBeDefined();
+    usage.showPage({ ...SERVER, route: "/gateway/servers" });
+    usage.reportAction("gateway", { name: "flow_started", flow: "register_server" });
+    usage.showPage(SERVER);
+    await delivered();
+    expect([receiver.pages, receiver.events]).toEqual([[], []]);
+
+    const disconnect = connect?.(receiver);
+    await delivered();
+    expect(receiver.pages).toEqual([{ product: "gateway", route: SERVER.route, isRecordable: false }]);
+    expect(receiver.events.map(({ name }) => name)).toEqual(["page_viewed"]);
+
+    disconnect?.();
+    usage.showPage(SERVER);
+    await delivered();
+    expect(receiver.events).toHaveLength(1);
+
+    connect?.(receiver);
+    await delivered();
+    expect(receiver.pages).toHaveLength(2);
+
+    // The module is switched off: what it connected gets nothing, and it can connect nothing more.
+    test.setPermissions([]);
+    connect?.(receiver);
+    usage.showPage(SERVER);
+    await delivered();
+    expect(receiver.events).toHaveLength(2);
+  });
+
+  it("whose function throws or connects something else is reported and affects nobody", async () => {
+    const failure = new Error("no answer");
+    const test = createTestPlatform({ permissions: ["notes.use"] });
+    await test.register(moduleWith(async () => () => Promise.reject(failure)));
+    await expect.poll(() => test.errors).toEqual([failure]);
+    const other = createTestPlatform({ permissions: ["notes.use"] });
+    await other.register(moduleWith(async () => (connect) => void connect(JSON.parse("{}"))));
+    await expect.poll(() => other.errors).toMatchObject([{ code: "invalid_config" }]);
   });
 
   it("is left out when it cannot be loaded or loads something else", async () => {

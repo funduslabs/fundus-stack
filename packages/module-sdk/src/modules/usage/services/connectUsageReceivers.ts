@@ -1,8 +1,8 @@
-import { attempt, FundusError } from "@fundusstack/platform-sdk/core";
+import { attempt } from "@fundusstack/platform-sdk/core";
 import { platformUsageReceivers } from "../../../extensionPoints/platformUsageReceivers.ts";
 import type { IResolvedPlugin } from "../../../interfaces/IResolvedPlugin.ts";
 import type { IConnectUsageReceiversArgs } from "../interfaces/IConnectUsageReceiversArgs.ts";
-import { isUsageReceiver } from "./isUsageReceiver.ts";
+import { addPluginReceiver } from "./addPluginReceiver.ts";
 
 /**
  * Keeps the receivers of usage events in step with the plugins of
@@ -25,8 +25,7 @@ export function connectUsageReceivers({
     // Switched off, or off and on again, while it was loading.
     if (connected.get(key) !== pending) return;
     if (!loaded.isOk) onError(loaded.error);
-    else if (isUsageReceiver(loaded.value)) connected.set(key, { remove: usage.addReceiver(loaded.value) });
-    else onError(new FundusError("invalid_config", "A plugin did not load a receiver of usage events."));
+    else connected.set(key, { remove: addPluginReceiver({ value: loaded.value, usage, onError }) });
   }
   function refresh(): void {
     const enabled = plugins.resolve(platformUsageReceivers);

@@ -14,7 +14,7 @@ import { DevHostSettings } from "./DevHostSettings.tsx";
  * The page of the development host: the settings of the test user, every
  * problem the checks of the host found, the module's navigation, its pages
  * and its plugins for the command menu, the home page, the organization
- * settings and the extension points of other modules.
+ * settings, the profile, the questions after the sign-in and the extension points of other modules.
  * @param props The loaded module and why its pages could not be mounted.
  * @returns The layout around the current page.
  */
@@ -110,6 +110,8 @@ function shownHostExtensionPoints(): (typeof PLATFORM_EXTENSION_POINTS)[number][
       id === "platform.home.widgets" ||
       id === "platform.organization.pages" ||
       id === "platform.organization-settings.sections" ||
+      id === "platform.account.sections" ||
+      id === "platform.sign-in-questions" ||
       id === "platform.url-sources",
   );
 }
