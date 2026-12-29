@@ -20,7 +20,7 @@ export function useClientCredentialRowActions(
   return (credential) => [
     {
       id: "revoke",
-      label: t("serviceAccountsCredentialsRevoke"),
+      label: t.fixed("serviceAccountsCredentialsRevoke"),
       icon: <Ban aria-hidden="true" />,
       variant: "danger",
       onSelect: () => onRevoke(credential),

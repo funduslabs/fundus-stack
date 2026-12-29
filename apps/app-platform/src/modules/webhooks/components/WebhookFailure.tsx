@@ -18,11 +18,11 @@ export function WebhookFailure({ error, onRetry }: IWebhookFailureProps): JSX.El
   const t = useWebhooksText();
   const isMissing = error instanceof FundusError && error.code === "not_found";
   return (
-    <WebhookShell title={t("title")}>
+    <WebhookShell title={t.fixed("title")}>
       {isMissing ? (
-        <EmptyState icon={<Webhook />} title={t("detailNotFound")} />
+        <EmptyState icon={<Webhook />} title={t.fixed("detailNotFound")} />
       ) : (
-        <LoadFailedAlert title={t("loadFailed")} error={error} onRetry={onRetry} />
+        <LoadFailedAlert title={t.fixed("loadFailed")} error={error} onRetry={onRetry} />
       )}
     </WebhookShell>
   );

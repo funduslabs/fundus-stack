@@ -16,8 +16,8 @@ export function LogoDropzone({ chosen, onFile }: ILogoDropzoneProps): JSX.Elemen
   const t = useTenancyText();
   const hint = (
     <>
-      <span className="block">{t("logoHint")}</span>
-      <span className="block">{t("logoFormats")}</span>
+      <span className="block">{t.fixed("logoHint")}</span>
+      <span className="block">{t.fixed("logoFormats")}</span>
     </>
   );
   return (
@@ -30,7 +30,7 @@ export function LogoDropzone({ chosen, onFile }: ILogoDropzoneProps): JSX.Elemen
         accept={LOGO_FILE.accept}
         onFile={onFile}
       />
-      <LogoProblem text={chosen?.problem === undefined ? undefined : t(chosen.problem)} />
+      <LogoProblem text={chosen?.problem === undefined ? undefined : t.fixed(chosen.problem)} />
     </>
   );
 }

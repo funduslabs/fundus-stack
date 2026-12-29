@@ -12,8 +12,8 @@ export function UsersHidden(): JSX.Element {
   const t = useDirectoryText();
   return (
     <Page>
-      <PageHeader title={t("usersTitle")} />
-      <EmptyState icon={<Users />} title={t("usersHiddenTitle")} description={t("usersHidden")} />
+      <PageHeader title={t.fixed("usersTitle")} />
+      <EmptyState icon={<Users />} title={t.fixed("usersHiddenTitle")} description={t.fixed("usersHidden")} />
     </Page>
   );
 }

@@ -17,7 +17,7 @@ export function TeamActions({ team, onEdit, onDeleted }: ITeamActionsProps): JSX
   return (
     <>
       <Button onClick={onEdit}>
-        <Pencil /> {t("teamsEdit")}
+        <Pencil /> {t.fixed("teamsEdit")}
       </Button>
       {resource.attributes.managedBy == null && (
         <DeleteTeamButton

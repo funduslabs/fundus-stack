@@ -32,8 +32,8 @@ export function CreateSecretDialog(props: ICreateSecretDialogProps): JSX.Element
     <FormDialog
       isShown={isShown}
       onOpenChange={handleClose}
-      title={t("createSecret")}
-      description={t("createSecretDescription")}
+      title={t.fixed("createSecret")}
+      description={t.fixed("createSecretDescription")}
     >
       <DialogBody className="flex flex-col gap-4 pb-6">
         {isChoosingFolder && (

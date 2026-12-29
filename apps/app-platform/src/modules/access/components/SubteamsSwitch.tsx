@@ -16,8 +16,8 @@ export function SubteamsSwitch({ checked, onCheckedChange }: ISubteamsSwitchProp
       orientation="horizontal"
       controlPlacement="end"
       className="rule-t items-center gap-6 pt-6"
-      label={t("grantsIncludeSubteams")}
-      description={t("grantsIncludeSubteamsDescription")}
+      label={t.fixed("grantsIncludeSubteams")}
+      description={t.fixed("grantsIncludeSubteamsDescription")}
     >
       <Switch checked={checked} onCheckedChange={onCheckedChange} />
     </Field>

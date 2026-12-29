@@ -27,7 +27,7 @@ export function ToggleCustomerServiceButton({ service }: ICustomerServiceProps):
   return (
     <Button isLoading={update.isPending} onClick={handleClick}>
       {isActive ? <Pause aria-hidden /> : <Play aria-hidden />}
-      {t(isActive ? "disable" : "enable")}
+      {t.fixed(isActive ? "disable" : "enable")}
     </Button>
   );
 }

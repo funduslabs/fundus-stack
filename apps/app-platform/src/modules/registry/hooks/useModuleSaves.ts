@@ -29,7 +29,7 @@ export function useModuleSaves(
     saveDetails: () =>
       update.mutateAsync({ id: module.id, changes: versioned }).then(
         () => {
-          toast(t("saved"), { variant: "success" });
+          toast(t.fixed("saved"), { variant: "success" });
           return true;
         },
         (error: Error) => {

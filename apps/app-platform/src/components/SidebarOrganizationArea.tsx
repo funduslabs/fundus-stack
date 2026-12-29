@@ -33,7 +33,7 @@ export function SidebarOrganizationArea({
       {sectionsOf(pages).map(({ section, entries }) => (
         <SidebarGroup
           key={section ?? "other"}
-          label={i18n.t(section === undefined ? "shell.organization" : `shell.sections.${section}`)}
+          label={i18n.fixed(section === undefined ? "shell.organization" : `shell.sections.${section}`)}
         >
           {entries.map((entry) => (
             <SidebarHostItem

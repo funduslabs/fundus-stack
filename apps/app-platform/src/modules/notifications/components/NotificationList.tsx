@@ -26,8 +26,8 @@ export function NotificationList({ markingIds, onOpen, onMarkRead }: INotificati
       <EmptyState
         className="p-6"
         icon={<BellOff />}
-        title={t("emptyTitle")}
-        description={t("emptyDescription")}
+        title={t.fixed("emptyTitle")}
+        description={t.fixed("emptyDescription")}
       />
     );
   }

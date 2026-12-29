@@ -38,7 +38,7 @@ export function ReplaceValueDialog({ detail, isShown, onOpenChange }: ISecretDia
       isShown={isShown}
       onOpenChange={handleOpenChange}
       title={t("replaceTitle", { name })}
-      description={t("replaceDescription")}
+      description={t.fixed("replaceDescription")}
     >
       <DialogBody className="pb-6">
         <SecretReplaceForm

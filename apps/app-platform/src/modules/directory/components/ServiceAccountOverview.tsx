@@ -16,10 +16,10 @@ export function ServiceAccountOverview({ serviceAccount }: IServiceAccountProps)
   const t = useDirectoryText();
   const items = useServiceAccountOverviewItems(serviceAccount);
   return (
-    <PageSection title={t("serviceAccountsDetailOverview")}>
+    <PageSection title={t.fixed("serviceAccountsDetailOverview")}>
       {serviceAccountStatus(serviceAccount) === "expired" && (
         <Alert tone="warning" className="mb-5">
-          {t("serviceAccountsDetailExpiredNotice")}
+          {t.fixed("serviceAccountsDetailExpiredNotice")}
         </Alert>
       )}
       <DescriptionList items={items} />

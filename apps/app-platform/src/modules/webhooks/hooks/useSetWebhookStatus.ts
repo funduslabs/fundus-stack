@@ -28,7 +28,7 @@ export function useSetWebhookStatus(
     onSuccess: (updated) => {
       // The answer carries the new ETag; the next change needs it at once.
       queryClient.setQueryData(platformQueryKey(scope, "webhookSubscriptions", "get", updated.id), updated);
-      toast(t(updated.status === "active" ? "detailEnabled" : "detailDisabled"), {
+      toast(t.fixed(updated.status === "active" ? "detailEnabled" : "detailDisabled"), {
         variant: "success",
       });
       void refresh();

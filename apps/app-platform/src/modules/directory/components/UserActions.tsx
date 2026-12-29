@@ -35,11 +35,11 @@ export function UserActions({ userId, document, name, isSelf, onDeleted }: IUser
         tone="danger"
         disabled={isBusy || isSelf}
         title={t("userDeleteTitle", { name })}
-        description={t("userDeleteDescription")}
-        confirm={t("userDelete")}
+        description={t.fixed("userDeleteDescription")}
+        confirm={t.fixed("userDelete")}
         onConfirm={handleDelete}
       >
-        {t("userDelete")}
+        {t.fixed("userDelete")}
       </ConfirmButton>
     </div>
   );

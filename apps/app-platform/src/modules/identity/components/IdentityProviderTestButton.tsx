@@ -18,7 +18,7 @@ export function IdentityProviderTestButton({
   return (
     <Button isLoading={isTesting} disabled={isTesting} onClick={onTest}>
       <PlugZap aria-hidden />
-      {t("detailTest")}
+      {t.fixed("detailTest")}
     </Button>
   );
 }

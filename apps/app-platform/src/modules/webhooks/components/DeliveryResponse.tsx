@@ -16,7 +16,7 @@ export function DeliveryResponse({ delivery }: IDeliveryProps): JSX.Element {
     return <Code>{delivery.responseStatus}</Code>;
   return (
     <span className="text-fg-muted">
-      {(delivery.attempts ?? 0) > 0 ? t("deliveriesNoResponse") : t("never")}
+      {(delivery.attempts ?? 0) > 0 ? t.fixed("deliveriesNoResponse") : t.fixed("never")}
     </span>
   );
 }

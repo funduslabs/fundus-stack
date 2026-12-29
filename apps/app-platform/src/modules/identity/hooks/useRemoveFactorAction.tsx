@@ -25,15 +25,15 @@ export function useRemoveFactorAction(ask: IConfirmationState["ask"]): (factor: 
     };
     return {
       id: "remove",
-      label: t("remove"),
+      label: t.fixed("remove"),
       icon: <Trash2 aria-hidden="true" />,
       variant: "danger",
       isDisabled: remove.isPending,
       onSelect: () =>
         ask({
           title: t("removeTitle", { name }),
-          description: t("removeDescription"),
-          confirm: t("remove"),
+          description: t.fixed("removeDescription"),
+          confirm: t.fixed("remove"),
           isDanger: true,
           run: () => remove.mutate(factor, { onSuccess, onError }),
         }),

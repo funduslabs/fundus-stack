@@ -15,14 +15,14 @@ export function AuthorityNotice(): JSX.Element {
   return (
     <Alert
       tone="info"
-      title={t("authorityTitle")}
+      title={t.fixed("authorityTitle")}
       actions={
         <Link asChild>
-          <RouterLink to={CERTIFICATE_AUTHORITY_PATH}>{t("authorityLink")}</RouterLink>
+          <RouterLink to={CERTIFICATE_AUTHORITY_PATH}>{t.fixed("authorityLink")}</RouterLink>
         </Link>
       }
     >
-      {t("authorityDescription")}
+      {t.fixed("authorityDescription")}
     </Alert>
   );
 }

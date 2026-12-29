@@ -24,10 +24,10 @@ export function UserBreakGlassSection({
     setBreakGlass.mutate({ isBreakGlass: isChecked, etag: document.etag });
   }
   return (
-    <PageSection title={t("userBreakGlassTitle")}>
+    <PageSection title={t.fixed("userBreakGlassTitle")}>
       <Field
-        label={t("userBreakGlassLabel")}
-        description={t("userBreakGlassDescription")}
+        label={t.fixed("userBreakGlassLabel")}
+        description={t.fixed("userBreakGlassDescription")}
         orientation="horizontal"
         controlPlacement="end"
         disabled={!canManage || setBreakGlass.isPending}

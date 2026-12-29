@@ -24,7 +24,7 @@ export function DeliveryTable({ rows, isLoading, isActive, redelivery }: IDelive
   const getRowActions = ({ id }: IWebhookDelivery): readonly IRowAction[] => [
     {
       id: "redeliver",
-      label: t("deliveriesRedeliver"),
+      label: t.fixed("deliveriesRedeliver"),
       icon: <Send aria-hidden="true" />,
       isDisabled: !isActive || redelivery.redelivering.has(id),
       onSelect: () => redelivery.redeliver(id),
@@ -42,8 +42,8 @@ export function DeliveryTable({ rows, isLoading, isActive, redelivery }: IDelive
       emptyState={
         <EmptyState
           icon={<Send />}
-          title={t("deliveriesEmpty")}
-          description={t("deliveriesEmptyDescription")}
+          title={t.fixed("deliveriesEmpty")}
+          description={t.fixed("deliveriesEmptyDescription")}
         />
       }
     />

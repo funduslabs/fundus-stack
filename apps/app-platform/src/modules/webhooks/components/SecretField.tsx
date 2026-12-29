@@ -12,7 +12,7 @@ import type { ISecretFieldProps } from "../interfaces/ISecretFieldProps.ts";
 export function SecretField({ secret }: ISecretFieldProps): JSX.Element {
   const t = useWebhooksText();
   return (
-    <Field label={t("secretLabel")}>
+    <Field label={t.fixed("secretLabel")}>
       <Input
         readOnly
         value={secret}

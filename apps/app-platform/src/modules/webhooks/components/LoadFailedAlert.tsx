@@ -13,7 +13,7 @@ export function LoadFailedAlert({ title, error, onRetry }: ILoadFailedAlertProps
   const t = useWebhooksText();
   const retry = (
     <Button size="sm" onClick={onRetry}>
-      {t("retry")}
+      {t.fixed("retry")}
     </Button>
   );
   return (

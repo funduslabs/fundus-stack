@@ -39,7 +39,7 @@ export function useApplicationConfirmation(): IApplicationConfirmation {
     }
     const current = read.value;
     if (current.attributes.status !== shown.status) {
-      toast(i18n.t("admin.errors.conflict"), { variant: "error" });
+      toast(i18n.fixed("admin.errors.conflict"), { variant: "error" });
       return refresh();
     }
     const application = { id: shown.id, ...current.attributes };

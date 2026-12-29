@@ -1,3 +1,4 @@
+import { NEVER_RECORDED_PAGE } from "@fundusstack/module-sdk";
 import { SUPPORT_PAGE_PATH } from "@fundusstack/module-sdk/host";
 import { createRoute } from "@tanstack/react-router";
 import { SupportPage } from "../components/SupportPage.tsx";
@@ -8,4 +9,5 @@ export const supportRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: SUPPORT_PAGE_PATH,
   component: SupportPage,
+  staticData: NEVER_RECORDED_PAGE,
 });

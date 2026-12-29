@@ -23,21 +23,21 @@ export function SecretValue({ detail }: ISecretDetailProps): JSX.Element {
   const button = canReveal && (
     <Button isLoading={isPending} onClick={isShown ? hide : reveal}>
       {isShown ? <EyeOff aria-hidden /> : <Eye aria-hidden />}
-      {t(isShown ? "valueHide" : "valueReveal")}
+      {t.fixed(isShown ? "valueHide" : "valueReveal")}
     </Button>
   );
   return (
     <Card>
-      <CardHeader titleAs="h2" title={t("valueTitle")} actions={button} />
+      <CardHeader titleAs="h2" title={t.fixed("valueTitle")} actions={button} />
       <CardContent className="flex flex-col gap-3">
         {error !== null && (
-          <Alert tone="danger" role="alert" title={t("valueFailed")}>
+          <Alert tone="danger" role="alert" title={t.fixed("valueFailed")}>
             {describe(error)}
           </Alert>
         )}
         <SecretValueText value={value} />
         <Text size="sm" tone="muted">
-          {t(canReveal ? "valueHint" : "valueNoRight")}
+          {t.fixed(canReveal ? "valueHint" : "valueNoRight")}
         </Text>
       </CardContent>
     </Card>

@@ -24,13 +24,13 @@ export function AccessTable(props: IAccessTableProps): JSX.Element {
   // Only once the assignments are known: giving one again would replace its reach.
   const assignButton = canManage && !access.isLoading && access.error === null && (
     <Button onClick={handleAssign}>
-      <Plus /> {t(ACCESS_KIND_TEXTS[kind].assign)}
+      <Plus /> {t.fixed(ACCESS_KIND_TEXTS[kind].assign)}
     </Button>
   );
   return (
     <PageSection
-      title={t(ACCESS_KIND_TEXTS[kind].title)}
-      description={t(ACCESS_KIND_TEXTS[kind].description)}
+      title={t.fixed(ACCESS_KIND_TEXTS[kind].title)}
+      description={t.fixed(ACCESS_KIND_TEXTS[kind].description)}
       actions={assignButton}
     >
       <AccessList {...props} />

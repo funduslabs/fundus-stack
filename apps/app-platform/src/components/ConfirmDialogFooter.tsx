@@ -23,7 +23,7 @@ export function ConfirmDialogFooter({
   }
   return (
     <AlertDialogFooter>
-      <AlertDialogCancel disabled={isRunning}>{i18n.t("admin.back")}</AlertDialogCancel>
+      <AlertDialogCancel disabled={isRunning}>{i18n.fixed("admin.back")}</AlertDialogCancel>
       <AlertDialogAction
         variant={confirmation.isDanger === true ? "danger" : "primary"}
         aria-disabled={isRunning || undefined}

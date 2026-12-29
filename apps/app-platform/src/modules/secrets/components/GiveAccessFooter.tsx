@@ -14,10 +14,10 @@ export function GiveAccessFooter({ form, onCancel }: IGiveAccessFooterProps): JS
   return (
     <DialogFooter>
       <Button type="button" onClick={onCancel}>
-        {t("cancel")}
+        {t.fixed("cancel")}
       </Button>
       <Button type="submit" variant="primary" isLoading={form.isPending} disabled={form.selected.size === 0}>
-        {t("accessGiveSubmit")}
+        {t.fixed("accessGiveSubmit")}
       </Button>
     </DialogFooter>
   );

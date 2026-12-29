@@ -1,3 +1,4 @@
+import { NeverRecord } from "@fundusstack/module-sdk";
 import {
   Alert,
   Button,
@@ -30,26 +31,28 @@ export function WebhookSecretDialog({
 }: IWebhookSecretDialogProps): JSX.Element {
   const t = useWebhooksText();
   return (
-    <Dialog open={secret !== undefined} onOpenChange={(open) => !open && onDone()}>
-      <DialogContent
-        isCloseHidden
-        onInteractOutside={(event) => event.preventDefault()}
-        onCloseAutoFocus={(event) => focusOnClose(event, returnFocusTo)}
-      >
-        <DialogHeader>
-          <DialogTitle>{t("secretTitle")}</DialogTitle>
-          <DialogDescription>{t("secretDescription")}</DialogDescription>
-        </DialogHeader>
-        <DialogBody className="flex flex-col gap-4">
-          <Alert tone="warning">{t("secretWarning")}</Alert>
-          <SecretField secret={secret ?? ""} />
-        </DialogBody>
-        <DialogFooter>
-          <Button variant="primary" onClick={onDone}>
-            {t("secretDone")}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+    <NeverRecord>
+      <Dialog open={secret !== undefined} onOpenChange={(open) => !open && onDone()}>
+        <DialogContent
+          isCloseHidden
+          onInteractOutside={(event) => event.preventDefault()}
+          onCloseAutoFocus={(event) => focusOnClose(event, returnFocusTo)}
+        >
+          <DialogHeader>
+            <DialogTitle>{t.fixed("secretTitle")}</DialogTitle>
+            <DialogDescription>{t.fixed("secretDescription")}</DialogDescription>
+          </DialogHeader>
+          <DialogBody className="flex flex-col gap-4">
+            <Alert tone="warning">{t.fixed("secretWarning")}</Alert>
+            <SecretField secret={secret ?? ""} />
+          </DialogBody>
+          <DialogFooter>
+            <Button variant="primary" onClick={onDone}>
+              {t.fixed("secretDone")}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </NeverRecord>
   );
 }

@@ -29,7 +29,7 @@ export function useDeleteWebhook({
       client.webhookSubscriptions.delete(subscription.id, { etag: subscription.etag }).then(valueOrThrow),
     onSuccess: () => {
       onSettled?.();
-      toast(t("detailDeleted"), { variant: "success" });
+      toast(t.fixed("detailDeleted"), { variant: "success" });
       queryClient.removeQueries({ queryKey: platformQueryKey(scope, "webhookSubscriptions", "get") });
       void refresh();
       void navigate({ to: WEBHOOKS_PATH });

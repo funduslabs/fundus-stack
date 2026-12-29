@@ -29,12 +29,12 @@ export function ServiceAccountsPage(): JSX.Element {
   }
   const createButton = canManage && (
     <Button variant="primary" onClick={handleCreate}>
-      <Plus /> {t("serviceAccountsCreate")}
+      <Plus /> {t.fixed("serviceAccountsCreate")}
     </Button>
   );
   return (
     <Page>
-      <PageHeader title={t("serviceAccountsTitle")} actions={createButton} />
+      <PageHeader title={t.fixed("serviceAccountsTitle")} actions={createButton} />
       <ServiceAccountsList />
       {/* Mounted while open, so every opening starts with an empty form. */}
       {canManage && isCreating && (

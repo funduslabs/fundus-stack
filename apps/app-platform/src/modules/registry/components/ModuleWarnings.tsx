@@ -34,11 +34,11 @@ export function ModuleWarnings({ warnings }: IModuleWarningsProps): JSX.Element 
             >
               {warning.extensionPoint !== undefined && (
                 <p>
-                  {t("modulesWarningExtensionPoint")} <Code>{warning.extensionPoint}</Code>
+                  {t.fixed("modulesWarningExtensionPoint")} <Code>{warning.extensionPoint}</Code>
                 </p>
               )}
               <p>
-                {t("statusReason")} {warning.reason}
+                {t.fixed("statusReason")} {warning.reason}
               </p>
             </Alert>
           </li>

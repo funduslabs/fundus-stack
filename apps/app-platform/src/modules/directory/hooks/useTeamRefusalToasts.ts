@@ -14,7 +14,7 @@ export function useTeamRefusalToasts(): (refusals: readonly ITeamAdditionRefusal
   const t = useDirectoryText();
   return (refusals) => {
     for (const { kind, error } of refusals) {
-      toast(t(kind === "members" ? "teamsMembersRefused" : "teamsRolesRefused"), {
+      toast(t.fixed(kind === "members" ? "teamsMembersRefused" : "teamsRolesRefused"), {
         variant: "error",
         description: describeWriteError(i18n, error),
       });

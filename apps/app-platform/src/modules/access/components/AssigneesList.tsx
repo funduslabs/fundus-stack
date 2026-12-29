@@ -33,12 +33,12 @@ export function AssigneesList({ query, table }: IAssigneesListProps): JSX.Elemen
           getRowId={(assignee) => `${assignee.type}:${assignee.id}`}
           onRowClick={handleRowClick}
           isLoading={query.isPending}
-          emptyState={t("assigneesEmpty")}
+          emptyState={t.fixed("assigneesEmpty")}
         />
       )}
       {query.hasNextPage && (
         <Button variant="ghost" isLoading={query.isFetchingNextPage} onClick={handleLoadMore}>
-          {i18n.t("orgAccess.loadMore")}
+          {i18n.fixed("orgAccess.loadMore")}
         </Button>
       )}
     </>

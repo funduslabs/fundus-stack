@@ -23,8 +23,8 @@ export function BrowserContent({ state, search }: IBrowserContentProps): JSX.Ele
     return (
       <EmptyState
         icon={<FolderX />}
-        title={t("folderMissing")}
-        actions={<FolderLink path="/">{t("folderMissingBack")}</FolderLink>}
+        title={t.fixed("folderMissing")}
+        actions={<FolderLink path="/">{t.fixed("folderMissingBack")}</FolderLink>}
       />
     );
   if (search !== undefined) return <SearchResults search={search} folders={open.folders} />;

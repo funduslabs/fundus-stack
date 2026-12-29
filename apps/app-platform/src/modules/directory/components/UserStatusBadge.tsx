@@ -15,7 +15,7 @@ export function UserStatusBadge({ status }: IUserStatusBadgeProps): JSX.Element 
   const t = useDirectoryText();
   return (
     <Badge tone={userStatusTone(status)} hasDot>
-      {t(USER_STATUS_TEXTS[status ?? "active"])}
+      {t.fixed(USER_STATUS_TEXTS[status ?? "active"])}
     </Badge>
   );
 }

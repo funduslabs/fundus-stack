@@ -29,10 +29,10 @@ export function RoleFormFields({
   }
   return (
     <>
-      <Field label={i18n.t("orgAccess.name")} required error={isNameTaken && t("rolesNameTaken")}>
+      <Field label={i18n.fixed("orgAccess.name")} required error={isNameTaken && t.fixed("rolesNameTaken")}>
         <Input value={name} maxLength={MAX_ROLE_NAME_LENGTH} onChange={handleNameChange} />
       </Field>
-      <Field label={i18n.t("orgAccess.description")}>
+      <Field label={i18n.fixed("orgAccess.description")}>
         <Textarea
           value={description}
           maxLength={MAX_ROLE_DESCRIPTION_LENGTH}

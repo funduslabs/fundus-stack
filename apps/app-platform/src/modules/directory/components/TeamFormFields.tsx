@@ -28,12 +28,12 @@ export function TeamFormFields({
   const errorTextOf = useTeamErrorText();
   return (
     <DialogBody className="flex flex-col gap-5">
-      {isManaged && <Alert tone="info">{t("teamsManagedForm")}</Alert>}
+      {isManaged && <Alert tone="info">{t.fixed("teamsManagedForm")}</Alert>}
       {parentField}
-      <Field label={i18n.t("orgAccess.name")} required disabled={isManaged}>
+      <Field label={i18n.fixed("orgAccess.name")} required disabled={isManaged}>
         <Input value={name} maxLength={MAX_TEAM_NAME_LENGTH} onChange={onNameChange} />
       </Field>
-      <Field label={i18n.t("orgAccess.description")} disabled={isManaged}>
+      <Field label={i18n.fixed("orgAccess.description")} disabled={isManaged}>
         <Textarea
           value={description}
           maxLength={MAX_TEAM_DESCRIPTION_LENGTH}
@@ -42,7 +42,7 @@ export function TeamFormFields({
       </Field>
       {children}
       {error !== null && (
-        <Alert tone="danger" role="alert" title={i18n.t("orgAccess.notSaved")}>
+        <Alert tone="danger" role="alert" title={i18n.fixed("orgAccess.notSaved")}>
           {errorTextOf(error)}
         </Alert>
       )}

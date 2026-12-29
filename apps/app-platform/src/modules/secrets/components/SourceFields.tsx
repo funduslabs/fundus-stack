@@ -30,7 +30,7 @@ export function SourceFields({ form }: ICreateFolderFormPartProps): JSX.Element 
   }
   if (sources.isError) return <LoadFailedAlert error={sources.error} onRetry={handleRetry} />;
   if (sources.data === undefined) return <Skeleton className="h-16 w-full" />;
-  if (sources.data.length === 0) return <Text tone="muted">{t("createFolderNoSources")}</Text>;
+  if (sources.data.length === 0) return <Text tone="muted">{t.fixed("createFolderNoSources")}</Text>;
   function handleSourceChange(id: string): void {
     form.change({ sourceId: id, sourcePath: "/" });
   }
@@ -39,10 +39,10 @@ export function SourceFields({ form }: ICreateFolderFormPartProps): JSX.Element 
   }
   return (
     <>
-      <Field label={t("createFolderSource")} error={form.sourceError} required>
+      <Field label={t.fixed("createFolderSource")} error={form.sourceError} required>
         <Select value={sourceId} onValueChange={handleSourceChange}>
           <SelectTrigger>
-            <SelectValue placeholder={t("createFolderSourcePlaceholder")} />
+            <SelectValue placeholder={t.fixed("createFolderSourcePlaceholder")} />
           </SelectTrigger>
           <SelectContent>
             {sources.data.map(({ id, attributes }) => (

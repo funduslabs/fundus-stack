@@ -20,22 +20,22 @@ export function useClientCredentialColumns(): IDataTableColumn<IServiceAccountCr
   return [
     {
       id: "name",
-      header: t("serviceAccountsCredentialsColumnsName"),
+      header: t.fixed("serviceAccountsCredentialsColumnsName"),
       cell: (credential) => <ClientCredentialName credential={credential} />,
     },
     {
       id: "kind",
-      header: t("serviceAccountsCredentialsColumnsKind"),
-      cell: (credential) => <MutedText text={t(CREDENTIAL_KIND_TEXTS[credential.kind ?? "secret"])} />,
+      header: t.fixed("serviceAccountsCredentialsColumnsKind"),
+      cell: (credential) => <MutedText text={t.fixed(CREDENTIAL_KIND_TEXTS[credential.kind ?? "secret"])} />,
     },
     {
       id: "createdAt",
-      header: t("serviceAccountsCredentialsColumnsCreated"),
+      header: t.fixed("serviceAccountsCredentialsColumnsCreated"),
       cell: (credential) => <MutedText text={formatDate(i18n, credential.createdAt, "")} />,
     },
     {
       id: "lastUsedAt",
-      header: t("serviceAccountsCredentialsColumnsLastUsed"),
+      header: t.fixed("serviceAccountsCredentialsColumnsLastUsed"),
       cell: (credential) => <MutedText text={formatDate(i18n, credential.lastUsedAt, neverUsed)} />,
     },
   ];

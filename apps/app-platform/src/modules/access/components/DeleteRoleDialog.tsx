@@ -31,7 +31,7 @@ export function DeleteRoleDialog({ version, name, open, onOpenChange }: IDeleteR
       open={open && !assignees.isPending}
       onOpenChange={onOpenChange}
       title={t("rolesDeleteTitle", { name })}
-      description={t(isUnassigned ? "rolesDeleteUnassigned" : "rolesDeleteDescription")}
+      description={t.fixed(isUnassigned ? "rolesDeleteUnassigned" : "rolesDeleteDescription")}
       word={isUnassigned ? undefined : name}
       confirmLabel={t("rolesDelete")}
       onConfirm={handleConfirm}

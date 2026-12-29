@@ -18,34 +18,38 @@ export function useIdentityProviderFacts(provider: IIdentityProvider): IDescript
   const t = useIdentityProvidersText();
   const { language } = useHost().i18n;
   const domains = provider.emailDomains ?? [];
-  const items = [
+  const { clientId, issuer } = provider;
+  return [
     {
       key: "redirectUri",
-      term: t("detailRedirectUri"),
+      term: t.fixed("detailRedirectUri"),
       details: <IdentityProviderRedirectUri provider={provider} />,
     },
-    { key: "issuer", term: t("detailIssuer"), details: <span className="break-all">{provider.issuer}</span> },
+    { key: "issuer", term: t.fixed("detailIssuer"), details: <span className="break-all">{issuer}</span> },
     {
       key: "clientId",
-      term: t("detailClientId"),
-      details: <code className="break-all">{provider.clientId}</code>,
+      term: t.fixed("detailClientId"),
+      details: <code className="break-all">{clientId}</code>,
     },
     {
       key: "clientSecret",
-      term: t("detailClientSecret"),
+      term: t.fixed("detailClientSecret"),
       details: t("detailClientSecretSet", {
         changedAt: formatDateTime(language, provider.clientSecretUpdatedAt),
       }),
     },
-    { key: "scopes", term: t("detailScopes"), details: (provider.scopes ?? []).join(" ") },
+    { key: "scopes", term: t.fixed("detailScopes"), details: (provider.scopes ?? []).join(" ") },
     {
       key: "emailDomains",
-      term: t("detailEmailDomains"),
-      details: domains.length === 0 ? t("detailEmailDomainsAny") : domains.join(", "),
+      term: t.fixed("detailEmailDomains"),
+      details: domains.length === 0 ? t.fixed("detailEmailDomainsAny") : domains.join(", "),
     },
-    { key: "status", term: t("detailStatus"), details: <IdentityProviderStatusBadge provider={provider} /> },
-    { key: "created", term: t("detailCreated"), details: formatDateTime(language, provider.createdAt) },
-    { key: "updated", term: t("detailUpdated"), details: formatDateTime(language, provider.updatedAt) },
+    {
+      key: "status",
+      term: t.fixed("detailStatus"),
+      details: <IdentityProviderStatusBadge provider={provider} />,
+    },
+    { key: "created", term: t.fixed("detailCreated"), details: formatDateTime(language, provider.createdAt) },
+    { key: "updated", term: t.fixed("detailUpdated"), details: formatDateTime(language, provider.updatedAt) },
   ];
-  return items;
 }

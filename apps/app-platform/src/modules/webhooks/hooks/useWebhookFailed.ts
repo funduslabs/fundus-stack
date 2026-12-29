@@ -15,10 +15,10 @@ export function useWebhookFailed(): (error: unknown) => void {
   return (error) => {
     if (error instanceof FundusError && error.status === 412) {
       void refresh();
-      toast(t("detailChangedMeanwhile"), { variant: "error" });
+      toast(t.fixed("detailChangedMeanwhile"), { variant: "error" });
       return;
     }
     const description = error instanceof Error ? error.message : String(error);
-    toast(t("detailActionFailed"), { description, variant: "error" });
+    toast(t.fixed("detailActionFailed"), { description, variant: "error" });
   };
 }

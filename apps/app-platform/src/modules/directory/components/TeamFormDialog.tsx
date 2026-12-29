@@ -25,8 +25,8 @@ export function TeamFormDialog(props: ITeamFormDialogProps): JSX.Element {
   const returnFocus = useDialogReturnFocus();
   const createTitle =
     props.mode === "create" && props.parent !== undefined
-      ? t("teamsCreateSubteamTitle")
-      : t("teamsCreateTitle");
+      ? t.fixed("teamsCreateSubteamTitle")
+      : t.fixed("teamsCreateTitle");
   return (
     <Dialog open={props.open} onOpenChange={props.onOpenChange}>
       <DialogContent {...returnFocus} closeLabel={i18n.t("orgAccess.close")}>
@@ -34,7 +34,7 @@ export function TeamFormDialog(props: ITeamFormDialogProps): JSX.Element {
           <DialogTitle>
             {props.mode === "edit" ? t("teamsEditTitle", { name: props.team.name }) : createTitle}
           </DialogTitle>
-          <DialogDescription>{t("teamsFormDescription")}</DialogDescription>
+          <DialogDescription>{t.fixed("teamsFormDescription")}</DialogDescription>
         </DialogHeader>
         {props.open && <TeamForm {...props} />}
       </DialogContent>

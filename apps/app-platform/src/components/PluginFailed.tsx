@@ -16,11 +16,11 @@ export function PluginFailed(): JSX.Element {
       tone="warning"
       actions={
         <Button size="sm" variant="secondary" onClick={handleReloadClick}>
-          {i18n.t("module.reload")}
+          {i18n.fixed("module.reload")}
         </Button>
       }
     >
-      {i18n.t("plugin.failed")}
+      {i18n.fixed("plugin.failed")}
     </Alert>
   );
 }

@@ -25,7 +25,7 @@ export function OrganizationSettingsForm({ organization }: IOrganizationSettings
     <form id={formId} onSubmit={form.submit} noValidate>
       {!canEdit && (
         <Alert tone="info" className="mb-6">
-          {t("readOnly")}
+          {t.fixed("readOnly")}
         </Alert>
       )}
       <OrganizationSettingsSections organization={organization} form={form} canEdit={canEdit} />

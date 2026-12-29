@@ -25,7 +25,7 @@ export function useSignOut(args: IUseSignOutArgs): () => void {
       onSuccess: onSignedOut,
       onError: (error) => {
         if (error instanceof FundusError && error.code === "unauthenticated") return location.assign("/");
-        return toast(i18n.t("shell.signOutFailed"), { variant: "error" });
+        return toast(i18n.fixed("shell.signOutFailed"), { variant: "error" });
       },
     },
     queryClient,

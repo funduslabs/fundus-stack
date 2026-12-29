@@ -17,10 +17,10 @@ export function AssignFooter({ isPending, isEmpty, summary, onCancel }: IAssignF
     <DialogFooter>
       {summary}
       <Button type="button" onClick={onCancel}>
-        {i18n.t("orgAccess.cancel")}
+        {i18n.fixed("orgAccess.cancel")}
       </Button>
       <Button type="submit" variant="primary" isLoading={isPending} disabled={isEmpty}>
-        {t("grantsAssignSubmit")}
+        {t.fixed("grantsAssignSubmit")}
       </Button>
     </DialogFooter>
   );

@@ -25,19 +25,19 @@ export function InvitationsTable({ rows }: IInvitationsTableProps): JSX.Element 
         columns={[
           {
             id: "email",
-            header: t("invitationsEmail"),
+            header: t.fixed("invitationsEmail"),
             className: "font-medium",
             cell: ({ attributes }) => attributes.email,
           },
           {
             id: "createdAt",
-            header: t("invitationsInvitedAt"),
+            header: t.fixed("invitationsInvitedAt"),
             className: "text-fg-muted",
             cell: ({ attributes }) => formatDateTime(i18n.language, attributes.createdAt),
           },
           {
             id: "expiresAt",
-            header: t("invitationsExpiresAt"),
+            header: t.fixed("invitationsExpiresAt"),
             className: "text-fg-muted",
             cell: ({ attributes }) => formatDateTime(i18n.language, attributes.expiresAt),
           },

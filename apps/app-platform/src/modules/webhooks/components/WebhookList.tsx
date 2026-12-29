@@ -40,12 +40,12 @@ export function WebhookList(): JSX.Element {
   const add = !isOff && (
     <Button ref={addButton} variant="primary" onClick={() => setIsCreating(true)}>
       <Plus aria-hidden />
-      {t("add")}
+      {t.fixed("add")}
     </Button>
   );
   return (
     <Page>
-      <PageHeader title={t("title")} actions={add} />
+      <PageHeader title={t.fixed("title")} actions={add} />
       <FeatureOffNotice feature={PLATFORM_FEATURES.addWebhooks} />
       <WebhooksTable />
       <CreateWebhookDialog

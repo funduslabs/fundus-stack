@@ -35,17 +35,17 @@ export function MoveTeamForm(props: IMoveTeamDialogProps): JSX.Element {
         />
         <InheritedRolesField parentId={parentId} />
         {move.error !== null && (
-          <Alert tone="danger" role="alert" title={i18n.t("orgAccess.notSaved")}>
+          <Alert tone="danger" role="alert" title={i18n.fixed("orgAccess.notSaved")}>
             {errorText(move.error)}
           </Alert>
         )}
       </DialogBody>
       <DialogFooter>
         <Button type="button" onClick={() => onOpenChange(false)}>
-          {i18n.t("orgAccess.cancel")}
+          {i18n.fixed("orgAccess.cancel")}
         </Button>
         <Button type="submit" variant="primary" isLoading={move.isPending} disabled={parentId === parent?.id}>
-          {t("teamsMoveSubmit")}
+          {t.fixed("teamsMoveSubmit")}
         </Button>
       </DialogFooter>
     </form>

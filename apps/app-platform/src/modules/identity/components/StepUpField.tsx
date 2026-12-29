@@ -42,7 +42,7 @@ export function StepUpField({
         <RecoveryCodeInput value={value} error={error} disabled={disabled} onChange={handleValueChange} />
       )}
       <Button type="button" size="sm" variant="ghost" disabled={disabled} onClick={handleSwitchClick}>
-        {t(kind === "code" ? "stepUpWithRecovery" : "stepUpWithApp")}
+        {t.fixed(kind === "code" ? "stepUpWithRecovery" : "stepUpWithApp")}
       </Button>
     </>
   );

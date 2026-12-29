@@ -20,15 +20,15 @@ export function OrganizationLocaleField({
     if (isLanguage(chosen)) onChange(chosen);
   }
   return (
-    <Fieldset legend={t("defaultLocaleLabel")}>
+    <Fieldset legend={t.fixed("defaultLocaleLabel")}>
       <RadioGroup
         value={value}
         disabled={!canEdit}
         aria-label={t("defaultLocaleLabel")}
         onValueChange={handleValueChange}
       >
-        <RadioGroupItem value="en" label={t("languageEn")} />
-        <RadioGroupItem value="de" label={t("languageDe")} />
+        <RadioGroupItem value="en" label={t.fixed("languageEn")} />
+        <RadioGroupItem value="de" label={t.fixed("languageDe")} />
       </RadioGroup>
     </Fieldset>
   );

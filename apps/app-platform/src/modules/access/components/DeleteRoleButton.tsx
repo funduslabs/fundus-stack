@@ -20,7 +20,7 @@ export function DeleteRoleButton({ version, name }: IDeleteRoleButtonProps): JSX
   return (
     <>
       <Button variant="danger" onClick={handleClick}>
-        <Trash2 /> {t("rolesDelete")}
+        <Trash2 /> {t.fixed("rolesDelete")}
       </Button>
       <DeleteRoleDialog version={version} name={name} open={isAsking} onOpenChange={setIsAsking} />
     </>

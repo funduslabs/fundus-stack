@@ -20,17 +20,17 @@ export function useAccessColumns({
   const t = useAccessText();
   const name: IDataTableColumn<IAccessRow> = {
     id: "name",
-    header: i18n.t("orgAccess.name"),
+    header: i18n.fixed("orgAccess.name"),
     cell: (row) => <AccessName kind={kind} row={row} />,
   };
   const id: IDataTableColumn<IAccessRow> = {
     id: "id",
-    header: t("id"),
+    header: t.fixed("id"),
     cell: (row) => <Code>{row.id}</Code>,
   };
   const reach: IDataTableColumn<IAccessRow> = {
     id: "reach",
-    header: t("grantsReach"),
+    header: t.fixed("grantsReach"),
     cell: (row) => <AccessReachBadge isIncludingSubteams={row.isIncludingSubteams} />,
   };
   return [name, ...(kind === "permissions" ? [id] : []), ...(subject.type === "teams" ? [reach] : [])];

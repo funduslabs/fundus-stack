@@ -22,7 +22,7 @@ export function SessionsSection(): JSX.Element {
   const columns = useSessionColumns();
   const { getRowActions, confirmation, close } = useSessionRowActions();
   return (
-    <PageSection title={t("sessionsTitle")} description={t("sessionsDescription")}>
+    <PageSection title={t.fixed("sessionsTitle")} description={t.fixed("sessionsDescription")}>
       {sessions.isError ? (
         <Alert tone="danger">{errorText(i18n, sessions.error)}</Alert>
       ) : (
@@ -34,7 +34,7 @@ export function SessionsSection(): JSX.Element {
           getRowActions={getRowActions}
           caption={t("sessionsTitle")}
           isLoading={sessions.isPending}
-          emptyState={t("sessionsEmpty")}
+          emptyState={t.fixed("sessionsEmpty")}
         />
       )}
       <ConfirmDialog confirmation={confirmation} onClose={close} />

@@ -30,7 +30,7 @@ export function TopLevelDropZone({ onDrop }: ITopLevelDropZoneProps): JSX.Elemen
       onDragLeave={() => setIsOver(false)}
       onDrop={handleDrop}
     >
-      {t("teamsMoveToTopLevel")}
+      {t.fixed("teamsMoveToTopLevel")}
     </div>
   );
 }

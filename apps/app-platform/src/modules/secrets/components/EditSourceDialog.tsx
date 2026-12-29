@@ -21,7 +21,7 @@ export function EditSourceDialog({ detail, isShown, onOpenChange }: ISourceDialo
       isShown={isShown}
       onOpenChange={onOpenChange}
       title={t("sourceEditTitle", { name: detail.source.attributes.name ?? "" })}
-      description={t("sourceEditDescription")}
+      description={t.fixed("sourceEditDescription")}
     >
       <EditSourceForm detail={detail} onDone={handleDone} />
     </FormDialog>

@@ -31,11 +31,11 @@ export function SecretActions({ detail }: ISecretDetailProps): JSX.Element | nul
     <>
       {!isOff && (
         <Button onClick={handleReplace}>
-          <RefreshCw aria-hidden /> {t("replace")}
+          <RefreshCw aria-hidden /> {t.fixed("replace")}
         </Button>
       )}
       <Button variant="danger" onClick={handleDelete}>
-        <Trash2 aria-hidden /> {t("deleteSecret")}
+        <Trash2 aria-hidden /> {t.fixed("deleteSecret")}
       </Button>
       <ReplaceValueDialog detail={detail} isShown={isReplacing} onOpenChange={setIsReplacing} />
       <DeleteSecretDialog detail={detail} isShown={isDeleting} onOpenChange={setIsDeleting} />

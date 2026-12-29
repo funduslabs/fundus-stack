@@ -13,14 +13,14 @@ export function useSourceFolderColumns(): IDataTableColumn<IFolderResource>[] {
   return [
     {
       id: "folder",
-      header: t("detailFolder"),
+      header: t.fixed("detailFolder"),
       cell: ({ attributes }) => (
         <FolderLink path={attributes.path ?? "/"}>{attributes.path ?? "/"}</FolderLink>
       ),
     },
     {
       id: "sourcePath",
-      header: t("createFolderSourcePath"),
+      header: t.fixed("createFolderSourcePath"),
       cell: ({ attributes }) => <span className="font-mono text-sm">{attributes.sourcePath ?? "/"}</span>,
     },
   ];

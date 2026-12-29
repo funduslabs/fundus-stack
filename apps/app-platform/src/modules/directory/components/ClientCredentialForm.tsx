@@ -30,7 +30,7 @@ export function ClientCredentialForm({
     <form className="contents" onSubmit={issue.handleSubmit}>
       <DialogHeader>
         <DialogTitle>
-          {t(isSecret ? "serviceAccountsCredentialsCreate" : "serviceAccountsCredentialsRegisterKey")}
+          {t.fixed(isSecret ? "serviceAccountsCredentialsCreate" : "serviceAccountsCredentialsRegisterKey")}
         </DialogTitle>
         <DialogDescription>
           {t(isSecret ? "serviceAccountsCredentialsIntro" : "serviceAccountsCredentialsKeyIntro", {
@@ -41,10 +41,10 @@ export function ClientCredentialForm({
       <ClientCredentialFields serviceAccount={serviceAccount} kind={kind} issue={issue} />
       <DialogFooter>
         <Button type="button" variant="ghost" disabled={issue.isPending} onClick={issue.handleClose}>
-          {i18n.t("common.cancel")}
+          {i18n.fixed("common.cancel")}
         </Button>
         <Button type="submit" variant="primary" disabled={isIncomplete || issue.isPending}>
-          {t(
+          {t.fixed(
             isSecret
               ? "serviceAccountsCredentialsFormSubmit"
               : "serviceAccountsCredentialsFormRegisterSubmit",

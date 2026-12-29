@@ -11,5 +11,5 @@ import { useAccessText } from "../hooks/useAccessText.ts";
 export function AssigneeReach({ assignee }: IAssigneeReachProps): JSX.Element | null {
   const t = useAccessText();
   if (assignee.type !== "teams") return null;
-  return <>{t(assignee.shouldIncludeSubteams ? "grantsWithSubteams" : "grantsDirectOnly")}</>;
+  return <>{t.fixed(assignee.shouldIncludeSubteams ? "grantsWithSubteams" : "grantsDirectOnly")}</>;
 }

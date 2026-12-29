@@ -31,8 +31,8 @@ export function RecoveryCodesStep({ codes, onDone }: IRecoveryCodesStepProps): J
   return (
     <>
       <DialogHeader>
-        <DialogTitle>{t("codesTitle")}</DialogTitle>
-        <DialogDescription>{t("codesDescription")}</DialogDescription>
+        <DialogTitle>{t.fixed("codesTitle")}</DialogTitle>
+        <DialogDescription>{t.fixed("codesDescription")}</DialogDescription>
       </DialogHeader>
       <DialogBody className="flex flex-col gap-4">
         <ol
@@ -46,13 +46,13 @@ export function RecoveryCodesStep({ codes, onDone }: IRecoveryCodesStepProps): J
           ))}
         </ol>
         <CopyButton value={`${codes.join("\n")}\n`} label={t("copyCodes")} className="self-center" />
-        <Field label={t("codesSaved")} orientation="horizontal">
+        <Field label={t.fixed("codesSaved")} orientation="horizontal">
           <Checkbox checked={isSaved} onCheckedChange={handleCheckedChange} />
         </Field>
       </DialogBody>
       <DialogFooter>
         <Button variant="primary" disabled={!isSaved} onClick={handleDoneClick}>
-          {t("done")}
+          {t.fixed("done")}
         </Button>
       </DialogFooter>
     </>

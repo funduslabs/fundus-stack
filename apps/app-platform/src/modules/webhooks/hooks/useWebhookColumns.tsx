@@ -17,7 +17,7 @@ export function useWebhookColumns(): IDataTableColumn<IWebhookSubscription>[] {
   return [
     {
       id: "endpoint",
-      header: t("columnsEndpoint"),
+      header: t.fixed("columnsEndpoint"),
       cell: (row) => (
         <TableCellText
           shouldTruncate
@@ -32,12 +32,12 @@ export function useWebhookColumns(): IDataTableColumn<IWebhookSubscription>[] {
     },
     {
       id: "eventTypes",
-      header: t("columnsEventTypes"),
+      header: t.fixed("columnsEventTypes"),
       cell: (row) => <EventTypeList eventTypes={row.eventTypes} />,
     },
     {
       id: "status",
-      header: t("columnsStatus"),
+      header: t.fixed("columnsStatus"),
       cell: (row) => <WebhookStatusBadge subscription={row} />,
     },
   ];

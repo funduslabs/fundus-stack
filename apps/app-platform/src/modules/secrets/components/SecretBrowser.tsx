@@ -34,8 +34,8 @@ export function SecretBrowser({ path }: ISecretBrowserProps): JSX.Element {
   return (
     <Page>
       <PageHeader
-        title={t("title")}
-        description={t("description")}
+        title={t.fixed("title")}
+        description={t.fixed("description")}
         actions={state.open && <FolderActions open={state.open} />}
       />
       {state.open?.entryPath === undefined && state.open?.rights.includes("write") && (

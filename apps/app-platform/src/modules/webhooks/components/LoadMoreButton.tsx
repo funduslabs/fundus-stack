@@ -15,7 +15,7 @@ export function LoadMoreButton(props: ILoadMoreButtonProps): JSX.Element | null 
   return (
     <div className="mt-4 flex justify-center">
       <Button isLoading={props.isFetchingNextPage} onClick={props.onLoadMore}>
-        {t("loadMore")}
+        {t.fixed("loadMore")}
       </Button>
     </div>
   );

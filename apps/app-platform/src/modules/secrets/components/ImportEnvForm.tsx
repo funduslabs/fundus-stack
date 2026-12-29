@@ -1,9 +1,10 @@
-import { Alert, Button, DialogBody, DialogFooter, Field, Switch } from "@fundusstack/module-sdk/components";
+import { Alert, DialogBody, Field, Switch } from "@fundusstack/module-sdk/components";
 import { type FormEvent, type JSX, useState } from "react";
 import { useSecretsErrorText } from "../hooks/useSecretsErrorText.ts";
 import { useSecretsText } from "../hooks/useSecretsText.ts";
 import type { IImportEnvFormProps } from "../interfaces/IImportEnvFormProps.ts";
 import { EnvContentField } from "./EnvContentField.tsx";
+import { ImportEnvFooter } from "./ImportEnvFooter.tsx";
 
 /**
  * The content of a `.env` file and whether it replaces existing values.
@@ -28,23 +29,20 @@ export function ImportEnvForm({ envImport, onCancel }: IImportEnvFormProps): JSX
     <form noValidate className="contents" onSubmit={handleSubmit}>
       <DialogBody className="flex flex-col gap-6">
         {error !== null && (
-          <Alert tone="danger" role="alert" title={t("importFailed")}>
+          <Alert tone="danger" role="alert" title={t.fixed("importFailed")}>
             {describe(error)}
           </Alert>
         )}
         <EnvContentField value={content} onChange={setContent} isMissing={hasSubmitted && isMissing} />
-        <Field orientation="horizontal" label={t("importReplace")} description={t("importReplaceHint")}>
+        <Field
+          orientation="horizontal"
+          label={t.fixed("importReplace")}
+          description={t.fixed("importReplaceHint")}
+        >
           <Switch checked={shouldReplace} onCheckedChange={setShouldReplace} />
         </Field>
       </DialogBody>
-      <DialogFooter>
-        <Button type="button" disabled={isPending} onClick={onCancel}>
-          {t("cancel")}
-        </Button>
-        <Button type="submit" variant="primary" isLoading={isPending}>
-          {t("importSubmit")}
-        </Button>
-      </DialogFooter>
+      <ImportEnvFooter envImport={envImport} onCancel={onCancel} />
     </form>
   );
 }

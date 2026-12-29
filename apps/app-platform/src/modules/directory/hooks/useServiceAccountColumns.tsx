@@ -23,17 +23,17 @@ export function useServiceAccountColumns(): IDataTableColumn<IServiceAccount>[] 
   return [
     {
       id: "name",
-      header: t("serviceAccountsColumnsName"),
+      header: t.fixed("serviceAccountsColumnsName"),
       cell: (account) => <ServiceAccountName serviceAccount={account} />,
     },
     {
       id: "status",
-      header: t("serviceAccountsColumnsStatus"),
+      header: t.fixed("serviceAccountsColumnsStatus"),
       cell: (account) => <ServiceAccountStatusBadge serviceAccount={account} />,
     },
     {
       id: "owner",
-      header: t("serviceAccountsColumnsOwner"),
+      header: t.fixed("serviceAccountsColumnsOwner"),
       cell: (account) =>
         account.ownerId === undefined ? null : (
           <PrincipalLink principal={{ type: "users", id: account.ownerId }} name={nameOf(account.ownerId)} />
@@ -41,12 +41,12 @@ export function useServiceAccountColumns(): IDataTableColumn<IServiceAccount>[] 
     },
     {
       id: "expiresAt",
-      header: t("serviceAccountsColumnsExpires"),
+      header: t.fixed("serviceAccountsColumnsExpires"),
       cell: (account) => <MutedText text={formatDate(i18n, account.expiresAt, never)} />,
     },
     {
       id: "createdAt",
-      header: t("serviceAccountsColumnsCreated"),
+      header: t.fixed("serviceAccountsColumnsCreated"),
       align: "end",
       cell: (account) => <MutedText text={formatDate(i18n, account.createdAt, "")} />,
     },

@@ -31,8 +31,8 @@ export function TeamsResults({ search, shouldShowMembers }: ITeamsResultsProps):
     return (
       <EmptyState
         icon={<Users />}
-        title={t(isSearching ? "teamsNoMatch" : "teamsEmpty")}
-        description={t(isSearching ? "teamsNoMatchDescription" : "teamsEmptyDescription")}
+        title={t.fixed(isSearching ? "teamsNoMatch" : "teamsEmpty")}
+        description={t.fixed(isSearching ? "teamsNoMatchDescription" : "teamsEmptyDescription")}
       />
     );
   }

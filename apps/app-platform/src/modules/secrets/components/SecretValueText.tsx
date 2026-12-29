@@ -17,7 +17,7 @@ export function SecretValueText({ value }: ISecretValueTextProps): JSX.Element {
       {value === undefined ? (
         <span className="font-mono text-fg-muted">
           <span aria-hidden="true">{"•".repeat(16)}</span>
-          <span className="sr-only">{t("valueHidden")}</span>
+          <span className="sr-only">{t.fixed("valueHidden")}</span>
         </span>
       ) : (
         <>

@@ -1,5 +1,6 @@
-import { type Language, SUPPORTED_LANGUAGES } from "@fundusstack/module-sdk";
+import { createFixedText, type Language, SUPPORTED_LANGUAGES } from "@fundusstack/module-sdk";
 import { createInstance } from "i18next";
+import type { IWebhooksTextKey } from "../interfaces/IWebhooksTextKey.ts";
 import type { IWebhooksTranslate } from "../interfaces/IWebhooksTranslate.ts";
 import de from "../locales/de/webhooks.json";
 import en from "../locales/en/webhooks.json";
@@ -30,5 +31,9 @@ export function createWebhooksTranslate(language: Language): IWebhooksTranslate 
     returnNull: false,
   });
   const t = instance.getFixedT(language, NAMESPACE);
-  return (key, values = {}) => t(key, values);
+  const translate = (key: IWebhooksTextKey, values: Readonly<Record<string, string | number>> = {}): string =>
+    t(key, values);
+  return Object.assign(translate, {
+    fixed: createFixedText<IWebhooksTextKey>((key, options) => t(key, options)),
+  });
 }

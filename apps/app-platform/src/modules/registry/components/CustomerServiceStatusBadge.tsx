@@ -13,11 +13,11 @@ export function CustomerServiceStatusBadge({ status }: ICustomerServiceStatusBad
   const t = useRegistryText();
   return status === "disabled" ? (
     <Badge tone="neutral" hasDot>
-      {t("statusDisabled")}
+      {t.fixed("statusDisabled")}
     </Badge>
   ) : (
     <Badge tone="success" hasDot>
-      {t("statusActive")}
+      {t.fixed("statusActive")}
     </Badge>
   );
 }

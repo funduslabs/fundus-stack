@@ -27,7 +27,7 @@ export function MoveTeamDialog(props: IMoveTeamDialogProps): JSX.Element {
       <DialogContent {...returnFocus} closeLabel={i18n.t("orgAccess.close")}>
         <DialogHeader>
           <DialogTitle>{t("teamsMoveDialogTitle", { name: props.team.name })}</DialogTitle>
-          <DialogDescription>{t("teamsMoveDescription")}</DialogDescription>
+          <DialogDescription>{t.fixed("teamsMoveDescription")}</DialogDescription>
         </DialogHeader>
         {props.open && <MoveTeamForm {...props} />}
       </DialogContent>

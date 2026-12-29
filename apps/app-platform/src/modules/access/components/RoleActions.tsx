@@ -21,7 +21,7 @@ export function RoleActions({ role, etag }: IRoleActionsProps): JSX.Element {
   return (
     <>
       <Button onClick={handleEdit}>
-        <Pencil /> {t("rolesEdit")}
+        <Pencil /> {t.fixed("rolesEdit")}
       </Button>
       <DeleteRoleButton version={{ id: role.id, etag }} name={role.name} />
       <RoleFormDialog mode="edit" role={role} etag={etag} open={isEditing} onOpenChange={setIsEditing} />

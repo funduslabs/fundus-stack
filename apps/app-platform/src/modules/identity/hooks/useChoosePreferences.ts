@@ -19,7 +19,7 @@ export function useChoosePreferences(): (changes: Partial<IHostPreferences>) => 
     setPreferences(changes);
     save.mutate(changes, {
       onError: (error) =>
-        toast(t("appearanceNotSaved"), { description: errorText(i18n, error), variant: "error" }),
+        toast(t.fixed("appearanceNotSaved"), { description: errorText(i18n, error), variant: "error" }),
     });
   };
 }

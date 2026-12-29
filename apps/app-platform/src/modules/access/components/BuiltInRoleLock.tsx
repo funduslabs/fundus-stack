@@ -11,7 +11,7 @@ import { useAccessText } from "../hooks/useAccessText.ts";
  */
 export function BuiltInRoleLock(): JSX.Element {
   const t = useAccessText();
-  const explanation = t("rolesBuiltInTooltip");
+  const explanation = t.fixed("rolesBuiltInTooltip");
   return (
     <Tooltip content={explanation}>
       <span className="inline-flex text-fg-muted">

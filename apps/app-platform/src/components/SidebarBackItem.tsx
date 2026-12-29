@@ -18,7 +18,7 @@ export function SidebarBackItem({ path }: ISidebarBackItemProps): JSX.Element {
   return (
     <SidebarItem asChild icon={<ArrowLeft />}>
       <Link to={path}>
-        {product ? i18n.t("shell.backTo", { name: product.name }) : i18n.t("shell.backToOverview")}
+        {product ? i18n.t("shell.backTo", { name: product.name }) : i18n.fixed("shell.backToOverview")}
       </Link>
     </SidebarItem>
   );

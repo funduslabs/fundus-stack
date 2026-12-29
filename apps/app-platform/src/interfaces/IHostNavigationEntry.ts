@@ -2,6 +2,7 @@ import type { IHostNavigationChildren } from "./IHostNavigationChildren.ts";
 import type { IHostNavigationCount } from "./IHostNavigationCount.ts";
 import type { IHostNavigationGroup } from "./IHostNavigationGroup.ts";
 import type { IHostNavigationSection } from "./IHostNavigationSection.ts";
+import type { IHostTextKey } from "./IHostTextKey.ts";
 import type { ILocalizedText } from "./ILocalizedText.ts";
 
 /** The sidebar entry of a page of the host (`HOST_NAVIGATION`), or of a page of a module among them. */
@@ -17,7 +18,7 @@ export interface IHostNavigationEntry {
   /** A name of the `@fundusstack/module-sdk/components` icon set. */
   readonly icon: string;
   /** The key of its label among the host's texts, e.g. `users.title`; for a page of a module the label itself. */
-  readonly label: string | ILocalizedText;
+  readonly label: IHostTextKey | ILocalizedText;
   /** The sub-items of the entry; with `productSettings` it hides without any. */
   readonly children?: IHostNavigationChildren;
   /** What the sidebar counts at the entry; no number without it. */

@@ -34,14 +34,14 @@ export function AddTeamMembersForm({ team, members, onDone }: IAddTeamMembersFor
           popupSide="top"
         />
         {write.error !== null && (
-          <Alert tone="danger" role="alert" title={i18n.t("orgAccess.notSaved")}>
+          <Alert tone="danger" role="alert" title={i18n.fixed("orgAccess.notSaved")}>
             {describeWriteError(i18n, write.error)}
           </Alert>
         )}
       </DialogBody>
       <DialogFooter>
         <Button type="button" onClick={onDone}>
-          {i18n.t("orgAccess.cancel")}
+          {i18n.fixed("orgAccess.cancel")}
         </Button>
         <Button
           type="submit"
@@ -49,7 +49,7 @@ export function AddTeamMembersForm({ team, members, onDone }: IAddTeamMembersFor
           isLoading={write.isPending}
           disabled={memberKeys.length === 0}
         >
-          {t("membersAddSubmit")}
+          {t.fixed("membersAddSubmit")}
         </Button>
       </DialogFooter>
     </form>

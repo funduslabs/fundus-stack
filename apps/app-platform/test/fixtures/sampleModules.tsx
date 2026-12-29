@@ -147,6 +147,7 @@ const notes = defineModule({
   slug: "notes",
   version: "1.0.0",
   platform: PLATFORM,
+  hasRecordingMarks: true,
   isEnabled: ({ permissions }) => permissions.has("notes.use"),
   extensionPoints: [notebooksBanner],
   plugins: [

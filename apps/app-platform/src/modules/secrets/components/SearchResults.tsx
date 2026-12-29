@@ -26,7 +26,7 @@ export function SearchResults({ search, folders }: ISearchResultsProps): JSX.Ele
       emptyState={
         <EmptyState
           icon={<SearchX />}
-          title={t("searchEmpty")}
+          title={t.fixed("searchEmpty")}
           description={t("searchEmptyDescription", { search })}
         />
       }

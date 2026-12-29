@@ -16,7 +16,7 @@ export function SecretFolderField({ paths, value, onChange }: ISecretFolderField
     if (path !== null) onChange(path);
   }
   return (
-    <Field label={t("createSecretFolder")}>
+    <Field label={t.fixed("createSecretFolder")}>
       <Combobox
         options={paths.map((path) => ({ value: path, label: path }))}
         value={value}

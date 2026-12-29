@@ -20,15 +20,15 @@ export function UserReadError({ error }: IUserReadErrorProps): JSX.Element {
   const t = useDirectoryText();
   return (
     <Page>
-      <h1 className="sr-only">{t("userNotFoundTitle")}</h1>
+      <h1 className="sr-only">{t.fixed("userNotFoundTitle")}</h1>
       {isHidden(error) ? (
         <EmptyState
           icon={<UserX />}
-          title={t("userNotFoundTitle")}
-          description={t("userNotFound")}
+          title={t.fixed("userNotFoundTitle")}
+          description={t.fixed("userNotFound")}
           actions={
             <Button asChild>
-              <Link to="/organization/users">{t("userBackToUsers")}</Link>
+              <Link to="/organization/users">{t.fixed("userBackToUsers")}</Link>
             </Button>
           }
         />

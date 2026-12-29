@@ -16,23 +16,23 @@ export function useSessionColumns(): readonly IDataTableColumn<IOwnSession>[] {
   return [
     {
       id: "method",
-      header: t("sessionMethod"),
+      header: t.fixed("sessionMethod"),
       cell: (session) => (
         <span className="flex items-center gap-2 font-medium">
-          {t(session.method === "sso" ? "methodSso" : "methodEmailCode")}
-          {session.isCurrent && <Badge tone="data">{t("currentSession")}</Badge>}
+          {t.fixed(session.method === "sso" ? "methodSso" : "methodEmailCode")}
+          {session.isCurrent && <Badge tone="data">{t.fixed("currentSession")}</Badge>}
         </span>
       ),
     },
     {
       id: "lastActiveAt",
-      header: t("sessionLastActive"),
+      header: t.fixed("sessionLastActive"),
       cell: (session) => formatDateTime(i18n.language, session.lastActiveAt),
     },
-    { id: "ipAddress", header: t("sessionAddress"), cell: (session) => session.ipAddress ?? "–" },
+    { id: "ipAddress", header: t.fixed("sessionAddress"), cell: (session) => session.ipAddress ?? "–" },
     {
       id: "userAgent",
-      header: t("sessionDevice"),
+      header: t.fixed("sessionDevice"),
       cell: (session) => (
         <span className="block max-w-64 truncate" title={session.userAgent ?? undefined}>
           {session.userAgent ?? "–"}

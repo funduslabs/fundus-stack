@@ -39,8 +39,8 @@ export function ServiceAccountsTable({ accounts }: IServiceAccountsTableProps): 
         emptyState={
           <EmptyState
             icon={<Bot />}
-            title={t("serviceAccountsEmpty")}
-            description={t("serviceAccountsEmptyDescription")}
+            title={t.fixed("serviceAccountsEmpty")}
+            description={t.fixed("serviceAccountsEmptyDescription")}
           />
         }
       />

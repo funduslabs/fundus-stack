@@ -33,10 +33,10 @@ export function DeleteFolderDialog({ open, isShown, onOpenChange }: IFolderDialo
       isShown={isShown}
       onOpenChange={onOpenChange}
       title={t("deleteFolderTitle", { path })}
-      description={t(
+      description={t.fixed(
         open.entryPath === undefined ? "deleteFolderDescription" : "deleteSourceFolderDescription",
       )}
-      confirm={t("deleteFolder")}
+      confirm={t.fixed("deleteFolder")}
       deletion={useDeleteFolder(open)}
       onDeleted={handleDeleted}
     />

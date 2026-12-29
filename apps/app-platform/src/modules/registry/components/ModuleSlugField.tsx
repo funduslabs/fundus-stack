@@ -12,7 +12,7 @@ import type { IModuleSlugFieldProps } from "../interfaces/IModuleSlugFieldProps.
 export function ModuleSlugField({ draft, error, onChange }: IModuleSlugFieldProps): JSX.Element {
   const t = useRegistryText();
   return (
-    <Field label={t("slug")} description={t("modulesSlugDescription")} error={error} required>
+    <Field label={t.fixed("slug")} description={t.fixed("modulesSlugDescription")} error={error} required>
       <Input
         className="font-mono"
         autoComplete="off"

@@ -15,7 +15,7 @@ export function ApplicationLastUse({ lastUsedAt }: IApplicationLastUseProps): JS
   const { i18n } = useHost();
   return (
     <span className="text-fg-muted">
-      {lastUsedAt == null ? t("applicationsNever") : formatTimestamp(i18n.language, lastUsedAt, true)}
+      {lastUsedAt == null ? t.fixed("applicationsNever") : formatTimestamp(i18n.language, lastUsedAt, true)}
     </span>
   );
 }

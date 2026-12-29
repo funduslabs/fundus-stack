@@ -33,7 +33,7 @@ export function AuthenticatorAppsSection(): JSX.Element {
   const actions = useMfaFactorRowActions(rows, isBreakGlass || isOrganizationRequired);
   const add = <AddAuthenticatorButton disabled={hasPending || factors.isPending} />;
   return (
-    <PageSection title={t("appsTitle")} description={t("appsDescription")} actions={add}>
+    <PageSection title={t.fixed("appsTitle")} description={t.fixed("appsDescription")} actions={add}>
       <div className="flex flex-col gap-3">
         <AuthenticatorAppsNotes
           isSso={session?.method === "sso"}
@@ -51,7 +51,7 @@ export function AuthenticatorAppsSection(): JSX.Element {
             getRowActions={actions.getRowActions}
             caption={t("appsTitle")}
             isLoading={factors.isPending}
-            emptyState={t("appsEmpty")}
+            emptyState={t.fixed("appsEmpty")}
           />
         )}
       </div>

@@ -28,9 +28,12 @@ export function ProductSettingsPage(): JSX.Element {
   }
   return (
     <Page>
-      <PageHeader title={t("productSettingsTitle")} description={t("productSettingsDescription")} />
+      <PageHeader
+        title={t.fixed("productSettingsTitle")}
+        description={t.fixed("productSettingsDescription")}
+      />
       {products.length === 0 ? (
-        <EmptyState icon={<Settings />} title={t("productSettingsEmpty")} />
+        <EmptyState icon={<Settings />} title={t.fixed("productSettingsEmpty")} />
       ) : (
         <ProductSettingsList products={products} slug={slug} />
       )}

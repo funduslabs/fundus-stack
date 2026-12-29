@@ -19,10 +19,10 @@ export function LoadFailedAlert({ error, onRetry }: ILoadFailedAlertProps): JSX.
   return (
     <Alert
       tone={isOfSource ? "warning" : "danger"}
-      title={t(isOfSource ? "sourceFailed" : "loadFailed")}
+      title={t.fixed(isOfSource ? "sourceFailed" : "loadFailed")}
       actions={
         <Button size="sm" onClick={onRetry}>
-          {t("retry")}
+          {t.fixed("retry")}
         </Button>
       }
     >

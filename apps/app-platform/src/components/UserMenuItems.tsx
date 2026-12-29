@@ -26,10 +26,10 @@ export function UserMenuItems({ onSupportSelect }: IUserMenuItemsProps): JSX.Ele
   return (
     <>
       <DropdownMenuItem onSelect={handleProfileSelect}>
-        <UserRound aria-hidden="true" /> {i18n.t("shell.profile")}
+        <UserRound aria-hidden="true" /> {i18n.fixed("shell.profile")}
       </DropdownMenuItem>
       <DropdownMenuItem onSelect={handleApplicationsSelect}>
-        <AppWindow aria-hidden="true" /> {i18n.t("shell.myApplications")}
+        <AppWindow aria-hidden="true" /> {i18n.fixed("shell.myApplications")}
       </DropdownMenuItem>
       {tours.map(({ key, title, start }) => (
         <DropdownMenuItem key={key} onSelect={start}>
@@ -38,7 +38,7 @@ export function UserMenuItems({ onSupportSelect }: IUserMenuItemsProps): JSX.Ele
       ))}
       <SupportMenuItem onSelect={onSupportSelect} />
       <DropdownMenuItem onSelect={signOut}>
-        <LogOut aria-hidden="true" /> {i18n.t("shell.signOut")}
+        <LogOut aria-hidden="true" /> {i18n.fixed("shell.signOut")}
       </DropdownMenuItem>
     </>
   );

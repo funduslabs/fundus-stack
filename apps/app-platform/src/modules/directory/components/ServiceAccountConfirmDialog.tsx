@@ -32,16 +32,16 @@ export function ServiceAccountConfirmDialog({
       <AlertDialogContent onCloseAutoFocus={actions.returnFocus.onCloseAutoFocus}>
         <AlertDialogHeader>
           <AlertDialogTitle>{t(texts.title, { name: serviceAccount.name })}</AlertDialogTitle>
-          <AlertDialogDescription>{t(texts.description)}</AlertDialogDescription>
+          <AlertDialogDescription>{t.fixed(texts.description)}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>{i18n.t("common.cancel")}</AlertDialogCancel>
+          <AlertDialogCancel>{i18n.fixed("common.cancel")}</AlertDialogCancel>
           <AlertDialogAction
             variant="danger"
             disabled={actions.update.isPending || actions.remove.isPending}
             onClick={actions.handleConfirm}
           >
-            {t(texts.confirm)}
+            {t.fixed(texts.confirm)}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

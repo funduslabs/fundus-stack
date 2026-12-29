@@ -43,12 +43,12 @@ function CustomerServices(): JSX.Element {
   const register = !isOff && (
     <Button ref={registerButton} variant="primary" onClick={() => setIsRegistering(true)}>
       <Plus aria-hidden />
-      {t("register")}
+      {t.fixed("register")}
     </Button>
   );
   return (
     <Page>
-      <PageHeader title={t("title")} description={t("description")} actions={register} />
+      <PageHeader title={t.fixed("title")} description={t.fixed("description")} actions={register} />
       <FeatureOffNotice feature={PLATFORM_FEATURES.connectCustomerServices} />
       <AuthorityNotice />
       <CustomerServicesTable />

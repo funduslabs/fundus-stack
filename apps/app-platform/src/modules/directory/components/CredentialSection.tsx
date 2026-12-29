@@ -42,7 +42,7 @@ export function CredentialSection<TAttributes>(
           disabled={query.isFetchingNextPage}
           onClick={handleMore}
         >
-          {i18n.t("common.more")}
+          {i18n.fixed("common.more")}
         </Button>
       )}
     </PageSection>

@@ -24,7 +24,7 @@ export function useRoleRowActions(
     const role = { id, name };
     const assign: IRowAction = {
       id: "assign",
-      label: t("assigneesAssign"),
+      label: t.fixed("assigneesAssign"),
       icon: <UserPlus aria-hidden="true" />,
       onSelect: () => onChoose({ kind: "assign", role }),
     };
@@ -33,13 +33,13 @@ export function useRoleRowActions(
       assign,
       {
         id: "rename",
-        label: t("rolesEdit"),
+        label: t.fixed("rolesEdit"),
         icon: <Pencil aria-hidden="true" />,
         onSelect: () => onChoose({ kind: "rename", role }),
       },
       {
         id: "delete",
-        label: t("rolesDelete"),
+        label: t.fixed("rolesDelete"),
         icon: <Trash2 aria-hidden="true" />,
         variant: "danger",
         onSelect: () => onChoose({ kind: "delete", role }),

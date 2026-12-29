@@ -24,10 +24,10 @@ export function ClientCredentialButtons({
   return (
     <>
       <Button size="sm" onClick={handleRegisterKey}>
-        <FileKey /> {t("serviceAccountsCredentialsRegisterKey")}
+        <FileKey /> {t.fixed("serviceAccountsCredentialsRegisterKey")}
       </Button>
       <Button ref={createButton} size="sm" onClick={handleCreateSecret}>
-        <Plus /> {t("serviceAccountsCredentialsCreate")}
+        <Plus /> {t.fixed("serviceAccountsCredentialsCreate")}
       </Button>
     </>
   );

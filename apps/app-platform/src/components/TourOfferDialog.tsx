@@ -36,19 +36,19 @@ export function TourOfferDialog({ tour, onAnswer }: ITourOfferDialogProps): JSX.
     <Dialog open onOpenChange={handleOpenChange}>
       <DialogContent onOpenAutoFocus={focusDialog}>
         <DialogHeader>
-          <DialogTitle>{i18n.t("tours.question")}</DialogTitle>
-          <DialogDescription>{i18n.t("tours.description")}</DialogDescription>
+          <DialogTitle>{i18n.fixed("tours.question")}</DialogTitle>
+          <DialogDescription>{i18n.fixed("tours.description")}</DialogDescription>
         </DialogHeader>
         <DialogBody className="flex flex-col gap-4">
           <Card>
             <CardHeader title={tour.title} description={tour.description} />
           </Card>
-          <Text tone="muted">{i18n.t("tours.later")}</Text>
+          <Text tone="muted">{i18n.fixed("tours.later")}</Text>
         </DialogBody>
         <DialogFooter>
-          <Button onClick={() => onAnswer("exploration")}>{i18n.t("tours.explore")}</Button>
+          <Button onClick={() => onAnswer("exploration")}>{i18n.fixed("tours.explore")}</Button>
           <Button variant="primary" onClick={() => onAnswer("tour")}>
-            {i18n.t("tours.start")}
+            {i18n.fixed("tours.start")}
           </Button>
         </DialogFooter>
       </DialogContent>

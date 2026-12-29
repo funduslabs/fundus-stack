@@ -27,7 +27,7 @@ export function UsersPage(): JSX.Element {
   if (list.users.isError && list.rows.length === 0 && isHidden(list.users.error)) return <UsersHidden />;
   return (
     <Page>
-      <PageHeader title={t("usersTitle")} actions={canManage ? <InviteUserDialog /> : undefined} />
+      <PageHeader title={t.fixed("usersTitle")} actions={canManage ? <InviteUserDialog /> : undefined} />
       <UsersToolbar list={list} />
       <UsersTable list={list} />
       {canManage && <InvitationsSection />}

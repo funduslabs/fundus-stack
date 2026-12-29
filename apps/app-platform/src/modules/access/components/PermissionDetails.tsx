@@ -30,12 +30,12 @@ export function PermissionDetails({ permission }: IPermissionDetailsProps): JSX.
         title={name}
         description={permission.description}
       />
-      <PageSection title={t("permissionsDetails")}>
+      <PageSection title={t.fixed("permissionsDetails")}>
         <DescriptionList
           items={[
-            { term: t("id"), details: <Code>{permission.id}</Code> },
+            { term: t.fixed("id"), details: <Code>{permission.id}</Code> },
             {
-              term: t("permissionsNamespace"),
+              term: t.fixed("permissionsNamespace"),
               details: namespaceName(namespaceOf(permission)),
             },
           ]}

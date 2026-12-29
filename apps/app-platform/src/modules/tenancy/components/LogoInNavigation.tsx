@@ -25,7 +25,7 @@ export function LogoInNavigation({ file, theme }: ILogoInNavigationProps): JSX.E
       <div className="rule-b flex h-12 items-center gap-2 px-4 text-base">
         <Logo name={name} src={file} size="md" isDecorative />
         <span className="min-w-0 truncate font-semibold">{name}</span>
-        <span className="text-fg-subtle">{i18n.t("shell.separator")}</span>
+        <span className="text-fg-subtle">{i18n.fixed("shell.separator")}</span>
         <span className="shrink-0">{area}</span>
         <ChevronDown className="-ml-1 size-3.5 shrink-0 text-fg-subtle" />
       </div>

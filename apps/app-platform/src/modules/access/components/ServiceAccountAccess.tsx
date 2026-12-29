@@ -32,7 +32,7 @@ export function ServiceAccountAccess({ serviceAccount, canManage }: IServiceAcco
   const failed = assignedRoles.error ?? assignedPermissions.error;
   const isPending = assignedRoles.isPending || assignedPermissions.isPending;
   return (
-    <PageSection title={t("serviceAccountTitle")} description={t("serviceAccountDescription")}>
+    <PageSection title={t.fixed("serviceAccountTitle")} description={t.fixed("serviceAccountDescription")}>
       {failed !== null && <Alert tone="danger">{errorText(i18n, failed)}</Alert>}
       {failed === null && isPending && <Skeleton className="h-24" />}
       {failed === null && !isPending && (

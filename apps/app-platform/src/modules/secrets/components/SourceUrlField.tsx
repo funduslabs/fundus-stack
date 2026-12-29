@@ -16,7 +16,12 @@ export function SourceUrlField({ form }: ISourceUrlFieldProps): JSX.Element {
     form.change({ url });
   }
   return (
-    <Field label={t("sourceUrl")} description={t("sourceUrlHint")} error={form.errors.url} required>
+    <Field
+      label={t.fixed("sourceUrl")}
+      description={t.fixed("sourceUrlHint")}
+      error={form.errors.url}
+      required
+    >
       <UrlField value={form.draft.url} onChange={handleChange} />
     </Field>
   );

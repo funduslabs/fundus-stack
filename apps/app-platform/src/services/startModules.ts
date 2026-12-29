@@ -42,7 +42,7 @@ export function startModules(args: IStartModulesArgs): Pick<IBootedHost, "access
   watchUsagePages({
     router,
     usage,
-    isModule: (slug) => args.moduleList.some((module) => module.slug === slug),
+    modules: modules.states,
     isLoading: (slug) => loading.includes(slug),
   });
   connectUsageReceivers({ plugins: modules.registry, usage });

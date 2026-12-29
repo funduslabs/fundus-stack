@@ -46,7 +46,7 @@ export function PrincipalDrawer(props: IPrincipalDrawerProps): JSX.Element {
       footer={
         <>
           <Button asChild className="me-auto">
-            <Link to={`${PRINCIPAL_PAGES[type]}/${encodeURIComponent(id)}`}>{t("drawerOpenPage")}</Link>
+            <Link to={`${PRINCIPAL_PAGES[type]}/${encodeURIComponent(id)}`}>{t.fixed("drawerOpenPage")}</Link>
           </Button>
           <Actions key={id} id={id} onDeleted={handleDeleted} />
         </>

@@ -29,7 +29,7 @@ export function useSettingsForm({ service }: ICustomerServiceProps): ICustomerSe
     if (hasFieldErrors(found) || update.isPending || !isChanged) return false;
     return update.mutateAsync({ id: service.id, changes: { etag: service.etag, ...changes } }).then(
       () => {
-        toast(t("saved"), { variant: "success" });
+        toast(t.fixed("saved"), { variant: "success" });
         return true;
       },
       (error: Error) => {

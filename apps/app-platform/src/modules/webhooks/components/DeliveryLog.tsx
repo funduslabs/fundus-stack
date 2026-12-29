@@ -30,10 +30,10 @@ export function DeliveryLog({ subscriptionId, isActive }: IDeliveryLogProps): JS
   const isAnyInFlight = rows.some((row) => isInFlight(row.status));
   useDeliveryPolling({ subscriptionId, isInFlight: isAnyInFlight, isFetchingNextPage, refetch });
   return (
-    <PageSection title={t("deliveriesTitle")} description={t("deliveriesDescription")}>
+    <PageSection title={t.fixed("deliveriesTitle")} description={t.fixed("deliveriesDescription")}>
       {deliveries.isError ? (
         <LoadFailedAlert
-          title={t("deliveriesLoadFailed")}
+          title={t.fixed("deliveriesLoadFailed")}
           error={deliveries.error}
           onRetry={() => void deliveries.refetch()}
         />

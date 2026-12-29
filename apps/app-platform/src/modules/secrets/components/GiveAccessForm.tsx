@@ -34,14 +34,14 @@ export function GiveAccessForm(props: IGiveAccessDialogProps): JSX.Element {
         {form.hasTeams && (
           <Field
             orientation="horizontal"
-            label={t("accessIncludeSubteams")}
-            description={t("accessIncludeSubteamsDescription")}
+            label={t.fixed("accessIncludeSubteams")}
+            description={t.fixed("accessIncludeSubteamsDescription")}
           >
             <Switch checked={form.isIncludingSubteams} onCheckedChange={form.setIsIncludingSubteams} />
           </Field>
         )}
         {form.error !== null && (
-          <Alert tone="danger" role="alert" title={t("accessGiveFailed")}>
+          <Alert tone="danger" role="alert" title={t.fixed("accessGiveFailed")}>
             {describe(form.error)}
           </Alert>
         )}

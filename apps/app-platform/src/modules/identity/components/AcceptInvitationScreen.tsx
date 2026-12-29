@@ -29,7 +29,10 @@ export function AcceptInvitationScreen(props: IAcceptInvitationPageProps): JSX.E
   }
   if (token === undefined) {
     return (
-      <AuthLayout title={t("invitationIncompleteTitle")} description={t("invitationIncompleteDescription")} />
+      <AuthLayout
+        title={t.fixed("invitationIncompleteTitle")}
+        description={t.fixed("invitationIncompleteDescription")}
+      />
     );
   }
   return <AcceptInvitationForm {...props} token={token} onSignIn={setSignIn} />;

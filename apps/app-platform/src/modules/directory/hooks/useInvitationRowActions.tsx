@@ -26,23 +26,23 @@ export function useInvitationRowActions(
   const revoke = useRevokeInvitation(emailOf);
   const askFor = (id: string): void =>
     ask({
-      title: t("invitationsRevokeTitle"),
+      title: t.fixed("invitationsRevokeTitle"),
       description: t("invitationsRevokeDescription", { email: emailOf(id) }),
-      confirm: t("invitationsRevoke"),
+      confirm: t.fixed("invitationsRevoke"),
       isDanger: true,
       run: () => revoke.mutate(id),
     });
   const getRowActions = ({ id }: IResourceObject<IInvitationAttributes>): readonly IRowAction[] => [
     {
       id: "resend",
-      label: t("invitationsResend"),
+      label: t.fixed("invitationsResend"),
       icon: <Send aria-hidden="true" />,
       isDisabled: resend.isPending,
       onSelect: () => resend.mutate(id),
     },
     {
       id: "revoke",
-      label: t("invitationsRevoke"),
+      label: t.fixed("invitationsRevoke"),
       icon: <Ban aria-hidden="true" />,
       variant: "danger",
       isDisabled: revoke.isPending,

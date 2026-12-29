@@ -23,7 +23,7 @@ export function useIdentityProviderTest(id: string): {
   const run = (): void =>
     test.mutate(undefined, {
       onError: (error) =>
-        toast(t("testCouldNotRun"), { description: errorText(i18n, error), variant: "error" }),
+        toast(t.fixed("testCouldNotRun"), { description: errorText(i18n, error), variant: "error" }),
     });
   return { test, run };
 }

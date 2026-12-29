@@ -30,14 +30,14 @@ export function AcceptInvitationForm(props: IAcceptInvitationFormProps): JSX.Ele
   return (
     <AuthLayout
       data-page="accept-invitation"
-      title={t("invitationTitle")}
-      description={t("invitationDescription")}
+      title={t.fixed("invitationTitle")}
+      description={t.fixed("invitationDescription")}
       footer={noticeUrls && <PrivacyNoticeLink language={i18n.language} urls={noticeUrls} />}
     >
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
         {acceptance.failure !== undefined && (
           <Alert tone="danger" role="alert">
-            {t(invitationErrorOf(acceptance.failure))}
+            {t.fixed(invitationErrorOf(acceptance.failure))}
           </Alert>
         )}
         <DisplayNameField

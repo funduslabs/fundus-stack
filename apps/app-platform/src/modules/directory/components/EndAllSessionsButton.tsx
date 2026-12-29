@@ -25,11 +25,11 @@ export function EndAllSessionsButton({ userId, name, act }: IEndAllSessionsButto
       tone="danger"
       disabled={act.isPending}
       title={t("credentialsEndAllTitle", { name })}
-      description={t("credentialsEndAllDescription")}
-      confirm={t("credentialsEndAll")}
+      description={t.fixed("credentialsEndAllDescription")}
+      confirm={t.fixed("credentialsEndAll")}
       onConfirm={handleConfirm}
     >
-      {t("credentialsEndAll")}
+      {t.fixed("credentialsEndAll")}
     </ConfirmButton>
   );
 }

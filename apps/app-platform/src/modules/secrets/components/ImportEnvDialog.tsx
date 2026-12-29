@@ -21,7 +21,7 @@ export function ImportEnvDialog({ open, isShown, onOpenChange }: IFolderDialogPr
       isShown={isShown}
       onOpenChange={onOpenChange}
       title={t("importTitle", { path: open.path })}
-      description={t("importDescription")}
+      description={t.fixed("importDescription")}
     >
       <ImportEnv folderId={open.folder?.id ?? ""} onDone={handleDone} />
     </FormDialog>

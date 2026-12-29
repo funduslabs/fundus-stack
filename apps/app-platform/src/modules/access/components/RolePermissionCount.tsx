@@ -18,7 +18,7 @@ export function RolePermissionCount({ role, isLabelled }: IRolePermissionCountPr
   const catalogue = useAllPermissions();
   const { permissionIds = [] } = role;
   if (permissionIds.length === 0)
-    return <span className="whitespace-nowrap text-fg-muted">{t("rolesPermissionsNone")}</span>;
+    return <span className="whitespace-nowrap text-fg-muted">{t.fixed("rolesPermissionsNone")}</span>;
   return (
     <PermissionTag
       isLabelled={isLabelled}

@@ -67,10 +67,52 @@ test("a page view has the pattern of the route, never an ID, a query or a title"
     "/notes/notebooks",
     ...routes.map(({ route }) => route),
   ]);
-  expect(usage.pages.every(({ isRecordable }) => !isRecordable)).toBe(true);
+  // An address no page has is not recorded, nor is a module before it says that it sets the marks.
+  for (const { route, isRecordable } of usage.pages)
+    expect(isRecordable, route).toBe(route !== undefined && !route.endsWith("{path}"));
   for (const secret of [BOB, "private", "section", "Bob", "ada"]) {
     expect(JSON.stringify(usage)).not.toContain(secret);
   }
+});
+
+test("a page with secrets and a module without marks are announced and marked as never recorded", async ({
+  page,
+}) => {
+  await openConsole(page);
+  /** Whether the last announced page may be recorded, and whether what it shows is marked. */
+  const recordingOf = async (address: string) => {
+    await navigate(page, address);
+    const { pages } = await usageOf(page);
+    const isMarked = await page
+      .getByRole("main")
+      .evaluate((main) => main.querySelector('[data-recording="never-record"]') !== null);
+    return { route: pages.at(-1)?.route, isRecordable: pages.at(-1)?.isRecordable, isMarked };
+  };
+  const recorded = { isRecordable: true, isMarked: false };
+  const neverRecorded = { isRecordable: false, isMarked: true };
+  const addresses = [
+    ["/organization/teams", recorded],
+    ["/secrets", neverRecorded],
+    ["/organization/identity-providers", neverRecorded],
+    // Neither a page of the host nor known to be one of a module.
+    ["/organization/{page}", neverRecorded],
+    ["/crashing/items/{itemId}", neverRecorded],
+    ["/notes/shared", recorded],
+  ] as const;
+  for (const [route, expected] of addresses)
+    await expect
+      .poll(() => recordingOf(route.replace("{itemId}", "itm-ada").replace("{page}", "ada")))
+      .toEqual({ route, ...expected });
+});
+
+test("a recording leaves the texts of the console readable, and no name", async ({ page }) => {
+  await openConsole(page);
+  await navigate(page, "/organization/users");
+  const main = page.getByRole("main");
+  await expect(main.getByText("Bob", { exact: true }).first()).toBeVisible();
+  const readable = await main.locator('[data-recording="fixed-text"]').allTextContents();
+  expect(readable).toEqual(expect.arrayContaining(["Users", "Status"]));
+  expect(readable).not.toContain("Bob");
 });
 
 test("a page is announced before it is rendered", async ({ page }) => {

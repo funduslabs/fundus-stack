@@ -34,19 +34,19 @@ export function WebhookConfirmDialog({ confirmation, url }: IWebhookConfirmDialo
     >
       <AlertDialogContent onCloseAutoFocus={confirmation.onCloseAutoFocus}>
         <AlertDialogHeader>
-          <AlertDialogTitle>{t(isDelete ? "detailDeleteTitle" : "detailRotateTitle")}</AlertDialogTitle>
+          <AlertDialogTitle>{t.fixed(isDelete ? "detailDeleteTitle" : "detailRotateTitle")}</AlertDialogTitle>
           <AlertDialogDescription>
-            {isDelete ? t("detailDeleteDescription", { url: url ?? "" }) : t("detailRotateDescription")}
+            {isDelete ? t("detailDeleteDescription", { url: url ?? "" }) : t.fixed("detailRotateDescription")}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>{t("detailCancel")}</AlertDialogCancel>
+          <AlertDialogCancel>{t.fixed("detailCancel")}</AlertDialogCancel>
           <AlertDialogAction
             variant={isDelete ? "danger" : "primary"}
             disabled={confirmation.isPending}
             onClick={handleClick}
           >
-            {t(isDelete ? "detailDeleteConfirm" : "detailRotateConfirm")}
+            {t.fixed(isDelete ? "detailDeleteConfirm" : "detailRotateConfirm")}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

@@ -22,7 +22,7 @@ export function DeliveryStatus({ delivery }: IDeliveryProps): JSX.Element {
       {status !== undefined && (
         // Only deliveries still on their way move: pending pings, failed ticks until the next attempt.
         <Badge tone={DELIVERY_TONES[status]} hasDot isAnimated={isInFlight(status)}>
-          {t(DELIVERY_STATUS_TEXTS[status])}
+          {t.fixed(DELIVERY_STATUS_TEXTS[status])}
         </Badge>
       )}
       {status === "failed" && nextAttemptAt !== undefined && nextAttemptAt !== null && (

@@ -25,14 +25,14 @@ export function useRenewCodesAction(ask: IConfirmationState["ask"]): IRenewCodes
     const run = (): void => renew.mutate(factor, { onSuccess: setCodes, onError });
     return {
       id: "renew",
-      label: t("newCodes"),
+      label: t.fixed("newCodes"),
       icon: <RefreshCw aria-hidden="true" />,
       isDisabled: renew.isPending,
       onSelect: () =>
         ask({
           title: t("newCodesTitle", { name: factor.name }),
-          description: t("newCodesDescription"),
-          confirm: t("newCodesConfirm"),
+          description: t.fixed("newCodesDescription"),
+          confirm: t.fixed("newCodesConfirm"),
           run,
         }),
     };

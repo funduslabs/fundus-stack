@@ -19,7 +19,7 @@ export function MoreTeamMembers({ members, className = "" }: IMoreTeamMembersPro
       isLoading={members.isFetchingNextPage}
       onClick={() => void members.fetchNextPage()}
     >
-      {i18n.t("orgAccess.loadMore")}
+      {i18n.fixed("orgAccess.loadMore")}
     </Button>
   );
 }

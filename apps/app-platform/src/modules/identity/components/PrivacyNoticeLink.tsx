@@ -15,7 +15,7 @@ export function PrivacyNoticeLink({ language, urls }: IPrivacyNoticeLinkProps): 
   const t = useAuthText(language);
   return (
     <Link href={urls[language]} target="_blank" rel="noreferrer" variant="muted" className="underline">
-      {t("privacyNotice")}
+      {t.fixed("privacyNotice")}
     </Link>
   );
 }

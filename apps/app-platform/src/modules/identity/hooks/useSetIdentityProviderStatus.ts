@@ -28,7 +28,9 @@ export function useSetIdentityProviderStatus(): UseMutationResult<
       // The answer carries the new ETag; the next change needs it at once.
       queryClient.setQueryData(platformQueryKey(scope, "identityProviders", "get", updated.id), updated);
       void queryClient.invalidateQueries({ queryKey: platformQueryKey(scope, "identityProviders", "list") });
-      toast(t(updated.status === "active" ? "detailEnabled" : "detailDisabled"), { variant: "success" });
+      toast(t.fixed(updated.status === "active" ? "detailEnabled" : "detailDisabled"), {
+        variant: "success",
+      });
     },
     onError,
   });

@@ -36,7 +36,13 @@ export function UsersDataTable({ list }: IUserListProps): JSX.Element {
         sort={list.sort}
         onSortChange={list.handleSortChange}
         isLoading={list.users.isPending}
-        emptyState={<EmptyState icon={<Users />} title={t("usersEmpty")} description={t("usersEmptyHint")} />}
+        emptyState={
+          <EmptyState
+            icon={<Users />}
+            title={t.fixed("usersEmpty")}
+            description={t.fixed("usersEmptyHint")}
+          />
+        }
       />
       <ConfirmDialog confirmation={confirmation} onClose={close} />
     </>

@@ -35,7 +35,7 @@ export function useCustomerServiceRowActions(): IRowActions<ICustomerService> {
     const onSuccess = (): void => void toast(t(isActive ? "disabled" : "enabled", { name }));
     return {
       id: "toggle",
-      label: t(isActive ? "disable" : "enable"),
+      label: t.fixed(isActive ? "disable" : "enable"),
       icon: isActive ? <Pause aria-hidden="true" /> : <Play aria-hidden="true" />,
       onSelect: () =>
         readCurrent(row, ({ id, etag }) =>
@@ -49,7 +49,7 @@ export function useCustomerServiceRowActions(): IRowActions<ICustomerService> {
       ...(isOff ? [] : [toggleActionOf(row, name)]),
       {
         id: "remove",
-        label: t("remove"),
+        label: t.fixed("remove"),
         icon: <Trash2 aria-hidden="true" />,
         variant: "danger",
         onSelect: () => readCurrent(row, askToRemove),

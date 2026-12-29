@@ -18,15 +18,15 @@ export function CustomerServiceManifestSection({ service }: ICustomerServiceProp
   const t = useRegistryText();
   const { language } = useHost().i18n;
   return (
-    <PageSection title={t("manifestTitle")} description={t("manifestDescription")}>
+    <PageSection title={t.fixed("manifestTitle")} description={t.fixed("manifestDescription")}>
       <DescriptionList
         items={[
-          { term: t("manifestState"), details: <CustomerServiceManifestState service={service} /> },
+          { term: t.fixed("manifestState"), details: <CustomerServiceManifestState service={service} /> },
           {
-            term: t("manifestFetchedAt"),
+            term: t.fixed("manifestFetchedAt"),
             details: service.manifestFetchedAt
               ? formatDateTime(language, service.manifestFetchedAt)
-              : t("manifestNeverFetched"),
+              : t.fixed("manifestNeverFetched"),
           },
         ]}
       />

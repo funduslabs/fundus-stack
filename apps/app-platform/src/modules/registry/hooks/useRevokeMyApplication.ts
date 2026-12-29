@@ -27,7 +27,7 @@ export function useRevokeMyApplication(): UseMutationResult<Response, Error, IAu
         variant: "success",
       });
     },
-    onError: () => toast(t("myApplicationsRevokeFailed"), { variant: "error" }),
+    onError: () => toast(t.fixed("myApplicationsRevokeFailed"), { variant: "error" }),
     onSettled: () =>
       queryClient.invalidateQueries({ queryKey: ["platform", "users", userId, "applications"] }),
   });

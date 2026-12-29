@@ -9,5 +9,5 @@ import { useDirectoryText } from "../hooks/useDirectoryText.ts";
  */
 export function BreakGlassBadge(): JSX.Element {
   const t = useDirectoryText();
-  return <Badge tone="warning">{t("usersBreakGlass")}</Badge>;
+  return <Badge tone="warning">{t.fixed("usersBreakGlass")}</Badge>;
 }

@@ -29,7 +29,7 @@ export function IdentityProviderOverview({ provider }: IIdentityProviderOverview
   const editButton = useRef<HTMLButtonElement>(null);
   const handleSaved = (_saved: IVersionedIdentityProvider): void => {
     setIsEditing(false);
-    toast(t("saved"), { variant: "success" });
+    toast(t.fixed("saved"), { variant: "success" });
   };
   const actions = (
     <div className="flex flex-wrap gap-2">

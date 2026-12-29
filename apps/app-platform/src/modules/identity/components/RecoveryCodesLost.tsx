@@ -14,11 +14,11 @@ export function RecoveryCodesLost({ language, onContinue }: IRecoveryCodesLostPr
   const t = useAuthText(language);
   return (
     <AuthLayout
-      title={t("signInRecoveryCodesLostTitle")}
-      description={t("signInRecoveryCodesLostDescription")}
+      title={t.fixed("signInRecoveryCodesLostTitle")}
+      description={t.fixed("signInRecoveryCodesLostDescription")}
     >
       <Button variant="primary" size="lg" className="w-full" onClick={onContinue}>
-        {t("signInContinue")}
+        {t.fixed("signInContinue")}
       </Button>
     </AuthLayout>
   );

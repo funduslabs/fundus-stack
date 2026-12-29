@@ -20,16 +20,18 @@ export function ApplicationsMore({
   if (isFetchNextPageError) {
     const retry = (
       <Button size="sm" onClick={onFetchNextPage}>
-        {t("retry")}
+        {t.fixed("retry")}
       </Button>
     );
-    return <Alert tone="danger" className="mt-4" title={t("applicationsLoadMoreFailed")} actions={retry} />;
+    return (
+      <Alert tone="danger" className="mt-4" title={t.fixed("applicationsLoadMoreFailed")} actions={retry} />
+    );
   }
   if (!hasNextPage) return null;
   return (
     <div className="mt-4 flex justify-center">
       <Button isLoading={isFetchingNextPage} onClick={onFetchNextPage}>
-        {t("applicationsLoadMore")}
+        {t.fixed("applicationsLoadMore")}
       </Button>
     </div>
   );

@@ -14,8 +14,8 @@ export function EventTypesField({ draft, fields, onChange }: ICreateWebhookField
   const t = useWebhooksText();
   return (
     <Field
-      label={t("formEventTypes")}
-      description={t("formEventTypesDescription")}
+      label={t.fixed("formEventTypes")}
+      description={t.fixed("formEventTypesDescription")}
       error={fields.errors.eventTypes}
       required
     >

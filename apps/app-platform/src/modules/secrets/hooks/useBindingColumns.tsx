@@ -16,16 +16,20 @@ export function useBindingColumns(): IDataTableColumn<ISecretBindingResource>[] 
   return [
     {
       id: "service",
-      header: t("usedByService"),
+      header: t.fixed("usedByService"),
       cell: ({ relationships }) => <ConsumerName consumer={relationships?.consumer?.data?.id ?? "–"} />,
     },
     {
       id: "purpose",
-      header: t("usedByPurpose"),
+      header: t.fixed("usedByPurpose"),
       cell: ({ attributes }) => (
         <span className="font-mono text-sm">{attributes.object ?? attributes.declaredName ?? "–"}</span>
       ),
     },
-    { id: "since", header: t("usedBySince"), cell: ({ attributes }) => formatTime(attributes.createdAt) },
+    {
+      id: "since",
+      header: t.fixed("usedBySince"),
+      cell: ({ attributes }) => formatTime(attributes.createdAt),
+    },
   ];
 }

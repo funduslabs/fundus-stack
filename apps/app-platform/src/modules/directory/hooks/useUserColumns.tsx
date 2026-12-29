@@ -20,7 +20,7 @@ export function useUserColumns(): IDataTableColumn<IUser>[] {
   return [
     {
       id: "displayName",
-      header: t("usersName"),
+      header: t.fixed("usersName"),
       isSortable: true,
       cell: (user) => (
         <TableCellText
@@ -35,17 +35,17 @@ export function useUserColumns(): IDataTableColumn<IUser>[] {
     },
     {
       id: "status",
-      header: t("usersStatus"),
+      header: t.fixed("usersStatus"),
       cell: (user) => <UserStatusCell user={user} />,
     },
     {
       id: "mfa",
-      header: t("usersMfa"),
+      header: t.fixed("usersMfa"),
       cell: (user) => <MfaStatus isEnabled={user.isMfaEnabled === true} />,
     },
     {
       id: "lastSignInAt",
-      header: t("usersLastSignIn"),
+      header: t.fixed("usersLastSignIn"),
       isSortable: true,
       align: "end",
       cell: (user) => (

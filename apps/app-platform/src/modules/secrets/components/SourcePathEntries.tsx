@@ -29,7 +29,7 @@ export function SourcePathEntries({ sourceId, path, onPathChange }: ISourcePathB
       <div className="p-4">
         {query.isError && <LoadFailedAlert error={query.error} onRetry={handleRetry} />}
         {query.isPending && <Spinner label={t("loading")} />}
-        {query.isSuccess && <Text tone="muted">{t("createFolderSourceEmpty")}</Text>}
+        {query.isSuccess && <Text tone="muted">{t.fixed("createFolderSourceEmpty")}</Text>}
       </div>
     );
   return (

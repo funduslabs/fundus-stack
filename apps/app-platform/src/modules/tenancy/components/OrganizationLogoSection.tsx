@@ -22,14 +22,14 @@ export function OrganizationLogoSection({ canEdit }: IOrganizationLogoSectionPro
   const hasLogo = typeof logo.data?.data.attributes.image === "string";
   const canUpload = canEdit && logo.isSuccess;
   return (
-    <OrganizationSettingsSection slug="logo" description={t("logoDescription")}>
+    <OrganizationSettingsSection slug="logo" description={t.fixed("logoDescription")}>
       <div className="flex flex-col items-start gap-4">
         {canUpload && <LogoChooser hasLogo={hasLogo} />}
         {!canUpload && hasLogo && <CurrentLogo />}
         {!canUpload && !hasLogo && (
           <div className="flex min-h-10 max-w-full flex-wrap items-center gap-3">
             <OrganizationLogo size="xl" />
-            {logo.isSuccess && <Text tone="muted">{t("logoMissing")}</Text>}
+            {logo.isSuccess && <Text tone="muted">{t.fixed("logoMissing")}</Text>}
           </div>
         )}
       </div>

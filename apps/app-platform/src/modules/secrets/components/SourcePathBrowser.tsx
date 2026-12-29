@@ -15,7 +15,7 @@ import { SourcePathEntries } from "./SourcePathEntries.tsx";
 export function SourcePathBrowser(props: ISourcePathBrowserProps): JSX.Element {
   const t = useSecretsText();
   return (
-    <Fieldset legend={t("createFolderSourcePath")}>
+    <Fieldset legend={t.fixed("createFolderSourcePath")}>
       <div className="rounded-md border border-border">
         <div className="rule-b px-4 py-2">
           <SourcePathBreadcrumb {...props} />
@@ -23,7 +23,7 @@ export function SourcePathBrowser(props: ISourcePathBrowserProps): JSX.Element {
         <SourcePathEntries {...props} />
       </div>
       <Text size="sm" tone="muted">
-        {t("createFolderSourcePathHint")}
+        {t.fixed("createFolderSourcePathHint")}
       </Text>
     </Fieldset>
   );

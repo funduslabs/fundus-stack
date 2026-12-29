@@ -20,8 +20,10 @@ export function TeamParentField(props: ITeamParentFieldProps): JSX.Element {
   }
   return (
     <Field
-      label={t("teamsParent")}
-      info={<InfoPopover title={t("teamsInheritedRoles")}>{t("teamsParentDescription")}</InfoPopover>}
+      label={t.fixed("teamsParent")}
+      info={
+        <InfoPopover title={t.fixed("teamsInheritedRoles")}>{t.fixed("teamsParentDescription")}</InfoPopover>
+      }
     >
       <Combobox
         options={[{ value: TOP_LEVEL_OPTION, label: t("teamsParentNone") }, ...teams]}

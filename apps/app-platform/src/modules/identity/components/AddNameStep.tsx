@@ -39,11 +39,11 @@ export function AddNameStep({ onAdded }: IAddNameStepProps): JSX.Element {
   return (
     <form onSubmit={handleSubmit} noValidate>
       <DialogHeader>
-        <DialogTitle>{t("addTitle")}</DialogTitle>
-        <DialogDescription>{t("addNameDescription")}</DialogDescription>
+        <DialogTitle>{t.fixed("addTitle")}</DialogTitle>
+        <DialogDescription>{t.fixed("addNameDescription")}</DialogDescription>
       </DialogHeader>
       <DialogBody className="flex flex-col gap-4">
-        <Field label={t("appName")} error={isBlank ? t("addNameRequired") : undefined} required>
+        <Field label={t.fixed("appName")} error={isBlank ? t.fixed("addNameRequired") : undefined} required>
           <Input
             name="name"
             maxLength={120}
@@ -55,7 +55,7 @@ export function AddNameStep({ onAdded }: IAddNameStepProps): JSX.Element {
         </Field>
         {add.isError && <Alert tone="danger">{errorText(i18n, add.error)}</Alert>}
       </DialogBody>
-      <SubmitFooter submitLabel={t("addContinue")} isPending={add.isPending} />
+      <SubmitFooter submitLabel={t.fixed("addContinue")} isPending={add.isPending} />
     </form>
   );
 }

@@ -34,10 +34,10 @@ export function CreateFolderForm(props: ICreateFolderFormProps): JSX.Element {
       </DialogBody>
       <DialogFooter>
         <Button type="button" disabled={form.isPending} onClick={props.onDone}>
-          {t("cancel")}
+          {t.fixed("cancel")}
         </Button>
         <Button type="submit" variant="primary" isLoading={form.isPending}>
-          {t("createFolderSubmit")}
+          {t.fixed("createFolderSubmit")}
         </Button>
       </DialogFooter>
     </form>

@@ -21,8 +21,8 @@ export function useAskToRemoveModule(
     const name = module.name ?? module.slug ?? "";
     ask({
       title: t("removeTitle", { name }),
-      description: t("modulesRemoveDescription"),
-      confirm: t("remove"),
+      description: t.fixed("modulesRemoveDescription"),
+      confirm: t.fixed("remove"),
       isDanger: true,
       run: () => remove.mutate(module, { onSuccess: () => handleRemoved(name) }),
     });

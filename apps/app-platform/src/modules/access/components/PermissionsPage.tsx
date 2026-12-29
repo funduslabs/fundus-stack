@@ -18,7 +18,7 @@ export function PermissionsPage(): JSX.Element {
   const permissions = useAllPermissions();
   return (
     <Page>
-      <PageHeader title={i18n.t("orgAccess.permissions.title")} />
+      <PageHeader title={i18n.fixed("orgAccess.permissions.title")} />
       {permissions.isError ? (
         <ReadFailure error={permissions.error} />
       ) : permissions.data === undefined ? (

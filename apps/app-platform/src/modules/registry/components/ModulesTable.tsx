@@ -24,7 +24,9 @@ export function ModulesTable(props: IModulesTableProps): JSX.Element {
   const columns = useModuleColumns();
   const { getRowActions, confirmation, close } = useModuleRowActions();
   if (props.error !== null)
-    return <RegistryLoadFailed title={t("modulesLoadFailed")} error={props.error} onRetry={props.onRetry} />;
+    return (
+      <RegistryLoadFailed title={t.fixed("modulesLoadFailed")} error={props.error} onRetry={props.onRetry} />
+    );
   return (
     <>
       <DataTable
@@ -43,8 +45,8 @@ export function ModulesTable(props: IModulesTableProps): JSX.Element {
         emptyState={
           <EmptyState
             icon={<Puzzle />}
-            title={t("modulesEmpty")}
-            description={t("modulesEmptyDescription")}
+            title={t.fixed("modulesEmpty")}
+            description={t.fixed("modulesEmptyDescription")}
           />
         }
       />

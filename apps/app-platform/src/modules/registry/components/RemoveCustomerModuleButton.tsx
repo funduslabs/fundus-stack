@@ -38,17 +38,17 @@ export function RemoveCustomerModuleButton({ module }: ICustomerModuleProps): JS
     <AlertDialog open={isConfirming} onOpenChange={setIsConfirming}>
       <Button variant="danger" onClick={() => setIsConfirming(true)}>
         <Trash2 aria-hidden />
-        {t("remove")}
+        {t.fixed("remove")}
       </Button>
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>{t("removeTitle", { name })}</AlertDialogTitle>
-          <AlertDialogDescription>{t("modulesRemoveDescription")}</AlertDialogDescription>
+          <AlertDialogDescription>{t.fixed("modulesRemoveDescription")}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>{t("cancel")}</AlertDialogCancel>
+          <AlertDialogCancel>{t.fixed("cancel")}</AlertDialogCancel>
           <AlertDialogAction variant="danger" disabled={remove.isPending} onClick={handleConfirm}>
-            {t("remove")}
+            {t.fixed("remove")}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

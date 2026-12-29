@@ -9,7 +9,7 @@ export interface ICredentialSectionProps<TAttributes> {
   /** The heading of the section and the caption of its table. */
   readonly title: string;
   /** What the credentials are. */
-  readonly description: string;
+  readonly description: ReactNode;
   /** The query of the credentials. */
   readonly query: UseInfiniteQueryResult<InfiniteData<IReadCollection<TAttributes>, string>>;
   /** The headings of the columns. */

@@ -12,9 +12,9 @@ import type { ISyncedBadgeProps } from "../interfaces/ISyncedBadgeProps.ts";
 export function SyncedBadge({ type }: ISyncedBadgeProps): JSX.Element {
   const t = useDirectoryText();
   return (
-    <Tooltip content={t(type === "teams" ? "teamsManagedHint" : "membersManagedHint")}>
+    <Tooltip content={t.fixed(type === "teams" ? "teamsManagedHint" : "membersManagedHint")}>
       <span className="relative z-1 flex w-fit shrink-0">
-        <Badge tone="info">{t("teamsManaged")}</Badge>
+        <Badge tone="info">{t.fixed("teamsManaged")}</Badge>
       </span>
     </Tooltip>
   );

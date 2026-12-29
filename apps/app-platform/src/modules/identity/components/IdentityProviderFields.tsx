@@ -4,6 +4,7 @@ import { useIdentityProvidersText } from "../hooks/useIdentityProvidersText.ts";
 import type { IIdentityProviderFieldsProps } from "../interfaces/IIdentityProviderFieldsProps.ts";
 import { draftInputOf } from "../services/draftInputOf.ts";
 import { IdentityProviderClientFields } from "./IdentityProviderClientFields.tsx";
+import { IdentityProviderScopeFields } from "./IdentityProviderScopeFields.tsx";
 
 /**
  * The fields of an identity provider: name, issuer, client ID and secret,
@@ -16,12 +17,17 @@ export function IdentityProviderFields(props: IIdentityProviderFieldsProps): JSX
   const t = useIdentityProvidersText();
   return (
     <>
-      <Field label={t("formName")} description={t("formNameDescription")} error={props.errors.name} required>
+      <Field
+        label={t.fixed("formName")}
+        description={t.fixed("formNameDescription")}
+        error={props.errors.name}
+        required
+      >
         <Input maxLength={100} {...draftInputOf(props, "name")} />
       </Field>
       <Field
-        label={t("formIssuer")}
-        description={t("formIssuerDescription")}
+        label={t.fixed("formIssuer")}
+        description={t.fixed("formIssuerDescription")}
         error={props.errors.issuer}
         required
       >
@@ -34,21 +40,7 @@ export function IdentityProviderFields(props: IIdentityProviderFieldsProps): JSX
         />
       </Field>
       <IdentityProviderClientFields {...props} />
-      <Field label={t("formScopes")} description={t("formScopesDescription")} error={props.errors.scopesText}>
-        <Input autoComplete="off" spellCheck={false} {...draftInputOf(props, "scopesText")} />
-      </Field>
-      <Field
-        label={t("formEmailDomains")}
-        description={t("formEmailDomainsDescription")}
-        error={props.errors.emailDomainsText}
-      >
-        <Input
-          autoComplete="off"
-          spellCheck={false}
-          placeholder={t("formEmailDomainsPlaceholder")}
-          {...draftInputOf(props, "emailDomainsText")}
-        />
-      </Field>
+      <IdentityProviderScopeFields {...props} />
     </>
   );
 }

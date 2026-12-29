@@ -20,13 +20,13 @@ export function useSessionRowActions(): IRowActions<IOwnSession> {
   const end = useEndSession();
   const askFor = (session: IOwnSession): void =>
     ask({
-      title: t("endSessionTitle"),
-      description: t("endSessionDescription"),
-      confirm: t("endSession"),
+      title: t.fixed("endSessionTitle"),
+      description: t.fixed("endSessionDescription"),
+      confirm: t.fixed("endSession"),
       isDanger: true,
       run: () =>
         end.mutate(session, {
-          onSuccess: () => toast(t("sessionEnded"), { variant: "success" }),
+          onSuccess: () => toast(t.fixed("sessionEnded"), { variant: "success" }),
           onError: (error) => toast(errorText(i18n, error), { variant: "error" }),
         }),
     });
@@ -35,7 +35,7 @@ export function useSessionRowActions(): IRowActions<IOwnSession> {
     return [
       {
         id: "end",
-        label: t("endSession"),
+        label: t.fixed("endSession"),
         icon: <LogOut aria-hidden="true" />,
         variant: "danger",
         isDisabled: end.isPending,

@@ -15,7 +15,7 @@ export function FolderStoreField({ form }: ICreateFolderFormPartProps): JSX.Elem
     form.change({ isFromSource: value === "source" });
   }
   return (
-    <Fieldset legend={t("createFolderStore")}>
+    <Fieldset legend={t.fixed("createFolderStore")}>
       <RadioGroup
         aria-label={t("createFolderStore")}
         value={form.draft.isFromSource ? "source" : "internal"}
@@ -23,13 +23,13 @@ export function FolderStoreField({ form }: ICreateFolderFormPartProps): JSX.Elem
       >
         <RadioGroupItem
           value="internal"
-          label={t("createFolderInternal")}
-          description={t("createFolderInternalHint")}
+          label={t.fixed("createFolderInternal")}
+          description={t.fixed("createFolderInternalHint")}
         />
         <RadioGroupItem
           value="source"
-          label={t("createFolderFromSource")}
-          description={t("createFolderSourceHint")}
+          label={t.fixed("createFolderFromSource")}
+          description={t.fixed("createFolderSourceHint")}
         />
       </RadioGroup>
     </Fieldset>

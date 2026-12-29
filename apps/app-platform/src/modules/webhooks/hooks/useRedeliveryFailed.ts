@@ -14,10 +14,10 @@ export function useRedeliveryFailed(): (error: Error) => void {
   const refresh = useRefreshWebhooks();
   return (error) => {
     if (error instanceof FundusError && error.code === "subscription_disabled") {
-      toast(t("deliveriesRedeliverDisabled"), { variant: "error" });
+      toast(t.fixed("deliveriesRedeliverDisabled"), { variant: "error" });
       void refresh();
       return;
     }
-    toast(t("deliveriesRedeliverFailed"), { description: error.message, variant: "error" });
+    toast(t.fixed("deliveriesRedeliverFailed"), { description: error.message, variant: "error" });
   };
 }

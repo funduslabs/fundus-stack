@@ -17,7 +17,7 @@ export function IdentityProviderSummary({ provider }: IIdentityProviderProps): J
   const items = useIdentityProviderFacts(provider);
   return (
     <Card>
-      <CardHeader titleAs="h2" title={t("detailOverview")} />
+      <CardHeader titleAs="h2" title={t.fixed("detailOverview")} />
       <CardContent>
         <DescriptionList items={items} />
       </CardContent>

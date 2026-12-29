@@ -31,13 +31,13 @@ export function useUserRowActions(): IRowActions<IUser> {
     const isSelf = user.id === session.principal.id;
     const reactivate: IRowAction = {
       id: "reactivate",
-      label: t("userReactivate"),
+      label: t.fixed("userReactivate"),
       icon: <UserCheck aria-hidden="true" />,
       onSelect: () => readCurrent(user, (current) => setStatus.mutate({ ...current, status: "active" })),
     };
     const deactivate: IRowAction = {
       id: "deactivate",
-      label: t("userDeactivate"),
+      label: t.fixed("userDeactivate"),
       icon: <UserX aria-hidden="true" />,
       isDisabled: isSelf,
       onSelect: () => readCurrent(user, askToDeactivate),
@@ -46,7 +46,7 @@ export function useUserRowActions(): IRowActions<IUser> {
       user.status === "deactivated" ? reactivate : deactivate,
       {
         id: "delete",
-        label: t("userDelete"),
+        label: t.fixed("userDelete"),
         icon: <Trash2 aria-hidden="true" />,
         variant: "danger",
         isDisabled: isSelf,
