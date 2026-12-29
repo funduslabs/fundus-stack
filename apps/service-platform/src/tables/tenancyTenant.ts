@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { bigint, boolean, check, jsonb, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
+import { bigint, boolean, check, integer, jsonb, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
 import { uuidColumn } from "./uuidColumn.ts";
 import { platformSchema } from "./platformSchema.ts";
 import type { ITenantSettings } from "../interfaces/ITenantSettings.ts";
@@ -80,6 +80,20 @@ export const tenancyTenant = platformSchema.table(
     closedAt: timestamp("closed_at", { withTimezone: true }),
     /** The invented owner of a demo until it is handed over. */
     exampleOwnerId: uuidColumn("example_owner_id"),
+    /**
+     * When a demo was handed over; one an operator created counts from its
+     * creation. Written once: the trigger `tenancy_tenant_demo_history` of
+     * migration 0057 refuses another time, and one for a demo that is handed
+     * over already. Null before, for every other tenant and for a demo whose
+     * hand-over is older than the column.
+     */
+    handedOverAt: timestamp("handed_over_at", { withTimezone: true }),
+    /**
+     * How many real people ever got an account in a demo, only a number: the
+     * trigger `tenancy_tenant_demo_history` lets it only rise. Null for every
+     * other tenant and for a demo that is older than the column.
+     */
+    peopleCount: integer("people_count"),
     /** When the tenant was created. */
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     /** When the tenant was last changed. */
@@ -100,6 +114,14 @@ export const tenancyTenant = platformSchema.table(
     check(
       "tenancy_tenant_closed_at",
       sql`(${table.closedAt} is null or ${table.isDemo}) and (${table.phase} <> 'filling' or ${table.closedAt} is null) and (${table.phase} <> 'closing' or ${table.closedAt} is not null)`,
+    ),
+    check(
+      "tenancy_tenant_handed_over_at",
+      sql`${table.handedOverAt} is null or (${table.isDemo} and ${table.phase} = 'handed_over')`,
+    ),
+    check(
+      "tenancy_tenant_people_count",
+      sql`${table.peopleCount} is null or (${table.isDemo} and ${table.peopleCount} >= 0)`,
     ),
     check(
       "tenancy_tenant_example_owner",

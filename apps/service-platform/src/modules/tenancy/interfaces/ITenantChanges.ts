@@ -23,6 +23,8 @@ export interface ITenantChanges {
   readonly phase?: "closing" | "handed_over";
   /** When the filling ended, on the database's clock (`databaseClock`). */
   readonly closedAt?: SQL<Date>;
+  /** When the demo was handed over, on the database's clock (`databaseClock`). */
+  readonly handedOverAt?: SQL<Date>;
   /** The invented owner of a demo being filled; cleared by the hand-over. */
   readonly exampleOwnerId?: string | null;
   /** New language for users who chose none. */

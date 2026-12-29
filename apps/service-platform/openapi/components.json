@@ -1292,6 +1292,18 @@
             "type": "boolean",
             "description": "Whether the user interface reports a click on the link to `contactUrl` (`createDemoContactRequest`). `true` or absent.",
             "readOnly": true
+          },
+          "handedOverAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the demo was handed over to its owner; a demo an operator created counts from its creation. Never changes, whatever happens to the end date or the status of the demo. Absent when it is not known, before the hand-over, and when `isActive` is `false`.",
+            "readOnly": true
+          },
+          "peopleCount": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "How many real people have ever got an account in the demo. Never falls: deleted people stay counted, and somebody who is deleted and comes back counts again. Invented people do not count. Absent when it is not known, and when `isActive` is `false`.",
+            "readOnly": true
           }
         }
       },

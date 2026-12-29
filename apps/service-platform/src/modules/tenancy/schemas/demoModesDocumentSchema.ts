@@ -13,6 +13,8 @@ export const demoModesDocumentSchema = z.object({
       offFeatures: z.array(z.string()).optional(),
       contactUrl: z.url().optional(),
       isContactReported: z.boolean().optional(),
+      handedOverAt: z.iso.datetime().optional(),
+      peopleCount: z.int().min(0).optional(),
     }),
     links: z.object({ self: z.string() }).optional(),
   }),

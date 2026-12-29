@@ -13,7 +13,7 @@ defineRouteMeta({
     tags: ["organization"],
     summary: "Get the demo mode of your organization",
     description:
-      "Whether features are switched off because the organization is a demo, which ones and where to ask about them. A service refuses these features itself and asks for the state on every use; the user interface shows something else in their place. Only the tenant of the credential decides: no parameter or header changes the answer.",
+      "Whether features are switched off because the organization is a demo, which ones and where to ask about them, and, for a demo, when it was handed over and how many people have had an account in it. A service refuses these features itself and asks for the state on every use; the user interface shows something else in their place. Only the tenant of the credential decides: no parameter or header changes the answer.",
     servers: [{ url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } }],
     parameters: [{ name: "fields[demo-modes]", in: "query", schema: { type: "string" } }],
     responses: {

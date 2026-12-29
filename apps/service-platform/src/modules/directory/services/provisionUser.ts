@@ -8,6 +8,7 @@ import { emitEvent } from "../../../repositories/emitEvent.ts";
 import { enqueueRelationshipWrite } from "../../../repositories/enqueueRelationshipWrite.ts";
 import { reserveQueuedRelationships } from "../../../repositories/reserveQueuedRelationships.ts";
 import { insertUser } from "../repositories/insertUser.ts";
+import { lockHandedOverDemo } from "../repositories/lockHandedOverDemo.ts";
 import { toNewUserRelationships } from "./toNewUserRelationships.ts";
 
 /**
@@ -30,9 +31,11 @@ export async function provisionUser(
   input: IProvisionUserArgs,
 ): Promise<IResult<IUser | undefined, IRequestError>> {
   const { transaction } = input;
+  const demo = await lockHandedOverDemo(transaction);
   const allowed = await assertAddressAllowed(transaction, input);
   if (!allowed.isOk) return allowed;
   const user = await insertUser(transaction, {
+    demo,
     id: createUuidV7(),
     email: input.email,
     displayName: input.displayName,

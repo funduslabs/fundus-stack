@@ -53,6 +53,31 @@ describe("demoMode.get", () => {
     server.use(http.get(DEMO_MODE, () => demoMode(attributes)));
     expect(await callerOf().demoMode.get()).toEqual({ isOk: true, value: { id: TENANT, ...attributes } });
   });
+
+  it("reads when a demo was handed over and how many people it has had", async () => {
+    const attributes = {
+      isActive: true,
+      offFeatures: [],
+      handedOverAt: "2026-12-01T08:00:00.000Z",
+      peopleCount: 11,
+    };
+    server.use(http.get(DEMO_MODE, () => demoMode(attributes)));
+    expect(await callerOf().demoMode.get()).toEqual({ isOk: true, value: { id: TENANT, ...attributes } });
+  });
+
+  it("leaves out what the platform does not say", async () => {
+    server.use(http.get(DEMO_MODE, () => demoMode({ isActive: true, offFeatures: [] })));
+    const mode = await callerOf().demoMode.get();
+    expect(mode).toEqual({ isOk: true, value: { id: TENANT, isActive: true, offFeatures: [] } });
+  });
+
+  it.each([{ handedOverAt: "yesterday" }, { peopleCount: -1 }, { peopleCount: "3" }, { peopleCount: null }])(
+    "is an error for the unreadable value %j",
+    async (value) => {
+      server.use(http.get(DEMO_MODE, () => demoMode({ isActive: true, offFeatures: [], ...value })));
+      expect((await callerOf().demoMode.get()).isOk).toBe(false);
+    },
+  );
 });
 
 describe("createRequireFeature", () => {

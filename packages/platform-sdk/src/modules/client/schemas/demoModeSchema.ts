@@ -8,4 +8,6 @@ export const demoModeSchema: z.ZodType<IDemoMode> = z.object({
   offFeatures: z.array(z.string()),
   contactUrl: z.string().exactOptional(),
   isContactReported: z.boolean().exactOptional(),
+  handedOverAt: z.iso.datetime().exactOptional(),
+  peopleCount: z.int().min(0).exactOptional(),
 });
