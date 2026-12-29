@@ -136,14 +136,18 @@ Then("that mail names the language {string}", function (this: PlatformWorld, lan
 
 Then("the stand-in mail service takes that mail", { timeout: 60_000 }, async function (this: PlatformWorld) {
   const id = requireServiceMail(this);
-  const since = Number(this.values.get("mailAnswerSince") ?? 0);
-  const taken = await waitUntil(() => postsOf(this, id).find((received) => received.receivedAt >= since), {
+  const isTaken = ({ status = 0 }: ServiceMail): boolean => status >= 200 && status < 300;
+  await waitUntil(() => postsOf(this, id).find(isTaken), {
     timeoutMs: 50_000,
-    description: `a post of the mail ${id} after the answer changed`,
+    description: `a post of the mail ${id} that the mail service took`,
   });
   await sleep(2000);
-  const later = postsOf(this, id).filter((received) => received.receivedAt > taken.receivedAt);
-  strictEqual(later.length, 0, `The mail ${id} was posted again after the mail service took it.`);
+  const posts = postsOf(this, id);
+  strictEqual(
+    posts.findIndex(isTaken),
+    posts.length - 1,
+    `The mail ${id} was posted again after the mail service took it.`,
+  );
 });
 
 Then(

@@ -24,6 +24,10 @@ export function serviceMailsOf(world: PlatformWorld): ServiceMail[] {
         now: new Date(delivery.receivedAt),
       });
       ok(received.isOk, `The mail service got a post outside its contract: ${JSON.stringify(received)}`);
-      return { mail: received.value, receivedAt: delivery.receivedAt };
+      return {
+        mail: received.value,
+        receivedAt: delivery.receivedAt,
+        ...(delivery.status === undefined ? {} : { status: delivery.status }),
+      };
     });
 }
