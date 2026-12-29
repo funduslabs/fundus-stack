@@ -1,5 +1,5 @@
 # Runs a branch of this repository on the development cluster, without waiting for tests (04 Continuous integration
-# § 4.8 (7)): builds the images for amd64, signs them and writes their digests to fundus-cloud, from where Argo CD
+# § 4.8 (7)): builds the images for amd64 and the charts, signs them and writes them to fundus-cloud, from where Argo CD
 # deploys them.
 #
 # Development runs `next`. To run another branch:   gh workflow run deploy-development.yml --ref <branch>
@@ -143,8 +143,46 @@ jobs:
           retention-days: 1
           overwrite: true
 
+  # The charts that the umbrella chart of fundus-cloud carries, so a change to a template reaches development too.
+  chart:
+    needs: select
+    if: needs.select.outputs.deploy == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      packages: write
+      # The OIDC token that signs the charts (scripts/signArtifact.sh).
+      id-token: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+        with:
+          version: 2026.12.6
+          install_args: helm jq cosign
+      # cosign reads the login of Docker.
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Package, push and sign the charts
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          helm registry login ghcr.io --username "$GITHUB_ACTOR" --password-stdin <<< "$TOKEN"
+          scripts/publishDevelopmentCharts.sh "$RUNNER_TEMP/charts" fundus-platform
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: charts
+          path: ${{ runner.temp }}/charts
+          retention-days: 1
+          overwrite: true
+
   pin:
-    needs: image
+    needs: [image, chart]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -153,6 +191,10 @@ jobs:
           pattern: digest-*
           path: ${{ runner.temp }}/digests
           merge-multiple: true
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: charts
+          path: ${{ runner.temp }}/charts
       - uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
         id: app
         with:
@@ -169,13 +211,14 @@ jobs:
           token: ${{ steps.app.outputs.token }}
           persist-credentials: false
           path: fundus-cloud
-      - name: Write the branch and the digests
+      - name: Write the branch, the charts and the digests
         working-directory: fundus-cloud
         env:
           TOKEN: ${{ steps.app.outputs.token }}
           GH_TOKEN: ${{ steps.app.outputs.token }}
           SLUG: ${{ steps.app.outputs.app-slug }}
           DIGESTS: ${{ runner.temp }}/digests
+          CHARTS: ${{ runner.temp }}/charts
         run: |
           id=$(gh api "/users/${SLUG}%5Bbot%5D" --jq .id)
           git config user.name "${SLUG}[bot]"
@@ -191,7 +234,18 @@ jobs:
             git add "$file"
           fi
           if ! git diff --cached --quiet; then
-            git commit --quiet --message "chore: run $GITHUB_REF_NAME of fundus-stack on development [skip ci]"
+            # The subject has at most 100 characters, so the name of the branch is in the body.
+            git commit --quiet --message "chore: choose the branch of fundus-stack on development [skip ci]" \
+              --message "$GITHUB_REF_NAME"
+          fi
+          charts=deploy/environments/development/charts
+          mkdir -p "$charts"
+          cp "$CHARTS"/*.yaml "$charts/"
+          git add "$charts"
+          has_new_chart=false
+          if ! git diff --cached --quiet; then
+            has_new_chart=true
+            git commit --quiet --message "chore: take the charts of fundus-stack at ${GITHUB_SHA:0:12} on development [skip ci]"
           fi
           pairs=()
           for deployable in service-platform service-proxy app-platform service-smtp-mail; do
@@ -200,4 +254,8 @@ jobs:
           scripts/setDevelopmentImage.sh "${pairs[@]}"
           # The branch alone changed when the images are the ones that run already.
           git push --quiet origin HEAD
+          # fundus-cloud builds its umbrella chart again. The images do not wait for it.
+          if [ "$has_new_chart" = true ]; then
+            gh api repos/funduslabs/fundus-cloud/dispatches -f event_type=development-charts
+          fi
           echo "Development runs $GITHUB_REF_NAME at $GITHUB_SHA." >> "$GITHUB_STEP_SUMMARY"
