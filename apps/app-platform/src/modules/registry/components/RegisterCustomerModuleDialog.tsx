@@ -27,7 +27,7 @@ import { RegisterFooter } from "./RegisterFooter.tsx";
 export function RegisterCustomerModuleDialog(props: IRegisterCustomerServiceDialogProps): JSX.Element {
   const t = useRegistryText();
   const navigate = useNavigate();
-  const state = useRegisterModuleForm((id) => void navigate({ to: customerModulePathOf(id) }));
+  const state = useRegisterModuleForm(props.open, (id) => void navigate({ to: customerModulePathOf(id) }));
   const handleOpenChange = (open: boolean): void => {
     if (open || state.isPending) return;
     state.reset();

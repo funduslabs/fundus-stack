@@ -26,7 +26,7 @@ import { useCreateWebhookForm } from "../hooks/useCreateWebhookForm.ts";
  */
 export function CreateWebhookDialog(props: ICreateWebhookDialogProps): JSX.Element {
   const t = useWebhooksText();
-  const form = useCreateWebhookForm(props.onCreated);
+  const form = useCreateWebhookForm(props.open, props.onCreated);
   const handleOpenChange = (open: boolean): void => {
     if (open || form.isPending) return;
     form.reset();

@@ -39,7 +39,7 @@ export async function bootHost(input: IBootHostArgs): Promise<IBootedHost> {
   const localModules = activeLocalModules(await readLocalModules(fetch, initial).catch(() => []));
   const { events, runtime, preferences } = startRuntime(initial, account, demoMode);
   const queryClient = createHostQueryClient();
-  const { router } = createHostRouter({ queryClient, ...(history === undefined ? {} : { history }) });
+  const { router } = createHostRouter({ queryClient, usage: runtime.usage, history });
   const session = { ...initial, language: preferences.get().language };
   const { access, modules } = startModules({
     input,

@@ -27,7 +27,7 @@ export function CreateServiceAccountDialog({
 }: ICreateServiceAccountDialogProps): JSX.Element {
   const { i18n } = useHost();
   const t = useDirectoryText();
-  const form = useServiceAccountForm(() => onOpenChange(false));
+  const form = useServiceAccountForm(open, () => onOpenChange(false));
   function handleOpenChange(next: boolean): void {
     if (!next) form.create.reset();
     onOpenChange(next);

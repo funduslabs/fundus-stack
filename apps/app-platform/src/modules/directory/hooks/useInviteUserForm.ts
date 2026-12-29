@@ -1,4 +1,4 @@
-import { useRequestedAction } from "@fundusstack/module-sdk";
+import { useRequestedAction, useUsageFlow } from "@fundusstack/module-sdk";
 import { useEffect, useRef, useState } from "react";
 import type { IInviteUserForm } from "../interfaces/IInviteUserForm.ts";
 import { useInviteUser } from "./useInviteUser.ts";
@@ -15,7 +15,7 @@ export function useInviteUserForm(): IInviteUserForm {
   const [email, setEmail] = useState("");
   const input = useRef<HTMLInputElement>(null);
   useRequestedAction("invite", () => setIsOpen(true));
-  const invite = useInviteUser(handleInvited);
+  const invite = useInviteUser(handleInvited, useUsageFlow({ flow: "invite_user", isOpen }));
   function handleInvited(): void {
     setIsOpen(false);
     setEmail("");
