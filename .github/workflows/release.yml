@@ -44,9 +44,13 @@ jobs:
       full: true
 
   # npm trusts this workflow through its OIDC token (npm trusted publishing), and adds the provenance itself.
+  # Every trusted publisher on npm must require the environment `npm`, which only main can use: npm does not check the
+  # branch, so without it a branch could publish with its own copy of this file. The job uses no cache, because runs on
+  # next can write to it.
   packages:
     needs: [version, test]
     runs-on: ubuntu-24.04
+    environment: npm
     permissions:
       contents: read
       id-token: write
@@ -58,7 +62,6 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version-file: .nvmrc
-          cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm release
 
