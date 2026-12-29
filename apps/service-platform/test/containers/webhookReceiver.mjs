@@ -3,8 +3,8 @@
  * test's own that runs in a container (policy 06 § 6.3 (9)), one for every
  * worker of a run: each scenario posts below a path of its own. It records
  * every POST on `PORT` as one JSON line `{"delivery":…}` on stdout, with
- * the status it answers (none while held), which the workers read from the
- * container's log, and answers with the status
+ * the status it answers (none while held) and the time before it answers, as
+ * the log reaches a busy worker late, and answers with the status
  * set for its path, else the one set for the longest prefix of it, else
  * 204, or holds the answer at a held path. A `GET` of the status of a
  * stand-in mail service (`…/mail-service/status`) is answered with the
@@ -118,7 +118,8 @@ createServer(async (request, response) => {
   const held = heldByPath.get(path);
   const status = held === undefined ? statusOf(path) : undefined;
   if (status === 0) return request.socket.destroy();
-  process.stdout.write(`${JSON.stringify({ delivery: { path, headers, body, status } })}\n`);
+  const receivedAt = Date.now();
+  process.stdout.write(`${JSON.stringify({ delivery: { path, headers, body, status, receivedAt } })}\n`);
   if (held === undefined) response.writeHead(status, headersOf(path)).end();
   else held.push(response);
 }).listen(Number(process.env.PORT));

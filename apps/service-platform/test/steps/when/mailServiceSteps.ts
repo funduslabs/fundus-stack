@@ -63,8 +63,6 @@ When(
 
 When("the stand-in mail service answers {int}", async function (this: PlatformWorld, status: number) {
   await this.environment.webhookReceiver.respondWith(standInMailServicePathOf(this.scenarioId), status);
-  // Posts from now on get the new answer; `takes that mail` waits for one.
-  this.values.set("mailAnswerSince", String(Date.now()));
 });
 
 When(
