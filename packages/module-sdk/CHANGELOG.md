@@ -1,5 +1,21 @@
 # @fundusstack/module-sdk
 
+## 0.89.0
+
+### Minor Changes
+
+- 2b499d7: `DataTable` offers actions per row (`getRowActions`: a menu at the end of the row and on a right click), rows that lead nowhere (`getCanOpenRow`), the row whose details are open (`openRowId`) and a gap between groups of rows (`getHasGapBelow`); `RowMenu` and `RowContextMenu` bring the same menus to other lists. New components: `Drawer` for details beside a list, `SafeDeleteDialog`, `HoverPopover`, `TagInput`, `TagList`, `Tile`, `TileGrid`, `Expandable`, `Highlight` and `PageBackBar`. `PageHeader` takes `back`, a way to the parent page that stays at the top. `Field` can show its description above the control (`isDescriptionFirst`).
+- d6b26ad: A module can say what a recording of the screen may show: `createFixedText` marks texts of its translations as readable, `NeverRecord` and `NEVER_RECORDED_PAGE` keep a part or a page out, and everything else is masked. With `hasRecordingMarks: true` in `defineModule`, its pages become recordable. The components mark their own texts and their labels in menus of rows (`IRowAction.label`) take a `ReactNode`. `expectRecordingMarks` of `/playwright` checks a story. The stack trace of `interface_error` now has the column of each frame.
+- dc250b7: A module can ask the person who signed in something, with a plugin of the new extension point `platform.sign-in-questions` that renders a `SignInQuestion`: a dialog in the corner that leaves the page usable, one question at a time. With `platform.account.sections` it adds a section to the profile of each person. A plugin of `platform.usage-receivers` can load a function that connects and disconnects its receiver itself (`IConnectUsageReceiver`), so nothing listens before a person agreed.
+- 4e32a20: Modules can report how their flows end and which errors their interface had: `useUsageFlow` for a form or dialog, `useUsage` for the rest. A module of the installation receives these usage events with a plugin of the new extension point `platform.usage-receivers`; without one, nothing is collected. No event has an address, an ID, a text or the message of an error. For tests there are `createFakeUsageReceiver` and `usageReceiver` of `createTestPlatform`. `SecretCreateForm` takes `onRefused`.
+
+### Patch Changes
+
+- dcaf42b: The examples of the README import `serverTabs` from `@fundusstack/gateway-sdk/extension-points`, which replaces `@fundusstack/gateway-contracts`.
+- 1bdcb2e: A module that registers while the plugins of another module are checked no longer disappears from the console until the next page load.
+- Updated dependencies [a0fc578]
+  - @fundusstack/platform-sdk@0.89.0
+
 ## 0.88.1
 
 ### Patch Changes

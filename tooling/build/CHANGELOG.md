@@ -1,5 +1,19 @@
 # @fundusstack/build
 
+## 0.89.0
+
+### Patch Changes
+
+- Updated dependencies [dcaf42b]
+- Updated dependencies [1bdcb2e]
+- Updated dependencies [2b499d7]
+- Updated dependencies [d6b26ad]
+- Updated dependencies [dc250b7]
+- Updated dependencies [4e32a20]
+- Updated dependencies [a0fc578]
+  - @fundusstack/module-sdk@0.89.0
+  - @fundusstack/platform-sdk@0.89.0
+
 ## 0.88.1
 
 ### Patch Changes

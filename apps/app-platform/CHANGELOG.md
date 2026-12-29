@@ -1,5 +1,26 @@
 # @fundusstack/module-platform
 
+## 0.89.0
+
+### Minor Changes
+
+- f1b875b: The organization pages are reworked. Teams show as a tree with their members, which can be dragged to another team; users, service accounts and teams open in a drawer beside the list. Roles show who holds them and what they allow, and lists have a menu with actions on every row. Roles and permissions are chosen from tiles with a search. Subpages have a bar with the way back instead of breadcrumbs. Identity providers are among the settings, and the organization's settings have an entry per section.
+- 588091f: Pages and dialogs are marked for recordings of the screen: only fixed texts of the console stay readable, and pages with secrets, certificates or sign-in data are never recorded. The announcement of a page says whether it may be recorded (`isRecordable`); an unknown address and the modules of customers never may. Nothing is recorded without a module that does so.
+- 9548289: The console shows the questions of modules after the sign-in (`platform.sign-in-questions`), one after the other and without blocking the page, and their sections on the page "Profile" (`platform.account.sections`). A question that is slow or fails is not noticed. Without a module that uses them, nothing changes.
+- c615357: The console reports viewed pages (the pattern of the route only), its important flows and errors of the interface to the plugins of `platform.usage-receivers`; without one, nothing is collected. A page that crashes shows its error in its own place, and the sidebar and the top bar stay.
+
+### Patch Changes
+
+- Updated dependencies [dcaf42b]
+- Updated dependencies [1bdcb2e]
+- Updated dependencies [2b499d7]
+- Updated dependencies [d6b26ad]
+- Updated dependencies [dc250b7]
+- Updated dependencies [4e32a20]
+- Updated dependencies [a0fc578]
+  - @fundusstack/module-sdk@0.89.0
+  - @fundusstack/platform-sdk@0.89.0
+
 ## 0.88.1
 
 ### Patch Changes
