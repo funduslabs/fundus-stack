@@ -43,7 +43,7 @@ export function MfaScanStep({
           isPending={isPending}
         />
         <SubmitButton isDisabled={!SIX_DIGITS.test(code) || isBlocked} isPending={isPending}>
-          {t("loginScreen.verify")}
+          {t.fixed("loginScreen.verify")}
         </SubmitButton>
       </form>
     </>

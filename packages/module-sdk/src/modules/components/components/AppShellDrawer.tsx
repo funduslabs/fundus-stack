@@ -1,6 +1,7 @@
 import { X } from "lucide-react";
 import { Dialog as DialogPrimitive } from "radix-ui";
 import type { JSX, MouseEvent } from "react";
+import { useNeverRecordMark } from "../../recording/hooks/useNeverRecordMark.ts";
 import { DIALOG_OVERLAY_CLASSES } from "../constants/DIALOG_OVERLAY_CLASSES.ts";
 import { useUiTranslation } from "../hooks/useUiTranslation.ts";
 import type { IAppShellDrawerProps } from "../interfaces/IAppShellDrawerProps.ts";
@@ -20,6 +21,7 @@ export function AppShellDrawer({
   isOpen,
   onOpenChange,
 }: IAppShellDrawerProps): JSX.Element {
+  const neverRecordMark = useNeverRecordMark();
   const t = useUiTranslation();
   function handleClick(event: MouseEvent<HTMLDivElement>): void {
     if (event.target instanceof Element && event.target.closest("a[href]")) onOpenChange(false);
@@ -29,6 +31,7 @@ export function AppShellDrawer({
       <DialogPrimitive.Portal>
         <DialogPrimitive.Overlay className={cn(DIALOG_OVERLAY_CLASSES, "md:hidden")} />
         <DialogPrimitive.Content
+          {...neverRecordMark}
           aria-describedby={undefined}
           onClick={handleClick}
           className={cn(
@@ -38,7 +41,7 @@ export function AppShellDrawer({
         >
           <div className="flex h-12 shrink-0 items-center justify-between gap-2 pr-3 pl-5">
             <DialogPrimitive.Title className="truncate text-md font-semibold text-fg">
-              {navigationTitle ?? t("appShell.navigation")}
+              {navigationTitle ?? t.fixed("appShell.navigation")}
             </DialogPrimitive.Title>
             <DialogPrimitive.Close asChild>
               <IconButton label={t("appShell.closeNavigation")} icon={<X />} size="sm" />

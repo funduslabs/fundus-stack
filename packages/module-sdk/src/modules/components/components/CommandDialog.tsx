@@ -1,5 +1,6 @@
 import { Dialog as DialogPrimitive, VisuallyHidden } from "radix-ui";
 import type { JSX } from "react";
+import { useNeverRecordMark } from "../../recording/hooks/useNeverRecordMark.ts";
 import { DIALOG_OVERLAY_CLASSES } from "../constants/DIALOG_OVERLAY_CLASSES.ts";
 import type { ICommandDialogProps } from "../interfaces/ICommandDialogProps.ts";
 import { cn } from "../services/cn.ts";
@@ -19,11 +20,13 @@ export function CommandDialog({
   children,
   ...props
 }: ICommandDialogProps): JSX.Element {
+  const neverRecordMark = useNeverRecordMark();
   return (
     <DialogPrimitive.Root {...props}>
       <DialogPrimitive.Portal>
         <DialogPrimitive.Overlay className={DIALOG_OVERLAY_CLASSES} />
         <DialogPrimitive.Content
+          {...neverRecordMark}
           aria-describedby={undefined}
           {...contentProps}
           className={cn(

@@ -20,18 +20,19 @@ export function MfaStep({ isPending, disabledActions, onMfaSubmit }: IMfaStepPro
   const [codes, setCodes] = useState<Readonly<Record<IMfaMode, string>>>({ code: "", recovery: "" });
   const form = useModeFocus(mode);
   const isBlocked = disabledActions.includes("submit");
-  const isValid = mode === "code" ? SIX_DIGITS.test(codes.code) : codes.recovery.trim() !== "";
+  const isCode = mode === "code";
+  const isValid = isCode ? SIX_DIGITS.test(codes.code) : codes.recovery.trim() !== "";
   function handleSubmit(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault();
     if (isPending || isBlocked || !isValid) return;
     // The API normalises recovery codes (case, dash); the screen passes them as entered.
-    void onMfaSubmit?.(mode === "code" ? { code: codes.code } : { recoveryCode: codes.recovery.trim() });
+    void onMfaSubmit?.(isCode ? { code: codes.code } : { recoveryCode: codes.recovery.trim() });
   }
   function handleCodeChange(value: string): void {
     setCodes({ ...codes, [mode]: value });
   }
   function handleSwitchClick(): void {
-    setMode(mode === "code" ? "recovery" : "code");
+    setMode(isCode ? "recovery" : "code");
   }
   return (
     <>
@@ -44,11 +45,11 @@ export function MfaStep({ isPending, disabledActions, onMfaSubmit }: IMfaStepPro
           isPending={isPending}
         />
         <SubmitButton isDisabled={!isValid || isBlocked} isPending={isPending}>
-          {t("loginScreen.verify")}
+          {t.fixed("loginScreen.verify")}
         </SubmitButton>
       </form>
       <Button variant="ghost" className="self-center" disabled={isPending} onClick={handleSwitchClick}>
-        {mode === "code" ? t("loginScreen.useRecoveryCode") : t("loginScreen.useAuthenticatorCode")}
+        {t.fixed(isCode ? "loginScreen.useRecoveryCode" : "loginScreen.useAuthenticatorCode")}
       </Button>
     </>
   );

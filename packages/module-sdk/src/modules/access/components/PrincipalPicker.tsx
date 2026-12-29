@@ -34,12 +34,12 @@ export function PrincipalPicker(props: IPrincipalPickerProps): JSX.Element {
         >
           {types.map((candidate) => (
             <SegmentedControlItem key={candidate} value={candidate}>
-              {t(`principalPicker.${candidate}`)}
+              {t.fixed(`principalPicker.${candidate}`)}
             </SegmentedControlItem>
           ))}
         </SegmentedControl>
       )}
-      <Field label={t("principalPicker.search")} description={t("principalPicker.searchHint")}>
+      <Field label={t.fixed("principalPicker.search")} description={t.fixed("principalPicker.searchHint")}>
         <Input type="search" value={search} onChange={handleSearchChange} />
       </Field>
       <PrincipalPickerList {...list} />

@@ -44,7 +44,7 @@ export function SecretPickerItem({
         </span>
       )}
       {entry.sourceLabel !== undefined && <Badge>{entry.sourceLabel}</Badge>}
-      {!isBindable && <Badge tone="warning">{t("secretPicker.notBindable")}</Badge>}
+      {!isBindable && <Badge tone="warning">{t.fixed("secretPicker.notBindable")}</Badge>}
       {isFolder && <ChevronRight aria-hidden="true" />}
       {!isFolder && <Check aria-hidden="true" className={cn("text-fg!", !isSelected && "opacity-0")} />}
     </CommandItem>

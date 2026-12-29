@@ -1,6 +1,7 @@
 import { Check } from "lucide-react";
 import { DropdownMenu as MenuPrimitive, Slot } from "radix-ui";
 import type { ComponentProps, JSX } from "react";
+import { useNeverRecordMark } from "../../recording/hooks/useNeverRecordMark.ts";
 import { MENU_CONTENT_CLASSES } from "../constants/MENU_CONTENT_CLASSES.ts";
 import { MENU_DANGER_ITEM_CLASSES } from "../constants/MENU_DANGER_ITEM_CLASSES.ts";
 import { MENU_ITEM_CLASSES } from "../constants/MENU_ITEM_CLASSES.ts";
@@ -71,6 +72,7 @@ export function DropdownMenuContent({
   onCloseAutoFocus,
   ...props
 }: ComponentProps<typeof MenuPrimitive.Content>): JSX.Element {
+  const neverRecordMark = useNeverRecordMark();
   const focusHandlers = useMenuFocusReturn({
     onPointerDown,
     onPointerDownOutside,
@@ -80,6 +82,7 @@ export function DropdownMenuContent({
   return (
     <MenuPrimitive.Portal>
       <MenuPrimitive.Content
+        {...neverRecordMark}
         data-slot="dropdown-menu-content"
         sideOffset={sideOffset}
         collisionPadding={collisionPadding}

@@ -8,3 +8,5 @@ export { updateStoryArgs } from "./modules/moduleTests/services/updateStoryArgs.
 export { storyArgCalls } from "./modules/moduleTests/services/storyArgCalls.ts";
 export { expectAccessible } from "./modules/moduleTests/services/expectAccessible.ts";
 export type { IExpectAccessibleOptions } from "./modules/moduleTests/interfaces/IExpectAccessibleOptions.ts";
+export { expectRecordingMarks } from "./modules/moduleTests/services/expectRecordingMarks.ts";
+export type { IExpectRecordingMarksArgs } from "./modules/moduleTests/interfaces/IExpectRecordingMarksArgs.ts";

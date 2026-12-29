@@ -43,7 +43,7 @@ export function SupportButton(props: ISupportButtonProps): JSX.Element | null {
         href={supportHrefOf({ target, request })}
         {...(isModule ? { onClick: handleClick } : { target: "_blank", rel: "noopener noreferrer" })}
       >
-        {children ?? t("supportButton.label")}
+        {children ?? t.fixed("supportButton.label")}
       </a>
     </Button>
   );

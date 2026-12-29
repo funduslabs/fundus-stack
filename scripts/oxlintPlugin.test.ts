@@ -612,3 +612,28 @@ void describe("fundus/jsdoc", () => {
     deepStrictEqual(lines("package-x/src/interfaces/IUser.ts", source), [5, 6]);
   });
 });
+
+const RECORDING_MARKS = `import { FixedText } from "../../recording/components/FixedText.tsx";
+export const marked = <b data-recording="fixed-text">{server.name}</b>;
+export const spread = <b {...{ "data-recording": "fixed-text" }}>{server.name}</b>;
+export const plain = <b data-record="x">{server.name}</b>;
+`;
+
+void describe("fundus/recording-marks", () => {
+  void it("reports a mark that is set by hand", () => {
+    deepStrictEqual(
+      reported("recording-marks", "apps/app-x/src/components/Server.tsx", RECORDING_MARKS),
+      [1, 2, 3],
+    );
+  });
+  void it("allows them in the module that owns them", () => {
+    deepStrictEqual(
+      reported(
+        "recording-marks",
+        "packages/module-sdk/src/modules/recording/components/X.tsx",
+        RECORDING_MARKS,
+      ),
+      [],
+    );
+  });
+});

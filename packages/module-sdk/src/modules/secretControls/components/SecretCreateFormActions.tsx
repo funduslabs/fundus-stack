@@ -31,7 +31,7 @@ export function SecretCreateFormActions({
       <div className="flex justify-end gap-2">
         {onCancel && (
           <Button type="button" onClick={handleCancel} disabled={isSubmitting}>
-            {t("secretCreateForm.cancel")}
+            {t.fixed("secretCreateForm.cancel")}
           </Button>
         )}
         <Button type="submit" variant="primary" isLoading={isSubmitting}>

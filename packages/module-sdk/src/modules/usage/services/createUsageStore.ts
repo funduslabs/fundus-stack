@@ -52,7 +52,9 @@ export function createUsageStore(args: ICreateUsageStoreArgs): IUsageStore {
 /** A page as receivers know it: of the module of a customer without its route. */
 function pageOf({ slug, route, isRecordable }: IUsageRoute): IUsagePage {
   const product = usageProductOf(slug);
-  return Object.freeze({ product, ...(product !== CUSTOMER_MODULE && { route }), isRecordable });
+  // The pages of a customer's module are never recorded, whatever the host says.
+  if (product === CUSTOMER_MODULE) return Object.freeze({ product, isRecordable: false });
+  return Object.freeze({ product, route, isRecordable });
 }
 
 /** The event that a page is shown. */

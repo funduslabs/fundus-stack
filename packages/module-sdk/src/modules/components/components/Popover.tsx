@@ -1,5 +1,6 @@
 import { Popover as PopoverPrimitive } from "radix-ui";
 import type { ComponentProps, JSX } from "react";
+import { useNeverRecordMark } from "../../recording/hooks/useNeverRecordMark.ts";
 import { cn } from "../services/cn.ts";
 
 /**
@@ -56,9 +57,11 @@ export function PopoverContent({
   collisionPadding = 8,
   ...props
 }: ComponentProps<typeof PopoverPrimitive.Content>): JSX.Element {
+  const neverRecordMark = useNeverRecordMark();
   return (
     <PopoverPrimitive.Portal>
       <PopoverPrimitive.Content
+        {...neverRecordMark}
         data-slot="popover-content"
         align={align}
         sideOffset={sideOffset}

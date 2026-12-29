@@ -37,7 +37,7 @@ export function DataTableHeader<TRow>(props: IDataTableHeaderProps<TRow>): JSX.E
         ))}
         {props.getRowActions !== undefined && (
           <TableHead className="w-12 pl-0">
-            <span className="sr-only">{t("dataTable.actions")}</span>
+            <span className="sr-only">{t.fixed("dataTable.actions")}</span>
           </TableHead>
         )}
       </TableRow>

@@ -22,21 +22,30 @@ export function checkModuleFields(value: unknown): string | undefined {
     return "the export is not a defineModule result of the shared module SDK";
   return (
     checkIdentity(value) ??
+    checkOptions(value) ??
     checkList(fieldOf(value, "extensionPoints"), "extensionPoints", checkExtensionPoint) ??
     checkList(fieldOf(value, "plugins"), "plugins", checkPlugin) ??
     checkList(fieldOf(value, "listeners"), "listeners", checkListener)
   );
 }
 
-/** Why the slug, version, platform range or `isEnabled` of a module is not valid. */
+/** Why the slug, version or platform range of a module is not valid. */
 function checkIdentity(value: object): string | undefined {
   const slug = fieldOf(value, "slug");
   if (typeof slug !== "string" || !SLUG.test(slug) || slug === "platform") return "the slug is not valid";
   const version = fieldOf(value, "version");
   if (typeof version !== "string" || !SEMVER.test(version)) return "the version is not a semantic version";
   if (typeof fieldOf(value, "platform") !== "string") return "the module has no platform range";
+  return undefined;
+}
+
+/** Why `isEnabled` or `hasRecordingMarks` of a module is not valid. */
+function checkOptions(value: object): string | undefined {
   const isEnabled = fieldOf(value, "isEnabled");
   if (isEnabled !== undefined && typeof isEnabled !== "function") return "isEnabled is not a function";
+  const hasRecordingMarks = fieldOf(value, "hasRecordingMarks");
+  if (hasRecordingMarks !== undefined && typeof hasRecordingMarks !== "boolean")
+    return "hasRecordingMarks is not a boolean";
   return undefined;
 }
 

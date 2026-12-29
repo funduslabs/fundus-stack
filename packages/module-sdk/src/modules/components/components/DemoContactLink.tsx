@@ -26,7 +26,7 @@ export function DemoContactLink({ url, onOpen, size }: IDemoContactLinkProps): J
         onClick={handleClick}
         onAuxClick={handleAuxClick}
       >
-        {t("featureOffInDemo.contact")}
+        {t.fixed("featureOffInDemo.contact")}
       </a>
     </Button>
   );
