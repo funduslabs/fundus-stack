@@ -7,7 +7,8 @@ import { sendJson } from "./sendJson.ts";
 /**
  * `GET /api/platform/v1/organization/demo-mode`: whether the features the
  * product declares as off in demos are off for the caller's organisation, as
- * `setDemoMode` set it; `503` while it is `unknown`.
+ * `setDemoMode` set it; `503` while it is `unknown`. For a demo also when it
+ * was handed over and how many people it has had, if `setDemoMode` said so.
  *
  * @param input - The request.
  * @returns Nothing once the answer is written, or the error to answer.
@@ -17,7 +18,8 @@ export async function getDemoMode(input: IFakeRequest): Promise<IResult<void, IF
   if (!caller.isOk) return caller;
   const { manifest, tenants } = input.state;
   const { tenantId } = caller.value;
-  const mode = tenants.get(tenantId)?.demoMode;
+  const tenant = tenants.get(tenantId);
+  const mode = tenant?.demoMode;
   if (mode === "unknown") {
     return err({ code: "platform_unavailable", detail: "The fake platform does not say the demo mode." });
   }
@@ -25,9 +27,12 @@ export async function getDemoMode(input: IFakeRequest): Promise<IResult<void, IF
   const offFeatures = isActive
     ? manifest.demoFeatures.map((feature) => `${manifest.slug}.${feature.name}`)
     : [];
+  const history = isActive
+    ? { handedOverAt: tenant?.handedOverAt?.toISOString(), peopleCount: tenant?.peopleCount }
+    : {};
   sendJson(input.response, {
     status: 200,
-    body: { data: { type: "demo-modes", id: tenantId, attributes: { isActive, offFeatures } } },
+    body: { data: { type: "demo-modes", id: tenantId, attributes: { isActive, offFeatures, ...history } } },
   });
   return ok(undefined);
 }

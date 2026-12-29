@@ -51,6 +51,28 @@ Feature: A product refuses features that are off in demos
     Then the response status is 403
     And the response value "/errors/0/code" is "feature_off_in_demo"
 
+  Scenario Outline: The platform says how long ago a demo was handed over and how many people it has had
+    Given the organization "acme" is a demo that was handed over <days> days ago and has had <people> people
+    When the product calls GET "/api/platform/v1/organization/demo-mode" on the platform for "acme"
+    Then the response status is 200
+    And the response value "/data/attributes/isActive" is "true"
+    And the response has the value "/data/attributes/handedOverAt"
+    And the response value "/data/attributes/peopleCount" is "<people>"
+    When "alice" calls POST "/imports" on "notes"
+    Then the response status is 403
+
+    Examples:
+      | days | people |
+      | 28   | 10     |
+      | 29   | 11     |
+
+  Scenario: The platform does not know the hand-over and the people of a demo, and says nothing about them elsewhere
+    Given the organization "acme" is a demo
+    When the product calls GET "/api/platform/v1/organization/demo-mode" on the platform for "acme"
+    Then the response status is 200
+    And the response has no value "/data/attributes/handedOverAt"
+    And the response has no value "/data/attributes/peopleCount"
+
   Scenario: The platform names the features that are off
     When the product calls GET "/api/platform/v1/organization/demo-mode" on the platform with the JWT of "alice"
     Then the response status is 200

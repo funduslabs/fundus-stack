@@ -10,6 +10,7 @@ import { QUIET_PERIOD_MS } from "../constants/QUIET_PERIOD_MS.ts";
 import { addOrganization } from "./addOrganization.ts";
 import { addPrincipal } from "./addPrincipal.ts";
 import { callProduct } from "./callProduct.ts";
+import { defineDemoSteps } from "./defineDemoSteps.ts";
 import { recorderOf } from "./recorderOf.ts";
 import { waitForEvent } from "./waitForEvent.ts";
 import { relationshipExists } from "./relationshipExists.ts";
@@ -32,13 +33,14 @@ import { withArity } from "./withArity.ts";
 export function defineFakePlatformSteps(input: IFakePlatformSteps = {}): void {
   const eventTimeoutMs = input.eventTimeoutMs ?? DEFAULT_EVENT_TIMEOUT_MS;
   defineOrganizationSteps();
+  defineDemoSteps();
   definePrincipalSteps();
   defineCallSteps(input);
   defineEventSteps(eventTimeoutMs);
   defineRelationshipSteps();
 }
 
-/** The steps that create organisations, enable or disable the product for them and make them demos. */
+/** The steps that create organisations, and enable or disable the product for them. */
 function defineOrganizationSteps(): void {
   Given(
     "the product {string} is enabled for the organization {string}",
@@ -65,17 +67,6 @@ function defineOrganizationSteps(): void {
     "the product is enabled again for the organization {string}",
     async function (this: IFakePlatformWorld, name: string) {
       await this.fakePlatform.setProductEnabled(requireOrganization(this, name), true);
-    },
-  );
-
-  Given("the organization {string} is a demo", function (this: IFakePlatformWorld, name: string) {
-    this.fakePlatform.setDemoMode({ tenantId: requireOrganization(this, name), mode: "active" });
-  });
-
-  Given(
-    "the platform does not say whether the organization {string} is a demo",
-    function (this: IFakePlatformWorld, name: string) {
-      this.fakePlatform.setDemoMode({ tenantId: requireOrganization(this, name), mode: "unknown" });
     },
   );
 }
