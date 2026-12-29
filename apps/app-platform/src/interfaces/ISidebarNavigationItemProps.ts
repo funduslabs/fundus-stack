@@ -7,7 +7,7 @@ export interface ISidebarNavigationItemProps {
   /** A name of the `@fundusstack/module-sdk/components` icon set; a sub-item has none. */
   readonly icon?: string;
   /** The label of the entry. */
-  readonly label: string;
+  readonly label: ReactNode;
   /** Whether the entry is the current page. */
   readonly isActive: boolean;
   /** How many objects the page lists, on the right of the entry. */

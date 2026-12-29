@@ -25,7 +25,7 @@ export function SourceView({ sourceId }: ISourceStatusProps): JSX.Element {
   return (
     <SourceShell title={t("sourcesTitle")} isBusy={query.isPending}>
       {query.isPending && <Skeleton className="h-40 w-full" />}
-      {isNotFound(query.error) && <EmptyState icon={<Vault />} title={t("sourceMissing")} />}
+      {isNotFound(query.error) && <EmptyState icon={<Vault />} title={t.fixed("sourceMissing")} />}
       {query.error !== null && !isNotFound(query.error) && (
         <LoadFailedAlert error={query.error} onRetry={handleRetry} />
       )}

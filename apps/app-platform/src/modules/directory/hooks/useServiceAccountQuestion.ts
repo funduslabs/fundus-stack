@@ -21,8 +21,8 @@ export function useServiceAccountQuestion(
     const texts = SERVICE_ACCOUNT_CONFIRMATION_TEXTS[kind];
     ask({
       title: t(texts.title, { name: serviceAccount.name }),
-      description: t(texts.description),
-      confirm: t(texts.confirm),
+      description: t.fixed(texts.description),
+      confirm: t.fixed(texts.confirm),
       isDanger: true,
       run: () => {
         if (kind === "delete") remove.mutate(serviceAccount);

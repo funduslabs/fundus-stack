@@ -37,7 +37,9 @@ export function IdentityProvidersTable(): JSX.Element {
         getRowActions={actions.getRowActions}
         getRowLabel={(row) => row.name ?? row.id}
         isLoading={providers.isPending}
-        emptyState={<EmptyState icon={<Lock />} title={t("empty")} description={t("emptyDescription")} />}
+        emptyState={
+          <EmptyState icon={<Lock />} title={t.fixed("empty")} description={t.fixed("emptyDescription")} />
+        }
       />
       {providers.hasNextPage && (
         <div className="flex justify-center border-t border-border-subtle p-3">
@@ -47,7 +49,7 @@ export function IdentityProvidersTable(): JSX.Element {
             disabled={providers.isFetchingNextPage}
             onClick={() => void providers.fetchNextPage()}
           >
-            {i18n.t("common.loadMore")}
+            {i18n.fixed("common.loadMore")}
           </Button>
         </div>
       )}

@@ -20,18 +20,18 @@ export function useApplicationColumns(): IDataTableColumn<IApplication>[] {
   return [
     {
       id: "clientName",
-      header: t("applicationsName"),
+      header: t.fixed("applicationsName"),
       isSortable: true,
       cell: (application) => <ApplicationName application={application} />,
     },
     {
       id: "status",
-      header: t("applicationsStatus"),
+      header: t.fixed("applicationsStatus"),
       cell: (application) => <ApplicationStatusBadge status={application.status} />,
     },
     {
       id: "registeredAt",
-      header: t("applicationsRegisteredAt"),
+      header: t.fixed("applicationsRegisteredAt"),
       isSortable: true,
       cell: (application) => (
         <span className="text-fg-muted">{formatTimestamp(language, application.registeredAt)}</span>
@@ -39,7 +39,7 @@ export function useApplicationColumns(): IDataTableColumn<IApplication>[] {
     },
     {
       id: "lastUsedAt",
-      header: t("applicationsLastUsedAt"),
+      header: t.fixed("applicationsLastUsedAt"),
       isSortable: true,
       cell: ({ lastUsedAt }) => <ApplicationLastUse lastUsedAt={lastUsedAt} />,
     },

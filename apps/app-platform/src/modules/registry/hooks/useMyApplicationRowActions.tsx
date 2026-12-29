@@ -20,7 +20,7 @@ export function useMyApplicationRowActions(): IRowActions<IAuthorizedApplication
     ask({
       title: t("myApplicationsConfirmTitle", { application }),
       description: t("myApplicationsConfirmDescription", { application }),
-      confirm: t("myApplicationsRevoke"),
+      confirm: t.fixed("myApplicationsRevoke"),
       isDanger: true,
       run: () => revoke.mutate(row),
     });
@@ -28,7 +28,7 @@ export function useMyApplicationRowActions(): IRowActions<IAuthorizedApplication
   const getRowActions = (row: IAuthorizedApplication): readonly IRowAction[] => [
     {
       id: "revoke",
-      label: t("myApplicationsRevoke"),
+      label: t.fixed("myApplicationsRevoke"),
       icon: <Ban aria-hidden="true" />,
       variant: "danger",
       isDisabled: revoke.isPending,

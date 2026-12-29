@@ -31,12 +31,14 @@ export function IdentityProviderForm({
   return (
     <form ref={form.formRef} noValidate onSubmit={form.handleSubmit} className="flex min-h-0 flex-col">
       <DialogHeader>
-        <DialogTitle>{t(isNew ? "formCreateTitle" : "formEditTitle")}</DialogTitle>
-        <DialogDescription>{t(isNew ? "formCreateDescription" : "formEditDescription")}</DialogDescription>
+        <DialogTitle>{t.fixed(isNew ? "formCreateTitle" : "formEditTitle")}</DialogTitle>
+        <DialogDescription>
+          {t.fixed(isNew ? "formCreateDescription" : "formEditDescription")}
+        </DialogDescription>
       </DialogHeader>
       <DialogBody className="flex flex-col gap-4">
         {form.failure !== undefined && (
-          <Alert tone="danger" role="alert" title={t("formFailed")}>
+          <Alert tone="danger" role="alert" title={t.fixed("formFailed")}>
             {form.failure}
           </Alert>
         )}
@@ -49,10 +51,10 @@ export function IdentityProviderForm({
       </DialogBody>
       <DialogFooter>
         <Button type="button" variant="secondary" disabled={form.isPending} onClick={onCancel}>
-          {t("formCancel")}
+          {t.fixed("formCancel")}
         </Button>
         <Button type="submit" variant="primary" isLoading={form.isPending}>
-          {t(isNew ? "formCreate" : "formSave")}
+          {t.fixed(isNew ? "formCreate" : "formSave")}
         </Button>
       </DialogFooter>
     </form>

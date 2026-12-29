@@ -1,6 +1,6 @@
 import type { IEnvImport } from "./IEnvImport.ts";
 
-/** Props of `ImportEnvForm`. */
+/** Props of `ImportEnvForm` and `ImportEnvFooter`. */
 export interface IImportEnvFormProps {
   /** The import. */
   readonly envImport: IEnvImport;

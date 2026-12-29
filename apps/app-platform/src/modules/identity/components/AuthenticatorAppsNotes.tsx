@@ -15,10 +15,12 @@ export function AuthenticatorAppsNotes(props: IAuthenticatorAppsNotesProps): JSX
   const t = useIdentityText();
   return (
     <>
-      {props.isSso && <Alert tone="info">{t("appsSso")}</Alert>}
-      {props.isBreakGlass && <Alert tone="info">{t("appsBreakGlass")}</Alert>}
-      {!props.isBreakGlass && props.isOrganizationRequired && <Alert tone="info">{t("appsRequired")}</Alert>}
-      {props.hasPending && <Alert tone="warning">{t("appsPendingHint")}</Alert>}
+      {props.isSso && <Alert tone="info">{t.fixed("appsSso")}</Alert>}
+      {props.isBreakGlass && <Alert tone="info">{t.fixed("appsBreakGlass")}</Alert>}
+      {!props.isBreakGlass && props.isOrganizationRequired && (
+        <Alert tone="info">{t.fixed("appsRequired")}</Alert>
+      )}
+      {props.hasPending && <Alert tone="warning">{t.fixed("appsPendingHint")}</Alert>}
     </>
   );
 }

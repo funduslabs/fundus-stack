@@ -14,14 +14,14 @@ export function BreakGlassMissingAlert(): JSX.Element {
   return (
     <Alert
       tone="warning"
-      title={t("breakGlassMissingTitle")}
+      title={t.fixed("breakGlassMissingTitle")}
       actions={
         <Button asChild size="sm">
-          <Link to="/organization/users">{t("breakGlassMissingAction")}</Link>
+          <Link to="/organization/users">{t.fixed("breakGlassMissingAction")}</Link>
         </Button>
       }
     >
-      {t("breakGlassMissing")}
+      {t.fixed("breakGlassMissing")}
     </Alert>
   );
 }

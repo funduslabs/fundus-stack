@@ -29,7 +29,7 @@ export function SourceFolders({ detail }: ISourceDetailProps): JSX.Element {
     void folders.refetch();
   }
   return (
-    <PageSection title={t("sourceFolders")} description={t("sourceFoldersDescription")}>
+    <PageSection title={t.fixed("sourceFolders")} description={t.fixed("sourceFoldersDescription")}>
       {folders.isError ? (
         <LoadFailedAlert error={folders.error} onRetry={handleRetry} />
       ) : (
@@ -41,7 +41,7 @@ export function SourceFolders({ detail }: ISourceDetailProps): JSX.Element {
           onRowClick={handleRowClick}
           isLoading={folders.isPending}
           loadingRowCount={2}
-          emptyState={t("sourceFoldersEmpty")}
+          emptyState={t.fixed("sourceFoldersEmpty")}
         />
       )}
     </PageSection>

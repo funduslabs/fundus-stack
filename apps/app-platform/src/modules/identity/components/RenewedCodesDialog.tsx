@@ -1,3 +1,4 @@
+import { NeverRecord } from "@fundusstack/module-sdk";
 import { Dialog, DialogContent } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import { useHost } from "../../../hooks/useHost.ts";
@@ -19,10 +20,12 @@ export function RenewedCodesDialog({ codes, onClose }: IRenewedCodesDialogProps)
     onClose();
   }
   return (
-    <Dialog open={codes !== undefined} onOpenChange={handleOpenChange}>
-      <DialogContent closeLabel={i18n.t("common.close")}>
-        {codes !== undefined && <RecoveryCodesStep codes={codes} onDone={handleDone} />}
-      </DialogContent>
-    </Dialog>
+    <NeverRecord>
+      <Dialog open={codes !== undefined} onOpenChange={handleOpenChange}>
+        <DialogContent closeLabel={i18n.t("common.close")}>
+          {codes !== undefined && <RecoveryCodesStep codes={codes} onDone={handleDone} />}
+        </DialogContent>
+      </Dialog>
+    </NeverRecord>
   );
 }

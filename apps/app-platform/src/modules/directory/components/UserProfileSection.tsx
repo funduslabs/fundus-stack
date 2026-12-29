@@ -15,7 +15,7 @@ export function UserProfileSection({ userId, attributes }: IUserProfileSectionPr
   const t = useDirectoryText();
   const items = useUserProfileItems(userId, attributes);
   return (
-    <PageSection title={t("userProfile")}>
+    <PageSection title={t.fixed("userProfile")}>
       <DescriptionList items={items} />
     </PageSection>
   );

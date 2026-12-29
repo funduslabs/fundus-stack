@@ -1,3 +1,4 @@
+import { NeverRecord } from "@fundusstack/module-sdk";
 import {
   Dialog,
   DialogBody,
@@ -33,31 +34,33 @@ export function RegisterCustomerServiceDialog(props: IRegisterCustomerServiceDia
     props.onOpenChange(false);
   };
   return (
-    <Dialog open={props.open} onOpenChange={handleOpenChange}>
-      <DialogContent
-        closeLabel={t("cancel")}
-        onCloseAutoFocus={(event) => {
-          event.preventDefault();
-          props.returnFocusTo.current?.focus();
-        }}
-      >
-        <form ref={state.form} noValidate onSubmit={state.handleSubmit} className="flex min-h-0 flex-col">
-          <DialogHeader>
-            <DialogTitle>{t("formTitle")}</DialogTitle>
-            <DialogDescription>{t("formDescription")}</DialogDescription>
-          </DialogHeader>
-          <DialogBody className="flex flex-col gap-4">
-            <FormFailure title={t("failed")} failure={state.failure} />
-            <CustomerServiceFields
-              draft={state.draft}
-              errors={state.errors}
-              isNew
-              onChange={state.handleChange}
-            />
-          </DialogBody>
-          <RegisterFooter isPending={state.isPending} onCancel={() => handleOpenChange(false)} />
-        </form>
-      </DialogContent>
-    </Dialog>
+    <NeverRecord>
+      <Dialog open={props.open} onOpenChange={handleOpenChange}>
+        <DialogContent
+          closeLabel={t("cancel")}
+          onCloseAutoFocus={(event) => {
+            event.preventDefault();
+            props.returnFocusTo.current?.focus();
+          }}
+        >
+          <form ref={state.form} noValidate onSubmit={state.handleSubmit} className="flex min-h-0 flex-col">
+            <DialogHeader>
+              <DialogTitle>{t.fixed("formTitle")}</DialogTitle>
+              <DialogDescription>{t.fixed("formDescription")}</DialogDescription>
+            </DialogHeader>
+            <DialogBody className="flex flex-col gap-4">
+              <FormFailure title={t.fixed("failed")} failure={state.failure} />
+              <CustomerServiceFields
+                draft={state.draft}
+                errors={state.errors}
+                isNew
+                onChange={state.handleChange}
+              />
+            </DialogBody>
+            <RegisterFooter isPending={state.isPending} onCancel={() => handleOpenChange(false)} />
+          </form>
+        </DialogContent>
+      </Dialog>
+    </NeverRecord>
   );
 }

@@ -39,7 +39,7 @@ export function RoleForm(props: IRoleFormDialogProps): JSX.Element {
         {props.mode === "create" && (
           <SearchablePermissions selected={selected} onSelectedChange={setSelected} />
         )}
-        <WriteRefusal title={i18n.t("orgAccess.notSaved")} error={write.error} />
+        <WriteRefusal title={i18n.fixed("orgAccess.notSaved")} error={write.error} />
       </DialogBody>
       <RoleFormFooter
         mode={props.mode}

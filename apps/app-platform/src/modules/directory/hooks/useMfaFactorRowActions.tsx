@@ -26,8 +26,8 @@ export function useMfaFactorRowActions({
   const askFor = (id: string): void =>
     ask({
       title: t("credentialsResetTitle", { name }),
-      description: t("credentialsResetDescription"),
-      confirm: t("credentialsReset"),
+      description: t.fixed("credentialsResetDescription"),
+      confirm: t.fixed("credentialsReset"),
       isDanger: true,
       run: () =>
         act.mutate({
@@ -39,7 +39,7 @@ export function useMfaFactorRowActions({
   const getRowActions: IRowActions<IResourceObject<IMfaFactorAttributes>>["getRowActions"] = ({ id }) => [
     {
       id: "reset",
-      label: t("credentialsReset"),
+      label: t.fixed("credentialsReset"),
       icon: <RotateCcw aria-hidden="true" />,
       variant: "danger",
       isDisabled: act.isPending,

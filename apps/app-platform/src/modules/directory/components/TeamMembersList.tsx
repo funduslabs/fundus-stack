@@ -46,7 +46,7 @@ export function TeamMembersList({ team, canManage, members, rows }: ITeamMembers
           openRowId={selection?.selected && principalKey(selection.selected)}
           getRowActions={getRowActions}
           isLoading={members.isPending}
-          emptyState={t("membersEmpty")}
+          emptyState={t.fixed("membersEmpty")}
         />
       )}
       <MoreTeamMembers members={members} />

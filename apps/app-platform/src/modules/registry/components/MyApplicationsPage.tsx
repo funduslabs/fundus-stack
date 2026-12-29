@@ -23,10 +23,10 @@ export function MyApplicationsPage(): JSX.Element {
   const { getRowActions, confirmation, close } = useMyApplicationRowActions();
   return (
     <Page>
-      <PageHeader title={t("myApplicationsTitle")} />
+      <PageHeader title={t.fixed("myApplicationsTitle")} />
       {applications.isError ? (
         <Alert tone="danger" role="alert">
-          {t("myApplicationsLoadFailed")}
+          {t.fixed("myApplicationsLoadFailed")}
         </Alert>
       ) : (
         <DataTable
@@ -46,7 +46,7 @@ export function MyApplicationsPage(): JSX.Element {
             isLoading={applications.isFetchingNextPage}
             onClick={() => void applications.fetchNextPage()}
           >
-            {t("myApplicationsMore")}
+            {t.fixed("myApplicationsMore")}
           </Button>
         </div>
       )}

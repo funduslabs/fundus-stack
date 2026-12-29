@@ -1,5 +1,6 @@
-import { type Language, SUPPORTED_LANGUAGES } from "@fundusstack/module-sdk";
+import { createFixedText, type Language, SUPPORTED_LANGUAGES } from "@fundusstack/module-sdk";
 import { createInstance } from "i18next";
+import type { IRegistryTextKey } from "../interfaces/IRegistryTextKey.ts";
 import type { IRegistryTranslate } from "../interfaces/IRegistryTranslate.ts";
 import de from "../locales/de/registry.json";
 import en from "../locales/en/registry.json";
@@ -30,5 +31,9 @@ export function createRegistryTranslate(language: Language): IRegistryTranslate 
     returnNull: false,
   });
   const t = instance.getFixedT(language, NAMESPACE);
-  return (key, values = {}) => t(key, values);
+  const translate = (key: IRegistryTextKey, values: Readonly<Record<string, string | number>> = {}): string =>
+    t(key, values);
+  return Object.assign(translate, {
+    fixed: createFixedText<IRegistryTextKey>((key, options) => t(key, options)),
+  });
 }

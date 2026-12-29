@@ -24,10 +24,10 @@ export function SourceForm({ form, isExisting, onCancel }: ISourceFormProps): JS
       </DialogBody>
       <DialogFooter>
         <Button type="button" disabled={form.isPending} onClick={onCancel}>
-          {t("cancel")}
+          {t.fixed("cancel")}
         </Button>
         <Button type="submit" variant="primary" isLoading={form.isPending}>
-          {t(isExisting ? "sourceSave" : "sourceCreateSubmit")}
+          {t.fixed(isExisting ? "sourceSave" : "sourceCreateSubmit")}
         </Button>
       </DialogFooter>
     </form>

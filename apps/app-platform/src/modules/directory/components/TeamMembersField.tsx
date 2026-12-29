@@ -15,7 +15,7 @@ export function TeamMembersField(props: ITeamMembersFieldProps): JSX.Element {
   const t = useDirectoryText();
   const options = useTeamMemberOptions();
   return (
-    <Field label={t("teamsFormMembers")} description={description} isDescriptionFirst>
+    <Field label={t.fixed("teamsFormMembers")} description={description} isDescriptionFirst>
       <TagInput
         options={options.map((option) => ({ ...option, disabled: excluded?.has(option.value) ?? false }))}
         values={values}

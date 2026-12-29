@@ -37,7 +37,7 @@ export function useSaveOrganizationLogo(): UseMutationResult<
       }),
     onSuccess: (saved, image) => {
       if (saved !== undefined) queryClient.setQueryData(queryKey, saved);
-      toast(t(image === null ? "logoRemoved" : "logoSaved"), { variant: "success" });
+      toast(t.fixed(image === null ? "logoRemoved" : "logoSaved"), { variant: "success" });
     },
     onError: () => queryClient.invalidateQueries({ queryKey }),
   });

@@ -17,10 +17,10 @@ export function TeamFormFooter(props: ITeamFormFooterProps): JSX.Element {
   return (
     <DialogFooter>
       <Button type="button" onClick={onCancel}>
-        {i18n.t("orgAccess.cancel")}
+        {i18n.fixed("orgAccess.cancel")}
       </Button>
       <Button type="submit" variant="primary" isLoading={isSaving} disabled={isIncomplete}>
-        {isEditing ? i18n.t("orgAccess.save") : t("teamsCreate")}
+        {isEditing ? i18n.fixed("orgAccess.save") : t.fixed("teamsCreate")}
       </Button>
     </DialogFooter>
   );

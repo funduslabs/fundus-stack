@@ -16,7 +16,7 @@ export function RegistryLoadFailed({ title, error, onRetry }: IRegistryLoadFaile
   const { i18n } = useHost();
   const retry = (
     <Button size="sm" onClick={onRetry}>
-      {t("retry")}
+      {t.fixed("retry")}
     </Button>
   );
   return (

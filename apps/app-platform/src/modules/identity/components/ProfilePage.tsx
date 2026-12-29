@@ -22,7 +22,7 @@ export function ProfilePage({ development }: IProfilePageProps): JSX.Element {
   return (
     <StepUpProvider>
       <Page>
-        <PageHeader title={t("profileTitle")} description={t("profileDescription")} />
+        <PageHeader title={t.fixed("profileTitle")} description={t.fixed("profileDescription")} />
         <AccountSection />
         <AppearanceSection />
         <AuthenticatorAppsSection />

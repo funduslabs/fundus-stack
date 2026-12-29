@@ -17,13 +17,13 @@ export function DeletionRefusal({ error, blocking }: IDeletionRefusalProps): JSX
   const describe = useSecretsErrorText();
   if (blocking === undefined)
     return (
-      <Alert tone="danger" role="alert" title={t("deleteFailed")}>
+      <Alert tone="danger" role="alert" title={t.fixed("deleteFailed")}>
         {describe(error)}
       </Alert>
     );
   return (
-    <Alert tone="warning" role="alert" title={t("deleteBlocked")}>
-      <p>{t("deleteBlockedDescription")}</p>
+    <Alert tone="warning" role="alert" title={t.fixed("deleteBlocked")}>
+      <p>{t.fixed("deleteBlockedDescription")}</p>
       <ul className="mt-2 flex max-h-48 flex-col gap-2 overflow-y-auto">
         {blocking.consumers.map(({ id, consumer, reference, purpose }) => (
           <li key={id} className="flex flex-col items-start gap-1">
@@ -33,7 +33,7 @@ export function DeletionRefusal({ error, blocking }: IDeletionRefusalProps): JSX
           </li>
         ))}
       </ul>
-      {blocking.hasMore && <p className="mt-2">{t("deleteBlockedMore")}</p>}
+      {blocking.hasMore && <p className="mt-2">{t.fixed("deleteBlockedMore")}</p>}
     </Alert>
   );
 }

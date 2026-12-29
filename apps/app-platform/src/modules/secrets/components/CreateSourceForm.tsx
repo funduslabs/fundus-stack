@@ -22,7 +22,7 @@ export function CreateSourceForm({ onDone }: ICreateSourceFormProps): JSX.Elemen
   const flow = useUsageFlow({ flow: "add_secret_source" });
   const save = useCreateSource(flow);
   function handleSaved(id: string): void {
-    toast(t("sourceCreated"), { variant: "success" });
+    toast(t.fixed("sourceCreated"), { variant: "success" });
     onDone();
     void navigate({ to: sourcePathOf(id) });
   }

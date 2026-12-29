@@ -20,7 +20,7 @@ export function ConsentActions({ language, isBusy, onDecide }: IConsentActionsPr
   return (
     <div className="flex flex-col gap-2 sm:flex-row">
       <Button className="flex-1" size="lg" disabled={isBusy} onClick={handleDeny}>
-        {t("consentDeny")}
+        {t.fixed("consentDeny")}
       </Button>
       <Button
         className="flex-1"
@@ -30,7 +30,7 @@ export function ConsentActions({ language, isBusy, onDecide }: IConsentActionsPr
         disabled={isBusy}
         onClick={handleAllow}
       >
-        {t("consentAllow")}
+        {t.fixed("consentAllow")}
       </Button>
     </div>
   );

@@ -26,13 +26,13 @@ export function useTeamMemberRowActions({
   return (member) => [
     {
       id: "move",
-      label: t("teamsMoveTo"),
+      label: t.fixed("teamsMoveTo"),
       icon: <CornerDownRight aria-hidden="true" />,
       onSelect: () => onMove({ member, name: nameOf(member), team }),
     },
     {
       id: "remove",
-      label: t("membersRemove"),
+      label: t.fixed("membersRemove"),
       icon: <UserMinus aria-hidden="true" />,
       variant: "danger",
       isDisabled: remove.isPending,

@@ -30,7 +30,7 @@ export function OrganizationSettingsPage(): JSX.Element {
   }
   return (
     <Page>
-      <PageHeader title={t("title")} />
+      <PageHeader title={t.fixed("title")} />
       {organization.isError ? (
         <Alert tone="danger">{errorText(i18n, organization.error)}</Alert>
       ) : organization.isPending ? (

@@ -1,3 +1,4 @@
+import type { IFixedText } from "@fundusstack/module-sdk";
 import type { IWebhooksTextKey } from "./IWebhooksTextKey.ts";
 
 /** Returns a text of the webhook screens in the language of the console. */
@@ -8,4 +9,6 @@ export interface IWebhooksTranslate {
    * @returns The text, in English when the language has none.
    */
   (key: IWebhooksTextKey, values?: Readonly<Record<string, string | number>>): string;
+  /** The text of a key marked as fixed, to show it readable in recordings of the screen. */
+  readonly fixed: IFixedText<IWebhooksTextKey>;
 }

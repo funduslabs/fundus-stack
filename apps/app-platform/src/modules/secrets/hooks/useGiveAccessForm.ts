@@ -29,7 +29,7 @@ export function useGiveAccessForm(props: IGiveAccessDialogProps): IGiveAccessFor
     [...chosen].filter(([key, { type }]) => types.includes(type) && !excluded.has(key)),
   );
   const handleGiven = (): void => {
-    toast(t("accessGiveDone"), { variant: "success" });
+    toast(t.fixed("accessGiveDone"), { variant: "success" });
     onOpenChange(false);
   };
   return {

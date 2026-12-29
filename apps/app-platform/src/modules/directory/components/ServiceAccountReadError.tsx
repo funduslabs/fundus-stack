@@ -18,7 +18,7 @@ export function ServiceAccountReadError({ error, onRetry }: IServiceAccountReadE
   if (error instanceof FundusError && error.code === "not_found") return <NotFoundPage />;
   return (
     <Page>
-      <Alert tone="danger" actions={<Button onClick={onRetry}>{i18n.t("common.retry")}</Button>}>
+      <Alert tone="danger" actions={<Button onClick={onRetry}>{i18n.fixed("common.retry")}</Button>}>
         {errorText(i18n, error)}
       </Alert>
     </Page>

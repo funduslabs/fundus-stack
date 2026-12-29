@@ -19,7 +19,12 @@ export function CreateWebhookFields({ draft, fields, onChange }: ICreateWebhookF
   }
   return (
     <>
-      <Field label={t("formUrl")} description={t("formUrlDescription")} error={fields.errors.url} required>
+      <Field
+        label={t.fixed("formUrl")}
+        description={t.fixed("formUrlDescription")}
+        error={fields.errors.url}
+        required
+      >
         <UrlField
           ref={fields.urlInput}
           placeholder={t("formUrlPlaceholder")}
@@ -27,7 +32,7 @@ export function CreateWebhookFields({ draft, fields, onChange }: ICreateWebhookF
           onChange={handleUrlChange}
         />
       </Field>
-      <Field label={t("formLabel")} description={t("formLabelDescription")}>
+      <Field label={t.fixed("formLabel")} description={t.fixed("formLabelDescription")}>
         <Input
           maxLength={500}
           value={draft.description}

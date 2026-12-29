@@ -24,7 +24,7 @@ export function NotificationsPanel({ onClose }: INotificationsPanelProps): JSX.E
   const unreadIds = unread.data?.items.map((notification) => notification.id) ?? [];
   const markingIds = mark.isPending ? mark.variables : [];
   const handleMarkRead = (ids: readonly string[]) =>
-    mark.mutate(ids, { onError: () => toast(t("markFailed"), { variant: "error" }) });
+    mark.mutate(ids, { onError: () => toast(t.fixed("markFailed"), { variant: "error" }) });
   const handleOpen = ({ id, isRead, link }: INotification) => {
     if (!isRead) handleMarkRead([id]);
     if (link === undefined) return;
@@ -34,7 +34,7 @@ export function NotificationsPanel({ onClose }: INotificationsPanelProps): JSX.E
   return (
     <div className="flex max-h-[min(32rem,80vh)] flex-col">
       <div className="flex items-center justify-between gap-2 border-b border-border-subtle py-2 pr-2 pl-4">
-        <h2 className="text-md font-medium">{t("title")}</h2>
+        <h2 className="text-md font-medium">{t.fixed("title")}</h2>
         <Button
           variant="ghost"
           size="sm"
@@ -42,7 +42,7 @@ export function NotificationsPanel({ onClose }: INotificationsPanelProps): JSX.E
           isLoading={mark.isPending && mark.variables.length > 1}
           onClick={() => handleMarkRead(unreadIds)}
         >
-          {t("markAllRead")}
+          {t.fixed("markAllRead")}
         </Button>
       </div>
       <ScrollArea className="min-h-0 flex-1">

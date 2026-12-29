@@ -46,7 +46,7 @@ export function StepUpForm({ onSettled }: IStepUpFormProps): JSX.Element {
         />
       </DialogBody>
       <SubmitFooter
-        submitLabel={t("confirm")}
+        submitLabel={t.fixed("confirm")}
         isPending={reauthenticate.isPending}
         disabled={value.trim() === ""}
       />

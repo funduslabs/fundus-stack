@@ -34,8 +34,8 @@ export function FolderView({ open }: IOpenFolderProps): JSX.Element {
   return (
     <Tabs value={tab} onValueChange={handleTabChange}>
       <TabsList>
-        <TabsTrigger value="contents">{t("tabsContents")}</TabsTrigger>
-        <TabsTrigger value="access">{t("tabsAccess")}</TabsTrigger>
+        <TabsTrigger value="contents">{t.fixed("tabsContents")}</TabsTrigger>
+        <TabsTrigger value="access">{t.fixed("tabsAccess")}</TabsTrigger>
       </TabsList>
       <TabsContent value="contents">
         <FolderContents open={open} />

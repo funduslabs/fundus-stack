@@ -1,5 +1,6 @@
-import { type Language, SUPPORTED_LANGUAGES } from "@fundusstack/module-sdk";
+import { createFixedText, type Language, SUPPORTED_LANGUAGES } from "@fundusstack/module-sdk";
 import { createInstance } from "i18next";
+import type { INotificationsTextKey } from "../interfaces/INotificationsTextKey.ts";
 import type { INotificationsTranslate } from "../interfaces/INotificationsTranslate.ts";
 import de from "../locales/de/notifications.json";
 import en from "../locales/en/notifications.json";
@@ -30,5 +31,11 @@ export function createNotificationsTranslate(language: Language): INotifications
     returnNull: false,
   });
   const t = instance.getFixedT(language, NAMESPACE);
-  return (key, values = {}) => t(key, values);
+  const translate = (
+    key: INotificationsTextKey,
+    values: Readonly<Record<string, string | number>> = {},
+  ): string => t(key, values);
+  return Object.assign(translate, {
+    fixed: createFixedText<INotificationsTextKey>((key, options) => t(key, options)),
+  });
 }

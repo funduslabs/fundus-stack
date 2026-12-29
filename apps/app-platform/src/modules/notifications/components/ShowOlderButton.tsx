@@ -19,7 +19,7 @@ export function ShowOlderButton({ isLoading, onClick }: IShowOlderButtonProps): 
       isLoading={isLoading}
       onClick={onClick}
     >
-      {t("showOlder")}
+      {t.fixed("showOlder")}
     </Button>
   );
 }

@@ -17,7 +17,7 @@ export function MfaStatus({ isEnabled }: IMfaStatusProps): JSX.Element {
       size="sm"
       className={isEnabled ? undefined : "text-fg-muted"}
     >
-      {t(isEnabled ? "usersMfaOn" : "usersMfaOff")}
+      {t.fixed(isEnabled ? "usersMfaOn" : "usersMfaOff")}
     </StatusIndicator>
   );
 }

@@ -46,7 +46,7 @@ export function ClientCredentialsTable({
       {credentials.hasNextPage && (
         <div className="flex justify-center border-t border-border-subtle p-3">
           <Button size="sm" variant="ghost" disabled={credentials.isFetchingNextPage} onClick={handleMore}>
-            {i18n.t("common.loadMore")}
+            {i18n.fixed("common.loadMore")}
           </Button>
         </div>
       )}
@@ -64,8 +64,8 @@ function CredentialsEmpty(): JSX.Element {
   return (
     <EmptyState
       icon={<KeyRound />}
-      title={t("serviceAccountsCredentialsEmpty")}
-      description={t("serviceAccountsCredentialsEmptyDescription")}
+      title={t.fixed("serviceAccountsCredentialsEmpty")}
+      description={t.fixed("serviceAccountsCredentialsEmptyDescription")}
     />
   );
 }

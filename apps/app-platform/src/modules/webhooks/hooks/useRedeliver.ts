@@ -24,7 +24,7 @@ export function useRedeliver(): IRedelivery {
         await client.webhookDeliveries.redeliver(deliveryId, { idempotencyKey: crypto.randomUUID() }),
       ),
     onSuccess: () => {
-      toast(t("deliveriesRedelivered"), { variant: "success" });
+      toast(t.fixed("deliveriesRedelivered"), { variant: "success" });
       // Without cancelling a page that "Load more" is reading.
       void queryClient.invalidateQueries(
         { queryKey: platformQueryKey({ tenantId, principalId }, "webhookDeliveries") },

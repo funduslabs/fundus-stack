@@ -15,7 +15,7 @@ export function useActionFailed(): (error: Error) => void {
   const { i18n } = useHost();
   return (error) => {
     const stale = error instanceof FundusError && error.code === "precondition_failed";
-    toast(t(stale ? "stale" : "actionFailed"), {
+    toast(t.fixed(stale ? "stale" : "actionFailed"), {
       variant: "error",
       ...(stale ? {} : { description: errorText(i18n, error) }),
     });

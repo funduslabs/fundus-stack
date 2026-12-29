@@ -18,7 +18,7 @@ export function SupportMenuItem({ onSelect }: ISupportMenuItemProps): JSX.Elemen
   if (target.kind === "none") return null;
   const content = (
     <>
-      <MessageSquare aria-hidden="true" /> {i18n.t("support.title")}
+      <MessageSquare aria-hidden="true" /> {i18n.fixed("support.title")}
     </>
   );
   if (target.kind === "module") return <DropdownMenuItem onSelect={onSelect}>{content}</DropdownMenuItem>;

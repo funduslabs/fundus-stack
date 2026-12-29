@@ -13,9 +13,9 @@ export function PublicKeyField({ issue, isRefused }: IPublicKeyFieldProps): JSX.
   const t = useDirectoryText();
   return (
     <Field
-      label={t("serviceAccountsCredentialsFormPublicKey")}
-      description={t("serviceAccountsCredentialsFormPublicKeyDescription")}
-      error={isRefused ? t("serviceAccountsCredentialsFormPublicKeyInvalid") : undefined}
+      label={t.fixed("serviceAccountsCredentialsFormPublicKey")}
+      description={t.fixed("serviceAccountsCredentialsFormPublicKeyDescription")}
+      error={isRefused ? t.fixed("serviceAccountsCredentialsFormPublicKeyInvalid") : undefined}
       required
     >
       <Textarea

@@ -27,9 +27,9 @@ export function EnvContentField({ value, onChange, isMissing }: IEnvContentField
     <div className="flex flex-col items-start gap-3">
       <Field
         className="w-full"
-        label={t("importContent")}
-        description={t("importContentHint")}
-        error={isMissing ? t("importContentMissing") : undefined}
+        label={t.fixed("importContent")}
+        description={t.fixed("importContentHint")}
+        error={isMissing ? t.fixed("importContentMissing") : undefined}
         required
       >
         <Textarea
@@ -43,7 +43,7 @@ export function EnvContentField({ value, onChange, isMissing }: IEnvContentField
       </Field>
       <input ref={fileInput} type="file" hidden aria-label={t("importFile")} onChange={handleFileChange} />
       <Button type="button" size="sm" onClick={handleChoose}>
-        <FileUp aria-hidden /> {t("importFile")}
+        <FileUp aria-hidden /> {t.fixed("importFile")}
       </Button>
     </div>
   );

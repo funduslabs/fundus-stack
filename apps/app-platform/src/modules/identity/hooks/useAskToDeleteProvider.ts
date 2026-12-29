@@ -16,9 +16,9 @@ export function useAskToDeleteProvider(
   const remove = useDeleteIdentityProvider();
   return (provider) =>
     ask({
-      title: t("detailDeleteTitle"),
+      title: t.fixed("detailDeleteTitle"),
       description: t("detailDeleteDescription", { name: provider.name ?? "" }),
-      confirm: t("detailDeleteConfirm"),
+      confirm: t.fixed("detailDeleteConfirm"),
       isDanger: true,
       run: () => remove.mutate(provider),
     });

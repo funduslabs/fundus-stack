@@ -15,7 +15,11 @@ export function TeamRolesField({ parentId, values, onValuesChange }: ITeamRolesF
   const t = useDirectoryText();
   const options = useRoleOptions();
   return (
-    <Field label={t("teamsFormRoles")} description={t("teamsFormRolesDescription")} isDescriptionFirst>
+    <Field
+      label={t.fixed("teamsFormRoles")}
+      description={t.fixed("teamsFormRolesDescription")}
+      isDescriptionFirst
+    >
       <InheritedRolesField parentId={parentId} isNested />
       <TagInput
         options={options}

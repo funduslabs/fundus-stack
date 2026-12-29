@@ -14,10 +14,10 @@ export function RegisterFooter({ isPending, onCancel }: IRegisterFooterProps): J
   return (
     <DialogFooter>
       <Button type="button" variant="secondary" disabled={isPending} onClick={onCancel}>
-        {t("cancel")}
+        {t.fixed("cancel")}
       </Button>
       <Button type="submit" variant="primary" isLoading={isPending}>
-        {t("submit")}
+        {t.fixed("submit")}
       </Button>
     </DialogFooter>
   );

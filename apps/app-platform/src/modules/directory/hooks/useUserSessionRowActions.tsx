@@ -28,9 +28,9 @@ export function useUserSessionRowActions({
   const { confirmation, ask, close } = useConfirmation();
   const askFor = (id: string): void =>
     ask({
-      title: t("credentialsEndSessionTitle"),
+      title: t.fixed("credentialsEndSessionTitle"),
       description: t("credentialsEndSessionDescription", { name }),
-      confirm: t("credentialsEndSession"),
+      confirm: t.fixed("credentialsEndSession"),
       isDanger: true,
       run: () =>
         act.mutate({
@@ -44,7 +44,7 @@ export function useUserSessionRowActions({
     return [
       {
         id: "end",
-        label: t("credentialsEndSession"),
+        label: t.fixed("credentialsEndSession"),
         icon: <LogOut aria-hidden="true" />,
         variant: "danger",
         isDisabled: act.isPending,

@@ -19,23 +19,23 @@ export function useDeliveryColumns(): IDataTableColumn<IWebhookDelivery>[] {
   return [
     {
       id: "event",
-      header: t("columnsEvent"),
+      header: t.fixed("columnsEvent"),
       cell: (row) => <DeliveryEvent delivery={row} />,
     },
     {
       id: "status",
-      header: t("columnsStatus"),
+      header: t.fixed("columnsStatus"),
       cell: (row) => <DeliveryStatus delivery={row} />,
     },
     {
       id: "attempts",
-      header: t("columnsAttempts"),
+      header: t.fixed("columnsAttempts"),
       align: "end",
       cell: (row) => row.attempts ?? 0,
     },
     {
       id: "response",
-      header: t("columnsResponse"),
+      header: t.fixed("columnsResponse"),
       cell: (row) => <DeliveryResponse delivery={row} />,
     },
     ...timeColumns(t, formatTime),
@@ -56,9 +56,9 @@ function timeColumns(
   return [
     {
       id: "lastAttempt",
-      header: t("columnsLastAttempt"),
+      header: t.fixed("columnsLastAttempt"),
       cell: (row) => formatTime(row.lastAttemptAt),
     },
-    { id: "created", header: t("columnsCreated"), cell: (row) => formatTime(row.createdAt) },
+    { id: "created", header: t.fixed("columnsCreated"), cell: (row) => formatTime(row.createdAt) },
   ];
 }

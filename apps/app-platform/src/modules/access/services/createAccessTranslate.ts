@@ -1,5 +1,6 @@
-import { type Language, SUPPORTED_LANGUAGES } from "@fundusstack/module-sdk";
+import { createFixedText, type Language, SUPPORTED_LANGUAGES } from "@fundusstack/module-sdk";
 import { createInstance } from "i18next";
+import type { IAccessTextKey } from "../interfaces/IAccessTextKey.ts";
 import type { IAccessTranslate } from "../interfaces/IAccessTranslate.ts";
 import de from "../locales/de/access.json";
 import en from "../locales/en/access.json";
@@ -29,5 +30,11 @@ export function createAccessTranslate(language: Language): IAccessTranslate {
     returnNull: false,
   });
   const t = instance.getFixedT(language, NAMESPACE);
-  return (key, values = {}) => t(key, values);
+  const translate = (
+    key: IAccessTextKey,
+    values: Readonly<Record<string, string | number | null | undefined>> = {},
+  ): string => t(key, values);
+  return Object.assign(translate, {
+    fixed: createFixedText<IAccessTextKey>((key, options) => t(key, options)),
+  });
 }

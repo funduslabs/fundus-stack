@@ -21,14 +21,14 @@ export function useLocalModuleRowActions(
   return ({ id, isEnabled = true }) => [
     {
       id: "switch",
-      label: t(isEnabled ? "modulesSwitchOff" : "modulesSwitchOn"),
+      label: t.fixed(isEnabled ? "modulesSwitchOff" : "modulesSwitchOn"),
       icon: isEnabled ? <Pause aria-hidden="true" /> : <Play aria-hidden="true" />,
       isDisabled: change.isPending,
       onSelect: () => change.mutate({ kind: "switch", id, isEnabled: !isEnabled }, { onError }),
     },
     {
       id: "remove",
-      label: t("localModulesRemove"),
+      label: t.fixed("localModulesRemove"),
       icon: <Trash2 aria-hidden="true" />,
       variant: "danger",
       isDisabled: change.isPending,

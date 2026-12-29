@@ -12,7 +12,7 @@ import type { IDraftFieldProps } from "../interfaces/IDraftFieldProps.ts";
 export function SlugField({ draft, error, onChange }: IDraftFieldProps): JSX.Element {
   const t = useRegistryText();
   return (
-    <Field label={t("slug")} description={t("slugDescription")} error={error} required>
+    <Field label={t.fixed("slug")} description={t.fixed("slugDescription")} error={error} required>
       <Input
         className="font-mono"
         autoComplete="off"

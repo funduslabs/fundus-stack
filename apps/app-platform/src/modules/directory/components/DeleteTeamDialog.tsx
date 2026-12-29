@@ -42,12 +42,12 @@ export function DeleteTeamDialog({
       <AlertDialogContent {...returnFocus}>
         <AlertDialogHeader>
           <AlertDialogTitle>{t("teamsDeleteTitle", { name })}</AlertDialogTitle>
-          <AlertDialogDescription>{t("teamsDeleteDescription")}</AlertDialogDescription>
+          <AlertDialogDescription>{t.fixed("teamsDeleteDescription")}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>{i18n.t("orgAccess.cancel")}</AlertDialogCancel>
+          <AlertDialogCancel>{i18n.fixed("orgAccess.cancel")}</AlertDialogCancel>
           <AlertDialogAction variant="danger" onClick={handleConfirm}>
-            {i18n.t("orgAccess.delete")}
+            {i18n.fixed("orgAccess.delete")}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

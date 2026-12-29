@@ -40,21 +40,21 @@ export function MoveTeamMemberForm(props: IMoveTeamMemberDialogProps): JSX.Eleme
     <form className="contents" onSubmit={handleSubmit}>
       <DialogBody className="flex flex-col gap-6">
         <NewTeamField options={teams} value={targetId} onValueChange={setTargetId} />
-        <Alert tone="warning" title={t("membersMoveTitle")}>
+        <Alert tone="warning" title={t.fixed("membersMoveTitle")}>
           {t("membersMoveWarning", { team: move.team.name })}
         </Alert>
         {write.error !== null && (
-          <Alert tone="danger" role="alert" title={i18n.t("orgAccess.notSaved")}>
-            {isNotHeld(write.error) ? t("membersMoveNotHeld") : describeWriteError(i18n, write.error)}
+          <Alert tone="danger" role="alert" title={i18n.fixed("orgAccess.notSaved")}>
+            {isNotHeld(write.error) ? t.fixed("membersMoveNotHeld") : describeWriteError(i18n, write.error)}
           </Alert>
         )}
       </DialogBody>
       <DialogFooter>
         <Button type="button" onClick={() => onOpenChange(false)}>
-          {i18n.t("orgAccess.cancel")}
+          {i18n.fixed("orgAccess.cancel")}
         </Button>
         <Button type="submit" variant="primary" isLoading={write.isPending} disabled={chosen === undefined}>
-          {t("teamsMoveSubmit")}
+          {t.fixed("teamsMoveSubmit")}
         </Button>
       </DialogFooter>
     </form>
@@ -67,7 +67,7 @@ function NewTeamField(
 ): JSX.Element {
   const t = useDirectoryText();
   return (
-    <Field label={t("membersMoveTeam")}>
+    <Field label={t.fixed("membersMoveTeam")}>
       <Combobox {...props} searchPlaceholder={t("teamsSearch")} emptyText={t("teamsNoMatch")} />
     </Field>
   );

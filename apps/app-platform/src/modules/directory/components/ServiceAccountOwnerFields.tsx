@@ -18,8 +18,8 @@ export function ServiceAccountOwnerFields({ form, errors }: IServiceAccountOwner
   return (
     <>
       <Field
-        label={t("serviceAccountsFormOwner")}
-        description={t("serviceAccountsFormOwnerDescription")}
+        label={t.fixed("serviceAccountsFormOwner")}
+        description={t.fixed("serviceAccountsFormOwnerDescription")}
         error={errors.owner}
         required
       >
@@ -33,8 +33,8 @@ export function ServiceAccountOwnerFields({ form, errors }: IServiceAccountOwner
         />
       </Field>
       <Field
-        label={t("serviceAccountsFormExpiresOn")}
-        description={t("serviceAccountsFormExpiresOnDescription")}
+        label={t.fixed("serviceAccountsFormExpiresOn")}
+        description={t.fixed("serviceAccountsFormExpiresOnDescription")}
         error={errors.expiresAt}
       >
         <Input type="date" value={form.draft.expiresOn} onChange={form.handleExpiresOnChange} />

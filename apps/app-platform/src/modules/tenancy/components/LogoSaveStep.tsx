@@ -35,22 +35,22 @@ export function LogoSaveStep({ url, isFromSvg, onSaved }: ILogoSaveStepProps): J
   return (
     <>
       <DialogHeader>
-        <DialogTitle>{t("logoPreviewTitle")}</DialogTitle>
-        <DialogDescription>{t("logoPreviewDescription")}</DialogDescription>
+        <DialogTitle>{t.fixed("logoPreviewTitle")}</DialogTitle>
+        <DialogDescription>{t.fixed("logoPreviewDescription")}</DialogDescription>
       </DialogHeader>
       <DialogBody className="flex flex-col gap-4">
         <LogoPreview file={url} label={t("logoPreview")} />
-        {isFromSvg && <Text tone="muted">{t("logoFromSvg")}</Text>}
+        {isFromSvg && <Text tone="muted">{t.fixed("logoFromSvg")}</Text>}
         <LogoProblem text={save.isError ? logoRefusalText(i18n, t, save.error) : undefined} />
       </DialogBody>
       <DialogFooter>
         <DialogClose asChild>
           <Button variant="ghost" disabled={save.isPending}>
-            {t("logoCancel")}
+            {t.fixed("logoCancel")}
           </Button>
         </DialogClose>
         <Button variant="primary" isLoading={save.isPending} onClick={handleSave}>
-          {t("logoSave")}
+          {t.fixed("logoSave")}
         </Button>
       </DialogFooter>
     </>

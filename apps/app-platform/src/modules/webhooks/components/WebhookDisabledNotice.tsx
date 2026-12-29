@@ -16,7 +16,7 @@ export function WebhookDisabledNotice({ subscription }: IWebhookSubscriptionProp
   const isAfterFailures = subscription.disabledReason === "consecutive_failures";
   return (
     <Alert tone={isAfterFailures ? "danger" : "neutral"} className="mb-6">
-      {t(isAfterFailures ? "detailDisabledAfterFailures" : "detailDisabledManually")}
+      {t.fixed(isAfterFailures ? "detailDisabledAfterFailures" : "detailDisabledManually")}
     </Alert>
   );
 }

@@ -20,7 +20,7 @@ export function TeamCreationFields({ draft }: ITeamCreationFieldsProps): JSX.Ele
   return (
     <>
       <TeamMembersField
-        description={t("teamsFormMembersDescription")}
+        description={t.fixed("teamsFormMembersDescription")}
         values={draft.memberKeys}
         onValuesChange={draft.handleMembersChange}
       />

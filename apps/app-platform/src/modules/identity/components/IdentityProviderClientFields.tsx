@@ -16,12 +16,12 @@ export function IdentityProviderClientFields(props: IIdentityProviderFieldsProps
   const t = useIdentityProvidersText();
   return (
     <>
-      <Field label={t("formClientId")} error={props.errors.clientId} required>
+      <Field label={t.fixed("formClientId")} error={props.errors.clientId} required>
         <Input autoComplete="off" spellCheck={false} {...draftInputOf(props, "clientId")} />
       </Field>
       <Field
-        label={t(props.isNew ? "formClientSecret" : "formReplaceSecret")}
-        description={t(props.isNew ? "formClientSecretDescription" : "formReplaceSecretDescription")}
+        label={t.fixed(props.isNew ? "formClientSecret" : "formReplaceSecret")}
+        description={t.fixed(props.isNew ? "formClientSecretDescription" : "formReplaceSecretDescription")}
         error={props.errors.clientSecret}
         required={props.isNew}
       >

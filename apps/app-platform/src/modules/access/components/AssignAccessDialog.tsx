@@ -33,7 +33,7 @@ export function AssignAccessDialog(props: IAssignAccessDialogProps): JSX.Element
           <DialogTitle>
             {t(ACCESS_KIND_TEXTS[props.kind].assignTitle, { name: props.subjectName })}
           </DialogTitle>
-          <DialogDescription>{t("grantsAssignDescription")}</DialogDescription>
+          <DialogDescription>{t.fixed("grantsAssignDescription")}</DialogDescription>
         </DialogHeader>
         {/* Mounted only while open, so each opening starts with an empty choice. */}
         {props.open && <AssignAccessForm {...props} />}

@@ -22,15 +22,14 @@ export function CustomerServicesTable(): JSX.Element {
   const services = useCustomerServices();
   const columns = useCustomerServiceColumns();
   const { getRowActions, confirmation, close } = useCustomerServiceRowActions();
-  if (services.isError) {
+  if (services.isError)
     return (
       <RegistryLoadFailed
-        title={t("loadFailed")}
+        title={t.fixed("loadFailed")}
         error={services.error}
         onRetry={() => void services.refetch()}
       />
     );
-  }
   return (
     <>
       <DataTable
@@ -42,12 +41,14 @@ export function CustomerServicesTable(): JSX.Element {
         getRowActions={getRowActions}
         onRowClick={(row) => void navigate({ to: customerServicePathOf(row.id) })}
         isLoading={services.isPending}
-        emptyState={<EmptyState icon={<Server />} title={t("empty")} description={t("emptyDescription")} />}
+        emptyState={
+          <EmptyState icon={<Server />} title={t.fixed("empty")} description={t.fixed("emptyDescription")} />
+        }
       />
       {services.hasNextPage && (
         <div className="mt-4 flex justify-center">
           <Button isLoading={services.isFetchingNextPage} onClick={() => void services.fetchNextPage()}>
-            {t("loadMore")}
+            {t.fixed("loadMore")}
           </Button>
         </div>
       )}

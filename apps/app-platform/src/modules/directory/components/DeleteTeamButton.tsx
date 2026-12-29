@@ -26,7 +26,7 @@ export function DeleteTeamButton({ version, name, onDeleted }: IDeleteTeamButton
   return (
     <>
       <Button variant="danger" onClick={handleClick}>
-        <Trash2 /> {t("teamsDelete")}
+        <Trash2 /> {t.fixed("teamsDelete")}
       </Button>
       <DeleteTeamDialog
         version={version}

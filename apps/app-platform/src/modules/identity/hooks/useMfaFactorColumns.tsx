@@ -15,21 +15,21 @@ export function useMfaFactorColumns(): readonly IDataTableColumn<IMfaFactor>[] {
   return [
     {
       id: "name",
-      header: t("appName"),
+      header: t.fixed("appName"),
       cell: (factor) => <span className="font-medium">{factor.name}</span>,
     },
     {
       id: "status",
-      header: t("appStatus"),
+      header: t.fixed("appStatus"),
       cell: (factor) => (
         <Badge tone={factor.status === "active" ? "success" : "neutral"}>
-          {t(factor.status === "active" ? "appActive" : "appPending")}
+          {t.fixed(factor.status === "active" ? "appActive" : "appPending")}
         </Badge>
       ),
     },
     {
       id: "lastUsedAt",
-      header: t("appLastUsed"),
+      header: t.fixed("appLastUsed"),
       cell: (factor) => formatDateTime(i18n.language, factor.lastUsedAt),
     },
   ];

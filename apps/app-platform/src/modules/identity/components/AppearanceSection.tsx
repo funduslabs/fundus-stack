@@ -25,7 +25,7 @@ export function AppearanceSection(): JSX.Element {
     if (isThemeChoice(value)) choose({ theme: value });
   }
   return (
-    <PageSection title={t("appearanceTitle")} description={t("appearanceDescription")}>
+    <PageSection title={t.fixed("appearanceTitle")} description={t.fixed("appearanceDescription")}>
       <div className="flex flex-wrap gap-x-10 gap-y-4">
         <ChoiceControl
           label={t("language")}

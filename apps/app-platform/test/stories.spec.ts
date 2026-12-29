@@ -1,7 +1,8 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { expect, openStory, test } from "@fundusstack/module-sdk/playwright";
+import { expect, expectRecordingMarks, openStory, test } from "@fundusstack/module-sdk/playwright";
 import type { Page } from "playwright/test";
 import type { RouteParameter } from "./fixtures/RouteStory.tsx";
+import { API_VALUES } from "./fixtures/apiValues.ts";
 import { expectSettledAccessible } from "./support/expectSettledAccessible.ts";
 
 /** An entry of the built Storybook's index: a story or a docs page. */
@@ -15,6 +16,12 @@ const index = JSON.parse(
   readFileSync(new URL("../storybook-static/index.json", import.meta.url), "utf8"),
 ) as { readonly entries: Record<string, IIndexEntry> };
 const stories = Object.values(index.entries).filter((entry) => entry.type === "story");
+
+/** Every text of the host's translation files, in both languages. */
+const source = new URL("../src/", import.meta.url);
+const translations = readdirSync(source, { recursive: true, encoding: "utf8" })
+  .filter((file) => /(?:^|\/)locales\/[a-z]{2}\/[^/]+\.json$/u.test(file))
+  .map((file) => JSON.parse(readFileSync(new URL(file, source), "utf8")) as object);
 
 /** Long enough for a module that never answers: the host gives up on it after 10 s. */
 const PAGE_TIMEOUT_MS = 12_000;
@@ -33,7 +40,8 @@ async function routeOf(page: Page, id: string): Promise<RouteParameter> {
 test.describe.configure({ mode: "parallel" });
 
 // Every story shows its page's heading once the data has loaded (behind the dialog its address opens, if any),
-// runs its `play` function, and axe finds no violation, colour contrast included.
+// runs its `play` function, axe finds no violation, colour contrast included, and a recording would leave
+// only fixed texts of the translations readable.
 for (const story of stories)
   test(`${story.id} renders accessibly`, async ({ page }) => {
     test.setTimeout(PAGE_TIMEOUT_MS + 20_000);
@@ -44,6 +52,7 @@ for (const story of stories)
     });
     if (dialog !== undefined) await expect(page.getByRole("dialog", { name: dialog })).toBeVisible();
     await expectSettledAccessible(page);
+    await expectRecordingMarks(page, { translations, values: API_VALUES });
   });
 
 test("the stories open every route of the host", async ({ page }) => {

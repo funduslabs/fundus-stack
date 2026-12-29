@@ -18,17 +18,17 @@ export function useAssigneeColumns(nameOf: (assignee: IAssignee) => string): IDa
   return [
     {
       id: "name",
-      header: i18n.t("orgAccess.name"),
+      header: i18n.fixed("orgAccess.name"),
       cell: (assignee) => <PrincipalLink principal={assignee} name={nameOf(assignee)} />,
     },
     {
       id: "type",
-      header: i18n.t("orgAccess.assignees.type"),
-      cell: (assignee) => <Badge>{i18n.t(`orgAccess.picker.${assignee.type}`)}</Badge>,
+      header: i18n.fixed("orgAccess.assignees.type"),
+      cell: (assignee) => <Badge>{i18n.fixed(`orgAccess.picker.${assignee.type}`)}</Badge>,
     },
     {
       id: "reach",
-      header: t("grantsReach"),
+      header: t.fixed("grantsReach"),
       cell: (assignee) => <AssigneeReach assignee={assignee} />,
     },
   ];

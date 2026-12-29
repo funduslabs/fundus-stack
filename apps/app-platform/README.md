@@ -516,6 +516,11 @@ The host reports what the plugins of `platform.usage-receivers` receive
 - **Errors.** A page that crashes shows the error in its own place, so the sidebar and the top bar stay, and is reported
   (`defaultOnCatch` in `createHostRouter`), as is a plugin that crashes.
 
+- **Recordings.** `isRecordablePage` decides whether the screen may be recorded on a page (`isRecordable` of the announcement):
+  not for a route with `NEVER_RECORDED_PAGE` (secrets and their sources, identity providers, the certificate authority, a
+  customer service, support, and the pages of modules at `/organization/<page>`), an address no page has, or a module that does
+  not set the marks or that a customer registered. `Shell` marks the content of such a page as never recorded as well.
+
 The story is `WithUsageReceiver` of the module pages, the module tests `test/usage.spec.ts`.
 
 ## Command menu
@@ -557,6 +562,12 @@ the host's texts, and the tenant-wide permission that shows it). Pages read
 the session with `useHost()` and the platform API with the hooks of
 `@fundusstack/platform-sdk/react`, add their texts to `src/locales/{en,de}/host.json` and are
 built from `@fundusstack/module-sdk/components` only. A page path must not be a module slug.
+
+Show a text of the translations with `t.fixed("key")` (`i18n.fixed` of `useHost()`) wherever a component takes a `ReactNode`, so
+that it stays readable in a recording; everything else is masked. A page or dialog with a secret, token, code, private key or
+certificate is never recorded: `staticData: NEVER_RECORDED_PAGE` of its route, `NeverRecord` around the dialog
+([Marks for recordings](../../packages/module-sdk/README.md#marks-for-recordings)). `test/stories.spec.ts` checks every story; add the
+names of new mock data to `test/fixtures/apiValues.ts`.
 
 A screen that connects a system of the customer or stores a credential offers nothing of it in a demo, where the platform
 refuses it: `useIsFeatureOff(PLATFORM_FEATURES.…)` hides the buttons, forms and the dialog of `?action=…`, and

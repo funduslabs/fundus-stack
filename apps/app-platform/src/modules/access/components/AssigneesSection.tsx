@@ -33,13 +33,13 @@ export function AssigneesSection({ kind, target, isAssignable }: IAssigneesSecti
   }
   const assignButton = canManage && (
     <Button onClick={handleAssign}>
-      <Plus /> {t("assigneesAssign")}
+      <Plus /> {t.fixed("assigneesAssign")}
     </Button>
   );
   return (
     <PageSection
-      title={t("assigneesTitle")}
-      description={t(ACCESS_KIND_TEXTS[kind].assignees)}
+      title={t.fixed("assigneesTitle")}
+      description={t.fixed(ACCESS_KIND_TEXTS[kind].assignees)}
       actions={assignButton}
     >
       <AssigneesList query={query} table={table} />

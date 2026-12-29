@@ -16,22 +16,22 @@ export function useMyApplicationColumns(): IDataTableColumn<IAuthorizedApplicati
   return [
     {
       id: "name",
-      header: t("myApplicationsApplication"),
+      header: t.fixed("myApplicationsApplication"),
       cell: ({ attributes }) => <MyApplicationName attributes={attributes} />,
     },
     {
       id: "access",
-      header: t("myApplicationsAccess"),
+      header: t.fixed("myApplicationsAccess"),
       cell: ({ attributes }) => <MyApplicationAccess attributes={attributes} />,
     },
     {
       id: "authorizedAt",
-      header: t("myApplicationsAuthorizedAt"),
+      header: t.fixed("myApplicationsAuthorizedAt"),
       cell: ({ attributes }) => <MyApplicationDate timestamp={attributes.authorizedAt} />,
     },
     {
       id: "lastUsedAt",
-      header: t("myApplicationsLastUsedAt"),
+      header: t.fixed("myApplicationsLastUsedAt"),
       cell: ({ attributes }) => <MyApplicationDate timestamp={attributes.lastUsedAt} />,
     },
   ];

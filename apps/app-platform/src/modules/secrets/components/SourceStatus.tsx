@@ -15,10 +15,10 @@ export function SourceStatus({ sourceId }: ISourceStatusProps): JSX.Element {
   const t = useSecretsText();
   const { data, isLoading } = useSourceState(sourceId);
   if (isLoading) return <Skeleton className="h-6 w-24" />;
-  if (data === undefined) return <Badge>{t("sourceState_unknown")}</Badge>;
+  if (data === undefined) return <Badge>{t.fixed("sourceState_unknown")}</Badge>;
   return (
     <Badge tone={SOURCE_STATE_TONES[data.status]} hasDot>
-      {t(`sourceState_${data.status}`)}
+      {t.fixed(`sourceState_${data.status}`)}
     </Badge>
   );
 }

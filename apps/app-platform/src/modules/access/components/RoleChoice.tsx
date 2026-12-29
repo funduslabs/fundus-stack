@@ -36,7 +36,7 @@ export function RoleChoice({
     );
   }
   return (
-    <Fieldset legend={i18n.t("orgAccess.roles.title")}>
+    <Fieldset legend={i18n.fixed("orgAccess.roles.title")}>
       <TileGrid>
         {found.map((role) => (
           <RoleChoiceItem

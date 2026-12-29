@@ -23,16 +23,16 @@ export function useWebhookQuestions(
   return {
     askToRotate: (subscription) =>
       ask({
-        title: t("detailRotateTitle"),
-        description: t("detailRotateDescription"),
-        confirm: t("detailRotateConfirm"),
+        title: t.fixed("detailRotateTitle"),
+        description: t.fixed("detailRotateDescription"),
+        confirm: t.fixed("detailRotateConfirm"),
         run: () => rotate.mutate(subscription),
       }),
     askToDelete: (subscription) =>
       ask({
-        title: t("detailDeleteTitle"),
+        title: t.fixed("detailDeleteTitle"),
         description: t("detailDeleteDescription", { url: subscription.url ?? "" }),
-        confirm: t("detailDeleteConfirm"),
+        confirm: t.fixed("detailDeleteConfirm"),
         isDanger: true,
         run: () => remove.mutate(subscription),
       }),

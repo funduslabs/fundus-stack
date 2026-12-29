@@ -22,8 +22,8 @@ export function ServiceAccountFields({ form }: IServiceAccountFieldsProps): JSX.
         </Alert>
       )}
       <Field
-        label={t("serviceAccountsFormName")}
-        description={t("serviceAccountsFormNameDescription")}
+        label={t.fixed("serviceAccountsFormName")}
+        description={t.fixed("serviceAccountsFormNameDescription")}
         error={errors.name}
         required
       >
@@ -35,7 +35,7 @@ export function ServiceAccountFields({ form }: IServiceAccountFieldsProps): JSX.
           required
         />
       </Field>
-      <Field label={t("serviceAccountsFormDescription")} error={errors.description}>
+      <Field label={t.fixed("serviceAccountsFormDescription")} error={errors.description}>
         <Textarea
           value={form.draft.description}
           onChange={form.handleDescriptionChange}

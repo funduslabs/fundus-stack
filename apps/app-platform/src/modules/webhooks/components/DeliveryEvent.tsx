@@ -14,7 +14,7 @@ export function DeliveryEvent({ delivery }: IDeliveryProps): JSX.Element {
   return (
     <span className="flex flex-col items-start gap-1">
       <Code>{delivery.eventType}</Code>
-      {delivery.redeliveryOf !== null && <Badge>{t("deliveriesRedelivery")}</Badge>}
+      {delivery.redeliveryOf !== null && <Badge>{t.fixed("deliveriesRedelivery")}</Badge>}
     </span>
   );
 }

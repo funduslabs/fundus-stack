@@ -13,8 +13,8 @@ export function ApplicationsLoadFailed({ onRetry }: IApplicationsLoadFailedProps
   const t = useRegistryText();
   const retry = (
     <Button size="sm" onClick={onRetry}>
-      {t("retry")}
+      {t.fixed("retry")}
     </Button>
   );
-  return <Alert tone="danger" title={t("applicationsLoadFailed")} actions={retry} />;
+  return <Alert tone="danger" title={t.fixed("applicationsLoadFailed")} actions={retry} />;
 }

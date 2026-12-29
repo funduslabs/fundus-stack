@@ -1,7 +1,7 @@
 import type { IIdentityProviderDraft } from "./IIdentityProviderDraft.ts";
 import type { IIdentityProviderFieldErrors } from "./IIdentityProviderFieldErrors.ts";
 
-/** Props of `IdentityProviderFields` and `IdentityProviderClientFields`. */
+/** Props of `IdentityProviderFields`, `IdentityProviderClientFields` and `IdentityProviderScopeFields`. */
 export interface IIdentityProviderFieldsProps {
   /** What the form holds. */
   readonly draft: IIdentityProviderDraft;

@@ -25,11 +25,15 @@ export function TeamMembersSection({ team, canManage }: ITeamMembersSectionProps
   }
   const addButton = canManage && (
     <Button onClick={handleAdd}>
-      <Plus /> {t("membersAdd")}
+      <Plus /> {t.fixed("membersAdd")}
     </Button>
   );
   return (
-    <PageSection title={t("membersTitle")} description={t("membersDescription")} actions={addButton}>
+    <PageSection
+      title={t.fixed("membersTitle")}
+      description={t.fixed("membersDescription")}
+      actions={addButton}
+    >
       <TeamMembersList team={team} canManage={canManage} members={members} rows={rows} />
       <AddTeamMembersDialog team={team} members={rows} open={isAdding} onOpenChange={setIsAdding} />
     </PageSection>

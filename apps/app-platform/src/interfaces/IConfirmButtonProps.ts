@@ -6,11 +6,11 @@ export interface IConfirmButtonProps {
   /** The button that opens the confirmation. */
   readonly children: ReactNode;
   /** The question of the confirmation. */
-  readonly title: string;
+  readonly title: ReactNode;
   /** What the action does. */
-  readonly description: string;
+  readonly description: ReactNode;
   /** The label of the confirming action. */
-  readonly confirm: string;
+  readonly confirm: ReactNode;
   /** Runs the action once the user confirmed. */
   readonly onConfirm: () => void;
   /** The variant of the button. */

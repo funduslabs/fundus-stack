@@ -43,7 +43,7 @@ export function AssignAccessForm({
           {subject.type === "teams" && (
             <SubteamsSwitch checked={isIncludingSubteams} onCheckedChange={setIsIncludingSubteams} />
           )}
-          <WriteRefusal title={t("grantsAssignRefused")} error={write.error} />
+          <WriteRefusal title={t.fixed("grantsAssignRefused")} error={write.error} />
         </div>
       </DialogBody>
       <AssignFooter

@@ -21,7 +21,7 @@ export function useApplicationRowActions(): IRowActions<IApplication> {
     return [
       {
         id: action,
-        label: t(APPLICATION_ACTION_TEXTS[action].button),
+        label: t.fixed(APPLICATION_ACTION_TEXTS[action].button),
         icon: isBlock ? <Ban aria-hidden="true" /> : <CircleCheck aria-hidden="true" />,
         variant: isBlock ? "danger" : "default",
         onSelect: () => void ask(application),

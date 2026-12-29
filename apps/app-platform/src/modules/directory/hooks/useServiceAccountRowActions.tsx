@@ -31,7 +31,7 @@ export function useServiceAccountRowActions(): IRowActions<IServiceAccount> {
   function getRowActions(account: IServiceAccount): readonly IRowAction[] {
     const reactivate: IRowAction = {
       id: "reactivate",
-      label: t("serviceAccountsDetailReactivate"),
+      label: t.fixed("serviceAccountsDetailReactivate"),
       icon: <Play aria-hidden="true" />,
       onSelect: () =>
         readCurrent(account, (current) =>
@@ -40,7 +40,7 @@ export function useServiceAccountRowActions(): IRowActions<IServiceAccount> {
     };
     const suspend: IRowAction = {
       id: "suspend",
-      label: t("serviceAccountsDetailSuspend"),
+      label: t.fixed("serviceAccountsDetailSuspend"),
       icon: <Pause aria-hidden="true" />,
       onSelect: () => readCurrent(account, (current) => askFor("suspend", current)),
     };
@@ -49,7 +49,7 @@ export function useServiceAccountRowActions(): IRowActions<IServiceAccount> {
       ...status[serviceAccountStatus(account)],
       {
         id: "delete",
-        label: t("serviceAccountsDetailDelete"),
+        label: t.fixed("serviceAccountsDetailDelete"),
         icon: <Trash2 aria-hidden="true" />,
         variant: "danger",
         onSelect: () => readCurrent(account, (current) => askFor("delete", current)),

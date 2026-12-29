@@ -13,7 +13,7 @@ export function ManualKey({ manualKey }: IManualKeyProps): JSX.Element {
   const t = useIdentityText();
   return (
     <div className="flex flex-col items-center gap-1 text-center">
-      <p className="text-sm text-fg-muted">{t("manualKey")}</p>
+      <p className="text-sm text-fg-muted">{t.fixed("manualKey")}</p>
       <div className="flex items-center gap-1">
         <code className="font-mono text-base break-all text-fg">{manualKey}</code>
         <CopyButton value={manualKey.replaceAll(" ", "")} label={t("copyKey")} />

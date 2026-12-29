@@ -21,8 +21,8 @@ export function useAskToRemoveService(
     const name = service.name ?? service.slug ?? "";
     ask({
       title: t("removeTitle", { name }),
-      description: t("removeDescription"),
-      confirm: t("remove"),
+      description: t.fixed("removeDescription"),
+      confirm: t.fixed("remove"),
       isDanger: true,
       run: () => remove.mutate(service, { onSuccess: () => handleRemoved(name) }),
     });

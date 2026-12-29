@@ -18,7 +18,7 @@ export function GiveAccessDialog(props: IGiveAccessDialogProps): JSX.Element {
       isShown={props.isShown}
       onOpenChange={props.onOpenChange}
       title={t("accessGiveTitle", { path: props.folder.attributes.path ?? "/" })}
-      description={t("accessGiveDescription")}
+      description={t.fixed("accessGiveDescription")}
     >
       <GiveAccessForm {...props} />
     </FormDialog>

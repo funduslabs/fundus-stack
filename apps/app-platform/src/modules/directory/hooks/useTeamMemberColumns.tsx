@@ -16,13 +16,13 @@ export function useTeamMemberColumns(
   return [
     {
       id: "name",
-      header: i18n.t("orgAccess.name"),
+      header: i18n.fixed("orgAccess.name"),
       cell: (member) => <MemberLink principal={member} name={nameOf(member)} />,
     },
     {
       id: "type",
-      header: i18n.t("orgAccess.assignees.type"),
-      cell: (member) => <Badge>{i18n.t(`orgAccess.picker.${member.type}`)}</Badge>,
+      header: i18n.fixed("orgAccess.assignees.type"),
+      cell: (member) => <Badge>{i18n.fixed(`orgAccess.picker.${member.type}`)}</Badge>,
     },
   ];
 }

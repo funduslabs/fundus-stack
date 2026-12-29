@@ -24,10 +24,10 @@ export function RoleFormFooter({
     <DialogFooter>
       {mode === "create" && <SelectionSummary kind="permissions" count={permissionCount} />}
       <Button type="button" onClick={onCancel}>
-        {i18n.t("orgAccess.cancel")}
+        {i18n.fixed("orgAccess.cancel")}
       </Button>
       <Button type="submit" variant="primary" isLoading={isPending} disabled={isNameInvalid}>
-        {mode === "edit" ? i18n.t("orgAccess.save") : t("rolesCreate")}
+        {mode === "edit" ? i18n.fixed("orgAccess.save") : t.fixed("rolesCreate")}
       </Button>
     </DialogFooter>
   );

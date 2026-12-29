@@ -33,7 +33,7 @@ export function useModuleRowActions(): IRowActions<IModuleRow> {
     const isActive = module.status !== "disabled";
     return {
       id: "toggle",
-      label: t(isActive ? "modulesSwitchOff" : "modulesSwitchOn"),
+      label: t.fixed(isActive ? "modulesSwitchOff" : "modulesSwitchOn"),
       icon: isActive ? <Pause aria-hidden="true" /> : <Play aria-hidden="true" />,
       onSelect: () => readCurrent(module, (current) => switchModule(current, !isActive)),
     };
@@ -44,7 +44,7 @@ export function useModuleRowActions(): IRowActions<IModuleRow> {
       ...(isOff ? [] : [toggleActionOf(module)]),
       {
         id: "remove",
-        label: t("remove"),
+        label: t.fixed("remove"),
         icon: <Trash2 aria-hidden="true" />,
         variant: "danger",
         onSelect: () => readCurrent(module, askToRemove),

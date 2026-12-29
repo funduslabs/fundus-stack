@@ -16,17 +16,17 @@ export function useSecretColumns(isPathShown: boolean): IDataTableColumn<ISecret
   return [
     {
       id: "name",
-      header: t("columnsName"),
+      header: t.fixed("columnsName"),
       cell: (row) => <SecretRowName row={row} isPathShown={isPathShown} />,
     },
     {
       id: "source",
-      header: t("columnsSource"),
-      cell: (row) => <Badge>{row.sourceName ?? t("internal")}</Badge>,
+      header: t.fixed("columnsSource"),
+      cell: (row) => <Badge>{row.sourceName ?? t.fixed("internal")}</Badge>,
     },
     {
       id: "updated",
-      header: t("columnsUpdated"),
+      header: t.fixed("columnsUpdated"),
       cell: (row) => formatTime(row.updatedAt),
       className: "whitespace-nowrap",
     },

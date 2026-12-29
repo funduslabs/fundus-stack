@@ -48,7 +48,7 @@ export function DeleteDialog(props: IDeleteDialogProps): JSX.Element {
         {deletion.error !== null && <DeletionRefusal error={deletion.error} blocking={blocking} />}
         <AlertDialogFooter>
           <AlertDialogCancel disabled={deletion.isPending}>
-            {t(blocking === undefined ? "cancel" : "close")}
+            {t.fixed(blocking === undefined ? "cancel" : "close")}
           </AlertDialogCancel>
           {blocking === undefined && (
             <AlertDialogAction variant="danger" disabled={deletion.isPending} onClick={handleClick}>

@@ -23,7 +23,7 @@ export function ProductSwitcherItem({ module, isCurrent }: IProductSwitcherItemP
   return (
     <DropdownMenuItem onSelect={handleSelect} aria-current={isCurrent ? "page" : undefined}>
       {module === undefined ? (
-        i18n.t("shell.allProducts")
+        i18n.fixed("shell.allProducts")
       ) : (
         <span className="flex-1 truncate">{module.name}</span>
       )}

@@ -18,23 +18,27 @@ export function useCustomerServiceColumns(): IDataTableColumn<ICustomerService>[
   return [
     {
       id: "name",
-      header: t("columnName"),
+      header: t.fixed("columnName"),
       cell: (row) => (
         <Link asChild>
           <RouterLink to={customerServicePathOf(row.id)}>{row.name ?? row.slug}</RouterLink>
         </Link>
       ),
     },
-    { id: "slug", header: t("columnSlug"), cell: (row) => <Code>{row.slug}</Code> },
-    { id: "url", header: t("columnUrl"), cell: (row) => <TableCellText shouldTruncate title={row.url} /> },
+    { id: "slug", header: t.fixed("columnSlug"), cell: (row) => <Code>{row.slug}</Code> },
+    {
+      id: "url",
+      header: t.fixed("columnUrl"),
+      cell: (row) => <TableCellText shouldTruncate title={row.url} />,
+    },
     {
       id: "status",
-      header: t("columnStatus"),
+      header: t.fixed("columnStatus"),
       cell: (row) => <CustomerServiceStatusBadge status={row.status} />,
     },
     {
       id: "manifest",
-      header: t("columnManifest"),
+      header: t.fixed("columnManifest"),
       cell: (row) => <CustomerServiceManifestState service={row} />,
     },
   ];

@@ -28,7 +28,7 @@ export function UserStatusButton({
   if (document.data.attributes.status === "deactivated") {
     return (
       <Button disabled={isBusy} onClick={handleReactivate}>
-        {t("userReactivate")}
+        {t.fixed("userReactivate")}
       </Button>
     );
   }
@@ -36,11 +36,11 @@ export function UserStatusButton({
     <ConfirmButton
       disabled={isBusy || isSelf}
       title={t("userDeactivateTitle", { name })}
-      description={t("userDeactivateDescription")}
-      confirm={t("userDeactivate")}
+      description={t.fixed("userDeactivateDescription")}
+      confirm={t.fixed("userDeactivate")}
       onConfirm={handleDeactivate}
     >
-      {t("userDeactivate")}
+      {t.fixed("userDeactivate")}
     </ConfirmButton>
   );
 }

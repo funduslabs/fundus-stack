@@ -27,18 +27,18 @@ export function IdentityProviderList(): JSX.Element {
   const addButton = useRef<HTMLButtonElement>(null);
   const handleSaved = (saved: IVersionedIdentityProvider): void => {
     setIsCreating(false);
-    toast(t("created"), { variant: "success" });
+    toast(t.fixed("created"), { variant: "success" });
     void navigate({ to: identityProviderPathOf(saved.id) });
   };
   const add = !isOff && (
     <Button ref={addButton} variant="primary" onClick={() => setIsCreating(true)}>
       <Plus aria-hidden />
-      {t("add")}
+      {t.fixed("add")}
     </Button>
   );
   return (
     <Page>
-      <PageHeader title={t("title")} description={t("description")} actions={add} />
+      <PageHeader title={t.fixed("title")} description={t.fixed("description")} actions={add} />
       <FeatureOffNotice feature={PLATFORM_FEATURES.connectIdentityProviders} />
       <IdentityProvidersTable />
       <IdentityProviderDialog

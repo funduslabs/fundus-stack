@@ -20,7 +20,7 @@ export function RecoveryCodeInput({
     onChange(event.target.value);
   }
   return (
-    <Field label={t("recoveryCode")} error={error} required>
+    <Field label={t.fixed("recoveryCode")} error={error} required>
       <Input
         name="recoveryCode"
         autoComplete="off"

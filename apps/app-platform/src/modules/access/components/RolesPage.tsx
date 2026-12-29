@@ -32,14 +32,14 @@ export function RolesPage(): JSX.Element {
   }
   const createButton = can(PLATFORM_PERMISSIONS.manageAccess) && (
     <Button variant="primary" onClick={handleCreate}>
-      <Plus /> {t("rolesCreate")}
+      <Plus /> {t.fixed("rolesCreate")}
     </Button>
   );
   return (
     <Page>
       <PageHeader
-        title={i18n.t("orgAccess.roles.title")}
-        description={t("rolesDescription")}
+        title={i18n.fixed("orgAccess.roles.title")}
+        description={t.fixed("rolesDescription")}
         actions={createButton}
       />
       <SearchableRoles roles={roles.data} />

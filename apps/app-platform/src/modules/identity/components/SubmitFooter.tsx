@@ -15,7 +15,7 @@ export function SubmitFooter({ submitLabel, isPending, disabled = false }: ISubm
     <DialogFooter>
       <DialogClose asChild>
         <Button type="button" variant="ghost" disabled={isPending}>
-          {t("cancel")}
+          {t.fixed("cancel")}
         </Button>
       </DialogClose>
       <Button type="submit" variant="primary" disabled={disabled} isLoading={isPending}>

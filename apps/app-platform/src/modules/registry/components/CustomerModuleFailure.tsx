@@ -20,15 +20,15 @@ export function CustomerModuleFailure({ error, onRetry }: ICustomerModuleFailure
   const { i18n } = useHost();
   const retry = (
     <Button size="sm" onClick={onRetry}>
-      {t("retry")}
+      {t.fixed("retry")}
     </Button>
   );
   return (
-    <CustomerModuleShell title={t("modulesTitle")}>
+    <CustomerModuleShell title={t.fixed("modulesTitle")}>
       {isHidden(error) ? (
-        <EmptyState icon={<Puzzle />} title={t("modulesNotFound")} />
+        <EmptyState icon={<Puzzle />} title={t.fixed("modulesNotFound")} />
       ) : (
-        <Alert tone="danger" title={t("modulesLoadOneFailed")} actions={retry}>
+        <Alert tone="danger" title={t.fixed("modulesLoadOneFailed")} actions={retry}>
           {errorText(i18n, error)}
         </Alert>
       )}

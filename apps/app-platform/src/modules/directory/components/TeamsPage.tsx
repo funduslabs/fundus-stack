@@ -34,12 +34,12 @@ export function TeamsPage({ getAccessSection }: IAccessSlotProps<ITeamReference>
   }
   const createButton = canManage && (
     <Button variant="primary" onClick={handleCreate}>
-      <Plus /> {t("teamsCreate")}
+      <Plus /> {t.fixed("teamsCreate")}
     </Button>
   );
   return (
     <PrincipalDrawerPage getAccessSection={getAccessSection}>
-      <PageHeader title={t("teamsTitle")} actions={createButton} />
+      <PageHeader title={t.fixed("teamsTitle")} actions={createButton} />
       <TeamsToolbar
         search={search}
         onSearchChange={setSearch}

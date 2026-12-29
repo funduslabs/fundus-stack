@@ -18,25 +18,25 @@ export function WebhookSummary({ subscription }: IWebhookSubscriptionProps): JSX
   const items = [
     {
       key: "endpoint",
-      term: t("detailEndpoint"),
+      term: t.fixed("detailEndpoint"),
       details: <span className="break-all">{subscription.url}</span>,
     },
     {
       key: "eventTypes",
-      term: t("detailEventTypes"),
+      term: t.fixed("detailEventTypes"),
       details: <EventTypeList eventTypes={subscription.eventTypes} />,
     },
     {
       key: "status",
-      term: t("detailStatus"),
+      term: t.fixed("detailStatus"),
       details: <WebhookStatusBadge subscription={subscription} />,
     },
-    { key: "created", term: t("detailCreated"), details: formatTime(subscription.createdAt) },
-    { key: "updated", term: t("detailUpdated"), details: formatTime(subscription.updatedAt) },
+    { key: "created", term: t.fixed("detailCreated"), details: formatTime(subscription.createdAt) },
+    { key: "updated", term: t.fixed("detailUpdated"), details: formatTime(subscription.updatedAt) },
   ];
   return (
     <Card className="mb-8">
-      <CardHeader titleAs="h2" title={t("detailOverview")} />
+      <CardHeader titleAs="h2" title={t.fixed("detailOverview")} />
       <CardContent>
         <DescriptionList items={items} />
       </CardContent>

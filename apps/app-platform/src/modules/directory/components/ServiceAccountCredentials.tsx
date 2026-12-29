@@ -24,8 +24,8 @@ export function ServiceAccountCredentials({
   const dialogs = useClientCredentialDialogs(serviceAccount);
   return (
     <PageSection
-      title={t("serviceAccountsCredentialsTitle")}
-      description={t("serviceAccountsCredentialsDescription")}
+      title={t.fixed("serviceAccountsCredentialsTitle")}
+      description={t.fixed("serviceAccountsCredentialsDescription")}
       actions={
         canManage && (
           <ClientCredentialButtons createButton={dialogs.createButton} onCreate={dialogs.handleCreate} />

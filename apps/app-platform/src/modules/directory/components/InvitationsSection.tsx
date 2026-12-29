@@ -24,7 +24,7 @@ export function InvitationsSection(): JSX.Element | null {
     void invitations.fetchNextPage();
   }
   return (
-    <PageSection title={t("invitationsTitle")} description={t("invitationsDescription")}>
+    <PageSection title={t.fixed("invitationsTitle")} description={t.fixed("invitationsDescription")}>
       <InvitationsContent invitations={invitations} rows={rows} />
       {invitations.isFetchNextPageError && (
         <Alert tone="danger" className="mt-3">
@@ -39,7 +39,7 @@ export function InvitationsSection(): JSX.Element | null {
           disabled={invitations.isFetchingNextPage}
           onClick={handleMore}
         >
-          {t("invitationsMore")}
+          {t.fixed("invitationsMore")}
         </Button>
       )}
     </PageSection>

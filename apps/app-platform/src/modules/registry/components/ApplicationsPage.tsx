@@ -22,14 +22,14 @@ export function ApplicationsPage(): JSX.Element {
   const { session } = useHost();
   return (
     <Page>
-      <PageHeader title={t("applicationsTitle")} />
+      <PageHeader title={t.fixed("applicationsTitle")} />
       {session.permissions.includes(PLATFORM_PERMISSIONS.manageApplications) ? (
         <ApplicationsTable />
       ) : (
         <EmptyState
           icon={<Lock />}
-          title={t("applicationsNoPermission")}
-          description={t("applicationsNoPermissionDescription")}
+          title={t.fixed("applicationsNoPermission")}
+          description={t.fixed("applicationsNoPermissionDescription")}
         />
       )}
     </Page>

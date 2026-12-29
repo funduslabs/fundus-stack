@@ -17,7 +17,7 @@ export function useModuleColumns(): IDataTableColumn<IModuleRow>[] {
   return [
     {
       id: "name",
-      header: t("columnName"),
+      header: t.fixed("columnName"),
       cell: (row) =>
         row.customerModule === undefined ? (
           <TableCellText title={row.name} />
@@ -29,11 +29,11 @@ export function useModuleColumns(): IDataTableColumn<IModuleRow>[] {
     },
     {
       id: "source",
-      header: t("modulesColumnSource"),
-      cell: (row) => t(row.source === "tenant" ? "modulesSourceCustomer" : "modulesSourceInstallation"),
+      header: t.fixed("modulesColumnSource"),
+      cell: (row) => t.fixed(row.source === "tenant" ? "modulesSourceCustomer" : "modulesSourceInstallation"),
     },
-    { id: "slug", header: t("columnSlug"), cell: (row) => <Code>{row.slug}</Code> },
-    { id: "version", header: t("modulesColumnVersion"), cell: (row) => row.version ?? "–" },
-    { id: "state", header: t("columnStatus"), cell: (row) => <ModuleStateBadge state={row.state} /> },
+    { id: "slug", header: t.fixed("columnSlug"), cell: (row) => <Code>{row.slug}</Code> },
+    { id: "version", header: t.fixed("modulesColumnVersion"), cell: (row) => row.version ?? "–" },
+    { id: "state", header: t.fixed("columnStatus"), cell: (row) => <ModuleStateBadge state={row.state} /> },
   ];
 }

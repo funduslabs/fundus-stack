@@ -29,7 +29,7 @@ export function LocalModulesSection(): JSX.Element | null {
   const getRowActions = useLocalModuleRowActions(modules.data ?? []);
   if (!isDeveloper) return null;
   return (
-    <PageSection title={t("localModulesTitle")} description={t("localModulesDescription")}>
+    <PageSection title={t.fixed("localModulesTitle")} description={t.fixed("localModulesDescription")}>
       <div className="flex flex-col gap-4">
         <LocalModuleForm modules={modules.data ?? []} />
         {modules.isError ? (
@@ -43,7 +43,7 @@ export function LocalModulesSection(): JSX.Element | null {
             getRowActions={getRowActions}
             caption={t("localModulesTitle")}
             isLoading={modules.isPending}
-            emptyState={t("localModulesEmpty")}
+            emptyState={t.fixed("localModulesEmpty")}
           />
         )}
         <LocalModulesHelp />

@@ -24,7 +24,7 @@ export function AcceptInvitationButton({
       disabled={disabled}
       isLoading={isPending}
     >
-      {t("invitationAccept")}
+      {t.fixed("invitationAccept")}
     </Button>
   );
 }

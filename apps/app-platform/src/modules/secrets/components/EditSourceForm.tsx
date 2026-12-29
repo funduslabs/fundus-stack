@@ -17,7 +17,7 @@ export function EditSourceForm({ detail, onDone }: IEditSourceFormProps): JSX.El
   const t = useSecretsText();
   const save = useUpdateSource(detail);
   function handleSaved(): void {
-    toast(t("sourceSaved"), { variant: "success" });
+    toast(t.fixed("sourceSaved"), { variant: "success" });
     onDone();
   }
   const form = useSourceForm({ initial: sourceDraftOf(detail.source), save, onSaved: handleSaved });

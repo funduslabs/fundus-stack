@@ -34,10 +34,10 @@ export function ConsentForm(props: IConsentFormProps): JSX.Element {
         )}
         <DescriptionList items={consentDetailsOf(t, authorization)} />
         <ConsentClaims language={language} authorization={authorization} />
-        <Alert tone="info">{t("consentTrust")}</Alert>
+        <Alert tone="info">{t.fixed("consentTrust")}</Alert>
         <ConsentActions language={language} isBusy={isBusy} onDecide={onDecide} />
         <Text size="sm" tone="muted" className="text-center">
-          {t("consentRevokeHint")}
+          {t.fixed("consentRevokeHint")}
         </Text>
         {isLeaving && <output className="sr-only">{t("consentLeaving", { client })}</output>}
       </div>

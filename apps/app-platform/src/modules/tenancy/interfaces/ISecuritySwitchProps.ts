@@ -1,9 +1,10 @@
+import type { ReactNode } from "react";
 /** Props of `SecuritySwitch`. */
 export interface ISecuritySwitchProps {
   /** The label of the setting. */
-  readonly label: string;
+  readonly label: ReactNode;
   /** What the setting does. */
-  readonly description: string;
+  readonly description: ReactNode;
   /** Why the platform refused it, if it did. */
   readonly error?: string | undefined;
   /** Whether it is on. */

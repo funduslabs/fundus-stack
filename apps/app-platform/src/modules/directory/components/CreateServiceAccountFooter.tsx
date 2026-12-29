@@ -20,14 +20,14 @@ export function CreateServiceAccountFooter({
   return (
     <DialogFooter>
       <Button type="button" variant="ghost" onClick={onCancel}>
-        {i18n.t("common.cancel")}
+        {i18n.fixed("common.cancel")}
       </Button>
       <Button
         type="submit"
         variant="primary"
         disabled={draft.name.trim() === "" || draft.ownerId === null || create.isPending}
       >
-        {t("serviceAccountsFormSubmit")}
+        {t.fixed("serviceAccountsFormSubmit")}
       </Button>
     </DialogFooter>
   );

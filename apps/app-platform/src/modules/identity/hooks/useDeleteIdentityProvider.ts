@@ -23,7 +23,7 @@ export function useDeleteIdentityProvider(): UseMutationResult<void, Error, IVer
     mutationFn: (provider: IVersionedIdentityProvider) =>
       client.identityProviders.delete(provider.id, { etag: provider.etag }).then(valueOrThrow),
     onSuccess: (_, provider) => {
-      toast(t("detailDeleted"), { variant: "success" });
+      toast(t.fixed("detailDeleted"), { variant: "success" });
       queryClient.removeQueries({
         queryKey: platformQueryKey(scope, "identityProviders", "get", provider.id),
       });

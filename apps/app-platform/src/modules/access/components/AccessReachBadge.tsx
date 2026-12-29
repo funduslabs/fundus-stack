@@ -13,7 +13,7 @@ export function AccessReachBadge({ isIncludingSubteams }: IAccessReachBadgeProps
   const t = useAccessText();
   return (
     <Badge tone={isIncludingSubteams ? "data" : "neutral"}>
-      {t(isIncludingSubteams ? "grantsWithSubteams" : "grantsDirectOnly")}
+      {t.fixed(isIncludingSubteams ? "grantsWithSubteams" : "grantsDirectOnly")}
     </Badge>
   );
 }

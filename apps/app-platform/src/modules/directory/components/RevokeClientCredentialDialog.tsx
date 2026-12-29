@@ -29,16 +29,18 @@ export function RevokeClientCredentialDialog({ dialogs }: IRevokeClientCredentia
           <AlertDialogTitle>
             {t("serviceAccountsCredentialsRevokeTitle", { name: dialogs.revoking?.name ?? "" })}
           </AlertDialogTitle>
-          <AlertDialogDescription>{t("serviceAccountsCredentialsRevokeDescription")}</AlertDialogDescription>
+          <AlertDialogDescription>
+            {t.fixed("serviceAccountsCredentialsRevokeDescription")}
+          </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>{i18n.t("common.cancel")}</AlertDialogCancel>
+          <AlertDialogCancel>{i18n.fixed("common.cancel")}</AlertDialogCancel>
           <AlertDialogAction
             variant="danger"
             disabled={dialogs.revoke.isPending}
             onClick={dialogs.handleRevokeConfirm}
           >
-            {t("serviceAccountsCredentialsRevoke")}
+            {t.fixed("serviceAccountsCredentialsRevoke")}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

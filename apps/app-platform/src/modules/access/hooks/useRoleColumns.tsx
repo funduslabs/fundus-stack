@@ -21,26 +21,26 @@ export function useRoleColumns(search: string): IDataTableColumn<IRole>[] {
   return [
     {
       id: "name",
-      header: i18n.t("orgAccess.name"),
+      header: i18n.fixed("orgAccess.name"),
       // Takes all the width the other columns leave; longer texts are cut off instead of widening it.
       className: "max-w-64 md:max-w-0",
       cell: (role) => <RoleName role={role} search={search} />,
     },
     {
       id: "permissions",
-      header: t("rolesPermissions"),
+      header: t.fixed("rolesPermissions"),
       width: "8rem",
       cell: (role) => <RolePermissionCount role={role} />,
     },
     {
       id: "assignees",
-      header: t("rolesAssignees"),
+      header: t.fixed("rolesAssignees"),
       width: "13rem",
       cell: (role) => <RoleAssignees role={role} />,
     },
     {
       id: "edited",
-      header: t("rolesEdited"),
+      header: t.fixed("rolesEdited"),
       width: "8.5rem",
       cell: (role) => <TimeAgo timestamp={role.updatedAt} />,
     },

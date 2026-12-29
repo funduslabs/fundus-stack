@@ -40,12 +40,12 @@ export function FolderActions({ open }: IOpenFolderProps): JSX.Element {
       <FolderMenu open={open} onAsk={setDialog} />
       {isInternal && open.rights.includes("manage") && (
         <Button onClick={handleCreateFolder}>
-          <FolderPlus aria-hidden /> {t("createFolder")}
+          <FolderPlus aria-hidden /> {t.fixed("createFolder")}
         </Button>
       )}
       {canWrite && (
         <Button variant="primary" onClick={handleCreateSecret}>
-          <Plus aria-hidden /> {t("createSecret")}
+          <Plus aria-hidden /> {t.fixed("createSecret")}
         </Button>
       )}
       <FolderDialogs open={open} dialog={dialog} onClose={handleClose} />

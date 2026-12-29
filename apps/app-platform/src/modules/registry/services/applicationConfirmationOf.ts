@@ -28,7 +28,7 @@ export function applicationConfirmationOf({
       t("applicationsClientId", { id: application.id }),
       ...(hosts.length === 0 ? [] : [t("applicationsRedirectsTo", { hosts: hosts.join(", ") })]),
     ],
-    confirm: t(texts.button),
+    confirm: t.fixed(texts.button),
     isDanger: action === "block",
     run,
   };

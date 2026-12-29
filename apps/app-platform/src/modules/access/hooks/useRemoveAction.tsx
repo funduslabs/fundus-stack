@@ -18,7 +18,7 @@ export function useRemoveAction<TItem>(
   return (item) => [
     {
       id: "remove",
-      label: t("grantsRemove"),
+      label: t.fixed("grantsRemove"),
       icon: <X aria-hidden="true" />,
       variant: "danger",
       isDisabled: removal.isRemoving,

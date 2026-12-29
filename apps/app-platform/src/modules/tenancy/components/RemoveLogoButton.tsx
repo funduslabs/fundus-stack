@@ -21,13 +21,13 @@ export function RemoveLogoButton(): JSX.Element {
     <ConfirmButton
       variant="danger-ghost"
       size="sm"
-      title={t("logoRemoveTitle")}
-      description={t("logoRemoveDescription")}
-      confirm={t("logoRemove")}
+      title={t.fixed("logoRemoveTitle")}
+      description={t.fixed("logoRemoveDescription")}
+      confirm={t.fixed("logoRemove")}
       disabled={remove.isPending}
       onConfirm={handleConfirm}
     >
-      <Trash2 aria-hidden /> {t("logoRemove")}
+      <Trash2 aria-hidden /> {t.fixed("logoRemove")}
     </ConfirmButton>
   );
 }

@@ -16,7 +16,7 @@ export function ServiceAccountActions({ status, actions }: IServiceAccountAction
     <>
       {status === "active" && (
         <Button ref={actions.statusButton} onClick={actions.handleSuspend}>
-          {t("serviceAccountsDetailSuspend")}
+          {t.fixed("serviceAccountsDetailSuspend")}
         </Button>
       )}
       {status === "suspended" && (
@@ -25,11 +25,11 @@ export function ServiceAccountActions({ status, actions }: IServiceAccountAction
           disabled={actions.update.isPending}
           onClick={actions.handleReactivate}
         >
-          {t("serviceAccountsDetailReactivate")}
+          {t.fixed("serviceAccountsDetailReactivate")}
         </Button>
       )}
       <Button variant="danger" onClick={actions.handleDelete}>
-        {t("serviceAccountsDetailDelete")}
+        {t.fixed("serviceAccountsDetailDelete")}
       </Button>
     </>
   );

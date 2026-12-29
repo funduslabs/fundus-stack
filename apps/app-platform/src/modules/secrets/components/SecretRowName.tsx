@@ -31,13 +31,13 @@ export function SecretRowName({ row, isPathShown }: ISecretRowNameProps): JSX.El
   return (
     <span className="flex min-w-0 items-center gap-2">
       <Icon aria-hidden="true" className="size-4 shrink-0 text-fg-muted" />
-      <span className="sr-only">{t(row.kind === "folder" ? "kindFolder" : "kindSecret")}</span>
+      <span className="sr-only">{t.fixed(row.kind === "folder" ? "kindFolder" : "kindSecret")}</span>
       <TableCellText
         shouldTruncate
         title={<span className={row.kind === "secret" ? "font-mono" : undefined}>{name}</span>}
         {...(isPathShown && { description: row.path })}
       />
-      {search === undefined && <Badge>{t("notBindable")}</Badge>}
+      {search === undefined && <Badge>{t.fixed("notBindable")}</Badge>}
     </span>
   );
 }

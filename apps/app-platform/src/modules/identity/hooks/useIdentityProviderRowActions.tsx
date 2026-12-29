@@ -31,13 +31,13 @@ export function useIdentityProviderRowActions(): IIdentityProviderRowActions {
     return [
       {
         id: "edit",
-        label: t("detailEdit"),
+        label: t.fixed("detailEdit"),
         icon: <Pencil aria-hidden="true" />,
         onSelect: () => readCurrent(row, setEditing),
       },
       {
         id: "toggle",
-        label: t(isActive ? "detailDisable" : "detailEnable"),
+        label: t.fixed(isActive ? "detailDisable" : "detailEnable"),
         icon: isActive ? <Pause aria-hidden="true" /> : <Play aria-hidden="true" />,
         onSelect: () => readCurrent(row, (provider) => setStatus.mutate({ provider, status })),
       },
@@ -47,7 +47,7 @@ export function useIdentityProviderRowActions(): IIdentityProviderRowActions {
     ...(isOff ? [] : changesOf(row)),
     {
       id: "delete",
-      label: t("detailDelete"),
+      label: t.fixed("detailDelete"),
       icon: <Trash2 aria-hidden="true" />,
       variant: "danger",
       onSelect: () => readCurrent(row, askToDelete),

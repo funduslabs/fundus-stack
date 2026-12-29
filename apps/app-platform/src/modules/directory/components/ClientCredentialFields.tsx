@@ -21,7 +21,7 @@ export function ClientCredentialFields({ kind, issue }: IClientCredentialFormPro
     kind,
     isPublicKeyRefused: issue.isPublicKeyRefused,
   });
-  const nameError = errors.isNameTaken ? i18n.t("errors.name_taken") : undefined;
+  const nameError = errors.isNameTaken ? i18n.fixed("errors.name_taken") : undefined;
   return (
     <DialogBody className="flex flex-col gap-4">
       {errors.isOther && (
@@ -30,9 +30,11 @@ export function ClientCredentialFields({ kind, issue }: IClientCredentialFormPro
         </Alert>
       )}
       <Field
-        label={t("serviceAccountsCredentialsFormName")}
-        description={t("serviceAccountsCredentialsFormNameDescription")}
-        error={errors.isNameInvalid && !errors.isNameTaken ? t("serviceAccountsFormInvalidName") : nameError}
+        label={t.fixed("serviceAccountsCredentialsFormName")}
+        description={t.fixed("serviceAccountsCredentialsFormNameDescription")}
+        error={
+          errors.isNameInvalid && !errors.isNameTaken ? t.fixed("serviceAccountsFormInvalidName") : nameError
+        }
         required
       >
         <Input

@@ -37,25 +37,25 @@ export function CertificateSection({ authority }: ICertificateSectionProps): JSX
       />
       <Button onClick={() => downloadPem(FILE_NAME, pem)}>
         <Download aria-hidden />
-        {t("authorityDownload")}
+        {t.fixed("authorityDownload")}
       </Button>
     </>
   );
   return (
     <PageSection
-      title={t("authorityCertificateTitle")}
-      description={t("authorityCertificateDescription")}
+      title={t.fixed("authorityCertificateTitle")}
+      description={t.fixed("authorityCertificateDescription")}
       actions={actions}
     >
       <DescriptionList
         items={[
-          { term: t("authoritySubject"), details: authority.subject ?? "" },
+          { term: t.fixed("authoritySubject"), details: authority.subject ?? "" },
           {
-            term: t("authorityFingerprint"),
+            term: t.fixed("authorityFingerprint"),
             details: <span className="font-mono break-all">{authority.fingerprintSha256}</span>,
           },
-          { term: t("authorityValidFrom"), details: formatDateTime(language, authority.validFrom) },
-          { term: t("authorityValidUntil"), details: formatDateTime(language, authority.validUntil) },
+          { term: t.fixed("authorityValidFrom"), details: formatDateTime(language, authority.validFrom) },
+          { term: t.fixed("authorityValidUntil"), details: formatDateTime(language, authority.validUntil) },
         ]}
       />
       <CodeBlock className="mt-4" code={pem} />

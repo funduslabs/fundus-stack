@@ -22,8 +22,8 @@ export function TeamMoveField({ draft, teamId, parent }: ITeamMoveFieldProps): J
         onParentChange={draft.handleParentChange}
       />
       {teamId !== undefined && draft.parentId !== parent?.id && (
-        <Alert tone="warning" title={t("teamsMoveTitle")}>
-          {t("teamsMoveWarning")}
+        <Alert tone="warning" title={t.fixed("teamsMoveTitle")}>
+          {t.fixed("teamsMoveWarning")}
         </Alert>
       )}
     </>

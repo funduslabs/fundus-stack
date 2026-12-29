@@ -38,7 +38,7 @@ export function ToggleCustomerModuleButton({ module }: ICustomerModuleProps): JS
   return (
     <Button isLoading={update.isPending || checking} onClick={handleClick}>
       {isActive ? <Pause aria-hidden /> : <Play aria-hidden />}
-      {t(isActive ? "modulesSwitchOff" : "modulesSwitchOn")}
+      {t.fixed(isActive ? "modulesSwitchOff" : "modulesSwitchOn")}
     </Button>
   );
 }

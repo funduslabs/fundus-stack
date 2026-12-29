@@ -46,7 +46,7 @@ export function ConfirmButton({
           <AlertDialogDescription>{description}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>{i18n.t("common.cancel")}</AlertDialogCancel>
+          <AlertDialogCancel>{i18n.fixed("common.cancel")}</AlertDialogCancel>
           <AlertDialogAction variant={tone} onClick={onConfirm}>
             {confirm}
           </AlertDialogAction>

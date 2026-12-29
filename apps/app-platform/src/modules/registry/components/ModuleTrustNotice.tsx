@@ -16,14 +16,14 @@ export function ModuleTrustNotice(): JSX.Element {
   return (
     <Alert
       tone="info"
-      title={t("modulesAuthorityTitle")}
+      title={t.fixed("modulesAuthorityTitle")}
       actions={
         <Link asChild>
-          <RouterLink to={CERTIFICATE_AUTHORITY_PATH}>{t("authorityLink")}</RouterLink>
+          <RouterLink to={CERTIFICATE_AUTHORITY_PATH}>{t.fixed("authorityLink")}</RouterLink>
         </Link>
       }
     >
-      {t("modulesAuthorityDescription")}
+      {t.fixed("modulesAuthorityDescription")}
     </Alert>
   );
 }

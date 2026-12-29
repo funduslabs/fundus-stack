@@ -20,7 +20,7 @@ export function TeamsToolbar(props: ITeamsToolbarProps): JSX.Element {
       <Field label={searchLabel} isLabelHidden className="w-full max-w-sm">
         <Input type="search" placeholder={searchLabel} value={props.search} onChange={handleSearchChange} />
       </Field>
-      <Field orientation="horizontal" label={t("teamsShowMembers")} className="w-fit">
+      <Field orientation="horizontal" label={t.fixed("teamsShowMembers")} className="w-fit">
         <Switch
           size="sm"
           checked={props.shouldShowMembers}

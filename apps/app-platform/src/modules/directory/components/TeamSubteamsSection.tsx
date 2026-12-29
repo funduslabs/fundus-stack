@@ -19,13 +19,13 @@ export function TeamSubteamsSection({
   const t = useDirectoryText();
   const createButton = canManage && (
     <Button onClick={onCreateSubteam}>
-      <Plus /> {t("teamsCreateSubteam")}
+      <Plus /> {t.fixed("teamsCreateSubteam")}
     </Button>
   );
   return (
     <PageSection
-      title={t("teamsSubteams")}
-      description={t("teamsSubteamsDescription")}
+      title={t.fixed("teamsSubteams")}
+      description={t.fixed("teamsSubteamsDescription")}
       actions={createButton}
     >
       <TeamSubteams team={team} />

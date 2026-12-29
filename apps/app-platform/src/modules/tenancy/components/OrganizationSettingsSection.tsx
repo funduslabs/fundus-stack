@@ -19,7 +19,7 @@ export function OrganizationSettingsSection({
   return (
     <PageSection
       layout="split"
-      title={i18n.t(`organization.sections.${slug}`)}
+      title={i18n.fixed(`organization.sections.${slug}`)}
       description={description}
       data-settings-section={slug}
       className={SETTINGS_SECTION_CLASSES}

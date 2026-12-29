@@ -30,8 +30,8 @@ export function DeleteSourceDialog({ detail, isShown, onOpenChange }: ISourceDia
       isShown={isShown}
       onOpenChange={onOpenChange}
       title={t("sourceDeleteTitle", { name })}
-      description={t("sourceDeleteDescription")}
-      confirm={t("sourceDeleteConfirm")}
+      description={t.fixed("sourceDeleteDescription")}
+      confirm={t.fixed("sourceDeleteConfirm")}
       deletion={useDeleteSource(detail)}
       onDeleted={handleDeleted}
     />

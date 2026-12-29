@@ -22,7 +22,7 @@ export function InviteUserDialog(): JSX.Element {
     <Dialog open={form.isOpen} onOpenChange={form.handleOpenChange}>
       <DialogTrigger asChild>
         <Button variant="primary">
-          <UserPlus /> {t("invitationsInvite")}
+          <UserPlus /> {t.fixed("invitationsInvite")}
         </Button>
       </DialogTrigger>
       <DialogContent closeLabel={i18n.t("common.close")}>

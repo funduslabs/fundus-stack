@@ -30,12 +30,12 @@ export function ModuleCheckResult({ module }: ICustomerModuleProps): JSX.Element
   const name = module.name ?? module.slug ?? "";
   const failedStep = failedStepOf(state);
   return (
-    <PageSection title={t("modulesCheckTitle")} description={t("modulesCheckDescription")}>
+    <PageSection title={t.fixed("modulesCheckTitle")} description={t.fixed("modulesCheckDescription")}>
       <div className="flex flex-col gap-3">
         <Alert tone={toneOf(state)} title={t(titleOf(state), { name })}>
           {state.check?.reason !== undefined && (
             <p>
-              {t("statusReason")} {state.check.reason}
+              {t.fixed("statusReason")} {state.check.reason}
             </p>
           )}
         </Alert>

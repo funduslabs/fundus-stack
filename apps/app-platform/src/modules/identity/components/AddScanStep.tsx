@@ -39,8 +39,8 @@ export function AddScanStep({ factor, onConfirmed }: IAddScanStepProps): JSX.Ele
   return (
     <form onSubmit={handleSubmit}>
       <DialogHeader>
-        <DialogTitle>{t("addTitle")}</DialogTitle>
-        <DialogDescription>{t("addScanDescription")}</DialogDescription>
+        <DialogTitle>{t.fixed("addTitle")}</DialogTitle>
+        <DialogDescription>{t.fixed("addScanDescription")}</DialogDescription>
       </DialogHeader>
       <DialogBody className="flex flex-col gap-4">
         <QrCode value={factor.otpauthUri} label={t("qrCode")} className="size-48 self-center" />
@@ -54,7 +54,7 @@ export function AddScanStep({ factor, onConfirmed }: IAddScanStepProps): JSX.Ele
         />
       </DialogBody>
       <SubmitFooter
-        submitLabel={t("confirm")}
+        submitLabel={t.fixed("confirm")}
         isPending={confirm.isPending}
         disabled={!SIX_DIGITS.test(code)}
       />

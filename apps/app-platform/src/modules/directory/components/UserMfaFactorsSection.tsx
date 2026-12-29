@@ -24,14 +24,14 @@ export function UserMfaFactorsSection(props: IUserCredentialSectionProps<IMfaFac
     <>
       <CredentialSection
         title={t("credentialsMfaTitle")}
-        description={t("credentialsMfaDescription")}
+        description={t.fixed("credentialsMfaDescription")}
         query={props.query}
         columns={[t("credentialsName"), t("usersStatus"), t("credentialsLastUsed")]}
         empty={t("credentialsNoMfa")}
         getCells={({ attributes }) => [
           attributes.name,
           <Badge key="status" tone={attributes.status === "active" ? "success" : "neutral"}>
-            {t(MFA_FACTOR_STATUS_TEXTS[attributes.status])}
+            {t.fixed(MFA_FACTOR_STATUS_TEXTS[attributes.status])}
           </Badge>,
           formatDateTime(i18n.language, attributes.lastUsedAt),
         ]}

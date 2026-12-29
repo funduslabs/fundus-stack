@@ -44,12 +44,12 @@ export function FolderMenu({
       <DropdownMenuContent align="end" onCloseAutoFocus={handleCloseAutoFocus}>
         {canImport && (
           <DropdownMenuItem onSelect={handleImport}>
-            <FileUp aria-hidden /> {t("import")}
+            <FileUp aria-hidden /> {t.fixed("import")}
           </DropdownMenuItem>
         )}
         {canDelete && (
           <DropdownMenuItem variant="danger" onSelect={handleDelete}>
-            <Trash2 aria-hidden /> {t("deleteFolder")}
+            <Trash2 aria-hidden /> {t.fixed("deleteFolder")}
           </DropdownMenuItem>
         )}
       </DropdownMenuContent>

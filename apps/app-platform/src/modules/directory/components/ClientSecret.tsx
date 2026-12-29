@@ -34,14 +34,14 @@ export function ClientSecret({ created, issue }: IClientSecretProps): JSX.Elemen
   return (
     <>
       <DialogHeader>
-        <DialogTitle>{t("serviceAccountsCredentialsSecretTitle")}</DialogTitle>
+        <DialogTitle>{t.fixed("serviceAccountsCredentialsSecretTitle")}</DialogTitle>
         <DialogDescription>
           {t("serviceAccountsCredentialsSecretDescription", { name: created.credential.name })}
         </DialogDescription>
       </DialogHeader>
       <DialogBody className="flex flex-col gap-4">
-        <Alert tone="warning">{t("serviceAccountsCredentialsSecretWarning")}</Alert>
-        <Field label={t("serviceAccountsCredentialsSecret")}>
+        <Alert tone="warning">{t.fixed("serviceAccountsCredentialsSecretWarning")}</Alert>
+        <Field label={t.fixed("serviceAccountsCredentialsSecret")}>
           <div className="flex items-center gap-2">
             <Input
               readOnly
@@ -62,7 +62,7 @@ export function ClientSecret({ created, issue }: IClientSecretProps): JSX.Elemen
       </DialogBody>
       <DialogFooter>
         <Button variant="primary" onClick={issue.handleClose}>
-          {t("serviceAccountsCredentialsDone")}
+          {t.fixed("serviceAccountsCredentialsDone")}
         </Button>
       </DialogFooter>
     </>

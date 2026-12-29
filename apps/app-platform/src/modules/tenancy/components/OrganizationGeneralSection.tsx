@@ -24,13 +24,13 @@ export function OrganizationGeneralSection(props: IOrganizationGeneralSectionPro
     onChange({ ...draft, defaultLocale: language });
   }
   return (
-    <OrganizationSettingsSection slug="general" description={t("generalDescription")}>
+    <OrganizationSettingsSection slug="general" description={t.fixed("generalDescription")}>
       <div className="flex flex-col gap-5">
         <Field
-          label={t("nameLabel")}
+          label={t.fixed("nameLabel")}
           required
           disabled={!canEdit}
-          error={isNameMissing ? t("nameRequired") : undefined}
+          error={isNameMissing ? t.fixed("nameRequired") : undefined}
         >
           <Input value={draft.name} maxLength={120} onChange={handleNameChange} />
         </Field>

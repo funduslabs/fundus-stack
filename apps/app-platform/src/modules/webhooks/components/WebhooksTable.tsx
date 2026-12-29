@@ -24,11 +24,14 @@ export function WebhooksTable(): JSX.Element {
   const subscriptions = useWebhooks();
   const columns = useWebhookColumns();
   const { getRowActions, confirmation, close, secret, forgetSecret } = useWebhookRowActions();
+  const emptyState = (
+    <EmptyState icon={<Webhook />} title={t.fixed("empty")} description={t.fixed("emptyDescription")} />
+  );
   return (
     <>
       {subscriptions.isError ? (
         <LoadFailedAlert
-          title={t("loadFailed")}
+          title={t.fixed("loadFailed")}
           error={subscriptions.error}
           onRetry={() => void subscriptions.refetch()}
         />
@@ -42,9 +45,7 @@ export function WebhooksTable(): JSX.Element {
           getRowActions={getRowActions}
           getRowLabel={(row) => row.url ?? row.id}
           isLoading={subscriptions.isPending}
-          emptyState={
-            <EmptyState icon={<Webhook />} title={t("empty")} description={t("emptyDescription")} />
-          }
+          emptyState={emptyState}
         />
       )}
       <LoadMoreButton

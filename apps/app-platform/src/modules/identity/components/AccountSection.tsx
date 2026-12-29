@@ -15,20 +15,24 @@ export function AccountSection(): JSX.Element {
   const t = useIdentityText();
   const { i18n } = useHost();
   const account = useAccount();
-  const description = account.data?.isManaged === true ? t("accountManaged") : t("accountDescription");
+  const description =
+    account.data?.isManaged === true ? t.fixed("accountManaged") : t.fixed("accountDescription");
   if (account.isError) {
     return (
-      <PageSection title={t("accountTitle")}>
+      <PageSection title={t.fixed("accountTitle")}>
         <Alert tone="danger">{errorText(i18n, account.error)}</Alert>
       </PageSection>
     );
   }
   return (
-    <PageSection title={t("accountTitle")} description={description}>
+    <PageSection title={t.fixed("accountTitle")} description={description}>
       <DescriptionList
         items={[
-          { term: t("displayName"), details: account.data?.displayName ?? <Skeleton className="h-5 w-40" /> },
-          { term: t("email"), details: account.data?.email ?? <Skeleton className="h-5 w-56" /> },
+          {
+            term: t.fixed("displayName"),
+            details: account.data?.displayName ?? <Skeleton className="h-5 w-40" />,
+          },
+          { term: t.fixed("email"), details: account.data?.email ?? <Skeleton className="h-5 w-56" /> },
         ]}
       />
     </PageSection>

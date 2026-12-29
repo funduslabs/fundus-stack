@@ -19,7 +19,7 @@ export function InheritedRolesField({
   const t = useDirectoryText();
   const canView = useHolds(PLATFORM_PERMISSIONS.viewAccess);
   if (!canView || parentId === undefined) return null;
-  const label = t("teamsInheritedRoles");
+  const label = t.fixed("teamsInheritedRoles");
   return (
     <Field
       label={isNested ? <span className="text-sm font-normal text-fg-muted">{label}</span> : label}

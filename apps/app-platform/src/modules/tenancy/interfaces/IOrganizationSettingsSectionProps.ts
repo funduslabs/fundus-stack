@@ -6,7 +6,7 @@ export interface IOrganizationSettingsSectionProps {
   /** The slug of the section, by which the sidebar leads to it. */
   readonly slug: (typeof ORGANIZATION_SETTINGS_SECTIONS)[number];
   /** The line below its title. */
-  readonly description: string;
+  readonly description: ReactNode;
   /** The settings. */
   readonly children: ReactNode;
 }

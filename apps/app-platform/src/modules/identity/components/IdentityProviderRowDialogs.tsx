@@ -17,7 +17,7 @@ export function IdentityProviderRowDialogs({ actions }: IIdentityProviderRowDial
   const { editing, stopEditing } = actions;
   function handleSaved(): void {
     stopEditing();
-    toast(t("saved"), { variant: "success" });
+    toast(t.fixed("saved"), { variant: "success" });
   }
   return (
     <>

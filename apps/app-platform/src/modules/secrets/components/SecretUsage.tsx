@@ -27,7 +27,7 @@ export function SecretUsage({ detail }: ISecretDetailProps): JSX.Element {
     void bindings.refetch();
   }
   return (
-    <PageSection title={t("usedByTitle")} description={t("usedByDescription")}>
+    <PageSection title={t.fixed("usedByTitle")} description={t.fixed("usedByDescription")}>
       {bindings.isError ? (
         <LoadFailedAlert error={bindings.error} onRetry={handleRetry} />
       ) : (
@@ -40,7 +40,7 @@ export function SecretUsage({ detail }: ISecretDetailProps): JSX.Element {
           onRowClick={handleRowClick}
           isLoading={bindings.isPending}
           loadingRowCount={2}
-          emptyState={t("usedByEmpty")}
+          emptyState={t.fixed("usedByEmpty")}
         />
       )}
     </PageSection>

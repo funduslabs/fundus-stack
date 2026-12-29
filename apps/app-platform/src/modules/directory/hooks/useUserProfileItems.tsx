@@ -17,28 +17,28 @@ export function useUserProfileItems(userId: string, attributes: IUserAttributes)
   const { i18n } = useHost();
   const t = useDirectoryText();
   return [
-    { key: "status", term: t("usersStatus"), details: <UserStatusBadge status={attributes.status} /> },
-    { key: "email", term: t("invitationsEmail"), details: attributes.email },
+    { key: "status", term: t.fixed("usersStatus"), details: <UserStatusBadge status={attributes.status} /> },
+    { key: "email", term: t.fixed("invitationsEmail"), details: attributes.email },
     {
       key: "locale",
-      term: t("userLocale"),
-      details: attributes.locale === undefined ? "–" : i18n.t(`languages.${attributes.locale}`),
+      term: t.fixed("userLocale"),
+      details: attributes.locale === undefined ? "–" : i18n.fixed(`languages.${attributes.locale}`),
     },
     {
       key: "mfa",
-      term: t("usersMfa"),
+      term: t.fixed("usersMfa"),
       details: <MfaStatus isEnabled={attributes.isMfaEnabled === true} />,
     },
     {
       key: "lastSignIn",
-      term: t("usersLastSignIn"),
+      term: t.fixed("usersLastSignIn"),
       details: formatDateTime(i18n.language, attributes.lastSignInAt),
     },
     {
       key: "createdAt",
-      term: t("userCreatedAt"),
+      term: t.fixed("userCreatedAt"),
       details: formatDateTime(i18n.language, attributes.createdAt),
     },
-    { key: "id", term: t("userId"), details: <code className="font-mono text-sm">{userId}</code> },
+    { key: "id", term: t.fixed("userId"), details: <code className="font-mono text-sm">{userId}</code> },
   ];
 }

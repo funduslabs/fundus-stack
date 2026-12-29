@@ -33,7 +33,7 @@ export function SupportPage(): JSX.Element {
   }
   return (
     <Page>
-      <PageHeader title={i18n.t("support.title")} />
+      <PageHeader title={i18n.fixed("support.title")} />
       <SupportContent variant="page" request={request} />
     </Page>
   );

@@ -20,7 +20,7 @@ export function RoleAssignees({ role }: IRoleAssigneesProps): JSX.Element {
     return (
       <Tooltip content={everyone}>
         <span className="flex w-fit">
-          <AssigneeBadge type="users">{t("rolesAssigneesAll")}</AssigneeBadge>
+          <AssigneeBadge type="users">{t.fixed("rolesAssigneesAll")}</AssigneeBadge>
           <span className="sr-only">{everyone}</span>
         </span>
       </Tooltip>
@@ -38,7 +38,7 @@ export function RoleAssignees({ role }: IRoleAssigneesProps): JSX.Element {
   ] as const;
   const held = kinds.filter((kind) => kind.count > 0);
   if (held.length === 0)
-    return <span className="whitespace-nowrap text-fg-muted">{t("rolesAssigneesNone")}</span>;
+    return <span className="whitespace-nowrap text-fg-muted">{t.fixed("rolesAssigneesNone")}</span>;
   return (
     <span className="flex flex-wrap gap-1.5">
       {held.map((kind) => (

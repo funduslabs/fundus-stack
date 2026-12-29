@@ -30,7 +30,7 @@ export function UserSessionsSection(props: IUserCredentialSectionProps<IUserSess
     <>
       <CredentialSection
         title={t("credentialsSessionsTitle")}
-        description={t("credentialsSessionsDescription")}
+        description={t.fixed("credentialsSessionsDescription")}
         query={props.query}
         columns={[
           t("credentialsMethod"),
@@ -41,8 +41,8 @@ export function UserSessionsSection(props: IUserCredentialSectionProps<IUserSess
         empty={t("credentialsNoSessions")}
         getCells={({ attributes }) => [
           <span key="method" className="flex items-center gap-2">
-            {t(SESSION_METHOD_TEXTS[attributes.method])}
-            {attributes.isCurrent && <Badge tone="data">{t("credentialsCurrent")}</Badge>}
+            {t.fixed(SESSION_METHOD_TEXTS[attributes.method])}
+            {attributes.isCurrent && <Badge tone="data">{t.fixed("credentialsCurrent")}</Badge>}
           </span>,
           formatDateTime(i18n.language, attributes.lastActiveAt),
           attributes.ipAddress ?? "–",

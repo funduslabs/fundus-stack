@@ -13,12 +13,12 @@ export function OrganizationAddressInfo(): JSX.Element {
   const { isAvailable } = useSupport();
   const contact = isAvailable ? (
     <SupportButton size="sm" subject={t("addressContactSubject")}>
-      {t("addressContact")}
+      {t.fixed("addressContact")}
     </SupportButton>
   ) : undefined;
   return (
-    <InfoPopover title={t("addressInfoTitle")} actions={contact}>
-      {t(isAvailable ? "addressInfo" : "addressInfoOperator")}
+    <InfoPopover title={t.fixed("addressInfoTitle")} actions={contact}>
+      {t.fixed(isAvailable ? "addressInfo" : "addressInfoOperator")}
     </InfoPopover>
   );
 }

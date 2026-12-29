@@ -1,7 +1,8 @@
-import type { Language } from "@fundusstack/module-sdk";
+import { createFixedText, type Language } from "@fundusstack/module-sdk";
 import { createInstance } from "i18next";
 import { HOST_NAMESPACE } from "../constants/HOST_NAMESPACE.ts";
 import type { IHostI18n } from "../interfaces/IHostI18n.ts";
+import type { IHostTextKey } from "../interfaces/IHostTextKey.ts";
 import de from "../locales/de/host.json";
 import en from "../locales/en/host.json";
 
@@ -26,9 +27,11 @@ export function createHostI18n(language: Language): IHostI18n {
     interpolation: { escapeValue: false },
     returnNull: false,
   });
+  const t = instance.getFixedT(language, HOST_NAMESPACE);
   return {
     language,
-    t: instance.getFixedT(language, HOST_NAMESPACE),
+    t,
+    fixed: createFixedText<IHostTextKey>((key, options) => t(key, options)),
     pick: (text) => text[language] ?? text["en"] ?? "",
   };
 }

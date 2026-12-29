@@ -29,11 +29,11 @@ export function SourceActions({ detail }: ISourceDetailProps): JSX.Element {
     <>
       {!isOff && (
         <Button onClick={handleEdit}>
-          <Pencil aria-hidden /> {t("sourceEdit")}
+          <Pencil aria-hidden /> {t.fixed("sourceEdit")}
         </Button>
       )}
       <Button variant="danger" onClick={handleDelete}>
-        <Trash2 aria-hidden /> {t("deleteSecret")}
+        <Trash2 aria-hidden /> {t.fixed("deleteSecret")}
       </Button>
       <EditSourceDialog detail={detail} isShown={isEditing} onOpenChange={setIsEditing} />
       <DeleteSourceDialog detail={detail} isShown={isDeleting} onOpenChange={setIsDeleting} />

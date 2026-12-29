@@ -23,25 +23,25 @@ export function useTeamRowActions(
   return [
     {
       id: "add-members",
-      label: t("teamsAddMember"),
+      label: t.fixed("teamsAddMember"),
       icon: <UserPlus aria-hidden="true" />,
       onSelect: () => onChoose("add-members"),
     },
     {
       id: "create-subteam",
-      label: t("teamsCreateSubteam"),
+      label: t.fixed("teamsCreateSubteam"),
       icon: <Plus aria-hidden="true" />,
       onSelect: () => onChoose("create-subteam"),
     },
     {
       id: "edit",
-      label: t("teamsEdit"),
+      label: t.fixed("teamsEdit"),
       icon: <Pencil aria-hidden="true" />,
       onSelect: () => onChoose("edit"),
     },
     {
       id: "move",
-      label: t("teamsMoveTo"),
+      label: t.fixed("teamsMoveTo"),
       icon: <CornerDownRight aria-hidden="true" />,
       onSelect: () => onChoose("move"),
     },

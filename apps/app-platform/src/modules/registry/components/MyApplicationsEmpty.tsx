@@ -13,8 +13,8 @@ export function MyApplicationsEmpty(): JSX.Element {
   return (
     <EmptyState
       icon={<AppWindow />}
-      title={t("myApplicationsEmpty")}
-      description={t("myApplicationsEmptyDescription")}
+      title={t.fixed("myApplicationsEmpty")}
+      description={t.fixed("myApplicationsEmptyDescription")}
     />
   );
 }

@@ -51,7 +51,7 @@ export function TeamList({
       </ul>
       {hasMore && (
         <Button variant="ghost" className="mt-2" isLoading={isLoadingMore} onClick={onLoadMore}>
-          {i18n.t("orgAccess.loadMore")}
+          {i18n.fixed("orgAccess.loadMore")}
         </Button>
       )}
     </>
@@ -121,7 +121,7 @@ function SubteamList({
   }
   if (subteams.isPending) return <TeamRowsSkeleton kind="teams" count={team.counts?.subteams} />;
   const items = subteams.data?.pages.flatMap((page) => page.items) ?? [];
-  if (items.length === 0) return <p className="py-1.5 text-sm text-fg-muted">{t("teamsNoSubteams")}</p>;
+  if (items.length === 0) return <p className="py-1.5 text-sm text-fg-muted">{t.fixed("teamsNoSubteams")}</p>;
   return (
     <TeamList
       teams={items}

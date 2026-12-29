@@ -14,8 +14,8 @@ export function ConsentNotice({ language, isDecided }: IConsentNoticeProps): JSX
   const t = useAuthText(language);
   return (
     <AuthLayout
-      title={t(isDecided ? "consentDecidedTitle" : "consentGoneTitle")}
-      description={t("consentStartAgain")}
+      title={t.fixed(isDecided ? "consentDecidedTitle" : "consentGoneTitle")}
+      description={t.fixed("consentStartAgain")}
     />
   );
 }

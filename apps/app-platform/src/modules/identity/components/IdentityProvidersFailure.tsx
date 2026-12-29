@@ -17,8 +17,8 @@ export function IdentityProvidersFailure({ error, onRetry }: IIdentityProvidersF
   return (
     <Alert
       tone="danger"
-      title={t("loadFailed")}
-      actions={<Button onClick={onRetry}>{i18n.t("common.retry")}</Button>}
+      title={t.fixed("loadFailed")}
+      actions={<Button onClick={onRetry}>{i18n.fixed("common.retry")}</Button>}
     >
       {errorText(i18n, error)}
     </Alert>

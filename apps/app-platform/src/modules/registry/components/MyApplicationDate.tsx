@@ -13,6 +13,6 @@ import { useRegistryText } from "../hooks/useRegistryText.ts";
 export function MyApplicationDate({ timestamp }: IMyApplicationDateProps): JSX.Element {
   const t = useRegistryText();
   const { i18n } = useHost();
-  if (timestamp === null) return <>{t("myApplicationsNever")}</>;
+  if (timestamp === null) return <>{t.fixed("myApplicationsNever")}</>;
   return <>{new Intl.DateTimeFormat(i18n.language, { dateStyle: "medium" }).format(new Date(timestamp))}</>;
 }

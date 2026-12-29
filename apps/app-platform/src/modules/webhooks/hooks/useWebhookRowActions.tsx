@@ -33,13 +33,13 @@ export function useWebhookRowActions(): IWebhookRowActions {
     return [
       {
         id: "toggle",
-        label: t(isActive ? "detailDisable" : "detailEnable"),
+        label: t.fixed(isActive ? "detailDisable" : "detailEnable"),
         icon: isActive ? <Pause aria-hidden="true" /> : <Play aria-hidden="true" />,
         onSelect: () => readCurrent(row, (subscription) => setStatus.mutate({ subscription, status })),
       },
       {
         id: "rotate",
-        label: t("detailRotate"),
+        label: t.fixed("detailRotate"),
         icon: <KeyRound aria-hidden="true" />,
         onSelect: () => readCurrent(row, askToRotate),
       },
@@ -49,7 +49,7 @@ export function useWebhookRowActions(): IWebhookRowActions {
     ...(isOff ? [] : changesOf(row)),
     {
       id: "delete",
-      label: t("detailDelete"),
+      label: t.fixed("detailDelete"),
       icon: <Trash2 aria-hidden="true" />,
       variant: "danger",
       onSelect: () => readCurrent(row, askToDelete),

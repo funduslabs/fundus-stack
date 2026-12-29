@@ -14,10 +14,10 @@ export function CreateWebhookFooter({ isPending, onCancel }: ICreateWebhookFoote
   return (
     <DialogFooter>
       <Button type="button" variant="secondary" disabled={isPending} onClick={onCancel}>
-        {t("formCancel")}
+        {t.fixed("formCancel")}
       </Button>
       <Button type="submit" variant="primary" isLoading={isPending}>
-        {t("formSubmit")}
+        {t.fixed("formSubmit")}
       </Button>
     </DialogFooter>
   );

@@ -24,11 +24,11 @@ export function OrganizationSecuritySection({
 }: IOrganizationSecuritySectionProps): JSX.Element {
   const t = useTenancyText();
   return (
-    <OrganizationSettingsSection slug="sign-in" description={t("securityDescription")}>
+    <OrganizationSettingsSection slug="sign-in" description={t.fixed("securityDescription")}>
       <div className="flex flex-col gap-5">
         <SecuritySwitch
-          label={t("ssoEnforcedLabel")}
-          description={t("ssoEnforcedDescription")}
+          label={t.fixed("ssoEnforcedLabel")}
+          description={t.fixed("ssoEnforcedDescription")}
           error={ssoRefusal}
           isChecked={draft.isSsoEnforced}
           canEdit={canEdit}
@@ -36,15 +36,15 @@ export function OrganizationSecuritySection({
         />
         {isBreakGlassMissing && <BreakGlassMissingAlert />}
         <SecuritySwitch
-          label={t("justInTimeLabel")}
-          description={t("justInTimeDescription")}
+          label={t.fixed("justInTimeLabel")}
+          description={t.fixed("justInTimeDescription")}
           isChecked={draft.isJustInTimeProvisioningEnabled}
           canEdit={canEdit}
           onChange={(isChecked) => onChange({ ...draft, isJustInTimeProvisioningEnabled: isChecked })}
         />
         <SecuritySwitch
-          label={t("mfaRequiredLabel")}
-          description={t("mfaRequiredDescription")}
+          label={t.fixed("mfaRequiredLabel")}
+          description={t.fixed("mfaRequiredDescription")}
           isChecked={draft.isMfaRequired}
           canEdit={canEdit}
           onChange={(isChecked) => onChange({ ...draft, isMfaRequired: isChecked })}

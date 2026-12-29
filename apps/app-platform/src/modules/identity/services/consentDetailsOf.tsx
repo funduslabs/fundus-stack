@@ -19,12 +19,12 @@ export function consentDetailsOf(
   const product = productNameOf(authorization);
   const { clientUri } = authorization;
   return [
-    { key: "application", term: t("consentApplication"), details: authorization.clientName },
-    ...(product === null ? [] : [{ key: "product", term: t("consentProduct"), details: product }]),
-    { key: "returnsTo", term: t("consentReturnsTo"), details: hostDetails(authorization.redirectUri) },
+    { key: "application", term: t.fixed("consentApplication"), details: authorization.clientName },
+    ...(product === null ? [] : [{ key: "product", term: t.fixed("consentProduct"), details: product }]),
+    { key: "returnsTo", term: t.fixed("consentReturnsTo"), details: hostDetails(authorization.redirectUri) },
     ...(clientUri === null
       ? []
-      : [{ key: "website", term: t("consentWebsite"), details: hostDetails(clientUri) }]),
+      : [{ key: "website", term: t.fixed("consentWebsite"), details: hostDetails(clientUri) }]),
   ];
 }
 

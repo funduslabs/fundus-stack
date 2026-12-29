@@ -1,3 +1,4 @@
+import { NEVER_RECORDED_PAGE } from "@fundusstack/module-sdk";
 import { createRoute } from "@tanstack/react-router";
 import { SourcesPage } from "../modules/secrets/components/SourcesPage.tsx";
 import { SECRET_SOURCES_PATH } from "../constants/SECRET_SOURCES_PATH.ts";
@@ -8,4 +9,5 @@ export const secretSourcesRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: SECRET_SOURCES_PATH,
   component: SourcesPage,
+  staticData: NEVER_RECORDED_PAGE,
 });

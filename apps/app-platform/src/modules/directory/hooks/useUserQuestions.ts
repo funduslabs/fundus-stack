@@ -18,15 +18,15 @@ export function useUserQuestions(ask: IConfirmationState["ask"]): IUserQuestions
     askToDeactivate: (user) =>
       ask({
         title: t("userDeactivateTitle", { name: user.name }),
-        description: t("userDeactivateDescription"),
-        confirm: t("userDeactivate"),
+        description: t.fixed("userDeactivateDescription"),
+        confirm: t.fixed("userDeactivate"),
         run: () => setStatus.mutate({ ...user, status: "deactivated" }),
       }),
     askToDelete: (user) =>
       ask({
         title: t("userDeleteTitle", { name: user.name }),
-        description: t("userDeleteDescription"),
-        confirm: t("userDelete"),
+        description: t.fixed("userDeleteDescription"),
+        confirm: t.fixed("userDelete"),
         isDanger: true,
         run: () => remove.mutate(user),
       }),
