@@ -658,6 +658,9 @@ not the documented body is `internal` (`502`).
 `pnpm --filter @fundusstack/platform-sdk openapi:export` regenerates it from
 the snapshot, and `pnpm openapi:check` fails when it is out of date.
 
+The same command writes `PLATFORM_EVENT_TYPES`, the types of every event the platform sends to webhooks, e.g. to
+suggest them in a form. Products send further types of their own, so it is no complete list of what a subscription may name.
+
 ## React hooks
 
 `@fundusstack/platform-sdk/react` wraps the organisation, identity-provider and webhook resources in
