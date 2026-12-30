@@ -14,6 +14,7 @@
  * and the refusal of features that are off in demos (`createRequireFeature`). React hooks:
  * `@fundusstack/platform-sdk/react`.
  */
+export { PLATFORM_EVENT_TYPES } from "./generated/PLATFORM_EVENT_TYPES.ts";
 export type { IApiError } from "./modules/api/interfaces/IApiError.ts";
 export type { IApiErrorObject } from "./modules/api/interfaces/IApiErrorObject.ts";
 export type { IFetchFunction } from "./modules/api/interfaces/IFetchFunction.ts";
