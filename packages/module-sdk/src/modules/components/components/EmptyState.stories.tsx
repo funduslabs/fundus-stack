@@ -31,3 +31,6 @@ export const WithActions: IStory = {
     ),
   },
 };
+
+/** With little height, for a section among others. */
+export const Compact: IStory = { args: { size: "compact" } };

@@ -26,6 +26,31 @@ test.describe("TagInput", () => {
     await expect(page.getByRole("button", { name: /^Remove /u })).toHaveCount(0);
   });
 
+  test("takes a text that is no option with Enter, a comma and on leaving", async ({ page }) => {
+    await openStory(page, "forms-taginput--with-own-text");
+    const input = page.getByRole("combobox", { name: "Roles" });
+    await expect(page.getByRole("button", { name: "Remove Release manager" })).toBeVisible();
+    await input.fill("On call,");
+    await expect(page.getByRole("button", { name: "Remove On call" })).toBeVisible();
+    await input.fill("Translator");
+    await expectAccessible(page, { scope: "component" });
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("button", { name: "Remove Translator" })).toBeVisible();
+    await input.fill("Night shift");
+    await input.blur();
+    await expect(page.getByRole("button", { name: "Remove Night shift" })).toBeVisible();
+    await expect(input).toHaveValue("");
+  });
+
+  test("drops a text that is no option without that", async ({ page }) => {
+    await openStory(page, "forms-taginput--default");
+    const input = page.getByRole("combobox", { name: "Roles" });
+    await input.fill("Translator");
+    await input.blur();
+    await expect(input).toHaveValue("");
+    await expect(page.getByRole("button", { name: "Remove Translator" })).toHaveCount(0);
+  });
+
   test("cannot be changed while disabled", async ({ page }) => {
     await openStory(page, "forms-taginput--disabled");
     await expect(page.getByRole("combobox", { name: "Roles" })).toBeDisabled();

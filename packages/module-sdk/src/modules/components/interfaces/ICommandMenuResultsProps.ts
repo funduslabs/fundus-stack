@@ -7,6 +7,8 @@ export interface ICommandMenuResultsProps {
   readonly groups: readonly ICommandMenuGroup[];
   /** Nothing matches the search. */
   readonly isEmpty: boolean;
+  /** More results are on their way. */
+  readonly isLoading: boolean;
   /** The user chose an item. */
   readonly onChoose: (item: ICommandMenuItem) => void;
 }

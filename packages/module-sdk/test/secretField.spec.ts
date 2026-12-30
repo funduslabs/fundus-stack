@@ -45,7 +45,7 @@ test.describe("SecretField shows a secret", () => {
     await expect(page.getByRole("link")).toHaveCount(3);
     await expect(page.getByRole("link", { name: /GITHUB_TOKEN/u })).toHaveAttribute(
       "href",
-      "/secrets?reference=secret%3A%2F%2Fmcp%2FGITHUB_TOKEN",
+      "/organization/secrets?reference=secret%3A%2F%2Fmcp%2FGITHUB_TOKEN",
     );
   });
 

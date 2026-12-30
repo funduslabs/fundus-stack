@@ -6,9 +6,9 @@ import { type } from "../services/type.ts";
 
 /**
  * Sections of modules with what one person decides for themselves, never
- * for others. The host shows those of all modules on the page "Profile",
- * `/account/profile`, each under its `title` and optional `description`; the
- * component gets no props. Every user has the page, so a section that needs a
+ * for others. The host shows those of all modules in the area "Profile"
+ * of the account (`?account=profile`), each under its `title` and optional `description`; the
+ * component gets no props. Every user has the area, so a section that needs a
  * permission sets `isEnabled`.
  */
 export const platformAccountSections: {

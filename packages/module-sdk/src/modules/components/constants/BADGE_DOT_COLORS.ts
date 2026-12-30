@@ -7,4 +7,5 @@ export const BADGE_DOT_COLORS = {
   warning: "text-warning",
   danger: "text-danger",
   info: "text-info",
+  external: "text-external",
 } as const;

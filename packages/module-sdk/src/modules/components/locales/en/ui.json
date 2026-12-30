@@ -50,6 +50,11 @@
     "remove": "Remove the filter {{group}}",
     "group": "{{group}}:"
   },
+  "datePicker": {
+    "placeholder": "Pick a date",
+    "calendar": "Calendar",
+    "clear": "Clear Date"
+  },
   "dialog": {
     "close": "Close"
   },
@@ -60,6 +65,7 @@
     "contact": "Talk to Us"
   },
   "field": {
+    "missing": "Fill in this field.",
     "required": "*"
   },
   "infoPopover": {
@@ -89,6 +95,7 @@
     "label": "Main"
   },
   "tagInput": {
+    "add": "Add what you typed",
     "remove": "Remove {{name}}"
   },
   "toaster": {
@@ -152,6 +159,8 @@
     "submit": "Replace Value"
   },
   "loginScreen": {
+    "emailInvalid": "Enter an email address like name@example.com.",
+    "codeIncomplete": "Enter all six digits of the code.",
     "title": "Sign In to {{productName}}",
     "continueWith": "Continue with {{method}}",
     "divider": "or",
@@ -212,6 +221,7 @@
     "retry": "Try Again"
   },
   "assignmentEditor": {
+    "missing": "Choose an entry to add.",
     "name": "Name",
     "add": "Add",
     "remove": "Remove {{name}}"

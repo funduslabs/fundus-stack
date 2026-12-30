@@ -12,7 +12,7 @@ import { CommandGroup, CommandInput, CommandItem, CommandList, CommandShortcut }
 import { CommandDialog } from "./CommandDialog.tsx";
 import { Kbd, KbdShortcut } from "./Kbd.tsx";
 import { NavigationIcon } from "./NavigationIcon.tsx";
-import { Spinner } from "./Spinner.tsx";
+import { ListSkeleton } from "./ListSkeleton.tsx";
 
 /** One item in the list of a `CommandMenu`. */
 function CommandMenuEntry({ item, onChoose }: ICommandMenuEntryProps): JSX.Element {
@@ -35,12 +35,12 @@ function CommandMenuEntry({ item, onChoose }: ICommandMenuEntryProps): JSX.Eleme
   );
 }
 
-/** The groups of a `CommandMenu`, or the note that nothing matches. */
-function CommandMenuResults({ groups, isEmpty, onChoose }: ICommandMenuResultsProps): JSX.Element {
+/** The groups of a `CommandMenu`, placeholders of results on their way, or the note that nothing matches. */
+function CommandMenuResults({ groups, isEmpty, isLoading, onChoose }: ICommandMenuResultsProps): JSX.Element {
   const t = useUiTranslation();
   return (
     <>
-      <CommandList className={isEmpty ? "hidden" : undefined}>
+      <CommandList className={groups.length === 0 ? "hidden" : undefined}>
         {groups.map((group) => (
           <CommandGroup key={group.id} heading={group.heading}>
             {group.items.map((item) => (
@@ -50,6 +50,7 @@ function CommandMenuResults({ groups, isEmpty, onChoose }: ICommandMenuResultsPr
         ))}
       </CommandList>
       {/* Outside the list: a listbox may only contain options. */}
+      {isLoading && <ListSkeleton count={3} className="p-2" rowClassName="h-9 px-2.5" />}
       {isEmpty && (
         <p className="px-4 pt-6 pb-8 text-center text-base text-fg-muted">{t.fixed("commandMenu.empty")}</p>
       )}
@@ -70,11 +71,7 @@ function CommandMenuFooter({ isLoading, isEmpty }: ICommandMenuFooterProps): JSX
         <Kbd>{t.fixed("commandMenu.keyEnter")}</Kbd> {t.fixed("commandMenu.select")}
       </span>
       <output className="ml-auto flex items-center gap-1.5">
-        {isLoading && (
-          <>
-            <Spinner /> {t.fixed("commandMenu.searching")}
-          </>
-        )}
+        {isLoading && t.fixed("commandMenu.searching")}
         {isEmpty && <span className="sr-only">{t.fixed("commandMenu.empty")}</span>}
       </output>
       <span className="flex items-center gap-1">
@@ -128,7 +125,7 @@ export function CommandMenu(props: ICommandMenuProps): JSX.Element {
         value={search}
         onValueChange={handleSearchChange}
       />
-      <CommandMenuResults groups={visible} isEmpty={isEmpty} onChoose={handleChoose} />
+      <CommandMenuResults groups={visible} isEmpty={isEmpty} isLoading={isLoading} onChoose={handleChoose} />
     </CommandDialog>
   );
 }

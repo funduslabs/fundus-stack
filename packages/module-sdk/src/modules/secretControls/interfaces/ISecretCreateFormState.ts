@@ -7,12 +7,12 @@ export interface ISecretCreateFormState {
   readonly name: string;
   /** The value typed so far. */
   readonly value: string;
-  /** The problems to show; none before the user first submits. */
+  /** What is wrong with the entries now; the fields decide when to show it. */
   readonly errors: ISecretDraftErrors;
   /** Takes the new name. */
   readonly handleNameChange: (event: ChangeEvent<HTMLInputElement>) => void;
   /** Takes the new value. */
   readonly handleValueChange: (event: ChangeEvent<HTMLTextAreaElement>) => void;
-  /** Shows the problems, or hands name and value to the product when there are none. */
+  /** Hands name and value to the product when they have no problem. */
   readonly handleSubmit: (event: FormEvent<HTMLFormElement>) => void;
 }

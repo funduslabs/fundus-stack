@@ -10,7 +10,15 @@ export interface IFieldProps extends Omit<ComponentProps<"div">, "children"> {
   readonly isDescriptionFirst?: boolean;
   /** An `InfoPopover` beside the control (beside the label for `horizontal`), for what most people need not read. */
   readonly info?: ReactNode;
-  /** Validation message. Marks the control as invalid. */
+  /**
+   * What is wrong with the current entry, or nothing: pass it on every render, the field decides when to show
+   * it. It shows once the user leaves the field after typing or submits the `Form`, and goes as soon as the
+   * entry is right. An empty field nobody typed in waits for the submission.
+   */
+  readonly problem?: ReactNode;
+  /** The required entry is missing: a `problem` with the shared text "Fill in this field.". */
+  readonly isMissing?: boolean;
+  /** A message that shows at once, e.g. why the server refused the entry; for own checks use `problem`. */
   readonly error?: ReactNode;
   /** The control must be filled in; marks the label and the control. */
   readonly required?: boolean;

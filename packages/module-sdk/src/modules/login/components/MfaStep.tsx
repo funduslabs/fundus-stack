@@ -1,5 +1,6 @@
 import { type FormEvent, type JSX, useState } from "react";
 import { Button } from "../../components/components/Button.tsx";
+import { Form } from "../../components/components/Form.tsx";
 import { useUiTranslation } from "../../components/hooks/useUiTranslation.ts";
 import { SIX_DIGITS } from "../constants/SIX_DIGITS.ts";
 import { useModeFocus } from "../hooks/useModeFocus.ts";
@@ -36,7 +37,7 @@ export function MfaStep({ isPending, disabledActions, onMfaSubmit }: IMfaStepPro
   }
   return (
     <>
-      <form ref={form} onSubmit={handleSubmit} className="flex flex-col gap-3">
+      <Form ref={form} onSubmit={handleSubmit} className="flex flex-col gap-3">
         <MfaCodeField
           key={mode}
           mode={mode}
@@ -44,10 +45,10 @@ export function MfaStep({ isPending, disabledActions, onMfaSubmit }: IMfaStepPro
           onChange={handleCodeChange}
           isPending={isPending}
         />
-        <SubmitButton isDisabled={!isValid || isBlocked} isPending={isPending}>
+        <SubmitButton isDisabled={isBlocked} isPending={isPending}>
           {t.fixed("loginScreen.verify")}
         </SubmitButton>
-      </form>
+      </Form>
       <Button variant="ghost" className="self-center" disabled={isPending} onClick={handleSwitchClick}>
         {t.fixed(isCode ? "loginScreen.useRecoveryCode" : "loginScreen.useAuthenticatorCode")}
       </Button>

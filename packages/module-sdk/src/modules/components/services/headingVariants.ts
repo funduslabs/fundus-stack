@@ -6,7 +6,7 @@ export const headingVariants: (
   props?: {
     size?: "sm" | "md" | "lg" | "xl" | "2xl" | "3xl" | null | undefined;
   } & ClassProp,
-) => string = cva("font-display font-medium tracking-display text-fg text-balance", {
+) => string = cva("font-display font-medium tracking-display text-fg", {
   variants: {
     size: {
       sm: "text-md",

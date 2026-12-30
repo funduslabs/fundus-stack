@@ -12,19 +12,23 @@ import { TagInputText } from "./TagInputText.tsx";
 /**
  * A text field to choose several options (people, roles, labels). Typing suggests the options that match;
  * the chosen ones are tags before the cursor, and the box grows with them. Backspace in the empty field
- * removes the last tag. To choose one option, use `Combobox`.
+ * removes the last tag. With `canAddText` the user can also add a text that is
+ * no option. To choose one option, use `Combobox`.
  *
  * @param props See {@link ITagInputProps}.
  * @returns The box with the tags and the text field, and the suggestions while open.
  */
 export function TagInput(props: ITagInputProps): JSX.Element {
-  const { options, values, placeholder, disabled, className } = props;
+  const { options, values, canAddText, placeholder, disabled, className } = props;
   const state = useTagInput(props);
   const listId = useId();
   const box = useRef<HTMLDivElement>(null);
   const text = useRef<HTMLInputElement>(null);
   const isDisabled = useContext(FieldContext)?.isDisabled || disabled === true;
-  const chosen = values.flatMap((value) => options.find((option) => option.value === value) ?? []);
+  const chosen = values.flatMap(
+    (value) =>
+      options.find((option) => option.value === value) ?? (canAddText ? { value, label: value } : []),
+  );
   function handleRemove(value: string): void {
     state.remove(value);
     // The button that had the focus is gone.

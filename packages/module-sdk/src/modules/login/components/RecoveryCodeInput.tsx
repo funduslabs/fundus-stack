@@ -17,6 +17,7 @@ export function RecoveryCodeInput({ value, onChange, isPending }: IRecoveryCodeI
   }
   return (
     <Field
+      isMissing={value.trim() === ""}
       label={t.fixed("loginScreen.recoveryCode")}
       description={t.fixed("loginScreen.recoveryCodeDescription")}
     >

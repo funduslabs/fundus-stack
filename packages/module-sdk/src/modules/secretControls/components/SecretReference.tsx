@@ -40,7 +40,11 @@ export function SecretReference({
     >
       <LockKeyhole aria-hidden="true" className="size-3.5 shrink-0 text-fg-muted" />
       <SecretPath path={path} name={name} isMuted={!hasAccess} />
-      {isSourceShown && <Badge>{sourceLabel ?? t.fixed("secretReference.internal")}</Badge>}
+      {isSourceShown && (
+        <Badge tone={sourceLabel === undefined ? "neutral" : "external"}>
+          {sourceLabel ?? t.fixed("secretReference.internal")}
+        </Badge>
+      )}
       <SecretStatusBadge status={status} />
     </span>
   );

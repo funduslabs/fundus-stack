@@ -51,10 +51,7 @@ export function PageHeader({
         {breadcrumb}
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div className="flex min-w-0 flex-col gap-1">
-            <h1
-              ref={heading}
-              className="text-2xl font-display font-medium tracking-display text-balance text-fg"
-            >
+            <h1 ref={heading} className="text-2xl font-display font-medium tracking-display text-fg">
               {title}
             </h1>
             {description && <p className="max-w-2xl text-md text-fg-muted">{description}</p>}

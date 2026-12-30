@@ -90,6 +90,8 @@ const GROUPS = [
       ["danger-subtle", "bg-danger-subtle"],
       ["info", "bg-info"],
       ["info-subtle", "bg-info-subtle"],
+      ["external", "bg-external"],
+      ["external-subtle", "bg-external-subtle"],
     ],
   },
 ] as const;

@@ -45,6 +45,8 @@ export interface IDataTableProps<TRow> {
    * tables under one header. The last row never has one.
    */
   readonly getHasGapBelow?: ((row: TRow) => boolean) | undefined;
+  /** Classes of a row, e.g. a background that marks a kind of row; hover and selection show above them. */
+  readonly getRowClassName?: ((row: TRow) => string | undefined) | undefined;
   /** Shows placeholder rows instead of `rows`. */
   readonly isLoading?: boolean | undefined;
   /** How many placeholder rows to show while loading; 5 by default. */

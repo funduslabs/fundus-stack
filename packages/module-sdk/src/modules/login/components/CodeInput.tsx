@@ -1,6 +1,8 @@
 import type { ChangeEvent, JSX } from "react";
 import { Field } from "../../components/components/Field.tsx";
 import { Input } from "../../components/components/Input.tsx";
+import { useUiTranslation } from "../../components/hooks/useUiTranslation.ts";
+import { SIX_DIGITS } from "../constants/SIX_DIGITS.ts";
 import type { ICodeInputProps } from "../interfaces/ICodeInputProps.ts";
 import { digitsOnly } from "../services/digitsOnly.ts";
 
@@ -11,11 +13,18 @@ import { digitsOnly } from "../services/digitsOnly.ts";
  * @returns The labelled field, which keeps digits only.
  */
 export function CodeInput({ label, description, value, onChange, isPending }: ICodeInputProps): JSX.Element {
+  const t = useUiTranslation();
+  const isIncomplete = value !== "" && !SIX_DIGITS.test(value);
   function handleChange(event: ChangeEvent<HTMLInputElement>): void {
     onChange(digitsOnly(event.target.value));
   }
   return (
-    <Field label={label} description={description}>
+    <Field
+      label={label}
+      description={description}
+      isMissing={value === ""}
+      problem={isIncomplete && t.fixed("loginScreen.codeIncomplete")}
+    >
       <Input
         name="code"
         inputMode="numeric"

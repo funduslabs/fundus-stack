@@ -11,6 +11,7 @@ export interface IDataTableRowProps<TRow> extends Pick<
   | "openRowId"
   | "getCanOpenRow"
   | "getRowActions"
+  | "getRowClassName"
   | "getHasGapBelow"
   | "selectedRowIds"
 > {
