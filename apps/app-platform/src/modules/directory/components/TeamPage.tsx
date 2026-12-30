@@ -1,8 +1,7 @@
-import { Spinner } from "@fundusstack/module-sdk/components";
 import { useParams } from "@tanstack/react-router";
 import type { JSX } from "react";
+import { TeamSkeleton } from "./TeamSkeleton.tsx";
 import { ReadFailure } from "../../../components/ReadFailure.tsx";
-import { useHost } from "../../../hooks/useHost.ts";
 import { useTeamResource } from "../hooks/useTeamResource.ts";
 import type { ITeamReference } from "../interfaces/ITeamReference.ts";
 import type { IAccessSlotProps } from "../interfaces/IAccessSlotProps.ts";
@@ -19,10 +18,9 @@ import { TeamDetails } from "./TeamDetails.tsx";
  * @returns The page.
  */
 export function TeamPage({ getAccessSection }: IAccessSlotProps<ITeamReference>): JSX.Element {
-  const { i18n } = useHost();
   const { teamId = "" } = useParams({ strict: false });
   const team = useTeamResource(teamId);
-  if (team.isPending) return <Spinner label={i18n.t("orgAccess.loading")} />;
+  if (team.isPending) return <TeamSkeleton />;
   if (team.data === undefined) return <ReadFailure error={team.error} />;
   return <TeamDetails team={team.data} getAccessSection={getAccessSection} />;
 }

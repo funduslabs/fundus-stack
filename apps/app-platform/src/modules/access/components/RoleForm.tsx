@@ -1,4 +1,4 @@
-import { DialogBody } from "@fundusstack/module-sdk/components";
+import { Form, DialogBody } from "@fundusstack/module-sdk/components";
 import { type FormEvent, type JSX, useState } from "react";
 import { useHost } from "../../../hooks/useHost.ts";
 import { WriteRefusal } from "./WriteRefusal.tsx";
@@ -27,13 +27,14 @@ export function RoleForm(props: IRoleFormDialogProps): JSX.Element {
   const isNameTaken = draft.isNameTaken && !write.isPending && !write.isSuccess;
   function handleSubmit(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault();
+    if (name === "" || isNameTaken || write.isPending) return;
     write.mutate({ name, description: draft.description.trim() });
   }
   function handleCancel(): void {
     props.onOpenChange(false);
   }
   return (
-    <form className="contents" onSubmit={handleSubmit}>
+    <Form className="contents" onSubmit={handleSubmit}>
       <DialogBody className="flex flex-col gap-5">
         <RoleFormFields {...draft} isNameTaken={isNameTaken} />
         {props.mode === "create" && (
@@ -44,10 +45,9 @@ export function RoleForm(props: IRoleFormDialogProps): JSX.Element {
       <RoleFormFooter
         mode={props.mode}
         isPending={write.isPending}
-        isNameInvalid={isNameTaken || name === ""}
         permissionCount={selected.size}
         onCancel={handleCancel}
       />
-    </form>
+    </Form>
   );
 }

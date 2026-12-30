@@ -1,12 +1,9 @@
 /**
- * The entries of the event types field: one per line or separated by commas.
+ * The event types in the entries of the field: a pasted text can hold several, separated by spaces.
  *
- * @param text The text of the field.
- * @returns The event types, without empty entries.
+ * @param entries The entries of the field.
+ * @returns The event types, each once.
  */
-export function eventTypesOf(text: string): string[] {
-  return text
-    .split(/[\s,]+/u)
-    .map((eventType) => eventType.trim())
-    .filter((eventType) => eventType !== "");
+export function eventTypesOf(entries: readonly string[]): string[] {
+  return [...new Set(entries.flatMap((entry) => entry.split(/[\s,]+/u)).filter((entry) => entry !== ""))];
 }

@@ -5,6 +5,4 @@ export interface ISubmitFooterProps {
   readonly submitLabel: ReactNode;
   /** The form is being sent: the submit button spins, cancelling waits. */
   readonly isPending: boolean;
-  /** The form cannot be sent yet. */
-  readonly disabled?: boolean;
 }

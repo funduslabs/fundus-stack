@@ -9,7 +9,7 @@ import type { ISubmitFooterProps } from "../interfaces/ISubmitFooterProps.ts";
  * @param props See {@link ISubmitFooterProps}.
  * @returns The dialog's footer.
  */
-export function SubmitFooter({ submitLabel, isPending, disabled = false }: ISubmitFooterProps): JSX.Element {
+export function SubmitFooter({ submitLabel, isPending }: ISubmitFooterProps): JSX.Element {
   const t = useIdentityText();
   return (
     <DialogFooter>
@@ -18,7 +18,7 @@ export function SubmitFooter({ submitLabel, isPending, disabled = false }: ISubm
           {t.fixed("cancel")}
         </Button>
       </DialogClose>
-      <Button type="submit" variant="primary" disabled={disabled} isLoading={isPending}>
+      <Button type="submit" variant="primary" isLoading={isPending}>
         {submitLabel}
       </Button>
     </DialogFooter>

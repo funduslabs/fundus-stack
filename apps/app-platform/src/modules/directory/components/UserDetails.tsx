@@ -5,6 +5,7 @@ import { useHolds } from "../../../hooks/useHolds.ts";
 import { useHost } from "../../../hooks/useHost.ts";
 import type { IUserDetailsProps } from "../interfaces/IUserDetailsProps.ts";
 import { MANAGE_USERS } from "../constants/MANAGE_USERS.ts";
+import { OwnUserMark } from "./OwnUserMark.tsx";
 import { UserActions } from "./UserActions.tsx";
 import { UserSections } from "./UserSections.tsx";
 import { useDirectoryText } from "../hooks/useDirectoryText.ts";
@@ -34,7 +35,11 @@ export function UserDetails({ userId, document }: IUserDetailsProps): JSX.Elemen
     <Page>
       <PageHeader
         back={{ label: t("usersTitle"), link: <Link to="/organization/users" /> }}
-        title={name}
+        title={
+          <>
+            {name} <OwnUserMark id={userId} />
+          </>
+        }
         description={attributes.email}
         actions={actions}
       />

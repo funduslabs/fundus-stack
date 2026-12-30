@@ -1,6 +1,7 @@
 import { EmptyState, Skeleton } from "@fundusstack/module-sdk/components";
 import { Vault } from "lucide-react";
 import type { JSX } from "react";
+import { SourceSkeleton } from "./SourceSkeleton.tsx";
 import { useSecretsText } from "../hooks/useSecretsText.ts";
 import { useSourceDetail } from "../hooks/useSourceDetail.ts";
 import type { ISourceStatusProps } from "../interfaces/ISourceStatusProps.ts";
@@ -23,8 +24,11 @@ export function SourceView({ sourceId }: ISourceStatusProps): JSX.Element {
   }
   if (query.data !== undefined && !query.isError) return <SourceOverview detail={query.data} />;
   return (
-    <SourceShell title={t("sourcesTitle")} isBusy={query.isPending}>
-      {query.isPending && <Skeleton className="h-40 w-full" />}
+    <SourceShell
+      title={query.isPending ? <Skeleton className="h-8 w-56" /> : t("sourcesTitle")}
+      isBusy={query.isPending}
+    >
+      {query.isPending && <SourceSkeleton />}
       {isNotFound(query.error) && <EmptyState icon={<Vault />} title={t.fixed("sourceMissing")} />}
       {query.error !== null && !isNotFound(query.error) && (
         <LoadFailedAlert error={query.error} onRetry={handleRetry} />

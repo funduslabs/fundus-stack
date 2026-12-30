@@ -1,4 +1,4 @@
-import { DialogBody } from "@fundusstack/module-sdk/components";
+import { Form, DialogBody } from "@fundusstack/module-sdk/components";
 import { type FormEvent, type JSX, useState } from "react";
 import { AccessChoice } from "./AccessChoice.tsx";
 import { AccessSearch } from "./AccessSearch.tsx";
@@ -30,10 +30,11 @@ export function AssignAccessForm({
   const write = useAssignAccess(kind, onOpenChange);
   function handleSubmit(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault();
+    if (selected.size === 0 || write.isPending) return;
     write.mutate({ subject, kind, ids: [...selected], isIncludingSubteams });
   }
   return (
-    <form className="contents" onSubmit={handleSubmit}>
+    <Form className="contents" onSubmit={handleSubmit}>
       <div className="px-6 pt-1 pb-3">
         <AccessSearch kind={kind} search={search} onSearchChange={setSearch} />
       </div>
@@ -52,6 +53,6 @@ export function AssignAccessForm({
         summary={<SelectionSummary kind={kind} count={selected.size} />}
         onCancel={() => onOpenChange(false)}
       />
-    </form>
+    </Form>
   );
 }

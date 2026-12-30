@@ -1,10 +1,10 @@
 import { type UseMutationResult, useMutation } from "@tanstack/react-query";
 import { useHost } from "../../../hooks/useHost.ts";
 import type { INewMfaFactor } from "../interfaces/INewMfaFactor.ts";
+import type { IStepUp } from "../interfaces/IStepUp.ts";
 import { sendJsonApi } from "../services/sendJsonApi.ts";
 import { withStepUp } from "../services/withStepUp.ts";
 import { useInvalidateIdentity } from "./useInvalidateIdentity.ts";
-import { useStepUp } from "./useStepUp.ts";
 
 /** The answer of `POST /auth/mfa-factors`. */
 interface ICreatedDocument {
@@ -19,11 +19,13 @@ interface ICreatedDocument {
  * is confirmed (`POST /auth/mfa-factors`); asks for a new proof of identity
  * when the user already has an active one.
  *
+ * @param stepUp Asks for the proof.
  * @returns The mutation, called with the app's name; `undefined` when the user cancelled.
  */
-export function useAddMfaFactor(): UseMutationResult<INewMfaFactor | undefined, Error, string> {
+export function useAddMfaFactor(
+  stepUp: IStepUp,
+): UseMutationResult<INewMfaFactor | undefined, Error, string> {
   const { fetch } = useHost();
-  const stepUp = useStepUp();
   const invalidate = useInvalidateIdentity();
   return useMutation({
     mutationFn: (name) =>

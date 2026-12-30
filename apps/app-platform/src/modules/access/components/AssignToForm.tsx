@@ -1,4 +1,4 @@
-import { DialogBody, type IPrincipalReference, principalKey } from "@fundusstack/module-sdk/components";
+import { Form, DialogBody, type IPrincipalReference, principalKey } from "@fundusstack/module-sdk/components";
 import { type FormEvent, type JSX, useState } from "react";
 import { OrganizationPrincipalPicker } from "../../../components/OrganizationPrincipalPicker.tsx";
 import { ASSIGNEE_TYPES } from "../constants/ASSIGNEE_TYPES.ts";
@@ -23,13 +23,14 @@ export function AssignToForm({ kind, target, assigned, onOpenChange }: IAssignTo
   const isChoosingTeams = [...selected.values()].some((principal) => principal.type === "teams");
   function handleSubmit(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault();
+    if (selected.size === 0 || write.isPending) return;
     write.mutate({ principals: [...selected.values()], isIncludingSubteams });
   }
   function handleCancel(): void {
     onOpenChange(false);
   }
   return (
-    <form className="contents" onSubmit={handleSubmit}>
+    <Form className="contents" onSubmit={handleSubmit}>
       <DialogBody className="flex flex-col gap-6">
         <OrganizationPrincipalPicker
           types={ASSIGNEE_TYPES}
@@ -43,6 +44,6 @@ export function AssignToForm({ kind, target, assigned, onOpenChange }: IAssignTo
         <WriteRefusal title={t.fixed("grantsAssignRefused")} error={write.error} />
       </DialogBody>
       <AssignFooter isPending={write.isPending} isEmpty={selected.size === 0} onCancel={handleCancel} />
-    </form>
+    </Form>
   );
 }

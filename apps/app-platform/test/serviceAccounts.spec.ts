@@ -1,5 +1,5 @@
 import { expect, openStory, test } from "@fundusstack/module-sdk/playwright";
-import type { Page, Request } from "playwright/test";
+import type { Locator, Page, Request } from "playwright/test";
 import { ADMIN } from "./fixtures/platformFixtures.ts";
 import { expectSettledAccessible } from "./support/expectSettledAccessible.ts";
 import { toasts } from "./support/toasts.ts";
@@ -27,6 +27,15 @@ const pathnameOf = (page: Page): Promise<string> =>
     return router.state.location.pathname;
   });
 
+/** Chooses the owner in the dialog that creates an account. */
+async function chooseOwner(page: Page, dialog: Locator, name: string): Promise<void> {
+  await dialog.getByRole("combobox", { name: "Owner" }).click();
+  await page
+    .getByRole("option", { name: new RegExp(`^${name}`, "u") })
+    .first()
+    .click();
+}
+
 /** The main navigation. */
 const navigation = (page: Page) => page.getByRole("navigation", { name: "Main" });
 
@@ -52,7 +61,7 @@ test("lists the service accounts with status and owner", async ({ page }) => {
   await expectSettledAccessible(page);
 });
 
-test("an admin creates a service account owned by them, opens it, and creates and revokes a client secret", async ({
+test("an admin creates a service account with an owner, opens it, and creates and revokes a client secret", async ({
   page,
 }) => {
   const changes = recordChanges(page);
@@ -60,6 +69,11 @@ test("an admin creates a service account owned by them, opens it, and creates an
   await page.getByRole("button", { name: "Create Service Account" }).click();
   const create = page.getByRole("dialog", { name: "Create Service Account" });
   await create.getByRole("textbox", { name: "Name" }).fill("deploy pipeline");
+  // Nobody is responsible until the user says who.
+  await create.getByRole("button", { name: "Create" }).click();
+  await expect(create.getByText("Fill in this field.")).toBeVisible();
+  expect(changes).toEqual([]);
+  await chooseOwner(page, create, "Ada");
   await create.getByRole("button", { name: "Create" }).click();
 
   await expect(page.getByRole("heading", { level: 1, name: "deploy pipeline" })).toBeVisible();
@@ -96,6 +110,61 @@ test("an admin creates a service account owned by them, opens it, and creates an
   await expect(page.getByText("No client credentials")).toBeVisible();
 });
 
+test("finds accounts by name, and says when none matches", async ({ page }) => {
+  await openStory(page, "routes-service-accounts--service-accounts");
+  const table = page.getByRole("table", { name: "Service accounts of Kestrel Logistics" });
+  await expect(table.getByRole("link", { name: "ci", exact: true })).toBeVisible();
+  const search = page.getByRole("searchbox", { name: "Search service accounts" });
+  await search.fill("night");
+  await expect(table.getByRole("link", { name: "nightly", exact: true })).toBeVisible();
+  await expect(table.getByRole("link", { name: "ci", exact: true })).toHaveCount(0);
+  await search.fill("no such account");
+  await expect(page.getByText("No matching service accounts")).toBeVisible();
+  await expectSettledAccessible(page);
+});
+
+test("the owner in the list opens the user and not the account", async ({ page }) => {
+  await openStory(page, "routes-service-accounts--service-accounts");
+  const nightly = page
+    .getByRole("row")
+    .filter({ has: page.getByRole("link", { name: "nightly", exact: true }) });
+  await nightly.getByRole("link", { name: "Bob" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Bob" })).toBeVisible();
+});
+
+test("a new account gets its expiry, roles and permissions in the same dialog", async ({ page }) => {
+  const changes = recordChanges(page);
+  await openStory(page, "routes-service-accounts--create-service-account");
+  const create = page.getByRole("dialog", { name: "Create Service Account" });
+  await create.getByRole("textbox", { name: "Name" }).fill("audit export");
+  await chooseOwner(page, create, "Bob");
+
+  await create.getByRole("button", { name: "Expires on" }).click();
+  const calendar = page.getByRole("dialog", { name: "Calendar" });
+  await calendar.getByRole("button", { name: /next month/iu }).click();
+  await calendar.getByRole("gridcell").getByRole("button", { name: /15/u }).first().click();
+  await expect(calendar).toHaveCount(0);
+  await expect(create.getByRole("button", { name: "Expires on" })).toContainText("15");
+
+  await create.getByRole("combobox", { name: "Roles" }).fill("Auditor");
+  await page.getByRole("option", { name: /^Auditor/u }).click();
+  await create.getByRole("combobox", { name: "Permissions" }).fill("webhooks");
+  await page
+    .getByRole("option", { name: /Manage webhooks/u })
+    .first()
+    .click();
+  await expectSettledAccessible(page);
+  await create.getByRole("button", { name: "Create", exact: true }).click();
+
+  await expect(page.getByRole("heading", { level: 1, name: "audit export" })).toBeVisible();
+  const [created] = changes;
+  expect(created?.postDataJSON()).toMatchObject({
+    data: { attributes: { name: "audit export", expiresAt: expect.any(String) } },
+  });
+  const given = changes.slice(1).map((request) => new URL(request.url()).pathname.split("/").at(-1) ?? "");
+  expect(given.toSorted((a, b) => a.localeCompare(b))).toEqual(["permissions", "roles"]);
+});
+
 test("suspends the account with the ETag it was read with, and reactivates it", async ({ page }) => {
   const changes = recordChanges(page);
   await openStory(page, "routes-service-account--service-account");
@@ -125,10 +194,14 @@ test("suspends the account with the ETag it was read with, and reactivates it", 
 test("deletes the account and returns to the list", async ({ page }) => {
   await openStory(page, "routes-service-account--suspended-service-account");
   await page.getByRole("button", { name: "Delete" }).click();
-  await page
-    .getByRole("alertdialog", { name: "Delete “nightly”?" })
-    .getByRole("button", { name: "Delete" })
-    .click();
+  const confirm = page.getByRole("alertdialog", { name: "Delete “nightly”?" });
+  // Deleting needs the name of the account, typed.
+  await expect(confirm.getByRole("button", { name: "Delete" })).toBeDisabled();
+  await confirm.getByRole("textbox").fill("night");
+  await expect(confirm.getByRole("button", { name: "Delete" })).toBeDisabled();
+  await expectSettledAccessible(page);
+  await confirm.getByRole("textbox").fill("nightly");
+  await confirm.getByRole("button", { name: "Delete" }).click();
 
   await expect(page.getByRole("heading", { level: 1, name: "Service Accounts" })).toBeVisible();
   expect(await pathnameOf(page)).toBe("/organization/service-accounts");
@@ -137,18 +210,20 @@ test("deletes the account and returns to the list", async ({ page }) => {
   await expect(table.getByRole("link", { name: "nightly", exact: true })).toHaveCount(0);
 });
 
-test("gives the account a role and never offers the member role", async ({ page }) => {
+test("gives the account a role in a dialog that never offers the member role", async ({ page }) => {
   const changes = recordChanges(page);
   await openStory(page, "routes-service-account--service-account");
-  await expect(page.getByText("No roles given directly.")).toBeVisible();
-  await page.getByRole("combobox", { name: "Role to add" }).click();
-  const listbox = page.getByRole("listbox");
-  await expect(listbox.getByRole("option", { name: "Admin", exact: true })).toBeVisible();
-  await expect(listbox.getByRole("option", { name: "Member", exact: true })).toHaveCount(0);
-  await listbox.getByRole("option", { name: "Admin", exact: true }).click();
-  await page.getByRole("button", { name: "Add", exact: true }).first().click();
+  await expect(page.getByRole("heading", { level: 2, name: "Roles and Permissions" })).toBeVisible();
+  await expect(page.getByText("No roles given to ci directly")).toBeVisible();
+  await page.getByRole("button", { name: "Assign Roles" }).click();
+  const dialog = page.getByRole("dialog", { name: "Assign Roles to “ci”" });
+  await expect(dialog.getByRole("checkbox", { name: /^Admin/u })).toBeVisible();
+  await expect(dialog.getByRole("checkbox", { name: /^Member/u })).toHaveCount(0);
+  await dialog.getByRole("checkbox", { name: /^Admin/u }).click();
+  await dialog.getByRole("button", { name: "Assign" }).click();
+  await expect(dialog).toBeHidden();
 
-  await expect(page.getByRole("button", { name: "Remove Admin" })).toBeVisible();
+  await expect(page.getByText("No roles given to ci directly")).toHaveCount(0);
   const added = changes.find(
     (request) => request.method() === "POST" && request.url().endsWith(`/${CI}/relationships/roles`),
   );

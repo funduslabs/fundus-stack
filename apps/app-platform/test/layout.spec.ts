@@ -24,8 +24,6 @@ test("the top bar has an organization menu with the organization's pages and a p
   await expect(page.getByRole("heading", { level: 1, name: "Welcome, Ada" })).toBeVisible();
   await expect(sidebar(page).getByRole("link")).toHaveText([
     "Overview",
-    "Secrets",
-    "Secret Sources",
     "Notebooks",
     "Shared with me",
     "Templates",
@@ -43,10 +41,10 @@ test("the top bar has an organization menu with the organization's pages and a p
     "Service Accounts",
     "Roles",
     "Permissions",
+    "Secrets",
+    "Secret Sources",
     "Applications",
-    "Customer Services",
-    "Modules",
-    "Certificate Authority",
+    "Modules and Services",
     "Webhooks",
     "Organization Settings",
     "Product Settings",
@@ -89,7 +87,11 @@ test("an unavailable module's page has no sidebar, and the switcher names the mo
 test("the organization menu offers a member only the pages they may see", async ({ page }) => {
   await openStory(page, "routes-home--home-as-member");
   await expect(page.getByRole("heading", { level: 1, name: "Welcome, Bob" })).toBeVisible();
-  await expect((await openMenu(page, ORGANIZATION)).getByRole("menuitem")).toHaveText(["Users", "Teams"]);
+  await expect((await openMenu(page, ORGANIZATION)).getByRole("menuitem")).toHaveText([
+    "Users",
+    "Teams",
+    "Secrets",
+  ]);
 });
 
 test("inside the organization the sidebar has a way back and only the organization's pages, and the switcher names it", async ({
@@ -105,10 +107,10 @@ test("inside the organization the sidebar has a way back and only the organizati
     "Service Accounts8",
     "Roles12",
     "Permissions",
+    "Secrets",
+    "Secret Sources",
     "Applications",
-    "Customer Services",
-    "Modules",
-    "Certificate Authority",
+    "Modules and Services",
     "Webhooks",
     "Organization Settings",
     // Its sections, open while the page is.
@@ -127,7 +129,7 @@ test("inside the organization the sidebar has a way back and only the organizati
         return id === null ? [] : [document.getElementById(id)?.textContent];
       }),
     );
-  expect(sections).toEqual(["Directory", "Access", "Integrations", "Settings"]);
+  expect(sections).toEqual(["Directory", "Access", "Secrets", "Integrations", "Settings"]);
 });
 
 test("the organization leads back to the product the user came from", async ({ page }) => {
@@ -137,4 +139,14 @@ test("the organization leads back to the product the user came from", async ({ p
   await expect(sidebar(page).getByRole("link")).toHaveText(["Notebooks", "Shared with me", "Templates"]);
   await (await openMenu(page, ORGANIZATION)).getByRole("menuitem", { name: "Teams" }).click();
   await expect(page.getByRole("link", { name: "Back to Notes" })).toHaveAttribute("href", "/notes/notebooks");
+});
+
+test("every page leads to the documentation, in a new tab", async ({ page }) => {
+  for (const story of ["routes-home--home-as-member", "routes-users--users"]) {
+    await openStory(page, story);
+    const link = page.getByRole("link", { name: "Documentation" });
+    await expect(link).toHaveAttribute("href", "https://funduslabs.com/docs");
+    await expect(link).toHaveAttribute("target", "_blank");
+    await expect(link).toHaveAttribute("rel", /noopener/u);
+  }
 });

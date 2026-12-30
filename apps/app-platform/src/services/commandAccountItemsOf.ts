@@ -8,15 +8,20 @@ import type { ICommandAccountItemsOfArgs } from "../interfaces/ICommandAccountIt
  * @returns The items of the command menu.
  */
 export function commandAccountItemsOf(args: ICommandAccountItemsOfArgs): ICommandMenuItem[] {
-  const { host, tours, support, go } = args;
+  const { host, tours, support, openAccount } = args;
   const { i18n, signOut } = host;
   return [
-    { id: "account:profile", label: i18n.t("shell.profile"), icon: "user", onSelect: go("/account/profile") },
+    {
+      id: "account:profile",
+      label: i18n.t("shell.profile"),
+      icon: "user",
+      onSelect: () => openAccount("profile"),
+    },
     {
       id: "account:applications",
       label: i18n.t("shell.myApplications"),
       icon: "app-window",
-      onSelect: go("/account/applications"),
+      onSelect: () => openAccount("applications"),
     },
     ...tours.map(({ key, title, moduleName, start }) => ({
       id: `account:tour:${key}`,

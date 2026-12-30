@@ -692,6 +692,7 @@ export function platformHandlers(options: PlatformHandlersOptions = {}): Request
           expiresAt: new Date(Date.now() + 7 * 86_400_000).toISOString(),
           createdAt: new Date().toISOString(),
         },
+        relationships: data?.relationships ?? {},
       },
     })),
 

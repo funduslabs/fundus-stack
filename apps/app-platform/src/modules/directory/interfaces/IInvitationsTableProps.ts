@@ -1,8 +1,9 @@
-import type { IResourceObject } from "../../../interfaces/IResourceObject.ts";
-import type { IInvitationAttributes } from "./IInvitationAttributes.ts";
+import type { IInvitation } from "./IInvitation.ts";
 
 /** Props of `InvitationsTable`. */
 export interface IInvitationsTableProps {
   /** The pending invitations. */
-  readonly rows: readonly IResourceObject<IInvitationAttributes>[];
+  readonly rows: readonly IInvitation[];
+  /** The first of them are still being read. */
+  readonly isLoading: boolean;
 }

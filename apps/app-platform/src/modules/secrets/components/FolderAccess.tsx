@@ -1,6 +1,7 @@
-import { AssignmentEditor, Button, Skeleton } from "@fundusstack/module-sdk/components";
+import { AssignmentEditor, Button } from "@fundusstack/module-sdk/components";
 import { Plus } from "lucide-react";
 import { type JSX, useState } from "react";
+import { FolderAccessSkeleton } from "./FolderAccessSkeleton.tsx";
 import { useFolderGrantColumns } from "../hooks/useFolderGrantColumns.tsx";
 import { useFolderGrantItems } from "../hooks/useFolderGrantItems.tsx";
 import { useFolderGrants } from "../hooks/useFolderGrants.ts";
@@ -33,7 +34,7 @@ export function FolderAccess({ folder }: IFolderAccessProps): JSX.Element {
     setIsGiving(true);
   }
   if (query.isError) return <LoadFailedAlert error={query.error} onRetry={handleRetry} />;
-  if (query.data === undefined) return <Skeleton className="h-40 w-full" />;
+  if (query.data === undefined) return <FolderAccessSkeleton />;
   return (
     <>
       <AssignmentEditor

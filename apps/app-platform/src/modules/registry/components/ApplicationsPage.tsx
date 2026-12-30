@@ -22,7 +22,7 @@ export function ApplicationsPage(): JSX.Element {
   const { session } = useHost();
   return (
     <Page>
-      <PageHeader title={t.fixed("applicationsTitle")} />
+      <PageHeader title={t.fixed("applicationsTitle")} description={t.fixed("applicationsDescription")} />
       {session.permissions.includes(PLATFORM_PERMISSIONS.manageApplications) ? (
         <ApplicationsTable />
       ) : (

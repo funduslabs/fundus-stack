@@ -26,10 +26,10 @@ export function useRegisterModuleForm(
   const flow = useUsageFlow({ flow: "register_customer_module", isOpen });
   const register = useRegisterCustomerModule(flow);
   const checkAndSwitchOn = useCheckCustomerModule();
-  const state = useModuleFormState(() => EMPTY_MODULE_DRAFT);
+  const state = useModuleFormState(() => EMPTY_MODULE_DRAFT, true);
   const handleSubmit = (event: FormEvent<HTMLFormElement>): void => {
     event.preventDefault();
-    if (!state.check(true)) flow.fail();
+    if (!state.check()) flow.fail();
     else if (!register.isPending) state.setIsConfirmingRisk(true);
   };
   const confirmRisk = (): void =>

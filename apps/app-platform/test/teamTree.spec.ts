@@ -146,8 +146,10 @@ test("the menu of a member moves them without a drag", async ({ page }) => {
   await members.getByRole("button", { name: "Actions for Bob" }).click();
   await page.getByRole("menuitem", { name: "Move to Team" }).click();
   const dialog = page.getByRole("dialog", { name: "Move “Bob”" });
-  await expect(dialog.getByRole("button", { name: "Move" })).toBeDisabled();
-  await dialog.getByRole("combobox", { name: "New Team" }).click();
+  const team = dialog.getByRole("combobox", { name: "New Team" });
+  await dialog.getByRole("button", { name: "Move" }).click();
+  await expect(team).toHaveAttribute("aria-invalid", "true");
+  await team.click();
   await page.getByRole("option", { name: "Finance", exact: true }).click();
   await dialog.getByRole("button", { name: "Move" }).click();
   await expect(toasts(page).getByText("“Bob” moved to “Finance”")).toBeVisible();

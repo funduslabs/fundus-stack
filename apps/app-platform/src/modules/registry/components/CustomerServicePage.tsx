@@ -6,7 +6,7 @@ import { NotFoundPage } from "../../../components/NotFoundPage.tsx";
 import { CustomerServiceDetail } from "./CustomerServiceDetail.tsx";
 
 /**
- * One customer service (`/organization/customer-services/$customerServiceId`):
+ * One customer service (`/organization/modules-and-services/services/$customerServiceId`):
  * its slug, address in the proxy and status, changing its name, URL and
  * certificate authority, disabling and removing it. Needs
  * `platform.manage_services`; without it the page is not found.

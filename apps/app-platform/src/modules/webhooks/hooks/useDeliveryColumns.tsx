@@ -19,16 +19,19 @@ export function useDeliveryColumns(): IDataTableColumn<IWebhookDelivery>[] {
   return [
     {
       id: "event",
+      skeleton: "code",
       header: t.fixed("columnsEvent"),
       cell: (row) => <DeliveryEvent delivery={row} />,
     },
     {
       id: "status",
+      skeleton: "badge",
       header: t.fixed("columnsStatus"),
       cell: (row) => <DeliveryStatus delivery={row} />,
     },
     {
       id: "attempts",
+      skeleton: "number",
       header: t.fixed("columnsAttempts"),
       align: "end",
       cell: (row) => row.attempts ?? 0,

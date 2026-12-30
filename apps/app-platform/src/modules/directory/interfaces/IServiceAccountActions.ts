@@ -25,6 +25,8 @@ export interface IServiceAccountActions {
   readonly handleDelete: (event: MouseEvent<HTMLButtonElement>) => void;
   /** Closes the question. */
   readonly handleOpenChange: (open: boolean) => void;
-  /** Does what the question asked; it stays open until the platform answered. */
-  readonly handleConfirm: (event: MouseEvent<HTMLButtonElement>) => void;
+  /** Suspends the account; the question stays open until the platform answered. */
+  readonly handleSuspendConfirm: (event: MouseEvent<HTMLButtonElement>) => void;
+  /** Deletes the account; the question closes at once. */
+  readonly handleDeleteConfirm: () => void;
 }

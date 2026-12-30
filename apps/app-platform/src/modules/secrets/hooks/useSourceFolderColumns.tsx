@@ -20,6 +20,7 @@ export function useSourceFolderColumns(): IDataTableColumn<IFolderResource>[] {
     },
     {
       id: "sourcePath",
+      skeleton: "code",
       header: t.fixed("createFolderSourcePath"),
       cell: ({ attributes }) => <span className="font-mono text-sm">{attributes.sourcePath ?? "/"}</span>,
     },

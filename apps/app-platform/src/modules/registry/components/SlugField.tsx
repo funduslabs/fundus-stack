@@ -9,10 +9,16 @@ import type { IDraftFieldProps } from "../interfaces/IDraftFieldProps.ts";
  * @param props The form, the field's error and what happens on a change.
  * @returns The field.
  */
-export function SlugField({ draft, error, onChange }: IDraftFieldProps): JSX.Element {
+export function SlugField({ draft, problem, error, onChange }: IDraftFieldProps): JSX.Element {
   const t = useRegistryText();
   return (
-    <Field label={t.fixed("slug")} description={t.fixed("slugDescription")} error={error} required>
+    <Field
+      label={t.fixed("slug")}
+      description={t.fixed("slugDescription")}
+      problem={problem}
+      error={error}
+      required
+    >
       <Input
         className="font-mono"
         autoComplete="off"

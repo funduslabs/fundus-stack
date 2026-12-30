@@ -1,6 +1,6 @@
 import type { ISecretsTab } from "./ISecretsTab.ts";
 
-/** What the address of the secret pages opens: `/secrets?reference=…`, or `/secrets?path=…&tab=access`. */
+/** What the address of the secret pages opens: `/organization/secrets?reference=…`, or `/organization/secrets?path=…&tab=access`. */
 export interface ISecretsAddress {
   /** The reference of the secret whose page is open; none in the browser of folders. */
   readonly reference: string | undefined;

@@ -1,8 +1,10 @@
-import type { FormEvent } from "react";
+import type { FormEvent, RefObject } from "react";
 import type { IOrganizationSettingsDraft } from "./IOrganizationSettingsDraft.ts";
 
 /** The state of the form of the organisation's settings. */
 export interface IOrganizationSettingsForm {
+  /** The element of the form. */
+  readonly element: RefObject<HTMLFormElement | null>;
   /** What the form shows. */
   readonly draft: IOrganizationSettingsDraft;
   /** Whether the name, trimmed, is empty. */
@@ -17,9 +19,9 @@ export interface IOrganizationSettingsForm {
   readonly ssoRefusal: string | undefined;
   /** Replaces the draft. */
   readonly change: (draft: IOrganizationSettingsDraft) => void;
-  /** Saves the draft with its name trimmed. */
+  /** Saves the draft with its name trimmed, unless that is empty. */
   readonly submit: (event: FormEvent) => void;
-  /** Saves the draft like `submit`; `false` if it was refused. */
+  /** Saves the draft like `submit`; `false` if the name is missing, which the form then shows, or it was refused. */
   readonly save: () => Promise<boolean>;
   /** Goes back to the settings as read. */
   readonly discard: () => void;

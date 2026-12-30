@@ -7,7 +7,7 @@ import { readUsersByIds } from "../../../services/readUsersByIds.ts";
 import type { ITeamMemberLabel } from "../interfaces/ITeamMemberLabel.ts";
 
 /**
- * The names of a team's members, the emails of its users and whether a directory maintains them. A user who came from another team keeps the name read
+ * The names of a team's members, the emails of its users and whether a directory maintains them or they are deactivated. A user who came from another team keeps the name read
  * there until the new list is read; one that is not known yet has an empty name until then.
  *
  * @param members The members.
@@ -33,9 +33,9 @@ export function useTeamMemberLabels(
   });
   const users = new Map(data.map((user) => [user.id, user]));
   return ({ type, id }) => {
-    const { displayName, email, managedBy } = users.get(id) ?? {};
+    const { displayName, email, managedBy, status } = users.get(id) ?? {};
     const name = names.get(id) ?? displayName ?? email ?? (isPlaceholderData && type === "users" ? "" : id);
-    const isManaged = managedBy != null;
-    return email === undefined || email === name ? { name, isManaged } : { name, email, isManaged };
+    const label = { name, isManaged: managedBy != null, isDeactivated: status === "deactivated" };
+    return email === undefined || email === name ? label : { ...label, email };
   };
 }

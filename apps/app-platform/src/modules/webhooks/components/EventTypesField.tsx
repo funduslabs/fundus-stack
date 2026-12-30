@@ -1,32 +1,38 @@
-import { Field, Textarea } from "@fundusstack/module-sdk/components";
+import { Field, TagInput } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
+import { useEventTypeOptions } from "../hooks/useEventTypeOptions.ts";
 import { useWebhooksText } from "../hooks/useWebhooksText.ts";
-import type { ICreateWebhookFieldsProps } from "../interfaces/ICreateWebhookFieldsProps.ts";
+import type { IWebhookFieldsProps } from "../interfaces/IWebhookFieldsProps.ts";
+import { eventTypesOf } from "../services/eventTypesOf.ts";
 
 /**
- * The event types of a new webhook, one per line: exact types, namespaces
- * with `.*`, or `*`.
+ * The event types of a webhook: exact types, groups with `.*`, or `*`,
+ * chosen from the suggestions or typed.
  *
  * @param props What the form holds, its errors and what takes a change.
  * @returns The field.
  */
-export function EventTypesField({ draft, fields, onChange }: ICreateWebhookFieldsProps): JSX.Element {
+export function EventTypesField({ draft, problems, fields, onChange }: IWebhookFieldsProps): JSX.Element {
   const t = useWebhooksText();
+  const options = useEventTypeOptions();
+  function handleValuesChange(values: readonly string[]): void {
+    onChange({ ...draft, eventTypes: eventTypesOf(values) });
+  }
   return (
     <Field
       label={t.fixed("formEventTypes")}
       description={t.fixed("formEventTypesDescription")}
+      problem={problems.eventTypes}
       error={fields.errors.eventTypes}
       required
     >
-      <Textarea
-        ref={fields.eventTypesInput}
-        rows={3}
-        className="font-mono"
+      <TagInput
+        options={options}
+        values={draft.eventTypes}
+        onValuesChange={handleValuesChange}
         placeholder={t("formEventTypesPlaceholder")}
-        spellCheck={false}
-        value={draft.eventTypesText}
-        onChange={(event) => onChange({ ...draft, eventTypesText: event.target.value })}
+        popupSide="top"
+        canAddText
       />
     </Field>
   );

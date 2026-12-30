@@ -21,6 +21,7 @@ export function useTeamMemberColumns(
     },
     {
       id: "type",
+      skeleton: "badge",
       header: i18n.fixed("orgAccess.assignees.type"),
       cell: (member) => <Badge>{i18n.fixed(`orgAccess.picker.${member.type}`)}</Badge>,
     },

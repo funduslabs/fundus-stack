@@ -18,7 +18,7 @@ export function FolderNameField({ form }: ICreateFolderFormPartProps): JSX.Eleme
     <Field
       label={t.fixed("createFolderName")}
       description={t.fixed("createFolderNameHint")}
-      error={form.nameError}
+      problem={form.nameProblem}
       required
     >
       <Input

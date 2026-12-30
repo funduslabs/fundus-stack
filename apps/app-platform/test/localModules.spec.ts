@@ -38,18 +38,19 @@ async function remotesOf(page: Page): Promise<{ name: string; entry: string }[]>
 const reloadsOf = (page: Page): Promise<number> =>
   page.evaluate(() => Number(Reflect.get(window, "storyReloads") ?? 0));
 
-/** The banner of the local modules. */
-const banner = (page: Page) => page.getByRole("status").filter({ hasText: "Local modules for you only" });
+/** The banner of the local modules, also behind the open account. */
+const banner = (page: Page) =>
+  page.getByRole("status", { includeHidden: true }).filter({ hasText: "Local modules for you only" });
 
 /** The development section of the profile. */
 const development = (page: Page) =>
   page.locator("section", { has: page.getByRole("heading", { level: 2, name: "Development", exact: true }) });
 
-for (const story of ["routes-profile--profile", "routes-profile--profile-as-developer"]) {
+for (const story of ["routes-account--profile", "routes-account--profile-as-developer"]) {
   test(`a user without a local module loads no script from another origin (${story})`, async ({ page }) => {
     const requests = recordRequests(page);
     await openStory(page, story);
-    await expect(page.getByRole("heading", { level: 1, name: "Profile" })).toBeVisible();
+    await expect(page.getByRole("dialog", { name: "Account" })).toBeVisible();
     const remotes = await remotesOf(page);
     expect(remotes.length).toBeGreaterThan(0);
     for (const { entry } of remotes) expect(entry).toMatch(/^\/_modules\//u);
@@ -68,8 +69,8 @@ test("without the permission the platform is not asked for local modules and the
   page,
 }) => {
   const requests = recordRequests(page);
-  await openStory(page, "routes-profile--profile");
-  await expect(page.getByRole("heading", { level: 1, name: "Profile" })).toBeVisible();
+  await openStory(page, "routes-account--profile");
+  await expect(page.getByRole("dialog", { name: "Account" })).toBeVisible();
   await remotesOf(page);
   expect(requests.filter((request) => request.url().includes(LOCAL_MODULES))).toEqual([]);
   await expect(development(page)).toHaveCount(0);
@@ -78,8 +79,8 @@ test("without the permission the platform is not asked for local modules and the
 test("a local module replaces the registered one, a new slug is added, and the banner names both", async ({
   page,
 }) => {
-  await openStory(page, "routes-profile--profile-with-local-modules");
-  await expect(page.getByRole("heading", { level: 1, name: "Profile" })).toBeVisible();
+  await openStory(page, "routes-account--profile-with-local-modules");
+  await expect(page.getByRole("dialog", { name: "Account" })).toBeVisible();
   const remotes = await remotesOf(page);
   const entries = Object.fromEntries(remotes.map(({ name, entry }) => [name, entry]));
   expect(entries["fundus_notes"]).toBe("http://localhost:5173/mf-manifest.json");
@@ -107,7 +108,7 @@ test("a local module replaces the registered one, a new slug is added, and the b
 
 test("the banner stays on every page and switches every local module off, then reloads", async ({ page }) => {
   const requests = recordRequests(page);
-  await openStory(page, "routes-profile--profile-with-local-modules");
+  await openStory(page, "routes-account--profile-with-local-modules");
   await expect(banner(page)).toBeVisible();
   await page.evaluate(async () => {
     const host = Reflect.get(window, "storyHost") as { router: { navigate: (to: object) => Promise<void> } };
@@ -132,7 +133,7 @@ test("the development section adds a new module and replaces a registered one, a
   page,
 }) => {
   const requests = recordRequests(page);
-  await openStory(page, "routes-profile--profile-as-developer");
+  await openStory(page, "routes-account--profile-as-developer");
   const section = development(page);
   await expect(section.getByText("No local modules.")).toBeVisible();
   await expect(section.getByText("If a local module does not answer")).toBeVisible();
@@ -164,7 +165,7 @@ test("a slug the user has gets the new address and is switched on; rows switch a
   page,
 }) => {
   const requests = recordRequests(page);
-  await openStory(page, "routes-profile--profile-with-local-modules");
+  await openStory(page, "routes-account--profile-with-local-modules");
   const section = development(page);
   await expect(section.getByRole("row", { name: /x-paused.*Off/u })).toBeVisible();
 
@@ -232,7 +233,7 @@ test("every address that is not localhost or 127.0.0.1 with a port and nothing e
   page,
 }) => {
   const requests = recordRequests(page);
-  await openStory(page, "routes-profile--profile-as-developer");
+  await openStory(page, "routes-account--profile-as-developer");
   const section = development(page);
   await section.getByRole("textbox", { name: "Slug" }).fill("x-draft");
   const address = section.getByRole("textbox", { name: "Address" });

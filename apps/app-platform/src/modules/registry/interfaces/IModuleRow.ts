@@ -5,16 +5,12 @@ import type { IModuleRowState } from "./IModuleRowState.ts";
 export interface IModuleRow {
   /** The slug of the module. */
   readonly slug: string;
-  /** The name of its registration. */
+  /** The name of its registration, else its slug. */
   readonly name: string;
-  /** `installation` for a product or extension, `tenant` for a customer module. */
-  readonly source: "installation" | "tenant";
-  /** The registration of a customer module, which its page changes. */
+  /** The registration of a customer module, which its page changes; none for a module of the installation. */
   readonly customerModule?: ICustomerModule;
   /** The version of its configuration, once this page loaded it. */
   readonly version?: string;
   /** Its state. */
   readonly state: IModuleRowState;
-  /** Why it is unavailable or defective, in English, as the host found it. */
-  readonly reason?: string;
 }

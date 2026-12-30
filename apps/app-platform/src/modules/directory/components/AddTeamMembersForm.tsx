@@ -1,4 +1,12 @@
-import { Alert, Button, DialogBody, DialogFooter, principalKey } from "@fundusstack/module-sdk/components";
+import {
+  FormProblem,
+  Form,
+  Alert,
+  Button,
+  DialogBody,
+  DialogFooter,
+  principalKey,
+} from "@fundusstack/module-sdk/components";
 import { type FormEvent, type JSX, useState } from "react";
 import { useHost } from "../../../hooks/useHost.ts";
 import { describeWriteError } from "../../../services/describeWriteError.ts";
@@ -22,10 +30,11 @@ export function AddTeamMembersForm({ team, members, onDone }: IAddTeamMembersFor
   const write = useAddTeamMembers(team, onDone);
   function handleSubmit(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault();
+    if (memberKeys.length === 0 || write.isPending) return;
     write.mutate({ teamId: team.id, members: memberKeys.flatMap((key) => teamMemberOf(key) ?? []) });
   }
   return (
-    <form className="contents" onSubmit={handleSubmit}>
+    <Form className="contents" onSubmit={handleSubmit}>
       <DialogBody className="flex flex-col gap-6">
         <TeamMembersField
           values={memberKeys}
@@ -33,6 +42,7 @@ export function AddTeamMembersForm({ team, members, onDone }: IAddTeamMembersFor
           excluded={new Set(members.map(principalKey))}
           popupSide="top"
         />
+        <FormProblem problem={memberKeys.length === 0 && t.fixed("membersAddMissing")} />
         {write.error !== null && (
           <Alert tone="danger" role="alert" title={i18n.fixed("orgAccess.notSaved")}>
             {describeWriteError(i18n, write.error)}
@@ -43,15 +53,10 @@ export function AddTeamMembersForm({ team, members, onDone }: IAddTeamMembersFor
         <Button type="button" onClick={onDone}>
           {i18n.fixed("orgAccess.cancel")}
         </Button>
-        <Button
-          type="submit"
-          variant="primary"
-          isLoading={write.isPending}
-          disabled={memberKeys.length === 0}
-        >
+        <Button type="submit" variant="primary" isLoading={write.isPending}>
           {t.fixed("membersAddSubmit")}
         </Button>
       </DialogFooter>
-    </form>
+    </Form>
   );
 }

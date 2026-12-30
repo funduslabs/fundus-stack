@@ -15,17 +15,17 @@ export function CredentialContent<TAttributes>(props: ICredentialContentProps<TA
   const { i18n } = useHost();
   const { query, items } = props;
   if (query.isError && items.length === 0) return <Alert tone="danger">{errorText(i18n, query.error)}</Alert>;
-  if (items.length === 0) {
-    return <p className="text-fg-muted">{query.isPending ? i18n.fixed("common.loading") : props.empty}</p>;
-  }
+  if (items.length === 0 && !query.isPending) return <p className="text-fg-muted">{props.empty}</p>;
   return (
     <CredentialTable
       title={props.title}
       columns={props.columns}
+      skeletons={props.skeletons}
       items={items}
       getCells={props.getCells}
       getRowLabel={props.getRowLabel}
       getRowActions={props.getRowActions}
+      isLoading={query.isPending}
     />
   );
 }

@@ -15,6 +15,7 @@ export function usePermissionColumns(): IDataTableColumn<IPermission>[] {
   return [
     {
       id: "name",
+      skeleton: "text-with-description",
       header: i18n.fixed("orgAccess.name"),
       cell: (permission) => (
         <TableCellText
@@ -29,6 +30,6 @@ export function usePermissionColumns(): IDataTableColumn<IPermission>[] {
         />
       ),
     },
-    { id: "id", header: t.fixed("id"), cell: (permission) => <Code>{permission.id}</Code> },
+    { id: "id", skeleton: "code", header: t.fixed("id"), cell: (permission) => <Code>{permission.id}</Code> },
   ];
 }

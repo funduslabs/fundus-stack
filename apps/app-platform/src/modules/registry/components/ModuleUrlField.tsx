@@ -10,13 +10,19 @@ import type { IModuleSlugFieldProps } from "../interfaces/IModuleSlugFieldProps.
  * @param props The form, the field's error and what happens on a change.
  * @returns The field.
  */
-export function ModuleUrlField({ draft, error, onChange }: IModuleSlugFieldProps): JSX.Element {
+export function ModuleUrlField({ draft, problem, error, onChange }: IModuleSlugFieldProps): JSX.Element {
   const t = useRegistryText();
   function handleUrlChange(url: string): void {
     onChange({ ...draft, url });
   }
   return (
-    <Field label={t.fixed("url")} description={t.fixed("modulesUrlDescription")} error={error} required>
+    <Field
+      label={t.fixed("url")}
+      description={t.fixed("modulesUrlDescription")}
+      problem={problem}
+      error={error}
+      required
+    >
       <UrlField value={draft.url} onChange={handleUrlChange} />
     </Field>
   );

@@ -1,10 +1,9 @@
 import type { RefObject } from "react";
 import type { IWebhookConfirm } from "./IWebhookConfirm.ts";
+import type { IWebhookSubscriptionProps } from "./IWebhookSubscriptionProps.ts";
 
 /** Props of `WebhookActions`. */
-export interface IWebhookActionsProps {
-  /** Whether the subscription delivers. */
-  readonly isActive: boolean;
+export interface IWebhookActionsProps extends IWebhookSubscriptionProps {
   /** Whether changes wait until the subscription was read again. */
   readonly isRefreshing: boolean;
   /** Whether enabling or disabling is on its way. */

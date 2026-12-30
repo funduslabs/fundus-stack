@@ -4,7 +4,7 @@ import { CustomerServicePage } from "../modules/registry/components/CustomerServ
 import { CUSTOMER_SERVICES_PATH } from "../modules/registry/constants/CUSTOMER_SERVICES_PATH.ts";
 import { shellRoute } from "./shellRoute.tsx";
 
-/** One customer service, `/organization/customer-services/$customerServiceId`. */
+/** One customer service, `/organization/modules-and-services/services/$customerServiceId`. */
 export const customerServiceRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: `${CUSTOMER_SERVICES_PATH}/$customerServiceId`,

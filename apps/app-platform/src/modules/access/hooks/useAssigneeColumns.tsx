@@ -23,6 +23,7 @@ export function useAssigneeColumns(nameOf: (assignee: IAssignee) => string): IDa
     },
     {
       id: "type",
+      skeleton: "badge",
       header: i18n.fixed("orgAccess.assignees.type"),
       cell: (assignee) => <Badge>{i18n.fixed(`orgAccess.picker.${assignee.type}`)}</Badge>,
     },

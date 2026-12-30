@@ -12,10 +12,12 @@ import type { ICredentialTableProps } from "../interfaces/ICredentialTableProps.
 export function CredentialTable<TAttributes>({
   title,
   columns,
+  skeletons,
   items,
   getCells,
   getRowLabel,
   getRowActions,
+  isLoading,
 }: ICredentialTableProps<TAttributes>): JSX.Element {
   return (
     <DataTable
@@ -23,6 +25,7 @@ export function CredentialTable<TAttributes>({
       columns={columns.map((header, index) => ({
         id: header,
         header,
+        skeleton: skeletons?.[index] ?? "text",
         className: index === 0 ? "font-medium" : "text-fg-muted",
         cell: (item: IResourceObject<TAttributes>) => getCells(item)[index],
       }))}
@@ -30,6 +33,8 @@ export function CredentialTable<TAttributes>({
       getRowId={(item) => item.id}
       getRowLabel={getRowLabel}
       getRowActions={getRowActions}
+      isLoading={isLoading}
+      loadingRowCount={2}
     />
   );
 }

@@ -1,8 +1,8 @@
 import type { IServiceAccount } from "@fundusstack/platform-sdk";
-import { useUser } from "@fundusstack/platform-sdk/react";
 import { Code, CopyButton, type IDescriptionListItem } from "@fundusstack/module-sdk/components";
 import { useHost } from "../../../hooks/useHost.ts";
 import { formatDate } from "../../../services/formatDate.ts";
+import { ServiceAccountOwner } from "../components/ServiceAccountOwner.tsx";
 import { ServiceAccountStatusBadge } from "../components/ServiceAccountStatusBadge.tsx";
 import { useDirectoryText } from "./useDirectoryText.ts";
 
@@ -16,7 +16,6 @@ import { useDirectoryText } from "./useDirectoryText.ts";
 export function useServiceAccountOverviewItems(serviceAccount: IServiceAccount): IDescriptionListItem[] {
   const { i18n } = useHost();
   const t = useDirectoryText();
-  const owner = useUser(serviceAccount.ownerId);
   const clientId = (
     <span className="flex items-center gap-1">
       <Code>{serviceAccount.id}</Code>
@@ -39,7 +38,8 @@ export function useServiceAccountOverviewItems(serviceAccount: IServiceAccount):
     {
       key: "owner",
       term: t.fixed("serviceAccountsColumnsOwner"),
-      details: owner.data?.displayName ?? serviceAccount.ownerId ?? "",
+      details:
+        serviceAccount.ownerId === undefined ? "" : <ServiceAccountOwner ownerId={serviceAccount.ownerId} />,
     },
     {
       key: "expiresAt",

@@ -21,6 +21,7 @@ export function useBindingColumns(): IDataTableColumn<ISecretBindingResource>[] 
     },
     {
       id: "purpose",
+      skeleton: "code",
       header: t.fixed("usedByPurpose"),
       cell: ({ attributes }) => (
         <span className="font-mono text-sm">{attributes.object ?? attributes.declaredName ?? "–"}</span>

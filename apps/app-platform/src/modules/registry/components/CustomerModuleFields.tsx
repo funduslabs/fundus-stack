@@ -14,6 +14,7 @@ import { ModuleUrlField } from "./ModuleUrlField.tsx";
  */
 export function CustomerModuleFields({
   draft,
+  problems,
   errors,
   isNew,
   onChange,
@@ -21,10 +22,13 @@ export function CustomerModuleFields({
   const t = useRegistryText();
   return (
     <>
-      {isNew && <ModuleSlugField draft={draft} error={errors.slug} onChange={onChange} />}
+      {isNew && (
+        <ModuleSlugField draft={draft} problem={problems.slug} error={errors.slug} onChange={onChange} />
+      )}
       <Field
         label={t.fixed("name")}
         description={t.fixed("modulesNameDescription")}
+        problem={problems.name}
         error={errors.name}
         required
       >
@@ -42,7 +46,7 @@ export function CustomerModuleFields({
           onChange={(event) => onChange({ ...draft, description: event.target.value })}
         />
       </Field>
-      <ModuleUrlField draft={draft} error={errors.url} onChange={onChange} />
+      <ModuleUrlField draft={draft} problem={problems.url} error={errors.url} onChange={onChange} />
     </>
   );
 }

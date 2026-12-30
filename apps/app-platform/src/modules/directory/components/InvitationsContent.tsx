@@ -18,12 +18,8 @@ export function InvitationsContent({ invitations, rows }: IInvitationsContentPro
   if (invitations.isError && rows.length === 0) {
     return <Alert tone="danger">{errorText(i18n, invitations.error)}</Alert>;
   }
-  if (rows.length === 0) {
-    return (
-      <p className="text-fg-muted">
-        {invitations.isPending ? i18n.fixed("common.loading") : t.fixed("invitationsNone")}
-      </p>
-    );
+  if (rows.length === 0 && !invitations.isPending) {
+    return <p className="text-fg-muted">{t.fixed("invitationsNone")}</p>;
   }
-  return <InvitationsTable rows={rows} />;
+  return <InvitationsTable rows={rows} isLoading={invitations.isPending} />;
 }

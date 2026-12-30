@@ -92,7 +92,7 @@ test("a page with secrets and a module without marks are announced and marked as
   const neverRecorded = { isRecordable: false, isMarked: true };
   const addresses = [
     ["/organization/teams", recorded],
-    ["/secrets", neverRecorded],
+    ["/organization/secrets", neverRecorded],
     ["/organization/identity-providers", neverRecorded],
     // Neither a page of the host nor known to be one of a module.
     ["/organization/{page}", neverRecorded],
@@ -145,7 +145,9 @@ test("a flow of the platform reports its start, refusal, cancelling and success"
   await expect(dialog).toBeHidden();
   await open();
   await dialog.getByRole("textbox", { name: "Endpoint URL" }).fill("https://ada.example/hook");
-  await dialog.getByRole("textbox", { name: "Event Types" }).fill("notes.*");
+  await dialog.getByRole("combobox", { name: "Event Types" }).fill("notes.*");
+  // The suggestions lie above the button until the field is left.
+  await page.keyboard.press("Tab");
   await dialog.getByRole("button", { name: "Create Webhook" }).click();
   await expect(dialog).toBeHidden();
   const flow = { product: "platform", flow: "create_webhook" };

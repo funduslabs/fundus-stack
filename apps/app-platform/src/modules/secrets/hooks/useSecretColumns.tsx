@@ -16,13 +16,19 @@ export function useSecretColumns(isPathShown: boolean): IDataTableColumn<ISecret
   return [
     {
       id: "name",
+      skeleton: "icon-with-text",
       header: t.fixed("columnsName"),
       cell: (row) => <SecretRowName row={row} isPathShown={isPathShown} />,
     },
     {
       id: "source",
+      skeleton: "badge",
       header: t.fixed("columnsSource"),
-      cell: (row) => <Badge>{row.sourceName ?? t.fixed("internal")}</Badge>,
+      cell: (row) => (
+        <Badge tone={row.sourceName === undefined ? "neutral" : "external"}>
+          {row.sourceName ?? t.fixed("internal")}
+        </Badge>
+      ),
     },
     {
       id: "updated",

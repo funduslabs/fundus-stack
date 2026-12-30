@@ -9,12 +9,18 @@ import type { IDraftFieldProps } from "../interfaces/IDraftFieldProps.ts";
  * @param props The form, the field's error and what happens on a change.
  * @returns The field.
  */
-export function CertificateAuthorityField({ draft, error, onChange }: IDraftFieldProps): JSX.Element {
+export function CertificateAuthorityField({
+  draft,
+  problem,
+  error,
+  onChange,
+}: IDraftFieldProps): JSX.Element {
   const t = useRegistryText();
   return (
     <Field
       label={t.fixed("certificateAuthority")}
       description={t.fixed("certificateAuthorityDescription")}
+      problem={problem}
       error={error}
       required
     >

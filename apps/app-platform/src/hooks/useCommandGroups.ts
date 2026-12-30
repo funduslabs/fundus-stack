@@ -10,6 +10,7 @@ import { commandResultGroupOf } from "../services/commandResultGroupOf.ts";
 import { useEntitySearch } from "./useEntitySearch.ts";
 import { useHost } from "./useHost.ts";
 import { useModuleNavigation } from "./useModuleNavigation.ts";
+import { useOpenAccount } from "./useOpenAccount.ts";
 import { useOpenModules } from "./useOpenModules.ts";
 import { useOrganizationNavigation } from "./useOrganizationNavigation.ts";
 import { useSettingsSubPages } from "./useSettingsSubPages.ts";
@@ -27,6 +28,7 @@ import { useTours } from "./useTours.ts";
 export function useCommandGroups(search: string): ICommandGroups {
   const host = useHost();
   const navigate = useNavigate();
+  const openAccount = useOpenAccount();
   const tours = useTours();
   const support = useSupport();
   const { results, isSearching } = useEntitySearch(search);
@@ -55,7 +57,7 @@ export function useCommandGroups(search: string): ICommandGroups {
       {
         id: "account",
         heading: i18n.t("commandMenu.groups.account"),
-        items: commandAccountItemsOf({ host, tours, support, go }),
+        items: commandAccountItemsOf({ host, tours, support, openAccount }),
       },
       ...results.map((found) => commandResultGroupOf(found, i18n, go)),
     ],

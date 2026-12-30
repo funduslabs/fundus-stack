@@ -4,8 +4,6 @@ export interface ITeamFormFooterProps {
   readonly isEditing: boolean;
   /** Whether the team is being saved. */
   readonly isSaving: boolean;
-  /** Whether the form cannot be sent yet. */
-  readonly isIncomplete: boolean;
   /** The user cancelled. */
   readonly onCancel: () => void;
 }

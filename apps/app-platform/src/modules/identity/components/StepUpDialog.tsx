@@ -1,16 +1,9 @@
 import { NeverRecord } from "@fundusstack/module-sdk";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "@fundusstack/module-sdk/components";
+import { Dialog, DialogContent } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import { useHost } from "../../../hooks/useHost.ts";
-import { useIdentityText } from "../hooks/useIdentityText.ts";
 import type { IStepUpDialogProps } from "../interfaces/IStepUpDialogProps.ts";
-import { StepUpForm } from "./StepUpForm.tsx";
+import { StepUpStep } from "./StepUpStep.tsx";
 
 /**
  * Asks for a new proof of identity before a sensitive change: a code of
@@ -21,7 +14,6 @@ import { StepUpForm } from "./StepUpForm.tsx";
  * @returns The dialog, which starts empty each time it opens.
  */
 export function StepUpDialog({ open, onSettled }: IStepUpDialogProps): JSX.Element {
-  const t = useIdentityText();
   const { i18n } = useHost();
   function handleOpenChange(isOpen: boolean): void {
     if (!isOpen) onSettled(false);
@@ -30,11 +22,7 @@ export function StepUpDialog({ open, onSettled }: IStepUpDialogProps): JSX.Eleme
     <NeverRecord>
       <Dialog open={open} onOpenChange={handleOpenChange}>
         <DialogContent size="sm" closeLabel={i18n.t("common.close")}>
-          <DialogHeader>
-            <DialogTitle>{t.fixed("stepUpTitle")}</DialogTitle>
-            <DialogDescription>{t.fixed("stepUpDescription")}</DialogDescription>
-          </DialogHeader>
-          <StepUpForm onSettled={onSettled} />
+          <StepUpStep onSettled={onSettled} />
         </DialogContent>
       </Dialog>
     </NeverRecord>

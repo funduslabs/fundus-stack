@@ -1,5 +1,6 @@
-import { Page, PageHeader, Spinner } from "@fundusstack/module-sdk/components";
+import { Page, PageHeader } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
+import { PermissionGroupsSkeleton } from "./PermissionGroupsSkeleton.tsx";
 import { ReadFailure } from "../../../components/ReadFailure.tsx";
 import { useHost } from "../../../hooks/useHost.ts";
 import { groupPermissions } from "../../../services/groupPermissions.ts";
@@ -22,7 +23,7 @@ export function PermissionsPage(): JSX.Element {
       {permissions.isError ? (
         <ReadFailure error={permissions.error} />
       ) : permissions.data === undefined ? (
-        <Spinner label={i18n.t("orgAccess.loading")} />
+        <PermissionGroupsSkeleton />
       ) : (
         groupPermissions(permissions.data).map((group) => (
           <PermissionGroupTable key={group.namespace} group={group} />

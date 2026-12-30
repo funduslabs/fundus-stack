@@ -1,6 +1,6 @@
 import { useServiceAccount } from "@fundusstack/platform-sdk/react";
-import { Skeleton } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
+import { ServiceAccountSectionsSkeleton } from "./ServiceAccountSectionsSkeleton.tsx";
 import { InlineReadError } from "../../../components/InlineReadError.tsx";
 import { useHolds } from "../../../hooks/useHolds.ts";
 import { MANAGE_SERVICE_ACCOUNTS } from "../constants/MANAGE_SERVICE_ACCOUNTS.ts";
@@ -20,7 +20,7 @@ export function ServiceAccountDrawerContent({ id }: IPrincipalDrawerContentProps
   // Not once it was read, so a deleted account does not turn into an error while the drawer closes.
   if (account.isError && account.data === undefined)
     return <InlineReadError error={account.error} onRetry={() => void account.refetch()} />;
-  if (account.data === undefined) return <Skeleton className="h-56 w-full" />;
+  if (account.data === undefined) return <ServiceAccountSectionsSkeleton />;
   return (
     <>
       <ServiceAccountOverview serviceAccount={account.data} />

@@ -20,6 +20,7 @@ export function useMfaFactorColumns(): readonly IDataTableColumn<IMfaFactor>[] {
     },
     {
       id: "status",
+      skeleton: "badge",
       header: t.fixed("appStatus"),
       cell: (factor) => (
         <Badge tone={factor.status === "active" ? "success" : "neutral"}>

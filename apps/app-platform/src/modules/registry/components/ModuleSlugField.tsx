@@ -9,10 +9,16 @@ import type { IModuleSlugFieldProps } from "../interfaces/IModuleSlugFieldProps.
  * @param props The form, the field's error and what happens on a change.
  * @returns The field.
  */
-export function ModuleSlugField({ draft, error, onChange }: IModuleSlugFieldProps): JSX.Element {
+export function ModuleSlugField({ draft, problem, error, onChange }: IModuleSlugFieldProps): JSX.Element {
   const t = useRegistryText();
   return (
-    <Field label={t.fixed("slug")} description={t.fixed("modulesSlugDescription")} error={error} required>
+    <Field
+      label={t.fixed("slug")}
+      description={t.fixed("modulesSlugDescription")}
+      problem={problem}
+      error={error}
+      required
+    >
       <Input
         className="font-mono"
         autoComplete="off"

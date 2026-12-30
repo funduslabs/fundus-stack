@@ -27,15 +27,13 @@ export function useSourceForm<TResult>(args: IUseSourceFormArgs<TResult>): ISour
     () => (isMtlsRequired ? { ...entered, isMtlsEnabled: true } : entered),
     [entered, isMtlsRequired],
   );
-  const [hasSubmitted, setHasSubmitted] = useState(false);
-  const found = sourceDraftErrorsOf(draft, t);
+  const problems = sourceDraftErrorsOf(draft, t);
   // A refusal is about what was sent: it goes once the user changes the form.
   const refusal = save.variables === draft ? sourceRefusalOf(save.error, t) : undefined;
   const handleSubmit = (event: FormEvent<HTMLFormElement>): void => {
     event.preventDefault();
-    setHasSubmitted(true);
     if (save.isPending) return;
-    if (Object.keys(found).length > 0) return onRefused?.();
+    if (Object.keys(problems).length > 0) return onRefused?.();
     save.mutate(draft, { onSuccess: onSaved });
   };
   const isFieldAtFault = sourceRefusalOf(save.error, t) !== undefined;
@@ -43,7 +41,8 @@ export function useSourceForm<TResult>(args: IUseSourceFormArgs<TResult>): ISour
     draft,
     isMtlsRequired,
     change: (changes) => setEntered((current) => ({ ...current, ...changes })),
-    errors: { ...refusal, ...(hasSubmitted && found) },
+    problems,
+    errors: refusal ?? {},
     failure: save.error === null || isFieldAtFault ? undefined : describe(save.error),
     isPending: save.isPending,
     handleSubmit,

@@ -1,8 +1,8 @@
 import type { IServiceAccount } from "@fundusstack/platform-sdk";
 import { useServiceAccount } from "@fundusstack/platform-sdk/react";
-import { Page, Skeleton } from "@fundusstack/module-sdk/components";
 import { useParams } from "@tanstack/react-router";
 import type { JSX } from "react";
+import { ServiceAccountLoading } from "./ServiceAccountLoading.tsx";
 import type { IAccessSlotProps } from "../interfaces/IAccessSlotProps.ts";
 import { ServiceAccountDetails } from "./ServiceAccountDetails.tsx";
 import { ServiceAccountReadError } from "./ServiceAccountReadError.tsx";
@@ -21,13 +21,7 @@ export function ServiceAccountPage({ getAccessSection }: IAccessSlotProps<IServi
   function handleRetry(): void {
     void account.refetch();
   }
-  if (account.isPending) {
-    return (
-      <Page>
-        <Skeleton className="h-10 w-64" />
-      </Page>
-    );
-  }
+  if (account.isPending) return <ServiceAccountLoading />;
   if (account.isError) return <ServiceAccountReadError error={account.error} onRetry={handleRetry} />;
   return <ServiceAccountDetails serviceAccount={account.data} getAccessSection={getAccessSection} />;
 }

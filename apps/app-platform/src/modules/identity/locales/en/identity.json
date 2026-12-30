@@ -1,6 +1,4 @@
 {
-  "profileTitle": "Profile",
-  "profileDescription": "Your account, how the console looks to you, and how you sign in.",
   "accountTitle": "Account",
   "accountDescription": "Your administrators maintain your name and email address.",
   "accountManaged": "Your identity provider maintains your name and email address.",
@@ -43,6 +41,7 @@
   "copied": "Copied",
   "copyFailed": "Could not copy",
   "code": "Code from the app",
+  "codeIncomplete": "Enter all six digits of the code.",
   "confirm": "Confirm",
   "wrongCode": "That code is not right. Enter the current code of the app.",
   "addDone": "Authenticator app “{{name}}” added",

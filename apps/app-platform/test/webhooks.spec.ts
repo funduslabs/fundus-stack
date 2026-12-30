@@ -1,6 +1,7 @@
 import type { Page, Request } from "playwright/test";
 import { expect, openStory, test } from "@fundusstack/module-sdk/playwright";
 import { expectSettledAccessible } from "./support/expectSettledAccessible.ts";
+import { chooseRowAction } from "./support/chooseRowAction.ts";
 import { toasts } from "./support/toasts.ts";
 
 const API = "/api/platform/v1";
@@ -59,7 +60,9 @@ test("an admin adds a subscription, sees its secret once and then opens it", asy
   await expectSettledAccessible(page);
 
   await url.fill(" https://siem.example.com/in ");
-  await dialog.getByRole("textbox", { name: "Event types" }).fill("gateway.*\nplatform.user.deactivated");
+  const eventTypes = dialog.getByRole("combobox", { name: "Event types" });
+  await eventTypes.fill("gateway.*,");
+  await eventTypes.fill("platform.user.deactivated,");
   await dialog.getByRole("button", { name: "Create Webhook" }).click();
 
   const shown = page.getByRole("dialog", { name: "Signing Secret" });
@@ -94,8 +97,9 @@ test("an event type the platform refuses is named at the event types", async ({ 
   await openStory(page, "routes-webhooks--create-webhook-event-type-refused");
   const dialog = page.getByRole("dialog", { name: "Add Webhook" });
   await dialog.getByRole("textbox", { name: "Endpoint URL" }).fill("https://siem.example.com/in");
-  const eventTypes = dialog.getByRole("textbox", { name: "Event types" });
-  await eventTypes.fill("platform.user.*, gateway.*");
+  const eventTypes = dialog.getByRole("combobox", { name: "Event types" });
+  await eventTypes.fill("platform.user.*,");
+  await eventTypes.fill("gateway.*,");
   await dialog.getByRole("button", { name: "Create Webhook" }).click();
 
   const error = dialog.getByText(/^gateway\.\* cannot be subscribed/u);
@@ -103,6 +107,74 @@ test("an event type the platform refuses is named at the event types", async ({ 
   const errorId = await error.getAttribute("id");
   expect(errorId).toBeTruthy();
   expect((await eventTypes.getAttribute("aria-describedby"))?.split(" ")).toContain(errorId);
+});
+
+test("suggests event types while typing, and refuses at once what is none", async ({ page }) => {
+  await openStory(page, "routes-webhooks--create-webhook");
+  const dialog = page.getByRole("dialog", { name: "Add Webhook" });
+  const eventTypes = dialog.getByRole("combobox", { name: "Event types" });
+  await eventTypes.fill("platform.user.cre");
+  await page.getByRole("option", { name: /^platform\.user\.created/u }).click();
+  await expect(dialog.getByRole("button", { name: "Remove platform.user.created" })).toBeVisible();
+
+  await eventTypes.fill("Not-a-type,");
+  await dialog.getByRole("textbox", { name: "Description" }).focus();
+  await expect(dialog.getByText(/“Not-a-type” is not an event type/u)).toBeVisible();
+  await expectSettledAccessible(page);
+  await dialog.getByRole("button", { name: "Remove Not-a-type" }).click();
+  await expect(dialog.getByText(/is not an event type/u)).toHaveCount(0);
+});
+
+test("editing sends only what changed, with the ETag, and gives the focus back", async ({ page }) => {
+  const requests = platformRequests(page);
+  await openStory(page, "routes-webhook--webhook");
+  const opener = page.getByRole("button", { name: "Edit", exact: true });
+  await opener.click();
+  const dialog = page.getByRole("dialog", { name: "Edit Webhook" });
+  await expect(dialog.getByRole("textbox", { name: "Endpoint URL" })).toHaveValue(
+    "https://siem.kestrel.example/fundus",
+  );
+  await expect(dialog.getByRole("button", { name: "Remove notes.*" })).toBeVisible();
+  await dialog.getByRole("textbox", { name: "Description" }).fill("SIEM in Frankfurt");
+  await dialog.getByRole("button", { name: "Save Changes" }).click();
+
+  await expect(toasts(page).getByText("The webhook was saved.")).toBeVisible();
+  await expect(dialog).toBeHidden();
+  await expect(opener).toBeFocused();
+  const [patch, ...more] = requests.filter((request) => request.method() === "PATCH");
+  expect(more).toEqual([]);
+  expect(patch?.headers()["if-match"]).toBe('"1"');
+  expect(patch?.postDataJSON()).toEqual({
+    data: { type: "webhook-subscriptions", id: SIEM, attributes: { description: "SIEM in Frankfurt" } },
+  });
+});
+
+test("saving without a change sends nothing", async ({ page }) => {
+  const requests = platformRequests(page);
+  await openStory(page, "routes-webhook--edit-webhook");
+  const dialog = page.getByRole("dialog", { name: "Edit Webhook" });
+  await dialog.getByRole("button", { name: "Save Changes" }).click();
+  await expect(dialog).toBeHidden();
+  expect(requests.filter((request) => request.method() !== "GET")).toEqual([]);
+});
+
+test("a webhook that changed meanwhile is not overwritten, and the form keeps the entries", async ({
+  page,
+}) => {
+  await openStory(page, "routes-webhook--edit-webhook-changed-meanwhile");
+  const dialog = page.getByRole("dialog", { name: "Edit Webhook" });
+  await expect(dialog.getByRole("alert")).toContainText("Someone changed this webhook in the meantime.");
+  await expect(dialog.getByRole("textbox", { name: "Description" })).toHaveValue("SIEM in Frankfurt");
+});
+
+test("the menu of a row edits the webhook, and the list shows the change", async ({ page }) => {
+  await openStory(page, "routes-webhooks--webhooks");
+  await chooseRowAction(page, "https://siem.kestrel.example/fundus", "Edit");
+  const dialog = page.getByRole("dialog", { name: "Edit Webhook" });
+  await dialog.getByRole("textbox", { name: "Description" }).fill("Security operations");
+  await dialog.getByRole("button", { name: "Save Changes" }).click();
+  await expect(dialog).toBeHidden();
+  await expect(page.getByRole("cell", { name: "Security operations", exact: true })).toBeVisible();
 });
 
 test("a subscription shows its delivery log and delivers an event again", async ({ page }) => {

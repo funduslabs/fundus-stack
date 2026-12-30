@@ -20,7 +20,7 @@ import type { ILeaveDialogProps } from "../interfaces/ILeaveDialogProps.ts";
  * @returns The dialog.
  */
 export function LeaveDialog(props: ILeaveDialogProps): JSX.Element {
-  const { guard, isSaving, isSaveDisabled = false, onDiscard } = props;
+  const { guard, isSaving, onDiscard } = props;
   const { i18n } = useHost();
   function handleOpenChange(isOpen: boolean): void {
     if (!isOpen && !isSaving) guard.stay();
@@ -38,12 +38,7 @@ export function LeaveDialog(props: ILeaveDialogProps): JSX.Element {
           <Button disabled={isSaving} onClick={onDiscard}>
             {i18n.fixed("unsavedChanges.discard")}
           </Button>
-          <Button
-            variant="primary"
-            disabled={isSaveDisabled}
-            isLoading={isSaving}
-            onClick={guard.saveAndLeave}
-          >
+          <Button variant="primary" isLoading={isSaving} onClick={guard.saveAndLeave}>
             {i18n.fixed("unsavedChanges.save")}
           </Button>
         </AlertDialogFooter>

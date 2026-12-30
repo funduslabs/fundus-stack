@@ -1,9 +1,9 @@
 import type { IUser } from "@fundusstack/platform-sdk";
-import { type IDataTableColumn, Link as UiLink, TableCellText } from "@fundusstack/module-sdk/components";
-import { Link } from "@tanstack/react-router";
+import type { IDataTableColumn } from "@fundusstack/module-sdk/components";
 import { useHost } from "../../../hooks/useHost.ts";
 import { formatDateTime } from "../../../services/formatDateTime.ts";
 import { MfaStatus } from "../components/MfaStatus.tsx";
+import { UserName } from "../components/UserName.tsx";
 import { UserStatusCell } from "../components/UserStatusCell.tsx";
 import { useDirectoryText } from "./useDirectoryText.ts";
 
@@ -20,21 +20,14 @@ export function useUserColumns(): IDataTableColumn<IUser>[] {
   return [
     {
       id: "displayName",
+      skeleton: "text-with-description",
       header: t.fixed("usersName"),
       isSortable: true,
-      cell: (user) => (
-        <TableCellText
-          title={
-            <UiLink asChild>
-              <Link to={`/organization/users/${user.id}`}>{user.displayName}</Link>
-            </UiLink>
-          }
-          description={user.email}
-        />
-      ),
+      cell: (user) => <UserName user={user} />,
     },
     {
       id: "status",
+      skeleton: "badge",
       header: t.fixed("usersStatus"),
       cell: (user) => <UserStatusCell user={user} />,
     },
