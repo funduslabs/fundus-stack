@@ -1,17 +1,22 @@
 import { expect, openStory, test } from "@fundusstack/module-sdk/playwright";
-import type { Page } from "playwright/test";
+import type { Locator, Page } from "playwright/test";
 import { expectSettledAccessible } from "./support/expectSettledAccessible.ts";
 
 const CONTACT = "https://example.com/contact";
 
+/** The explanation of the feature; the page of the modules and services has one for each of the two. */
+const explanationOf = (page: Page, feature: string): Locator =>
+  page.locator("[data-slot=alert]").filter({ hasText: `“${feature}” is not available in this demo` });
+
 /** The explanation of the feature and its link, once on the page. */
 async function expectExplained(page: Page, feature: string): Promise<void> {
-  await expect(page.getByText(`“${feature}” is not available in this demo`)).toHaveCount(1);
-  await expect(page.getByRole("link", { name: "Talk to Us" })).toHaveAttribute("href", CONTACT);
+  const explanation = explanationOf(page, feature);
+  await expect(explanation).toHaveCount(1);
+  await expect(explanation.getByRole("link", { name: "Talk to Us" })).toHaveAttribute("href", CONTACT);
 }
 
 // The address of each story asks for the form (`?action=…`), as the command menu does.
-for (const { id, feature, button } of [
+for (const { id, demo = `${id}-in-demo`, feature, button } of [
   { id: "webhooks--webhooks", feature: "Webhooks", button: "Add Webhook" },
   { id: "secret-sources--secret-sources", feature: "Secret Sources", button: "New Source" },
   {
@@ -19,14 +24,24 @@ for (const { id, feature, button } of [
     feature: "Identity Providers",
     button: "Add Identity Provider",
   },
-  { id: "customer-services--customer-services", feature: "Customer Services", button: "Register a Service" },
-  { id: "modules--modules", feature: "Customer Modules", button: "Register a Module" },
+  {
+    id: "modules-and-services--modules-and-services",
+    demo: "modules-and-services--register-customer-service-in-demo",
+    feature: "Backend Services",
+    button: "Register a Backend Service",
+  },
+  {
+    id: "modules-and-services--modules-and-services",
+    demo: "modules-and-services--in-demo",
+    feature: "Frontend Modules",
+    button: "Register a Frontend Module",
+  },
   { id: "secrets--secrets", feature: "Store Secrets", button: "New Secret" },
 ]) {
   test(`${feature}: a demo explains why there is no "${button}", also when the address asks for the form`, async ({
     page,
   }) => {
-    await openStory(page, `routes-${id}-in-demo`);
+    await openStory(page, `routes-${demo}`);
     await expectExplained(page, feature);
     await expectSettledAccessible(page);
     await expect(page.getByRole("button", { name: button, exact: true })).toHaveCount(0);
@@ -44,7 +59,7 @@ for (const { id, feature, off, stays } of [
   {
     id: "webhook--webhook",
     feature: "Webhooks",
-    off: ["Disable", "Rotate Secret", /^Actions for/u],
+    off: ["Edit", "Disable", "Rotate Secret", /^Actions for/u],
     stays: "Delete",
   },
   {
@@ -61,14 +76,14 @@ for (const { id, feature, off, stays } of [
   },
   {
     id: "customer-service--customer-service",
-    feature: "Customer Services",
-    off: ["Disable"],
+    feature: "Backend Services",
+    off: ["Edit", "Disable"],
     stays: "Remove",
   },
   {
     id: "customer-module--customer-module",
-    feature: "Customer Modules",
-    off: ["Switch Off"],
+    feature: "Frontend Modules",
+    off: ["Edit", "Switch Off"],
     stays: "Remove",
   },
   { id: "secrets--secret", feature: "Store Secrets", off: ["Replace Value"], stays: "Delete" },
@@ -129,20 +144,31 @@ test("the explanation is in German for a German user", async ({ page }) => {
   await expect(page.getByText(/Secrets speichern/u)).toBeVisible();
 });
 
-for (const { id, feature, how } of [
-  { id: "customer-services--customer-services", feature: "platform.connect_customer_services", how: "" },
-  { id: "webhooks--webhooks", feature: "platform.add_webhooks", how: ", also when the report fails" },
+for (const { id, title, feature, how } of [
+  {
+    id: "modules-and-services--in-demo",
+    title: "Backend Services",
+    feature: "platform.connect_customer_services",
+    how: "",
+  },
+  {
+    id: "webhooks--webhooks-in-demo",
+    title: "Webhooks",
+    feature: "platform.add_webhooks",
+    how: ", also when the report fails",
+  },
 ]) {
   test(`"Talk to Us" opens the contact and reports ${feature}${how}`, async ({ page, context }) => {
     await context.route(CONTACT, (route) => route.fulfill({ contentType: "text/html", body: "Contact" }));
-    await openStory(page, `routes-${id}-in-demo`);
+    await openStory(page, `routes-${id}`);
+    const link = explanationOf(page, title).getByRole("link", { name: "Talk to Us" });
     const opened = context.waitForEvent("page");
-    await page.getByRole("link", { name: "Talk to Us" }).click();
+    await link.click();
     await expect(await opened).toHaveURL(CONTACT);
     await expect
       .poll(() => page.evaluate(() => Reflect.get(window, "storyDemoContacts") as unknown))
       .toEqual([feature]);
-    await expect(page.getByRole("link", { name: "Talk to Us" })).toBeVisible();
+    await expect(link).toBeVisible();
     await expect(page.getByRole("status")).toHaveCount(0);
   });
 }

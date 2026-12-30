@@ -1,5 +1,12 @@
 # @fundusstack/server-sdk
 
+## 0.91.0
+
+### Patch Changes
+
+- Updated dependencies [af4ad71]
+  - @fundusstack/platform-sdk@0.91.0
+
 ## 0.90.0
 
 ### Patch Changes

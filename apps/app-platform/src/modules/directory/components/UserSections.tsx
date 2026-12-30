@@ -26,7 +26,7 @@ export function UserSections({ userId, document }: IUserDetailsProps): JSX.Eleme
   return (
     <>
       {attributes.managedBy != null && (
-        <Alert tone="info" className="mb-6">
+        <Alert tone="external" className="mb-6">
           {t("userManaged", { connector: attributes.managedBy })}
         </Alert>
       )}

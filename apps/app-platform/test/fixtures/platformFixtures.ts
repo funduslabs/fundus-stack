@@ -69,7 +69,7 @@ const PLATFORM_PERMISSIONS = [
     "Manage modules",
     "Register, change and remove modules, which run code in the platform's user interface.",
   ],
-  ["platform.manage_services", "Manage services", "Register and manage customer services."],
+  ["platform.manage_services", "Manage services", "Register and manage backend services."],
   [
     "platform.manage_secrets",
     "Manage secrets",
@@ -269,6 +269,15 @@ export const invitations: Schema<"Invitations">[] = [
       expiresAt: "2026-12-12T09:00:00Z",
       createdAt: "2026-12-05T09:00:00Z",
     },
+    relationships: {
+      teams: { data: [{ type: "teams", id: "01900000-0003-7776-8562-000000000000" }] },
+      roles: {
+        data: [
+          { type: "roles", id: "01900000-0002-7617-8564-69746f720000" },
+          { type: "roles", id: "01900000-0002-76e6-8f74-6573ceaca33f" },
+        ],
+      },
+    },
   },
   ...["sven.olsen", "maria.lopez", "tobias.keller", "keiko.mori", "pieter.dejong", "rachel.adams"].map(
     (handle, index): Schema<"Invitations"> => ({
@@ -279,6 +288,15 @@ export const invitations: Schema<"Invitations">[] = [
         status: "pending",
         expiresAt: daysAgo(-7 + index),
         createdAt: daysAgo(index + 1),
+      },
+      // Every second one joins a team, every third one gets a role.
+      relationships: {
+        teams: {
+          data: index % 2 === 0 ? [{ type: "teams", id: "01900000-0003-7656-8e67-000000000000" }] : [],
+        },
+        roles: {
+          data: index % 3 === 0 ? [{ type: "roles", id: "01900000-0002-7686-856c-706465736b00" }] : [],
+        },
       },
     }),
   ),
@@ -1333,6 +1351,12 @@ export const modulesWithCustomerModules: Schema<"Modules">[] = [
     .map(({ attributes }, index) =>
       moduleOf(attributes.slug ?? "", attributes.name ?? "", modules.length + index),
     ),
+];
+
+/** The same with the extension that has a page for the products of the installation. */
+export const modulesWithProductsPage: Schema<"Modules">[] = [
+  ...modulesWithCustomerModules,
+  moduleOf("cloud", "Fundus Cloud", modulesWithCustomerModules.length),
 ];
 
 /** The certificate of the organization's own authority (`GET /organization/certificate-authority`). */

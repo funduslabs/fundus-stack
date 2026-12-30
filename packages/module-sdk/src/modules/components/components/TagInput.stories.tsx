@@ -39,6 +39,12 @@ export const Empty: IStory = {
   args: { values: [] },
 };
 
+/** The user can also add a role that is not in the list. */
+export const WithOwnText: IStory = {
+  ...Default,
+  args: { canAddText: true, values: ["Auditor", "Release manager"] },
+};
+
 export const Disabled: IStory = {
   ...Default,
   args: { disabled: true },

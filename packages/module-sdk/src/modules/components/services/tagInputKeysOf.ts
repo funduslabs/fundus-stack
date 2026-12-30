@@ -17,11 +17,12 @@ export function tagInputKeysOf(args: ITagInputKeysArgs): (event: KeyboardEvent<H
     setIsOpen(true);
   }
   function handleEnter(event: KeyboardEvent): void {
-    // Closed, Enter submits the form as in any other field.
-    if (!isOpen) return;
+    // Closed, Enter submits the form as in any other field, once there is no text left to add.
+    if (!isOpen && !(args.canAddText && search.trim() !== "")) return;
     event.preventDefault();
     const active = matches[activeIndex];
-    if (active !== undefined) args.choose(active.value);
+    if (isOpen && active !== undefined) args.choose(active.value);
+    else if (args.canAddText) args.choose(search);
   }
   function handleBackspace(): void {
     const last = values.at(-1);

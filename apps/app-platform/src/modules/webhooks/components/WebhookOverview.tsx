@@ -30,7 +30,7 @@ export function WebhookOverview({
   const isActive = subscription.status === "active";
   const actions = (
     <WebhookActions
-      isActive={isActive}
+      subscription={subscription}
       isRefreshing={change.isRefreshing}
       isTogglePending={setStatus.isPending}
       rotateButton={rotateButton}

@@ -1,5 +1,5 @@
 import type { IWebhookSubscription } from "@fundusstack/platform-sdk";
-import { type IDataTableColumn, Link, TableCellText } from "@fundusstack/module-sdk/components";
+import { type IDataTableColumn, Link, TableCellText, Text } from "@fundusstack/module-sdk/components";
 import { Link as RouterLink } from "@tanstack/react-router";
 import { useWebhooksText } from "./useWebhooksText.ts";
 import { EventTypeList } from "../components/EventTypeList.tsx";
@@ -8,7 +8,7 @@ import { webhookPathOf } from "../services/webhookPathOf.ts";
 
 /**
  * The columns of the list of webhooks: the endpoint as a link to the
- * subscription with its description, the event types and the status.
+ * subscription, its description, the event types and the status.
  *
  * @returns The columns.
  */
@@ -26,17 +26,23 @@ export function useWebhookColumns(): IDataTableColumn<IWebhookSubscription>[] {
               <RouterLink to={webhookPathOf(row.id)}>{row.url}</RouterLink>
             </Link>
           }
-          description={row.description}
         />
       ),
     },
     {
+      id: "description",
+      header: t.fixed("columnsDescription"),
+      cell: (row) => <Text tone="muted">{row.description}</Text>,
+    },
+    {
       id: "eventTypes",
+      skeleton: "badges",
       header: t.fixed("columnsEventTypes"),
       cell: (row) => <EventTypeList eventTypes={row.eventTypes} />,
     },
     {
       id: "status",
+      skeleton: "badge",
       header: t.fixed("columnsStatus"),
       cell: (row) => <WebhookStatusBadge subscription={row} />,
     },

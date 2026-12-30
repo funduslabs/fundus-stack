@@ -1,4 +1,5 @@
 import {
+  Form,
   Dialog,
   DialogContent,
   DialogDescription,
@@ -14,8 +15,8 @@ import { useServiceAccountForm } from "../hooks/useServiceAccountForm.ts";
 import { useDirectoryText } from "../hooks/useDirectoryText.ts";
 
 /**
- * Creates a service account: name, description, owner (the signed-in user
- * unless another is picked) and an optional expiry. Opens the new account.
+ * Creates a service account: name, description, owner, an
+ * optional expiry, roles and permissions. Opens the new account.
  *
  * @param props Whether it is open, and what happens when it opens or closes.
  * @returns The dialog.
@@ -37,15 +38,15 @@ export function CreateServiceAccountDialog({
   }
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent closeLabel={i18n.t("common.close")} onCloseAutoFocus={onCloseAutoFocus}>
-        <form className="contents" onSubmit={form.handleSubmit}>
+      <DialogContent size="lg" closeLabel={i18n.t("common.close")} onCloseAutoFocus={onCloseAutoFocus}>
+        <Form className="contents" onSubmit={form.handleSubmit}>
           <DialogHeader>
             <DialogTitle>{t.fixed("serviceAccountsCreate")}</DialogTitle>
             <DialogDescription>{t.fixed("serviceAccountsFormIntro")}</DialogDescription>
           </DialogHeader>
           <ServiceAccountFields form={form} />
           <CreateServiceAccountFooter form={form} onCancel={handleCancel} />
-        </form>
+        </Form>
       </DialogContent>
     </Dialog>
   );

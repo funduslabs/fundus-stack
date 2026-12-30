@@ -6,7 +6,7 @@ import { useDirectoryText } from "./useDirectoryText.ts";
 import { useUpdateServiceAccount } from "./useUpdateServiceAccount.ts";
 
 /**
- * The question before a service account in the list is suspended or deleted.
+ * The question before a service account in the list is suspended or deleted; to delete it, the user types its name.
  *
  * @param ask Asks a question.
  * @returns What asks it about an account as read.
@@ -24,6 +24,7 @@ export function useServiceAccountQuestion(
       description: t.fixed(texts.description),
       confirm: t.fixed(texts.confirm),
       isDanger: true,
+      ...(kind === "delete" && { word: serviceAccount.name }),
       run: () => {
         if (kind === "delete") remove.mutate(serviceAccount);
         else update.mutate({ serviceAccount, changes: { status: "suspended" } });

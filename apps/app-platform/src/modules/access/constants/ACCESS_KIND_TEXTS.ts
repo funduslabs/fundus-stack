@@ -2,7 +2,6 @@
 export const ACCESS_KIND_TEXTS = {
   roles: {
     title: "grantsRolesTitle",
-    description: "grantsRolesDescription",
     empty: "grantsRolesEmpty",
     assign: "grantsAssignRoles",
     assignTitle: "grantsAssignRolesTitle",
@@ -13,7 +12,6 @@ export const ACCESS_KIND_TEXTS = {
   },
   permissions: {
     title: "grantsPermissionsTitle",
-    description: "grantsPermissionsDescription",
     empty: "grantsPermissionsEmpty",
     assign: "grantsAssignPermissions",
     assignTitle: "grantsAssignPermissionsTitle",

@@ -18,7 +18,7 @@ export function FileDropzoneContent({
         {icon}
       </span>
       <span className="text-base font-medium text-fg">{title}</span>
-      {hint !== undefined && <span className="text-sm text-balance text-fg-muted">{hint}</span>}
+      {hint !== undefined && <span className="text-sm text-fg-muted">{hint}</span>}
     </>
   );
 }

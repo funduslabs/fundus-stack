@@ -10,11 +10,13 @@ import { useRowReturnFocus } from "../hooks/useRowReturnFocus.ts";
 import type { IConfirmDialogProps } from "../interfaces/IConfirmDialogProps.ts";
 import { ConfirmDialogDetails } from "./ConfirmDialogDetails.tsx";
 import { ConfirmDialogFooter } from "./ConfirmDialogFooter.tsx";
+import { ConfirmWordDialog } from "./ConfirmWordDialog.tsx";
 
 /**
  * Asks before a change of a row (`AlertDialog` of
  * `@fundusstack/module-sdk/components`). Open while `confirmation` is set; `onClose` clears it.
  * The confirm button cannot be pressed twice; closing gives focus back.
+ * With a `word` it is a `SafeDeleteDialog`, where the user types that word first.
  *
  * @param props See {@link IConfirmDialogProps}.
  * @returns The dialog.
@@ -34,6 +36,9 @@ export function ConfirmDialog({ confirmation, onClose }: IConfirmDialogProps): J
   }
   function handleOpenChange(isOpen: boolean): void {
     if (!isOpen && !isRunning) onClose();
+  }
+  if (confirmation?.word !== undefined) {
+    return <ConfirmWordDialog confirmation={confirmation} focus={focus} onOpenChange={handleOpenChange} />;
   }
   return (
     <AlertDialog open={confirmation !== undefined} onOpenChange={handleOpenChange}>

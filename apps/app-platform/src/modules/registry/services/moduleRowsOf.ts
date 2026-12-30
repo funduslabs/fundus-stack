@@ -1,46 +1,47 @@
 import type { ICustomerModule } from "@fundusstack/platform-sdk";
 import type { IHostModuleState } from "../../../interfaces/IHostModuleState.ts";
-import type { IListedModule } from "../interfaces/IListedModule.ts";
-import type { IModuleRow } from "../interfaces/IModuleRow.ts";
 import { MODULE_ROW_STATES } from "../constants/MODULE_ROW_STATES.ts";
+import type { IModuleRow } from "../interfaces/IModuleRow.ts";
+import { administeredModulesOf } from "./administeredModulesOf.ts";
+import { customerModuleStateOf } from "./customerModuleStateOf.ts";
+import { isCustomerModuleSlug } from "../../../services/isCustomerModuleSlug.ts";
+
+/** The version of a module's configuration, once this page loaded it. */
+function versionOf(loaded: IHostModuleState | undefined): Pick<IModuleRow, "version"> {
+  const version = loaded?.platform?.module.version;
+  return version === undefined ? {} : { version };
+}
 
 /**
- * The rows of the administration of modules: every module of the module
- * list in registration order, as far as this page got with it, then every
- * customer module the list does not hold (switched off, or registered after
- * this page loaded).
+ * The rows of the administration of modules, with how far this page got with
+ * each: the modules of the installation, unless the products have a page of
+ * their own, then every customer module.
  *
- * @param listed The modules of `GET /organization/modules`, in their order.
- * @param customerModules Every customer module of the organization.
- * @param states How far the host got with each module it loaded.
- * @returns The rows.
+ * @param customerModules Every customer module of the organization, in registration order.
+ * @param states How far the host got with each module it loaded, in registration order.
+ * @returns The rows, in registration order.
  */
 export function moduleRowsOf(
-  listed: readonly IListedModule[],
   customerModules: readonly ICustomerModule[],
   states: readonly IHostModuleState[],
 ): IModuleRow[] {
-  const bySlug = new Map(customerModules.map((module) => [module.slug, module]));
-  const rows = listed.map((module): IModuleRow => {
-    const loaded = states.find((state) => state.module.slug === module.slug);
-    const customerModule = bySlug.get(module.slug);
-    const version = loaded?.platform?.module.version;
+  const installed = administeredModulesOf(states)
+    .filter(({ module }) => !isCustomerModuleSlug(module.slug))
+    .map((loaded): IModuleRow => ({
+      slug: loaded.module.slug,
+      name: loaded.module.name,
+      ...versionOf(loaded),
+      state: MODULE_ROW_STATES[loaded.status],
+    }));
+  const own = customerModules.map((customerModule): IModuleRow => {
+    const slug = customerModule.slug ?? customerModule.id;
     return {
-      ...module,
-      ...(customerModule === undefined ? {} : { customerModule }),
-      ...(version === undefined ? {} : { version }),
-      state: loaded === undefined ? "nextLoad" : MODULE_ROW_STATES[loaded.status],
-      ...(loaded?.reason === undefined ? {} : { reason: loaded.reason }),
+      slug,
+      name: customerModule.name ?? slug,
+      customerModule,
+      ...versionOf(states.find(({ module }) => module.slug === slug)),
+      state: customerModuleStateOf(customerModule, states).state,
     };
   });
-  const unlisted = customerModules
-    .filter((module) => !listed.some(({ slug }) => slug === module.slug))
-    .map((customerModule): IModuleRow => ({
-      slug: customerModule.slug ?? customerModule.id,
-      name: customerModule.name ?? customerModule.slug ?? customerModule.id,
-      source: "tenant",
-      customerModule,
-      state: customerModule.status === "disabled" ? "off" : "nextLoad",
-    }));
-  return [...rows, ...unlisted];
+  return [...installed, ...own];
 }

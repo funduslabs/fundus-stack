@@ -1,4 +1,4 @@
-import { Alert, AuthLayout } from "@fundusstack/module-sdk/components";
+import { Form, Alert, AuthLayout } from "@fundusstack/module-sdk/components";
 import { type FormEvent, type JSX, useState } from "react";
 import { useAcceptInvitation } from "../hooks/useAcceptInvitation.ts";
 import { useAuthText } from "../hooks/useAuthText.ts";
@@ -34,7 +34,7 @@ export function AcceptInvitationForm(props: IAcceptInvitationFormProps): JSX.Ele
       description={t.fixed("invitationDescription")}
       footer={noticeUrls && <PrivacyNoticeLink language={i18n.language} urls={noticeUrls} />}
     >
-      <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+      <Form onSubmit={handleSubmit} className="flex flex-col gap-4">
         {acceptance.failure !== undefined && (
           <Alert tone="danger" role="alert">
             {t.fixed(invitationErrorOf(acceptance.failure))}
@@ -48,10 +48,10 @@ export function AcceptInvitationForm(props: IAcceptInvitationFormProps): JSX.Ele
         />
         <AcceptInvitationButton
           language={i18n.language}
-          disabled={name === "" || acceptance.isBlocked}
+          disabled={acceptance.isBlocked}
           isPending={acceptance.isPending}
         />
-      </form>
+      </Form>
     </AuthLayout>
   );
 }

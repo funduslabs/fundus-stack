@@ -1,4 +1,4 @@
-import { Button, Field, Input } from "@fundusstack/module-sdk/components";
+import { Form, Button, Field, Input } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import { useLocalModuleForm } from "../hooks/useLocalModuleForm.ts";
 import { useRegistryText } from "../hooks/useRegistryText.ts";
@@ -18,17 +18,13 @@ const ADDRESS_INPUT = { className: "font-mono", autoComplete: "off", spellCheck:
  */
 export function LocalModuleForm({ modules }: ILocalModuleFormProps): JSX.Element {
   const t = useRegistryText();
-  const { draft, setDraft, errors, isPending, handleSubmit } = useLocalModuleForm(modules);
+  const { draft, setDraft, problems, isPending, handleSubmit } = useLocalModuleForm(modules);
   return (
-    <form
-      noValidate
-      onSubmit={handleSubmit}
-      className="grid gap-4 sm:grid-cols-[1fr_1.5fr_auto] sm:items-start"
-    >
+    <Form onSubmit={handleSubmit} className="grid gap-4 sm:grid-cols-[1fr_1.5fr_auto] sm:items-start">
       <Field
         label={t.fixed("slug")}
         description={t.fixed("localModulesSlugDescription")}
-        error={errors.slug}
+        problem={problems.slug}
         required
       >
         <Input
@@ -40,7 +36,7 @@ export function LocalModuleForm({ modules }: ILocalModuleFormProps): JSX.Element
       <Field
         label={t.fixed("localModulesUrl")}
         description={t.fixed("localModulesUrlDescription")}
-        error={errors.url}
+        problem={problems.url}
         required
       >
         <Input
@@ -53,6 +49,6 @@ export function LocalModuleForm({ modules }: ILocalModuleFormProps): JSX.Element
       <Button type="submit" variant="primary" className="sm:mt-6" isLoading={isPending}>
         {t.fixed("localModulesRun")}
       </Button>
-    </form>
+    </Form>
   );
 }

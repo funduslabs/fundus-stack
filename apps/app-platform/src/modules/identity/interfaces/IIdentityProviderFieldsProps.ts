@@ -7,6 +7,8 @@ export interface IIdentityProviderFieldsProps {
   readonly draft: IIdentityProviderDraft;
   /** The errors by field. */
   readonly errors: IIdentityProviderFieldErrors;
+  /** What is wrong with the entries now; the fields decide when to show it. */
+  readonly problems: IIdentityProviderFieldErrors;
   /** Whether the provider is new: its secret is required, else it replaces the current one. */
   readonly isNew: boolean;
   /** Takes a change of the draft. */

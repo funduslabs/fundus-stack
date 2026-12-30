@@ -1,6 +1,6 @@
 import type { IHostNavigationEntry } from "../interfaces/IHostNavigationEntry.ts";
-import { CERTIFICATE_AUTHORITY_PATH } from "./CERTIFICATE_AUTHORITY_PATH.ts";
 import { IDENTITY_PROVIDERS_PATH } from "./IDENTITY_PROVIDERS_PATH.ts";
+import { MODULES_AND_SERVICES_PATH } from "./MODULES_AND_SERVICES_PATH.ts";
 import { ORGANIZATION_SETTINGS_PATH } from "./ORGANIZATION_SETTINGS_PATH.ts";
 import { PRODUCT_SETTINGS_PATH } from "./PRODUCT_SETTINGS_PATH.ts";
 import { SECRET_SOURCES_PATH } from "./SECRET_SOURCES_PATH.ts";
@@ -16,16 +16,6 @@ import { WEBHOOKS_PATH } from "./WEBHOOKS_PATH.ts";
  */
 export const HOST_NAVIGATION = [
   { id: "home", group: "main", path: "/", icon: "layout-dashboard", label: "shell.home" },
-  // For everybody: who may see which secret is decided per folder, not by a tenant-wide permission.
-  { id: "secrets", group: "main", path: SECRETS_PATH, icon: "key", label: "shell.secrets" },
-  {
-    id: "secret-sources",
-    group: "main",
-    path: SECRET_SOURCES_PATH,
-    icon: "database",
-    label: "shell.secretSources",
-    permission: "platform.manage_secrets",
-  },
   {
     id: "users",
     group: "organization",
@@ -75,6 +65,24 @@ export const HOST_NAVIGATION = [
     count: "serviceAccounts",
     permission: "platform.manage_service_accounts",
   },
+  // For everybody: who may see which secret is decided per folder, not by a tenant-wide permission.
+  {
+    id: "secrets",
+    group: "organization",
+    section: "secrets",
+    path: SECRETS_PATH,
+    icon: "key",
+    label: "shell.secrets",
+  },
+  {
+    id: "secret-sources",
+    group: "organization",
+    section: "secrets",
+    path: SECRET_SOURCES_PATH,
+    icon: "database",
+    label: "shell.secretSources",
+    permission: "platform.manage_secrets",
+  },
   {
     id: "organization-settings",
     group: "organization",
@@ -114,32 +122,14 @@ export const HOST_NAVIGATION = [
     permission: "platform.manage_applications",
   },
   {
-    id: "customer-services",
+    id: "modules-and-services",
     group: "organization",
     section: "integrations",
-    path: "/organization/customer-services",
-    icon: "server",
-    label: "shell.customerServices",
-    permission: "platform.manage_services",
-  },
-  {
-    id: "modules",
-    group: "organization",
-    section: "integrations",
-    path: "/organization/modules",
+    path: MODULES_AND_SERVICES_PATH,
     icon: "puzzle",
-    label: "shell.modules",
-    permission: "platform.manage_modules",
-  },
-  {
-    id: "certificate-authority",
-    group: "organization",
-    section: "integrations",
-    path: CERTIFICATE_AUTHORITY_PATH,
-    icon: "shield-check",
-    label: "shell.certificateAuthority",
-    // Whoever configures the server of a customer service or customer module.
-    anyPermission: ["platform.manage_services", "platform.manage_modules"],
+    label: "shell.modulesAndServices",
+    // The page shows the section of each permission the user holds.
+    anyPermission: ["platform.manage_modules", "platform.manage_services"],
   },
   {
     id: "webhooks",

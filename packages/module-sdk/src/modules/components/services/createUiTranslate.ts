@@ -34,5 +34,8 @@ export function createUiTranslate(language: string): IUiTranslate {
   const t = instance.getFixedT(language, NAMESPACE);
   const translate = (key: IUiTextKey, values: Readonly<Record<string, string | number>> = {}): string =>
     t(key, values);
-  return Object.assign(translate, { fixed: createFixedText<IUiTextKey>((key, options) => t(key, options)) });
+  return Object.assign(translate, {
+    language,
+    fixed: createFixedText<IUiTextKey>((key, options) => t(key, options)),
+  });
 }

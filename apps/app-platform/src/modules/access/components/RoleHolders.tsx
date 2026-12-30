@@ -1,8 +1,7 @@
-import { Spinner } from "@fundusstack/module-sdk/components";
 import { useRoleAssignees } from "@fundusstack/platform-sdk/react";
 import type { JSX } from "react";
+import { PanelEntriesSkeleton } from "../../../components/PanelEntriesSkeleton.tsx";
 import { InlineReadError } from "../../../components/InlineReadError.tsx";
-import { useHost } from "../../../hooks/useHost.ts";
 import { usePrincipalNames } from "../../../hooks/usePrincipalNames.ts";
 import { CATALOGUE_PAGE_SIZE } from "../../../constants/CATALOGUE_PAGE_SIZE.ts";
 import { useAccessText } from "../hooks/useAccessText.ts";
@@ -18,7 +17,6 @@ import { RoleHolder } from "./RoleHolder.tsx";
  * @returns The list, or its loading or read error.
  */
 export function RoleHolders({ roleId, type, count }: IRoleHoldersProps): JSX.Element {
-  const { i18n } = useHost();
   const t = useAccessText();
   const query = useRoleAssignees(roleId, { pageSize: CATALOGUE_PAGE_SIZE });
   const assignees =
@@ -28,7 +26,7 @@ export function RoleHolders({ roleId, type, count }: IRoleHoldersProps): JSX.Ele
     void query.refetch();
   }
   if (query.isError) return <InlineReadError error={query.error} onRetry={handleRetry} />;
-  if (query.isPending) return <Spinner label={i18n.t("orgAccess.loading")} />;
+  if (query.isPending) return <PanelEntriesSkeleton count={count} />;
   const holders = assignees
     .map((assignee) => ({ assignee, name: names.get(assignee.id) ?? assignee.id }))
     .toSorted((left, right) => left.name.localeCompare(right.name));

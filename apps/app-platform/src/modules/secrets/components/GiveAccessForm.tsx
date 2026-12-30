@@ -1,4 +1,4 @@
-import { Alert, DialogBody, Field, Switch } from "@fundusstack/module-sdk/components";
+import { Form, Alert, DialogBody, Field, Switch } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import { OrganizationPrincipalPicker } from "../../../components/OrganizationPrincipalPicker.tsx";
 import { useGiveAccessForm } from "../hooks/useGiveAccessForm.ts";
@@ -22,7 +22,7 @@ export function GiveAccessForm(props: IGiveAccessDialogProps): JSX.Element {
     props.onOpenChange(false);
   }
   return (
-    <form className="contents" onSubmit={form.handleSubmit}>
+    <Form className="contents" onSubmit={form.handleSubmit}>
       <DialogBody className="flex flex-col gap-6">
         <RightField value={form.right} onChange={form.setRight} />
         <OrganizationPrincipalPicker
@@ -47,6 +47,6 @@ export function GiveAccessForm(props: IGiveAccessDialogProps): JSX.Element {
         )}
       </DialogBody>
       <GiveAccessFooter form={form} onCancel={handleCancel} />
-    </form>
+    </Form>
   );
 }

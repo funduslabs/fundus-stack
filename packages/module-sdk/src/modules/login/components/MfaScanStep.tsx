@@ -1,5 +1,6 @@
 import { type FormEvent, type JSX, useState } from "react";
 import { QrCode } from "../../components/components/QrCode.tsx";
+import { Form } from "../../components/components/Form.tsx";
 import { useUiTranslation } from "../../components/hooks/useUiTranslation.ts";
 import { SIX_DIGITS } from "../constants/SIX_DIGITS.ts";
 import type { IMfaScanStepProps } from "../interfaces/IMfaScanStepProps.ts";
@@ -35,17 +36,17 @@ export function MfaScanStep({
     <>
       <QrCode value={otpauthUri} label={t("loginScreen.qrCode")} className="self-center" />
       {manualKey && <ManualKey manualKey={manualKey} />}
-      <form onSubmit={handleSubmit} className="flex flex-col gap-3">
+      <Form onSubmit={handleSubmit} className="flex flex-col gap-3">
         <CodeInput
           label={t("loginScreen.authenticatorCode")}
           value={code}
           onChange={handleCodeChange}
           isPending={isPending}
         />
-        <SubmitButton isDisabled={!SIX_DIGITS.test(code) || isBlocked} isPending={isPending}>
+        <SubmitButton isDisabled={isBlocked} isPending={isPending}>
           {t.fixed("loginScreen.verify")}
         </SubmitButton>
-      </form>
+      </Form>
     </>
   );
 }

@@ -1,4 +1,4 @@
-import { Fieldset, Spinner, TileGrid } from "@fundusstack/module-sdk/components";
+import { Fieldset, TileGrid } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import { InlineReadError } from "../../../components/InlineReadError.tsx";
 import { useHost } from "../../../hooks/useHost.ts";
@@ -7,6 +7,7 @@ import type { IAccessChoiceProps } from "../interfaces/IAccessChoiceProps.ts";
 import { useAccessText } from "../hooks/useAccessText.ts";
 import { matchesRole } from "../services/matchesRole.ts";
 import { RoleChoiceItem } from "./RoleChoiceItem.tsx";
+import { RoleChoiceSkeleton } from "./RoleChoiceSkeleton.tsx";
 
 /**
  * Every role of the organisation but `member`, which every active user
@@ -28,7 +29,7 @@ export function RoleChoice({
     void roles.refetch();
   }
   if (roles.isError) return <InlineReadError error={roles.error} onRetry={handleRetry} />;
-  if (roles.data === undefined) return <Spinner label={i18n.t("orgAccess.loading")} />;
+  if (roles.data === undefined) return <RoleChoiceSkeleton />;
   const found = roles.data.filter((role) => role.builtIn !== "member" && matchesRole(role, search));
   if (found.length === 0 && search.trim() !== "") {
     return (

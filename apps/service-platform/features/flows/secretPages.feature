@@ -1,6 +1,6 @@
 Feature: The pages of the secrets in the console
   People manage the secrets of their organization in the console, at
-  `/secrets`. These scenarios use the pages of `app-platform` in a real
+  `/organization/secrets`. These scenarios use the pages of `app-platform` in a real
   browser against the service, with a secret source of the scenario.
 
   Background:
@@ -10,7 +10,7 @@ Feature: The pages of the secrets in the console
   @smoke
   Scenario: An owner creates a secret and reveals its value
     Given "alice" gave the user "alice" the right "reveal" on the folder "/payments" of "acme"
-    When "alice" opens "/secrets?path=/payments" of tenant "acme" in a real browser
+    When "alice" opens "/organization/secrets?path=/payments" of tenant "acme" in a real browser
     And "alice" signs in with the code from the email in the real browser
     Then the real browser shows the heading "Secrets"
     When the user clicks the button "New Secret" in the real browser
@@ -33,7 +33,7 @@ Feature: The pages of the secrets in the console
       """
     And "alice" sends POST "/api/platform/v1/secret-bindings" to tenant "acme"
     And the response status is 201
-    When "alice" opens "/secrets?reference=secret%3A%2F%2Fpayments%2FAPI_KEY" of tenant "acme" in a real browser
+    When "alice" opens "/organization/secrets?reference=secret%3A%2F%2Fpayments%2FAPI_KEY" of tenant "acme" in a real browser
     And "alice" signs in with the code from the email in the real browser
     Then the real browser shows the heading "API_KEY"
     And the real browser shows "notes/notebook:nb1"
@@ -44,7 +44,7 @@ Feature: The pages of the secrets in the console
   Scenario: An owner opens a path of a secret source as a folder
     Given the secret source holds "/kv/db/DB_PASSWORD" with the value "source-value-{scenario}" for "acme"
     And "alice" registered the secret source "vault" in "acme"
-    When "alice" opens "/secrets" of tenant "acme" in a real browser
+    When "alice" opens "/organization/secrets" of tenant "acme" in a real browser
     And "alice" signs in with the code from the email in the real browser
     And the user clicks the button "New Folder" in the real browser
     And the user fills in "Name" with "vault" in the real browser
@@ -59,7 +59,7 @@ Feature: The pages of the secrets in the console
     And the real browser does not show "source-value-{scenario}"
 
   Scenario: An owner creates an ordinary folder and deletes it again
-    When "alice" opens "/secrets" of tenant "acme" in a real browser
+    When "alice" opens "/organization/secrets" of tenant "acme" in a real browser
     And "alice" signs in with the code from the email in the real browser
     And the user clicks the button "New Folder" in the real browser
     And the user fills in "Name" with "mail" in the real browser
@@ -73,7 +73,7 @@ Feature: The pages of the secrets in the console
 
   Scenario: A key of several lines is stored, replaced and shown as it was pasted
     Given "alice" gave the user "alice" the right "reveal" on the folder "/payments" of "acme"
-    When "alice" opens "/secrets?path=/payments" of tenant "acme" in a real browser
+    When "alice" opens "/organization/secrets?path=/payments" of tenant "acme" in a real browser
     And "alice" signs in with the code from the email in the real browser
     And the user clicks the button "New Secret" in the real browser
     And the user fills in "Name" with "TLS_KEY" in the real browser
@@ -117,7 +117,7 @@ Feature: The pages of the secrets in the console
 
   Scenario: An owner gives a right on a folder and takes it away
     Given the organization "acme" has the member "bob"
-    When "alice" opens "/secrets?path=/payments" of tenant "acme" in a real browser
+    When "alice" opens "/organization/secrets?path=/payments" of tenant "acme" in a real browser
     And "alice" signs in with the code from the email in the real browser
     And the user clicks the tab "Access" in the real browser
     Then the real browser shows "Nobody was given a right on this folder."
@@ -132,7 +132,7 @@ Feature: The pages of the secrets in the console
 
   Scenario: An owner imports a .env file and replaces what the folder has
     Given "alice" stored the secret "API_KEY" with the value "test-value" in the folder "/payments" of "acme"
-    When "alice" opens "/secrets?path=/payments" of tenant "acme" in a real browser
+    When "alice" opens "/organization/secrets?path=/payments" of tenant "acme" in a real browser
     And "alice" signs in with the code from the email in the real browser
     And the user clicks the button "More Actions" in the real browser
     And the user clicks the menu item "Import .env" in the real browser
@@ -151,7 +151,7 @@ Feature: The pages of the secrets in the console
 
   Scenario: An owner registers a secret source, changes it and removes it
     Given a secret source runs
-    When "alice" opens "/secrets/sources" of tenant "acme" in a real browser
+    When "alice" opens "/organization/secrets/sources" of tenant "acme" in a real browser
     And "alice" signs in with the code from the email in the real browser
     And the user clicks the button "New Source" in the real browser
     And the user fills in "Name" with "Ops vault" in the real browser

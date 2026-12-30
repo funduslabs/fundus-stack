@@ -26,7 +26,7 @@ export function InHost(): JSX.Element {
     const rootRoute = createRootRoute();
     const getParentRoute = () => rootRoute;
     const server = createRoute({ getParentRoute, path: "/gateway/servers", component: ServerPage });
-    const secret = createRoute({ getParentRoute, path: "/secrets", component: SecretPage });
+    const secret = createRoute({ getParentRoute, path: "/organization/secrets", component: SecretPage });
     return createRouter({
       routeTree: rootRoute.addChildren([server, secret]),
       history: createMemoryHistory({ initialEntries: ["/gateway/servers"] }),

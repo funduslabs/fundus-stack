@@ -1,6 +1,7 @@
-import { EmptyState, Spinner } from "@fundusstack/module-sdk/components";
+import { EmptyState } from "@fundusstack/module-sdk/components";
 import { BellOff } from "lucide-react";
 import type { JSX } from "react";
+import { NotificationListSkeleton } from "./NotificationListSkeleton.tsx";
 import { useNotificationPages } from "../hooks/useNotificationPages.ts";
 import { useNotificationsText } from "../hooks/useNotificationsText.ts";
 import type { INotificationListProps } from "../interfaces/INotificationListProps.ts";
@@ -18,7 +19,7 @@ import { ShowOlderButton } from "./ShowOlderButton.tsx";
 export function NotificationList({ markingIds, onOpen, onMarkRead }: INotificationListProps): JSX.Element {
   const t = useNotificationsText();
   const pages = useNotificationPages(true);
-  if (pages.isPending) return <Spinner className="mx-auto my-6" label={t("loading")} />;
+  if (pages.isPending) return <NotificationListSkeleton />;
   if (pages.isError) return <NotificationsFailed error={pages.error} onRetry={() => void pages.refetch()} />;
   const notifications = pages.data.pages.flatMap((page) => page.items);
   if (notifications.length === 0) {

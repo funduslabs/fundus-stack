@@ -2,7 +2,7 @@ import type { IServiceAccount } from "@fundusstack/platform-sdk";
 import type { JSX } from "react";
 import { PLATFORM_PERMISSIONS } from "../../../constants/PLATFORM_PERMISSIONS.ts";
 import { useHolds } from "../../../hooks/useHolds.ts";
-import { ServiceAccountAccess } from "./ServiceAccountAccess.tsx";
+import { AccessSection } from "./AccessSection.tsx";
 
 /**
  * The roles and permissions given to a service account, for its page in
@@ -18,7 +18,7 @@ export function ServiceAccountAccessSection({
   readonly serviceAccount: IServiceAccount;
 }): JSX.Element | null {
   const canView = useHolds(PLATFORM_PERMISSIONS.viewAccess);
-  const canManage = useHolds(PLATFORM_PERMISSIONS.manageAccess);
   if (!canView) return null;
-  return <ServiceAccountAccess serviceAccount={serviceAccount} canManage={canManage} />;
+  const { id, name } = serviceAccount;
+  return <AccessSection subject={{ type: "service-accounts", id }} subjectName={name ?? id} />;
 }

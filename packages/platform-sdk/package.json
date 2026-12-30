@@ -1,6 +1,6 @@
 {
   "name": "@fundusstack/platform-sdk",
-  "version": "0.90.0",
+  "version": "0.91.0",
   "description": "The basics of every Fundus package and product, and access to the platform: results, errors, IDs, logging and events, the client of the platform API with its React hooks, the JSON:API basics of product SDKs, the product manifest, secret references and the TypeScript settings.",
   "license": "Apache-2.0",
   "repository": {
@@ -62,8 +62,8 @@
   },
   "scripts": {
     "build": "tsdown",
-    "openapi:export": "node scripts/generateOpenApiTypes.ts ../../apps/service-platform/openapi/v1.json src/generated/v1.ts && oxfmt src/generated/v1.ts",
-    "openapi:check": "pnpm openapi:export && git diff --exit-code -- src/generated/v1.ts && test -z \"$(git ls-files --others --exclude-standard -- src/generated/v1.ts)\"",
+    "openapi:export": "node scripts/generateOpenApiTypes.ts ../../apps/service-platform/openapi/v1.json src/generated/v1.ts && node scripts/generateEventTypes.ts ../../apps/service-platform/openapi/v1.json src/generated/PLATFORM_EVENT_TYPES.ts && oxfmt src/generated",
+    "openapi:check": "pnpm openapi:export && git diff --exit-code -- src/generated && test -z \"$(git ls-files --others --exclude-standard -- src/generated)\"",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "publint": "publint --pack pnpm --strict"

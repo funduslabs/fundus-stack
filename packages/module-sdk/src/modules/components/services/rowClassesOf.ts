@@ -3,7 +3,7 @@ import { canOpenRow } from "./canOpenRow.ts";
 import { cn } from "./cn.ts";
 
 /**
- * The classes of a row of a `DataTable`: how it reacts to the mouse, that
+ * The classes of a row of a `DataTable`: its own, how it reacts to the mouse, that
  * its menu or its details are open and that a gap follows instead of a line.
  *
  * @param props The props of the row.
@@ -13,6 +13,7 @@ import { cn } from "./cn.ts";
 export function rowClassesOf<TRow>(props: IDataTableRowProps<TRow>, isMenuOpen: boolean): string {
   const { row } = props;
   return cn(
+    props.getRowClassName?.(row),
     canOpenRow(props, row) && "cursor-pointer hover:bg-hover",
     isMenuOpen && "bg-hover",
     props.openRowId === props.getRowId(row) && "bg-accent-subtle hover:bg-accent-subtle",

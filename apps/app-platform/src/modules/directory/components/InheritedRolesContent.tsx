@@ -1,4 +1,4 @@
-import { Skeleton, TagList } from "@fundusstack/module-sdk/components";
+import { SkeletonValue, TagList } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import { useHost } from "../../../hooks/useHost.ts";
 import { errorText } from "../../../services/errorText.ts";
@@ -17,6 +17,12 @@ export function InheritedRolesContent({ parentId }: IInheritedRolesContentProps)
   const t = useDirectoryText();
   const { roles, isLoading, error } = useInheritedRoles(parentId);
   if (error !== null) return <p className="text-sm font-medium text-danger-fg">{errorText(i18n, error)}</p>;
-  if (isLoading) return <Skeleton className="h-9 w-full" />;
+  if (isLoading) {
+    return (
+      <div className="flex h-9 items-center rounded-md border border-border bg-surface-sunken px-1.5">
+        <SkeletonValue shape="badges" />
+      </div>
+    );
+  }
   return <TagList options={roles} emptyText={t("teamsInheritedRolesNone")} />;
 }

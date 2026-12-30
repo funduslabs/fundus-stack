@@ -16,6 +16,7 @@ export function useIdentityProviderColumns(): IDataTableColumn<IIdentityProvider
   return [
     {
       id: "name",
+      skeleton: "text-with-description",
       header: t.fixed("columnsName"),
       cell: (row) => (
         <TableCellText
@@ -31,11 +32,13 @@ export function useIdentityProviderColumns(): IDataTableColumn<IIdentityProvider
     },
     {
       id: "clientId",
+      skeleton: "code",
       header: t.fixed("columnsClientId"),
       cell: (row) => <span className="break-all font-mono text-sm">{row.clientId}</span>,
     },
     {
       id: "status",
+      skeleton: "badge",
       header: t.fixed("columnsStatus"),
       cell: (row) => <IdentityProviderStatusBadge provider={row} />,
     },

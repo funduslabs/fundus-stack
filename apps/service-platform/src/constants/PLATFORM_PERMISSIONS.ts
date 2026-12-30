@@ -92,7 +92,7 @@ export const PLATFORM_PERMISSIONS = [
   {
     id: "platform.manage_services",
     name: "Manage services",
-    description: "Register and manage customer services.",
+    description: "Register and manage backend services.",
     roles: [],
   },
 ] as const satisfies readonly IPlatformPermissionDefinition[];

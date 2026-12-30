@@ -1,7 +1,8 @@
-import { EmptyState, Page, PageHeader, Spinner } from "@fundusstack/module-sdk/components";
+import { EmptyState, Page, PageHeader } from "@fundusstack/module-sdk/components";
 import { useParams } from "@tanstack/react-router";
 import { Settings } from "lucide-react";
 import type { JSX } from "react";
+import { ProductSettingsSkeleton } from "./ProductSettingsSkeleton.tsx";
 import { NotFoundPage } from "../../../components/NotFoundPage.tsx";
 import { useHost } from "../../../hooks/useHost.ts";
 import { useProductSettingsPages } from "../../../hooks/useProductSettingsPages.ts";
@@ -24,7 +25,7 @@ export function ProductSettingsPage(): JSX.Element {
   const products = useProductSettingsPages();
   if (slug !== undefined && !products.some((product) => product.slug === slug)) {
     const isLoading = modules.some(({ module, status }) => module.slug === slug && status === "loading");
-    return isLoading ? <Spinner label={t("productSettingsLoading")} /> : <NotFoundPage />;
+    return isLoading ? <ProductSettingsSkeleton /> : <NotFoundPage />;
   }
   return (
     <Page>

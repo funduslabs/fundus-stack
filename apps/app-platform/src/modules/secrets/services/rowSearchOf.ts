@@ -2,7 +2,7 @@ import type { ISecretRow } from "../interfaces/ISecretRow.ts";
 import { folderSearchOf } from "./folderSearchOf.ts";
 
 /**
- * The search parameters of `/secrets` that open a row.
+ * The search parameters of `/organization/secrets` that open a row.
  *
  * @param row The folder or secret.
  * @returns The parameters; `undefined` for an entry of a source that cannot be opened.

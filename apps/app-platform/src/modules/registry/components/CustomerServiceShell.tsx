@@ -1,7 +1,7 @@
 import { Page, PageHeader } from "@fundusstack/module-sdk/components";
 import { Link } from "@tanstack/react-router";
 import type { JSX } from "react";
-import { CUSTOMER_SERVICES_PATH } from "../constants/CUSTOMER_SERVICES_PATH.ts";
+import { MODULES_AND_SERVICES_PATH } from "../../../constants/MODULES_AND_SERVICES_PATH.ts";
 import { useRegistryText } from "../hooks/useRegistryText.ts";
 import type { ICustomerServiceShellProps } from "../interfaces/ICustomerServiceShellProps.ts";
 
@@ -16,7 +16,7 @@ export function CustomerServiceShell({ title, actions, children }: ICustomerServ
   return (
     <Page>
       <PageHeader
-        back={{ label: t("back"), link: <Link to={CUSTOMER_SERVICES_PATH} /> }}
+        back={{ label: t("pageTitle"), link: <Link to={MODULES_AND_SERVICES_PATH} /> }}
         title={title}
         actions={actions}
       />

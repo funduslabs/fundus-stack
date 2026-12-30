@@ -18,8 +18,8 @@ export async function connectWebhookReceiver(
     containerId: shared.containerId,
     onLine: (line) => {
       if (!line.startsWith('{"delivery"')) return;
-      const { delivery } = JSON.parse(line) as { delivery: Omit<WebhookDelivery, "receivedAt"> };
-      recorded.push({ ...delivery, receivedAt: Date.now() });
+      const { delivery } = JSON.parse(line) as { delivery: WebhookDelivery };
+      recorded.push(delivery);
     },
   });
   const control = async (path: string, body: Readonly<Record<string, unknown>>): Promise<void> => {

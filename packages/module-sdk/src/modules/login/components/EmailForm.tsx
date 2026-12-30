@@ -1,9 +1,10 @@
-import { type ChangeEvent, type FormEvent, type JSX, useRef, useState } from "react";
-import { Field } from "../../components/components/Field.tsx";
-import { Input } from "../../components/components/Input.tsx";
+import { type FormEvent, type JSX, useRef, useState } from "react";
+import { Form } from "../../components/components/Form.tsx";
 import { useUiTranslation } from "../../components/hooks/useUiTranslation.ts";
+import { EMAIL_ADDRESS } from "../constants/EMAIL_ADDRESS.ts";
 import { useFocusWhen } from "../hooks/useFocusWhen.ts";
 import type { IEmailFormProps } from "../interfaces/IEmailFormProps.ts";
+import { EmailField } from "./EmailField.tsx";
 import { SubmitButton } from "./SubmitButton.tsx";
 
 /**
@@ -25,30 +26,14 @@ export function EmailForm({
   const isBlocked = disabledActions.includes("submit");
   function handleSubmit(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault();
-    if (!isPending && !isBlocked && email.trim() !== "") void onEmailSubmit?.(email.trim());
-  }
-  function handleChange(event: ChangeEvent<HTMLInputElement>): void {
-    setEmail(event.target.value);
+    if (!isPending && !isBlocked && EMAIL_ADDRESS.test(email.trim())) void onEmailSubmit?.(email.trim());
   }
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-3">
-      <Field label={t.fixed("loginScreen.email")}>
-        <Input
-          ref={emailInput}
-          type="email"
-          name="email"
-          autoComplete="username"
-          required
-          size="lg"
-          disabled={isPending}
-          value={email}
-          onChange={handleChange}
-          data-autofocus
-        />
-      </Field>
-      <SubmitButton isDisabled={email.trim() === "" || isBlocked} isPending={isPending}>
+    <Form onSubmit={handleSubmit} className="flex flex-col gap-3">
+      <EmailField ref={emailInput} value={email} onChange={setEmail} isPending={isPending} />
+      <SubmitButton isDisabled={isBlocked} isPending={isPending}>
         {t.fixed("loginScreen.emailSubmit")}
       </SubmitButton>
-    </form>
+    </Form>
   );
 }

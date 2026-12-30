@@ -1,4 +1,5 @@
 import { type JSX, useId } from "react";
+import { useFieldCheck } from "../hooks/useFieldCheck.ts";
 import { useFieldContextValue } from "../hooks/useFieldContextValue.ts";
 import type { IFieldPartsProps } from "../interfaces/IFieldPartsProps.ts";
 import type { IFieldProps } from "../interfaces/IFieldProps.ts";
@@ -76,14 +77,17 @@ function FieldMessages({ field, context }: IFieldPartsProps): JSX.Element {
 }
 
 /**
- * Label, help text and error for one form control, wired up for screen readers.
+ * Label, help text and error for one form control, wired up for screen readers. It checks when the user
+ * leaves it: give it what is wrong with the entry as `problem`, and it shows that at the right time.
  *
  * @param props See {@link IFieldProps}.
  * @returns The label, the control, the help text and the error.
  */
 export function Field(props: IFieldProps): JSX.Element {
-  const context = useFieldContextValue(props);
-  const parts = { field: props, context };
+  const { message, handleBlur, handleChange } = useFieldCheck(props);
+  const field = { ...props, error: message };
+  const context = useFieldContextValue(field);
+  const parts = { field, context };
   return (
     <FieldContext.Provider value={context}>
       <div
@@ -92,6 +96,8 @@ export function Field(props: IFieldProps): JSX.Element {
         data-invalid={context.isInvalid || undefined}
         className={fieldClasses(props)}
         {...fieldElementProps(props)}
+        onBlur={handleBlur}
+        onChange={handleChange}
       >
         {props.orientation === "horizontal" ? (
           <>

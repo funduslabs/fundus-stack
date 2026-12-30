@@ -15,8 +15,10 @@ export interface ITagInputState {
   readonly activeIndex: number;
   /** Makes a suggestion the one Enter chooses. */
   readonly setActiveIndex: (index: number) => void;
-  /** Adds an option as a tag and empties the text. */
-  readonly choose: (value: string) => void;
+  /** Adds options, or texts of the user, as tags and empties the text. */
+  readonly choose: (...values: readonly string[]) => void;
+  /** Whether a text that is no option can be added. */
+  readonly canAddText: boolean;
   /** Removes a tag. */
   readonly remove: (value: string) => void;
   /** Takes the text from the field. */
@@ -25,6 +27,6 @@ export interface ITagInputState {
   readonly handleKeyDown: (event: KeyboardEvent<HTMLInputElement>) => void;
   /** Shows the suggestions. */
   readonly handleClick: () => void;
-  /** Hides the suggestions and drops the text once the field loses the focus. */
+  /** Hides the suggestions and adds or drops the text once the field loses the focus. */
   readonly handleBlur: () => void;
 }

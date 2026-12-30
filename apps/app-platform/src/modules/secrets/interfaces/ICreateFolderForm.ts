@@ -7,10 +7,10 @@ export interface ICreateFolderForm {
   readonly draft: IFolderDraft;
   /** Changes a part of it. */
   readonly change: (changes: Partial<IFolderDraft>) => void;
-  /** What is wrong with the name, once the user submitted. */
-  readonly nameError: string | undefined;
-  /** What is wrong with the source, once the user submitted. */
-  readonly sourceError: string | undefined;
+  /** What is wrong with the name now. */
+  readonly nameProblem: string | undefined;
+  /** What is wrong with the choice of the source now. */
+  readonly sourceProblem: string | undefined;
   /** Why the platform refused the folder. */
   readonly failure: string | undefined;
   /** Whether the folder is being created. */

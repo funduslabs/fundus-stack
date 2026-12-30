@@ -12,18 +12,17 @@ import { LeaveDialog } from "./LeaveDialog.tsx";
  * @returns The bar and the question.
  */
 export function PageSaveBar(props: IPageSaveBarProps): JSX.Element {
-  const { isChanged, isSaving, isSaveDisabled = false, form, save, onDiscard } = props;
+  const { isChanged, isSaving, form, save, onDiscard } = props;
   const guard = useLeaveGuard({ isChanged, isSaving, save });
   return (
     <>
       <SaveBar
         isOpen={isChanged}
         isSaving={isSaving}
-        isSaveDisabled={isSaveDisabled}
         onDiscard={onDiscard}
         {...(form === undefined ? { onSave: () => void save() } : { form })}
       />
-      <LeaveDialog guard={guard} isSaving={isSaving} isSaveDisabled={isSaveDisabled} onDiscard={onDiscard} />
+      <LeaveDialog guard={guard} isSaving={isSaving} onDiscard={onDiscard} />
     </>
   );
 }

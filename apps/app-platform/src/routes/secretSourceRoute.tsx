@@ -4,7 +4,7 @@ import { SourcePage } from "../modules/secrets/components/SourcePage.tsx";
 import { SECRET_SOURCES_PATH } from "../constants/SECRET_SOURCES_PATH.ts";
 import { shellRoute } from "./shellRoute.tsx";
 
-/** One secret source, `/secrets/sources/$sourceId`. */
+/** One secret source, `/organization/secrets/sources/$sourceId`. */
 export const secretSourceRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: `${SECRET_SOURCES_PATH}/$sourceId`,

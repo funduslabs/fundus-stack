@@ -11,15 +11,10 @@ import type { ICredentialErrorsOfArgs } from "../interfaces/ICredentialErrorsOfA
  * @param args The refusal, the kind and whether the browser refused the key.
  * @returns Where to show it.
  */
-export function credentialErrorsOf({
-  error,
-  kind,
-  isPublicKeyRefused,
-}: ICredentialErrorsOfArgs): ICredentialErrors {
+export function credentialErrorsOf({ error, kind }: ICredentialErrorsOfArgs): ICredentialErrors {
   const invalid = invalidFieldsOf(error);
   const isNameTaken = error instanceof FundusError && error.code === "name_taken";
   const isKeyRefused =
-    isPublicKeyRefused ||
     invalid.has("publicKey") ||
     (kind === "key" && error instanceof FundusError && error.code === "invalid_request");
   return {

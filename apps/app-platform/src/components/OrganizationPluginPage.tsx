@@ -1,7 +1,7 @@
 import { SDK_VERSION } from "@fundusstack/module-sdk/host";
-import { Spinner } from "@fundusstack/module-sdk/components";
 import { useLocation } from "@tanstack/react-router";
 import type { JSX } from "react";
+import { PageSkeleton } from "./PageSkeleton.tsx";
 import { useFailedModules } from "../hooks/useFailedModules.ts";
 import { useHost } from "../hooks/useHost.ts";
 import { useOrganizationPluginPages } from "../hooks/useOrganizationPluginPages.ts";
@@ -21,7 +21,7 @@ export function OrganizationPluginPage(): JSX.Element {
   const page = useOrganizationPluginPages().find(({ path }) => path === pathname);
   if (page === undefined) {
     const isLoading = modules.some(({ status }) => status === "loading");
-    return isLoading ? <Spinner label={i18n.t("common.loading")} /> : <NotFoundPage />;
+    return isLoading ? <PageSkeleton label={i18n.t("common.loading")} /> : <NotFoundPage />;
   }
   return <page.Component key={page.key} platformVersion={SDK_VERSION} failedModules={failedModules} />;
 }

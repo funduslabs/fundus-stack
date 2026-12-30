@@ -5,9 +5,11 @@ import { Server } from "lucide-react";
 import type { JSX } from "react";
 import { ConfirmDialog } from "../../../components/ConfirmDialog.tsx";
 import { useCustomerServiceColumns } from "../hooks/useCustomerServiceColumns.tsx";
+import { useCustomerServiceEditing } from "../hooks/useCustomerServiceEditing.ts";
 import { useCustomerServiceRowActions } from "../hooks/useCustomerServiceRowActions.tsx";
 import { useRegistryText } from "../hooks/useRegistryText.ts";
 import { customerServicePathOf } from "../services/customerServicePathOf.ts";
+import { EditCustomerServiceDialog } from "./EditCustomerServiceDialog.tsx";
 import { RegistryLoadFailed } from "./RegistryLoadFailed.tsx";
 
 /**
@@ -21,7 +23,8 @@ export function CustomerServicesTable(): JSX.Element {
   const navigate = useNavigate();
   const services = useCustomerServices();
   const columns = useCustomerServiceColumns();
-  const { getRowActions, confirmation, close } = useCustomerServiceRowActions();
+  const { editing, edit, stopEditing } = useCustomerServiceEditing();
+  const { getRowActions, confirmation, close } = useCustomerServiceRowActions(edit);
   if (services.isError)
     return (
       <RegistryLoadFailed
@@ -41,9 +44,7 @@ export function CustomerServicesTable(): JSX.Element {
         getRowActions={getRowActions}
         onRowClick={(row) => void navigate({ to: customerServicePathOf(row.id) })}
         isLoading={services.isPending}
-        emptyState={
-          <EmptyState icon={<Server />} title={t.fixed("empty")} description={t.fixed("emptyDescription")} />
-        }
+        emptyState={<ServicesEmpty />}
       />
       {services.hasNextPage && (
         <div className="mt-4 flex justify-center">
@@ -53,6 +54,13 @@ export function CustomerServicesTable(): JSX.Element {
         </div>
       )}
       <ConfirmDialog confirmation={confirmation} onClose={close} />
+      {editing !== undefined && <EditCustomerServiceDialog service={editing} onClose={stopEditing} />}
     </>
   );
+}
+
+/** That the organization runs no service of its own yet. */
+function ServicesEmpty(): JSX.Element {
+  const t = useRegistryText();
+  return <EmptyState icon={<Server />} title={t.fixed("empty")} description={t.fixed("emptyDescription")} />;
 }

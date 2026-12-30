@@ -6,6 +6,8 @@ import { useScopedQueryKey } from "../../../hooks/useScopedQueryKey.ts";
 import type { IReadDocument } from "../../../interfaces/IReadDocument.ts";
 import { writeDocument } from "../../../services/writeDocument.ts";
 import { INVITATIONS_API_PATH } from "../interfaces/INVITATIONS_API_PATH.ts";
+import type { IUserInvitation } from "../interfaces/IUserInvitation.ts";
+import { invitationDocumentOf } from "../services/invitationDocumentOf.ts";
 import { useDirectoryText } from "./useDirectoryText.ts";
 
 /**
@@ -15,27 +17,27 @@ import { useDirectoryText } from "./useDirectoryText.ts";
  * @param onInvited Runs once the platform took the invitation, before the
  *   invitations are read again.
  * @param flow Reports how the invitation went.
- * @returns The mutation, which takes the address.
+ * @returns The mutation, which takes the address, the teams and the roles.
  */
 export function useInviteUser(
   onInvited: () => void,
   flow: IUsageFlow,
-): UseMutationResult<IReadDocument<unknown> | undefined, Error, string> {
+): UseMutationResult<IReadDocument<unknown> | undefined, Error, IUserInvitation> {
   const { fetch } = useHost();
   const t = useDirectoryText();
   const queryClient = useQueryClient();
   const key = useScopedQueryKey();
   return useMutation({
-    mutationFn: flow.track((address: string) =>
+    mutationFn: flow.track((invitation: IUserInvitation) =>
       writeDocument(fetch, {
         method: "POST",
         path: INVITATIONS_API_PATH,
-        body: { data: { type: "invitations", attributes: { email: address } } },
+        body: invitationDocumentOf(invitation),
         isIdempotent: true,
       }),
     ),
-    onSuccess: async (_, address) => {
-      toast(t("invitationsSent", { email: address }), { variant: "success" });
+    onSuccess: async (_, { email }) => {
+      toast(t("invitationsSent", { email }), { variant: "success" });
       onInvited();
       await queryClient.invalidateQueries({ queryKey: key("invitations") });
     },

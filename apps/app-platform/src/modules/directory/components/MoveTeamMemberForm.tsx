@@ -1,5 +1,6 @@
 import { FundusError } from "@fundusstack/platform-sdk/core";
 import {
+  Form,
   Alert,
   Button,
   Combobox,
@@ -34,10 +35,10 @@ export function MoveTeamMemberForm(props: IMoveTeamMemberDialogProps): JSX.Eleme
   const chosen = teams.find(({ value }) => value === targetId);
   function handleSubmit(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault();
-    if (chosen !== undefined) write.mutate({ id: chosen.value, name: chosen.label });
+    if (chosen !== undefined && !write.isPending) write.mutate({ id: chosen.value, name: chosen.label });
   }
   return (
-    <form className="contents" onSubmit={handleSubmit}>
+    <Form className="contents" onSubmit={handleSubmit}>
       <DialogBody className="flex flex-col gap-6">
         <NewTeamField options={teams} value={targetId} onValueChange={setTargetId} />
         <Alert tone="warning" title={t.fixed("membersMoveTitle")}>
@@ -53,11 +54,11 @@ export function MoveTeamMemberForm(props: IMoveTeamMemberDialogProps): JSX.Eleme
         <Button type="button" onClick={() => onOpenChange(false)}>
           {i18n.fixed("orgAccess.cancel")}
         </Button>
-        <Button type="submit" variant="primary" isLoading={write.isPending} disabled={chosen === undefined}>
+        <Button type="submit" variant="primary" isLoading={write.isPending}>
           {t.fixed("teamsMoveSubmit")}
         </Button>
       </DialogFooter>
-    </form>
+    </Form>
   );
 }
 
@@ -67,7 +68,11 @@ function NewTeamField(
 ): JSX.Element {
   const t = useDirectoryText();
   return (
-    <Field label={t.fixed("membersMoveTeam")}>
+    <Field
+      label={t.fixed("membersMoveTeam")}
+      required
+      isMissing={!props.options.some(({ value }) => value === props.value)}
+    >
       <Combobox {...props} searchPlaceholder={t("teamsSearch")} emptyText={t("teamsNoMatch")} />
     </Field>
   );

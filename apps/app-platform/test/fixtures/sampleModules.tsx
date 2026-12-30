@@ -274,6 +274,9 @@ const duplicate = defineModule({
 /** A customer module that passes every check: a module of its own with nothing on the page. */
 const invoices = defineModule({ slug: "x-invoices", version: "2.1.0", platform: PLATFORM, plugins: [] });
 
+/** Stands for the extension that shows the products of the installation; only its place in the module list matters here. */
+const cloud = defineModule({ slug: "cloud", version: "1.0.0", platform: PLATFORM, plugins: [] });
+
 /** A customer module whose configuration names another slug than its registration `x-renamed`. */
 const renamed = defineModule({
   slug: "x-renamed-elsewhere",
@@ -486,6 +489,7 @@ const exposed: Readonly<Record<string, () => Promise<unknown>>> = {
       ),
     ),
   }),
+  "fundus_cloud/module": async () => ({ default: cloud }),
   "fundus_x_late/module": () =>
     new Promise((resolve) => setTimeout(() => resolve({ default: late }), LATE_MODULE_MS)),
   // Never answers: the host gives up after its time limit.

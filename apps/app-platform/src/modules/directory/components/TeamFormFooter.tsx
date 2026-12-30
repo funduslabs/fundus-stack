@@ -11,7 +11,7 @@ import type { ITeamFormFooterProps } from "../interfaces/ITeamFormFooterProps.ts
  * @returns The footer of the dialog.
  */
 export function TeamFormFooter(props: ITeamFormFooterProps): JSX.Element {
-  const { isEditing, isSaving, isIncomplete, onCancel } = props;
+  const { isEditing, isSaving, onCancel } = props;
   const { i18n } = useHost();
   const t = useDirectoryText();
   return (
@@ -19,7 +19,7 @@ export function TeamFormFooter(props: ITeamFormFooterProps): JSX.Element {
       <Button type="button" onClick={onCancel}>
         {i18n.fixed("orgAccess.cancel")}
       </Button>
-      <Button type="submit" variant="primary" isLoading={isSaving} disabled={isIncomplete}>
+      <Button type="submit" variant="primary" isLoading={isSaving}>
         {isEditing ? i18n.fixed("orgAccess.save") : t.fixed("teamsCreate")}
       </Button>
     </DialogFooter>

@@ -13,4 +13,6 @@ export interface IConfirmation {
   readonly isDanger?: boolean;
   /** The change; the dialog stays open while a promise it returns is pending, else it closes at once. */
   readonly run: () => Promise<void> | void;
+  /** What the user must type before they can confirm, usually the name of what is deleted; `details` do not show then. */
+  readonly word?: string | undefined;
 }

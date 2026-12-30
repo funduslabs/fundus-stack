@@ -1,6 +1,7 @@
-import { EmptyState, Skeleton } from "@fundusstack/module-sdk/components";
+import { EmptyState } from "@fundusstack/module-sdk/components";
 import { FolderX } from "lucide-react";
 import type { JSX } from "react";
+import { BrowserSkeleton } from "./BrowserSkeleton.tsx";
 import { useSecretsText } from "../hooks/useSecretsText.ts";
 import type { IBrowserContentProps } from "../interfaces/IBrowserContentProps.ts";
 import { FolderLink } from "./FolderLink.tsx";
@@ -18,7 +19,7 @@ export function BrowserContent({ state, search }: IBrowserContentProps): JSX.Ele
   const t = useSecretsText();
   const { open, error, isPending, retry } = state;
   if (error !== null) return <LoadFailedAlert error={error} onRetry={retry} />;
-  if (isPending) return <Skeleton className="h-64 w-full" />;
+  if (isPending) return <BrowserSkeleton />;
   if (open === undefined)
     return (
       <EmptyState

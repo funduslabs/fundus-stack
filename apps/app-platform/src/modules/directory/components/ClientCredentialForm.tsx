@@ -1,4 +1,5 @@
 import {
+  Form,
   Button,
   DialogDescription,
   DialogFooter,
@@ -25,9 +26,8 @@ export function ClientCredentialForm({
   const { i18n } = useHost();
   const t = useDirectoryText();
   const isSecret = kind === "secret";
-  const isIncomplete = issue.name.trim() === "" || (kind === "key" && issue.publicKeyText.trim() === "");
   return (
-    <form className="contents" onSubmit={issue.handleSubmit}>
+    <Form className="contents" onSubmit={issue.handleSubmit}>
       <DialogHeader>
         <DialogTitle>
           {t.fixed(isSecret ? "serviceAccountsCredentialsCreate" : "serviceAccountsCredentialsRegisterKey")}
@@ -43,7 +43,7 @@ export function ClientCredentialForm({
         <Button type="button" variant="ghost" disabled={issue.isPending} onClick={issue.handleClose}>
           {i18n.fixed("common.cancel")}
         </Button>
-        <Button type="submit" variant="primary" disabled={isIncomplete || issue.isPending}>
+        <Button type="submit" variant="primary" isLoading={issue.isPending}>
           {t.fixed(
             isSecret
               ? "serviceAccountsCredentialsFormSubmit"
@@ -51,6 +51,6 @@ export function ClientCredentialForm({
           )}
         </Button>
       </DialogFooter>
-    </form>
+    </Form>
   );
 }

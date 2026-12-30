@@ -17,6 +17,7 @@ export function SourceInput(props: ISourceInputProps): JSX.Element {
     <Field
       label={label}
       description={description}
+      problem={form.problems[field]}
       error={form.errors[field]}
       required={required}
       disabled={disabled}

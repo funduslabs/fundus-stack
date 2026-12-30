@@ -43,10 +43,24 @@ test.describe("LoginScreen: email", () => {
   test("submits the email address, trimmed", async ({ page }) => {
     await openStory(page, story("sso-and-email-code"));
     const submit = page.getByRole("button", { name: "Continue with Email" });
-    await expect(submit).toBeDisabled();
+    await submit.click();
+    await expect(page.getByLabel("Email")).toHaveAttribute("aria-invalid", "true");
+    expect(await storyArgCalls(page, "onEmailSubmit")).toEqual([]);
     await page.getByLabel("Email").fill(" ada@example.com ");
     await submit.click();
     expect(await storyArgCalls(page, "onEmailSubmit")).toEqual([["ada@example.com"]]);
+  });
+
+  test("names a wrong address when the user leaves the field, not while they type", async ({ page }) => {
+    await openStory(page, story("sso-and-email-code"));
+    const input = page.getByLabel("Email");
+    await input.pressSequentially("ada");
+    await expect(input).not.toHaveAttribute("aria-invalid", "true");
+    await input.press("Tab");
+    await expect(input).toHaveAttribute("aria-invalid", "true");
+    await expectAccessible(page);
+    await input.fill("ada@example.com");
+    await expect(input).not.toHaveAttribute("aria-invalid", "true");
   });
 
   test("has no email form for SSO-only hosts and no password field at all", async ({ page }) => {
@@ -86,8 +100,12 @@ test.describe("LoginScreen: email code", () => {
     const verify = page.getByRole("button", { name: "Verify" });
     await input.fill("12a45");
     await expect(input).toHaveValue("1245");
-    await expect(verify).toBeDisabled();
+    await verify.click();
+    await expect(input).toHaveAttribute("aria-invalid", "true");
+    await expect(input).toBeFocused();
+    expect(await storyArgCalls(page, "onEmailCodeSubmit")).toEqual([]);
     await input.fill("123 4567");
+    await expect(input).not.toHaveAttribute("aria-invalid", "true");
     await expect(input).toHaveValue("123456");
     await verify.click();
     expect(await storyArgCalls(page, "onEmailCodeSubmit")).toEqual([["123456"]]);

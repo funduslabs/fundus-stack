@@ -14,10 +14,7 @@ import { SERVICE_ACCOUNT_FIELD_TEXTS } from "../constants/SERVICE_ACCOUNT_FIELD_
  * @param form The form.
  * @returns The texts at the fields.
  */
-export function useServiceAccountFieldErrors({
-  create,
-  isBadDate,
-}: IServiceAccountForm): IServiceAccountFieldErrors {
+export function useServiceAccountFieldErrors({ create }: IServiceAccountForm): IServiceAccountFieldErrors {
   const { i18n } = useHost();
   const t = useDirectoryText();
   const invalid = invalidFieldsOf(create.error);
@@ -28,7 +25,7 @@ export function useServiceAccountFieldErrors({
     name: isNameTaken ? i18n.t("errors.name_taken") : at("name"),
     description: at("description"),
     owner: at("owner"),
-    expiresAt: isBadDate ? t("serviceAccountsFormInvalidExpiresAt") : at("expiresAt"),
+    expiresAt: at("expiresAt"),
     other: create.isError && invalid.size === 0 && !isNameTaken ? errorText(i18n, create.error) : undefined,
   };
 }

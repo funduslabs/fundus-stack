@@ -15,6 +15,7 @@ import { SlugField } from "./SlugField.tsx";
  */
 export function CustomerServiceFields({
   draft,
+  problems,
   errors,
   isNew,
   onChange,
@@ -25,7 +26,7 @@ export function CustomerServiceFields({
   }
   return (
     <>
-      {isNew && <SlugField draft={draft} error={errors.slug} onChange={onChange} />}
+      {isNew && <SlugField draft={draft} problem={problems.slug} error={errors.slug} onChange={onChange} />}
       <Field label={t.fixed("name")} description={t.fixed("nameDescription")}>
         <Input
           maxLength={100}
@@ -33,10 +34,21 @@ export function CustomerServiceFields({
           onChange={(event) => onChange({ ...draft, name: event.target.value })}
         />
       </Field>
-      <Field label={t.fixed("url")} description={t.fixed("urlDescription")} error={errors.url} required>
+      <Field
+        label={t.fixed("url")}
+        description={t.fixed("urlDescription")}
+        problem={problems.url}
+        error={errors.url}
+        required
+      >
         <UrlField value={draft.url} onChange={handleUrlChange} />
       </Field>
-      <CertificateAuthorityField draft={draft} error={errors.certificateAuthority} onChange={onChange} />
+      <CertificateAuthorityField
+        draft={draft}
+        problem={problems.certificateAuthority}
+        error={errors.certificateAuthority}
+        onChange={onChange}
+      />
     </>
   );
 }

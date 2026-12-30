@@ -30,7 +30,7 @@ export function TeamHeader({ team, canManage, onEdit }: ITeamHeaderProps): JSX.E
       description={resource.attributes.description ?? ""}
       actions={canManage && <TeamActions team={team} canManage={canManage} onEdit={onEdit} />}
     >
-      {resource.attributes.managedBy != null && <SyncedBadge type="teams" />}
+      {resource.attributes.managedBy != null && <SyncedBadge />}
     </PageHeader>
   );
 }

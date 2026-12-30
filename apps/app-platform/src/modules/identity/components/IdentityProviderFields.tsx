@@ -20,6 +20,7 @@ export function IdentityProviderFields(props: IIdentityProviderFieldsProps): JSX
       <Field
         label={t.fixed("formName")}
         description={t.fixed("formNameDescription")}
+        problem={props.problems.name}
         error={props.errors.name}
         required
       >
@@ -28,6 +29,7 @@ export function IdentityProviderFields(props: IIdentityProviderFieldsProps): JSX
       <Field
         label={t.fixed("formIssuer")}
         description={t.fixed("formIssuerDescription")}
+        problem={props.problems.issuer}
         error={props.errors.issuer}
         required
       >

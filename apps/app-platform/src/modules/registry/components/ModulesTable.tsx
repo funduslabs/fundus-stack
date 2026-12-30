@@ -4,16 +4,18 @@ import { Puzzle } from "lucide-react";
 import type { JSX } from "react";
 import { ConfirmDialog } from "../../../components/ConfirmDialog.tsx";
 import { useModuleColumns } from "../hooks/useModuleColumns.tsx";
+import { useCustomerModuleEditing } from "../hooks/useCustomerModuleEditing.ts";
 import { useModuleRowActions } from "../hooks/useModuleRowActions.tsx";
 import { useRegistryText } from "../hooks/useRegistryText.ts";
 import type { IModulesTableProps } from "../interfaces/IModulesTableProps.ts";
 import { customerModulePathOf } from "../services/customerModulePathOf.ts";
+import { EditCustomerModuleDialog } from "./EditCustomerModuleDialog.tsx";
 import { RegistryLoadFailed } from "./RegistryLoadFailed.tsx";
 
 /**
- * Every module of the organization in registration order, which decides
- * conflicts, with the state this page found for it; the name of a customer
- * module is a link to its page.
+ * The modules of the administration in registration order, which decides
+ * conflicts, with the state this page found for each; a row opens the page
+ * of a customer module.
  *
  * @param props The rows once read, why they could not be, and what reads them again.
  * @returns The table, or why it could not be read.
@@ -22,7 +24,8 @@ export function ModulesTable(props: IModulesTableProps): JSX.Element {
   const t = useRegistryText();
   const navigate = useNavigate();
   const columns = useModuleColumns();
-  const { getRowActions, confirmation, close } = useModuleRowActions();
+  const { editing, edit, stopEditing } = useCustomerModuleEditing();
+  const { getRowActions, confirmation, close } = useModuleRowActions(edit);
   if (props.error !== null)
     return (
       <RegistryLoadFailed title={t.fixed("modulesLoadFailed")} error={props.error} onRetry={props.onRetry} />
@@ -51,6 +54,7 @@ export function ModulesTable(props: IModulesTableProps): JSX.Element {
         }
       />
       <ConfirmDialog confirmation={confirmation} onClose={close} />
+      {editing !== undefined && <EditCustomerModuleDialog module={editing} onClose={stopEditing} />}
     </>
   );
 }

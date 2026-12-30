@@ -1,16 +1,7 @@
-import {
-  Alert,
-  Dialog,
-  DialogBody,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "@fundusstack/module-sdk/components";
+import { Dialog, DialogContent } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import { useWebhooksText } from "../hooks/useWebhooksText.ts";
-import { CreateWebhookFields } from "./CreateWebhookFields.tsx";
-import { CreateWebhookFooter } from "./CreateWebhookFooter.tsx";
+import { WebhookForm } from "./WebhookForm.tsx";
 import type { ICreateWebhookDialogProps } from "../interfaces/ICreateWebhookDialogProps.ts";
 import { focusOnClose } from "../services/focusOnClose.ts";
 import { useCreateWebhookForm } from "../hooks/useCreateWebhookForm.ts";
@@ -38,21 +29,14 @@ export function CreateWebhookDialog(props: ICreateWebhookDialogProps): JSX.Eleme
         closeLabel={t("formCancel")}
         onCloseAutoFocus={(event) => focusOnClose(event, props.returnFocusTo)}
       >
-        <form noValidate onSubmit={form.handleSubmit} className="flex min-h-0 flex-col">
-          <DialogHeader>
-            <DialogTitle>{t.fixed("formTitle")}</DialogTitle>
-            <DialogDescription>{t.fixed("formDescription")}</DialogDescription>
-          </DialogHeader>
-          <DialogBody className="flex flex-col gap-4">
-            {form.failure !== undefined && (
-              <Alert tone="danger" role="alert" title={t.fixed("formFailed")}>
-                {form.failure}
-              </Alert>
-            )}
-            <CreateWebhookFields draft={form.draft} fields={form.fields} onChange={form.handleChange} />
-          </DialogBody>
-          <CreateWebhookFooter isPending={form.isPending} onCancel={() => handleOpenChange(false)} />
-        </form>
+        <WebhookForm
+          form={form}
+          title={t.fixed("formTitle")}
+          description={t.fixed("formDescription")}
+          submit={t.fixed("formSubmit")}
+          failureTitle={t.fixed("formFailed")}
+          onCancel={() => handleOpenChange(false)}
+        />
       </DialogContent>
     </Dialog>
   );

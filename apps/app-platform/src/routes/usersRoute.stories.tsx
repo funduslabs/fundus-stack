@@ -66,6 +66,29 @@ export const InviteUserRefusedOnce: RouteStoryObj = {
   },
 };
 
+/** The platform refuses the roles once: the viewer lacks a permission that one of them gives. */
+export const InviteUserRolesRefusedOnce: RouteStoryObj = {
+  parameters: {
+    route: { path: "/organization/users?action=invite", heading: "Users", dialog: "Invite a User" },
+    mockApi: {
+      handlers: {
+        platform: [
+          http.post(
+            INVITATIONS,
+            () =>
+              HttpResponse.json(
+                { errors: [{ status: "403", code: "permission_not_held", detail: "Not held." }] },
+                { status: 403, headers: JSON_API },
+              ),
+            { once: true },
+          ),
+          ...platformHandlers(),
+        ],
+      },
+    },
+  },
+};
+
 /** The pending invitations in pages: the first links to a next page with another filter, the second to another list. */
 export const InvitationsInPages: RouteStoryObj = {
   parameters: {

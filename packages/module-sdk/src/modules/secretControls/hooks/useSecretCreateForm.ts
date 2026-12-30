@@ -17,7 +17,7 @@ export function useSecretCreateForm({
 }: ISecretCreateFormProps): ISecretCreateFormState {
   const [name, setName] = useState(suggestedName ?? "");
   const [value, setValue] = useState("");
-  const [hasSubmitted, setHasSubmitted] = useState(false);
+  const errors = secretDraftErrors({ name, value });
   function handleNameChange(event: ChangeEvent<HTMLInputElement>): void {
     setName(event.target.value);
   }
@@ -28,12 +28,10 @@ export function useSecretCreateForm({
     event.preventDefault();
     // In a popover, React passes the event on to the form around the field, which must not submit.
     event.stopPropagation();
-    setHasSubmitted(true);
-    const isValid = Object.keys(secretDraftErrors({ name, value })).length === 0;
+    const isValid = Object.keys(errors).length === 0;
     if (isSubmitting) return;
     if (isValid) onSubmit({ name, value });
     else onRefused?.();
   }
-  const errors = hasSubmitted ? secretDraftErrors({ name, value }) : {};
   return { name, value, errors, handleNameChange, handleValueChange, handleSubmit };
 }

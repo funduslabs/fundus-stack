@@ -1,4 +1,4 @@
-import { Alert, DialogBody, Field, Switch } from "@fundusstack/module-sdk/components";
+import { Form, Alert, DialogBody, Field, Switch } from "@fundusstack/module-sdk/components";
 import { type FormEvent, type JSX, useState } from "react";
 import { useSecretsErrorText } from "../hooks/useSecretsErrorText.ts";
 import { useSecretsText } from "../hooks/useSecretsText.ts";
@@ -18,22 +18,20 @@ export function ImportEnvForm({ envImport, onCancel }: IImportEnvFormProps): JSX
   const { isPending, error, start } = envImport;
   const [content, setContent] = useState("");
   const [shouldReplace, setShouldReplace] = useState(false);
-  const [hasSubmitted, setHasSubmitted] = useState(false);
   const isMissing = content.trim() === "";
   function handleSubmit(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault();
-    setHasSubmitted(true);
     if (!isMissing && !isPending) start({ content, shouldReplace });
   }
   return (
-    <form noValidate className="contents" onSubmit={handleSubmit}>
+    <Form className="contents" onSubmit={handleSubmit}>
       <DialogBody className="flex flex-col gap-6">
         {error !== null && (
           <Alert tone="danger" role="alert" title={t.fixed("importFailed")}>
             {describe(error)}
           </Alert>
         )}
-        <EnvContentField value={content} onChange={setContent} isMissing={hasSubmitted && isMissing} />
+        <EnvContentField value={content} onChange={setContent} />
         <Field
           orientation="horizontal"
           label={t.fixed("importReplace")}
@@ -43,6 +41,6 @@ export function ImportEnvForm({ envImport, onCancel }: IImportEnvFormProps): JSX
         </Field>
       </DialogBody>
       <ImportEnvFooter envImport={envImport} onCancel={onCancel} />
-    </form>
+    </Form>
   );
 }

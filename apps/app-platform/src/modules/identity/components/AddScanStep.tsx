@@ -1,4 +1,5 @@
 import {
+  Form,
   DialogBody,
   DialogDescription,
   DialogHeader,
@@ -34,10 +35,11 @@ export function AddScanStep({ factor, onConfirmed }: IAddScanStepProps): JSX.Ele
   }
   function handleSubmit(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault();
-    if (SIX_DIGITS.test(code)) confirm.mutate({ id: factor.id, code }, { onSuccess: onConfirmed });
+    if (SIX_DIGITS.test(code) && !confirm.isPending)
+      confirm.mutate({ id: factor.id, code }, { onSuccess: onConfirmed });
   }
   return (
-    <form onSubmit={handleSubmit}>
+    <Form onSubmit={handleSubmit}>
       <DialogHeader>
         <DialogTitle>{t.fixed("addTitle")}</DialogTitle>
         <DialogDescription>{t.fixed("addScanDescription")}</DialogDescription>
@@ -53,11 +55,7 @@ export function AddScanStep({ factor, onConfirmed }: IAddScanStepProps): JSX.Ele
           onChange={handleCodeChange}
         />
       </DialogBody>
-      <SubmitFooter
-        submitLabel={t.fixed("confirm")}
-        isPending={confirm.isPending}
-        disabled={!SIX_DIGITS.test(code)}
-      />
-    </form>
+      <SubmitFooter submitLabel={t.fixed("confirm")} isPending={confirm.isPending} />
+    </Form>
   );
 }

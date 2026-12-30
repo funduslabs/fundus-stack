@@ -1,6 +1,7 @@
-import { Alert, Page, PageHeader, Skeleton } from "@fundusstack/module-sdk/components";
+import { Alert, Page, PageHeader } from "@fundusstack/module-sdk/components";
 import { useParams } from "@tanstack/react-router";
 import type { JSX } from "react";
+import { OrganizationSettingsSkeleton } from "./OrganizationSettingsSkeleton.tsx";
 import { NotFoundPage } from "../../../components/NotFoundPage.tsx";
 import { ORGANIZATION_SETTINGS_SECTIONS } from "../../../constants/ORGANIZATION_SETTINGS_SECTIONS.ts";
 import { useOrganizationSettings } from "../hooks/useOrganizationSettings.ts";
@@ -34,7 +35,7 @@ export function OrganizationSettingsPage(): JSX.Element {
       {organization.isError ? (
         <Alert tone="danger">{errorText(i18n, organization.error)}</Alert>
       ) : organization.isPending ? (
-        <Skeleton className="h-64 w-full" />
+        <OrganizationSettingsSkeleton />
       ) : (
         // A new answer (after saving or a conflict) starts the form again from it.
         <OrganizationSettingsForm key={organization.data.etag ?? ""} organization={organization.data} />

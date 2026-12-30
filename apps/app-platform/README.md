@@ -115,7 +115,9 @@ image is `node /app/serve.mjs health`.
      search, status filter and sorting (hooks of
      `@fundusstack/platform-sdk/react`), and a badge for emergency
      (break-glass) accounts; with `platform.manage_users` also
-     inviting by email and the pending invitations (resend, revoke).
+     inviting by email, with teams (`platform.manage_teams`) and roles
+     (`platform.manage_access`) the user has from the start, and the pending invitations (resend,
+     revoke). Users that a connector maintains are violet and marked as synced.
    - `/organization/users/<id>`: the profile; with `platform.manage_users`
      deactivating, reactivating and deleting (GDPR erasure), and marking
      them as an emergency account (`isBreakGlass`), also when a connector
@@ -148,21 +150,22 @@ image is `node /app/serve.mjs health`.
      once; other open pages read it again when they get the focus. Without a
      logo, and when it cannot be read, the initials stand in for it.
      The other settings are saved with the bar at the bottom
-     (`PageSaveBar`, the `SaveBar` of the module SDK), as on the pages of a
-     role, a customer service and a module: it is there while something is
+     (`PageSaveBar`, the `SaveBar` of the module SDK), as on the page of a
+     role: it is there while something is
      unsaved, and leaving the page then asks whether to save (`useLeaveGuard`).
    - `/organization/service-accounts` (`platform.manage_service_accounts`
-     in the sidebar): the service accounts with status, owner and expiry;
-     creating one (owner, optional expiry).
+     in the sidebar): the service accounts with search, status, owner and expiry;
+     creating one (owner, optional expiry and, with `platform.manage_access`,
+     its roles and permissions).
    - `/organization/service-accounts/<id>`: suspending, reactivating and
-     deleting it; its client ID; its client credentials, at most two open
+     deleting it (after typing its name); its client ID; its client credentials, at most two open
      (creating a client secret shows the secret once, kept only in the dialog
      and never in the query cache; registering a public key as a JWK for
      `private_key_jwt`, refused in the browser when it has private members;
      revoking either); the roles
      and permissions given to it directly (`platform.view_access`, changes
-     with `platform.manage_access`, through the `AssignmentEditor` of the
-     access domain).
+     with `platform.manage_access`, in the same `AccessSection` of the access
+     domain as on the page of a team).
 
    Users, invitations and service accounts are the host domain
    [`src/modules/directory/`](./src/modules/directory/) (named after the
@@ -194,24 +197,29 @@ image is `node /app/serve.mjs health`.
      application at once; unblocking restores nothing. Without the
      permission nothing is read. Logos are not shown (the host's Content
      Security Policy allows images of the tenant origin only).
-   - `/organization/customer-services` (`platform.manage_services`): the
+   - `/organization/modules-and-services` (`platform.manage_modules` or
+     `platform.manage_services`; with neither the page is not found and
+     nothing is read): the sections "Frontend Modules" and "Backend Services", each
+     for the holders of its permission, and the button that opens the
+     certificate authority.
+   - Its section "Backend Services" (`platform.manage_services`): the
      services the organisation runs itself, with name (a link), slug, URL and status, and
      registering one (slug `x-…`, name, `https` URL and the certificate
-     authority of its server, also `?action=register`). The platform's
+     authority of its server, also `?action=register-service`). The platform's
      refusals show at their field: a taken slug, a URL at a loopback,
      link-local or metadata address, an authority that is none.
-   - `/organization/customer-services/<id>`: its address in the proxy
-     (`/api/<slug>`), changing its name, URL and authority, disabling,
+   - `/organization/modules-and-services/services/<id>`: its address in the proxy
+     (`/api/<slug>`), changing its name, URL and authority in a dialog ("Edit"), disabling,
      enabling and removing it.
-   - `/organization/modules` (`platform.manage_modules`; without it the
-     page is not found, nothing is read and no warning is shown): every
-     module of the organization in registration order (`GET
-     /organization/modules`, then the customer modules of `GET
-     /organization/customer-modules` it does not hold, such as switched-off
-     ones), with its name (a link for a customer module), source
-     (installation or customer), slug, the version of the configuration this
-     page loaded, and its state (active, off, loading, unavailable,
-     defective, or on the next page load). Above the list the warnings of
+   - Its section "Frontend Modules" (`platform.manage_modules`; without it no module
+     is read and no warning is shown): the
+     customer modules of the organization in registration order (`GET
+     /organization/customer-modules`), with name (a link), slug, URL, state
+     (active, off, loading, unavailable, defective, or on the next page load)
+     and the version of the configuration this page loaded. Before them the
+     modules of the installation, marked as such and without a page, unless
+     the products have a page of their own (the extension `cloud`): then the
+     list and the warnings leave them out. Above the list the warnings of
      the host's own checks on this page, live (`problems` of the host's
      context, from `host.modules.registry.problems()`, and the states of
      the modules): a defective module with its reason, a module that could
@@ -219,16 +227,15 @@ image is `node /app/serve.mjs health`.
      not offered, and an extension point for one plugin that several
      modules want, with the names of the modules. They stay in the browser
      and are never sent to a service. Registering a customer module (slug
-     `x-…`, name, description, `https` URL, also `?action=register`)
+     `x-…`, name, description, `https` URL, also `?action=register-module`)
      checks the slug and URL first and shows the platform's refusals at
      their field (a taken slug, `customer_module_slug_taken`; a URL it does
      not accept); before it sends, it points out the risk (the module runs
      with the session of every user, and its server can change its code at
-     any time) and asks for a confirmation. A link leads to the certificate
-     authority the module's server must trust.
-   - `/organization/modules/<id>`: one customer module with its state on
+     any time) and asks for a confirmation.
+   - `/organization/modules-and-services/modules/<id>`: one customer module with its state on
      this page and the reason when it is unavailable or defective; changing
-     its name, description and URL (a new URL asks to confirm the risk
+     its name, description and URL in a dialog ("Edit"; a new URL asks to confirm the risk
      again), switching it off and on and removing it. Every change takes
      effect on the next page load.
    - **Checks before switching on** (note "Module federation", Registration
@@ -252,9 +259,10 @@ image is `node /app/serve.mjs health`.
      stories and module tests pass the fake federation of
      `test/fixtures/sampleModules.tsx`, which serves a remote of a check
      from memory.
-   - `/organization/certificate-authority` (sidebar for
-     `platform.manage_services` or `platform.manage_modules`, read with
-     `platform.view_directory`): what the servers of customer services and
+   - The certificate authority, a dialog above any page
+     (`useOpenCertificateAuthority`, also
+     `/organization/modules-and-services?action=certificate-authority` and
+     the command menu; read with `platform.view_directory`): what the servers of customer services and
      customer modules trust, and the certificate of the organisation's own
      authority with its fingerprint and validity, to copy or download as
      `certificate-authority.pem`. The platform never shows its key.
@@ -272,8 +280,8 @@ image is `node /app/serve.mjs health`.
    - `/organization/webhooks` (`platform.manage_webhooks`): the subscriptions with their status (also
      disabled after repeated failures), adding one whose signing secret is
      shown once, kept only in the dialog and never in the query or mutation cache.
-   - `/organization/webhooks/<id>`: enabling and disabling, rotating the
-     secret (shown once), deleting, and the delivery log the platform keeps
+   - `/organization/webhooks/<id>`: editing the endpoint, description and event types (only what changed is
+     sent, with `If-Match`), enabling and disabling, rotating the secret (shown once), deleting, and the delivery log the platform keeps
      (30 days by default) with redelivery. This is how a SIEM receives the
      audit events of a product. These pages read and write through
      `@fundusstack/platform-sdk` (`webhookSubscriptions`, `webhookDeliveries`);
@@ -282,10 +290,10 @@ image is `node /app/serve.mjs health`.
 
    Secrets are the host domain [`src/modules/secrets/`](./src/modules/secrets/) (named after the `secrets`
    module of `service-platform`), with texts of their own (`useSecretsText`). Their path (`SECRETS_PATH`) lies
-   outside `/organization`, because everybody with a right on a folder uses them; what a page shows and
+   in the organization's area, also for members, since rights are given per folder; what a page shows and
    offers depends on `meta.rights` of the folder or secret. Requests go through a client typed by the
    platform's OpenAPI document (`createSecretsClient`), under the query keys of `SecretField`.
-   - `/secrets?path=/payments/db`: a file browser. A breadcrumb above a table with the subfolders first and
+   - `/organization/secrets?path=/payments/db`: a file browser. A breadcrumb above a table with the subfolders first and
      then the secrets, and a search over the folders and the secrets of the internal store. A folder that a
      secret source backs is read live, level by level (`secret-entries`), is read-only, and says that the
      search does not cover it; a name no reference can hold is "Not bindable". A folder the user may not list
@@ -293,24 +301,24 @@ image is `node /app/serve.mjs health`.
      `platform.manage_secrets`, "From source", whose paths are navigated live. `&tab=access` (right `manage`)
      lists the rights on the folder, also those inherited from above, with the `AssignmentEditor` of
      `@fundusstack/module-sdk/components`, and gives new ones with the `OrganizationPrincipalPicker`.
-   - `/secrets?reference=<encoded secret:// reference>`: one secret of either store, looked up by path and
+   - `/organization/secrets?reference=<encoded secret:// reference>`: one secret of either store, looked up by path and
      name; `SecretField` links here. Its source with the time it was read, version, last change, "Used by",
      "Replace Value" and deletion. A revealed value lives only in the state of `useRevealedValue`: never in
      the address, a cache or storage; it goes after 30 seconds, with the component and on `pagehide`. The
      mutations that carry a value have `gcTime: 0`.
-   - `/secrets?path=…`, menu "More Actions": importing a `.env` file into the folder (right `write`), pasted or
+   - `/organization/secrets?path=…`, menu "More Actions": importing a `.env` file into the folder (right `write`), pasted or
      read from a file in the browser, all of its secrets or none; the dialog then says which names were
      created, replaced and left alone. `?action=create` opens the form of a new secret with a choice of the
      folder (command "New Secret").
-   - `/secrets/sources` (`platform.manage_secrets`): the secret sources with their status and the number of
+   - `/organization/secrets/sources` (`platform.manage_secrets`): the secret sources with their status and the number of
      folders each backs, and registering one (also `?action=create`, command "New Source"): slug, name, URL,
      client certificate, with a note about the organisation's certificate authority, and the page where
      people configure it. A URL that leads to a source of addresses that asks for a client certificate switches
      it on and locks it (`useUrlSource`). The platform is asked for the status of a source (`POST /secret-sources/{id}/test`)
      when a page shows it and with "Test Connection", never in the background.
-   - `/secrets/sources/<id>`: one source with its connection, "Configure Connection", the folders it backs,
+   - `/organization/secrets/sources/<id>`: one source with its connection, "Configure Connection", the folders it backs,
      changing everything but the slug, and removing it.
-   - "Secrets" is in the main navigation for everybody, since rights are given per folder and the host
+   - "Secrets" is in the organization's area for everybody, below "Access", since rights are given per folder and the host
      cannot know them without asking; "Secret Sources" needs `platform.manage_secrets`.
    - Deleting a folder or secret that services still use is refused (`409` `secret_in_use`); the dialog lists
      the consumers from the `meta` of the error.
@@ -366,14 +374,17 @@ navigation, so the console starts afresh with the new session.
 Any other address without a session shows the sign-in, which returns to it:
 `startHost` gets that from `src/index.tsx` as a callback (`renderSignIn`), as
 shared code imports no domain.
-"My Applications" (`/account/applications`, from the user menu, in the
+"My Applications" (an area of the account, `?account=applications`, in the
 registry domain) lists the applications the user allowed to act as them and
 revokes them.
 
 ## Profile
 
-"Profile" (`/account/profile`, from the user menu and the command menu) is
-the user's own page, in [`src/modules/identity/`](./src/modules/identity/)
+The account (`AccountDialog`, from the user menu and the command menu) is a
+dialog above the page the user is on, with the areas "Profile" and "My
+Applications". The address names the open one (`?account=profile`,
+`?account=applications`), on any page: it survives a reload, can be linked,
+and going back closes it. "Profile" is in [`src/modules/identity/`](./src/modules/identity/)
 (the host domain of the `identity` module of `service-platform`):
 
 - **Account**: name and email address, read-only (administrators or the
@@ -391,7 +402,7 @@ the user's own page, in [`src/modules/identity/`](./src/modules/identity/)
 - **Authenticator apps** (`/auth/mfa-factors`): add one (name, QR code and
   first code, then ten recovery codes shown once; leaving before the first
   code removes the pending app), new recovery codes, remove one. Where the
-  platform answers `403 reauthentication_required`, a dialog asks for a code
+  platform answers `403 reauthentication_required`, a dialog (a step of the same dialog when adding an app) asks for a code
   of an app or a recovery code (`/auth/sessions/current/reauthenticate`) and
   the change is sent again. The last active app has no removal for an
   emergency account or when the organization requires MFA; after single

@@ -1,6 +1,4 @@
 {
-  "profileTitle": "Profil",
-  "profileDescription": "Ihr Konto, wie die Konsole für Sie aussieht und wie Sie sich anmelden.",
   "accountTitle": "Konto",
   "accountDescription": "Ihren Namen und Ihre E-Mail-Adresse pflegen Ihre Administratoren.",
   "accountManaged": "Ihren Namen und Ihre E-Mail-Adresse pflegt Ihr Identitätsanbieter.",
@@ -43,6 +41,7 @@
   "copied": "Kopiert",
   "copyFailed": "Kopieren fehlgeschlagen",
   "code": "Code aus der App",
+  "codeIncomplete": "Geben Sie alle sechs Ziffern des Codes ein.",
   "confirm": "Bestätigen",
   "wrongCode": "Dieser Code stimmt nicht. Geben Sie den aktuellen Code der App ein.",
   "addDone": "Authenticator-App „{{name}}“ hinzugefügt",

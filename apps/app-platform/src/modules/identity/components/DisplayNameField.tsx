@@ -20,7 +20,11 @@ export function DisplayNameField({
     onChange(event.target.value);
   }
   return (
-    <Field label={t.fixed("invitationDisplayName")} description={t.fixed("invitationDisplayNameDescription")}>
+    <Field
+      isMissing={value.trim() === ""}
+      label={t.fixed("invitationDisplayName")}
+      description={t.fixed("invitationDisplayNameDescription")}
+    >
       <Input
         name="display-name"
         autoComplete="name"

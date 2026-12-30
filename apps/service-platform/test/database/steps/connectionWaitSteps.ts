@@ -34,43 +34,79 @@ async function codeOf(work: () => Promise<unknown>): Promise<string> {
   return outcome.isOk ? "committed" : requestErrorOf(outcome.error).code;
 }
 
+/** Whether the driver gave up waiting for a connection. */
+function isQueueTimeout(error: unknown): boolean {
+  return error instanceof Error && "code" in error && error.code === "QUEUE_TIMEOUT";
+}
+
 /** The pool of the scenario, or a failure when it created none. */
 function requirePool(): IPlatformDatabase {
   ok(scenario.pool !== undefined, "The scenario created no pool.");
   return scenario.pool;
 }
 
+/**
+ * Opens every connection of a pool, which else opens them on first use: on a busy machine that can take longer
+ * than the wait of the scenario, which is about connections in use. Each is held until all are open.
+ */
+async function openConnections(pool: IPlatformDatabase, poolSize: number): Promise<void> {
+  const held: { release: () => void }[] = [];
+  while (held.length < poolSize) {
+    const reserved = await attempt(() => pool.$client.reserve());
+    if (reserved.isOk) held.push(reserved.value);
+    // The connection goes on opening after the wait, so the next try gets it; the step's timeout ends the tries.
+    else if (!isQueueTimeout(reserved.error)) throw reserved.error;
+  }
+  for (const connection of held) connection.release();
+}
+
 Given(
   "a pool of {int} connections for which a transaction waits {int} milliseconds",
-  function (this: PlatformWorld, poolSize: number, connectionWait: number) {
+  async function (this: PlatformWorld, poolSize: number, connectionWait: number) {
     const url = applicationUrl(this);
-    scenario.pool = createDatabase({
+    const pool = createDatabase({
       url,
       poolSize,
       connectionWait,
       onNested: ({ statement }) => scenario.nested.push(statement),
     });
+    scenario.pool = pool;
+    await openConnections(pool, poolSize);
     scenario.countedBefore = useConnectionWaits().exceeded();
   },
 );
 
+/** A point that `count` pieces of work reach before any of them goes on. */
+function meetingOf(count: number): () => Promise<void> {
+  let resolve = (): void => {};
+  const promise = new Promise<void>((markMet) => {
+    resolve = markMet;
+  });
+  let arrived = 0;
+  return () => {
+    arrived += 1;
+    if (arrived === count) resolve();
+    return promise;
+  };
+}
+
 When("{int} transactions of that pool are open and each opens another one", async function (count: number) {
   const pool = requirePool();
-  let open = 0;
-  let markAllOpen = (): void => {};
-  const allOpen = new Promise<void>((resolve) => {
-    markAllOpen = resolve;
-  });
+  const allOpen = meetingOf(count);
+  // The first to give up would give its connection back, and another inner one could get it just in time:
+  // each keeps its connection until no inner one waits any more, so only the limit can end the waits.
+  const allSettled = meetingOf(count);
   scenario.codes = await Promise.all(
     Array.from({ length: count }, () =>
       codeOf(() =>
         pool.transaction(async () => {
-          open += 1;
-          if (open === count) markAllOpen();
-          await allOpen;
-          await pool.transaction(async () => {
+          await allOpen();
+          const inner = pool.transaction(async () => {
             scenario.innerRuns += 1;
           });
+          await attempt(() => inner);
+          await allSettled();
+          await inner;
         }),
       ),
     ),

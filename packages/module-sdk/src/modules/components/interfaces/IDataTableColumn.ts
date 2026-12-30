@@ -1,4 +1,5 @@
 import { type ReactNode } from "react";
+import type { ISkeletonShape } from "./ISkeletonShape.ts";
 
 /** One column of a `DataTable`: its header and how to render a cell of it. */
 export interface IDataTableColumn<TRow> {
@@ -16,4 +17,6 @@ export interface IDataTableColumn<TRow> {
   readonly width?: string;
   /** Classes of the column's cells in the body. */
   readonly className?: string;
+  /** What the cells look like, for the placeholders while the table loads; `text` by default. */
+  readonly skeleton?: ISkeletonShape;
 }

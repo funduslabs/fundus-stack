@@ -12,6 +12,15 @@ const save = (page: Page): Locator =>
 const question = (page: Page): Locator => page.getByRole("alertdialog", { name: "Save Your Changes?" });
 const title = (page: Page, text: string): Locator => page.getByRole("heading", { level: 1, name: text });
 
+/** The changes the page sends, as they are sent. */
+function writesOf(page: Page): readonly string[] {
+  const writes: string[] = [];
+  page.on("request", (request) => {
+    if (request.method() === "PATCH") writes.push(request.url());
+  });
+  return writes;
+}
+
 /** Changes the organisation's name, then follows the link to the teams. */
 async function changeAndLeave(page: Page, value = "Kestrel Freight"): Promise<void> {
   await openStory(page, SETTINGS);
@@ -34,10 +43,14 @@ test("the bar is there while something is unsaved, and discards it", async ({ pa
   await expect(save(page)).toHaveCount(0);
 });
 
-test("the bar cannot save an empty name, and goes when the change is undone by hand", async ({ page }) => {
+test("the bar does not save an empty name, and goes when the change is undone by hand", async ({ page }) => {
+  const writes = writesOf(page);
   await openStory(page, SETTINGS);
   await name(page).fill("");
-  await expect(save(page)).toBeDisabled();
+  await save(page).click();
+  await expect(name(page)).toBeFocused();
+  await expect(name(page)).toHaveAttribute("aria-invalid", "true");
+  expect(writes).toEqual([]);
   await name(page).fill("Kestrel Logistics");
   await expect(save(page)).toHaveCount(0);
 });
@@ -75,9 +88,16 @@ test("leaving with changes can save them first", async ({ page }) => {
   await expect(title(page, "Teams")).toBeVisible();
 });
 
-test("leaving with changes that cannot be saved offers no save", async ({ page }) => {
+test("saving changes that are wrong before leaving stays on the page and says what is wrong", async ({
+  page,
+}) => {
+  const writes = writesOf(page);
   await changeAndLeave(page, "");
-  await expect(question(page).getByRole("button", { name: "Save Changes" })).toBeDisabled();
+  await question(page).getByRole("button", { name: "Save Changes" }).click();
+  await expect(question(page)).toBeHidden();
+  await expect(title(page, "Organization Settings")).toBeVisible();
+  await expect(name(page)).toHaveAttribute("aria-invalid", "true");
+  expect(writes).toEqual([]);
 });
 
 test("a refused save keeps the user on the page, with the reason", async ({ page }) => {

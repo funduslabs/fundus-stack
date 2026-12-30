@@ -1,5 +1,6 @@
-import { type JSX, useCallback, useState } from "react";
+import type { JSX } from "react";
 import { StepUpDialog } from "../components/StepUpDialog.tsx";
+import { useStepUpRequest } from "../hooks/useStepUpRequest.ts";
 import type { IStepUpProviderProps } from "../interfaces/IStepUpProviderProps.ts";
 import { StepUpContext } from "./StepUpContext.ts";
 
@@ -13,16 +14,11 @@ import { StepUpContext } from "./StepUpContext.ts";
  * @returns The screens and the dialog.
  */
 export function StepUpProvider({ children }: IStepUpProviderProps): JSX.Element {
-  const [settle, setSettle] = useState<((isConfirmed: boolean) => void) | undefined>(undefined);
-  const stepUp = useCallback(() => new Promise<boolean>((resolve) => setSettle(() => resolve)), []);
-  function handleSettled(isConfirmed: boolean): void {
-    settle?.(isConfirmed);
-    setSettle(undefined);
-  }
+  const { stepUp, isAsking, settle } = useStepUpRequest();
   return (
     <StepUpContext value={stepUp}>
       {children}
-      <StepUpDialog open={settle !== undefined} onSettled={handleSettled} />
+      <StepUpDialog open={isAsking} onSettled={settle} />
     </StepUpContext>
   );
 }

@@ -1,7 +1,8 @@
 import { limitedSupportRequest, useSupportTarget } from "@fundusstack/module-sdk/host";
-import { Page, PageHeader, Spinner } from "@fundusstack/module-sdk/components";
+import { Page, PageHeader } from "@fundusstack/module-sdk/components";
 import { useLocation } from "@tanstack/react-router";
 import { type JSX, useMemo } from "react";
+import { SupportSkeleton } from "./SupportSkeleton.tsx";
 import { useHost } from "../hooks/useHost.ts";
 import { searchTextOf } from "../services/searchTextOf.ts";
 import { NotFoundPage } from "./NotFoundPage.tsx";
@@ -29,7 +30,7 @@ export function SupportPage(): JSX.Element {
   );
   if (kind !== "module") {
     const isLoading = modules.some(({ status }) => status === "loading");
-    return isLoading ? <Spinner label={i18n.t("common.loading")} /> : <NotFoundPage />;
+    return isLoading ? <SupportSkeleton /> : <NotFoundPage />;
   }
   return (
     <Page>

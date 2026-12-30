@@ -46,11 +46,11 @@ export function useServiceAccountActions(
     handleOpenChange: (open) => {
       if (!open) setConfirming(null);
     },
-    handleConfirm: (event) => {
+    handleSuspendConfirm: (event) => {
       // Stays open until the platform answered.
       event.preventDefault();
-      if (confirming === "delete") remove.mutate(serviceAccount);
-      else update.mutate({ serviceAccount, changes: { status: "suspended" } });
+      update.mutate({ serviceAccount, changes: { status: "suspended" } });
     },
+    handleDeleteConfirm: () => remove.mutate(serviceAccount),
   };
 }

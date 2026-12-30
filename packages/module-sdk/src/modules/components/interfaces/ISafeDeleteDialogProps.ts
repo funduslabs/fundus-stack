@@ -20,7 +20,7 @@ export interface ISafeDeleteDialogProps extends Pick<
    */
   readonly word?: string | undefined;
   /** The label of the button that deletes; "Delete" by default. */
-  readonly confirmLabel?: string | undefined;
+  readonly confirmLabel?: ReactNode;
   /** Deletes; the dialog closes at once. */
   readonly onConfirm: () => void;
 }

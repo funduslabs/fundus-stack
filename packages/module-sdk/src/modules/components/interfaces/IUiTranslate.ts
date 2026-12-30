@@ -9,6 +9,8 @@ export interface IUiTranslate {
    * @returns The text, in English when the language has none.
    */
   (key: IUiTextKey, values?: Readonly<Record<string, string | number>>): string;
+  /** The language as set for the page, a BCP 47 tag, for dates and numbers. */
+  readonly language: string;
   /** The text of a key marked as fixed, to show it readable in recordings of the screen. */
   readonly fixed: IFixedText<IUiTextKey>;
 }

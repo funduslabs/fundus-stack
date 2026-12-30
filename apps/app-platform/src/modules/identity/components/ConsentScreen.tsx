@@ -1,4 +1,5 @@
 import type { JSX } from "react";
+import { ConsentSkeleton } from "./ConsentSkeleton.tsx";
 import { useAuthText } from "../hooks/useAuthText.ts";
 import { useAuthorization } from "../hooks/useAuthorization.ts";
 import { useConsentDecision } from "../hooks/useConsentDecision.ts";
@@ -26,7 +27,11 @@ export function ConsentScreen({ i18n, fetch, authorizationId, navigate }: IConse
   }
   if (view.kind !== "ready") {
     const error = view.kind === "loadFailed" ? t("consentLoadFailed") : undefined;
-    return <AuthLoading label={t("consentLoading")} {...(error === undefined ? {} : { error })} />;
+    return (
+      <AuthLoading label={t("consentLoading")} {...(error === undefined ? {} : { error })}>
+        <ConsentSkeleton />
+      </AuthLoading>
+    );
   }
   function handleDecide(isApproved: boolean): void {
     if (view.kind !== "ready") return;

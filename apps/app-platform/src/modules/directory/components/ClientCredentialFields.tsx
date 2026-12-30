@@ -16,11 +16,7 @@ import { useDirectoryText } from "../hooks/useDirectoryText.ts";
 export function ClientCredentialFields({ kind, issue }: IClientCredentialFormProps): JSX.Element {
   const { i18n } = useHost();
   const t = useDirectoryText();
-  const errors = credentialErrorsOf({
-    error: issue.error,
-    kind,
-    isPublicKeyRefused: issue.isPublicKeyRefused,
-  });
+  const errors = credentialErrorsOf({ error: issue.error, kind });
   const nameError = errors.isNameTaken ? i18n.fixed("errors.name_taken") : undefined;
   return (
     <DialogBody className="flex flex-col gap-4">
@@ -32,6 +28,7 @@ export function ClientCredentialFields({ kind, issue }: IClientCredentialFormPro
       <Field
         label={t.fixed("serviceAccountsCredentialsFormName")}
         description={t.fixed("serviceAccountsCredentialsFormNameDescription")}
+        isMissing={issue.name.trim() === ""}
         error={
           errors.isNameInvalid && !errors.isNameTaken ? t.fixed("serviceAccountsFormInvalidName") : nameError
         }

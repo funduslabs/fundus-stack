@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 export interface IAssignFooterProps {
   /** Whether the assignment is being sent. */
   readonly isPending: boolean;
-  /** Whether nothing is chosen yet; the submit waits. */
+  /** Whether nothing is chosen yet; submitting then says so. */
   readonly isEmpty: boolean;
   /** How much is chosen, on the left: a `SelectionSummary`. */
   readonly summary?: ReactNode;

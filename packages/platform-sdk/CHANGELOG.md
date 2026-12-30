@@ -1,5 +1,11 @@
 # @fundusstack/platform-sdk
 
+## 0.91.0
+
+### Minor Changes
+
+- af4ad71: Add `PLATFORM_EVENT_TYPES`, the types of every event the platform sends to webhooks.
+
 ## 0.90.0
 
 ### Minor Changes

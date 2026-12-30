@@ -11,10 +11,21 @@ import { useRegistryText } from "./useRegistryText.ts";
 export function useLocalModuleColumns(): IDataTableColumn<ILocalModule>[] {
   const t = useRegistryText();
   return [
-    { id: "slug", header: t.fixed("columnSlug"), cell: (module) => <Code>{module.slug}</Code> },
-    { id: "url", header: t.fixed("localModulesColumnUrl"), cell: (module) => <Code>{module.url}</Code> },
+    {
+      id: "slug",
+      skeleton: "code",
+      header: t.fixed("columnSlug"),
+      cell: (module) => <Code>{module.slug}</Code>,
+    },
+    {
+      id: "url",
+      skeleton: "code",
+      header: t.fixed("localModulesColumnUrl"),
+      cell: (module) => <Code>{module.url}</Code>,
+    },
     {
       id: "state",
+      skeleton: "badge",
       header: t.fixed("columnStatus"),
       cell: (module) =>
         module.isEnabled === false ? (

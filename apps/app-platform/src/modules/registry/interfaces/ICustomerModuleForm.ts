@@ -10,6 +10,8 @@ export interface ICustomerModuleForm {
   readonly draft: ICustomerModuleDraft;
   /** Errors by field. */
   readonly errors: ICustomerModuleFieldErrors;
+  /** What is wrong with the entries now; the fields decide when to show it. */
+  readonly problems: ICustomerModuleFieldErrors;
   /** A failure that is no field's, in the page's language. */
   readonly failure: string | undefined;
   /** Whether the platform has not answered yet. */

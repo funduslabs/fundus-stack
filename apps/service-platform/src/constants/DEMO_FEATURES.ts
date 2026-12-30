@@ -10,7 +10,7 @@ export const DEMO_FEATURES = [
   { name: "add_webhooks", title: { en: "Webhooks", de: "Webhooks" } },
   { name: "connect_secret_sources", title: { en: "Secret sources", de: "Secret-Quellen" } },
   { name: "connect_identity_providers", title: { en: "Identity providers", de: "Identitätsanbieter" } },
-  { name: "connect_customer_services", title: { en: "Customer services", de: "Eigene Dienste" } },
-  { name: "add_customer_modules", title: { en: "Customer modules", de: "Eigene Module" } },
+  { name: "connect_customer_services", title: { en: "Backend services", de: "Backend-Dienste" } },
+  { name: "add_customer_modules", title: { en: "Frontend modules", de: "Frontend-Module" } },
   { name: "store_secrets", title: { en: "Store secrets", de: "Secrets speichern" } },
 ] as const satisfies readonly IManifestDemoFeature[];

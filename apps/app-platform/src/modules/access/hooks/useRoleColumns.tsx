@@ -21,6 +21,7 @@ export function useRoleColumns(search: string): IDataTableColumn<IRole>[] {
   return [
     {
       id: "name",
+      skeleton: "text-with-description",
       header: i18n.fixed("orgAccess.name"),
       // Takes all the width the other columns leave; longer texts are cut off instead of widening it.
       className: "max-w-64 md:max-w-0",
@@ -28,12 +29,14 @@ export function useRoleColumns(search: string): IDataTableColumn<IRole>[] {
     },
     {
       id: "permissions",
+      skeleton: "badge",
       header: t.fixed("rolesPermissions"),
       width: "8rem",
       cell: (role) => <RolePermissionCount role={role} />,
     },
     {
       id: "assignees",
+      skeleton: "badges",
       header: t.fixed("rolesAssignees"),
       width: "13rem",
       cell: (role) => <RoleAssignees role={role} />,

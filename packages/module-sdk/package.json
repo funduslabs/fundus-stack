@@ -1,6 +1,6 @@
 {
   "name": "@fundusstack/module-sdk",
-  "version": "0.90.0",
+  "version": "0.91.0",
   "description": "Everything a module of the Fundus platform is built with: the module contract (defineModule, extension points, plugins, the event bus, usePlatform), the components and styles of the design system in /components and /styles, the host side in /host, the Rsbuild preset in /build, fakes and story helpers in /fakes, and the setup of Storybook, Vitest and Playwright.",
   "license": "Apache-2.0",
   "repository": {
@@ -88,6 +88,7 @@
     "lucide-react": "catalog:",
     "openapi-fetch": "catalog:",
     "radix-ui": "catalog:",
+    "react-day-picker": "catalog:",
     "tailwind-merge": "catalog:",
     "uqr": "catalog:",
     "zod": "catalog:"

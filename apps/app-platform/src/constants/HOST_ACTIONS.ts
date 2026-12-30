@@ -1,10 +1,13 @@
+import type { IHostAction } from "../interfaces/IHostAction.ts";
+import { MODULES_AND_SERVICES_PATH } from "./MODULES_AND_SERVICES_PATH.ts";
+
 /**
  * The platform's actions in the command menu, each opening the dialog of
  * its page: the key of its label, the key of further words the search
  * matches (e.g. "add new"), a name of the `@fundusstack/module-sdk/components` icon set, the
  * page and the `action` that page answers with `useRequestedAction`, as a
- * product's `commands` do, and the tenant-wide permission the action needs
- * (hiding only, the API decides).
+ * product's `commands` do, and the tenant-wide permission the action needs,
+ * or several of which it needs one (hiding only, the API decides).
  */
 export const HOST_ACTIONS = [
   {
@@ -66,7 +69,7 @@ export const HOST_ACTIONS = [
     label: "commandMenu.actions.createSecret",
     keywords: "commandMenu.keywords.createSecret",
     icon: "key",
-    path: "/secrets",
+    path: "/organization/secrets",
     action: "create",
     permission: "platform.manage_secrets",
   },
@@ -75,8 +78,17 @@ export const HOST_ACTIONS = [
     label: "commandMenu.actions.createSecretSource",
     keywords: "commandMenu.keywords.createSecretSource",
     icon: "database",
-    path: "/secrets/sources",
+    path: "/organization/secrets/sources",
     action: "create",
     permission: "platform.manage_secrets",
   },
-] as const;
+  {
+    id: "certificate-authority",
+    label: "commandMenu.actions.certificateAuthority",
+    keywords: "commandMenu.keywords.certificateAuthority",
+    icon: "shield-check",
+    path: MODULES_AND_SERVICES_PATH,
+    action: "certificate-authority",
+    anyPermission: ["platform.manage_modules", "platform.manage_services"],
+  },
+] as const satisfies readonly IHostAction[];

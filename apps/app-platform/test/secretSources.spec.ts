@@ -47,10 +47,16 @@ test("a new source is checked, registered and opened with its state", async ({ p
   await dialog.getByLabel("Slug").fill("team-vault");
   await expect(dialog.getByText("Another secret source has this slug.")).toHaveCount(0);
   await dialog.getByRole("switch", { name: "Client certificate (mTLS)" }).click();
-  await expect(dialog.getByRole("link", { name: "Open the Certificate Authority" })).toHaveAttribute(
-    "href",
-    "/organization/certificate-authority",
-  );
+  // It opens above the form, which keeps its entries and gets the focus back.
+  const open = dialog.getByRole("button", { name: "Open the Certificate Authority" });
+  await open.click();
+  const authority = page.getByRole("dialog", { name: "Certificate Authority" });
+  await expect(authority.getByText("CN=Fundus tenant", { exact: false })).toBeVisible();
+  await expectSettledAccessible(page);
+  await page.keyboard.press("Escape");
+  await expect(authority).toHaveCount(0);
+  await expect(open).toBeFocused();
+  await expect(dialog.getByLabel("Slug")).toHaveValue("team-vault");
   await expectSettledAccessible(page);
   await submit.click();
   await expect(page.getByRole("heading", { level: 1, name: "Team vault" })).toBeVisible();

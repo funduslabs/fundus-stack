@@ -20,16 +20,19 @@ export function useAccessColumns({
   const t = useAccessText();
   const name: IDataTableColumn<IAccessRow> = {
     id: "name",
+    skeleton: "text-with-description",
     header: i18n.fixed("orgAccess.name"),
     cell: (row) => <AccessName kind={kind} row={row} />,
   };
   const id: IDataTableColumn<IAccessRow> = {
     id: "id",
+    skeleton: "code",
     header: t.fixed("id"),
     cell: (row) => <Code>{row.id}</Code>,
   };
   const reach: IDataTableColumn<IAccessRow> = {
     id: "reach",
+    skeleton: "badge",
     header: t.fixed("grantsReach"),
     cell: (row) => <AccessReachBadge isIncludingSubteams={row.isIncludingSubteams} />,
   };

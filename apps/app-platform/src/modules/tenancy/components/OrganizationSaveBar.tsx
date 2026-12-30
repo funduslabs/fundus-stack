@@ -14,7 +14,6 @@ export function OrganizationSaveBar({ form, formId }: IOrganizationSaveBarProps)
     <PageSaveBar
       isChanged={form.isChanged}
       isSaving={form.isSaving}
-      isSaveDisabled={form.isNameMissing}
       form={formId}
       save={form.save}
       onDiscard={form.discard}

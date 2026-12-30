@@ -4,7 +4,17 @@ import type { ClassProp } from "class-variance-authority/types";
 /** Returns the classes of a `Badge`: a notched outline tag, coloured by `tone` unless it has a dot. */
 export const badgeVariants: (
   props?: {
-    tone?: "success" | "neutral" | "data" | "accent" | "warning" | "danger" | "info" | null | undefined;
+    tone?:
+      | "success"
+      | "neutral"
+      | "data"
+      | "accent"
+      | "warning"
+      | "danger"
+      | "info"
+      | "external"
+      | null
+      | undefined;
     hasDot?: boolean | null | undefined;
   } & ClassProp,
 ) => string = cva(
@@ -26,6 +36,7 @@ export const badgeVariants: (
         warning: "text-warning-fg",
         danger: "text-danger-fg",
         info: "text-info-fg",
+        external: "text-external-fg",
       },
       dot: {
         true: "pl-1.5 text-fg",

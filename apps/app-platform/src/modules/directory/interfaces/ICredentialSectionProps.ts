@@ -1,3 +1,4 @@
+import type { ISkeletonShape } from "@fundusstack/module-sdk/components";
 import type { InfiniteData, UseInfiniteQueryResult } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import type { IReadCollection } from "../../../interfaces/IReadCollection.ts";
@@ -14,6 +15,8 @@ export interface ICredentialSectionProps<TAttributes> {
   readonly query: UseInfiniteQueryResult<InfiniteData<IReadCollection<TAttributes>, string>>;
   /** The headings of the columns. */
   readonly columns: readonly string[];
+  /** What the cells of every column look like, for the placeholders while the credentials load; `text` by default. */
+  readonly skeletons?: readonly ISkeletonShape[] | undefined;
   /** What the section says without a credential. */
   readonly empty: string;
   /** The cells of a credential's row. */

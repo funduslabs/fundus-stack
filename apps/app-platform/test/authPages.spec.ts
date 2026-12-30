@@ -538,8 +538,8 @@ test("my applications lists the applications the user allowed and revokes one", 
     if (url.pathname.startsWith(applications))
       sent.push(`${request.method()} ${url.pathname}${decodeURIComponent(url.search)}`);
   });
-  await openStory(page, "routes-my-applications--my-applications");
-  await expect(page.getByRole("heading", { level: 1, name: "My Applications" })).toBeVisible();
+  await openStory(page, "routes-account--my-applications");
+  await expect(page.getByRole("heading", { level: 2, name: "My Applications" })).toBeVisible();
   const table = page.getByRole("table", { name: "My Applications" });
   await expect(table.getByText("Claude Desktop")).toBeVisible();
   await expect(table.getByText("Acts as you in Notes")).toBeVisible();

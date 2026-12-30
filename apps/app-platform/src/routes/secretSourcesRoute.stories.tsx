@@ -9,7 +9,7 @@ const meta = { ...routeMeta, title: "Routes/Secret sources" } satisfies Meta;
 
 export default meta;
 
-const PATH = "/secrets/sources";
+const PATH = "/organization/secrets/sources";
 
 /** One source that answers and one that does not. */
 export const SecretSources = at({ path: PATH, heading: "Secret Sources" });

@@ -50,6 +50,11 @@
     "remove": "Filter {{group}} entfernen",
     "group": "{{group}}:"
   },
+  "datePicker": {
+    "placeholder": "Datum auswählen",
+    "calendar": "Kalender",
+    "clear": "Datum entfernen"
+  },
   "dialog": {
     "close": "Schließen"
   },
@@ -60,6 +65,7 @@
     "contact": "Sprechen Sie mit uns"
   },
   "field": {
+    "missing": "Füllen Sie dieses Feld aus.",
     "required": "*"
   },
   "infoPopover": {
@@ -93,6 +99,7 @@
     "label": "Hauptnavigation"
   },
   "tagInput": {
+    "add": "Eingabe hinzufügen",
     "remove": "{{name}} entfernen"
   },
   "toaster": {
@@ -156,6 +163,8 @@
     "submit": "Wert ersetzen"
   },
   "loginScreen": {
+    "emailInvalid": "Geben Sie eine E-Mail-Adresse wie name@example.com ein.",
+    "codeIncomplete": "Geben Sie alle sechs Ziffern des Codes ein.",
     "title": "Bei {{productName}} anmelden",
     "continueWith": "Weiter mit {{method}}",
     "divider": "oder",
@@ -216,6 +225,7 @@
     "retry": "Erneut versuchen"
   },
   "assignmentEditor": {
+    "missing": "Wählen Sie einen Eintrag zum Hinzufügen aus.",
     "name": "Name",
     "add": "Hinzufügen",
     "remove": "{{name}} entfernen"

@@ -10,6 +10,6 @@ export interface WebhookDelivery {
   readonly body: string;
   /** The status the receiver answered with; absent while the answer was held. */
   readonly status?: number;
-  /** When it arrived (epoch milliseconds). */
+  /** When the receiver got it, before it answered (epoch milliseconds on the receiver's clock, as the platform's). */
   readonly receivedAt: number;
 }
