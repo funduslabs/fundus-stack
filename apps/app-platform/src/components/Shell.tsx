@@ -22,12 +22,12 @@ import { SupportDialog } from "./SupportDialog.tsx";
  * layout route (the notifications) and the user menu on the right; the sidebar with the navigation of what the switcher selected,
  * none for a product that could not be loaded; the page of the route, marked as
  * never recorded where `useIsRecordablePage` says so; the
- * dialog with the help, which opens above it; and the questions of modules to the person who signed in.
+ * dialogs of the layout route (the account) and the one with the help, which open above it; and the questions of modules to the person who signed in.
  *
  * @param props See {@link IShellProps}.
  * @returns The frame.
  */
-export function Shell({ actions }: IShellProps): JSX.Element {
+export function Shell({ actions, dialogs }: IShellProps): JSX.Element {
   // An unavailable module has no pages to navigate: its page fills the whole width.
   const unavailable = useUnavailableModule();
   const isRecordable = useIsRecordablePage();
@@ -48,6 +48,7 @@ export function Shell({ actions }: IShellProps): JSX.Element {
             </NeverRecord>
           </AppShellBody>
         </AppShell>
+        {dialogs}
         <SupportDialog />
       </ProductFocusProvider>
     </QuestionQueueProvider>

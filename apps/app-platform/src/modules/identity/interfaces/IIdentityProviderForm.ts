@@ -8,6 +8,8 @@ export interface IIdentityProviderForm {
   readonly draft: IIdentityProviderDraft;
   /** The errors by field. */
   readonly errors: IIdentityProviderFieldErrors;
+  /** What is wrong with the entries now; the fields decide when to show it. */
+  readonly problems: IIdentityProviderFieldErrors;
   /** Why saving failed, when no field is to blame. */
   readonly failure: string | undefined;
   /** Whether the platform has not answered yet. */

@@ -1,4 +1,4 @@
-import { Alert } from "@fundusstack/module-sdk/components";
+import { Form, Alert } from "@fundusstack/module-sdk/components";
 import { type JSX, useId } from "react";
 import { useTenancyText } from "../hooks/useTenancyText.ts";
 import { PLATFORM_PERMISSIONS } from "../../../constants/PLATFORM_PERMISSIONS.ts";
@@ -22,7 +22,7 @@ export function OrganizationSettingsForm({ organization }: IOrganizationSettings
   const form = useOrganizationSettingsForm(organization);
   const formId = useId();
   return (
-    <form id={formId} onSubmit={form.submit} noValidate>
+    <Form ref={form.element} id={formId} onSubmit={form.submit}>
       {!canEdit && (
         <Alert tone="info" className="mb-6">
           {t.fixed("readOnly")}
@@ -30,6 +30,6 @@ export function OrganizationSettingsForm({ organization }: IOrganizationSettings
       )}
       <OrganizationSettingsSections organization={organization} form={form} canEdit={canEdit} />
       {canEdit && <OrganizationSaveBar form={form} formId={formId} />}
-    </form>
+    </Form>
   );
 }

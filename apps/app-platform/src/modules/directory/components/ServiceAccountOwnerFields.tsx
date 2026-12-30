@@ -1,12 +1,13 @@
-import { Combobox, Field, Input } from "@fundusstack/module-sdk/components";
-import type { JSX } from "react";
+import { Combobox, DatePicker, Field } from "@fundusstack/module-sdk/components";
+import { type JSX, useState } from "react";
 import { useHost } from "../../../hooks/useHost.ts";
+import { todayOf } from "../../../services/todayOf.ts";
 import type { IServiceAccountOwnerFieldsProps } from "../interfaces/IServiceAccountOwnerFieldsProps.ts";
-import { useOwnerOptions } from "../hooks/useOwnerOptions.ts";
+import { useOwnerOptions } from "../hooks/useOwnerOptions.tsx";
 import { useDirectoryText } from "../hooks/useDirectoryText.ts";
 
 /**
- * The owner and the expiry of a new service account.
+ * The owner and the expiry of a new service account, side by side where there is room.
  *
  * @param props The form and what it says at its fields.
  * @returns The two fields.
@@ -15,11 +16,13 @@ export function ServiceAccountOwnerFields({ form, errors }: IServiceAccountOwner
   const { i18n } = useHost();
   const t = useDirectoryText();
   const options = useOwnerOptions();
+  const [today] = useState(() => todayOf(new Date()));
   return (
-    <>
+    <div className="grid items-start gap-4 sm:grid-cols-2">
       <Field
         label={t.fixed("serviceAccountsFormOwner")}
         description={t.fixed("serviceAccountsFormOwnerDescription")}
+        isMissing={form.draft.ownerId === null}
         error={errors.owner}
         required
       >
@@ -37,8 +40,13 @@ export function ServiceAccountOwnerFields({ form, errors }: IServiceAccountOwner
         description={t.fixed("serviceAccountsFormExpiresOnDescription")}
         error={errors.expiresAt}
       >
-        <Input type="date" value={form.draft.expiresOn} onChange={form.handleExpiresOnChange} />
+        <DatePicker
+          value={form.draft.expiresOn}
+          onValueChange={form.handleExpiresOnChange}
+          min={today}
+          isClearable
+        />
       </Field>
-    </>
+    </div>
   );
 }

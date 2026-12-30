@@ -38,7 +38,10 @@ test("a name that a role has already is refused before it is sent", async ({ pag
   });
   const dialog = page.getByRole("dialog", { name: "Create a Role" });
   await dialog.getByRole("textbox", { name: "Name" }).fill("auditor");
+  await page.keyboard.press("Tab");
   await expect(dialog.getByText("A role with this name already exists.")).toBeVisible();
+  await dialog.getByRole("button", { name: "Create Role" }).click();
+  await expect(dialog.getByRole("textbox", { name: "Name" })).toBeFocused();
   expect(posts).toEqual([]);
 });
 

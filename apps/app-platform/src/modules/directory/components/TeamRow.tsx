@@ -45,7 +45,7 @@ export function TeamRow({ team, search, isDropTarget }: ITeamRowProps): JSX.Elem
         >
           <RowGrip icon={assigneeIconOf("teams")} isDraggable={drag.isDraggable} />
           <TeamName team={team} search={search} />
-          {isManaged && <SyncedBadge type="teams" />}
+          {isManaged && <SyncedBadge />}
           <span className="ms-auto flex shrink-0 items-center gap-2">
             <TeamTags team={team} />
             <RowMenu label={name} actions={actions} onOpenChange={setIsMenuOpen} className="relative z-1" />

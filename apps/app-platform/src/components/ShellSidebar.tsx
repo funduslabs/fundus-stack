@@ -1,6 +1,7 @@
 import {
   Sidebar,
   SidebarContent,
+  SidebarFooter,
   SidebarStack,
   useInAppShellDrawer,
 } from "@fundusstack/module-sdk/components";
@@ -14,6 +15,7 @@ import { useHost } from "../hooks/useHost.ts";
 import { useLastPathOutsideOrganization } from "../hooks/useLastPathOutsideOrganization.ts";
 import { useOpenModules } from "../hooks/useOpenModules.ts";
 import { isActivePath } from "../services/isActivePath.ts";
+import { SidebarDocumentationItem } from "./SidebarDocumentationItem.tsx";
 import { SidebarOrganizationArea } from "./SidebarOrganizationArea.tsx";
 import { SidebarProducts } from "./SidebarProducts.tsx";
 
@@ -22,7 +24,8 @@ import { SidebarProducts } from "./SidebarProducts.tsx";
  * switcher focused, that module's navigation (its enabled plugins of
  * `platform.navigation.items`), in the organization's area a link back to where the user came from
  * and the organization's pages by section, elsewhere ("All products") the overview
- * and the navigation of every module the user can open, one group each.
+ * and the navigation of every module the user can open, one group each. The link to the
+ * documentation stays at the bottom in all of them.
  *
  * @returns The sidebar.
  */
@@ -56,6 +59,9 @@ export function ShellSidebar(): JSX.Element {
           )}
         </SidebarStack>
       </SidebarContent>
+      <SidebarFooter>
+        <SidebarDocumentationItem />
+      </SidebarFooter>
     </Sidebar>
   );
 }

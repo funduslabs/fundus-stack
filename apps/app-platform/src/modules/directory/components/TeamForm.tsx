@@ -1,3 +1,4 @@
+import { Form } from "@fundusstack/module-sdk/components";
 import { type FormEvent, type JSX, useState } from "react";
 import { useSaveTeam } from "../hooks/useSaveTeam.ts";
 import { useTeamDraft } from "../hooks/useTeamDraft.ts";
@@ -23,13 +24,13 @@ export function TeamForm(props: ITeamFormDialogProps): JSX.Element {
   const write = useSaveTeam(props, etag);
   function handleSubmit(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault();
-    write.mutate(teamSubmissionOf(draft));
+    if (draft.name.trim() !== "" && !write.isPending) write.mutate(teamSubmissionOf(draft));
   }
   function handleCancel(): void {
     props.onOpenChange(false);
   }
   return (
-    <form className="contents" onSubmit={handleSubmit}>
+    <Form className="contents" onSubmit={handleSubmit}>
       <TeamFormFields
         parentField={<TeamMoveField draft={draft} teamId={teamId} parent={props.parent} />}
         name={draft.name}
@@ -45,12 +46,7 @@ export function TeamForm(props: ITeamFormDialogProps): JSX.Element {
           <InheritedRolesField parentId={draft.parentId} />
         )}
       </TeamFormFields>
-      <TeamFormFooter
-        isEditing={props.mode === "edit"}
-        isSaving={write.isPending}
-        isIncomplete={draft.name.trim() === ""}
-        onCancel={handleCancel}
-      />
-    </form>
+      <TeamFormFooter isEditing={props.mode === "edit"} isSaving={write.isPending} onCancel={handleCancel} />
+    </Form>
   );
 }

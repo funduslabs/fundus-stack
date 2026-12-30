@@ -15,7 +15,7 @@ export function AuthenticatorAppsNotes(props: IAuthenticatorAppsNotesProps): JSX
   const t = useIdentityText();
   return (
     <>
-      {props.isSso && <Alert tone="info">{t.fixed("appsSso")}</Alert>}
+      {props.isSso && <Alert tone="external">{t.fixed("appsSso")}</Alert>}
       {props.isBreakGlass && <Alert tone="info">{t.fixed("appsBreakGlass")}</Alert>}
       {!props.isBreakGlass && props.isOrganizationRequired && (
         <Alert tone="info">{t.fixed("appsRequired")}</Alert>

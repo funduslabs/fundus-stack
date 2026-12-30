@@ -1,4 +1,4 @@
-import { Alert, Button, DialogBody, DialogFooter } from "@fundusstack/module-sdk/components";
+import { Form, Alert, Button, DialogBody, DialogFooter } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import { PLATFORM_PERMISSIONS } from "../../../constants/PLATFORM_PERMISSIONS.ts";
 import { useHolds } from "../../../hooks/useHolds.ts";
@@ -21,7 +21,7 @@ export function CreateFolderForm(props: ICreateFolderFormProps): JSX.Element {
   const canUseSources = useHolds(PLATFORM_PERMISSIONS.manageSecrets);
   const form = useCreateFolderForm(props);
   return (
-    <form noValidate className="contents" onSubmit={form.handleSubmit}>
+    <Form className="contents" onSubmit={form.handleSubmit}>
       <DialogBody className="flex flex-col gap-6">
         {form.failure !== undefined && (
           <Alert tone="danger" role="alert">
@@ -40,6 +40,6 @@ export function CreateFolderForm(props: ICreateFolderFormProps): JSX.Element {
           {t.fixed("createFolderSubmit")}
         </Button>
       </DialogFooter>
-    </form>
+    </Form>
   );
 }

@@ -181,13 +181,24 @@ test.describe("applications", () => {
     await pickFilter(page, "Active");
     const claude = row(page, "Claude Desktop");
     await expect(claude).toBeVisible();
-    await expect(page.getByText("Redirects to com.example.app:", { exact: true })).toBeVisible();
+    await expect(claude.getByRole("cell", { name: "com.example.app:", exact: true })).toBeVisible();
     await chooseRowAction(page, "Claude Desktop", "Block");
     await page.getByRole("alertdialog").getByRole("button", { name: "Block" }).click();
     await expect(page.getByRole("alertdialog")).toHaveCount(0);
     // Blocked, it is no longer among the active ones.
     await expect(claude).toHaveCount(0);
     await expect(page.getByRole("searchbox", { name: "Search by name" })).toBeFocused();
+  });
+
+  test("shows name, client ID and redirects in columns of their own", async ({ page }) => {
+    await openStory(page, "routes-applications--applications");
+    const claude = row(page, "Claude Desktop");
+    await expect(page.getByRole("columnheader").filter({ hasText: /\S/u }).first()).toHaveText("Name");
+    await expect(claude.getByRole("cell", { name: "Claude Desktop", exact: true })).toBeVisible();
+    await expect(claude.getByRole("cell", { name: CLAUDE_DESKTOP })).toBeVisible();
+    await expect(
+      claude.getByRole("cell", { name: /127\.0\.0\.1:33418\s*claude\.example\.com/u }),
+    ).toBeVisible();
   });
 
   test("filters by status", async ({ page }) => {

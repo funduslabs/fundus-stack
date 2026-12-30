@@ -19,6 +19,7 @@ export function SourceUrlField({ form }: ISourceUrlFieldProps): JSX.Element {
     <Field
       label={t.fixed("sourceUrl")}
       description={t.fixed("sourceUrlHint")}
+      problem={form.problems.url}
       error={form.errors.url}
       required
     >

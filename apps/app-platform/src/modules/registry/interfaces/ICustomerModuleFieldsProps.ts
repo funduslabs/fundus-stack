@@ -7,6 +7,8 @@ export interface ICustomerModuleFieldsProps {
   readonly draft: ICustomerModuleDraft;
   /** Errors by field. */
   readonly errors: ICustomerModuleFieldErrors;
+  /** What is wrong with the entries now; the fields decide when to show it. */
+  readonly problems: ICustomerModuleFieldErrors;
   /** Whether the module is registered now, so its slug is asked for. */
   readonly isNew: boolean;
   /** Called with the changed form. */

@@ -1,21 +1,22 @@
 import {
+  Form,
   Button,
   DialogBody,
   DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  Field,
-  Input,
 } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import { useHost } from "../../../hooks/useHost.ts";
-import { errorText } from "../../../services/errorText.ts";
 import type { IInviteUserFormProps } from "../interfaces/IInviteUserFormProps.ts";
 import { useDirectoryText } from "../hooks/useDirectoryText.ts";
+import { InviteUserAccessFields } from "./InviteUserAccessFields.tsx";
+import { InviteUserEmailField } from "./InviteUserEmailField.tsx";
 
 /**
- * The address to invite, with the platform's refusal at the field.
+ * The address to invite, with the platform's refusal at the field, and the
+ * teams and roles of the person.
  *
  * @param props The dialog's state and the invitation.
  * @returns The form.
@@ -25,34 +26,23 @@ export function InviteUserForm({ form }: IInviteUserFormProps): JSX.Element {
   const t = useDirectoryText();
   const { invite } = form;
   return (
-    <form onSubmit={form.handleSubmit} noValidate>
+    <Form onSubmit={form.handleSubmit}>
       <DialogHeader>
         <DialogTitle>{t.fixed("invitationsInviteTitle")}</DialogTitle>
         <DialogDescription>{t.fixed("invitationsInviteDescription")}</DialogDescription>
       </DialogHeader>
-      <DialogBody>
-        <Field
-          label={t.fixed("invitationsEmail")}
-          required
-          error={invite.isError ? errorText(i18n, invite.error) : undefined}
-        >
-          <Input
-            ref={form.input}
-            type="email"
-            autoComplete="off"
-            value={form.email}
-            onChange={form.handleEmailChange}
-          />
-        </Field>
+      <DialogBody className="flex flex-col gap-4">
+        <InviteUserEmailField form={form} />
+        <InviteUserAccessFields form={form} />
       </DialogBody>
       <DialogFooter>
         <Button type="button" variant="ghost" disabled={invite.isPending} onClick={form.handleCancel}>
           {i18n.fixed("common.cancel")}
         </Button>
-        <Button type="submit" variant="primary" disabled={invite.isPending || form.email.trim() === ""}>
+        <Button type="submit" variant="primary" isLoading={invite.isPending}>
           {t.fixed("invitationsSend")}
         </Button>
       </DialogFooter>
-    </form>
+    </Form>
   );
 }

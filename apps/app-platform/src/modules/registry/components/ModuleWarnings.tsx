@@ -24,7 +24,7 @@ export function ModuleWarnings({ warnings }: IModuleWarningsProps): JSX.Element 
   const t = useRegistryText();
   if (warnings.length === 0) return null;
   return (
-    <section aria-label={t("modulesWarningsTitle")}>
+    <section aria-label={t("modulesWarningsTitle")} className="mb-5">
       <ul className="flex flex-col gap-3">
         {warnings.map((warning) => (
           <li key={warning.key}>

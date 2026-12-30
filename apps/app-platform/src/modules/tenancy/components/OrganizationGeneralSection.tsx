@@ -30,7 +30,7 @@ export function OrganizationGeneralSection(props: IOrganizationGeneralSectionPro
           label={t.fixed("nameLabel")}
           required
           disabled={!canEdit}
-          error={isNameMissing ? t.fixed("nameRequired") : undefined}
+          problem={isNameMissing && t.fixed("nameRequired")}
         >
           <Input value={draft.name} maxLength={120} onChange={handleNameChange} />
         </Field>

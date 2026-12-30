@@ -13,24 +13,21 @@ import { MAX_TEAM_NAME_LENGTH } from "../constants/MAX_TEAM_NAME_LENGTH.ts";
  * @param props The values, the further fields, the refusal and what changes them.
  * @returns The body of the dialog.
  */
-export function TeamFormFields({
-  name,
-  description,
-  isManaged,
-  error,
-  onNameChange,
-  onDescriptionChange,
-  parentField,
-  children,
-}: ITeamFormFieldsProps): JSX.Element {
+export function TeamFormFields(props: ITeamFormFieldsProps): JSX.Element {
+  const { name, description, isManaged, error, onNameChange, onDescriptionChange } = props;
   const { i18n } = useHost();
   const t = useDirectoryText();
   const errorTextOf = useTeamErrorText();
   return (
     <DialogBody className="flex flex-col gap-5">
-      {isManaged && <Alert tone="info">{t.fixed("teamsManagedForm")}</Alert>}
-      {parentField}
-      <Field label={i18n.fixed("orgAccess.name")} required disabled={isManaged}>
+      {isManaged && <Alert tone="external">{t.fixed("teamsManagedForm")}</Alert>}
+      {props.parentField}
+      <Field
+        label={i18n.fixed("orgAccess.name")}
+        required
+        isMissing={name.trim() === ""}
+        disabled={isManaged}
+      >
         <Input value={name} maxLength={MAX_TEAM_NAME_LENGTH} onChange={onNameChange} />
       </Field>
       <Field label={i18n.fixed("orgAccess.description")} disabled={isManaged}>
@@ -40,7 +37,7 @@ export function TeamFormFields({
           onChange={onDescriptionChange}
         />
       </Field>
-      {children}
+      {props.children}
       {error !== null && (
         <Alert tone="danger" role="alert" title={i18n.fixed("orgAccess.notSaved")}>
           {errorTextOf(error)}

@@ -1,5 +1,6 @@
 import { LoginScreen } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
+import { SignInSkeleton } from "./SignInSkeleton.tsx";
 import { useAuthText } from "../hooks/useAuthText.ts";
 import { useSignInFlow } from "../hooks/useSignInFlow.ts";
 import type { ISignInPageProps } from "../interfaces/ISignInPageProps.ts";
@@ -24,7 +25,13 @@ export function SignInScreen({ i18n, forceSignIn, ...props }: ISignInPageProps):
     return <RecoveryCodesLost language={language} onContinue={flow.handleContinue} />;
   // A read failed: the form would act on a state that may have moved on.
   if (flow.isStalled) return <SignInStalled language={language} flow={flow} />;
-  if (flow.step === undefined || flow.offer === undefined) return <AuthLoading label={t("signInLoading")} />;
+  if (flow.step === undefined || flow.offer === undefined) {
+    return (
+      <AuthLoading label={t("signInLoading")}>
+        <SignInSkeleton />
+      </AuthLoading>
+    );
+  }
   const { methods, privacyNoticeUrls } = flow.offer;
   return (
     <LoginScreen

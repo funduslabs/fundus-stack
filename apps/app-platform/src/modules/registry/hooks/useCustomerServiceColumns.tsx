@@ -25,7 +25,7 @@ export function useCustomerServiceColumns(): IDataTableColumn<ICustomerService>[
         </Link>
       ),
     },
-    { id: "slug", header: t.fixed("columnSlug"), cell: (row) => <Code>{row.slug}</Code> },
+    { id: "slug", skeleton: "code", header: t.fixed("columnSlug"), cell: (row) => <Code>{row.slug}</Code> },
     {
       id: "url",
       header: t.fixed("columnUrl"),
@@ -33,11 +33,13 @@ export function useCustomerServiceColumns(): IDataTableColumn<ICustomerService>[
     },
     {
       id: "status",
+      skeleton: "badge",
       header: t.fixed("columnStatus"),
       cell: (row) => <CustomerServiceStatusBadge status={row.status} />,
     },
     {
       id: "manifest",
+      skeleton: "badge",
       header: t.fixed("columnManifest"),
       cell: (row) => <CustomerServiceManifestState service={row} />,
     },

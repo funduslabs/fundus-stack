@@ -1,5 +1,5 @@
-import { Skeleton } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
+import { UserSectionsSkeleton } from "./UserSectionsSkeleton.tsx";
 import { InlineReadError } from "../../../components/InlineReadError.tsx";
 import { useUserDocument } from "../hooks/useUserDocument.ts";
 import type { IPrincipalDrawerContentProps } from "../interfaces/IPrincipalDrawerContentProps.ts";
@@ -16,5 +16,5 @@ export function UserDrawerContent({ id }: IPrincipalDrawerContentProps): JSX.Ele
   // First, so a deleted user does not turn into an error while the drawer closes.
   if (user.data !== undefined) return <UserSections userId={id} document={user.data} />;
   if (user.isError) return <InlineReadError error={user.error} onRetry={() => void user.refetch()} />;
-  return <Skeleton className="h-56 w-full" />;
+  return <UserSectionsSkeleton />;
 }

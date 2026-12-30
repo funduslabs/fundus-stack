@@ -77,7 +77,7 @@ test.describe("the browser", () => {
       "STRIPE_API_KEY",
       "STRIPE_WEBHOOK_SECRET",
     ]);
-    expect(await addressOf(page)).toBe("/secrets?path=%2Fpayments");
+    expect(await addressOf(page)).toBe("/organization/secrets?path=%2Fpayments");
     await page.getByRole("navigation", { name: "Folder" }).getByRole("link", { name: "All Secrets" }).click();
     await expect(contents(page, "/")).toBeVisible();
   });
@@ -171,7 +171,7 @@ test.describe("creating", () => {
     await dialog.getByLabel("Name").fill("refunds");
     await dialog.getByRole("button", { name: "Create Folder" }).click();
     await expect(page.getByText("This folder is empty")).toBeVisible();
-    expect(await addressOf(page)).toBe("/secrets?path=%2Fpayments%2Frefunds");
+    expect(await addressOf(page)).toBe("/organization/secrets?path=%2Fpayments%2Frefunds");
   });
 
   test("a folder from a source navigates its paths live", async ({ page }) => {
@@ -202,7 +202,7 @@ test.describe("creating", () => {
         relationships: { source: { data: { type: "secret-sources" } } },
       },
     });
-    expect(await addressOf(page)).toBe("/secrets?path=%2Fvault");
+    expect(await addressOf(page)).toBe("/organization/secrets?path=%2Fvault");
   });
 });
 

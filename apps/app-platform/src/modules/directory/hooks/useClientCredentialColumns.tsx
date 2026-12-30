@@ -20,6 +20,7 @@ export function useClientCredentialColumns(): IDataTableColumn<IServiceAccountCr
   return [
     {
       id: "name",
+      skeleton: "text-with-description",
       header: t.fixed("serviceAccountsCredentialsColumnsName"),
       cell: (credential) => <ClientCredentialName credential={credential} />,
     },

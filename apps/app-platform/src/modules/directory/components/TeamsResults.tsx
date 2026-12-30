@@ -1,8 +1,8 @@
-import { EmptyState, Spinner } from "@fundusstack/module-sdk/components";
+import { EmptyState } from "@fundusstack/module-sdk/components";
 import { Users } from "lucide-react";
 import { type JSX, useDeferredValue } from "react";
+import { TeamRowsSkeleton } from "./TeamRowsSkeleton.tsx";
 import { MIN_SEARCH_LENGTH } from "../../../constants/MIN_SEARCH_LENGTH.ts";
-import { useHost } from "../../../hooks/useHost.ts";
 import type { ITeamsResultsProps } from "../interfaces/ITeamsResultsProps.ts";
 import { TeamDragArea } from "./TeamDragArea.tsx";
 import { TeamList } from "./TeamList.tsx";
@@ -17,7 +17,6 @@ import { useFoundTeams } from "../hooks/useFoundTeams.ts";
  * @returns The teams, or that there are none.
  */
 export function TeamsResults({ search, shouldShowMembers }: ITeamsResultsProps): JSX.Element {
-  const { i18n } = useHost();
   const t = useDirectoryText();
   const deferredSearch = useDeferredValue(search.trim());
   const isSearching = deferredSearch.length >= MIN_SEARCH_LENGTH;
@@ -26,7 +25,7 @@ export function TeamsResults({ search, shouldShowMembers }: ITeamsResultsProps):
   function handleMore(): void {
     void teams.fetchNextPage();
   }
-  if (teams.isPending) return <Spinner label={i18n.t("orgAccess.loading")} />;
+  if (teams.isPending) return <TeamRowsSkeleton kind="teams" count={5} isTopLevel />;
   if (items.length === 0) {
     return (
       <EmptyState

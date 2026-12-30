@@ -1,5 +1,6 @@
 import { expect, expectAccessible, openStory, test } from "@fundusstack/module-sdk/playwright";
 import type { Locator, Page, Request } from "playwright/test";
+import { chooseRowAction } from "./support/chooseRowAction.ts";
 import { expectSettledAccessible } from "./support/expectSettledAccessible.ts";
 
 const CUSTOMER_MODULES = "/api/platform/v1/organization/customer-modules";
@@ -38,8 +39,8 @@ const steps = (page: Page) => checks(page).getByRole("list", { name: "Steps of t
 
 /** Registers a customer module through the dialog of the story `RegisterModule`, confirming its risk. */
 async function register(page: Page, values: { slug: string; name: string; url: string }): Promise<void> {
-  await openStory(page, "routes-modules--register-module");
-  const dialog = page.getByRole("dialog", { name: "Register a Customer Module" });
+  await openStory(page, "routes-modules-and-services--register-module");
+  const dialog = page.getByRole("dialog", { name: "Register a Frontend Module" });
   await fill(dialog, values);
   await dialog.getByRole("button", { name: "Register" }).click();
   await risk(page).getByRole("button", { name: "I understand, continue" }).click();
@@ -58,8 +59,8 @@ test("an admin registers a customer module after confirming its risk, and it is 
   page,
 }) => {
   const requests = recordRequests(page);
-  await openStory(page, "routes-modules--register-module");
-  const dialog = page.getByRole("dialog", { name: "Register a Customer Module" });
+  await openStory(page, "routes-modules-and-services--register-module");
+  const dialog = page.getByRole("dialog", { name: "Register a Frontend Module" });
   await fill(dialog, {
     slug: "x-invoices",
     name: "Invoices",
@@ -111,7 +112,7 @@ test("an admin registers a customer module after confirming its risk, and it is 
   expect(sent[1]?.headers()["if-match"]).toMatch(/^"/u);
   await expectAccessible(page);
 
-  await page.getByRole("link", { name: "Modules" }).first().click();
+  await page.getByRole("link", { name: "Modules and Services" }).first().click();
   await expect(page.getByRole("row", { name: /Invoices/u }).getByText("On the next page load")).toBeVisible();
 });
 
@@ -183,8 +184,8 @@ test("a module that wants a place another module has passes, is switched on and 
 
 test("a slug without x- is refused at the slug, and nothing is sent", async ({ page }) => {
   const requests = recordRequests(page);
-  await openStory(page, "routes-modules--register-module");
-  const dialog = page.getByRole("dialog", { name: "Register a Customer Module" });
+  await openStory(page, "routes-modules-and-services--register-module");
+  const dialog = page.getByRole("dialog", { name: "Register a Frontend Module" });
   await fill(dialog, { slug: "orders", name: "Orders", url: "https://orders.kestrel.example/module" });
   await dialog.getByRole("button", { name: "Register" }).click();
 
@@ -196,8 +197,8 @@ test("a slug without x- is refused at the slug, and nothing is sent", async ({ p
 });
 
 test("a slug the organization has and a URL the platform refuses show at their fields", async ({ page }) => {
-  await openStory(page, "routes-modules--register-module");
-  const dialog = page.getByRole("dialog", { name: "Register a Customer Module" });
+  await openStory(page, "routes-modules-and-services--register-module");
+  const dialog = page.getByRole("dialog", { name: "Register a Frontend Module" });
 
   await fill(dialog, { slug: "x-banner-a", name: "Another banner", url: "https://banner.kestrel.example" });
   await dialog.getByRole("button", { name: "Register" }).click();
@@ -214,14 +215,15 @@ test("a slug the organization has and a URL the platform refuses show at their f
 });
 
 test("lists every module in registration order with its source, version and state", async ({ page }) => {
-  await openStory(page, "routes-modules--modules");
+  await openStory(page, "routes-modules-and-services--modules-and-services");
   const rows = page.getByRole("row");
   await expect(rows.filter({ hasText: "Banner A" }).getByText("Active", { exact: true })).toBeVisible();
-  const names = await page
-    .getByRole("table", { name: "Modules" })
+  const cells = await page
+    .getByRole("table", { name: "Frontend modules" })
     .locator("tbody tr td:first-child")
     .allInnerTexts();
-  expect(names).toEqual([
+  // Below the name of a module of the installation a badge says so.
+  expect(cells.map((text) => text.split("\n")[0])).toEqual([
     "Notes",
     "Gateway",
     "Connector",
@@ -239,18 +241,14 @@ test("lists every module in registration order with its source, version and stat
   await expect(rows.filter({ hasText: "Legacy" }).getByText("Unavailable")).toBeVisible();
   await expect(rows.filter({ hasText: "Broken" }).getByText("Defective")).toBeVisible();
   const archive = rows.filter({ hasText: "Archive" });
-  await expect(archive.getByText("Customer")).toBeVisible();
+  await expect(archive.getByText("Installation")).toHaveCount(0);
   await expect(archive.getByText("Off", { exact: true })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Show the Certificate Authority" })).toHaveAttribute(
-    "href",
-    "/organization/certificate-authority",
-  );
   await expectAccessible(page);
 });
 
 test("shows the host's warnings live, and sends none of them anywhere", async ({ page }) => {
   const requests = recordRequests(page);
-  await openStory(page, "routes-modules--modules");
+  await openStory(page, "routes-modules-and-services--modules-and-services");
   const shown = warnings(page);
 
   const conflict = shown
@@ -280,10 +278,10 @@ test("without the permission to manage modules the page is not found and shows n
   page,
 }) => {
   const requests = recordRequests(page);
-  await openStory(page, "routes-modules--without-permission");
+  await openStory(page, "routes-modules-and-services--without-permission");
   await expect(page.getByRole("heading", { level: 1, name: "Page Not Found" })).toBeVisible();
   await expect(warnings(page)).toHaveCount(0);
-  await expect(page.getByRole("link", { name: "Modules" })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Modules and Services" })).toHaveCount(0);
   expect(requests.filter((request) => request.url().includes("/customer-modules"))).toEqual([]);
 });
 
@@ -298,25 +296,31 @@ test("a new URL asks to confirm the risk and runs the checks again, a new name d
 }) => {
   const requests = recordRequests(page);
   await openStory(page, "routes-customer-module--customer-module");
-  await expect(page.getByRole("link", { name: "Modules" }).first()).toHaveAttribute(
+  await expect(page.getByRole("link", { name: "Modules and Services" }).first()).toHaveAttribute(
     "href",
-    "/organization/modules",
+    "/organization/modules-and-services",
   );
 
-  await page.getByRole("textbox", { name: "Name" }).fill("Banner Alpha");
-  await page.getByRole("button", { name: "Save" }).click();
+  const edit = page.getByRole("dialog", { name: "Edit Frontend Module" });
+  const save = edit.getByRole("button", { name: "Save Changes" });
+  await page.getByRole("button", { name: "Edit" }).click();
+  await edit.getByRole("textbox", { name: "Name" }).fill("Banner Alpha");
+  await save.click();
+  await expect(edit).toBeHidden();
   await expect(page.getByRole("heading", { level: 1, name: "Banner Alpha" })).toBeVisible();
   await expect(risk(page)).toHaveCount(0);
   await expect(checks(page)).toHaveCount(0);
 
-  await page.getByRole("textbox", { name: "URL" }).fill("https://alpha.kestrel.example/module");
-  await page.getByRole("button", { name: "Save" }).click();
+  await page.getByRole("button", { name: "Edit" }).click();
+  await edit.getByRole("textbox", { name: "URL" }).fill("https://alpha.kestrel.example/module");
+  await save.click();
   await risk(page).getByRole("button", { name: "Cancel" }).click();
   expect(changesOf(requests)).toHaveLength(1);
 
-  await page.getByRole("button", { name: "Save" }).click();
+  await save.click();
   await risk(page).getByRole("button", { name: "I understand, continue" }).click();
   await expect(risk(page)).toHaveCount(0);
+  await expect(edit).toBeHidden();
   // The new URL is saved switched off, checked in this browser, then switched on again.
   await expect(
     checks(page).getByText("The checks passed: “Banner Alpha” is on from the next page load."),
@@ -345,6 +349,45 @@ test("an admin switches a customer module off, on after its checks, and removes 
   await page.getByRole("button", { name: "Remove" }).click();
   const confirm = page.getByRole("alertdialog", { name: "Remove “Banner A”?" });
   await confirm.getByRole("button", { name: "Remove" }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "Modules" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Modules and Services" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Banner A" })).toHaveCount(0);
+});
+
+test("each list shows for its own permission only", async ({ page }) => {
+  const requests = recordRequests(page);
+  await openStory(page, "routes-modules-and-services--only-customer-services");
+  await expect(page.getByRole("heading", { level: 2, name: "Backend Services" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 2, name: "Frontend Modules" })).toHaveCount(0);
+  await expect(warnings(page)).toHaveCount(0);
+  expect(requests.filter((request) => request.url().includes("/customer-modules"))).toEqual([]);
+
+  await openStory(page, "routes-modules-and-services--only-modules");
+  await expect(page.getByRole("heading", { level: 2, name: "Frontend Modules" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 2, name: "Backend Services" })).toHaveCount(0);
+});
+
+test("with a page of the products, only the organization's own modules and their warnings show", async ({
+  page,
+}) => {
+  await openStory(page, "routes-modules-and-services--with-products-page");
+  const table = page.getByRole("table", { name: "Frontend modules" });
+  await expect(table.getByRole("link", { name: "Banner A" })).toBeVisible();
+  await expect(table.getByText("Installation")).toHaveCount(0);
+  await expect(table.getByRole("row", { name: /^(?:Notes|Gateway|Legacy|Fundus Cloud)/u })).toHaveCount(0);
+  await expect(warnings(page).getByText("Defective and off: Broken")).toBeVisible();
+  await expect(warnings(page).getByText(/Legacy/u)).toHaveCount(0);
+});
+
+test("a new URL from the menu of a row leads to the module's page, where its checks run", async ({
+  page,
+}) => {
+  await openStory(page, "routes-modules-and-services--only-modules");
+  await chooseRowAction(page, "Banner A", "Edit");
+  const dialog = page.getByRole("dialog", { name: "Edit Frontend Module" });
+  await dialog.getByRole("textbox", { name: "URL" }).fill("https://alpha.kestrel.example/module");
+  await dialog.getByRole("button", { name: "Save Changes" }).click();
+  await risk(page).getByRole("button", { name: "I understand, continue" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Banner A" })).toBeVisible();
+  await expect(checks(page).getByText(/^The checks passed/u)).toBeVisible();
+  await expect(page.getByText("https://alpha.kestrel.example/module")).toBeVisible();
 });

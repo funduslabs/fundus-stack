@@ -4,6 +4,7 @@ import type { IHostNavigationSection } from "../interfaces/IHostNavigationSectio
 export const HOST_NAVIGATION_SECTIONS = [
   "directory",
   "access",
+  "secrets",
   "integrations",
   "settings",
   "platform",

@@ -15,20 +15,20 @@
     "organization": "Organization",
     "signOutFailed": "Signing out failed. Try again.",
     "applications": "Applications",
-    "customerServices": "Customer Services",
-    "modules": "Modules",
-    "certificateAuthority": "Certificate Authority",
+    "modulesAndServices": "Modules and Services",
     "myApplications": "My Applications",
     "profile": "Profile",
     "sections": {
       "directory": "Directory",
       "access": "Access",
+      "secrets": "Secrets",
       "integrations": "Integrations",
       "settings": "Settings",
       "platform": "Platform"
     },
     "secrets": "Secrets",
-    "secretSources": "Secret Sources"
+    "secretSources": "Secret Sources",
+    "documentation": "Documentation"
   },
   "commandMenu": {
     "open": "Search or run a command",
@@ -46,13 +46,15 @@
       "createWebhook": "Create Webhook",
       "createIdentityProvider": "Create Identity Provider",
       "createSecret": "New Secret",
-      "createSecretSource": "New Source"
+      "createSecretSource": "New Source",
+      "certificateAuthority": "Show Certificate Authority"
     },
     "keywords": {
       "invite": "add new member email",
       "create": "add new",
       "createSecret": "create add secret password token key",
-      "createSecretSource": "create add secret source vault"
+      "createSecretSource": "create add secret source vault",
+      "certificateAuthority": "certificate trust tls mtls pem ca"
     }
   },
   "home": {
@@ -235,8 +237,8 @@
     "add_webhooks": "Webhooks",
     "connect_secret_sources": "Secret Sources",
     "connect_identity_providers": "Identity Providers",
-    "connect_customer_services": "Customer Services",
-    "add_customer_modules": "Customer Modules",
+    "connect_customer_services": "Backend Services",
+    "add_customer_modules": "Frontend Modules",
     "store_secrets": "Store Secrets"
   },
   "tours": {
@@ -249,5 +251,12 @@
   "support": {
     "title": "Support",
     "keywords": "help contact question problem"
+  },
+  "account": {
+    "title": "Account",
+    "profile": "Profile",
+    "profileDescription": "Your account, how the console looks to you, and how you sign in.",
+    "applications": "My Applications",
+    "applicationsDescription": "The applications you allowed to act for you. Revoke one to end its access at once."
   }
 }

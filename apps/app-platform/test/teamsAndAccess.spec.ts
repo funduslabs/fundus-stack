@@ -78,8 +78,10 @@ test("a user without the permissions is offered none of the organization's scree
   );
   await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
   await read;
-  // Without any of its pages the organization's name is plain text, not a menu.
-  await expect(page.getByRole("button", { name: "Kestrel Logistics, organization" })).toHaveCount(0);
+  // Only the secrets stay, for everybody: who sees which is decided per folder.
+  await page.getByRole("button", { name: "Kestrel Logistics, organization" }).click();
+  await expect(page.getByRole("menuitem")).toHaveText(["Secrets"]);
+  await page.keyboard.press("Escape");
   await expect(page.getByRole("link", { name: "Teams" })).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Roles" })).toHaveCount(0);
 });
@@ -201,9 +203,7 @@ test("a member who may only read sees the team's access but no way to change it"
   await openStory(page, "routes-team--team-as-viewer");
   await expect(page.getByRole("heading", { level: 1, name: "Engineering" })).toBeVisible();
   await expect(page.getByRole("table", { name: "Permissions" })).toBeVisible();
-  await expect(
-    page.getByText("Permissions given directly, in addition to those of the roles."),
-  ).toBeVisible();
+  await expect(page.getByText("Given directly. The permissions add to those of the roles.")).toBeVisible();
   await expect(page.getByRole("button", { name: "Assign Permissions" })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Assign Roles" })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Add Members" })).toHaveCount(0);

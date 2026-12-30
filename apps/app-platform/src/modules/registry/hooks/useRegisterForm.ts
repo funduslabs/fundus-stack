@@ -28,6 +28,7 @@ export function useRegisterForm(isOpen: boolean, onRegistered: (id: string) => v
   const register = useRegisterCustomerService(flow);
   const form = useRef<HTMLFormElement>(null);
   const [draft, setDraft] = useState(EMPTY_DRAFT);
+  const problems = draftErrorsOf(draft, true, t);
   const [errors, setErrors] = useState<ICustomerServiceFieldErrors>({});
   const [failure, setFailure] = useState<string>();
   useFocusFirstError(form, errors);
@@ -38,11 +39,10 @@ export function useRegisterForm(isOpen: boolean, onRegistered: (id: string) => v
   };
   const handleSubmit = (event: FormEvent<HTMLFormElement>): void => {
     event.preventDefault();
-    const found = draftErrorsOf(draft, true, t);
-    setErrors(found);
+    setErrors({});
     setFailure(undefined);
     if (register.isPending) return;
-    if (hasFieldErrors(found)) return flow.fail();
+    if (hasFieldErrors(problems)) return flow.fail();
     register.mutate(toCreateInput(draft), {
       onSuccess: (created) => onRegistered(created.id),
       onError: (error) => {
@@ -53,5 +53,5 @@ export function useRegisterForm(isOpen: boolean, onRegistered: (id: string) => v
     });
   };
   const { isPending } = register;
-  return { form, draft, errors, failure, isPending, handleChange: setDraft, handleSubmit, reset };
+  return { form, draft, problems, errors, failure, isPending, handleChange: setDraft, handleSubmit, reset };
 }

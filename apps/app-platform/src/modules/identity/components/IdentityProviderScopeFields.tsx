@@ -17,6 +17,7 @@ export function IdentityProviderScopeFields(props: IIdentityProviderFieldsProps)
       <Field
         label={t.fixed("formScopes")}
         description={t.fixed("formScopesDescription")}
+        problem={props.problems.scopesText}
         error={props.errors.scopesText}
       >
         <Input autoComplete="off" spellCheck={false} {...draftInputOf(props, "scopesText")} />
@@ -24,6 +25,7 @@ export function IdentityProviderScopeFields(props: IIdentityProviderFieldsProps)
       <Field
         label={t.fixed("formEmailDomains")}
         description={t.fixed("formEmailDomainsDescription")}
+        problem={props.problems.emailDomainsText}
         error={props.errors.emailDomainsText}
       >
         <Input

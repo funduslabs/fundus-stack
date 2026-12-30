@@ -16,17 +16,12 @@ export function CreateServiceAccountFooter({
 }: ICreateServiceAccountFooterProps): JSX.Element {
   const { i18n } = useHost();
   const t = useDirectoryText();
-  const { draft, create } = form;
   return (
     <DialogFooter>
       <Button type="button" variant="ghost" onClick={onCancel}>
         {i18n.fixed("common.cancel")}
       </Button>
-      <Button
-        type="submit"
-        variant="primary"
-        disabled={draft.name.trim() === "" || draft.ownerId === null || create.isPending}
-      >
+      <Button type="submit" variant="primary" isLoading={form.create.isPending}>
         {t.fixed("serviceAccountsFormSubmit")}
       </Button>
     </DialogFooter>

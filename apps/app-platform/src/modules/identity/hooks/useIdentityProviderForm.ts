@@ -28,6 +28,7 @@ export function useIdentityProviderForm(
   const t = useIdentityProvidersText();
   const { i18n } = useHost();
   const [draft, setDraft] = useState(() => identityProviderDraftOf(provider));
+  const problems = identityProviderDraftErrorsOf(draft, provider === undefined, t);
   const [errors, setErrors] = useState<IIdentityProviderFieldErrors>({});
   const [failure, setFailure] = useState<string>();
   const formRef = useRef<HTMLFormElement>(null);
@@ -44,12 +45,11 @@ export function useIdentityProviderForm(
   const handleSubmit = (event: FormEvent<HTMLFormElement>): void => {
     event.preventDefault();
     if (save.isPending) return;
-    const found = identityProviderDraftErrorsOf(draft, provider === undefined, t);
     setFailure(undefined);
-    setErrors(found);
-    if (Object.keys(found).length === 0) save.mutate(draft);
+    setErrors({});
+    if (Object.keys(problems).length === 0) save.mutate(draft);
     else flow.fail();
   };
   const handleChange = (changed: IIdentityProviderDraft): void => setDraft(changed);
-  return { draft, errors, failure, isPending: save.isPending, formRef, handleChange, handleSubmit };
+  return { draft, problems, errors, failure, isPending: save.isPending, formRef, handleChange, handleSubmit };
 }

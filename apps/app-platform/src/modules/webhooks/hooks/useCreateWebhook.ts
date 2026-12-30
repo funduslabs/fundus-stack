@@ -1,6 +1,6 @@
 import { usePlatformClient, valueOrThrow } from "@fundusstack/platform-sdk/react";
 import { type UseMutationResult, useMutation } from "@tanstack/react-query";
-import type { ICreateWebhookInput } from "../interfaces/ICreateWebhookInput.ts";
+import type { IWebhookInput } from "../interfaces/IWebhookInput.ts";
 import type { IUseCreateWebhookArgs } from "../interfaces/IUseCreateWebhookArgs.ts";
 import { useRefreshWebhooks } from "./useRefreshWebhooks.ts";
 
@@ -18,10 +18,10 @@ export function useCreateWebhook({
   flow,
   onCreated,
   onError,
-}: IUseCreateWebhookArgs): UseMutationResult<void, Error, ICreateWebhookInput> {
+}: IUseCreateWebhookArgs): UseMutationResult<void, Error, IWebhookInput> {
   const { client } = usePlatformClient();
   const refresh = useRefreshWebhooks();
-  const create = flow.track(async (input: ICreateWebhookInput) =>
+  const create = flow.track(async (input: IWebhookInput) =>
     valueOrThrow(
       await client.webhookSubscriptions.create({
         url: input.url,
@@ -31,7 +31,7 @@ export function useCreateWebhook({
     ),
   );
   return useMutation({
-    mutationFn: async (input: ICreateWebhookInput) => {
+    mutationFn: async (input: IWebhookInput) => {
       const created = await create(input);
       void refresh();
       onCreated(created);

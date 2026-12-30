@@ -63,6 +63,7 @@ function CredentialsEmpty(): JSX.Element {
   const t = useDirectoryText();
   return (
     <EmptyState
+      size="compact"
       icon={<KeyRound />}
       title={t.fixed("serviceAccountsCredentialsEmpty")}
       description={t.fixed("serviceAccountsCredentialsEmptyDescription")}

@@ -1,4 +1,5 @@
 import {
+  Form,
   Alert,
   Button,
   DialogBody,
@@ -27,9 +28,10 @@ export function IdentityProviderForm({
 }: IIdentityProviderFormProps): JSX.Element {
   const t = useIdentityProvidersText();
   const form = useIdentityProviderForm(provider, onSaved);
+  const { draft, problems, errors } = form;
   const isNew = provider === undefined;
   return (
-    <form ref={form.formRef} noValidate onSubmit={form.handleSubmit} className="flex min-h-0 flex-col">
+    <Form ref={form.formRef} onSubmit={form.handleSubmit} className="flex min-h-0 flex-col">
       <DialogHeader>
         <DialogTitle>{t.fixed(isNew ? "formCreateTitle" : "formEditTitle")}</DialogTitle>
         <DialogDescription>
@@ -42,12 +44,7 @@ export function IdentityProviderForm({
             {form.failure}
           </Alert>
         )}
-        <IdentityProviderFields
-          draft={form.draft}
-          errors={form.errors}
-          isNew={isNew}
-          onChange={form.handleChange}
-        />
+        <IdentityProviderFields {...{ draft, problems, errors, isNew }} onChange={form.handleChange} />
       </DialogBody>
       <DialogFooter>
         <Button type="button" variant="secondary" disabled={form.isPending} onClick={onCancel}>
@@ -57,6 +54,6 @@ export function IdentityProviderForm({
           {t.fixed(isNew ? "formCreate" : "formSave")}
         </Button>
       </DialogFooter>
-    </form>
+    </Form>
   );
 }

@@ -20,26 +20,20 @@ export function useClientCredentialIssue({
 }: IUseClientCredentialIssueArgs): IClientCredentialIssue {
   const [name, setName] = useState("");
   const [publicKeyText, setPublicKeyText] = useState("");
-  const [isPublicKeyRefused, setIsPublicKeyRefused] = useState(false);
   const request = useClientCredentialRequest({ serviceAccount, kind, onRegistered: onClose });
   const secretField = useSecretFocus(request.created);
   return {
     ...request,
     name,
     publicKeyText,
-    isPublicKeyRefused,
     secretField,
     handleNameChange: (event) => setName(event.target.value),
-    handlePublicKeyChange: (event) => {
-      setPublicKeyText(event.target.value);
-      setIsPublicKeyRefused(false);
-    },
+    handlePublicKeyChange: (event) => setPublicKeyText(event.target.value),
     handleSubmit: (event) => {
       event.preventDefault();
       const publicKey = kind === "key" ? publicKeyOf(publicKeyText) : undefined;
-      const isRefused = kind === "key" && publicKey === undefined;
-      setIsPublicKeyRefused(isRefused);
-      if (!isRefused) request.issue({ name: name.trim(), publicKey });
+      const isInvalid = name.trim() === "" || (kind === "key" && publicKey === undefined);
+      if (!isInvalid && !request.isPending) request.issue({ name: name.trim(), publicKey });
     },
     handleClose: () => {
       // A secret being created would be live without anyone having seen it.

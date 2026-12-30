@@ -7,6 +7,7 @@ import { ConfirmDialog } from "../../../components/ConfirmDialog.tsx";
 import type { IUserListProps } from "../interfaces/IUserListProps.ts";
 import { useUserColumns } from "../hooks/useUserColumns.tsx";
 import { useUserRowActions } from "../hooks/useUserRowActions.tsx";
+import { userRowClassesOf } from "../services/userRowClassesOf.ts";
 import { useDirectoryText } from "../hooks/useDirectoryText.ts";
 
 /**
@@ -32,6 +33,7 @@ export function UsersDataTable({ list }: IUserListProps): JSX.Element {
         getRowId={(user) => user.id}
         onRowClick={handleRowClick}
         getRowActions={getRowActions}
+        getRowClassName={userRowClassesOf}
         getRowLabel={(user) => user.displayName ?? user.id}
         sort={list.sort}
         onSortChange={list.handleSortChange}

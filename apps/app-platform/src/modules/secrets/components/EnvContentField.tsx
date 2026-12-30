@@ -7,10 +7,10 @@ import type { IEnvContentFieldProps } from "../interfaces/IEnvContentFieldProps.
 /**
  * The content of a `.env` file, pasted or read from a file in the browser.
  *
- * @param props The content, what takes a new one, and whether it is missing.
+ * @param props The content and what takes a new one.
  * @returns The field.
  */
-export function EnvContentField({ value, onChange, isMissing }: IEnvContentFieldProps): JSX.Element {
+export function EnvContentField({ value, onChange }: IEnvContentFieldProps): JSX.Element {
   const t = useSecretsText();
   const fileInput = useRef<HTMLInputElement>(null);
   function handleChange(event: ChangeEvent<HTMLTextAreaElement>): void {
@@ -29,7 +29,7 @@ export function EnvContentField({ value, onChange, isMissing }: IEnvContentField
         className="w-full"
         label={t.fixed("importContent")}
         description={t.fixed("importContentHint")}
-        error={isMissing ? t.fixed("importContentMissing") : undefined}
+        problem={value.trim() === "" && t.fixed("importContentMissing")}
         required
       >
         <Textarea

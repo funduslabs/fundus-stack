@@ -1,5 +1,6 @@
 import { Field, Textarea } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
+import { publicKeyOf } from "../services/publicKeyOf.ts";
 import type { IPublicKeyFieldProps } from "../interfaces/IPublicKeyFieldProps.ts";
 import { useDirectoryText } from "../hooks/useDirectoryText.ts";
 
@@ -11,11 +12,15 @@ import { useDirectoryText } from "../hooks/useDirectoryText.ts";
  */
 export function PublicKeyField({ issue, isRefused }: IPublicKeyFieldProps): JSX.Element {
   const t = useDirectoryText();
+  const isMissing = issue.publicKeyText.trim() === "";
+  const invalid = t.fixed("serviceAccountsCredentialsFormPublicKeyInvalid");
   return (
     <Field
       label={t.fixed("serviceAccountsCredentialsFormPublicKey")}
       description={t.fixed("serviceAccountsCredentialsFormPublicKeyDescription")}
-      error={isRefused ? t.fixed("serviceAccountsCredentialsFormPublicKeyInvalid") : undefined}
+      isMissing={isMissing}
+      problem={!isMissing && publicKeyOf(issue.publicKeyText) === undefined && invalid}
+      error={isRefused && invalid}
       required
     >
       <Textarea

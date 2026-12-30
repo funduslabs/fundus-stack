@@ -144,29 +144,35 @@ test("questions that fail, never arrive or have nothing to ask leave the console
 });
 
 test("without a plugin there is nothing of a question and no section in the profile", async ({ page }) => {
-  await openStory(page, "routes-profile--profile");
-  await expect(page.getByRole("heading", { level: 1, name: "Profile" })).toBeVisible();
+  await openStory(page, "routes-account--profile");
+  await expect(page.getByRole("dialog", { name: "Account" })).toBeVisible();
   await expect(page.locator('[data-extension-point="platform.sign-in-questions"]')).toHaveCount(0);
   await expect(page.locator('[data-extension-point="platform.account.sections"]')).toHaveCount(0);
 });
 
 test("a receiver listens from the yes in the question to the withdrawal in the profile", async ({ page }) => {
-  await openStory(page, "routes-profile--profile-with-module-sections");
+  await openStory(page, "routes-account--profile-with-module-sections");
   const usage = page.getByRole("switch", { name: USAGE });
   await expect(usage).not.toBeChecked();
   expect(await viewsOf(page)).toEqual([]);
+  // The question waits behind the open account.
+  await page.keyboard.press("Escape");
   await partOf(page, USAGE).getByRole("button", { name: "Yes, You May" }).click();
+  const home = { product: "platform", route: "/" };
+  await expect.poll(() => viewsOf(page)).toEqual([home]);
+  await page.getByRole("button", { name: /^Account of/u }).click();
+  await page.getByRole("menuitem", { name: "Profile" }).click();
   await expect(usage).toBeChecked();
-  const profile = { product: "platform", route: "/account/profile" };
-  await expect.poll(() => viewsOf(page)).toEqual([profile]);
   await usage.click();
-  await page.getByRole("link", { name: "Overview" }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "Welcome, Bob" })).toBeVisible();
-  expect(await viewsOf(page)).toEqual([profile]);
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: /, organization$/u }).click();
+  await page.getByRole("menuitem", { name: "Teams" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Teams" })).toBeVisible();
+  expect(await viewsOf(page)).toEqual([home]);
 });
 
 test("a section that fails says so in its own place, and the profile stays", async ({ page }) => {
-  await openStory(page, "routes-profile--profile-with-module-sections");
+  await openStory(page, "routes-account--profile-with-module-sections");
   await expect(page.getByRole("region", { name: "Unwell" }).getByRole("button")).toHaveText("Reload");
   await expect(page.getByRole("region", { name: "Notes and You" }).getByRole("switch")).toHaveCount(2);
 });

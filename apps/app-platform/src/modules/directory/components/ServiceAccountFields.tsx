@@ -1,18 +1,23 @@
 import { Alert, DialogBody, Field, Input, Textarea } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
+import { PLATFORM_PERMISSIONS } from "../../../constants/PLATFORM_PERMISSIONS.ts";
+import { useHolds } from "../../../hooks/useHolds.ts";
 import type { IServiceAccountFieldsProps } from "../interfaces/IServiceAccountFieldsProps.ts";
 import { ServiceAccountOwnerFields } from "./ServiceAccountOwnerFields.tsx";
+import { ServiceAccountAccessFields } from "./ServiceAccountAccessFields.tsx";
 import { useServiceAccountFieldErrors } from "../hooks/useServiceAccountFieldErrors.ts";
 import { useDirectoryText } from "../hooks/useDirectoryText.ts";
 
 /**
- * The fields of a new service account, with the platform's refusals at them.
+ * The fields of a new service account, with the platform's refusals at them; its roles and permissions only for holders of
+ * `platform.manage_access`.
  *
  * @param props The form.
  * @returns The body of the dialog.
  */
 export function ServiceAccountFields({ form }: IServiceAccountFieldsProps): JSX.Element {
   const t = useDirectoryText();
+  const canManageAccess = useHolds(PLATFORM_PERMISSIONS.manageAccess);
   const errors = useServiceAccountFieldErrors(form);
   return (
     <DialogBody className="flex flex-col gap-4">
@@ -24,6 +29,7 @@ export function ServiceAccountFields({ form }: IServiceAccountFieldsProps): JSX.
       <Field
         label={t.fixed("serviceAccountsFormName")}
         description={t.fixed("serviceAccountsFormNameDescription")}
+        isMissing={form.draft.name.trim() === ""}
         error={errors.name}
         required
       >
@@ -44,6 +50,7 @@ export function ServiceAccountFields({ form }: IServiceAccountFieldsProps): JSX.
         />
       </Field>
       <ServiceAccountOwnerFields form={form} errors={errors} />
+      {canManageAccess && <ServiceAccountAccessFields form={form} />}
     </DialogBody>
   );
 }

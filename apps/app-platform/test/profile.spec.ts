@@ -3,8 +3,8 @@ import { chooseRowAction } from "./support/chooseRowAction.ts";
 import { expectSettledAccessible } from "./support/expectSettledAccessible.ts";
 
 test("a member sets up an authenticator app voluntarily and saves its recovery codes", async ({ page }) => {
-  await openStory(page, "routes-profile--profile-as-member");
-  await expect(page.getByRole("heading", { level: 1, name: "Profile" })).toBeVisible();
+  await openStory(page, "routes-account--profile-as-member");
+  await expect(page.getByRole("heading", { level: 2, name: "Profile", exact: true })).toBeVisible();
   await expect(page.getByText("No authenticator app yet.", { exact: false })).toBeVisible();
   await expectSettledAccessible(page);
 
@@ -39,7 +39,7 @@ test("a member sets up an authenticator app voluntarily and saves its recovery c
 });
 
 test("leaving the setup before the first code removes the app that is not confirmed", async ({ page }) => {
-  await openStory(page, "routes-profile--profile-as-member");
+  await openStory(page, "routes-account--profile-as-member");
   await page.getByRole("button", { name: "Add Authenticator App" }).click();
   const dialog = page.getByRole("dialog", { name: "Add an Authenticator App" });
   await dialog.getByRole("textbox", { name: "Name" }).fill("Tablet");
@@ -52,8 +52,8 @@ test("leaving the setup before the first code removes the app that is not confir
 });
 
 test("new recovery codes ask for a new proof of identity and are shown once", async ({ page }) => {
-  await openStory(page, "routes-profile--profile");
-  await expect(page.getByRole("heading", { level: 1, name: "Profile" })).toBeVisible();
+  await openStory(page, "routes-account--profile");
+  await expect(page.getByRole("heading", { level: 2, name: "Profile", exact: true })).toBeVisible();
   await chooseRowAction(page, "Work phone", "New Recovery Codes");
   await page
     .getByRole("alertdialog", { name: "Create new recovery codes for “Work phone”?" })
@@ -81,14 +81,14 @@ test("new recovery codes ask for a new proof of identity and are shown once", as
 test("a new language and theme apply at once, to the console and the modules, without a reload", async ({
   page,
 }) => {
-  await openStory(page, "routes-profile--profile");
-  await expect(page.getByRole("heading", { level: 1, name: "Profile" })).toBeVisible();
+  await openStory(page, "routes-account--profile");
+  await expect(page.getByRole("heading", { level: 2, name: "Profile", exact: true })).toBeVisible();
   const frame = page.locator("html");
   // A reload would lose this.
   await page.evaluate(() => Object.assign(window, { profileTestMarker: true }));
 
   await page.getByRole("radio", { name: "Deutsch" }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "Profil" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 2, name: "Profil", exact: true })).toBeVisible();
   await expect(frame).toHaveAttribute("lang", "de");
   await expect(page.getByRole("radio", { name: "Deutsch" })).toBeChecked();
 
@@ -97,7 +97,7 @@ test("a new language and theme apply at once, to the console and the modules, wi
   await expectSettledAccessible(page);
 
   // The sample module `notes` speaks the new language on the overview.
-  await page.getByRole("link", { name: "Übersicht" }).click();
+  await page.keyboard.press("Escape");
   await expect(page.getByRole("heading", { level: 1, name: "Willkommen, Ada" })).toBeVisible();
   await expect(page.getByText("Neueste Notizen")).toBeVisible();
   expect(await page.evaluate(() => "profileTestMarker" in window)).toBe(true);
@@ -108,8 +108,8 @@ test("a language and theme chosen in one browser apply after signing in on anoth
   browser,
   baseURL,
 }) => {
-  await openStory(page, "routes-profile--profile");
-  await expect(page.getByRole("heading", { level: 1, name: "Profile" })).toBeVisible();
+  await openStory(page, "routes-account--profile");
+  await expect(page.getByRole("heading", { level: 2, name: "Profile", exact: true })).toBeVisible();
   const saves: { ifMatch: string | null; body: unknown }[] = [];
   page.on("request", (request) => {
     if (request.method() === "PATCH" && new URL(request.url()).pathname === "/api/platform/v1/auth/me") {
@@ -118,7 +118,7 @@ test("a language and theme chosen in one browser apply after signing in on anoth
   });
 
   await page.getByRole("radio", { name: "Deutsch" }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "Profil" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 2, name: "Profil", exact: true })).toBeVisible();
   await page.getByRole("radio", { name: "Dunkel" }).click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   // Each choice is saved on the account, with the account's current ETag.
@@ -133,11 +133,43 @@ test("a language and theme chosen in one browser apply after signing in on anoth
   // Another browser keeps nothing; its console starts with what the account holds.
   const other = await browser.newContext(baseURL === undefined ? {} : { baseURL });
   const otherPage = await other.newPage();
-  await openStory(otherPage, "routes-profile--profile-from-account");
-  await expect(otherPage.getByRole("heading", { level: 1, name: "Profil" })).toBeVisible();
+  await openStory(otherPage, "routes-account--profile-from-account");
+  await expect(otherPage.getByRole("heading", { level: 2, name: "Profil", exact: true })).toBeVisible();
   await expect(otherPage.locator("html")).toHaveAttribute("lang", "de");
   await expect(otherPage.locator("html")).toHaveAttribute("data-theme", "dark");
   await expect(otherPage.getByRole("radio", { name: "Dunkel" })).toBeChecked();
   expect(await otherPage.evaluate(() => Object.keys(localStorage))).toEqual([]);
   await other.close();
+});
+
+test("a second app needs a new proof of identity, asked for in the same dialog", async ({ page }) => {
+  await openStory(page, "routes-account--add-authenticator-app");
+  const stepUp = page.getByRole("dialog", { name: "Confirm it is you" });
+  await expect(stepUp).toBeVisible();
+  // One dialog above the account, whichever step it shows.
+  await expect(page.getByRole("dialog", { includeHidden: true })).toHaveCount(2);
+  const code = stepUp.getByRole("textbox", { name: "Code from the app" });
+  await expect(code).toBeFocused();
+  await expectSettledAccessible(page);
+  await code.fill("123456");
+  await stepUp.getByRole("button", { name: "Confirm" }).click();
+
+  const scan = page.getByRole("dialog", { name: "Add an Authenticator App" });
+  await expect(scan.getByRole("img", { name: "QR code for your authenticator app" })).toBeVisible();
+  await expect(page.getByRole("dialog", { includeHidden: true })).toHaveCount(2);
+});
+
+test("cancelling the proof of identity adds no app", async ({ page }) => {
+  const posts: string[] = [];
+  await openStory(page, "routes-account--add-authenticator-app");
+  const stepUp = page.getByRole("dialog", { name: "Confirm it is you" });
+  await expect(stepUp).toBeVisible();
+  page.on("request", (request) => {
+    if (request.method() === "POST") posts.push(request.url());
+  });
+  await stepUp.getByRole("button", { name: "Cancel" }).click();
+  await expect(stepUp).toBeHidden();
+  await expect(page.getByRole("table", { name: "Authenticator apps" }).getByText("Tablet")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Add Authenticator App" })).toBeEnabled();
+  expect(posts).toEqual([]);
 });

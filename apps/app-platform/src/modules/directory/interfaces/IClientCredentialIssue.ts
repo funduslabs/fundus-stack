@@ -7,15 +7,13 @@ export interface IClientCredentialIssue extends IClientCredentialRequest {
   readonly name: string;
   /** The public key as typed. */
   readonly publicKeyText: string;
-  /** Whether the browser refused the key before sending it. */
-  readonly isPublicKeyRefused: boolean;
   /** The field of the secret, focused once it shows. */
   readonly secretField: RefObject<HTMLInputElement | null>;
   /** Takes the name from its field. */
   readonly handleNameChange: (event: ChangeEvent<HTMLInputElement>) => void;
   /** Takes the public key from its field. */
   readonly handlePublicKeyChange: (event: ChangeEvent<HTMLTextAreaElement>) => void;
-  /** Creates the credential. */
+  /** Creates the credential, unless an entry is missing or the key is not a public one. */
   readonly handleSubmit: (event: FormEvent<HTMLFormElement>) => void;
   /** Drops the secret and closes the dialog, unless a credential is being created. */
   readonly handleClose: () => void;

@@ -1,5 +1,5 @@
-import { Skeleton } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
+import { SecretSkeleton } from "./SecretSkeleton.tsx";
 import { useSecretDetail } from "../hooks/useSecretDetail.ts";
 import type { ISecretUriProps } from "../interfaces/ISecretUriProps.ts";
 import { isNotFound } from "../services/isNotFound.ts";
@@ -26,7 +26,7 @@ export function SecretDetail({ uri }: ISecretUriProps): JSX.Element {
   return (
     <SecretShell path={uri.folder} title={uri.name} isBusy={query.isPending}>
       {query.error === null ? (
-        <Skeleton className="h-40 w-full" />
+        <SecretSkeleton />
       ) : (
         <LoadFailedAlert error={query.error} onRetry={handleRetry} />
       )}

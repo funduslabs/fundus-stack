@@ -69,8 +69,8 @@ test("a secret source takes an address, which switches its client certificate on
 });
 
 test("a customer service takes an address and shows it again", async ({ page }) => {
-  await openStory(page, "routes-customer-services--register-customer-service-with-url-source");
-  const dialog = page.getByRole("dialog", { name: "Register a Customer Service" });
+  await openStory(page, "routes-modules-and-services--register-customer-service-with-url-source");
+  const dialog = page.getByRole("dialog", { name: "Register a Backend Service" });
   await dialog.getByRole("textbox", { name: "Slug" }).fill("x-orders");
   await dialog.getByRole("textbox", { name: "Name" }).fill("Orders");
   await dialog.getByRole("textbox", { name: "Certificate authority of the server" }).fill(AUTHORITY);
@@ -85,12 +85,13 @@ test("a customer service takes an address and shows it again", async ({ page }) 
   await dialog.getByRole("button", { name: "Register" }).click();
   expect(await attributes).toMatchObject({ url: ORDERS });
   await expect(page.getByRole("heading", { level: 1, name: "Orders" })).toBeVisible();
-  await expectRecognised(page.getByRole("main"));
+  await page.getByRole("button", { name: "Edit" }).click();
+  await expectRecognised(page.getByRole("dialog", { name: "Edit Backend Service" }));
 });
 
 test("a customer module takes an address and shows it again", async ({ page }) => {
-  await openStory(page, "routes-modules--register-module-with-url-source");
-  const dialog = page.getByRole("dialog", { name: "Register a Customer Module" });
+  await openStory(page, "routes-modules-and-services--register-module-with-url-source");
+  const dialog = page.getByRole("dialog", { name: "Register a Frontend Module" });
   await dialog.getByRole("textbox", { name: "Slug" }).fill("x-invoices");
   await dialog.getByRole("textbox", { name: "Name" }).fill("Invoices");
   await chooseOrders(page, dialog);
@@ -102,13 +103,15 @@ test("a customer module takes an address and shows it again", async ({ page }) =
     .click();
   expect(await attributes).toMatchObject({ url: ORDERS });
   await expect(page.getByRole("heading", { level: 1, name: "Invoices" })).toBeVisible();
-  await expectRecognised(page.getByRole("main"));
+  await page.getByRole("button", { name: "Edit" }).click();
+  await expectRecognised(page.getByRole("dialog", { name: "Edit Frontend Module" }));
 });
 
 test("a webhook takes an address", async ({ page }) => {
   await openStory(page, "routes-webhooks--create-webhook-with-url-source");
   const dialog = page.getByRole("dialog", { name: "Add Webhook" });
-  await dialog.getByRole("textbox", { name: "Event types" }).fill("gateway.*");
+  await dialog.getByRole("combobox", { name: "Event types" }).fill("gateway.*,");
+  await page.keyboard.press("Tab");
 
   // Without an address, the focus goes to the list.
   await dialog.getByRole("radio", { name: "Partner systems" }).click();

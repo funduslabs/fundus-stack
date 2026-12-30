@@ -13,14 +13,15 @@ import { useDirectoryText } from "../hooks/useDirectoryText.ts";
 /**
  * The service accounts read so far; a row opens the account.
  *
- * @param props The query of the service accounts.
+ * @param props The query of the service accounts and the search it was made with.
  * @returns The table.
  */
-export function ServiceAccountsTable({ accounts }: IServiceAccountsTableProps): JSX.Element {
+export function ServiceAccountsTable({ accounts, search }: IServiceAccountsTableProps): JSX.Element {
   const { session } = useHost();
   const t = useDirectoryText();
   const navigate = useNavigate();
-  const columns = useServiceAccountColumns();
+  const columns = useServiceAccountColumns(search);
+  const isSearching = search !== "";
   const { getRowActions, confirmation, close } = useServiceAccountRowActions();
   function handleRowClick(account: IServiceAccount): void {
     void navigate({ to: `/organization/service-accounts/${account.id}` });
@@ -39,8 +40,10 @@ export function ServiceAccountsTable({ accounts }: IServiceAccountsTableProps): 
         emptyState={
           <EmptyState
             icon={<Bot />}
-            title={t.fixed("serviceAccountsEmpty")}
-            description={t.fixed("serviceAccountsEmptyDescription")}
+            title={t.fixed(isSearching ? "serviceAccountsNoMatch" : "serviceAccountsEmpty")}
+            description={t.fixed(
+              isSearching ? "serviceAccountsNoMatchDescription" : "serviceAccountsEmptyDescription",
+            )}
           />
         }
       />

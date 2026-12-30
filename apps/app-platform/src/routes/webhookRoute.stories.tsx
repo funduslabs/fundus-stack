@@ -1,5 +1,6 @@
 import type { Meta } from "@storybook/react-vite";
 import { http, HttpResponse, type RequestHandler } from "msw";
+import { userEvent, within } from "storybook/test";
 import { ADMIN, IN_DEMO, type Persona, webhookDeliveries } from "../../test/fixtures/platformFixtures.ts";
 import { platformHandlers } from "../../test/fixtures/platformHandlers.ts";
 import type { RouteParameter } from "../../test/fixtures/RouteStory.tsx";
@@ -56,6 +57,36 @@ export const WebhookInGerman = at(
   { path: `/organization/webhooks/${SIEM}`, heading: "https://siem.kestrel.example/fundus" },
   { persona: GERMAN },
 );
+
+/** Opens the form that changes the webhook. */
+async function openEditForm(canvasElement: HTMLElement): Promise<HTMLElement> {
+  const page = within(canvasElement.ownerDocument.body);
+  await userEvent.click(await page.findByRole("button", { name: "Edit" }, { timeout: 5000 }));
+  return page.findByRole("dialog", { name: "Edit Webhook" }, { timeout: 3000 });
+}
+
+/** The form that changes the webhook, with its current values. */
+export const EditWebhook: RouteStoryObj = {
+  ...at({ path: `/organization/webhooks/${SIEM}`, heading: "https://siem.kestrel.example/fundus" }),
+  play: async ({ canvasElement }) => {
+    await openEditForm(canvasElement);
+  },
+};
+
+/** Someone else changed the webhook while the form was open: nothing is overwritten. */
+export const EditWebhookChangedMeanwhile: RouteStoryObj = {
+  ...answering({ path: `/organization/webhooks/${SIEM}`, heading: "https://siem.kestrel.example/fundus" }, [
+    http.patch(`${API}/webhook-subscriptions/:id`, () =>
+      jsonApi({ errors: [{ status: "412", code: "precondition_failed", detail: "Changed." }] }, 412),
+    ),
+  ]),
+  play: async ({ canvasElement }) => {
+    const dialog = within(await openEditForm(canvasElement));
+    await userEvent.type(dialog.getByRole("textbox", { name: "Description" }), " in Frankfurt");
+    await userEvent.click(dialog.getByRole("button", { name: "Save Changes" }));
+    await dialog.findByRole("alert", undefined, { timeout: 5000 });
+  },
+};
 
 /** In German; the platform refuses a redelivery because the subscription was disabled meanwhile. */
 export const WebhookRedeliveryRefused = answering(

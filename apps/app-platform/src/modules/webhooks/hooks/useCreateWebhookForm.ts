@@ -4,13 +4,11 @@ import { type FormEvent, useState } from "react";
 import { useWebhooksText } from "./useWebhooksText.ts";
 import { EMPTY_WEBHOOK_DRAFT } from "../constants/EMPTY_WEBHOOK_DRAFT.ts";
 import type { ICreateWebhookForm } from "../interfaces/ICreateWebhookForm.ts";
-import type { ICreateWebhookInput } from "../interfaces/ICreateWebhookInput.ts";
 import type { IWebhookDraft } from "../interfaces/IWebhookDraft.ts";
 import { draftErrorsOf } from "../services/draftErrorsOf.ts";
-import { eventTypesOf } from "../services/eventTypesOf.ts";
-import { fieldErrorsOf } from "../services/fieldErrorsOf.ts";
+import { webhookInputOf } from "../services/webhookInputOf.ts";
 import { useCreateWebhook } from "./useCreateWebhook.ts";
-import { useWebhookFieldErrors } from "./useWebhookFieldErrors.ts";
+import { useWebhookRefusal } from "./useWebhookRefusal.ts";
 
 /**
  * The form that creates a webhook subscription: checks what it can before
@@ -27,33 +25,33 @@ export function useCreateWebhookForm(
 ): ICreateWebhookForm {
   const t = useWebhooksText();
   const [draft, setDraft] = useState<IWebhookDraft>(EMPTY_WEBHOOK_DRAFT);
-  const fields = useWebhookFieldErrors();
-  const [failure, setFailure] = useState<string>();
+  const problems = draftErrorsOf(draft, t);
+  const { fields, failure, refuse, forget } = useWebhookRefusal();
   const reset = (): void => {
     setDraft(EMPTY_WEBHOOK_DRAFT);
-    fields.showErrors({});
-    setFailure(undefined);
-  };
-  const handleError = (error: unknown, input: ICreateWebhookInput): void => {
-    const found = fieldErrorsOf(error, input.eventTypes, t);
-    if (found === undefined) setFailure(error instanceof Error ? error.message : String(error));
-    else fields.showErrors(found);
+    forget();
   };
   const handleCreated = (created: IWebhookSecret): void => {
     reset();
     onCreated(created);
   };
   const flow = useUsageFlow({ flow: "create_webhook", isOpen });
-  const create = useCreateWebhook({ flow, onCreated: handleCreated, onError: handleError });
+  const create = useCreateWebhook({ flow, onCreated: handleCreated, onError: refuse });
   const handleSubmit = (event: FormEvent<HTMLFormElement>): void => {
     event.preventDefault();
     if (create.isPending) return;
-    const found = draftErrorsOf(draft, t);
-    setFailure(undefined);
-    fields.showErrors(found);
-    if (found.url !== undefined || found.eventTypes !== undefined) return flow.fail();
-    const eventTypes = eventTypesOf(draft.eventTypesText);
-    create.mutate({ url: draft.url.trim(), description: draft.description.trim(), eventTypes });
+    forget();
+    if (problems.url !== undefined || problems.eventTypes !== undefined) return flow.fail();
+    create.mutate(webhookInputOf(draft));
   };
-  return { draft, fields, failure, isPending: create.isPending, handleChange: setDraft, handleSubmit, reset };
+  return {
+    draft,
+    problems,
+    fields,
+    failure,
+    isPending: create.isPending,
+    handleChange: setDraft,
+    handleSubmit,
+    reset,
+  };
 }

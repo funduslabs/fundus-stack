@@ -1,19 +1,15 @@
 import { applicationsRoute } from "../routes/applicationsRoute.tsx";
-import { certificateAuthorityRoute } from "../routes/certificateAuthorityRoute.tsx";
 import { customerModuleRoute } from "../routes/customerModuleRoute.tsx";
 import { customerServiceRoute } from "../routes/customerServiceRoute.tsx";
-import { customerServicesRoute } from "../routes/customerServicesRoute.tsx";
 import { homeRoute } from "../routes/homeRoute.tsx";
 import { identityProviderRoute } from "../routes/identityProviderRoute.tsx";
 import { identityProvidersRoute } from "../routes/identityProvidersRoute.tsx";
-import { modulesRoute } from "../routes/modulesRoute.tsx";
-import { myApplicationsRoute } from "../routes/myApplicationsRoute.tsx";
+import { modulesAndServicesRoute } from "../routes/modulesAndServicesRoute.tsx";
 import { organizationPluginPageRoute } from "../routes/organizationPluginPageRoute.tsx";
 import { organizationSettingsRoute } from "../routes/organizationSettingsRoute.tsx";
 import { permissionRoute } from "../routes/permissionRoute.tsx";
 import { permissionsRoute } from "../routes/permissionsRoute.tsx";
 import { productSettingsRoute } from "../routes/productSettingsRoute.tsx";
-import { profileRoute } from "../routes/profileRoute.tsx";
 import { roleRoute } from "../routes/roleRoute.tsx";
 import { rolesRoute } from "../routes/rolesRoute.tsx";
 import { secretSourceRoute } from "../routes/secretSourceRoute.tsx";
@@ -31,7 +27,7 @@ import { webhooksRoute } from "../routes/webhooksRoute.tsx";
 
 /**
  * The routes of the host's own pages below the layout (home, the
- * organization's screens, the user's own pages). A new screen of the
+ * organization's screens). A new screen of the
  * platform is a route file in `routes/` and an entry here; its path must not
  * be a module slug, which the registry never configures for `organization`,
  * `account`, `secrets` or `support`.
@@ -52,13 +48,9 @@ export const HOST_ROUTES = [
   organizationSettingsRoute,
   productSettingsRoute,
   applicationsRoute,
-  customerServicesRoute,
+  modulesAndServicesRoute,
   customerServiceRoute,
-  modulesRoute,
   customerModuleRoute,
-  certificateAuthorityRoute,
-  profileRoute,
-  myApplicationsRoute,
   webhooksRoute,
   webhookRoute,
   identityProvidersRoute,

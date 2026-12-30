@@ -4,8 +4,6 @@ export interface IRoleFormFooterProps {
   readonly mode: "create" | "edit";
   /** Whether it is being saved. */
   readonly isPending: boolean;
-  /** Whether the name is empty or taken; the submit waits. */
-  readonly isNameInvalid: boolean;
   /** How many permissions are chosen; shown for a new role. */
   readonly permissionCount: number;
   /** Closes the dialog. */

@@ -1,5 +1,6 @@
 import { Skeleton } from "@fundusstack/module-sdk/components";
 import { type JSX, useRef, useState } from "react";
+import { WebhookSkeleton } from "./WebhookSkeleton.tsx";
 import { useWebhook } from "../hooks/useWebhook.ts";
 import type { IWebhookDetailProps } from "../interfaces/IWebhookDetailProps.ts";
 import { WebhookFailure } from "./WebhookFailure.tsx";
@@ -25,8 +26,8 @@ export function WebhookDetail({ subscriptionId }: IWebhookDetailProps): JSX.Elem
     content = <WebhookFailure error={subscription.error} onRetry={() => void subscription.refetch()} />;
   } else if (subscription.data === undefined) {
     content = (
-      <WebhookShell title={<Skeleton className="h-7 w-80" />} isBusy>
-        <Skeleton className="h-40 w-full" />
+      <WebhookShell title={<Skeleton className="h-8 w-80 max-w-full" />} isBusy>
+        <WebhookSkeleton />
       </WebhookShell>
     );
   } else {

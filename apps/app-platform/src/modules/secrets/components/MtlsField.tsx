@@ -1,7 +1,6 @@
 import { Alert, Field, Link, Switch } from "@fundusstack/module-sdk/components";
-import { Link as RouterLink } from "@tanstack/react-router";
 import type { JSX } from "react";
-import { CERTIFICATE_AUTHORITY_PATH } from "../../../constants/CERTIFICATE_AUTHORITY_PATH.ts";
+import { useOpenCertificateAuthority } from "../../../hooks/useOpenCertificateAuthority.ts";
 import { useSecretsText } from "../hooks/useSecretsText.ts";
 import type { IMtlsFieldProps } from "../interfaces/IMtlsFieldProps.ts";
 
@@ -14,6 +13,7 @@ import type { IMtlsFieldProps } from "../interfaces/IMtlsFieldProps.ts";
  */
 export function MtlsField({ form }: IMtlsFieldProps): JSX.Element {
   const t = useSecretsText();
+  const openAuthority = useOpenCertificateAuthority();
   function handleCheckedChange(isMtlsEnabled: boolean): void {
     form.change({ isMtlsEnabled });
   }
@@ -31,7 +31,9 @@ export function MtlsField({ form }: IMtlsFieldProps): JSX.Element {
         <Alert title={t.fixed("sourceMtlsNote")}>
           {t.fixed("sourceMtlsNoteDescription")}{" "}
           <Link asChild>
-            <RouterLink to={CERTIFICATE_AUTHORITY_PATH}>{t.fixed("sourceMtlsNoteLink")}</RouterLink>
+            <button type="button" onClick={openAuthority}>
+              {t.fixed("sourceMtlsNoteLink")}
+            </button>
           </Link>
         </Alert>
       )}

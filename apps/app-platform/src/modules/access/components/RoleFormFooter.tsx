@@ -14,7 +14,6 @@ import { SelectionSummary } from "./SelectionSummary.tsx";
 export function RoleFormFooter({
   mode,
   isPending,
-  isNameInvalid,
   permissionCount,
   onCancel,
 }: IRoleFormFooterProps): JSX.Element {
@@ -26,7 +25,7 @@ export function RoleFormFooter({
       <Button type="button" onClick={onCancel}>
         {i18n.fixed("orgAccess.cancel")}
       </Button>
-      <Button type="submit" variant="primary" isLoading={isPending} disabled={isNameInvalid}>
+      <Button type="submit" variant="primary" isLoading={isPending}>
         {mode === "edit" ? i18n.fixed("orgAccess.save") : t.fixed("rolesCreate")}
       </Button>
     </DialogFooter>

@@ -1,6 +1,6 @@
 import { toast } from "@fundusstack/module-sdk/components";
 import { useNavigate } from "@tanstack/react-router";
-import { MODULES_PATH } from "../constants/MODULES_PATH.ts";
+import { MODULES_AND_SERVICES_PATH } from "../../../constants/MODULES_AND_SERVICES_PATH.ts";
 import { useRegistryText } from "./useRegistryText.ts";
 
 /**
@@ -13,6 +13,6 @@ export function useModuleRemoved(): (name: string) => void {
   const navigate = useNavigate();
   return (name) => {
     toast(t("removed", { name }), { variant: "success" });
-    void navigate({ to: MODULES_PATH, ignoreBlocker: true });
+    void navigate({ to: MODULES_AND_SERVICES_PATH, ignoreBlocker: true });
   };
 }

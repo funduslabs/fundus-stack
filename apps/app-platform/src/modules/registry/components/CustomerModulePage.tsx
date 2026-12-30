@@ -6,7 +6,7 @@ import { NotFoundPage } from "../../../components/NotFoundPage.tsx";
 import { CustomerModuleDetail } from "./CustomerModuleDetail.tsx";
 
 /**
- * One customer module (`/organization/modules/$customerModuleId`): its
+ * One customer module (`/organization/modules-and-services/modules/$customerModuleId`): its
  * slug and state, changing its name, description and URL, switching it off
  * and on and removing it. Needs `platform.manage_modules`; without it the
  * page is not found.

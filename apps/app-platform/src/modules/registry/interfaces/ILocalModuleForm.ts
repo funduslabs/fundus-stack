@@ -8,8 +8,8 @@ export interface ILocalModuleForm {
   readonly draft: ILocalModuleDraft;
   /** Changes what is typed. */
   readonly setDraft: (draft: ILocalModuleDraft) => void;
-  /** Why the last submitted draft could not be sent. */
-  readonly errors: ILocalModuleDraftErrors;
+  /** What is wrong with the entries now; the fields decide when to show it. */
+  readonly problems: ILocalModuleDraftErrors;
   /** Whether the change is being sent. */
   readonly isPending: boolean;
   /** Checks the draft and sends it. */

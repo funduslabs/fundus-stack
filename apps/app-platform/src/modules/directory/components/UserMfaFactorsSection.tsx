@@ -27,6 +27,7 @@ export function UserMfaFactorsSection(props: IUserCredentialSectionProps<IMfaFac
         description={t.fixed("credentialsMfaDescription")}
         query={props.query}
         columns={[t("credentialsName"), t("usersStatus"), t("credentialsLastUsed")]}
+        skeletons={["text", "badge", "text"]}
         empty={t("credentialsNoMfa")}
         getCells={({ attributes }) => [
           attributes.name,

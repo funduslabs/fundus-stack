@@ -15,20 +15,20 @@
     "organization": "Organisation",
     "signOutFailed": "Abmelden ist fehlgeschlagen. Versuche es noch einmal.",
     "applications": "Anwendungen",
-    "customerServices": "Eigene Dienste",
-    "modules": "Module",
-    "certificateAuthority": "Zertifizierungsstelle",
+    "modulesAndServices": "Module und Dienste",
     "myApplications": "Meine Anwendungen",
     "profile": "Profil",
     "sections": {
       "directory": "Verzeichnis",
       "access": "Zugriff",
+      "secrets": "Secrets",
       "integrations": "Integrationen",
       "settings": "Einstellungen",
       "platform": "Plattform"
     },
     "secrets": "Secrets",
-    "secretSources": "Secret-Quellen"
+    "secretSources": "Secret-Quellen",
+    "documentation": "Dokumentation"
   },
   "commandMenu": {
     "open": "Suchen oder Befehl ausführen",
@@ -46,13 +46,15 @@
       "createWebhook": "Webhook anlegen",
       "createIdentityProvider": "Identitätsanbieter anlegen",
       "createSecret": "Neues Secret",
-      "createSecretSource": "Neue Quelle"
+      "createSecretSource": "Neue Quelle",
+      "certificateAuthority": "Zertifizierungsstelle anzeigen"
     },
     "keywords": {
       "invite": "hinzufügen neu mitglied e-mail",
       "create": "hinzufügen neu erstellen",
       "createSecret": "anlegen hinzufügen passwort token schlüssel",
-      "createSecretSource": "anlegen hinzufügen secret quelle vault"
+      "createSecretSource": "anlegen hinzufügen secret quelle vault",
+      "certificateAuthority": "zertifikat vertrauen tls mtls pem ca"
     }
   },
   "home": {
@@ -235,8 +237,8 @@
     "add_webhooks": "Webhooks",
     "connect_secret_sources": "Secret-Quellen",
     "connect_identity_providers": "Identitätsanbieter",
-    "connect_customer_services": "Eigene Dienste",
-    "add_customer_modules": "Eigene Module",
+    "connect_customer_services": "Backend-Dienste",
+    "add_customer_modules": "Frontend-Module",
     "store_secrets": "Secrets speichern"
   },
   "tours": {
@@ -249,5 +251,12 @@
   "support": {
     "title": "Support",
     "keywords": "hilfe kontakt frage problem"
+  },
+  "account": {
+    "title": "Konto",
+    "profile": "Profil",
+    "profileDescription": "Ihr Konto, wie die Konsole für Sie aussieht und wie Sie sich anmelden.",
+    "applications": "Meine Anwendungen",
+    "applicationsDescription": "Die Anwendungen, die für Sie handeln dürfen. Widerrufen Sie eine, endet ihr Zugriff sofort."
   }
 }

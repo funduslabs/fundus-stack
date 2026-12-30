@@ -1,4 +1,4 @@
-import { Spinner, Text } from "@fundusstack/module-sdk/components";
+import { ListSkeleton, SkeletonGroup, Text } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
 import { useSecretsText } from "../hooks/useSecretsText.ts";
 import { useSourceEntries } from "../hooks/useSourceEntries.ts";
@@ -24,11 +24,17 @@ export function SourcePathEntries({ sourceId, path, onPathChange }: ISourcePathB
     void query.fetchNextPage();
   }
   const entries = query.data?.pages.flatMap((page) => page.items) ?? [];
+  if (query.isPending) {
+    return (
+      <SkeletonGroup label={t("loading")}>
+        <ListSkeleton count={4} className="p-1" rowClassName="h-8 gap-2 px-3" />
+      </SkeletonGroup>
+    );
+  }
   if (query.isError || entries.length === 0)
     return (
       <div className="p-4">
         {query.isError && <LoadFailedAlert error={query.error} onRetry={handleRetry} />}
-        {query.isPending && <Spinner label={t("loading")} />}
         {query.isSuccess && <Text tone="muted">{t.fixed("createFolderSourceEmpty")}</Text>}
       </div>
     );

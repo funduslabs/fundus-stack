@@ -120,16 +120,67 @@ test.describe("users", () => {
       (request) => request.method === "POST" && request.path === `${API}/invitations`,
     );
     expect(posts).toHaveLength(2);
-    expect(posts.map((post) => post.body)).toEqual([
-      { data: { type: "invitations", attributes: { email: "carol@kestrel.example" } } },
-      { data: { type: "invitations", attributes: { email: "carol@kestrel.example" } } },
-    ]);
+    // Without teams and roles it names none: naming them needs permissions of their own.
+    const invitation = {
+      data: { type: "invitations", attributes: { email: "carol@kestrel.example" }, relationships: {} },
+    };
+    expect(posts.map((post) => post.body)).toEqual([invitation, invitation]);
     // A new attempt is a new request, not a replay of the refused one.
     expect(posts[0]?.headers["idempotency-key"]).toBeTruthy();
     expect(posts[1]?.headers["idempotency-key"]).toBeTruthy();
     expect(posts[0]?.headers["idempotency-key"]).not.toEqual(posts[1]?.headers["idempotency-key"]);
     // The new invitation is listed with the pending ones.
     await expect(page.getByRole("cell", { name: "carol@kestrel.example", exact: true })).toBeVisible();
+  });
+
+  test("invites into a team with a role, and the pending invitation names both", async ({ page }) => {
+    const sent = recordRequests(page);
+    await openStory(page, "routes-users--invite-user");
+    const dialog = page.getByRole("dialog", { name: "Invite a User" });
+    await dialog.getByRole("textbox", { name: /Email/u }).fill("carol@kestrel.example");
+    await dialog.getByRole("combobox", { name: "Teams" }).fill("Engineering");
+    await page
+      .getByRole("option", { name: /^Engineering/u })
+      .first()
+      .click();
+    await dialog.getByRole("combobox", { name: "Roles" }).fill("Auditor");
+    await page.getByRole("option", { name: /^Auditor/u }).click();
+    await expectSettledAccessible(page);
+    await dialog.getByRole("button", { name: "Send Invitation" }).click();
+    await expect(dialog).toBeHidden();
+    expect(find(sent, "POST", `${API}/invitations`)?.body).toMatchObject({
+      data: {
+        relationships: {
+          teams: { data: [{ type: "teams", id: expect.any(String) }] },
+          roles: { data: [{ type: "roles", id: expect.any(String) }] },
+        },
+      },
+    });
+    const row = page.getByRole("row").filter({ hasText: "carol@kestrel.example" });
+    await expect(row.getByText("Engineering", { exact: true })).toBeVisible();
+    await expect(row.getByText("Auditor", { exact: true })).toBeVisible();
+  });
+
+  test("a refusal of the roles shows in the dialog, which keeps the address", async ({ page }) => {
+    await openStory(page, "routes-users--invite-user-roles-refused-once");
+    const dialog = page.getByRole("dialog", { name: "Invite a User" });
+    const email = dialog.getByRole("textbox", { name: /Email/u });
+    await email.fill("carol@kestrel.example");
+    await dialog.getByRole("combobox", { name: "Roles" }).fill("Auditor");
+    await page.getByRole("option", { name: /^Auditor/u }).click();
+    await dialog.getByRole("button", { name: "Send Invitation" }).click();
+    await expect(dialog.getByRole("alert")).toContainText("You can only give access that you hold yourself.");
+    await expect(email).toHaveValue("carol@kestrel.example");
+    await expect(dialog.getByRole("button", { name: "Remove Auditor" })).toBeVisible();
+  });
+
+  test("marks the signed-in user, and says which users a directory maintains", async ({ page }) => {
+    await openStory(page, "routes-users--users");
+    const ada = page.getByRole("row").filter({ has: page.getByRole("link", { name: "Ada", exact: true }) });
+    await expect(ada.getByText("(You)")).toBeVisible();
+    await expect(page.getByText("(You)")).toHaveCount(1);
+    // Read after the name of each, and the tooltip of its icon.
+    await expect(page.getByText(/^This user comes from your company.s directory/u).first()).toBeAttached();
   });
 
   test("revokes an invitation with the ETag of the invitation", async ({ page }) => {

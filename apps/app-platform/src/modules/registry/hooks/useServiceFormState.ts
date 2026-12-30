@@ -3,6 +3,7 @@ import { useRef, useState } from "react";
 import { useHost } from "../../../hooks/useHost.ts";
 import type { ICustomerServiceFieldErrors } from "../interfaces/ICustomerServiceFieldErrors.ts";
 import type { IServiceFormState } from "../interfaces/IServiceFormState.ts";
+import { draftErrorsOf } from "../services/draftErrorsOf.ts";
 import { draftOf } from "../services/draftOf.ts";
 import { saveFailureOf } from "../services/saveFailureOf.ts";
 import { useFocusFirstError } from "./useFocusFirstError.ts";
@@ -27,8 +28,8 @@ export function useServiceFormState(service: IVersionedCustomerService): IServic
   useFocusFirstError(form, errors);
   // Keeps the failure: it says that someone else made the new version.
   useOnNewVersion(service.etag, () => setDraft(draftOf(service)));
-  const showErrors = (found: ICustomerServiceFieldErrors): void => {
-    setErrors(found);
+  const forgetRefusal = (): void => {
+    setErrors({});
     setFailure(undefined);
   };
   const refuse = (error: Error): void => {
@@ -38,7 +39,8 @@ export function useServiceFormState(service: IVersionedCustomerService): IServic
   };
   const reset = (): void => {
     setDraft(draftOf(service));
-    showErrors({});
+    forgetRefusal();
   };
-  return { form, draft, errors, failure, handleChange: setDraft, showErrors, refuse, reset };
+  const problems = draftErrorsOf(draft, false, t);
+  return { form, draft, problems, errors, failure, handleChange: setDraft, forgetRefusal, refuse, reset };
 }

@@ -10,8 +10,10 @@ export interface ISourceForm {
   readonly isMtlsRequired: boolean;
   /** Changes a part of it. */
   readonly change: (changes: Partial<ISourceDraft>) => void;
-  /** What is wrong with the fields, found here or by the platform. */
+  /** What the platform refused, by field. */
   readonly errors: ISourceFieldErrors;
+  /** What is wrong with the entries now; the fields decide when to show it. */
+  readonly problems: ISourceFieldErrors;
   /** Why the platform refused it, when that is no field's fault. */
   readonly failure: string | undefined;
   /** Whether it is being sent. */

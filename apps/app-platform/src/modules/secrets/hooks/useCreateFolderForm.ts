@@ -26,7 +26,6 @@ export function useCreateFolderForm({ open, onDone }: ICreateFolderFormProps): I
   const navigate = useNavigate();
   const create = useCreateFolder();
   const [draft, setDraft] = useState<IFolderDraft>(EMPTY_FOLDER_DRAFT);
-  const [hasSubmitted, setHasSubmitted] = useState(false);
   const { name, isFromSource, sourceId, sourcePath } = draft;
   const isNameValid = FOLDER_NAME_PATTERN.test(name);
   const isSourceMissing = isFromSource && sourceId === "";
@@ -37,7 +36,6 @@ export function useCreateFolderForm({ open, onDone }: ICreateFolderFormProps): I
   };
   const handleSubmit = (event: FormEvent<HTMLFormElement>): void => {
     event.preventDefault();
-    setHasSubmitted(true);
     if (!isNameValid || isSourceMissing || create.isPending) return;
     const source = isFromSource ? { id: sourceId, path: sourcePath } : undefined;
     create.mutate({ parentId: open.folder?.id ?? "", name, source }, { onSuccess: handleCreated });
@@ -45,8 +43,8 @@ export function useCreateFolderForm({ open, onDone }: ICreateFolderFormProps): I
   return {
     draft,
     change: (changes) => setDraft((current) => ({ ...current, ...changes })),
-    nameError: hasSubmitted && !isNameValid ? t("createFolderNameInvalid") : undefined,
-    sourceError: hasSubmitted && isSourceMissing ? t("createFolderSourceMissing") : undefined,
+    nameProblem: isNameValid ? undefined : t("createFolderNameInvalid"),
+    sourceProblem: isSourceMissing ? t("createFolderSourceMissing") : undefined,
     failure: create.error === null ? undefined : describe(create.error),
     isPending: create.isPending,
     handleSubmit,

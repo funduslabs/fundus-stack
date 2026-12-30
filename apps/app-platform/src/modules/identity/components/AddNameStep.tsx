@@ -1,4 +1,5 @@
 import {
+  Form,
   Alert,
   DialogBody,
   DialogDescription,
@@ -7,43 +8,45 @@ import {
   Field,
   Input,
 } from "@fundusstack/module-sdk/components";
-import { type ChangeEvent, type FormEvent, type JSX, useState } from "react";
+import type { ChangeEvent, FormEvent, JSX } from "react";
 import { errorText } from "../../../services/errorText.ts";
 import { useHost } from "../../../hooks/useHost.ts";
-import { useAddMfaFactor } from "../hooks/useAddMfaFactor.ts";
 import { useIdentityText } from "../hooks/useIdentityText.ts";
 import type { IAddNameStepProps } from "../interfaces/IAddNameStepProps.ts";
 import { SubmitFooter } from "./SubmitFooter.tsx";
 
 /**
  * The first step of adding an authenticator app: its name. The platform
- * may ask for a new proof of identity first.
+ * may ask for a new proof of identity next.
  *
  * @param props See {@link IAddNameStepProps}.
  * @returns The form with the name.
  */
-export function AddNameStep({ onAdded }: IAddNameStepProps): JSX.Element {
+export function AddNameStep({
+  name,
+  onNameChange,
+  onSubmit,
+  isPending,
+  error,
+}: IAddNameStepProps): JSX.Element {
   const t = useIdentityText();
   const { i18n } = useHost();
-  const add = useAddMfaFactor();
-  const [name, setName] = useState("");
-  const [isBlank, setIsBlank] = useState(false);
+  const isBlank = name.trim() === "";
   function handleSubmit(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault();
-    setIsBlank(name.trim() === "");
-    if (name.trim() !== "") add.mutate(name.trim(), { onSuccess: (factor) => factor && onAdded(factor) });
+    if (!isBlank && !isPending) onSubmit();
   }
   function handleNameChange(event: ChangeEvent<HTMLInputElement>): void {
-    setName(event.target.value);
+    onNameChange(event.target.value);
   }
   return (
-    <form onSubmit={handleSubmit} noValidate>
+    <Form onSubmit={handleSubmit}>
       <DialogHeader>
         <DialogTitle>{t.fixed("addTitle")}</DialogTitle>
         <DialogDescription>{t.fixed("addNameDescription")}</DialogDescription>
       </DialogHeader>
       <DialogBody className="flex flex-col gap-4">
-        <Field label={t.fixed("appName")} error={isBlank ? t.fixed("addNameRequired") : undefined} required>
+        <Field label={t.fixed("appName")} problem={isBlank && t.fixed("addNameRequired")} required>
           <Input
             name="name"
             maxLength={120}
@@ -53,9 +56,9 @@ export function AddNameStep({ onAdded }: IAddNameStepProps): JSX.Element {
             data-autofocus
           />
         </Field>
-        {add.isError && <Alert tone="danger">{errorText(i18n, add.error)}</Alert>}
+        {error !== null && <Alert tone="danger">{errorText(i18n, error)}</Alert>}
       </DialogBody>
-      <SubmitFooter submitLabel={t.fixed("addContinue")} isPending={add.isPending} />
-    </form>
+      <SubmitFooter submitLabel={t.fixed("addContinue")} isPending={isPending} />
+    </Form>
   );
 }

@@ -10,6 +10,7 @@ const ALL_ACTIONS = [
   "Create Identity Provider",
   "New Secret",
   "New Source",
+  "Show Certificate Authority",
   "Create notebookNotes",
 ];
 
@@ -43,8 +44,6 @@ test("the command menu opens from the header and with Ctrl+K, with actions, page
   await expect(optionsOf(page, "Actions")).toHaveText(ALL_ACTIONS);
   await expect(optionsOf(page, "Go to")).toHaveText([
     "Overview",
-    "Secrets",
-    "Secret Sources",
     "NotebooksNotes",
     "Shared with meNotes",
     "TemplatesNotes",
@@ -59,13 +58,13 @@ test("the command menu opens from the header and with Ctrl+K, with actions, page
     "RolesOrganization",
     "PermissionsOrganization",
     "Service AccountsOrganization",
+    "SecretsOrganization",
+    "Secret SourcesOrganization",
     "Organization SettingsOrganization",
     "Product SettingsOrganization",
     "Identity ProvidersOrganization",
     "ApplicationsOrganization",
-    "Customer ServicesOrganization",
-    "ModulesOrganization",
-    "Certificate AuthorityOrganization",
+    "Modules and ServicesOrganization",
     "WebhooksOrganization",
     "GeneralOrganization Settings",
     "Custom LogoOrganization Settings",
@@ -86,12 +85,12 @@ test("the command menu offers a member only what their permissions allow", async
   await expect(optionsOf(page, "Actions")).toHaveText(["Create notebookNotes"]);
   await expect(optionsOf(page, "Go to")).toHaveText([
     "Overview",
-    "Secrets",
     "NotebooksNotes",
     "Shared with meNotes",
     "TemplatesNotes",
     "UsersOrganization",
     "TeamsOrganization",
+    "SecretsOrganization",
   ]);
   await type(page, "ad");
   await expect(page.getByRole("group", { name: "Users" })).toBeVisible();
@@ -123,7 +122,9 @@ test("the command menu filters the actions and pages by what the user types", as
   await type(page, "cre ser");
   await expect(optionsOf(page, "Actions")).toHaveText(["Create Service Account"]);
   await type(page, "new");
-  await expect(optionsOf(page, "Actions")).toHaveText(ALL_ACTIONS);
+  await expect(optionsOf(page, "Actions")).toHaveText(
+    ALL_ACTIONS.filter((action) => action !== "Show Certificate Authority"),
+  );
 });
 
 test("an action of the command menu opens the page and its dialog, once", async ({ page }) => {
@@ -178,4 +179,28 @@ test("the command menu speaks German", async ({ page }) => {
   await expect(optionsOf(page, "Aktionen").filter({ hasText: /^Benutzer einladen$/u })).toHaveCount(1);
   await expect(optionsOf(page, "Gehe zu").filter({ hasText: /^BenutzerOrganisation$/u })).toHaveCount(1);
   await expect(optionsOf(page, "Konto")).toHaveText(["Profil", "Meine Anwendungen", "Abmelden"]);
+});
+
+test("the command menu opens the certificate authority above the page of the modules and services", async ({
+  page,
+}) => {
+  await boot(page, "routes-home--home", "Welcome, Ada");
+  await openWithKeyboard(page);
+  await type(page, "certificate");
+  await page.getByRole("option", { name: "Show Certificate Authority" }).click();
+  await expect(page.getByRole("dialog", { name: "Certificate Authority" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("heading", { level: 1, name: "Modules and Services" })).toBeVisible();
+});
+
+test("the command menu opens the account above the current page", async ({ page }) => {
+  await boot(page, "routes-users--users", "Users");
+  await openWithKeyboard(page);
+  await type(page, "my applications");
+  await page.getByRole("option", { name: "My Applications" }).click();
+  await expect(
+    page.getByRole("dialog", { name: "Account" }).getByRole("heading", { level: 2, name: "My Applications" }),
+  ).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("heading", { level: 1, name: "Users" })).toBeVisible();
 });

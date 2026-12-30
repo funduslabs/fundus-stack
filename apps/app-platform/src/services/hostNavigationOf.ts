@@ -1,6 +1,7 @@
 import { HOST_NAVIGATION } from "../constants/HOST_NAVIGATION.ts";
 import type { IHostNavigationEntry } from "../interfaces/IHostNavigationEntry.ts";
 import type { IHostNavigationGroup } from "../interfaces/IHostNavigationGroup.ts";
+import { isPermitted } from "./isPermitted.ts";
 
 /**
  * The sidebar entries of the host's pages in a group whose permission the
@@ -22,7 +23,6 @@ export function hostNavigationOf(
     (entry) =>
       entry.group === group &&
       (entry.children !== "productSettings" || hasProductSettings) &&
-      (entry.permission === undefined || permissions.includes(entry.permission)) &&
-      (entry.anyPermission === undefined || entry.anyPermission.some((id) => permissions.includes(id))),
+      isPermitted(entry, permissions),
   );
 }

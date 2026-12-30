@@ -1,7 +1,6 @@
 import { useTeams } from "@fundusstack/platform-sdk/react";
-import { Spinner } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
-import { useHost } from "../../../hooks/useHost.ts";
+import { TeamRowsSkeleton } from "./TeamRowsSkeleton.tsx";
 import type { ITeamSubteamsProps } from "../interfaces/ITeamSubteamsProps.ts";
 import { TeamList } from "./TeamList.tsx";
 import { useDirectoryText } from "../hooks/useDirectoryText.ts";
@@ -13,13 +12,12 @@ import { useDirectoryText } from "../hooks/useDirectoryText.ts";
  * @returns The subteams, or that there are none.
  */
 export function TeamSubteams({ team }: ITeamSubteamsProps): JSX.Element {
-  const { i18n } = useHost();
   const t = useDirectoryText();
   const subteams = useTeams({ filter: { parent: [team.id] }, sort: "name" });
   function handleMore(): void {
     void subteams.fetchNextPage();
   }
-  if (subteams.isPending) return <Spinner label={i18n.t("orgAccess.loading")} />;
+  if (subteams.isPending) return <TeamRowsSkeleton kind="teams" count={2} isTopLevel />;
   const items = subteams.data?.pages.flatMap((page) => page.items) ?? [];
   if (items.length === 0) return <p className="text-base text-fg-muted">{t.fixed("teamsNoSubteams")}</p>;
   return (

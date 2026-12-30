@@ -1,11 +1,11 @@
 import {
   Field,
+  FieldSkeleton,
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-  Skeleton,
   Text,
 } from "@fundusstack/module-sdk/components";
 import type { JSX } from "react";
@@ -29,7 +29,7 @@ export function SourceFields({ form }: ICreateFolderFormPartProps): JSX.Element 
     void sources.refetch();
   }
   if (sources.isError) return <LoadFailedAlert error={sources.error} onRetry={handleRetry} />;
-  if (sources.data === undefined) return <Skeleton className="h-16 w-full" />;
+  if (sources.data === undefined) return <FieldSkeleton label={t.fixed("createFolderSource")} />;
   if (sources.data.length === 0) return <Text tone="muted">{t.fixed("createFolderNoSources")}</Text>;
   function handleSourceChange(id: string): void {
     form.change({ sourceId: id, sourcePath: "/" });
@@ -39,7 +39,7 @@ export function SourceFields({ form }: ICreateFolderFormPartProps): JSX.Element 
   }
   return (
     <>
-      <Field label={t.fixed("createFolderSource")} error={form.sourceError} required>
+      <Field label={t.fixed("createFolderSource")} problem={form.sourceProblem} required>
         <Select value={sourceId} onValueChange={handleSourceChange}>
           <SelectTrigger>
             <SelectValue placeholder={t.fixed("createFolderSourcePlaceholder")} />
