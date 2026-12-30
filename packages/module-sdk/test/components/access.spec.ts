@@ -42,7 +42,9 @@ test.describe("AssignmentEditor", () => {
   test("adds the chosen option and takes an item away", async ({ page }) => {
     await openStory(page, "access-assignmenteditor--default");
     const add = page.getByRole("button", { name: "Add" });
-    await expect(add).toBeDisabled();
+    await add.click();
+    await expect(page.getByText("Choose an entry to add.")).toBeVisible();
+    expect(await storyArgCalls(page, "onAdd")).toEqual([]);
     await page.getByRole("combobox", { name: "Permission to add" }).click();
     await page.getByRole("option", { name: /Manage teams/u }).click();
     await add.click();

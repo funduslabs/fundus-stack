@@ -13,6 +13,8 @@ export function fieldElementProps(props: IFieldProps): Omit<ComponentProps<"div"
     description: _description,
     isDescriptionFirst: _isDescriptionFirst,
     info: _info,
+    problem: _problem,
+    isMissing: _isMissing,
     error: _error,
     required: _required,
     disabled: _disabled,

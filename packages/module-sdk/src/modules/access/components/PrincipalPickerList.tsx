@@ -1,12 +1,12 @@
 import type { JSX } from "react";
 import { Button } from "../../components/components/Button.tsx";
 import { Fieldset } from "../../components/components/Field.tsx";
-import { Spinner } from "../../components/components/Spinner.tsx";
 import { useUiTranslation } from "../../components/hooks/useUiTranslation.ts";
 import type { IPrincipalPickerListProps } from "../interfaces/IPrincipalPickerListProps.ts";
 import { principalKey } from "../services/principalKey.ts";
 import { PrincipalPickerError } from "./PrincipalPickerError.tsx";
 import { PrincipalPickerItem } from "./PrincipalPickerItem.tsx";
+import { PrincipalPickerSkeleton } from "./PrincipalPickerSkeleton.tsx";
 
 /**
  * The candidates of one kind as checkboxes, with a button for more of them.
@@ -21,7 +21,7 @@ export function PrincipalPickerList(props: IPrincipalPickerListProps): JSX.Eleme
     onLoadMore?.();
   }
   if (error !== undefined) return <PrincipalPickerError error={error} onRetry={onRetry} />;
-  if (props.isLoading === true) return <Spinner label={t("principalPicker.loading")} />;
+  if (props.isLoading === true) return <PrincipalPickerSkeleton />;
   if (candidates.length === 0)
     return <p className="text-base text-fg-muted">{t.fixed("principalPicker.none")}</p>;
   return (

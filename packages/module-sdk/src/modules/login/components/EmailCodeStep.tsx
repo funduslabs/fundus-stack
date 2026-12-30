@@ -1,4 +1,5 @@
 import type { FormEvent, JSX } from "react";
+import { Form } from "../../components/components/Form.tsx";
 import { useUiTranslation } from "../../components/hooks/useUiTranslation.ts";
 import { SIX_DIGITS } from "../constants/SIX_DIGITS.ts";
 import { useCodeFor } from "../hooks/useCodeFor.ts";
@@ -32,7 +33,7 @@ export function EmailCodeStep(props: IEmailCodeStepProps): JSX.Element {
   }
   return (
     <>
-      <form onSubmit={handleSubmit} className="flex flex-col gap-3">
+      <Form onSubmit={handleSubmit} className="flex flex-col gap-3">
         <CodeInput
           label={t("loginScreen.emailCode")}
           description={attempts}
@@ -40,10 +41,10 @@ export function EmailCodeStep(props: IEmailCodeStepProps): JSX.Element {
           onChange={handleCodeChange}
           isPending={isPending}
         />
-        <SubmitButton isDisabled={!SIX_DIGITS.test(code) || isBlocked} isPending={isPending}>
+        <SubmitButton isDisabled={isBlocked} isPending={isPending}>
           {t.fixed("loginScreen.verify")}
         </SubmitButton>
-      </form>
+      </Form>
       <ResendButton key={step.resendAvailableAt} {...props} resendAvailableAt={step.resendAvailableAt} />
       <CodeMissingNote key={step.email} />
     </>

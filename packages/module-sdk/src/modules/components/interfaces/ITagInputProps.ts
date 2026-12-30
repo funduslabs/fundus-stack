@@ -8,6 +8,11 @@ export interface ITagInputProps {
   readonly values: readonly string[];
   /** Called with the values after the user chose or removed one. */
   readonly onValuesChange: (values: readonly string[]) => void;
+  /**
+   * Lets the user also add what they type when it is none of the options, e.g. a name the list does not know.
+   * A comma, Enter and leaving the field add it; check the values yourself.
+   */
+  readonly canAddText?: boolean;
   /** Shown in the field while nothing is chosen. */
   readonly placeholder?: string;
   /** Shown when nothing matches the text; "No results" in the page's language by default. */

@@ -64,9 +64,9 @@ const lastSeenCell = (server: IMcpServer): ReactNode => (
 function columns(): readonly IDataTableColumn<IMcpServer>[] {
   return [
     { id: "name", header: "Name", isSortable: true, cell: nameCell },
-    { id: "status", header: "Status", isSortable: true, cell: statusCell },
+    { id: "status", header: "Status", isSortable: true, cell: statusCell, skeleton: "badge" },
     { id: "tools", header: "Tools", isSortable: true, align: "end", cell: (server) => server.tools },
-    { id: "owner", header: "Owner", cell: ownerCell },
+    { id: "owner", header: "Owner", cell: ownerCell, skeleton: "icon-with-text" },
     { id: "lastSeen", header: "Last seen", isSortable: true, align: "end", cell: lastSeenCell },
   ];
 }

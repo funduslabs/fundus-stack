@@ -1,6 +1,7 @@
 import { type ChangeEvent, type FormEvent, type JSX, useState } from "react";
 import { Field } from "../../components/components/Field.tsx";
 import { Input } from "../../components/components/Input.tsx";
+import { Form } from "../../components/components/Form.tsx";
 import { useUiTranslation } from "../../components/hooks/useUiTranslation.ts";
 import type { IMfaNameStepProps } from "../interfaces/IMfaNameStepProps.ts";
 import { SubmitButton } from "./SubmitButton.tsx";
@@ -23,8 +24,12 @@ export function MfaNameStep({ isPending, disabledActions, onMfaEnroll }: IMfaNam
     setName(event.target.value);
   }
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-3">
-      <Field label={t.fixed("loginScreen.appName")} description={t.fixed("loginScreen.appNameDescription")}>
+    <Form onSubmit={handleSubmit} className="flex flex-col gap-3">
+      <Field
+        isMissing={name.trim() === ""}
+        label={t.fixed("loginScreen.appName")}
+        description={t.fixed("loginScreen.appNameDescription")}
+      >
         <Input
           name="mfa-name"
           autoComplete="off"
@@ -37,9 +42,9 @@ export function MfaNameStep({ isPending, disabledActions, onMfaEnroll }: IMfaNam
           data-autofocus
         />
       </Field>
-      <SubmitButton isDisabled={name.trim() === "" || isBlocked} isPending={isPending}>
+      <SubmitButton isDisabled={isBlocked} isPending={isPending}>
         {t.fixed("loginScreen.enrollSubmit")}
       </SubmitButton>
-    </form>
+    </Form>
   );
 }

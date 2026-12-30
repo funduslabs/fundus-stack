@@ -291,7 +291,7 @@ The extension points of the host:
 | `platformSupport`                      | `platform.support`                        | `component` | `load` with the help of the installation, which gets `ISupportPluginProps`; the first module wins, see [Support](#support)                             |
 | `platformUsageReceivers`               | `platform.usage-receivers`                | `value`     | `load` with an `IUsageReceiver` or an `IConnectUsageReceiver`, see [Usage events](#usage-events)                                                       |
 | `platformSignInQuestions`              | `platform.sign-in-questions`              | `component` | `load` with a component that renders a `SignInQuestion` while it has something to ask, see [Questions after the sign-in](#questions-after-the-sign-in) |
-| `platformAccountSections`              | `platform.account.sections`               | `component` | `{ title, description? }` and `load` with a section of the page "Profile" (`/account/profile`), without props                                          |
+| `platformAccountSections`              | `platform.account.sections`               | `component` | `{ title, description? }` and `load` with a section of the area "Profile" of the account (`?account=profile`), without props                           |
 
 The pages of `platformRoutes` are created below the route the host passes:
 
@@ -562,7 +562,7 @@ import { Field } from "@fundusstack/module-sdk/components";
   platform has not answered, or cannot, only the path shows. Rights inherit
   down the folders, so a secret is missing for whoever may list its folder or
   one above it, and "no access" for everyone else.
-- The chip links to the secret in the host, `/secrets?reference=<reference>`,
+- The chip links to the secret in the host, `/organization/secrets?reference=<reference>`,
   when the secret resolves, so when the user may list it.
 - The picker lists only secrets the user may `use` and the folders that lead
   to them. The search goes over every folder of the internal store from two
@@ -767,7 +767,7 @@ definePlugin(platformAccountSections, {
 });
 ```
 
-The section stands on the page "Profile", `/account/profile`, which every user has and only for themselves. A section that fails says so in its own
+The section stands in the area "Profile" of the account (`?account=profile` on any page), which every user has and only for themselves. A section that fails says so in its own
 place. Settings for the whole organization belong to `platformOrganizationSettingsSections`.
 
 ## Usage events
@@ -1141,19 +1141,19 @@ Missing faces fall back to Inter and then the system font.
 
 ### Components
 
-| Area         | Exports                                                                                                                                                                                                                                                                                                                                                                                               |
-| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Basics       | `Button`, `IconButton`, `Badge`, `Avatar`, `AvatarGroup`, `Logo` (whole, in its own proportions, with the initials as fallback), `Kbd`, `KbdShortcut`, `Spinner`, `Separator`, `Skeleton`, `Heading`, `Text`, `Code`, `Link`, `CopyButton`, `CodeBlock`, `Toggle`, `ToggleGroup`, `QrCode`, `NavigationIcon` (the icon set `NAVIGATION_ICONS` that manifests name, checked by `isNavigationIconName`) |
-| Forms        | `Field`, `Fieldset`, `Label`, `Input`, `Textarea`, `Checkbox`, `RadioGroup`, `Switch`, `Select`, `Slider`, `SegmentedControl`, `Combobox`, `TagInput` (several choices as tags, in a field to type in), `TagList` (the same tags, read-only), `Tile` and `TileGrid` (choices as boxes in two columns), `FileDropzone`, `useFieldControl`                                                              |
-| Overlays     | `Tooltip`, `InfoPopover`, `HoverPopover` (details of a tag or count on hover), `Popover`, `DropdownMenu`, `ContextMenu`, `Dialog`, `AlertDialog`, `SafeDeleteDialog` (asks to type a word before it deletes), `Sheet`, `Drawer` (details beside a list that stays usable), `Command`, `CommandDialog`, `CommandMenu`, `CommandMenuTrigger`, `Toaster`, `toast`, `toastPromise`, `dismissToast`        |
-| Navigation   | `Tabs`, `Accordion`, `Breadcrumb`, `Pagination`                                                                                                                                                                                                                                                                                                                                                       |
-| Data display | `Card`, `Table`, `DataTable`, `RowMenu` and `RowContextMenu` (the actions of a row outside a `DataTable`), `Expandable`, `Highlight` (marks what a search found), `EmptyState`, `Alert`, `FeatureOffInDemo`, `Progress`, `ScrollArea`, `DescriptionList`, `Timeline`, `StatusIndicator`, `Readout`                                                                                                    |
-| Layouts      | `AppShell`, `AppShellBanner`, `AppShellTopBar`, `AppShellHeader`, `AppShellBody`, `Sidebar` (+ `SidebarHeader`, `SidebarContent`, `SidebarGroup`, `SidebarItem`, `SidebarFooter`), `Page`, `PageHeader`, `PageBackBar`, `PageSection`, `SaveBar` (unsaved changes of a page), `AuthLayout`                                                                                                            |
-| Screens      | `LoginScreen`                                                                                                                                                                                                                                                                                                                                                                                         |
-| URLs         | `UrlControl`                                                                                                                                                                                                                                                                                                                                                                                          |
-| Secrets      | `SecretReference`, `SecretControl`, `SecretPicker`, `SecretCreateForm`, `SecretReplaceForm`                                                                                                                                                                                                                                                                                                           |
-| Access       | `PrincipalPicker`, `AssignmentEditor`, `principalKey`                                                                                                                                                                                                                                                                                                                                                 |
-| Utilities    | `cn`, `buttonVariants`, `badgeVariants`, `useCommandMenuShortcut`, `commandMenuShortcutKeys`                                                                                                                                                                                                                                                                                                          |
+| Area         | Exports                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Basics       | `Button`, `IconButton`, `Badge`, `Avatar`, `AvatarGroup`, `Logo` (whole, in its own proportions, with the initials as fallback), `Kbd`, `KbdShortcut`, `Spinner`, `Separator`, `Skeleton` (and `SkeletonGroup`, `SkeletonValue`, `ListSkeleton`, `DescriptionListSkeleton`, `FieldSkeleton`, `TileGridSkeleton`, see below), `Heading`, `Text`, `Code`, `Link`, `CopyButton`, `CodeBlock`, `Toggle`, `ToggleGroup`, `QrCode`, `NavigationIcon` (the icon set `NAVIGATION_ICONS` that manifests name, checked by `isNavigationIconName`) |
+| Forms        | `Form` (checks its fields when the user leaves them), `FormProblem`, `Field`, `Fieldset`, `Label`, `Input`, `Textarea`, `Checkbox`, `RadioGroup`, `Switch`, `Select`, `Slider`, `SegmentedControl`, `Combobox`, `DatePicker` (a day, picked in a calendar), `TagInput` (several choices as tags, in a field to type in; with `canAddText` also texts that are no option), `TagList` (the same tags, read-only), `Tile` and `TileGrid` (choices as boxes in two columns), `FileDropzone`, `useFieldControl`                              |
+| Overlays     | `Tooltip`, `InfoPopover`, `HoverPopover` (details of a tag or count on hover), `Popover`, `DropdownMenu`, `ContextMenu`, `Dialog`, `AlertDialog`, `SafeDeleteDialog` (asks to type a word before it deletes), `Sheet`, `Drawer` (details beside a list that stays usable), `Command`, `CommandDialog`, `CommandMenu`, `CommandMenuTrigger`, `Toaster`, `toast`, `toastPromise`, `dismissToast`                                                                                                                                          |
+| Navigation   | `Tabs`, `Accordion`, `Breadcrumb`, `Pagination`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| Data display | `Card`, `Table`, `DataTable`, `RowMenu` and `RowContextMenu` (the actions of a row outside a `DataTable`), `Expandable`, `Highlight` (marks what a search found), `EmptyState`, `Alert`, `FeatureOffInDemo`, `Progress`, `ScrollArea`, `DescriptionList`, `Timeline`, `StatusIndicator`, `Readout`                                                                                                                                                                                                                                      |
+| Layouts      | `AppShell`, `AppShellBanner`, `AppShellTopBar`, `AppShellHeader`, `AppShellBody`, `Sidebar` (+ `SidebarHeader`, `SidebarContent`, `SidebarGroup`, `SidebarItem`, `SidebarFooter`), `Page`, `PageHeader`, `PageBackBar`, `PageSection`, `SaveBar` (unsaved changes of a page), `AuthLayout`                                                                                                                                                                                                                                              |
+| Screens      | `LoginScreen`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| URLs         | `UrlControl`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| Secrets      | `SecretReference`, `SecretControl`, `SecretPicker`, `SecretCreateForm`, `SecretReplaceForm`                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| Access       | `PrincipalPicker`, `AssignmentEditor`, `principalKey`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| Utilities    | `cn`, `buttonVariants`, `badgeVariants`, `useCommandMenuShortcut`, `commandMenuShortcutKeys`                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 
 Compound components export their parts:
 
@@ -1188,6 +1188,36 @@ Rows, their actions and their details:
   changes the width by mouse, with the arrow keys, and back with a double click. A page keeps the width with `width` and
   `onWidthChange`, and makes room with `--drawer-width`.
 - **`PageHeader`** takes `back` on a page below another one: a bar with the way to the parent page that stays at the top.
+
+Forms (policy 13 § 13.5):
+
+- **A field is checked when the user leaves it.** Put the fields into a `Form` and pass each `Field` its `problem` on every
+  render, or `isMissing` for an empty required entry; the field decides when to show it. An empty field nobody typed in
+  waits for the submission, and a message goes as soon as the entry is right. `error` shows at once, for what a server refused.
+- **The submit button stays enabled.** Submitting shows every `problem` and focuses the first. `onSubmit` is called in any
+  case, so return while something is wrong. `FormProblem` says what is wrong outside a `Field`.
+
+```tsx
+<Form onSubmit={handleSubmit}>
+  <Field label={t("name")} required isMissing={name.trim() === ""}>
+    <Input value={name} onChange={handleNameChange} />
+  </Field>
+  <Field label={t("url")} required isMissing={url === ""} problem={!isHttpsUrl(url) && t("urlProblem")}>
+    <Input value={url} onChange={handleUrlChange} />
+  </Field>
+  <Button type="submit">{t("save")}</Button>
+</Form>
+```
+
+Loading and empty places (policy 13 § 13.4):
+
+- **Placeholders have the shape of what loads.** A column of a `DataTable` names its `skeleton` (`text`,
+  `text-with-description`, `icon-with-text`, `badge`, `badges`, `code`, `number`), `SkeletonValue` stands for a single value,
+  and `ListSkeleton`, `DescriptionListSkeleton`, `FieldSkeleton` and `TileGridSkeleton` for the component they are named after.
+  Put them into one `SkeletonGroup` per place, which tells screen readers once that it loads.
+- **`EmptyState`** with `size="compact"` needs little height, for a section among others.
+- **The tone `external`** of `Badge` and `Alert` (violet) marks what another system manages, such as synced users.
+- **A `Link` in an `Alert`** has the colour of the text and a chevron, never the primary colour.
 
 Every interface and type is named `I<Name>` (policy 07 § 7.6): components with props of their own export
 them as `I<Name>Props` (`IButtonProps`, `IDialogContentProps`, …). Further types: `IComboboxOption`,
@@ -1613,6 +1643,11 @@ export const Unavailable: Story = {
 
 - Every story starts with only its own handlers. A request below `/api/`
   that no handler answers is a warning in Storybook and fails in Vitest.
+- With `parameters: { mockApi: { isDelayed: import.meta.env.DEV } }` in
+  `.storybook/preview.tsx` every answer takes a short random time while
+  somebody looks at the stories, and none in the built Storybook the tests
+  open. `&globals=mockApi:slow` in the address makes it four seconds, to look
+  at the loading states.
 - `storybook build` writes MSW's worker of the installed `msw` next to
   `iframe.html`, and the worker is registered relative to the page, so a
   static Storybook works from any path.

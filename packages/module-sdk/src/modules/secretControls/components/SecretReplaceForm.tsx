@@ -1,5 +1,6 @@
 import { type ChangeEvent, type FormEvent, type JSX, useState } from "react";
 import { Field } from "../../components/components/Field.tsx";
+import { Form } from "../../components/components/Form.tsx";
 import { useUiTranslation } from "../../components/hooks/useUiTranslation.ts";
 import { cn } from "../../components/services/cn.ts";
 import type { ISecretReplaceFormProps } from "../interfaces/ISecretReplaceFormProps.ts";
@@ -19,19 +20,16 @@ export function SecretReplaceForm(props: ISecretReplaceFormProps): JSX.Element {
   const isSubmitting = props.isSubmitting ?? false;
   const t = useUiTranslation();
   const [value, setValue] = useState("");
-  const [hasSubmitted, setHasSubmitted] = useState(false);
-  const problem = hasSubmitted ? secretValueError(value) : undefined;
+  const problem = secretValueError(value);
   function handleValueChange(event: ChangeEvent<HTMLTextAreaElement>): void {
     setValue(event.target.value);
   }
   function handleSubmit(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault();
-    setHasSubmitted(true);
-    if (secretValueError(value) === undefined && !isSubmitting) props.onSubmit(value);
+    if (problem === undefined && !isSubmitting) props.onSubmit(value);
   }
   return (
-    <form
-      noValidate
+    <Form
       onSubmit={handleSubmit}
       data-slot="secret-replace-form"
       className={cn("flex flex-col gap-4", props.className)}
@@ -40,7 +38,7 @@ export function SecretReplaceForm(props: ISecretReplaceFormProps): JSX.Element {
         label={t.fixed("secretReplaceForm.value")}
         description={t.fixed("secretCreateForm.valueDescription")}
         required
-        {...(problem && { error: t.fixed(problem) })}
+        {...(problem && { problem: t.fixed(problem) })}
       >
         <SecretValueInput value={value} onChange={handleValueChange} disabled={isSubmitting} />
       </Field>
@@ -50,6 +48,6 @@ export function SecretReplaceForm(props: ISecretReplaceFormProps): JSX.Element {
         {...(props.error !== undefined && { error: props.error })}
         {...(props.onCancel && { onCancel: props.onCancel })}
       />
-    </form>
+    </Form>
   );
 }

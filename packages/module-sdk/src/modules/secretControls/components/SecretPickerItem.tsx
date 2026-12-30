@@ -43,7 +43,7 @@ export function SecretPickerItem({
           {entry.name}
         </span>
       )}
-      {entry.sourceLabel !== undefined && <Badge>{entry.sourceLabel}</Badge>}
+      {entry.sourceLabel !== undefined && <Badge tone="external">{entry.sourceLabel}</Badge>}
       {!isBindable && <Badge tone="warning">{t.fixed("secretPicker.notBindable")}</Badge>}
       {isFolder && <ChevronRight aria-hidden="true" />}
       {!isFolder && <Check aria-hidden="true" className={cn("text-fg!", !isSelected && "opacity-0")} />}

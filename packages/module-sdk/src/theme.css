@@ -110,6 +110,12 @@
     --fui-info: light-dark(#0082e6, #2a9afb);
     --fui-info-subtle: light-dark(#e0efff, rgb(42 154 251 / 0.15));
     --fui-info-fg: light-dark(#0262bf, #87c6fd);
+    /* The stripes behind the row of something switched off, e.g. a deactivated user. */
+    --fui-row-stripe: light-dark(rgb(7 7 11 / 0.18), rgb(249 249 251 / 0.18));
+    /* An external connection: what another system maintains, e.g. a synced user or a secret of a source. */
+    --fui-external: light-dark(#7c3aed, #a78bfa);
+    --fui-external-subtle: light-dark(#faf7ff, rgb(167 139 250 / 0.06));
+    --fui-external-fg: light-dark(#6d28d9, #b79cff);
 
     /*
      * Materials. Four of them, all flat: hierarchy comes from fills and
@@ -148,6 +154,13 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
+    /* Every text wraps into lines of similar length. Only the style, so `nowrap` and `truncate` keep working. */
+    text-wrap-style: balance;
+  }
+
+  /* What is typed and code break where the line is full: balanced, the text would jump with every key. */
+  :where(textarea, pre, [contenteditable]) {
+    text-wrap-style: auto;
   }
 
   body {
@@ -312,6 +325,9 @@
   --color-info: var(--fui-info);
   --color-info-subtle: var(--fui-info-subtle);
   --color-info-fg: var(--fui-info-fg);
+  --color-external: var(--fui-external);
+  --color-external-subtle: var(--fui-external-subtle);
+  --color-external-fg: var(--fui-external-fg);
 
   --shadow-raised: var(--fui-shadow-raised);
   --shadow-pressed: var(--fui-shadow-pressed);

@@ -9,7 +9,7 @@ const meta: Meta<typeof Badge> = {
   argTypes: {
     tone: {
       control: "select",
-      options: ["neutral", "data", "accent", "success", "warning", "danger", "info"],
+      options: ["neutral", "data", "accent", "success", "warning", "danger", "info", "external"],
     },
   },
 };
@@ -29,6 +29,7 @@ export const Tones: IStory = {
       <Badge tone="warning">Pending review</Badge>
       <Badge tone="danger">Blocked</Badge>
       <Badge tone="info">Observe mode</Badge>
+      <Badge tone="external">Synced</Badge>
     </div>
   ),
 };

@@ -9,7 +9,10 @@ export interface IAlertProps
   readonly title?: ReactNode;
   /** Replace the default icon, or `null` for none. */
   readonly icon?: ReactNode;
-  /** Buttons below the text, e.g. "Retry". */
+  /**
+   * Buttons below the text, e.g. "Retry", or a `Link` to where the reader goes on. A `Link` anywhere in the
+   * alert takes the colour of the text and a chevron by itself: do not give it the accent colour.
+   */
   readonly actions?: ReactNode;
   /** Shows a close button. */
   readonly onDismiss?: () => void;

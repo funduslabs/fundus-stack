@@ -7,6 +7,7 @@ export const BADGE_DOT_MOTION = {
   neutral: "none",
   data: "none",
   accent: "none",
+  external: "none",
   success: "ping",
   info: "ping",
   warning: "tick",

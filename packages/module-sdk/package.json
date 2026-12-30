@@ -88,6 +88,7 @@
     "lucide-react": "catalog:",
     "openapi-fetch": "catalog:",
     "radix-ui": "catalog:",
+    "react-day-picker": "catalog:",
     "tailwind-merge": "catalog:",
     "uqr": "catalog:",
     "zod": "catalog:"
