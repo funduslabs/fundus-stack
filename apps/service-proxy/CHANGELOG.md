@@ -1,5 +1,18 @@
 # @fundusstack/service-gateway
 
+## 0.92.0
+
+### Minor Changes
+
+- 62aaa0e: A service of the installation can register the address of a server outside the installation without a certificate authority, for a server with a certificate of a public one, and it can block an address (`isBlocked` of `address-certificate-authorities`). The proxy then refuses every call of the organisation to it with the new error `outbound_address_blocked`. The addresses of a product that the organisation disabled count as blocked until it is enabled again.
+
+### Patch Changes
+
+- e29dcc3: The proxy gives each address of a customer's or public server 2 seconds instead of 250 milliseconds to accept a connection before it tries the next one. A single lost packet or a slow route no longer fails a call through the way out, to a customer service, to a proxy route or for a module file with `bad_gateway`.
+- Updated dependencies [62aaa0e]
+  - @fundusstack/platform-sdk@0.92.0
+  - @fundusstack/server-sdk@0.92.0
+
 ## 0.91.0
 
 ### Patch Changes
