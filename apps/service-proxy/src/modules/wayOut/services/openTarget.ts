@@ -2,6 +2,7 @@ import { attempt, err, type IResult, ok } from "@fundusstack/platform-sdk/core";
 import type { IRequestError } from "@fundusstack/server-sdk/http";
 import http, { type ClientRequest, type IncomingMessage } from "node:http";
 import https from "node:https";
+import { OUTSIDE_CONNECT_OPTIONS } from "../../../forwarding/OUTSIDE_CONNECT_OPTIONS.ts";
 import { wayOutError } from "../errors/wayOutError.ts";
 import type { IOpenTargetArgs } from "../interfaces/IOpenTargetArgs.ts";
 import { keepReadingAfterFailedWrite } from "../../../services/keepReadingAfterFailedWrite.ts";
@@ -50,6 +51,7 @@ function send(args: IOpenTargetArgs, stalled: AbortSignal, onProgress: () => voi
       method: args.method,
       headers: args.headers,
       lookup: args.lookup,
+      ...OUTSIDE_CONNECT_OPTIONS,
       agent: args.agent ?? false,
       // Without an agent, a call without a client certificate, the registered authority still holds.
       ...(args.agent === undefined && args.authority !== undefined ? { ca: args.authority } : {}),
