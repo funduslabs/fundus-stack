@@ -1,5 +1,9 @@
+import type { TestServer } from "./TestServer.ts";
+
 /** A server of a customer that services call through the way out. */
 export interface TargetServer {
+  /** Its name and its container. */
+  readonly server: TestServer;
   /** Its base URL, its name on the run's network. */
   readonly url: string;
   /** The requests it received, oldest first. */

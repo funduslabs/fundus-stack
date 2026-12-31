@@ -28,6 +28,11 @@
  *   provider.
  * - `closing`: closes every connection at once.
  *
+ * On `SIGUSR2` it stands for a server whose answer to the first packet of a
+ * connection is lost: for `UNANSWERED_MS` the system drops every new
+ * connection's packets, and the client's system sends them again after a
+ * second (`loseFirstPackets`).
+ *
  * It appends what it received as JSON lines to `RECORDS`, which the test
  * reads from the container: `{"client":<common name>}` for every TLS
  * handshake, `{"manifest":{…}}` for every request of the manifest and
@@ -38,7 +43,7 @@
 import { appendFileSync, existsSync, readFileSync } from "node:fs";
 import { createServer as createHttpServer } from "node:http";
 import { createServer as createHttpsServer } from "node:https";
-import { createServer as createTcpServer } from "node:net";
+import { connect, createServer as createTcpServer } from "node:net";
 import { createHash, generateKeyPairSync, randomBytes, sign } from "node:crypto";
 import { TLSSocket } from "node:tls";
 
@@ -269,4 +274,26 @@ function serverOf() {
 
 const server = serverOf();
 server.on("secureConnection", (socket) => record({ client: clientNameOf(socket) }));
-server.listen(port, () => console.error("listening"));
+
+/** Shorter than the second after which a system sends an unanswered first packet again. */
+const UNANSWERED_MS = 900;
+
+/** One waiting connection; more are only taken while the server accepts them at once, as it does. */
+const BACKLOG = 1;
+
+/**
+ * Fills the queue of the connections that wait to be accepted and accepts
+ * none: Linux drops the first packet of every further one, without a refusal.
+ */
+function loseFirstPackets() {
+  const waiting = Array.from({ length: BACKLOG + 2 }, () => connect(port, "127.0.0.1"));
+  for (const socket of waiting) socket.on("error", () => {});
+  // They are sent before the thread stands still, which accepts nothing then.
+  setImmediate(() => {
+    Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, UNANSWERED_MS);
+    for (const socket of waiting) socket.destroy();
+  });
+}
+
+process.on("SIGUSR2", loseFirstPackets);
+server.listen({ port, backlog: BACKLOG }, () => console.error("listening"));

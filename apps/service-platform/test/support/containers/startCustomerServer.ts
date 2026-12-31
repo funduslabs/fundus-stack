@@ -58,6 +58,7 @@ export async function startCustomerServer(input: {
       record[kind] === undefined ? [] : [record[kind] as Received],
     );
   return {
+    server,
     url: `https://${server.host}:${server.port}`,
     port: server.port,
     authority: authority.certificate,

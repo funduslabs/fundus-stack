@@ -1,5 +1,9 @@
+import type { TestServer } from "./TestServer.ts";
+
 /** A customer's server of a scenario that answers only clients of one tenant's authority. */
 export interface CustomerServer {
+  /** Its name and its container. */
+  readonly server: TestServer;
   /** Its base URL, `https://<name>.test.internal:<port>`, or `https://localhost:<port>` in the proxy's network. */
   readonly url: string;
   /** The port it listens on. */
