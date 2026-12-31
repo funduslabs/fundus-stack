@@ -23,7 +23,7 @@ import { WAY_OUT_HEADERS } from "../constants/WAY_OUT_HEADERS.ts";
  *
  * @param args - The proxy's way out, the JWT of the service and the transport.
  * @returns The function. It fails with the code of the proxy's refusal
- *   (`outbound_address_forbidden`, `unauthenticated`, `bad_gateway`,
+ *   (`outbound_address_forbidden`, `outbound_address_blocked`, `unauthenticated`, `bad_gateway`,
  *   `gateway_timeout`), `invalid_request` for a URL that is not `http:` or
  *   `https:`, `upstream_redirect_refused` with `redirect: "error"`, and
  *   `client_closed_request` when `signal` ends the call.

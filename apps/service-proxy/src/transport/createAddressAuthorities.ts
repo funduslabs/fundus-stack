@@ -17,8 +17,9 @@ const ADDRESS_AUTHORITY_PATH = "/_internal/address-certificate-authorities";
  * exact origin of the URL, so another port, host or tenant finds nothing.
  * `service-platform` answers it only over mutual TLS with the proxy's
  * certificate: without `proxy.tls` there are no registered authorities,
- * and every server needs a certificate of a public one. A platform that does
- * not answer is an error, never "no authority".
+ * and every server needs a certificate of a public one. A blocked origin is
+ * `outbound_address_blocked`, and a platform that does not answer is an
+ * error, never "no authority".
  *
  * @param input - The configuration, the internal transport to the platform and the cache.
  * @returns The lookup.
@@ -34,15 +35,24 @@ export function createAddressAuthorities(input: {
       if (url.protocol !== "https:" || !transport.isMutual) return ok(undefined);
       const question = { tenantId, origin: url.origin };
       const cached = await cache.read(question);
-      if (cached !== undefined) return ok(cached.certificateAuthority ?? undefined);
+      if (cached !== undefined) return authorityIn(cached, url);
       const askedAt = Date.now();
       const answer = await askPlatform(input, question);
       if (!answer.isOk) return answer;
       await cache.write(question, { answer: answer.value, askedAt });
-      return ok(answer.value.certificateAuthority ?? undefined);
+      return authorityIn(answer.value, url);
     },
     close: cache.close,
   };
+}
+
+/** The authority the answer names, `undefined` for the public ones, or that the origin is blocked. */
+function authorityIn(
+  answer: IAddressAuthorityAnswer,
+  url: URL,
+): IResult<string | undefined, IError<"outbound_address_blocked">> {
+  if (!answer.isBlocked) return ok(answer.certificateAuthority ?? undefined);
+  return err({ code: "outbound_address_blocked", detail: `Calls to ${url.origin} are blocked.` });
 }
 
 /** The platform's answer, or `bad_gateway` when it cannot be reached or answers anything else. */

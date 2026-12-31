@@ -13,7 +13,8 @@ import type { IVersionedAddressCertificateAuthority } from "./IVersionedAddressC
  * registered, `/address-certificate-authorities`: for calls of this
  * organisation to exactly the origin of an entry, whichever service makes
  * them, the proxy checks the server certificate against its authority
- * instead of the public ones. Server transports with the service's own
+ * instead of the public ones, or refuses them all when the entry is blocked
+ * or the product of its service disabled. Server transports with the service's own
  * credential only (client credentials); every other credential is `403`.
  */
 export interface IAddressCertificateAuthoritiesResource extends IListOperations<
@@ -35,7 +36,7 @@ export interface IAddressCertificateAuthoritiesResource extends IListOperations<
     input: ICreateAddressCertificateAuthorityArgs,
     options?: IRequestSettings,
   ) => Promise<IResult<IVersionedAddressCertificateAuthority, IApiError>>;
-  /** `PATCH /address-certificate-authorities/{id}` with `If-Match`: changes its certificate authority. */
+  /** `PATCH /address-certificate-authorities/{id}` with `If-Match`: changes its certificate authority, blocks or unblocks it. */
   readonly update: (
     id: string,
     input: IUpdateAddressCertificateAuthorityArgs,

@@ -382,10 +382,15 @@ note "Proxy", Certificate authorities of customers):
 - **What it counts for.** Calls of the tenant it was registered in, by whichever service, to exactly the scheme, host and
   port. Another port, another host, another tenant and the address a redirect names get nothing from it. A call that
   names a customer service uses the authority of that service's registration instead.
+- **Blocked addresses.** The service can block the origin, and the platform counts it as blocked while the tenant has the
+  product of the service disabled. Every call of the tenant to it is then `502` `outbound_address_blocked` before the proxy
+  connects, also one that names a customer service. The platform refuses the admission of customer services and proxy routes
+  there itself.
 - **What stays.** Certificate and host name are always checked, and nothing switches that off. The tenant's client
   certificate is presented as before, and the address guard refuses a registered origin like any other.
 - **Lookup.** `POST /_internal/address-certificate-authorities` with `{ tenantId, origin }` over mutual TLS with the
-  proxy's certificate and `X-Fundus-Admission: 1`. It needs `tls`: without it only the public authorities count. While
+  proxy's certificate and `X-Fundus-Admission: 1`. It needs `tls`: without it only the public authorities count and no address is
+  blocked here. While
   the platform does not answer, a call to an `https:` address is `502` `bad_gateway`; it never goes on with the public
   authorities instead.
 - **Cache.** The answer, also that there is no authority, is kept in the Valkey of `valkey.url` per tenant and origin for

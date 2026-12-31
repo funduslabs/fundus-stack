@@ -114,8 +114,8 @@ export interface paths {
     get: operations["listAddressCertificateAuthorities"];
     put?: never;
     /**
-     * Register the certificate authority of an address
-     * @description Registers the certificate authority that issued the server certificate of an `https` origin (scheme, host and port) outside the installation. For calls of this organization to exactly this origin, whichever service makes them, the proxy then checks the certificate and the host name against this authority instead of the public ones; another port, another host, a redirect and another organization get nothing from it. The address guard of the proxy applies unchanged. The entry belongs to the service whose credential makes the call (client credentials grant, `audience` `platform`); any other credential is 403, and it counts only while the organization has the product of that service enabled. An origin has one entry per organization: a second one is 409 `conflict`, whichever service registered the first. `origin` must be an `https` URL without user name, password, path, query or fragment, and never changes; `certificateAuthority` must be the PEM of certificate authorities that have not expired. Otherwise 422 with `source.pointer`.
+     * Register an address and the certificate authority of its server
+     * @description Registers the certificate authority that issued the server certificate of an `https` origin (scheme, host and port) outside the installation. For calls of this organization to exactly this origin, whichever service makes them, the proxy then checks the certificate and the host name against this authority instead of the public ones; another port, another host, a redirect and another organization get nothing from it. With `certificateAuthority` `null` the public ones count. With `isBlocked` `true` the proxy refuses every call of this organization to the origin with `outbound_address_blocked`, whatever certificate its server has. The address guard of the proxy applies unchanged. The entry belongs to the service whose credential makes the call (client credentials grant, `audience` `platform`); any other credential is 403, and while the organization has the product of that service disabled, the origin is blocked. An origin has one entry per organization: a second one is 409 `conflict`, whichever service registered the first. `origin` must be an `https` URL without user name, password, path, query or fragment, and never changes; `certificateAuthority` must be `null` or the PEM of certificate authorities that have not expired. Otherwise 422 with `source.pointer`.
      */
     post: operations["createAddressCertificateAuthority"];
     delete?: never;
@@ -140,14 +140,14 @@ export interface paths {
     post?: never;
     /**
      * Delete the certificate authority of an address, registered by the calling service
-     * @description The proxy trusts the authority no longer from the next call on; the server of the address then needs a certificate of a public authority. Only with the credential of a service (403); an entry of another service is 404.
+     * @description The proxy trusts the authority no longer from the next call on; the server of the address then needs a certificate of a public authority, and a blocked address can be called again. Only with the credential of a service (403); an entry of another service is 404.
      */
     delete: operations["deleteAddressCertificateAuthority"];
     options?: never;
     head?: never;
     /**
-     * Change the certificate authority of an address, registered by the calling service
-     * @description Changes `certificateAuthority`; the origin never changes. The proxy takes the change with the next call. The authority follows the rules of registering one (422). Only with the credential of a service (403); an entry of another service is 404.
+     * Change the certificate authority of an address, or block it, registered by the calling service
+     * @description Changes `certificateAuthority` (`null` for the public ones) and `isBlocked`, with which the proxy refuses every call of the organization to the origin or makes them again; the origin never changes. The proxy takes the change with the next call. The authority follows the rules of registering one (422). Only with the credential of a service (403); an entry of another service is 404.
      */
     patch: operations["updateAddressCertificateAuthority"];
     trace?: never;
@@ -3126,8 +3126,10 @@ export interface components {
        * @example https://service.acme.example.com:8443
        */
       origin?: string;
-      /** @description PEM of the certificate authority of the server certificate. */
-      certificateAuthority?: string;
+      /** @description PEM of the certificate authority of the server certificate; `null` for a public one. */
+      certificateAuthority?: string | null;
+      /** @description Whether the proxy refuses every call of the organization to the origin; `false` unless set. */
+      isBlocked?: boolean;
       readonly createdAt?: components["schemas"]["Timestamp"];
       readonly updatedAt?: components["schemas"]["Timestamp"];
     };
@@ -3138,7 +3140,8 @@ export interface components {
         attributes: {
           /** Format: uri */
           origin: string;
-          certificateAuthority: string;
+          certificateAuthority: string | null;
+          isBlocked?: boolean;
         };
       };
     };
@@ -3158,7 +3161,8 @@ export interface components {
         type: "address-certificate-authorities";
         id: components["schemas"]["Id"];
         attributes?: {
-          certificateAuthority?: string;
+          certificateAuthority?: string | null;
+          isBlocked?: boolean;
         };
       };
     };

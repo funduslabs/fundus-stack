@@ -24,7 +24,7 @@ const CONDITIONAL_HEADERS = ["if-none-match", "if-modified-since"] as const;
  *
  * @param args - The module, the file, the tenant and the request.
  * @returns The answer as soon as its status and headers are there, or
- *   `bad_gateway`, `gateway_timeout` or `client_closed_request`.
+ *   `bad_gateway`, `outbound_address_blocked`, `gateway_timeout` or `client_closed_request`.
  */
 export async function fetchModuleFile(
   args: IFetchModuleFileArgs,
@@ -75,7 +75,7 @@ async function agentOf(args: IFetchModuleFileArgs): Promise<IResult<Agent | unde
   const { tenantId } = args;
   const detail = `${args.module.slug} cannot be reached.`;
   const authority = await useAddressAuthorities().authorityOf({ tenantId, url: new URL(args.module.url) });
-  if (!authority.isOk) return err({ code: "bad_gateway", detail, cause: authority.error });
+  if (!authority.isOk) return err({ code: authority.error.code, detail, cause: authority.error });
   const agent = await attempt(() =>
     useTenantTransport().agentFor({
       tenantId,

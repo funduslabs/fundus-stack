@@ -1,6 +1,7 @@
 /**
  * @file Steps for the certificate authorities a service registers for
- * addresses: registering one, replacing it and removing it.
+ * addresses: registering one, or an address without one, replacing it,
+ * blocking the address and removing the entry.
  */
 import { Given, When } from "@cucumber/cucumber";
 import { interpolate } from "@fundusstack/testing-sdk/steps";
@@ -27,6 +28,42 @@ function entryPath(world: PlatformWorld): string {
   ok(id, "The scenario registered no authority.");
   return `${AUTHORITIES_PATH}/${id}`;
 }
+
+Given(
+  "the service {string} registered the address {string} in {string}",
+  async function (this: PlatformWorld, service: string, origin: string, tenant: string) {
+    this.pendingRequest = {
+      headers: {},
+      body: `{"data":{"type":"address-certificate-authorities","attributes":{"origin":"${origin}","certificateAuthority":null}}}`,
+    };
+    const { response } = await sendScenarioRequest(this, {
+      method: "POST",
+      path: AUTHORITIES_PATH,
+      tenant,
+      principal: service,
+    });
+    equal(response.status, 201, `${interpolate(origin, this.values)}: ${response.text}`);
+    rememberEntry(this, response);
+  },
+);
+
+When(
+  /^the service "([^"]*)" (blocks|unblocks) that address in "([^"]*)"$/u,
+  async function (this: PlatformWorld, service: string, change: string, tenant: string) {
+    this.pendingRequest = {
+      headers: { "if-match": this.values.get("addressAuthorityEtag") ?? "" },
+      body: `{"data":{"type":"address-certificate-authorities","id":"{addressAuthorityId}","attributes":{"isBlocked":${change === "blocks"}}}}`,
+    };
+    const { response } = await sendScenarioRequest(this, {
+      method: "PATCH",
+      path: entryPath(this),
+      tenant,
+      principal: service,
+    });
+    equal(response.status, 200, response.text);
+    rememberEntry(this, response);
+  },
+);
 
 Given(
   "the service {string} registered the authority {string} for {string} in {string}",

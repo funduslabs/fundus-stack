@@ -18,7 +18,9 @@ import { callingServiceOf } from "./callingServiceOf.ts";
  * organization, always for the service of the calling credential
  * (`callingServiceOf`, else `403`), and emits
  * `platform.address_certificate_authority.created`. From the next call on,
- * the proxy trusts it, and no other authority, for this origin. A value
+ * the proxy trusts it, and no other authority, for this origin; `null`
+ * leaves it to the public ones. With `isBlocked` it calls the origin no
+ * longer. A value
  * that is no usable origin or authority is `422`; an origin that has an
  * entry in the organization is `409` `conflict`, whichever service
  * registered it.
@@ -37,8 +39,11 @@ export async function createAddressCertificateAuthority(
   if (!service.isOk) return service;
   const origin = addressOriginOf(input.origin);
   if (!origin.isOk) return origin;
-  const { certificateAuthority } = input;
-  const usable = assertCustomerServiceTarget({ url: undefined, certificateAuthority });
+  const { certificateAuthority, isBlocked = false } = input;
+  const usable = assertCustomerServiceTarget({
+    url: undefined,
+    certificateAuthority: certificateAuthority ?? undefined,
+  });
   if (!usable.isOk) return usable;
   return runTenantTransaction(context, {
     tenantId: tenant.value.id,
@@ -48,6 +53,7 @@ export async function createAddressCertificateAuthority(
         service: service.value,
         origin: origin.value,
         certificateAuthority,
+        isBlocked,
       });
       if (created === undefined) return err(addressCertificateAuthorityOriginTakenError());
       await emitEvent(transaction, {
