@@ -77,6 +77,18 @@ Feature: Services call URLs that tenants entered through the way out of the prox
     And the response header "location" is "http://127.0.0.1/elsewhere"
     And the customer's server received 1 request
 
+  Scenario: A server whose first packet is lost is reached, although its name has further addresses
+    The system sends the packet again after a second. The way out must not
+    have given the address up by then for the next one.
+
+    Given the service "notes" holds a JWT for "proxy" of "acme"
+    And a server of a customer at a private address
+    And the name of the customer's server also has an address that cannot be reached
+    And the first packet to the customer's server is lost
+    When the service calls GET "{target}/documents" through the way out
+    Then the response status is 200
+    And the customer's server received 1 request
+
   Scenario: Request and answer stream in both directions
     Given the service "notes" holds a JWT for "proxy" of "acme"
     And a server of a customer at a private address
@@ -128,3 +140,7 @@ Feature: Services call URLs that tenants entered through the way out of the prox
     When the service calls GET "{target}/records" through the way out
     Then the response status is 200
     And the customer's server received the client certificate of "acme"
+    Given the name of the customer's server also has an address that cannot be reached
+    And the first packet to the customer's server is lost
+    When the service calls GET "{target}/documents" through the way out
+    Then the response status is 200

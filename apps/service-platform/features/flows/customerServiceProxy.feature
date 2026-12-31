@@ -38,6 +38,13 @@ Feature: The proxy reaches the customer services of a tenant over mutual TLS
     And the response header "via" is "1.1 fundus-proxy"
     And the customer server received "/v1/orders?limit=5" with the client certificate of "acme" and a JWT for "x-orders"
 
+  Scenario: A customer service whose first packet is lost is reached, although its name has further addresses
+    Given "alice" waits until the manifest of the customer service "{orders}" in "acme" is "valid"
+    And the name of the customer's server also has an address that cannot be reached
+    And the first packet to the customer's server is lost
+    When "alice" sends GET "/api/x-orders/v1/orders" to tenant "acme"
+    Then the response status is 200
+
   Scenario: The way out reaches a customer service with the authority of its registration only when the call names it
     The platform fetches the manifest of a customer service this way. A call
     that names no customer service does not trust it.
