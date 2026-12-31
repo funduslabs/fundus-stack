@@ -6,7 +6,8 @@ export const addressCertificateAuthoritySchema: z.ZodType<IAddressCertificateAut
   id: z.string(),
   service: z.string().exactOptional(),
   origin: z.string().exactOptional(),
-  certificateAuthority: z.string().exactOptional(),
+  certificateAuthority: z.string().nullable().exactOptional(),
+  isBlocked: z.boolean().exactOptional(),
   createdAt: z.string().exactOptional(),
   updatedAt: z.string().exactOptional(),
 });

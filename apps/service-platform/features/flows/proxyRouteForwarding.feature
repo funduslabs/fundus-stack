@@ -40,6 +40,15 @@ Feature: The proxy forwards a proxy route to a target outside the installation
     Then the response status is 404
     And the customer server received 1 request
 
+  Scenario: A route to a blocked address answers that it is blocked, and the target receives nothing
+    Given the product "notes" holds a credential for "acme"
+    And the service "notes" switches the proxy route "orders" of "acme" on
+    And the service "notes" registered the address "{customerServerUrl}" in "acme"
+    And the service "notes" blocks that address in "acme"
+    When "alice" sends GET "/api/notes/v1/proxy/orders/v1/orders" to tenant "acme"
+    Then the response status is 502
+    And the response is the error "outbound_address_blocked"
+
   Scenario: A target nobody registered does not exist
     When "alice" sends GET "/api/notes/v1/proxy/billing/v1/orders" to tenant "acme"
     Then the response status is 404

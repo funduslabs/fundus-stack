@@ -117,6 +117,7 @@ async function createAddressCertificateAuthority(
             attributes: {
               origin: input.origin,
               certificateAuthority: input.certificateAuthority,
+              ...(input.isBlocked === undefined ? {} : { isBlocked: input.isBlocked }),
             },
           },
         },

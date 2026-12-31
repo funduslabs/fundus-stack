@@ -430,7 +430,8 @@ answer are streamed. No redirect is followed: it is returned as the answer
 (`redirect: "manual"`, the default) or fails with
 `upstream_redirect_refused` (`redirect: "error"`); a service that follows one
 makes a new call, which is checked like the first. A refusal of the proxy
-is an error with its code (`outbound_address_forbidden`, `unauthenticated`,
+is an error with its code (`outbound_address_forbidden`,
+`outbound_address_blocked` for an address a service of the installation blocked, `unauthenticated`,
 `bad_gateway`, `gateway_timeout`), so an error answer of the target stays a
 `Response`.
 

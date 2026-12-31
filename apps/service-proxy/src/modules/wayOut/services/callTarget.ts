@@ -11,7 +11,8 @@ import { useProxyConfig } from "../../../clients/useProxyConfig.ts";
 
 /**
  * Makes one call of the way out: refuses a forbidden address, also one a
- * name resolves to when the connection is made, and passes the answer of the
+ * name resolves to when the connection is made, and an origin that is
+ * blocked in this tenant (`outbound_address_blocked`), and passes the answer of the
  * target back. A redirect is an answer like any other and is not followed.
  * The certificate of the server is checked against the authority of a named
  * customer service, else the one registered for the origin of the URL in
@@ -75,10 +76,14 @@ function refusalOf(args: ICallTargetArgs): IRequestError | undefined {
   });
 }
 
-/** The authority (PEM) the server's certificate is checked against; `undefined` for the public ones. */
+/**
+ * The authority (PEM) the server's certificate is checked against, `undefined` for the public ones, or why the
+ * origin must not be called: a block counts for a customer service too.
+ */
 async function authorityOf(args: ICallTargetArgs): Promise<IResult<string | undefined, IRequestError>> {
   const { customerService, tenantId, url } = args;
+  const registered = await useAddressAuthorities().authorityOf({ tenantId, url });
+  if (!registered.isOk || customerService === undefined) return registered;
   // The tenant registered this one for the service itself, so it takes precedence.
-  if (customerService !== undefined) return ok(customerService.certificateAuthority);
-  return useAddressAuthorities().authorityOf({ tenantId, url });
+  return ok(customerService.certificateAuthority);
 }

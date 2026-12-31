@@ -1,0 +1,2 @@
+ALTER TABLE "platform"."registry_address_certificate_authority" ALTER COLUMN "certificate_authority" DROP NOT NULL;--> statement-breakpoint
+ALTER TABLE "platform"."registry_address_certificate_authority" ADD COLUMN "is_blocked" boolean DEFAULT false NOT NULL;

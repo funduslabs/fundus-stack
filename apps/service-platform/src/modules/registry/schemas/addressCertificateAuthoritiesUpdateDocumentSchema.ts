@@ -10,7 +10,8 @@ export const addressCertificateAuthoritiesUpdateDocumentSchema = z.object({
     id: idSchema,
     attributes: z
       .object({
-        certificateAuthority: z.string().min(1).max(65536).optional(),
+        certificateAuthority: z.string().min(1).max(65536).nullable().optional(),
+        isBlocked: z.boolean().optional(),
       })
       .optional(),
   }),

@@ -119,7 +119,7 @@ Feature: The proxy trusts the certificate authority a service registered for an 
       | {target}/ |
     And the customer's server received 1 request
 
-  Scenario: The entry of a product counts only while the organization has it enabled
+  Scenario: The address a product registered is blocked while the organization has the product disabled
     Given the product "wiki" is enabled for the organization "acme"
     And the product "wiki" holds a credential for "acme"
     And the service "wiki" registered the authority "{targetAuthority}" for "{target}" in "acme"
@@ -129,7 +129,7 @@ Feature: The proxy trusts the certificate authority a service registered for an 
     Given the product "wiki" is not enabled any more for the organization "acme"
     When the service calls GET "{target}/records" through the way out
     Then the response status is 502
-    And the response is the error "bad_gateway"
+    And the response is the error "outbound_address_blocked"
     Given the product "wiki" is enabled for the organization "acme"
     When the service calls GET "{target}/records" through the way out
     Then the response status is 200
