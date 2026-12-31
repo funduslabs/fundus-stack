@@ -371,6 +371,10 @@ has no way to it. A service uses `createWayOutFetch` of [`@fundusstack/server-sd
 `durations.forwardTimeout` limits how long a call may stand still before the answer begins (an upload that moves does
 not), `durations.forwardIdleTimeout` the silence of a streamed answer.
 
+A server whose name has several addresses is tried at one after the other, each for up to 2 seconds
+(`src/forwarding/OUTSIDE_CONNECT_OPTIONS.ts`), so a single lost packet does not end the call. The same holds for the servers of
+tenants that the proxy calls itself, such as [customer services](#customer-services).
+
 ## Certificate authorities of addresses
 
 A server outside the installation often has a certificate of a private authority. A service of the installation registers

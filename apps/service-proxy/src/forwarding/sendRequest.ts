@@ -1,6 +1,7 @@
 import http, { type ClientRequest, type IncomingMessage } from "node:http";
 import https, { type Agent, type RequestOptions } from "node:https";
 import { isIP } from "node:net";
+import { OUTSIDE_CONNECT_OPTIONS } from "./OUTSIDE_CONNECT_OPTIONS.ts";
 import type { ISendRequestArgs } from "./interfaces/ISendRequestArgs.ts";
 import { keepReadingAfterFailedWrite } from "../services/keepReadingAfterFailedWrite.ts";
 import { nodeStreamOf } from "../services/nodeStreamOf.ts";
@@ -69,6 +70,8 @@ function requestOptionsOf(input: ISendRequestArgs, agent: Agent | http.Agent): R
     // address is no server name (RFC 6066) and is checked as it is.
     ...(isHttps && isIP(hostname) === 0 ? { servername: hostname } : {}),
     agent,
+    // A server of a tenant is outside the installation, where packets get lost.
+    ...(input.agent === undefined ? {} : OUTSIDE_CONNECT_OPTIONS),
     protocol: input.base.protocol,
     hostname,
     ...(input.base.port === "" ? {} : { port: input.base.port }),
