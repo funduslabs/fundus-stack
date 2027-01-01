@@ -16,7 +16,8 @@ import { useSpiceDb } from "../../../clients/useSpiceDb.ts";
  * `LookupResources`), unsorted: none for a subject of another tenant or a
  * type of a product that is not enabled for the tenant; for a type of a
  * customer service the ids of its `customer_resource` objects in the
- * tenant, without their prefix.
+ * tenant, without their prefix. The account of a service of the installation
+ * gets none: it belongs to no single tenant.
  *
  * @param context - The request.
  * @param input - The query, the subject and the freshness of the reads.

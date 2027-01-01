@@ -4,16 +4,8 @@ import type { IRequestError } from "@fundusstack/server-sdk/http";
 import { spiceDbFailure } from "../../../services/spiceDbFailure.ts";
 import type { ITenantLinks } from "../interfaces/ITenantLinks.ts";
 import type { IReadTenantLinksArgs } from "../interfaces/IReadTenantLinksArgs.ts";
+import { SHARED_DEFINITIONS } from "../constants/SHARED_DEFINITIONS.ts";
 import { useSpiceDb } from "../../../clients/useSpiceDb.ts";
-
-/** Definitions of the base schema without a relation `tenant`: their objects belong to no tenant. */
-const SHARED_DEFINITIONS: readonly string[] = [
-  "tenant",
-  "product",
-  "product_namespace",
-  "operator",
-  "installation",
-] as const;
 
 /**
  * Reads which objects of the definitions belong to a tenant, for a deletion
