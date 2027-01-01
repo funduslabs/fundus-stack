@@ -14,7 +14,9 @@ const BATCH_SIZE = 100;
  * Which subjects belong to the request's tenant: the tenant itself, and
  * objects whose `tenant` relation names it (every definition has one). An
  * authorisation question about a subject of another tenant gets no answer
- * from it, so nothing of other tenants is revealed.
+ * from it, so nothing of other tenants is revealed. The account of a service
+ * of the installation has no `tenant`, so it belongs to none here
+ * (`servicesEnabledInTenant`).
  *
  * @param context - The request.
  * @param input - The subjects and the freshness of the reads.

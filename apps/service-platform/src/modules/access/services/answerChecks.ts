@@ -1,8 +1,4 @@
-import {
-  checkBulkPermissions,
-  type IConsistency,
-  type ISubjectReference,
-} from "@fundusstack/server-sdk/spicedb";
+import { checkBulkPermissions } from "@fundusstack/server-sdk/spicedb";
 import { err, type IResult, ok } from "@fundusstack/platform-sdk/core";
 import type { IRequestError } from "@fundusstack/server-sdk/http";
 import type { IRequestContext } from "../../../interfaces/IRequestContext.ts";
@@ -14,16 +10,17 @@ import { toObjectReference } from "./toObjectReference.ts";
 import { assertNoSchemaInternal } from "./assertNoSchemaInternal.ts";
 import { bulkChecksOf } from "./bulkChecksOf.ts";
 import { consistencyOf } from "./consistencyOf.ts";
+import { checksInTenant } from "./checksInTenant.ts";
 import { spiceDbQuestionError } from "./spiceDbQuestionError.ts";
-import { subjectsInTenant } from "./subjectsInTenant.ts";
 import { typesOfEnabledProducts } from "./typesOfEnabledProducts.ts";
 import { useSpiceDb } from "../../../clients/useSpiceDb.ts";
 
 /**
  * Answers permission checks in SpiceDB, one per check in order; nothing is
- * stored. A subject of another tenant is never allowed, nor is a permission
- * on a resource of a product that is not enabled for the tenant
- * (`typesOfEnabledProducts`). A permission is named as the schema names it
+ * stored. A subject of another tenant is never allowed, a service of the
+ * installation only where it is enabled and only on resources of the tenant
+ * (`checksInTenant`), nor is a permission on a resource of a product that is
+ * not enabled for the tenant (`typesOfEnabledProducts`). A permission is named as the schema names it
  * or by its id (`<slug>.<name>`); a permission of a customer service on
  * `tenant` (`x-invoices.approve`) is asked on its `customer_permission`
  * object, and a resource of a customer service (`x-invoices/invoice:42`)
@@ -50,12 +47,12 @@ export async function answerChecks(
   const subjects = input.checks.map((item) =>
     item.subject === undefined ? undefined : toInternalObject({ tenantId, object: item.subject }),
   );
-  const found = await membershipOf(context, subjects, consistency);
-  if (!found.isOk) return found;
-  const inTenant = found.value;
   const resources = input.checks.map((item) =>
     toInternalObject({ tenantId, object: toObjectReference(item.resource) }),
   );
+  const found = await checksInTenant(context, { subjects, resources, consistency });
+  if (!found.isOk) return found;
+  const inTenant = found.value;
   const permissions = input.checks.map((item) => item.permission);
   const checks = bulkChecksOf({ permissions, resources, subjects, inTenant });
   const result = await checkBulkPermissions(useSpiceDb(), { checks, consistency });
@@ -88,27 +85,4 @@ function assertNoInternalChecks(input: IAnswerChecksArgs): IResult<void, IReques
       permission: item.permission,
     })),
   );
-}
-
-/**
- * Whether the subject of each check belongs to the request's tenant; a
- * check without a subject has none that does.
- *
- * @param context - The request.
- * @param subjects - The subject of each check, if it names one.
- * @param consistency - Freshness of the reads.
- * @returns Whether each check's subject is in the tenant, in order, or why SpiceDB failed.
- */
-async function membershipOf(
-  context: IRequestContext,
-  subjects: readonly (ISubjectReference | undefined)[],
-  consistency: IConsistency,
-): Promise<IResult<boolean[], IRequestError>> {
-  const found = await subjectsInTenant(context, {
-    subjects: subjects.flatMap((subject) => subject ?? []),
-    consistency,
-  });
-  if (!found.isOk) return found;
-  let asked = 0;
-  return ok(subjects.map((subject) => subject !== undefined && found.value[asked++] === true));
 }
