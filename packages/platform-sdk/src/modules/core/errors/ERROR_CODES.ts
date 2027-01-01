@@ -156,6 +156,7 @@ export const ERROR_CODES = {
   oauth_target_rejected: { status: 502, title: "OAuth target rejected" },
   oauth_target_unsupported: { status: 502, title: "Unsupported OAuth target" },
   oauth_url_forbidden: { status: 502, title: "Forbidden OAuth URL" },
+  outbound_address_blocked: { status: 502, title: "Blocked outbound address" },
   outbound_address_forbidden: { status: 502, title: "Forbidden outbound address" },
   secret_source_auth_failed: { status: 502, title: "Secret source authentication failed" },
   secret_source_rejected: { status: 502, title: "Rejected by the secret source" },

@@ -33,6 +33,24 @@ Feature: Change the certificate authority of an address
     And the delivery value "/data/addressCertificateAuthorityId" is "{authority}"
     And the delivery value "/data/changed/0" is "certificateAuthority"
 
+  @operation:updateAddressCertificateAuthority:200
+  @event:platform.address_certificate_authority.updated
+  Scenario: A service blocks an address, which forgets its authority, and an event reports it
+    Given "alice" subscribed the webhook receiver of tenant "acme" to "platform.address_certificate_authority.updated"
+    And the request header "If-Match" is "{etag}"
+    And the request body is:
+      """
+      { "data": { "type": "address-certificate-authorities", "id": "{authority}", "attributes": { "certificateAuthority": null, "isBlocked": true } } }
+      """
+    When "notes" sends PATCH "/api/platform/v1/address-certificate-authorities/{authority}" to tenant "acme"
+    Then the response status is 200
+    And the response value "/data/attributes/certificateAuthority" is "null"
+    And the response value "/data/attributes/isBlocked" is "true"
+    And the response matches the documented schema
+    And the webhook receiver receives a delivery of "platform.address_certificate_authority.updated"
+    And the delivery value "/data/changed/0" is "certificateAuthority"
+    And the delivery value "/data/changed/1" is "isBlocked"
+
   @operation:updateAddressCertificateAuthority:412
   Scenario: A stale ETag is refused
     Given the request header "If-Match" is "\"stale\""
@@ -67,11 +85,11 @@ Feature: Change the certificate authority of an address
     And the response matches the documented schema
 
   @operation:updateAddressCertificateAuthority:400
-  Scenario: An entry always has an authority: none is a bad request
+  Scenario: A block that is neither on nor off is a bad request
     Given the request header "If-Match" is "{etag}"
     And the request body is:
       """
-      { "data": { "type": "address-certificate-authorities", "id": "{authority}", "attributes": { "certificateAuthority": null } } }
+      { "data": { "type": "address-certificate-authorities", "id": "{authority}", "attributes": { "isBlocked": null } } }
       """
     When "notes" sends PATCH "/api/platform/v1/address-certificate-authorities/{authority}" to tenant "acme"
     Then the response status is 400

@@ -78,6 +78,28 @@ Feature: Register the certificate authority of an address
     When "wiki" sends POST "/api/platform/v1/address-certificate-authorities" to tenant "globex"
     Then the response status is 201
 
+  @operation:createAddressCertificateAuthority:201
+  Scenario: An address of a server with a certificate of a public authority is registered without one
+    Given the request body is:
+      """
+      { "data": { "type": "address-certificate-authorities", "attributes": { "origin": "https://service.acme.example.com:8443", "certificateAuthority": null } } }
+      """
+    When "notes" sends POST "/api/platform/v1/address-certificate-authorities" to tenant "acme"
+    Then the response status is 201
+    And the response value "/data/attributes/certificateAuthority" is "null"
+    And the response value "/data/attributes/isBlocked" is "false"
+    And the response matches the documented schema
+
+  @operation:createAddressCertificateAuthority:201
+  Scenario: An address is registered as blocked
+    Given the request body is:
+      """
+      { "data": { "type": "address-certificate-authorities", "attributes": { "origin": "https://service.acme.example.com:8443", "certificateAuthority": null, "isBlocked": true } } }
+      """
+    When "notes" sends POST "/api/platform/v1/address-certificate-authorities" to tenant "acme"
+    Then the response status is 201
+    And the response value "/data/attributes/isBlocked" is "true"
+
   @operation:createAddressCertificateAuthority:422
   Scenario Outline: An address that is no https origin, or that the proxy must not reach, is refused
     Given the request body is:
@@ -124,7 +146,7 @@ Feature: Register the certificate authority of an address
     Examples:
       | attributes                                                                            |
       | "origin": "https://service.acme.example.com"                                          |
-      | "origin": "https://service.acme.example.com", "certificateAuthority": null             |
+      | "origin": "https://service.acme.example.com", "certificateAuthority": null, "isBlocked": "yes" |
       | "certificateAuthority": "{customerAuthority}"                                         |
       | "origin": "service.acme.example.com", "certificateAuthority": "{customerAuthority}"   |
 

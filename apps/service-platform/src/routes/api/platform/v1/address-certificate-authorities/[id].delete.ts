@@ -19,7 +19,7 @@ defineRouteMeta({
     tags: ["address-certificate-authorities"],
     summary: "Delete the certificate authority of an address, registered by the calling service",
     description:
-      "The proxy trusts the authority no longer from the next call on; the server of the address then needs a certificate of a public authority. Only with the credential of a service (403); an entry of another service is 404.",
+      "The proxy trusts the authority no longer from the next call on; the server of the address then needs a certificate of a public authority, and a blocked address can be called again. Only with the credential of a service (403); an entry of another service is 404.",
     servers: [{ url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } }],
     parameters: [{ $ref: "#/components/parameters/Id" }, { $ref: "#/components/parameters/IfMatch" }],
     responses: {

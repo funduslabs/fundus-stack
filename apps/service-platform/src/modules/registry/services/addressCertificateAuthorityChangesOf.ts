@@ -14,9 +14,12 @@ export function addressCertificateAuthorityChangesOf(
   current: IAddressCertificateAuthority,
   data: IAddressCertificateAuthoritiesUpdateDocument["data"],
 ): IAddressCertificateAuthorityUpdatePlan {
-  const certificateAuthority = data.attributes?.certificateAuthority;
-  if (certificateAuthority === undefined || certificateAuthority === current.certificateAuthority) {
-    return { changes: {}, changed: [] };
-  }
-  return { changes: { certificateAuthority }, changed: ["certificateAuthority"] };
+  const { certificateAuthority, isBlocked } = data.attributes ?? {};
+  const changes = {
+    ...(certificateAuthority === undefined || certificateAuthority === current.certificateAuthority
+      ? {}
+      : { certificateAuthority }),
+    ...(isBlocked === undefined || isBlocked === current.isBlocked ? {} : { isBlocked }),
+  };
+  return { changes, changed: Object.keys(changes) };
 }

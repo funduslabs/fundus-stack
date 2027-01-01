@@ -17,6 +17,7 @@ export function toAddressCertificateAuthorityResource(
       service: addressCertificateAuthority.service,
       origin: addressCertificateAuthority.origin,
       certificateAuthority: addressCertificateAuthority.certificateAuthority,
+      isBlocked: addressCertificateAuthority.isBlocked,
       createdAt: addressCertificateAuthority.createdAt.toISOString(),
       updatedAt: addressCertificateAuthority.updatedAt.toISOString(),
     },

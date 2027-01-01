@@ -17,8 +17,9 @@ import { addressCertificateAuthorityChangesOf } from "./addressCertificateAuthor
 import { callingServiceOf } from "./callingServiceOf.ts";
 
 /**
- * Changes the certificate authority of an address of the calling service (the
- * origin never changes); the proxy takes it with the next call. Emits
+ * Changes the certificate authority of an address of the calling service, or
+ * blocks or unblocks the address (the origin never changes); the proxy takes
+ * it with the next call. Emits
  * `platform.address_certificate_authority.updated` with what changed; nothing
  * when nothing changed. Only with the credential of a service (`403`); a
  * missing entry, or one of another service, is `404`, an authority that
@@ -39,7 +40,7 @@ export async function updateAddressCertificateAuthority(
   if (!document.isOk) return document;
   const service = callingServiceOf(context);
   if (!service.isOk) return service;
-  const certificateAuthority = data.attributes?.certificateAuthority;
+  const certificateAuthority = data.attributes?.certificateAuthority ?? undefined;
   const usable = assertCustomerServiceTarget({ url: undefined, certificateAuthority });
   if (!usable.isOk) return usable;
   return runTenantTransaction(context, {

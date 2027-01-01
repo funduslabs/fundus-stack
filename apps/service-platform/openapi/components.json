@@ -2580,10 +2580,14 @@
             "description": "The `https` origin the authority is trusted for: scheme, host and port, without port 443; unique in the organization, set when registering, never changes."
           },
           "certificateAuthority": {
-            "type": "string",
+            "type": ["string", "null"],
             "minLength": 1,
             "maxLength": 65536,
-            "description": "PEM of the certificate authority of the server certificate."
+            "description": "PEM of the certificate authority of the server certificate; `null` for a public one."
+          },
+          "isBlocked": {
+            "type": "boolean",
+            "description": "Whether the proxy refuses every call of the organization to the origin; `false` unless set."
           },
           "createdAt": { "$ref": "#/components/schemas/Timestamp", "readOnly": true },
           "updatedAt": { "$ref": "#/components/schemas/Timestamp", "readOnly": true }
@@ -2603,7 +2607,8 @@
                 "required": ["origin", "certificateAuthority"],
                 "properties": {
                   "origin": { "type": "string", "format": "uri", "maxLength": 2048 },
-                  "certificateAuthority": { "type": "string", "minLength": 1, "maxLength": 65536 }
+                  "certificateAuthority": { "type": ["string", "null"], "minLength": 1, "maxLength": 65536 },
+                  "isBlocked": { "type": "boolean" }
                 }
               }
             }
@@ -2644,7 +2649,8 @@
               "attributes": {
                 "type": "object",
                 "properties": {
-                  "certificateAuthority": { "type": "string", "minLength": 1, "maxLength": 65536 }
+                  "certificateAuthority": { "type": ["string", "null"], "minLength": 1, "maxLength": 65536 },
+                  "isBlocked": { "type": "boolean" }
                 }
               }
             }

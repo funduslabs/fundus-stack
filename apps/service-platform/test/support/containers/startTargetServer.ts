@@ -22,6 +22,7 @@ export async function startTargetServer(input: {
     ...(input.tls === undefined ? {} : { tls: input.tls }),
   });
   return {
+    server,
     url: `${input.tls === undefined ? "http" : "https"}://${server.host}:${server.port}`,
     requests: async () =>
       (await server.records()).flatMap((record) =>

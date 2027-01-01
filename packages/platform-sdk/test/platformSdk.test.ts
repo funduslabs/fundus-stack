@@ -2363,6 +2363,33 @@ describe("certificate authorities of addresses", () => {
     });
   });
 
+  it("registers an address without an authority, and blocks one", async () => {
+    const data = { type: "address-certificate-authorities", id };
+    const blocked = { origin: attributes.origin, certificateAuthority: null, isBlocked: true };
+    platform.answer(ADDRESS_AUTHORITIES, () => ({
+      status: 201,
+      headers: { etag: '"v1"' },
+      body: { data: { ...data, attributes: blocked } },
+    }));
+    platform.answer(`${ADDRESS_AUTHORITIES}/${id}`, () => ({
+      status: 200,
+      headers: { etag: '"v2"' },
+      body: { data: { ...data, attributes: { ...blocked, isBlocked: false } } },
+    }));
+    const { addressCertificateAuthorities } = bearerClient();
+
+    expect(await addressCertificateAuthorities.create(blocked)).toEqual({ id, ...blocked, etag: '"v1"' });
+    const updated = await addressCertificateAuthorities.update(id, { etag: '"v1"', isBlocked: false });
+
+    expect(updated).toEqual({ id, ...blocked, isBlocked: false, etag: '"v2"' });
+    expect(JSON.parse(requestsTo(ADDRESS_AUTHORITIES)[0]?.body ?? "")).toEqual({
+      data: { type: "address-certificate-authorities", attributes: blocked },
+    });
+    expect(JSON.parse(requestsTo(`${ADDRESS_AUTHORITIES}/${id}`)[0]?.body ?? "")).toEqual({
+      data: { ...data, attributes: { isBlocked: false } },
+    });
+  });
+
   it("rejects with the conflict of an origin that has an authority", async () => {
     platform.answer(ADDRESS_AUTHORITIES, () => ({
       status: 409,

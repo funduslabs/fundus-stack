@@ -21,9 +21,9 @@ defineRouteMeta({
   openAPI: {
     operationId: "updateAddressCertificateAuthority",
     tags: ["address-certificate-authorities"],
-    summary: "Change the certificate authority of an address, registered by the calling service",
+    summary: "Change the certificate authority of an address, or block it, registered by the calling service",
     description:
-      "Changes `certificateAuthority`; the origin never changes. The proxy takes the change with the next call. The authority follows the rules of registering one (422). Only with the credential of a service (403); an entry of another service is 404.",
+      "Changes `certificateAuthority` (`null` for the public ones) and `isBlocked`, with which the proxy refuses every call of the organization to the origin or makes them again; the origin never changes. The proxy takes the change with the next call. The authority follows the rules of registering one (422). Only with the credential of a service (403); an entry of another service is 404.",
     servers: [{ url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } }],
     parameters: [{ $ref: "#/components/parameters/Id" }, { $ref: "#/components/parameters/IfMatch" }],
     requestBody: {
