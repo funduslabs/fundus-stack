@@ -22,6 +22,21 @@ Given("the request body is:", function (this: PlatformWorld, body: string) {
   this.pendingRequest = { ...this.pendingRequest, body };
 });
 
+Given(
+  "the request body has the operation {string} for {string} of the labels {int} to {int}",
+  function (this: PlatformWorld, operation: string, links: string, first: number, last: number) {
+    const relations = links.split(",").map((link) => link.trim().split("@"));
+    const updates = Array.from({ length: last - first + 1 }, (_, index) =>
+      relations.map(([relation, subject]) => ({
+        operation,
+        relationship: { resource: `notes/label:l${first + index}_{scenario}`, relation, subject },
+      })),
+    ).flat();
+    const body = JSON.stringify({ data: { type: "relationship-updates", attributes: { updates } } });
+    this.pendingRequest = { ...this.pendingRequest, body };
+  },
+);
+
 Given("the requests of the scenario go to the platform behind the proxy", function (this: PlatformWorld) {
   const { certificates, platform } = this.environment;
   this.servicePort = platform.port;

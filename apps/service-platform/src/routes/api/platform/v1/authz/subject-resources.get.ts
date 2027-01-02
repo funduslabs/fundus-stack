@@ -19,7 +19,7 @@ defineRouteMeta({
     tags: ["authz"],
     summary: "List resource ids any subject has a permission on",
     description:
-      "Like `GET /authz/resources`, for the subject of `filter[subject]`. A subject of another tenant has none, and a type of a product that is not enabled for the tenant lists none. The relations internal to the schema are a bad request for every caller (`400`): `tenant` `assigned_<permission>` and every permission of `role`; ask for the permission on `tenant`. It needs `platform.check_access`, which holders of `platform.view_access` and the service accounts of enabled services have (`403` `permission_missing`).",
+      "Like `GET /authz/resources`, for the subject of `filter[subject]`, among the same resources. A subject of another tenant has none, and a type of a product that is not enabled for the tenant lists none. The relations internal to the schema are a bad request for every caller (`400`): `tenant` `assigned_<permission>` and every permission of `role`; ask for the permission on `tenant`. It needs `platform.check_access`, which holders of `platform.view_access` and the service accounts of enabled services have (`403` `permission_missing`).",
     servers: [{ url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } }],
     parameters: [
       {
