@@ -96,7 +96,7 @@ postgresql:
   enabled: false
   image:
     repository: postgres
-    tag: 18.7-alpine
+    tag: 18.7-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5
   persistence:
     enabled: true
     size: 8Gi
@@ -110,7 +110,7 @@ spicedb:
   enabled: false
   image:
     repository: authzed/spicedb
-    tag: v1.57.1
+    tag: v1.57.1@sha256:9ea6df2d3cca23ed63aa7205639cf6babaaf1dc9a264ffb1f50c6455658fd6ba
   resources: {}
 
 # No default user: the platform and the proxy sign in as the ACL user
@@ -120,7 +120,7 @@ valkey:
   enabled: false
   image:
     repository: valkey/valkey
-    tag: 9.2.1-alpine
+    tag: 9.2.1-alpine@sha256:89a978dab433c98ba6dfcd06cb94a8adb57ccc465306d35e4e03bd3ce5083b66
   # ACL users of further services, e.g. products:
   #   - name: example
   #     passwordSecret: { name: example-valkey, key: password }
@@ -139,5 +139,5 @@ mailpit:
   enabled: false
   image:
     repository: axllent/mailpit
-    tag: v1.34.0
+    tag: v1.34.0@sha256:23a2ef85bc50853ab3093645d1d64679afd8887e89da5e48a88940c172591a4e
   resources: {}
