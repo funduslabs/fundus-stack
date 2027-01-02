@@ -24,6 +24,8 @@ export function createMtlsServerOptions(args: ICreateMtlsServerOptionsArgs): IMt
     requestCert: true,
     rejectUnauthorized: args.shouldRejectInHandshake ?? true,
     minVersion: "TLSv1.2",
+    // Without it a streamed answer waits about 40 ms for the client's delayed acknowledgement of its start.
+    noDelay: true,
     SNICallback: (_serverName, callback) => callback(null, current().secureContext),
   };
 }

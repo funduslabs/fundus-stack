@@ -8,6 +8,7 @@ import {
   createCertificateAuthority,
   createMtlsAgent,
   createMtlsFetch,
+  createMtlsServerOptions,
   isAuthorizedPeer,
   issueCertificate,
   loadTlsIdentity,
@@ -196,6 +197,17 @@ describe("mutual TLS", () => {
     expect((await get(url, client?.current())).body).toBe("true");
     expect((await get(url, undefined)).body).toBe("false");
     expect(isAuthorizedPeer({})).toBe(false);
+  });
+
+  it("sends every write at once, also from an HTTP/2 server, which Node.js lets wait by default", async () => {
+    const authority = await authorityNamed("Tenant A");
+    const files = await writeTlsFiles({
+      authority,
+      trusted: authority,
+      commonName: "server",
+      usages: ["server"],
+    });
+    expect(createMtlsServerOptions({ identity: identityOf(files) })).toMatchObject({ noDelay: true });
   });
 
   it("closes a kept connection before the server does, whatever the server announces", async () => {
