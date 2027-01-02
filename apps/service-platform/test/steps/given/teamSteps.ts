@@ -37,3 +37,14 @@ Given(
     });
   },
 );
+
+Given(
+  "{string} created {int} teams inside each other in {string}, the outermost is {string}",
+  async function (this: PlatformWorld, principal: string, count: number, tenant: string, name: string) {
+    await createTeamThroughApi(this, { principal, name, tenant });
+    for (let depth = 1; depth < count; depth += 1) {
+      const parent = depth === 1 ? name : `${name}-${depth - 1}`;
+      await createTeamThroughApi(this, { principal, name: `${name}-${depth}`, parent, tenant });
+    }
+  },
+);

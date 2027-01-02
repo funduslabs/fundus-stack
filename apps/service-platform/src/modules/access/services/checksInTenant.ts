@@ -8,16 +8,16 @@ import { servicesEnabledInTenant } from "./servicesEnabledInTenant.ts";
 import { subjectsInTenant } from "./subjectsInTenant.ts";
 
 /**
- * Which checks the request's tenant may get an answer to: those whose
+ * Which checks SpiceDB is asked for the request's tenant: those whose
  * subject belongs to it (`subjectsInTenant`), and those about a service of
  * the installation that it has enabled (`servicesEnabledInTenant`) on a
- * resource that belongs to it. Without the second condition a service
- * enabled in two tenants would be allowed in one what it holds in the
- * other. A check without a subject is none of them.
+ * resource of a definition that belongs to tenants. A check without a
+ * subject is none of them. The subject alone never decides: whoever asks
+ * must also check the resource (`resourcesInTenant`).
  *
  * @param context - The request.
  * @param input - The subject and the resource of each check and the freshness of the reads.
- * @returns Whether each check may be answered, in order, or why SpiceDB failed (`spiceDbQuestionError`).
+ * @returns Whether each check is asked, in order, or why SpiceDB failed (`spiceDbQuestionError`).
  */
 export async function checksInTenant(
   context: IRequestContext,
@@ -42,14 +42,9 @@ export async function checksInTenant(
   const ofServices = others.filter(
     ({ resource }, position) => services.value[position] === true && mayHaveTenant(resource),
   );
-  const resources = await subjectsInTenant(context, {
-    subjects: ofServices.map(({ resource }) => resource),
-    consistency,
-  });
-  if (!resources.isOk) return resources;
   const answered = new Set([
     ...asked.filter((_check, position) => members.value[position] === true).map(({ index }) => index),
-    ...ofServices.filter((_check, position) => resources.value[position] === true).map(({ index }) => index),
+    ...ofServices.map(({ index }) => index),
   ]);
   return ok(input.subjects.map((_subject, index) => answered.has(index)));
 }
