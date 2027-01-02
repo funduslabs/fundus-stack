@@ -1765,7 +1765,11 @@ results too, except `versionsOf`.
 - **Subject lock.** Assignment, erasure and the rotation job take a
   transaction-scoped advisory lock derived from the subject's `lookup`
   under the current key version, after reading the active key versions
-  `FOR SHARE`. None of them interleave for one subject.
+  `FOR SHARE`. Erasure, rotation and a subject's first use take it
+  exclusively, so none of them interleave for one subject; assignments that
+  find a pseudonym share it and only wait for those. Do not `assign` and
+  then `forget` or `reidentify` the same subject in one transaction: two
+  that raise the shared lock deadlock.
 
 ### Setting up
 

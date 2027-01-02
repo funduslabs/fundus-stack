@@ -10,4 +10,6 @@ export interface ISubjectLock {
   readonly tenantId: string;
   /** The subject's `lookup` under the current key version. */
   readonly lookup: string;
+  /** Whether others may hold the lock `shared` at the same time; `exclusive` by default. */
+  readonly mode?: "shared" | "exclusive";
 }
