@@ -140,6 +140,17 @@ async function rotateToEnd(tenantId: string, batchSize = 2): Promise<number> {
   }
 }
 
+/** Waits until `count` transactions wait for a subject lock. */
+async function waitingForSubjectLock(count: number): Promise<void> {
+  await expect
+    .poll(async () => {
+      const [row] = await superuser<{ waiting: number }[]>`
+        select count(*)::int as waiting from pg_locks where locktype = 'advisory' and not granted`;
+      return row?.waiting;
+    })
+    .toBe(count);
+}
+
 /** Every mapping row of a tenant, read past row-level security. */
 function mappingRows(tenantId: string) {
   return superuser<{ pseudonym: string; subject: string; lookup: string; key_version: number }[]>`
@@ -264,6 +275,46 @@ describe("assign", () => {
   it("gives concurrent first uses of one subject the same pseudonym", async () => {
     const pseudonyms = await Promise.all(Array.from({ length: 12 }, () => assign("ten_a", "usr_carol")));
     expect(new Set(pseudonyms).size).toBe(1);
+  });
+
+  it("lets assignments of one subject with a pseudonym run side by side", async () => {
+    const pseudonym = await assign("ten_a", "usr_heidi");
+    await inProduct("ten_a", async (sql) => {
+      expect(await pseudonymizer.assign({ sql, tenantId: "ten_a", userId: "usr_heidi" })).toBe(pseudonym);
+      // The transaction above is still open: one that waited for it would never end.
+      expect(await assign("ten_a", "usr_heidi")).toBe(pseudonym);
+    });
+  });
+
+  it("keeps a second first use waiting for the one that writes the pseudonym", async () => {
+    let second: Promise<string> = Promise.resolve("");
+    const first = await inProduct("ten_a", async (sql) => {
+      const assigned = await pseudonymizer.assign({ sql, tenantId: "ten_a", userId: "usr_judy" });
+      second = assign("ten_a", "usr_judy");
+      await waitingForSubjectLock(1);
+      return assigned;
+    });
+    expect(await second).toBe(first);
+  });
+
+  it("keeps an erasure waiting for a running assignment, and a later assignment for the erasure", async () => {
+    const pseudonym = await assign("ten_a", "usr_ivan");
+    const order: string[] = [];
+    let erasure: Promise<unknown> = Promise.resolve();
+    let late: Promise<unknown> = Promise.resolve();
+    await inProduct("ten_a", async (sql) => {
+      expect(await pseudonymizer.assign({ sql, tenantId: "ten_a", userId: "usr_ivan" })).toBe(pseudonym);
+      erasure = forget("ten_a", "usr_ivan").then(() => order.push("erased"));
+      await waitingForSubjectLock(1);
+      // It still sees the mapping row, and the journal does not list the subject yet.
+      late = assign("ten_a", "usr_ivan").catch((caught: unknown) => caught);
+      await waitingForSubjectLock(2);
+      order.push("assigned");
+    });
+    await erasure;
+    expect(order).toEqual(["assigned", "erased"]);
+    expect(await late).toMatchObject({ code: "pseudonym_subject_erased" });
+    expect((await mappingRows("ten_a")).some((row) => row.pseudonym === pseudonym)).toBe(false);
   });
 
   it("keeps tenants apart through row-level security", async () => {
