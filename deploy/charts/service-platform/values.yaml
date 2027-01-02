@@ -9,7 +9,7 @@ fullnameOverride: ""
 image:
   repository: ghcr.io/funduslabs/service-platform
   # Defaults to the chart's appVersion.
-  tag: ""
+  tag: "@sha256:358f9cff318c42c6999f2bd5dcc4d1d4c0ec1aac811f6a419adfeafe5893d5e3"
   # `sha256:…`; when set, the image is pulled by digest.
   digest: ""
   pullPolicy: IfNotPresent

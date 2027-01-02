@@ -8,7 +8,7 @@ fullnameOverride: ""
 image:
   repository: ghcr.io/funduslabs/service-smtp-mail
   # Defaults to the chart's appVersion.
-  tag: ""
+  tag: "@sha256:985b460284917351aba61541eaa72ab8d650ea7c20d53107c4674d433a0fd675"
   # `sha256:…`; when set, the image is pulled by digest.
   digest: ""
   pullPolicy: IfNotPresent
