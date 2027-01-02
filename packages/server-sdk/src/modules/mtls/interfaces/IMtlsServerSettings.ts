@@ -18,6 +18,8 @@ export interface IMtlsServerSettings {
   readonly rejectUnauthorized: boolean; // oxlint-disable-line fundus/names -- a Node.js TLS option (§ 7.6 (3))
   /** The oldest TLS version accepted. */
   readonly minVersion: "TLSv1.2";
+  /** Sends every write at once. Node.js does so by itself for HTTP and HTTPS servers, not for HTTP/2 ones. */
+  readonly noDelay: true; // oxlint-disable-line fundus/names -- a Node.js server option (§ 7.6 (3))
   /** Gives every connection that names a server the secure context of the current files. */
   readonly SNICallback: (
     serverName: string,
