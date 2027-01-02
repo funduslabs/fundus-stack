@@ -964,7 +964,7 @@ export interface paths {
     put?: never;
     /**
      * Evaluate permissions of the caller
-     * @description Evaluates the 1 to 500 checks of one `evaluations` resource for the caller itself, the `sub` of its token, and returns one result per check, in order; nothing is stored, so the answer is `200`. A check names no subject (`400`); ask about another subject with `POST /authz/subject-evaluations`. A list of many visible resources uses a tenant-filtered SQL page plus one evaluation with a check per row. Every resource type carries the tenant relation; the tenant is the caller's. A check on a resource of a product that is not enabled for the tenant is not allowed. The relations internal to the schema are a bad request for every caller (`400`): `tenant` `assigned_<permission>` and every permission of `role`; ask for the permission on `tenant`.
+     * @description Evaluates the 1 to 500 checks of one `evaluations` resource for the caller itself, the `sub` of its token, and returns one result per check, in order; nothing is stored, so the answer is `200`. A check names no subject (`400`); ask about another subject with `POST /authz/subject-evaluations`. A list of many visible resources uses a tenant-filtered SQL page plus one evaluation with a check per row. Every resource type carries the tenant relation; the tenant is the caller's. A resource outside the tenant is answered like one that does not exist, except the resources of the installation that belong to no tenant, such as `product`. A check on a resource of a product that is not enabled for the tenant is not allowed. The relations internal to the schema are a bad request for every caller (`400`): `tenant` `assigned_<permission>` and every permission of `role`; ask for the permission on `tenant`.
      */
     post: operations["createEvaluation"];
     delete?: never;
@@ -1026,7 +1026,7 @@ export interface paths {
     };
     /**
      * List resource ids the caller has a permission on
-     * @description Lists the ids the caller itself, the `sub` of its token, has the permission on. Use when few resources are visible; otherwise page through SQL and use `POST /authz/evaluations`. A type of a product that is not enabled for the tenant lists none. The relations internal to the schema are a bad request for every caller (`400`): `tenant` `assigned_<permission>` and every permission of `role`; ask for the permission on `tenant`. Another subject is asked about with `GET /authz/subject-resources`.
+     * @description Lists the ids the caller itself, the `sub` of its token, has the permission on, among the resources of the tenant and those of the installation that belong to no tenant, such as `product`. Use when few resources are visible; otherwise page through SQL and use `POST /authz/evaluations`. A type of a product that is not enabled for the tenant lists none. The relations internal to the schema are a bad request for every caller (`400`): `tenant` `assigned_<permission>` and every permission of `role`; ask for the permission on `tenant`. Another subject is asked about with `GET /authz/subject-resources`.
      */
     get: operations["listAuthorizedResources"];
     put?: never;
@@ -1048,7 +1048,7 @@ export interface paths {
     put?: never;
     /**
      * Evaluate permissions of any subject
-     * @description Like `POST /authz/evaluations`, but every check may name a `subject` (default: the caller). The checks of one `subject-evaluations` resource are answered in order; nothing is stored, so the answer is `200`. A subject of another tenant is never allowed, and neither is a check on a resource of a product that is not enabled for the tenant. The relations internal to the schema are a bad request for every caller (`400`): `tenant` `assigned_<permission>` and every permission of `role`; ask for the permission on `tenant`. It needs `platform.check_access`, which holders of `platform.view_access` and the service accounts of enabled services have (`403` `permission_missing`).
+     * @description Like `POST /authz/evaluations`, but every check may name a `subject` (default: the caller). The checks of one `subject-evaluations` resource are answered in order; nothing is stored, so the answer is `200`. Resources are those of the tenant and of the installation, as there. A subject of another tenant is never allowed, and neither is a check on a resource of a product that is not enabled for the tenant. The relations internal to the schema are a bad request for every caller (`400`): `tenant` `assigned_<permission>` and every permission of `role`; ask for the permission on `tenant`. It needs `platform.check_access`, which holders of `platform.view_access` and the service accounts of enabled services have (`403` `permission_missing`).
      */
     post: operations["createSubjectEvaluation"];
     delete?: never;
@@ -1066,7 +1066,7 @@ export interface paths {
     };
     /**
      * List resource ids any subject has a permission on
-     * @description Like `GET /authz/resources`, for the subject of `filter[subject]`. A subject of another tenant has none, and a type of a product that is not enabled for the tenant lists none. The relations internal to the schema are a bad request for every caller (`400`): `tenant` `assigned_<permission>` and every permission of `role`; ask for the permission on `tenant`. It needs `platform.check_access`, which holders of `platform.view_access` and the service accounts of enabled services have (`403` `permission_missing`).
+     * @description Like `GET /authz/resources`, for the subject of `filter[subject]`, among the same resources. A subject of another tenant has none, and a type of a product that is not enabled for the tenant lists none. The relations internal to the schema are a bad request for every caller (`400`): `tenant` `assigned_<permission>` and every permission of `role`; ask for the permission on `tenant`. It needs `platform.check_access`, which holders of `platform.view_access` and the service accounts of enabled services have (`403` `permission_missing`).
      */
     get: operations["listSubjectResources"];
     put?: never;

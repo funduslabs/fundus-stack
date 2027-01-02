@@ -1,5 +1,11 @@
 # @fundusstack/platform-sdk
 
+## 0.92.1
+
+### Patch Changes
+
+- 7f46fc4: The checks and lists of the authorisation API (`/authz/evaluations`, `/authz/subject-evaluations`, `/authz/resources`, `/authz/subject-resources`) answer about the resources of the organisation of the request and about the products of the installation. Every other resource is answered like one that does not exist.
+
 ## 0.92.0
 
 ### Minor Changes

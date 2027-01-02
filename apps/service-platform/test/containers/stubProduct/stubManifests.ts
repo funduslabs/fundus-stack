@@ -55,6 +55,8 @@ export const stubManifests: Readonly<Record<string, unknown>> = {
       "  relation tenant: tenant",
       "  relation reader: user | service_account",
       "  permission read = reader & tenant->member",
+      "  /** Only the services of the installation that the tenant has enabled. */",
+      "  permission count = tenant->service & tenant->member",
       "}",
     ].join("\n"),
     notifications: [

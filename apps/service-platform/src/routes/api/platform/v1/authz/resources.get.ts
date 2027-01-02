@@ -19,7 +19,7 @@ defineRouteMeta({
     tags: ["authz"],
     summary: "List resource ids the caller has a permission on",
     description:
-      "Lists the ids the caller itself, the `sub` of its token, has the permission on. Use when few resources are visible; otherwise page through SQL and use `POST /authz/evaluations`. A type of a product that is not enabled for the tenant lists none. The relations internal to the schema are a bad request for every caller (`400`): `tenant` `assigned_<permission>` and every permission of `role`; ask for the permission on `tenant`. Another subject is asked about with `GET /authz/subject-resources`.",
+      "Lists the ids the caller itself, the `sub` of its token, has the permission on, among the resources of the tenant and those of the installation that belong to no tenant, such as `product`. Use when few resources are visible; otherwise page through SQL and use `POST /authz/evaluations`. A type of a product that is not enabled for the tenant lists none. The relations internal to the schema are a bad request for every caller (`400`): `tenant` `assigned_<permission>` and every permission of `role`; ask for the permission on `tenant`. Another subject is asked about with `GET /authz/subject-resources`.",
     servers: [{ url: "https://{tenantHost}", variables: { tenantHost: { default: "acme.example.com" } } }],
     parameters: [
       {

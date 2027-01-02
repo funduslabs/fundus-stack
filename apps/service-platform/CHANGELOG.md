@@ -1,5 +1,15 @@
 # @fundusstack/service-platform
 
+## 0.92.1
+
+### Patch Changes
+
+- 7f46fc4: The checks and lists of the authorisation API (`/authz/evaluations`, `/authz/subject-evaluations`, `/authz/resources`, `/authz/subject-resources`) answer about the resources of the organisation of the request and about the products of the installation. Every other resource is answered like one that does not exist.
+- 24a37e2: A service of the installation holds its own permissions in `POST /authz/evaluations` and `POST /authz/subject-evaluations` in every organisation that has it enabled, on the resources of that organisation. Before, every check about it was answered with "not allowed". An unknown type or permission in such a check is now `400`, as for everybody else.
+- Updated dependencies [7f46fc4]
+  - @fundusstack/platform-sdk@0.92.1
+  - @fundusstack/server-sdk@0.92.1
+
 ## 0.92.0
 
 ### Minor Changes
